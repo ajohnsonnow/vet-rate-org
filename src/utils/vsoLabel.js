@@ -1,19 +1,19 @@
-const INITIALS_PATTERN = /^(?:\p{L}\.?){1,4}$/u;
+const INITIALS_PATTERN = /^(?:(?=\p{L})\p{Script=Latin}\.?){1,4}$/u;
 const CASE_REF_PATTERN = /^[A-Za-z0-9 \-_/#.]{1,24}$/;
 const DIGIT = /\p{Nd}/gu;
 const SSN_DIGITS = 9;
-const FILE_NUMBER_DIGITS = 8;
+const FILE_NUMBER_DIGITS = 7;
 const CAPITALISED_WORD = /^[A-Z][a-z]+$/;
 
 const MESSAGES = Object.freeze({
   required: "Enter a value.",
   initialsFormat:
-    "Use 1 to 4 letters only. Periods are allowed after a letter, for example J.D.",
+    "Use 1 to 4 Latin letters only. Periods are allowed after a letter, for example J.D.",
   caseRefFormat:
     "Use up to 24 characters: letters, digits, spaces and - _ / # . only.",
-  ssn: "This looks like a Social Security number. Labels are visible on screen and in the workspace list, so use your organisation's case number instead.",
+  ssn: "This looks like a Social Security number. Labels are visible on screen and in the workspace list, so use your organisation's own case number instead, with 6 digits or fewer.",
   fileNumber:
-    "This looks like a VA file number. Labels are visible on screen and in the workspace list, so use your organisation's case number instead.",
+    "This looks like a VA file number (7 to 9 digits). Labels are visible on screen and in the workspace list, so use your organisation's own case number instead, with 6 digits or fewer.",
   nameLike: "Don't use full names. Use your organisation's case number.",
 });
 
@@ -64,7 +64,9 @@ function fieldErrors(field, value, formatPattern, formatMessage) {
  * echo the entered text, and `value` is null unless the fields are accepted,
  * so a rejected SSN-shaped string is not handed back to callers that log.
  */
-export function validateLabelFields({ initials, caseRef } = {}) {
+export function validateLabelFields(fields) {
+  const { initials, caseRef } =
+    fields !== null && typeof fields === "object" ? fields : {};
   const cleanInitials = normalise(initials);
   const cleanCaseRef = normalise(caseRef);
 
