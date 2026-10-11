@@ -37,12 +37,15 @@ async function loadApp(route) {
   initWebVitals();
 }
 
+// The loading line from index.html is still in #root if the app never
+// rendered. It becomes the failure message; the line about the panic key
+// stays, because the panic key still works.
 function showLoadFailure(error) {
   console.error("[Boot] The app could not be loaded:", error);
-  const root = document.getElementById("root");
-  if (root && root.childElementCount === 0) {
-    root.textContent =
-      "Vet-Rate.org could not finish loading. Check your connection and reload the page.";
+  const status = document.getElementById("boot-status-text");
+  if (status) {
+    status.textContent =
+      "The app could not finish loading. Check your connection and reload the page.";
   }
 }
 

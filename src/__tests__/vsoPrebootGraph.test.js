@@ -163,6 +163,21 @@ describe("what loads before the pre-boot has finished", () => {
     expect(config).not.toContain("manualChunks:");
   });
 
+  // The page may only say the panic key works once it does. The sentence
+  // ships hidden, inside #root so the app's first render removes it, and
+  // vsoPreboot.js shows it after safetyRedirect.js has installed the key.
+  it("index.html ships the loading line with the panic-key sentence hidden", () => {
+    const html = fs.readFileSync(path.join(SRC, "../index.html"), "utf8");
+    const start = html.indexOf('<div id="root">');
+    const root = html.slice(start, html.indexOf("<script", start));
+    expect(start).toBeGreaterThan(-1);
+    expect(root).toContain('<p id="boot-status-text">');
+    expect(root).toContain('<p id="boot-exit-hint" hidden>');
+    expect(prebootSource).toContain(
+      'getElementById("boot-exit-hint")?.removeAttribute("hidden")',
+    );
+  });
+
   it("the app root itself is not in the pre-boot graph", () => {
     const graph = staticGraph(path.join(SRC, "main.jsx"));
     for (const file of ["appRoot.jsx", "App.jsx"]) {

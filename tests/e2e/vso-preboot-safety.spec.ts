@@ -184,12 +184,102 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
 
     await page.goto("/", { waitUntil: "commit" });
 
-    await expect(page.locator("#root")).toContainText(
-      "Vet-Rate.org could not finish loading",
+    await expect(page.locator("#boot-status-text")).toHaveText(
+      "The app could not finish loading. Check your connection and reload the page.",
     );
+    // The sentence about the panic key stays, and is still true.
+    await expect(page.locator("#boot-exit-hint")).toBeVisible();
     await pressEscapeThreeTimes(page);
     await page.waitForURL(/weather\.com/, { timeout: 15_000 });
   });
+
+  test("the page says it is loading, and how to leave, until the app renders", async ({
+    page,
+    request,
+    browserName,
+  }) => {
+    // As served, before any script has run, the sentence about the panic key
+    // is hidden: the key is not installed yet.
+    const served = await (await request.get("/")).text();
+    expect(served).toContain('<p id="boot-exit-hint" hidden>');
+
+    await stubWeatherRedirect(page);
+    const appRoot = await holdAppRoot(page);
+    await gotoWithAppHeld(page, appRoot);
+
+    const status = page.locator("#root > #boot-status");
+    await expect(status).toBeVisible();
+    await expect(status).toHaveAttribute("role", "status");
+    await expect(page.locator("#boot-status-text")).toHaveText(
+      "Loading. This can take a moment on a slow connection.",
+    );
+    await expect(page.locator("#boot-exit-hint")).toHaveText(
+      "To leave this site quickly, press the Escape key three times.",
+    );
+    await expect(page.locator("#boot-exit-hint")).toBeVisible();
+    // Plain text only: nothing in it comes from storage.
+    expect(await status.evaluate((el) => el.querySelectorAll("*").length)).toBe(
+      2,
+    );
+
+    await appRoot.release();
+    await page
+      .locator("#main-content")
+      .waitFor({ state: "attached", timeout: 30_000 });
+    await expect(page.locator("#boot-status")).toHaveCount(0);
+
+    // Replacing the line with the app moves nothing that was already drawn.
+    if (browserName === "chromium") {
+      const shift = await page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            let total = 0;
+            new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                const shiftEntry = entry as unknown as {
+                  value: number;
+                  hadRecentInput: boolean;
+                };
+                if (!shiftEntry.hadRecentInput) total += shiftEntry.value;
+              }
+            }).observe({ type: "layout-shift", buffered: true });
+            setTimeout(() => resolve(total), 500);
+          }),
+      );
+      expect(shift).toBeLessThanOrEqual(0.1);
+    }
+  });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`the loading line follows a ${scheme} colour scheme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      const appRoot = await holdAppRoot(page);
+      await gotoWithAppHeld(page, appRoot);
+
+      // Playwright's Firefox does not apply an emulated dark scheme here: the
+      // media query itself reports light. Nothing to check where that is so.
+      const applied = await page.evaluate(
+        () => matchMedia("(prefers-color-scheme: dark)").matches,
+      );
+      test.skip(
+        applied !== (scheme === "dark"),
+        "this browser does not apply the emulated colour scheme",
+      );
+
+      const colours = await page.locator("#boot-status").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { background: style.backgroundColor, text: style.color };
+      });
+
+      expect(colours).toEqual(
+        scheme === "dark"
+          ? { background: "rgb(16, 42, 67)", text: "rgb(240, 244, 248)" }
+          : { background: "rgb(248, 249, 250)", text: "rgb(16, 42, 67)" },
+      );
+    });
+  }
 
   test("the write guard leaves a single-user app's storage calls alone", async ({
     page,

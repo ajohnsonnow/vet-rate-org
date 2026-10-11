@@ -185,6 +185,63 @@ describe("the panic key and the cross-tab wipe, before any app module has loaded
   });
 });
 
+describe("the loading line in index.html", () => {
+  function addLoadingLine() {
+    const status = document.createElement("div");
+    status.id = "boot-status";
+    const hint = document.createElement("p");
+    hint.id = "boot-exit-hint";
+    hint.hidden = true;
+    status.append(hint);
+    document.body.append(status);
+    return hint;
+  }
+
+  afterEach(() => {
+    delete document.readyState;
+  });
+
+  it("shows the sentence about the panic key once the key is installed", async () => {
+    await device.openPage();
+    const hint = addLoadingLine();
+
+    await import("../vsoPreboot");
+
+    expect(hint.hidden).toBe(false);
+    const fired = onPanic();
+    pressEscapeThreeTimes();
+    expect(fired).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps it hidden for as long as the key is not installed", async () => {
+    await device.openPage();
+    const hint = addLoadingLine();
+    Object.defineProperty(document, "readyState", {
+      get: () => "loading",
+      configurable: true,
+    });
+
+    await import("../vsoPreboot");
+    const fired = onPanic();
+    pressEscapeThreeTimes();
+
+    expect(fired).not.toHaveBeenCalled();
+    expect(hint.hidden).toBe(true);
+
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    pressEscapeThreeTimes();
+
+    expect(hint.hidden).toBe(false);
+    expect(fired).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing on a page without the line", async () => {
+    await device.openPage();
+    const { prebootReady } = await import("../vsoPreboot");
+    expect(await prebootReady).toEqual({ mode: "single" });
+  });
+});
+
 describe("pre-boot in VSO mode", () => {
   it("puts the active veteran's keys in place before it lets the app load", async () => {
     const { page: first, a } = await deviceWithTwoVeterans(device);
