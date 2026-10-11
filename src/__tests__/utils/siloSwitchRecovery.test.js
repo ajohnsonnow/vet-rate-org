@@ -49,7 +49,7 @@ const hang = () => new Promise(() => {});
 const identity = async (value) => value;
 
 // Makes one storage write throw, but only once the journal has reached
-// `phase`, so the crash lands in the step under test.
+// `phase`, so the write fails in the step under test.
 function crashOnce(page, phase, isTheWrite) {
   page.fault = (op, key, area) => {
     if (area !== "local") return;
