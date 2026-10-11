@@ -104,7 +104,7 @@ A _switch_ goes from A to B. A _lock_ is the same sequence with `to = from`. Bot
    - Read it back and check it matches (with B, open and compare), then set the journal to `phase:"parked"`.
    - **Amendment (AMEND-3, 2026-10-11):** every park is numbered. Before the copy, add one to `vetrate_silo_park_generation` in localStorage, then store the same number in the snapshot record. localStorage first, snapshot second, never the other way round (see step 8).
 3. Remove every veteran key from localStorage, using the browser's own `removeItem`.
-4. Set `vetrate_active_silo` to `to`, delete the journal, run `sessionStorage.clear()`, then `location.reload()`.
+4. Set `vetrate_active_silo` to `to` (and, when `to` is not `from`, that veteran's `lastOpenedAt`), delete the journal, run `sessionStorage.clear()`, then `location.reload()`.
 
 **Boot.** A pre-boot module is imported first by [main.jsx](../src/main.jsx). The app graph, currently statically imported at [main.jsx:18-20](../src/main.jsx#L18), is loaded with a dynamic `import()` only after step 8. This stops any app module from reading storage before unpark.
 
@@ -316,7 +316,7 @@ Record A's full storage state as a hash per storage area.
 
 **Legal questions still open (to answer before any public announcement; not code gates):**
 
-- **Q3:** Does a VSO's Terms of Service acceptance cover the veterans they enter data for? Is written veteran consent (e.g. VA Form 21-22/21-22a) required, and does the app need to show a notice? The ToS keys are currently device-level.
+- **Q3:** Does a VSO's Terms of Service acceptance cover the veterans they enter data for? Is written veteran consent (e.g. VA Form 21-22/21-22a) required, and does the app need to show a notice? **Corrected 2026-10-11:** the ToS keys (`vet-rate-tos-accepted`, `vet-rate-tos-accepted-date`, `vetrate_disclaimer-acknowledged`) are per veteran, not device-level as this line used to say. They are not on §3.2's device list, so by its rule they belong to the active veteran, and the code has treated them that way since S1: every new workspace starts without an acceptance and shows the terms again. Whether one acceptance by the VSO should cover every veteran is part of this question.
 - **Q5:** Do accredited representatives have retention or deletion duties (38 CFR 14.629 and VSO organisation policy) that need more than a reminder?
 
 **Deviations and flags found while finalising (need Anth's call where marked):**

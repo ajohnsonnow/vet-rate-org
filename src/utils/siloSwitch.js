@@ -29,9 +29,11 @@
  * is not ahead in that way; when it is, the snapshot is the newer copy and is
  * loaded instead.
  *
- * Encryption seam: park and unpark take a `{seal, open}` pair. Here it is
- * the identity; per-veteran encryption (docs/VSO_ENCRYPTION_BRIEF.md) supplies
- * the real pair from the unlock step of bootSilo.
+ * Encryption seam: everything this module writes into a veteran's databases
+ * (the snapshot, and the migrated marker in the keyval store) goes through a
+ * `{seal, open}` pair. Here it is the identity; per-veteran encryption
+ * (docs/VSO_ENCRYPTION_BRIEF.md) supplies the real pair through one hook, the
+ * `unlock` option of bootSilo, which createSilo also uses for a new veteran.
  */
 
 import { cancelPendingBackup, stopAutoBackup } from "./autoBackup";
@@ -47,7 +49,7 @@ import {
   isDeviceKey,
 } from "./siloScope";
 import { readSnapshot, snapshotContext, writeSnapshot } from "./siloSnapshot";
-import { addSilo, readRegistry } from "./vsoRegistry";
+import { addSilo, readRegistry, updateSilo } from "./vsoRegistry";
 
 const SWITCH_LOCK = "vetrate_silo_switch";
 const PAGE_LOCK = "vetrate_silo_page";
@@ -98,6 +100,10 @@ let leaving = false;
 let channel = null;
 let pageLock = null;
 let sessionCodec = IDENTITY_CODEC;
+// The pair for a veteran when nothing else supplies one.
+const identityFor = async (_silo) => IDENTITY_CODEC;
+// bootSilo's `unlock` option: resolves the pair for a veteran.
+let unlockSilo = identityFor;
 let bootState = SINGLE;
 let reloadFromOtherTab = reloadPage;
 
@@ -361,8 +367,23 @@ function finishSwitch(toId) {
   stopAutoBackup();
   removeVeteranKeys();
   writeJournal({ phase: "unparking", silo: toId });
+  const opening = nativeLocal.getItem(ACTIVE_SILO_KEY) !== toId;
   nativeLocal.setItem(ACTIVE_SILO_KEY, toId);
   nativeSession?.clear();
+  // A lock opens nobody, and a redo of this step has already stamped.
+  if (opening) stampOpened(toId);
+}
+
+// Records when the veteran was last switched to, which is what a list of
+// workspaces sorts by.
+function stampOpened(siloId) {
+  try {
+    updateSilo(siloId, { lastOpenedAt: new Date().toISOString() });
+  } catch {
+    // The switch is committed and ends in a reload whatever happens here. A
+    // registry that will not take the update is reported by the boot that
+    // follows, which reads it again.
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -679,7 +700,7 @@ async function bootVso({ unlock, reload }) {
 
   markSession(silo.id);
   sessionCodec = await unlock(silo);
-  await withTimeout(markSiloMigrated(silo));
+  await withTimeout(markSiloMigrated(silo, sessionCodec));
 
   const outcome = await withLock(SWITCH_LOCK, SWITCH_WAIT_NOTICE, async () => {
     const result = await unparkActive(silo.id, sessionCodec);
@@ -726,9 +747,10 @@ function registryPresent() {
  * veteran; per-veteran encryption puts its unlock screen behind it.
  */
 export async function bootSilo({
-  unlock = async () => IDENTITY_CODEC,
+  unlock = identityFor,
   reload = reloadPage,
 } = {}) {
+  unlockSilo = unlock;
   if (!registryPresent()) {
     appRunning = true;
     bootState = SINGLE;
@@ -868,7 +890,11 @@ async function runCreate(fields, now) {
   if (first) nativeLocal.setItem(ACTIVE_SILO_KEY, entry.id);
 
   try {
-    await withTimeout(markSiloMigrated(entry));
+    const codec = await unlockSilo(entry);
+    await withTimeout(markSiloMigrated(entry, codec));
+    // The first veteran is live on this page from now on: a park before the
+    // next reload must use this veteran's pair.
+    if (first) sessionCodec = codec;
   } catch {
     if (first) {
       nativeLocal.removeItem(VSO_REGISTRY_KEY);

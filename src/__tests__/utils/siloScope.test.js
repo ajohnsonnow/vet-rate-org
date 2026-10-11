@@ -62,6 +62,11 @@ const VETERAN_KEYS = [
   "vet_rate_app_version",
   "vet-rate-palette",
   "vetrate_affiliation-prompt-seen",
+  // Terms acceptance is per veteran: a new workspace shows the terms again
+  // (spec section 9, Q3, corrected 2026-10-11).
+  "vet-rate-tos-accepted",
+  "vet-rate-tos-accepted-date",
+  "vetrate_disclaimer-acknowledged",
   "vetrate_ai_consent",
   "vetrate_gemini_key",
   "vetrate_session_silo",

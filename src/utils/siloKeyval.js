@@ -46,14 +46,37 @@ export async function clear() {
 }
 
 /**
+ * The fields per-veteran encryption binds a sealed keyval value to (brief B
+ * section 3.2: veteran, database, store and record key), in the shape
+ * snapshotContext gives for the snapshot record.
+ */
+export function keyvalContext(silo, key) {
+  return {
+    siloId: silo.id,
+    dbBase: KEYVAL_DB_NAME,
+    store: KEYVAL_STORE_NAME,
+    key,
+  };
+}
+
+/**
  * Marks a veteran's keyval store as already migrated (spec SPEC-DEFECT-1).
  * Without the marker the boot migration in storage.js would copy the whole of
  * localStorage, registry and keystore material included, into that store.
  *
+ * The value goes through `codec.seal`, the same `{seal, open}` pair the
+ * snapshot uses, so every record the switch engine writes into a veteran's
+ * databases passes one hook. The pair is the identity until per-veteran
+ * encryption supplies a real one.
+ *
  * Uses its own short-lived connection, with the schema idb-keyval creates, so
  * no handle to another veteran's database stays open in this page.
  */
-export function markSiloMigrated(silo) {
+export async function markSiloMigrated(silo, codec) {
+  const value = await codec.seal(
+    "true",
+    keyvalContext(silo, MIGRATED_MARKER_KEY),
+  );
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbNameForSilo(KEYVAL_DB_NAME, silo));
     request.onupgradeneeded = () => {
@@ -64,7 +87,7 @@ export function markSiloMigrated(silo) {
       const db = request.result;
       try {
         const tx = db.transaction(KEYVAL_STORE_NAME, "readwrite");
-        tx.objectStore(KEYVAL_STORE_NAME).put("true", MIGRATED_MARKER_KEY);
+        tx.objectStore(KEYVAL_STORE_NAME).put(value, MIGRATED_MARKER_KEY);
         tx.oncomplete = () => {
           db.close();
           resolve();

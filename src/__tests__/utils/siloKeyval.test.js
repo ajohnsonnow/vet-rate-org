@@ -128,9 +128,10 @@ describe("siloKeyval store selection", () => {
   });
 });
 
-describe("markSiloMigrated", () => {
-  let fake;
+const IDENTITY = { seal: async (value) => value };
+let fake;
 
+function useFakeIndexedDB() {
   beforeEach(() => {
     fake = createFakeIndexedDB();
     window.indexedDB = fake.indexedDB;
@@ -139,13 +140,17 @@ describe("markSiloMigrated", () => {
   afterEach(() => {
     delete window.indexedDB;
   });
+}
+
+describe("markSiloMigrated", () => {
+  useFakeIndexedDB();
 
   it("writes the marker into the named veteran's keyval store, whoever is active", async () => {
     plantRegistry(LEGACY.id);
     const { markSiloMigrated, MIGRATED_MARKER_KEY } = await load();
 
-    await markSiloMigrated(OTHER);
-    await markSiloMigrated(LEGACY);
+    await markSiloMigrated(OTHER, IDENTITY);
+    await markSiloMigrated(LEGACY, IDENTITY);
 
     expect(MIGRATED_MARKER_KEY).toBe(MARKER);
     expect(fake.entries(`keyval-store__s_${OTHER.id}`, "keyval")).toEqual([
@@ -154,16 +159,47 @@ describe("markSiloMigrated", () => {
     expect(fake.entries("keyval-store", "keyval")).toEqual([[MARKER, "true"]]);
   });
 
+  it("writes what the veteran's seal returns, bound to the marker's own record", async () => {
+    const { markSiloMigrated, keyvalContext } = await load();
+    const seal = vi.fn(async (value) => ({ wrapped: value }));
+
+    await markSiloMigrated(OTHER, { seal });
+
+    expect(seal).toHaveBeenCalledTimes(1);
+    expect(seal).toHaveBeenCalledWith("true", {
+      siloId: OTHER.id,
+      dbBase: "keyval-store",
+      store: "keyval",
+      key: MARKER,
+    });
+    expect(keyvalContext(OTHER, MARKER)).toEqual(seal.mock.calls[0][1]);
+    expect(fake.entries(`keyval-store__s_${OTHER.id}`, "keyval")).toEqual([
+      [MARKER, { wrapped: "true" }],
+    ]);
+  });
+
+  it("writes nothing when the seal fails", async () => {
+    const { markSiloMigrated } = await load();
+    const seal = async () => {
+      throw new Error("no key for this veteran");
+    };
+
+    await expect(markSiloMigrated(OTHER, { seal })).rejects.toThrow(
+      "no key for this veteran",
+    );
+    expect(fake.control.opened).toEqual([]);
+  });
+
   it("creates the store idb-keyval expects and closes its connection", async () => {
     const { markSiloMigrated } = await load();
-    await markSiloMigrated(OTHER);
+    await markSiloMigrated(OTHER, IDENTITY);
     expect(fake.stores(`keyval-store__s_${OTHER.id}`)).toEqual(["keyval"]);
     expect(fake.control.closed).toEqual(fake.control.opened);
   });
 
   it("leaves what the store already holds alone", async () => {
     const { markSiloMigrated } = await load();
-    await markSiloMigrated(OTHER);
+    await markSiloMigrated(OTHER, IDENTITY);
     await new Promise((resolve) => {
       const request = fake.indexedDB.open(`keyval-store__s_${OTHER.id}`);
       request.onsuccess = () => {
@@ -173,18 +209,22 @@ describe("markSiloMigrated", () => {
       };
     });
 
-    await markSiloMigrated(OTHER);
+    await markSiloMigrated(OTHER, IDENTITY);
 
     expect(fake.entries(`keyval-store__s_${OTHER.id}`, "keyval")).toEqual([
       [MARKER, "true"],
       ["vet_rate_veteran_profile", "kept"],
     ]);
   });
+});
+
+describe("markSiloMigrated: when the store cannot be written", () => {
+  useFakeIndexedDB();
 
   it("rejects when the database cannot be opened", async () => {
     const { markSiloMigrated } = await load();
     fake.control.failOpen = true;
-    await expect(markSiloMigrated(OTHER)).rejects.toMatchObject({
+    await expect(markSiloMigrated(OTHER, IDENTITY)).rejects.toMatchObject({
       name: "UnknownError",
     });
   });
@@ -192,7 +232,7 @@ describe("markSiloMigrated", () => {
   it("rejects, and still closes, when the write is aborted", async () => {
     const { markSiloMigrated } = await load();
     fake.control.quotaFull = true;
-    await expect(markSiloMigrated(OTHER)).rejects.toMatchObject({
+    await expect(markSiloMigrated(OTHER, IDENTITY)).rejects.toMatchObject({
       name: "QuotaExceededError",
     });
     expect(fake.control.closed).toEqual(fake.control.opened);
@@ -205,7 +245,7 @@ describe("markSiloMigrated", () => {
         throw new DOMException("No such store.", "NotFoundError");
       };
     };
-    await expect(markSiloMigrated(OTHER)).rejects.toMatchObject({
+    await expect(markSiloMigrated(OTHER, IDENTITY)).rejects.toMatchObject({
       name: "NotFoundError",
     });
     expect(fake.control.closed).toEqual(fake.control.opened);

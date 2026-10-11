@@ -643,7 +643,11 @@ describe("the encryption seam", () => {
 
     await asB.switchTo(b.id);
 
-    expect(codec.seal).toHaveBeenCalledTimes(1);
+    // Once for the migrated marker at boot, once for the park.
+    expect(codec.seal.mock.calls.map(([, context]) => context.store)).toEqual([
+      "keyval",
+      "snapshot",
+    ]);
     const [record] = device.idb.records(
       `${SNAPSHOT_DB}__s_${b.id}`,
       "snapshot",
@@ -657,6 +661,174 @@ describe("the encryption seam", () => {
     const payload = { v: 1, entries: [["k", "v"]] };
     expect(await IDENTITY_CODEC.seal(payload)).toBe(payload);
     expect(await IDENTITY_CODEC.open(payload)).toBe(payload);
+  });
+});
+
+describe("the encryption seam: the migrated marker", () => {
+  const markerContext = (silo) => ({
+    siloId: silo.id,
+    dbBase: KEYVAL_DB,
+    store: "keyval",
+    key: MARKER,
+  });
+  const SEALED_MARKER = [[MARKER, { wrapped: '"true"' }]];
+
+  it("is sealed at boot with the pair the unlock step resolved", async () => {
+    const { page, b } = await deviceWithTwoVeterans(device);
+    await page.switchTo(b.id);
+    const codec = makeCodec();
+
+    await bootNext(device, page, { unlock: async () => codec });
+
+    expect(codec.seal).toHaveBeenCalledWith("true", markerContext(b));
+    expect(device.idb.entries(`${KEYVAL_DB}__s_${b.id}`, "keyval")).toEqual(
+      SEALED_MARKER,
+    );
+  });
+
+  it("is sealed for a new veteran with the pair the same hook resolves for that veteran", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    const codecs = new Map();
+    const unlock = vi.fn(async (silo) => {
+      codecs.set(silo.id, makeCodec());
+      return codecs.get(silo.id);
+    });
+    const { page: next } = await bootNext(device, page, { unlock });
+
+    const added = await next.engine.createSilo({
+      initials: "EF",
+      caseRef: "CASE-3",
+      authorizationAcknowledged: true,
+    });
+
+    expect(unlock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: added.id, legacy: false }),
+    );
+    expect(codecs.get(added.id).seal).toHaveBeenCalledWith(
+      "true",
+      markerContext(added),
+    );
+    expect(device.idb.entries(`${KEYVAL_DB}__s_${added.id}`, "keyval")).toEqual(
+      SEALED_MARKER,
+    );
+
+    // The page is still veteran A's: a park seals with A's pair, not with the
+    // pair of the veteran just added.
+    await next.switchTo(added.id);
+    const storesSealedFor = (silo) =>
+      codecs.get(silo.id).seal.mock.calls.map(([, context]) => context.store);
+    expect(storesSealedFor(a)).toEqual(["keyval", "snapshot"]);
+    expect(storesSealedFor(added)).toEqual(["keyval"]);
+  });
+
+  it("puts the registry back when the pair for a new veteran cannot be resolved", async () => {
+    const { page } = await deviceWithTwoVeterans(device);
+    const unlock = vi
+      .fn()
+      .mockResolvedValueOnce(page.engine.IDENTITY_CODEC)
+      .mockRejectedValue(new Error("no key"));
+    const { page: next } = await bootNext(device, page, { unlock });
+    const before = device.disk.get(VSO_REGISTRY_KEY);
+
+    await expect(
+      next.engine.createSilo({
+        initials: "EF",
+        caseRef: "CASE-3",
+        authorizationAcknowledged: true,
+      }),
+    ).rejects.toMatchObject({ code: "CREATE_FAILED" });
+
+    expect(device.disk.get(VSO_REGISTRY_KEY)).toBe(before);
+  });
+});
+
+describe("the encryption seam: a page that turns VSO mode on", () => {
+  it("gives the first veteran's pair to a park made before the next reload", async () => {
+    plant(device, { ...DEVICE_DATA, ...A_DATA });
+    const page = await device.openPage();
+    const codec = makeCodec();
+    expect(await page.boot({ unlock: async () => codec })).toEqual({
+      mode: "single",
+    });
+    const a = await page.engine.createSilo(A_FIELDS);
+    const b = await page.engine.createSilo(B_FIELDS);
+
+    await page.switchTo(b.id);
+
+    expect(
+      codec.seal.mock.calls.map(
+        ([, context]) =>
+          `${context.store} of ${context.siloId === a.id ? "A" : "B"}`,
+      ),
+    ).toEqual(["keyval of A", "keyval of B", "snapshot of A"]);
+    const [record] = device.idb.records(SNAPSHOT_DB, "snapshot");
+    expect(record.sealed).toEqual({ wrapped: expect.any(String) });
+  });
+});
+
+describe("lastOpenedAt", () => {
+  const CREATED = "2026-03-01T10:00:00.000Z";
+  const SWITCHED = "2026-03-02T11:30:00.000Z";
+  const openedAt = (silo) =>
+    JSON.parse(device.disk.get(VSO_REGISTRY_KEY)).silos.find(
+      (entry) => entry.id === silo.id,
+    ).lastOpenedAt;
+
+  async function twoVeteransCreatedEarlier() {
+    vi.setSystemTime(new Date(CREATED));
+    const scenario = await deviceWithTwoVeterans(device);
+    vi.setSystemTime(new Date(SWITCHED));
+    return scenario;
+  }
+
+  it("is set on the veteran a switch opens, and on no one else", async () => {
+    const { page, a, b } = await twoVeteransCreatedEarlier();
+
+    await page.switchTo(b.id);
+
+    expect(openedAt(b)).toBe(SWITCHED);
+    expect(openedAt(a)).toBe(CREATED);
+  });
+
+  it("is left alone by a lock, which opens nobody", async () => {
+    const { page, a, b } = await twoVeteransCreatedEarlier();
+
+    await page.switchTo(a.id);
+
+    expect(openedAt(a)).toBe(CREATED);
+    expect(openedAt(b)).toBe(CREATED);
+  });
+
+  it("is set when boot finishes a switch that stopped part-way", async () => {
+    const { page, a, b } = await twoVeteransCreatedEarlier();
+    page.fault = (op, key, area) => {
+      if (area === "local" && op === "removeItem" && !isDeviceKey(key)) {
+        throw new Error("crash");
+      }
+    };
+    await expect(page.switchTo(b.id)).rejects.toThrow("crash");
+    expect(journal(device)).toMatchObject({ phase: "parked" });
+    expect(openedAt(b)).toBe(CREATED);
+
+    const recovering = await device.reloadPage(page);
+    expect(await recovering.boot()).toEqual({ mode: "reloading" });
+
+    expect(openedAt(b)).toBe(SWITCHED);
+    expect(openedAt(a)).toBe(CREATED);
+  });
+
+  it("does not hold up a switch when the registry will not take the update", async () => {
+    const { page, b } = await twoVeteransCreatedEarlier();
+    device.idb.control.onConnection = (_connection, name) => {
+      if (name === SNAPSHOT_DB) device.disk.set(VSO_REGISTRY_KEY, "{not json");
+    };
+
+    await page.switchTo(b.id);
+
+    expect(journal(device)).toEqual({ phase: "unparking", silo: b.id });
+    expect(device.disk.get(ACTIVE_SILO_KEY)).toBe(b.id);
+    expect(veteranData(device)).toEqual({});
+    expect(page.reload).toHaveBeenCalledTimes(1);
   });
 });
 
