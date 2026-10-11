@@ -8,23 +8,41 @@
  * shadowed by a worker cache.
  */
 
-function announceUpdate(registration) {
-  const installing = registration.installing;
-  if (!installing) return;
-  installing.addEventListener("statechange", () => {
-    if (
-      installing.state === "installed" &&
-      navigator.serviceWorker.controller
-    ) {
-      window.dispatchEvent(
-        new CustomEvent("sw-update-available", {
-          detail: {
-            accept: () => installing.postMessage({ type: "SKIP_WAITING" }),
-          },
-        }),
-      );
+// The worker does not skipWaiting on its own, so the page has to accept an
+// update by posting { type: "SKIP_WAITING" }. This event is what a component
+// subscribes to in order to offer that.
+function offerUpdate(worker) {
+  window.dispatchEvent(
+    new CustomEvent("sw-update-available", {
+      detail: {
+        accept: () => worker.postMessage({ type: "SKIP_WAITING" }),
+      },
+    }),
+  );
+}
+
+// A new worker is an update only if another one already controls the page: a
+// first install replaces nothing.
+function offerOnceInstalled(worker) {
+  if (!worker) return;
+  worker.addEventListener("statechange", () => {
+    if (worker.state === "installed" && navigator.serviceWorker.controller) {
+      offerUpdate(worker);
     }
   });
+}
+
+// The browser looks for a new worker when the page is navigated to, and
+// registration here waits for the app to render. An update can be part-way
+// through installing, or already waiting, by the time this runs.
+function watchForUpdates(registration) {
+  if (registration.waiting && navigator.serviceWorker.controller) {
+    offerUpdate(registration.waiting);
+  }
+  offerOnceInstalled(registration.installing);
+  registration.addEventListener("updatefound", () =>
+    offerOnceInstalled(registration.installing),
+  );
 }
 
 function register(reload) {
@@ -33,13 +51,7 @@ function register(reload) {
     .then((registration) => {
       // eslint-disable-next-line no-console
       console.log("[SW] registered:", registration.scope);
-
-      // The worker does not skipWaiting on its own, so the page has to accept
-      // an update by posting { type: "SKIP_WAITING" }. This event is what a
-      // component subscribes to in order to offer that.
-      registration.addEventListener("updatefound", () =>
-        announceUpdate(registration),
-      );
+      watchForUpdates(registration);
     })
     .catch((error) => {
       console.warn("[SW] registration failed:", error.message);

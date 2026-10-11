@@ -183,3 +183,69 @@ describe("registerServiceWorkerAfter: once registered", () => {
     window.removeEventListener("sw-update-available", offered);
   });
 });
+
+// The browser checks for a new worker on navigation, and registration waits
+// for the app to render, so an update can be ahead of the listeners.
+describe("registerServiceWorkerAfter: an update found before registration", () => {
+  function workerIn(state) {
+    const worker = new EventTarget();
+    worker.state = state;
+    worker.postMessage = vi.fn();
+    return worker;
+  }
+
+  function listenForOffer() {
+    const offered = vi.fn();
+    window.addEventListener("sw-update-available", offered);
+    return {
+      offered,
+      stop: () => window.removeEventListener("sw-update-available", offered),
+    };
+  }
+
+  it("offers one that had already finished installing", async () => {
+    const { registration } = fakeWorkerContainer({ controller: {} });
+    registration.waiting = workerIn("installed");
+    const { offered, stop } = listenForOffer();
+
+    await registerServiceWorkerAfter(Promise.resolve());
+    await flush();
+
+    expect(offered).toHaveBeenCalledTimes(1);
+    offered.mock.calls[0][0].detail.accept();
+    expect(registration.waiting.postMessage).toHaveBeenCalledWith({
+      type: "SKIP_WAITING",
+    });
+    stop();
+  });
+
+  it("offers one that was still installing, once it has finished", async () => {
+    const { registration } = fakeWorkerContainer({ controller: {} });
+    const worker = workerIn("installing");
+    registration.installing = worker;
+    const { offered, stop } = listenForOffer();
+    await registerServiceWorkerAfter(Promise.resolve());
+    await flush();
+    expect(offered).not.toHaveBeenCalled();
+
+    worker.state = "installed";
+    worker.dispatchEvent(new Event("statechange"));
+
+    expect(offered).toHaveBeenCalledTimes(1);
+    offered.mock.calls[0][0].detail.accept();
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
+    stop();
+  });
+
+  it("offers nothing for a waiting worker when none controls the page", async () => {
+    const { registration } = fakeWorkerContainer({ controller: null });
+    registration.waiting = workerIn("installed");
+    const { offered, stop } = listenForOffer();
+
+    await registerServiceWorkerAfter(Promise.resolve());
+    await flush();
+
+    expect(offered).not.toHaveBeenCalled();
+    stop();
+  });
+});
