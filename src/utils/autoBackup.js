@@ -17,6 +17,8 @@
  * - Backup status indicator in UI
  */
 
+import { siloDbName } from "./siloDb";
+
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
@@ -119,7 +121,10 @@ function patchLocalStorageSetItem(fn) {
  */
 const openBackupDB = () => {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(CONFIG.DB_NAME, CONFIG.DB_VERSION);
+    const request = indexedDB.open(
+      siloDbName(CONFIG.DB_NAME),
+      CONFIG.DB_VERSION,
+    );
 
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);

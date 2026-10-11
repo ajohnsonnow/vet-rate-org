@@ -14,6 +14,7 @@
  */
 
 import { createSanitizedReport } from "./bugSanitizer";
+import { siloDbName } from "./siloDb";
 
 // ============================================
 // DATABASE CONFIGURATION
@@ -88,7 +89,7 @@ const openDatabase = () => {
       return;
     }
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(siloDbName(DB_NAME), DB_VERSION);
 
     request.onerror = () => {
       console.error("Failed to open Bug Squasher database:", request.error);

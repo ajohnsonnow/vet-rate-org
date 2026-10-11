@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACTIVE_SILO_KEY, VSO_REGISTRY_KEY } from "../../utils/siloScope";
 
 const LEGACY_ID = "aaaaaaaaaaaa";
@@ -132,6 +132,82 @@ describe("siloDbName", () => {
   });
 });
 
+describe("getLoadedScope", () => {
+  it("reports no scope when there is no registry", async () => {
+    const { getLoadedScope } = await loadSiloDb();
+    expect(getLoadedScope()).toEqual({ status: "none", silo: null });
+  });
+
+  it("reports the veteran the page loaded with, and keeps reporting it", async () => {
+    plant({
+      active: OTHER_ID,
+      silos: [entry(LEGACY_ID, true), entry(OTHER_ID, false)],
+    });
+    const { getLoadedScope } = await loadSiloDb();
+    localStorage.setItem(ACTIVE_SILO_KEY, LEGACY_ID);
+    expect(getLoadedScope()).toEqual({
+      status: "silo",
+      silo: entry(OTHER_ID, false),
+    });
+  });
+
+  it("reports an unresolved scope when the registry exists but no veteran is active", async () => {
+    plant({ silos: [entry(LEGACY_ID, true)] });
+    const { getLoadedScope } = await loadSiloDb();
+    expect(getLoadedScope()).toEqual({ status: "unresolved", silo: null });
+  });
+});
+
+describe("siloDb when storage cannot be read", () => {
+  const original = globalThis.localStorage;
+
+  afterEach(() => {
+    Object.defineProperty(globalThis, "localStorage", {
+      value: original,
+      writable: true,
+      configurable: true,
+    });
+    vi.unstubAllGlobals();
+  });
+
+  // autoBackup.js imports siloDb, and the panic key imports autoBackup.js: a
+  // throw while this module is evaluated would take the panic key down.
+  it("does not throw on import when the browser blocks storage, and fails closed on use", async () => {
+    Object.defineProperty(globalThis, "localStorage", {
+      get() {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+      configurable: true,
+    });
+
+    const { siloDbName, getLoadedScope, SiloScopeError } = await loadSiloDb();
+
+    expect(getLoadedScope().status).toBe("unresolved");
+    expect(() => siloDbName("VetRateVKB")).toThrow(SiloScopeError);
+  });
+
+  // Playwright loads safetyRedirect.js (and so this module) under Node to
+  // read constants out of it. There is no page there, and on current Node
+  // merely touching the localStorage global prints a warning.
+  it("does not touch storage at all when there is no window", async () => {
+    const touched = vi.fn();
+    Object.defineProperty(globalThis, "localStorage", {
+      get() {
+        touched();
+        return original;
+      },
+      configurable: true,
+    });
+    vi.stubGlobal("window", undefined);
+
+    const { siloDbName, getLoadedScope, SiloScopeError } = await loadSiloDb();
+
+    expect(touched).not.toHaveBeenCalled();
+    expect(getLoadedScope().status).toBe("unresolved");
+    expect(() => siloDbName("VetRateVKB")).toThrow(SiloScopeError);
+  });
+});
+
 describe("dbNameForSilo", () => {
   it("maps legacy to the base name and others to a suffixed name", async () => {
     const { dbNameForSilo } = await loadSiloDb();
@@ -217,6 +293,8 @@ describe("PER_VETERAN_DB_BASES drift guard", () => {
       ["src/utils/veteranKnowledgeBase.js", /const VKB_DB_NAME = "([^"]+)"/],
       ["src/utils/dkbIndexedDB.js", /const DB_NAME = "([^"]+)"/],
       ["src/utils/dbqOfflineStorage.js", /const DB_NAME = "([^"]+)"/],
+      ["src/utils/siloSnapshot.js", /const SNAPSHOT_DB_NAME = "([^"]+)"/],
+      ["src/utils/siloKeyval.js", /const KEYVAL_DB_NAME = "([^"]+)"/],
     ];
     const shared = new Set(SHARED_DB_NAMES);
     for (const [file, pattern] of declarations) {
