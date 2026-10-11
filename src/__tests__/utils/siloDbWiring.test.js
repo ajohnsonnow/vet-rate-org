@@ -134,3 +134,49 @@ describe("localStorage.clear()", () => {
     ]);
   });
 });
+
+describe("localStorage used as an object", () => {
+  // The write guard wraps setItem and removeItem. A value written as a
+  // property (localStorage[key] = value, localStorage.key = value,
+  // Object.assign) or removed with `delete` never reaches either method, so
+  // a tab left behind by a switch could still write it. No code does this
+  // today; this fails if any starts to. `localStorage.setItem = fn` is the
+  // one exception: autoBackup.js patches a plain-object stand-in that way.
+  const PROPERTY_ACCESS = [
+    /(?:^|[^.\w$])localStorage\s*\[/m,
+    /\b(?:window|globalThis)\.localStorage\s*\[/,
+    /(?:^|[^.\w$])localStorage\.(?!setItem\b)[\w$]+\s*=(?!=)/m,
+    /\b(?:window|globalThis)\.localStorage\.(?!setItem\b)[\w$]+\s*=(?!=)/,
+    /\bdelete\s+(?:window\.|globalThis\.)?localStorage\b/,
+    /Object\.(?:assign|defineProperty)\(\s*(?:window\.|globalThis\.)?localStorage\b/,
+  ];
+  const usesProperties = (code) =>
+    PROPERTY_ACCESS.some((pattern) => pattern.test(code));
+
+  it.each([
+    "localStorage[key] = value;",
+    'const value = localStorage["key"];',
+    "window.localStorage[key] = value;",
+    "localStorage.someKey = value;",
+    "window.localStorage.someKey = value;",
+    "delete localStorage.someKey;",
+    "Object.assign(localStorage, values);",
+  ])("the scan recognises %s", (code) => {
+    expect(usesProperties(code)).toBe(true);
+  });
+
+  it.each([
+    "localStorage.setItem = fn;",
+    "debugData.localStorage[key] = value;",
+    "if (localStorage.length === 0) return;",
+    "localStorage.setItem(key, value);",
+  ])("the scan leaves %s alone", (code) => {
+    expect(usesProperties(code)).toBe(false);
+  });
+
+  it("is done nowhere in src", () => {
+    expect(
+      sources.filter(([, code]) => usesProperties(code)).map(([file]) => file),
+    ).toEqual([]);
+  });
+});
