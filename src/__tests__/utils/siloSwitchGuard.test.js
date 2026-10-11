@@ -281,6 +281,7 @@ describe("the write guard once another tab has made a different veteran active",
 describe("a tab that learns another tab is switching", () => {
   it("on the switch-begin broadcast: shows the notice, drops its writes and reloads at once", async () => {
     const { page } = await bootedAsA();
+    page.session.set("vet_rate_va_raw_data", "session data for A");
     page.autoBackup.startAutoBackup();
     page.autoBackup.triggerBackup();
     // The other tab is still in the middle of its switch.
@@ -301,6 +302,8 @@ describe("a tab that learns another tab is switching", () => {
     // It does not wait for the other tab: the sooner this page is gone, the
     // sooner the page lock it holds is free.
     expect(page.reload).toHaveBeenCalledTimes(1);
+    // Its own sessionStorage goes too: after a lock, boot would keep it.
+    expect(page.session.size).toBe(0);
 
     // Storage still looks like this tab's veteran, yet the write is dropped.
     localStorage.setItem(PROFILE, NEW_PROFILE);

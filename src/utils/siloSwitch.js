@@ -422,6 +422,9 @@ function noteOtherTabSwitch() {
   if (ownsSwitch || otherTabSwitching || !appRunning) return;
   otherTabSwitching = true;
   stopAutoBackup();
+  // sessionStorage belongs to the tab, so only this tab can clear its own.
+  // After a lock the active veteran is unchanged and boot would keep it.
+  nativeSession?.clear();
   showNotice(OTHER_TAB_NOTICE);
   reloadUnlessLeaving(reloadFromOtherTab);
 }
