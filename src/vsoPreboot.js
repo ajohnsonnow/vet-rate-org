@@ -43,6 +43,7 @@ async function runPreboot() {
 
 /**
  * Resolves with the boot state once the app may load. With no veteran
- * registry that is on the next microtask, having touched no storage.
+ * registry that is within a microtask or two: the pre-boot has read the
+ * registry key, found none, and written nothing.
  */
 export const prebootReady = runPreboot();
