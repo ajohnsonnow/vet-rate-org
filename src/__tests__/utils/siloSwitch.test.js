@@ -525,6 +525,14 @@ describe("switchSilo: refusals", () => {
     });
   });
 
+  it("refuses with its own error type and a message that names nobody", async () => {
+    const { page } = await deviceWithTwoVeterans(device);
+    const error = await page.switchTo("ffffffffffff").catch((thrown) => thrown);
+    expect(error).toBeInstanceOf(page.engine.SiloSwitchError);
+    expect(error.name).toBe("SiloSwitchError");
+    expect(error.message).not.toMatch(/AB|CD|CASE-|ffffffffffff/);
+  });
+
   it("refuses while a journal exists, and from a tab another tab has left behind", async () => {
     const { page, a, b } = await deviceWithTwoVeterans(device);
 

@@ -30,9 +30,9 @@ import {
 import { readSnapshot, snapshotContext, writeSnapshot } from "./siloSnapshot";
 import { addSilo, readRegistry } from "./vsoRegistry";
 
-export const SILO_SWITCH_LOCK = "vetrate_silo_switch";
-export const SILO_CHANNEL = "vetrate-silo";
-export const SESSION_SILO_KEY = "vetrate_session_silo";
+const SILO_SWITCH_LOCK = "vetrate_silo_switch";
+const SILO_CHANNEL = "vetrate-silo";
+const SESSION_SILO_KEY = "vetrate_session_silo";
 export const STORE_TIMEOUT_MS = 15000;
 export const LOCK_WAIT_NOTICE_MS = 400;
 export const UNLOAD_GRACE_MS = 10000;
