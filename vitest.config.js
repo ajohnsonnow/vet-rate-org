@@ -113,6 +113,38 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        // S2: the switch engine and the stores it owns. Observed at 98% or
+        // above on every measure when these floors were set.
+        "src/utils/nativeStorage.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        "src/utils/siloKeyval.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        "src/utils/siloSnapshot.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        "src/utils/siloSwitch.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
+        "src/vsoPreboot.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
       },
       exclude: [
         "src/_deprecated/**",
