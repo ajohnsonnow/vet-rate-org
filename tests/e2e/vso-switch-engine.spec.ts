@@ -687,7 +687,7 @@ test.describe("VSO switch engine: a second tab (spec 3.5)", () => {
     expect(workspace.values["vet_rate_late_key"]).toBeUndefined();
   });
 
-  test("the notice never covers Quick Exit, and the panic key still works under it", async ({
+  test("a tab waiting for another tab's switch drops its writes, and triple Escape still gets out", async ({
     page,
     context,
   }) => {
@@ -702,18 +702,14 @@ test.describe("VSO switch engine: a second tab (spec 3.5)", () => {
     );
     await second.goto("/");
     await waitForApp(second);
-    await second
-      .getByRole("button", { name: /quick exit/i })
-      .first()
-      .waitFor({ state: "visible" });
 
-    // A park that takes a few seconds keeps the second tab on its notice.
+    // A park that takes several seconds keeps the switch lock held.
     await page.evaluate((id) => {
       void import("/src/utils/siloSwitch.js").then((engine) =>
         engine.switchSilo(id, {
           codec: {
             seal: async (payload: unknown) => {
-              await new Promise((resolve) => setTimeout(resolve, 6000));
+              await new Promise((resolve) => setTimeout(resolve, 8000));
               return payload;
             },
             open: async (sealed: unknown) => sealed,
@@ -722,37 +718,102 @@ test.describe("VSO switch engine: a second tab (spec 3.5)", () => {
       );
     }, b.id);
 
+    // The second tab has reloaded and is waiting its turn, with no app.
     await expect(second.locator(NOTICE)).toHaveText(
-      "Another tab is switching veterans. This tab will reload.",
+      "Another tab is switching veterans. This tab will continue when it has finished.",
     );
     await expect(second.locator(NOTICE)).toHaveAttribute("role", "alert");
+    await expect(second.locator("#main-content")).toHaveCount(0);
 
-    // Quick Exit is the topmost element at its own centre.
-    const quickExitOnTop = await second.evaluate(() => {
-      const button = document.querySelector<HTMLElement>(
-        'button[aria-label^="Quick exit"]',
-      );
-      if (!button) return "no quick exit button";
-      const box = button.getBoundingClientRect();
-      const top = document.elementFromPoint(
-        box.left + box.width / 2,
-        box.top + box.height / 2,
-      );
-      return top !== null && button.contains(top);
+    // The guard is dropping veteran writes; device keys still pass.
+    const written = await second.evaluate(() => {
+      localStorage.setItem("vet_rate_late_key", "dropped");
+      localStorage.setItem("vet-rate-theme", "dark");
+      return {
+        late: localStorage.getItem("vet_rate_late_key"),
+        theme: localStorage.getItem("vet-rate-theme"),
+      };
     });
-    expect(quickExitOnTop).toBe(true);
+    expect(written).toEqual({ late: null, theme: "dark" });
 
-    // The guard is dropping this tab's veteran writes; triple Escape still
-    // gets the veteran out.
-    await second.evaluate(() =>
-      localStorage.setItem("vet_rate_late_key", "dropped"),
-    );
-    expect(
-      await second.evaluate(() => localStorage.getItem("vet_rate_late_key")),
-    ).toBeNull();
     for (let press = 0; press < 3; press += 1) {
       await second.keyboard.press("Escape");
     }
-    await second.waitForURL(/weather\.com/, { timeout: 15_000 });
+    await second.waitForURL(/weather.com/, { timeout: 15_000 });
+  });
+
+  // A tab can be too busy to hear that a switch has begun: its own view of
+  // storage is stale and none of its handlers run. Its writes are not what
+  // protects the incoming veteran then; the page lock is. Nothing is loaded
+  // until that tab has gone, and what it wrote in the meantime is removed.
+  test("no keys are loaded while a tab that has not heard of the switch is still alive", async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === "firefox",
+      "Under Playwright's Firefox the switching tab's own reload does not complete until the busy tab is free again, so the waiting state this test checks never arises there",
+    );
+    const { a, b } = await startWithTwoVeterans(page);
+    await switchTo(page, b.id);
+    await seedReturningUser(page);
+    await plantVeteranData(page, B);
+    await switchTo(page, a.id);
+
+    const second = await context.newPage();
+    await second.goto("/");
+    await waitForApp(second);
+    // Blocks the second tab's main thread, then writes A's data the moment
+    // it is free, before any of its event handlers have run.
+    await second.evaluate(() => {
+      setTimeout(() => {
+        const until = performance.now() + 7000;
+        while (performance.now() < until) {
+          // busy
+        }
+        localStorage.setItem("vet_rate_late_key", "LATE_WRITE_FROM_A");
+        localStorage.setItem("vet_rate_veteran_profile", "LATE_WRITE_FROM_A");
+      }, 0);
+    });
+
+    const reloaded = page.waitForEvent("load");
+    await page.evaluate((id) => {
+      void import("/src/utils/siloSwitch.js").then((engine) =>
+        engine.switchSilo(id),
+      );
+    }, b.id);
+    await reloaded;
+
+    // The switching tab is back, but B's keys are not in place yet.
+    await expect(page.locator(NOTICE)).toHaveText(
+      "Another tab still has the previous veteran open. This tab will continue when that tab has reloaded or been closed.",
+    );
+    await expect(page.locator("#main-content")).toHaveCount(0);
+    const waiting = await page.evaluate((key) => {
+      const text = JSON.stringify({ ...localStorage });
+      return { journal: localStorage.getItem(key), text };
+    }, JOURNAL_KEY);
+    expect(JSON.parse(waiting.journal ?? "{}")).toEqual({
+      phase: "unparking",
+      silo: b.id,
+    });
+    expect(waiting.text).not.toContain(B.canary);
+
+    // Once the busy tab comes round it reloads, and the switch completes.
+    await waitForApp(page);
+    await waitForApp(second);
+    for (const tab of [page, second]) {
+      const workspace = await readWorkspace(tab);
+      expect(workspace.boot).toMatchObject({ mode: "vso", siloId: b.id });
+      expectOwnData(workspace, B);
+      expect(workspace.localText).not.toContain("LATE_WRITE_FROM_A");
+      expect(workspace.values["vet_rate_late_key"]).toBeUndefined();
+    }
+
+    await switchTo(page, a.id);
+    const workspace = await readWorkspace(page);
+    expectOwnData(workspace, A);
+    expect(workspace.localText).not.toContain("LATE_WRITE_FROM_A");
   });
 });
