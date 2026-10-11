@@ -731,6 +731,84 @@ describe("boot: unpark", () => {
   });
 });
 
+describe("boot: a workspace with no journal", () => {
+  // Two tabs opening a new workspace at once: a journal written by one would
+  // tell the other that a switch had begun, and they would reload each other.
+  it("writes no journal for a workspace that was never parked", async () => {
+    const { page, b } = await deviceWithTwoVeterans(device);
+    await page.switchTo(b.id);
+    const { page: first } = await bootNext(device, page);
+
+    const second = await device.reloadPage(first);
+    const state = await second.boot();
+
+    expect(state).toEqual({
+      mode: "vso",
+      siloId: b.id,
+      unparked: false,
+      lastSessionUnlocked: false,
+    });
+    expect(journalPhases(second)).toEqual([]);
+    expect(veteranData(device)).toEqual({});
+  });
+
+  // Spec 3.4 step 4 deletes the journal; a state left that way still unparks.
+  it("loads the snapshot when the keys are parked and no journal says so", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    await page.switchTo(a.id);
+    device.disk.delete("vetrate_silo_switch_journal");
+
+    const next = await device.reloadPage(page);
+    const state = await next.boot();
+
+    expect(state).toMatchObject({ unparked: true, lastSessionUnlocked: false });
+    expect(journalPhases(next)).toEqual(["unparking"]);
+    expect(journal(device)).toBeNull();
+    expect(veteranData(device)).toEqual(A_DATA);
+  });
+
+  it("keeps a key another tab wrote while the snapshot was being read", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    await page.switchTo(a.id);
+    device.disk.delete("vetrate_silo_switch_journal");
+    const next = await device.reloadPage(page);
+    device.idb.control.onConnection = () => {
+      plant(device, { vet_rate_future_x: "written meanwhile" });
+    };
+
+    const state = await next.boot();
+
+    expect(state).toMatchObject({ unparked: false, lastSessionUnlocked: true });
+    expect(veteranData(device)).toEqual({
+      vet_rate_future_x: "written meanwhile",
+    });
+    expect(journalPhases(next)).toEqual([]);
+    expect(snapshotOf(device, a)).toEqual(A_DATA);
+  });
+});
+
+describe("boot: live keys and an older snapshot", () => {
+  // The live keys are the newer copy, so the older snapshot is not even
+  // opened: one that can no longer be read must not stop the workspace.
+  it("does not open the snapshot when live keys are present", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    await page.switchTo(a.id);
+    const { page: unparked } = await bootNext(device, page);
+    const next = await device.reloadPage(unparked);
+    const open = vi.fn(async () => {
+      throw new Error("bad tag");
+    });
+
+    const state = await next.boot({
+      unlock: async () => ({ seal: async (payload) => payload, open }),
+    });
+
+    expect(state).toMatchObject({ mode: "vso", lastSessionUnlocked: true });
+    expect(open).not.toHaveBeenCalled();
+    expect(veteranData(device)).toEqual(A_DATA);
+  });
+});
+
 describe("boot: what unpark must not do", () => {
   it("never restores a device key out of a snapshot", async () => {
     const scenario = await deviceWithTwoVeterans(device);

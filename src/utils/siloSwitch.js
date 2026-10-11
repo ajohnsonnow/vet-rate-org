@@ -242,9 +242,10 @@ async function parkSilo(silo, codec) {
   }
 }
 
-async function loadSnapshot(silo, codec) {
+// Resolves the veteran's parked keys, or null if the veteran was never parked.
+async function readParked(silo, codec) {
   const stored = await readSnapshot(silo);
-  if (stored === undefined) return false;
+  if (stored === undefined) return null;
 
   const payload = await codec.open(stored, snapshotContext(silo));
   if (!isPayload(payload)) {
@@ -253,10 +254,13 @@ async function loadSnapshot(silo, codec) {
       "The parked workspace could not be read.",
     );
   }
+  return payload;
+}
+
+function restoreParked(payload) {
   for (const [key, value] of payload.entries) {
     if (!isDeviceKey(key)) nativeLocal.setItem(key, value);
   }
-  return true;
 }
 
 // Steps 3 and 4 of a switch. Safe to repeat: boot recovery runs it again for a
@@ -487,15 +491,26 @@ async function unparkActive(siloId, codec) {
 
   // No journal and keys present: the last session closed without parking.
   // Those keys are newer than the snapshot, so they stay.
-  if (!journal && veteranKeys().length > 0) {
-    return { unparked: false, lastSessionUnlocked: true };
+  const liveKeysKept = { unparked: false, lastSessionUnlocked: true };
+  if (!journal && veteranKeys().length > 0) return liveKeysKept;
+
+  const payload = await withTimeout(readParked(silo, codec));
+  if (!journal) {
+    // A workspace that was never parked has nothing to load, and gets no
+    // journal: a journal tells every other tab on this veteran that a switch
+    // has begun, and two tabs opening a new workspace would reload each other.
+    if (payload === null) {
+      return { unparked: false, lastSessionUnlocked: false };
+    }
+    // Another tab on this veteran wrote while the snapshot was being read.
+    if (veteranKeys().length > 0) return liveKeysKept;
   }
 
   writeJournal({ phase: "unparking", silo: siloId });
   removeVeteranKeys();
-  const unparked = await withTimeout(loadSnapshot(silo, codec));
+  if (payload) restoreParked(payload);
   clearJournal();
-  return { unparked, lastSessionUnlocked: false };
+  return { unparked: payload !== null, lastSessionUnlocked: false };
 }
 
 function markSession(siloId) {
