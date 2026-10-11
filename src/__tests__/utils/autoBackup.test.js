@@ -7,9 +7,11 @@
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
+  cancelPendingBackup,
   startAutoBackup,
   stopAutoBackup,
   getAllBackups,
+  triggerBackup,
 } from "../../utils/autoBackup";
 
 const MONITORED_KEY = "vet_rate_saved_claims";
@@ -136,6 +138,80 @@ describe("stopAutoBackup", () => {
     await vi.advanceTimersByTimeAsync(BACKUP_INTERVAL_MS + 500);
 
     expect(localStorage.getItem(LAST_BACKUP_KEY)).not.toBeNull();
+  });
+});
+
+// A veteran switch parks localStorage and then empties it. A backup already
+// scheduled must not fire in the middle of that, but the tab may carry on
+// afterwards (a switch can be called off), so unlike stopAutoBackup the patch
+// has to stay.
+describe("cancelPendingBackup", () => {
+  afterEach(() => {
+    stopAutoBackup();
+    localStorage.clear();
+    delete window.indexedDB;
+    vi.useRealTimers();
+  });
+
+  it("cancels a backup that is scheduled but has not started", async () => {
+    const diskStore = installFakeIndexedDB();
+    vi.useFakeTimers();
+    startAutoBackup();
+    localStorage.setItem(MONITORED_KEY, JSON.stringify({ a: 1 }));
+
+    cancelPendingBackup();
+    await vi.advanceTimersByTimeAsync(BACKUP_INTERVAL_MS + 500);
+
+    expect(localStorage.getItem(LAST_BACKUP_KEY)).toBeNull();
+    expect(diskStore.size).toBe(0);
+  });
+
+  it("cancels one scheduled directly through triggerBackup", async () => {
+    const diskStore = installFakeIndexedDB();
+    vi.useFakeTimers();
+
+    triggerBackup();
+    cancelPendingBackup();
+    await vi.advanceTimersByTimeAsync(BACKUP_INTERVAL_MS + 500);
+
+    expect(diskStore.size).toBe(0);
+  });
+
+  it("leaves the patch in place: the next monitored write schedules a backup that does fire", async () => {
+    const diskStore = installFakeIndexedDB();
+    vi.useFakeTimers();
+    startAutoBackup();
+    const patched = localStorage.setItem;
+    localStorage.setItem(MONITORED_KEY, JSON.stringify({ a: 1 }));
+
+    cancelPendingBackup();
+    expect(localStorage.setItem).toBe(patched);
+
+    localStorage.setItem(MONITORED_KEY, JSON.stringify({ a: 2 }));
+    await vi.advanceTimersByTimeAsync(BACKUP_INTERVAL_MS + 500);
+
+    expect(localStorage.getItem(LAST_BACKUP_KEY)).not.toBeNull();
+    expect(diskStore.size).toBe(1);
+  });
+
+  it("is safe to call with nothing scheduled, and twice in a row", () => {
+    expect(() => {
+      cancelPendingBackup();
+      cancelPendingBackup();
+    }).not.toThrow();
+  });
+
+  // Proves the first test is not vacuous: the same write, with no
+  // cancellation, does produce a backup.
+  it("control: without it the scheduled backup fires", async () => {
+    const diskStore = installFakeIndexedDB();
+    vi.useFakeTimers();
+    startAutoBackup();
+    localStorage.setItem(MONITORED_KEY, JSON.stringify({ a: 1 }));
+
+    await vi.advanceTimersByTimeAsync(BACKUP_INTERVAL_MS + 500);
+
+    expect(diskStore.size).toBe(1);
   });
 });
 

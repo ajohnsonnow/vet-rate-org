@@ -483,6 +483,20 @@ export const triggerBackup = () => {
 };
 
 /**
+ * Cancel a backup that triggerBackup() has scheduled but not yet started.
+ * Unlike stopAutoBackup() it leaves localStorage.setItem patched, so later
+ * writes still schedule backups. A veteran switch calls it before parking: a
+ * backup that fired mid-switch would snapshot storage while it is being
+ * emptied.
+ */
+export const cancelPendingBackup = () => {
+  if (backupTimer) {
+    clearTimeout(backupTimer);
+    backupTimer = null;
+  }
+};
+
+/**
  * Monitor localStorage changes and trigger backups
  */
 export const startAutoBackup = () => {
@@ -516,10 +530,7 @@ export const startAutoBackup = () => {
  * a veteran asked for everything to be gone.
  */
 export const stopAutoBackup = () => {
-  if (backupTimer) {
-    clearTimeout(backupTimer);
-    backupTimer = null;
-  }
+  cancelPendingBackup();
   if (originalSetItem) {
     patchLocalStorageSetItem(originalSetItem);
     originalSetItem = null;
@@ -662,6 +673,7 @@ export default {
   initAutoBackup,
   performBackup,
   triggerBackup,
+  cancelPendingBackup,
   stopAutoBackup,
   getAllBackups,
   restoreFromBackup,
