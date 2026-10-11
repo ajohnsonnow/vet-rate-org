@@ -25,27 +25,42 @@ afterEach(() => {
 
 describe("siloSnapshot", () => {
   it("keeps the legacy veteran's snapshot under the unsuffixed name and others under their own", async () => {
-    await writeSnapshot(LEGACY, PAYLOAD);
-    await writeSnapshot(OTHER, { v: 1, entries: [] });
+    await writeSnapshot(LEGACY, PAYLOAD, 3);
+    await writeSnapshot(OTHER, { v: 1, entries: [] }, 4);
 
     expect(fake.names().sort()).toEqual([LEGACY_DB, OTHER_DB].sort());
     expect(fake.records(LEGACY_DB, "snapshot")).toEqual([
-      { id: LEGACY.id, sealed: PAYLOAD },
+      { id: LEGACY.id, sealed: PAYLOAD, generation: 3 },
     ]);
     expect(fake.records(OTHER_DB, "snapshot")).toEqual([
-      { id: OTHER.id, sealed: { v: 1, entries: [] } },
+      { id: OTHER.id, sealed: { v: 1, entries: [] }, generation: 4 },
     ]);
   });
 
   it("reads back what was written, per veteran", async () => {
-    await writeSnapshot(LEGACY, PAYLOAD);
-    await writeSnapshot(OTHER, { v: 1, entries: [["k", "other"]] });
+    await writeSnapshot(LEGACY, PAYLOAD, 1);
+    await writeSnapshot(OTHER, { v: 1, entries: [["k", "other"]] }, 2);
 
-    expect(await readSnapshot(LEGACY)).toEqual(PAYLOAD);
-    expect(await readSnapshot(OTHER)).toEqual({
-      v: 1,
-      entries: [["k", "other"]],
+    expect(await readSnapshot(LEGACY)).toEqual({
+      sealed: PAYLOAD,
+      generation: 1,
     });
+    expect(await readSnapshot(OTHER)).toEqual({
+      sealed: { v: 1, entries: [["k", "other"]] },
+      generation: 2,
+    });
+  });
+
+  it("reads a record written before parks were numbered as generation 0", async () => {
+    await writeSnapshot(LEGACY, PAYLOAD);
+    delete fake.records(LEGACY_DB, "snapshot")[0].generation;
+    await writeSnapshot(OTHER, PAYLOAD, "7");
+
+    expect(await readSnapshot(LEGACY)).toEqual({
+      sealed: PAYLOAD,
+      generation: 0,
+    });
+    expect((await readSnapshot(OTHER)).generation).toBe(0);
   });
 
   it("resolves undefined for a veteran that was never parked", async () => {
@@ -53,20 +68,20 @@ describe("siloSnapshot", () => {
   });
 
   it("holds one record, overwritten by each park", async () => {
-    await writeSnapshot(LEGACY, PAYLOAD);
-    await writeSnapshot(LEGACY, { v: 1, entries: [["k", "newer"]] });
+    await writeSnapshot(LEGACY, PAYLOAD, 1);
+    await writeSnapshot(LEGACY, { v: 1, entries: [["k", "newer"]] }, 2);
 
     expect(fake.records(LEGACY_DB, "snapshot")).toHaveLength(1);
     expect(await readSnapshot(LEGACY)).toEqual({
-      v: 1,
-      entries: [["k", "newer"]],
+      sealed: { v: 1, entries: [["k", "newer"]] },
+      generation: 2,
     });
   });
 
   it("stores whatever the seal produced, binary included", async () => {
     const sealed = { iv: new Uint8Array([1, 2, 3]), ct: new ArrayBuffer(4) };
-    await writeSnapshot(OTHER, sealed);
-    const back = await readSnapshot(OTHER);
+    await writeSnapshot(OTHER, sealed, 1);
+    const { sealed: back } = await readSnapshot(OTHER);
     expect(Array.from(back.iv)).toEqual([1, 2, 3]);
     expect(back.ct.byteLength).toBe(4);
   });

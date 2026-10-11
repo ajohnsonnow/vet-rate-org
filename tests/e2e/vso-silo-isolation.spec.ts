@@ -387,14 +387,20 @@ async function inspectStorage(
       });
     // A parked workspace lists its keys in the order the browser enumerated
     // them, and Firefox does not keep that order across a reload. What is
-    // compared is what was parked, not that order.
+    // compared is what was parked, not that order. Nor the number of the park
+    // that wrote the record: it goes up with every park (spec section 3.4
+    // step 8, amended 2026-10-11) and is not the veteran's data.
     const inKeyOrder = (record: unknown) => {
-      const parked = record as { sealed?: { entries?: [string, string][] } };
+      const parked = record as {
+        sealed?: { entries?: [string, string][] };
+        generation?: number;
+      };
       if (!Array.isArray(parked?.sealed?.entries)) return record;
       const entries = [...parked.sealed.entries].sort(([a], [b]) =>
         a < b ? -1 : a > b ? 1 : 0,
       );
-      return { ...parked, sealed: { ...parked.sealed, entries } };
+      const { generation: _parkNumber, ...whatWasParked } = parked;
+      return { ...whatWasParked, sealed: { ...parked.sealed, entries } };
     };
     const digestOf = async (text: string) => {
       const bytes = await crypto.subtle.digest(

@@ -451,10 +451,56 @@ test.describe("VSO switch engine", () => {
       siloId: a.id,
       unparked: false,
       lastSessionUnlocked: true,
+      lastSessionReplaced: false,
     });
     expect(workspace.values["vet_rate_future_x"]).toBe(
       "written after the last park",
     );
+  });
+
+  // A browser writes localStorage to disk some time after the page asked, and
+  // the snapshot at once. Killed soon after a lock, it starts again with
+  // localStorage as it was before the edit and the lock: no journal, the old
+  // keys, the old park number. That state is put in place here by hand; the
+  // kill itself was run separately (see ADR-012 section 6, decision 11).
+  test("a lock survives the browser stopping before localStorage was saved", async ({
+    page,
+  }) => {
+    const { a } = await startWithTwoVeterans(page);
+    const beforeEdit = await page.evaluate(() =>
+      Object.entries({ ...localStorage }),
+    );
+    await page.evaluate(() =>
+      localStorage.setItem("vet_rate_future_y", "edited, then locked"),
+    );
+    await switchTo(page, a.id);
+    expect(
+      await page.evaluate(() => localStorage.getItem("vet_rate_future_y")),
+    ).toBe("edited, then locked");
+
+    const loaded = page.waitForEvent("load");
+    await page
+      .evaluate((entries) => {
+        localStorage.clear();
+        for (const [key, value] of entries) localStorage.setItem(key, value);
+        sessionStorage.clear();
+        location.reload();
+      }, beforeEdit)
+      .catch(() => undefined);
+    await loaded;
+    await waitForApp(page);
+
+    const workspace = await readWorkspace(page);
+    expect(workspace.boot).toMatchObject({
+      mode: "vso",
+      siloId: a.id,
+      unparked: true,
+      lastSessionUnlocked: false,
+      lastSessionReplaced: true,
+    });
+    expect(workspace.values["vet_rate_future_y"]).toBe("edited, then locked");
+    expectOwnData(workspace, A);
+    expect(workspace.journal).toBeNull();
   });
 });
 

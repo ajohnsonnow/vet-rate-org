@@ -615,8 +615,10 @@ describe("the encryption seam", () => {
     expect(codec.seal.mock.calls[0][1]).toEqual(context);
     expect(codec.open.mock.calls[0][1]).toEqual(context);
     const [record] = device.idb.records(SNAPSHOT_DB, "snapshot");
-    expect(Object.keys(record)).toEqual(["id", "sealed"]);
+    // The park's number sits beside the sealed value, readable without it.
+    expect(Object.keys(record)).toEqual(["id", "sealed", "generation"]);
     expect(record.id).toBe(a.id);
+    expect(record.generation).toBe(1);
     expect(record.sealed).toEqual({ wrapped: expect.any(String) });
 
     // Back to A through boot's unlock step, which supplies the pair.
@@ -672,6 +674,7 @@ describe("boot: unpark", () => {
       siloId: b.id,
       unparked: false,
       lastSessionUnlocked: false,
+      lastSessionReplaced: false,
     });
     expect(journal(device)).toBeNull();
     expect(veteranData(device)).toEqual({});
@@ -733,6 +736,7 @@ describe("boot: unpark", () => {
       siloId: a.id,
       unparked: false,
       lastSessionUnlocked: true,
+      lastSessionReplaced: false,
     });
     expect(veteranData(device)).toEqual(live);
     expect(snapshotOf(device, a)).toEqual(A_DATA);
@@ -756,6 +760,7 @@ describe("boot: a workspace with no journal", () => {
       siloId: b.id,
       unparked: false,
       lastSessionUnlocked: false,
+      lastSessionReplaced: false,
     });
     expect(journalPhases(second)).toEqual([]);
     expect(veteranData(device)).toEqual({});
@@ -950,8 +955,9 @@ describe("the page lock: no keys are loaded while an old page is alive", () => {
 });
 
 describe("boot: live keys and an older snapshot", () => {
-  // The live keys are the newer copy, so the older snapshot is not even
-  // opened: one that can no longer be read must not stop the workspace.
+  // The live keys are the newer copy, so the older snapshot is read for its
+  // park number and no further: one that can no longer be opened must not
+  // stop the workspace.
   it("does not open the snapshot when live keys are present", async () => {
     const { page, a } = await deviceWithTwoVeterans(device);
     await page.switchTo(a.id);

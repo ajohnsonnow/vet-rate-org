@@ -51,17 +51,29 @@ async function withSnapshotStore(silo, mode, run) {
   }
 }
 
-/** Overwrites the veteran's single parked-storage record. */
-export async function writeSnapshot(silo, sealed) {
+/**
+ * Overwrites the veteran's single parked-storage record. `generation` is the
+ * number of the park that wrote it (siloSwitch.js, "Park generations"); it is
+ * stored beside the sealed value, in the clear, so it can be read without
+ * opening the value.
+ */
+export async function writeSnapshot(silo, sealed, generation) {
   await withSnapshotStore(silo, "readwrite", (store) =>
-    store.put({ id: silo.id, sealed }),
+    store.put({ id: silo.id, sealed, generation }),
   );
 }
 
-/** Resolves the sealed value, or undefined when the veteran was never parked. */
+/**
+ * Resolves `{sealed, generation}`, or undefined when the veteran was never
+ * parked. A record written before parks were numbered reads as generation 0.
+ */
 export async function readSnapshot(silo) {
   const record = await withSnapshotStore(silo, "readonly", (store) =>
     store.get(silo.id),
   );
-  return record?.sealed;
+  if (record === undefined) return undefined;
+  return {
+    sealed: record.sealed,
+    generation: Number.isSafeInteger(record.generation) ? record.generation : 0,
+  };
 }

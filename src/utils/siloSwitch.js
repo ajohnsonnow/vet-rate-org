@@ -18,6 +18,17 @@
  * keys are never in localStorage while a page that booted on another veteran
  * is still alive, whether or not that page has heard about the switch yet.
  *
+ * Park generations. localStorage is not written to disk at once, and a
+ * snapshot is. If the browser dies soon after a park, the next start can find
+ * localStorage as it was before the park: the old keys, no journal. Kept, they
+ * would be parked over the newer snapshot at the next lock. So every park is
+ * numbered. The number is written to a device key in localStorage first and
+ * into the snapshot record second, which means localStorage can only be
+ * behind a snapshot's number if it lost the writes of that park, and with
+ * them everything written since. Boot keeps live keys only when the snapshot
+ * is not ahead in that way; when it is, the snapshot is the newer copy and is
+ * loaded instead.
+ *
  * Encryption seam: park and unpark take a `{seal, open}` pair. Here it is
  * the identity; per-veteran encryption (docs/VSO_ENCRYPTION_BRIEF.md) supplies
  * the real pair from the unlock step of bootSilo.
@@ -30,6 +41,7 @@ import { getLoadedScope } from "./siloDb";
 import { markSiloMigrated } from "./siloKeyval";
 import {
   ACTIVE_SILO_KEY,
+  SILO_PARK_GENERATION_KEY,
   SILO_SWITCH_JOURNAL_KEY,
   VSO_REGISTRY_KEY,
   isDeviceKey,
@@ -236,6 +248,18 @@ function findSilo(registry, id) {
   return registry.silos.find((entry) => entry.id === id);
 }
 
+// The number of the latest park this localStorage knows of; 0 before any.
+function readGeneration() {
+  const value = Number(nativeLocal.getItem(SILO_PARK_GENERATION_KEY));
+  return Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+
+function noteGeneration(generation) {
+  if (generation > readGeneration()) {
+    nativeLocal.setItem(SILO_PARK_GENERATION_KEY, String(generation));
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Park and unpark
 // ---------------------------------------------------------------------------
@@ -275,12 +299,16 @@ function samePayload(a, b) {
 async function parkSilo(silo, codec) {
   const payload = capturePayload();
   const context = snapshotContext(silo);
-  await writeSnapshot(silo, await codec.seal(payload, context));
+  // localStorage first and the snapshot second, never the other way round:
+  // see "Park generations" at the top of this file.
+  const generation = readGeneration() + 1;
+  nativeLocal.setItem(SILO_PARK_GENERATION_KEY, String(generation));
+  await writeSnapshot(silo, await codec.seal(payload, context), generation);
 
   const stored = await readSnapshot(silo);
   const readBack =
-    stored === undefined ? null : await codec.open(stored, context);
-  if (!samePayload(readBack, payload)) {
+    stored === undefined ? null : await codec.open(stored.sealed, context);
+  if (stored?.generation !== generation || !samePayload(readBack, payload)) {
     throw new SiloSwitchError(
       "PARK_VERIFY_FAILED",
       "The parked workspace did not read back as written.",
@@ -288,19 +316,31 @@ async function parkSilo(silo, codec) {
   }
 }
 
-// Resolves the veteran's parked keys, or null if the veteran was never parked.
-async function readParked(silo, codec) {
-  const stored = await readSnapshot(silo);
-  if (stored === undefined) return null;
-
-  const payload = await codec.open(stored, snapshotContext(silo));
+async function openParked(stored, silo, codec) {
+  const payload = await codec.open(stored.sealed, snapshotContext(silo));
   if (!isPayload(payload)) {
     throw new SiloSwitchError(
       "SNAPSHOT_UNREADABLE",
       "The parked workspace could not be read.",
     );
   }
-  return payload;
+  return { payload, generation: stored.generation };
+}
+
+// Resolves the veteran's parked keys and the number of the park that wrote
+// them, or null if the veteran was never parked.
+async function readParked(silo, codec) {
+  const stored = await readSnapshot(silo);
+  return stored === undefined ? null : openParked(stored, silo, codec);
+}
+
+// True when localStorage already holds exactly the parked veteran keys.
+function liveKeysMatch(payload) {
+  const parked = payload.entries.filter(([key]) => !isDeviceKey(key));
+  return (
+    parked.length === veteranKeys().length &&
+    parked.every(([key, value]) => nativeLocal.getItem(key) === value)
+  );
 }
 
 function restoreParked(payload) {
@@ -522,22 +562,51 @@ function recoverJournal(reload) {
 const LIVE_KEYS_KEPT = Object.freeze({
   unparked: false,
   lastSessionUnlocked: true,
+  lastSessionReplaced: false,
+});
+const NOTHING_TO_LOAD = Object.freeze({
+  unparked: false,
+  lastSessionUnlocked: false,
+  lastSessionReplaced: false,
 });
 
 // Puts the parked keys in place. Every page still running the app booted on
 // keys that have since been parked; their writes are dropped, but they can
 // still read. So nothing is loaded until the page lock shows they are gone.
-function loadParked(siloId, payload, hadJournal) {
+//
+// `replaceLive` is the case where live keys are present but localStorage is
+// behind the snapshot's park: the keys are older than the snapshot.
+function loadParked(siloId, parked, { hadJournal, replaceLive = false }) {
   return withLock(PAGE_LOCK, PAGE_WAIT_NOTICE, () => {
-    // Without a journal, another tab on this veteran may have written while
-    // the snapshot was being read. Its keys are the newer ones.
-    if (!hadJournal && veteranKeys().length > 0) return LIVE_KEYS_KEPT;
+    const live = veteranKeys().length > 0;
+    if (!hadJournal && live) {
+      // Without a journal, another tab on this veteran may have written while
+      // the snapshot was being read. Its keys are the newer ones.
+      if (!replaceLive) return LIVE_KEYS_KEPT;
+      // Another tab's boot got here first and has brought localStorage up to
+      // date; whatever is live now was written after that.
+      if (parked.generation <= readGeneration()) return LIVE_KEYS_KEPT;
+      // localStorage lost the park's bookkeeping but not the keys it parked.
+      if (liveKeysMatch(parked.payload)) {
+        noteGeneration(parked.generation);
+        return NOTHING_TO_LOAD;
+      }
+    }
 
     writeJournal({ phase: "unparking", silo: siloId });
     removeVeteranKeys();
-    if (payload) restoreParked(payload);
+    if (parked) {
+      restoreParked(parked.payload);
+      // Before the journal goes: no journal must mean localStorage knows of
+      // every park whose snapshot it has loaded.
+      noteGeneration(parked.generation);
+    }
     clearJournal();
-    return { unparked: payload !== null, lastSessionUnlocked: false };
+    return {
+      unparked: parked !== null,
+      lastSessionUnlocked: false,
+      lastSessionReplaced: !hadJournal && live,
+    };
   });
 }
 
@@ -555,19 +624,25 @@ async function unparkActive(siloId, codec) {
   const unparking = journal?.phase === "unparking" && journal.silo === siloId;
   if (journal && !unparking) return "restart";
 
-  // No journal and keys present: the last session closed without parking.
-  // Those keys are newer than the snapshot, so they stay, and the snapshot is
-  // not even opened.
-  if (!journal && veteranKeys().length > 0) return LIVE_KEYS_KEPT;
+  // No journal and keys present: the last session closed without parking, or
+  // so localStorage says. It is believed only if it knows of this veteran's
+  // latest park (see "Park generations"). Then the keys are newer than the
+  // snapshot and stay, and the snapshot is read for its number but not opened.
+  if (!journal && veteranKeys().length > 0) {
+    const stored = await withTimeout(readSnapshot(silo));
+    if (stored === undefined || stored.generation <= readGeneration()) {
+      return LIVE_KEYS_KEPT;
+    }
+    const newer = await withTimeout(openParked(stored, silo, codec));
+    return loadParked(siloId, newer, { hadJournal: false, replaceLive: true });
+  }
 
-  const payload = await withTimeout(readParked(silo, codec));
+  const parked = await withTimeout(readParked(silo, codec));
   // A workspace that was never parked has nothing to load, and gets no
   // journal: a journal tells every other tab on this veteran that a switch
   // has begun, and two tabs opening a new workspace would reload each other.
-  if (!journal && payload === null) {
-    return { unparked: false, lastSessionUnlocked: false };
-  }
-  return loadParked(siloId, payload, journal !== null);
+  if (!journal && parked === null) return NOTHING_TO_LOAD;
+  return loadParked(siloId, parked, { hadJournal: journal !== null });
 }
 
 function markSession(siloId) {
@@ -637,8 +712,12 @@ function registryPresent() {
 /**
  * Runs before any app module loads. Resolves one of:
  * - `{mode:"single"}`: no registry, nothing was touched;
- * - `{mode:"vso", siloId, unparked, lastSessionUnlocked}`: the active
- *   veteran's keys are in localStorage and the app may load;
+ * - `{mode:"vso", siloId, unparked, lastSessionUnlocked, lastSessionReplaced}`:
+ *   the active veteran's keys are in localStorage and the app may load.
+ *   `lastSessionUnlocked` means the last session closed without locking and
+ *   its keys were kept. `lastSessionReplaced` means the keys it left were
+ *   older than the last locked state, because the browser stopped before it
+ *   had saved them, and that locked state was loaded in their place;
  * - `{mode:"blocked", reason}`: the workspace could not be opened, a notice is
  *   showing, and the app must not load;
  * - `{mode:"reloading"}`: the page is reloading.

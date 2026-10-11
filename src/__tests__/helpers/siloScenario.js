@@ -40,6 +40,7 @@ export const DEVICE_DATA = {
 };
 
 export const SNAPSHOT_DB = "VetRate_SiloSnapshot";
+export const GENERATION_KEY = "vetrate_silo_park_generation";
 export const KEYVAL_DB = "keyval-store";
 export const MARKER = "vet_rate_migrated_to_indexeddb";
 export const NOTICE_SELECTOR = "[data-vetrate-silo-notice]";
@@ -69,10 +70,28 @@ export function journalPhases(page) {
     .map(([, , value]) => JSON.parse(value).phase);
 }
 
-export function snapshotOf(device, silo) {
+function snapshotRecord(device, silo) {
   const name = silo.legacy ? SNAPSHOT_DB : `${SNAPSHOT_DB}__s_${silo.id}`;
-  const [record] = device.idb.records(name, "snapshot");
+  return device.idb.records(name, "snapshot")[0];
+}
+
+export function snapshotOf(device, silo) {
+  const record = snapshotRecord(device, silo);
   return record ? Object.fromEntries(record.sealed.entries) : undefined;
+}
+
+/** The number of the park that wrote the veteran's snapshot. */
+export function snapshotGeneration(device, silo) {
+  return snapshotRecord(device, silo)?.generation;
+}
+
+/**
+ * Puts an earlier copy of localStorage back: what a browser that was killed
+ * before it had written localStorage to disk finds when it starts again.
+ */
+export function rollBackStorage(device, saved) {
+  device.disk.clear();
+  for (const [key, value] of saved) device.disk.set(key, value);
 }
 
 export function deleteRecord(device, database, store, key) {
@@ -110,6 +129,20 @@ export async function bootNext(device, page, options) {
     state = await next.boot(options);
   }
   return { page: next, state };
+}
+
+/**
+ * A browser started again: every earlier page is gone and so is its
+ * sessionStorage. Boots the first page, following any reload boot asks for.
+ */
+export async function restartBrowser(device, options) {
+  let page = await device.openPage();
+  let state = await page.boot(options);
+  for (let hops = 0; state.mode === "reloading" && hops < 3; hops += 1) {
+    page = await device.reloadPage(page);
+    state = await page.boot(options);
+  }
+  return { page, state };
 }
 
 /** Visits A and B in turn and checks each still has exactly its own data. */
