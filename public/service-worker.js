@@ -4,6 +4,11 @@
  * Strategy:
  *   - **Navigation requests** (HTML): network-first → cache fallback → /offline.html.
  *     Keeps users on a fresh build when the network is up; falls back gracefully when not.
+ *     The app shell has ONE cache entry, /index.html. It is written at install
+ *     and replaced by every later successful navigation to the app, so an
+ *     offline start always gets the newest shell this device has seen. An
+ *     older shell must never be served in its place: it would run an older
+ *     build of the app against storage a newer build has already changed.
  *   - **Hashed static assets** (/assets/, /images/, /favicon.*): cache-first.
  *     Vite emits content-hashed filenames so cache entries are effectively immutable.
  *   - **Cross-origin requests**: pass through untouched. Critical for the
@@ -28,19 +33,58 @@
  * Closes finding #27 in docs/AUDIT_FINDINGS.md.
  */
 
-const CACHE_VERSION = "vetrate-v2";
+const CACHE_VERSION = "vetrate-v3";
 const OFFLINE_URL = "/offline.html";
+const SHELL_URL = "/index.html";
 
 // App shell — the minimum needed to render the offline page and the SPA root.
 // Hashed JS/CSS bundles are NOT listed here; they're cached lazily on first
-// fetch because their names are build-output dependent.
+// fetch because their names are build-output dependent. "/" is not listed
+// either: it is the same document as SHELL_URL, and a second copy that no
+// navigation refreshes is how an offline start came to serve an old build.
 const PRECACHE_URLS = [
-  "/",
-  "/index.html",
+  SHELL_URL,
   OFFLINE_URL,
   "/manifest.json",
   "/favicon.ico",
 ];
+
+// A navigation to the single-page app, as opposed to a document the server
+// holds under its own name (the offline page, a legal page, a PDF form).
+function isAppShellRequest(url) {
+  const lastSegment = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
+  return url.pathname === SHELL_URL || !lastSegment.includes(".");
+}
+
+function isHtml(response) {
+  return (response.headers.get("content-type") || "").includes("text/html");
+}
+
+async function respondToNavigation(event, url) {
+  const { request } = event;
+  const cache = await caches.open(CACHE_VERSION);
+  const forShell = isAppShellRequest(url);
+  let fresh;
+  try {
+    fresh = await fetch(request);
+  } catch {
+    const cached = await cache.match(forShell ? SHELL_URL : request);
+    return (
+      cached ||
+      (await cache.match(OFFLINE_URL)) ||
+      new Response("Offline", { status: 503, statusText: "Offline" })
+    );
+  }
+  // Keep the newest shell for the next offline start. Only a successful HTML
+  // answer to an app navigation is the shell; an error page or another
+  // document must not take its place.
+  if (forShell && fresh.ok && isHtml(fresh)) {
+    const copy = fresh.clone();
+    // A cache that is full or unavailable must not fail the navigation.
+    event.waitUntil(cache.put(SHELL_URL, copy).catch(() => {}));
+  }
+  return fresh;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -111,26 +155,7 @@ self.addEventListener("fetch", (event) => {
 
   // 5. Navigation requests → network-first with offline fallback.
   if (request.mode === "navigate") {
-    event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(request);
-          // Cache the latest index.html so a future offline navigation
-          // gets the real shell, not just the static fallback.
-          const cache = await caches.open(CACHE_VERSION);
-          cache.put("/index.html", fresh.clone()).catch(() => {});
-          return fresh;
-        } catch {
-          const cache = await caches.open(CACHE_VERSION);
-          return (
-            (await cache.match(request)) ||
-            (await cache.match("/index.html")) ||
-            (await cache.match(OFFLINE_URL)) ||
-            new Response("Offline", { status: 503, statusText: "Offline" })
-          );
-        }
-      })(),
-    );
+    event.respondWith(respondToNavigation(event, url));
     return;
   }
 
