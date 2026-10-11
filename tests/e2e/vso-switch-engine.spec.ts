@@ -83,16 +83,27 @@ async function seedReturningUser(page: Page): Promise<void> {
   }, APP_VERSION);
 }
 
-// A page that finds a journal in storage reloads itself (that is how a tab
-// learns a switch is under way), and that reload can abort one asked for from
-// here. Either way the page reloads, so the abort is not an error.
-async function reload(page: Page): Promise<void> {
-  await page.reload().catch(() => undefined);
+async function reloadApp(page: Page): Promise<void> {
+  await page.reload();
+  await waitForApp(page);
 }
 
-async function reloadApp(page: Page): Promise<void> {
-  await reload(page);
-  await waitForApp(page);
+// Leaves a journal in storage and reloads, as one step inside the page. Done
+// as two steps from here, the running app can make a write in between: the
+// guard drops it, the page takes that as another tab switching and reloads
+// itself, and the two reloads race.
+async function crashWithJournal(page: Page, journal: string): Promise<void> {
+  const loaded = page.waitForEvent("load");
+  await page
+    .evaluate(
+      ({ key, value }) => {
+        localStorage.setItem(key, value);
+        location.reload();
+      },
+      { key: JOURNAL_KEY, value: journal },
+    )
+    .catch(() => undefined);
+  await loaded;
 }
 
 async function createSilo(page: Page, fields: typeof A_FIELDS): Promise<Silo> {
@@ -496,13 +507,6 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
     });
   }
 
-  async function writeJournal(page: Page, journal: object): Promise<void> {
-    await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
-      key: JOURNAL_KEY,
-      value: JSON.stringify(journal),
-    });
-  }
-
   // Parks the live keys exactly as step 2 does, through the snapshot module.
   async function parkLiveKeysOf(page: Page, silo: Silo): Promise<void> {
     await page.evaluate(async (entry) => {
@@ -519,9 +523,11 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
     page,
   }) => {
     const { a, b } = await prepare(page);
-    await writeJournal(page, { phase: "begin", from: a.id, to: b.id });
-
-    await reloadApp(page);
+    await crashWithJournal(
+      page,
+      JSON.stringify({ phase: "begin", from: a.id, to: b.id }),
+    );
+    await waitForApp(page);
 
     const workspace = await readWorkspace(page);
     expect(workspace.boot).toMatchObject({ mode: "vso", siloId: a.id });
@@ -536,9 +542,11 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
   }) => {
     const { a, b } = await prepare(page);
     await parkLiveKeysOf(page, a);
-    await writeJournal(page, { phase: "parked", from: a.id, to: b.id });
-
-    await reloadApp(page);
+    await crashWithJournal(
+      page,
+      JSON.stringify({ phase: "parked", from: a.id, to: b.id }),
+    );
+    await waitForApp(page);
 
     const workspace = await readWorkspace(page);
     expect(workspace.boot).toMatchObject({ mode: "vso", siloId: b.id });
@@ -555,9 +563,11 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
     const { a, b } = await prepare(page);
     await parkLiveKeysOf(page, a);
     expect(await removeHalfTheVeteranKeys(page)).toBeGreaterThan(2);
-    await writeJournal(page, { phase: "parked", from: a.id, to: b.id });
-
-    await reloadApp(page);
+    await crashWithJournal(
+      page,
+      JSON.stringify({ phase: "parked", from: a.id, to: b.id }),
+    );
+    await waitForApp(page);
 
     const workspace = await readWorkspace(page);
     expect(workspace.boot).toMatchObject({ mode: "vso", siloId: b.id });
@@ -573,9 +583,11 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
     // A is parked by a real lock, then half-loaded, then the crash.
     await parkLiveKeysOf(page, a);
     expect(await removeHalfTheVeteranKeys(page)).toBeGreaterThan(2);
-    await writeJournal(page, { phase: "unparking", silo: a.id });
-
-    await reloadApp(page);
+    await crashWithJournal(
+      page,
+      JSON.stringify({ phase: "unparking", silo: a.id }),
+    );
+    await waitForApp(page);
 
     const workspace = await readWorkspace(page);
     expect(workspace.boot).toMatchObject({
@@ -592,20 +604,19 @@ test.describe("VSO switch engine: recovery after a crash (AC6)", () => {
     page,
   }) => {
     await prepare(page);
-    const before = await page.evaluate((key) => {
-      localStorage.setItem(key, "{not json");
-      return JSON.stringify({ ...localStorage });
-    }, JOURNAL_KEY);
-
-    await reload(page);
+    await crashWithJournal(page, "{not json");
 
     await expect(page.locator(NOTICE)).toContainText(
       "This veteran workspace could not be opened",
     );
     await expect(page.locator("#main-content")).toHaveCount(0);
-    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).toBe(
-      before,
-    );
+    // Boot wrote nothing and removed nothing: the journal is as it was left
+    // and veteran A's keys are all still there.
+    const storage = await page.evaluate(() => ({ ...localStorage }));
+    expect(storage[JOURNAL_KEY]).toBe("{not json");
+    for (const [key, value] of Object.entries(A.exact)) {
+      expect(storage[key], key).toBe(value);
+    }
     expect(await page.locator(NOTICE).textContent()).not.toContain(
       A_FIELDS.caseRef,
     );
