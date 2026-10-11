@@ -145,6 +145,12 @@ export default defineConfig({
           functions: 95,
           lines: 95,
         },
+        "src/utils/serviceWorkerRegistration.js": {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95,
+        },
       },
       exclude: [
         "src/_deprecated/**",

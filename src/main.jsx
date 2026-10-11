@@ -16,6 +16,7 @@
 // Must stay the first import: see the note at the top of vsoPreboot.js.
 import { prebootReady } from "./vsoPreboot";
 import { isVaApiEnabled } from "./config/vaAuth";
+import { registerServiceWorkerAfter } from "./utils/serviceWorkerRegistration";
 import {
   checkSystemCapabilities,
   renderBrowserWarning,
@@ -43,27 +44,6 @@ function showLoadFailure(error) {
     root.textContent =
       "Vet-Rate.org could not finish loading. Check your connection and reload the page.";
   }
-}
-
-// Handles the service worker's "updatefound" event. Extracted to module scope
-// (rather than nested inline) to keep function nesting within lint limits.
-function handleServiceWorkerUpdateFound(reg) {
-  const installing = reg.installing;
-  if (!installing) return;
-  installing.addEventListener("statechange", () => {
-    if (
-      installing.state === "installed" &&
-      navigator.serviceWorker.controller
-    ) {
-      window.dispatchEvent(
-        new CustomEvent("sw-update-available", {
-          detail: {
-            accept: () => installing.postMessage({ type: "SKIP_WAITING" }),
-          },
-        }),
-      );
-    }
-  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -116,44 +96,15 @@ if (!capabilityResults.passed) {
     window.history.replaceState(null, "", "/");
   }
 
-  loadApp({ isOAuthCallback, isSandboxTest }).catch(showLoadFailure);
+  const appRendered = loadApp({ isOAuthCallback, isSandboxTest });
+  appRendered.catch(showLoadFailure);
 
-  // Register the service worker for offline shell (Sprint 5 / pwa-privacy).
-  // Production-only — dev mode bypasses the SW so HMR works correctly. The
-  // SW lives at public/service-worker.js and caches /index.html + core
-  // assets so the veteran can reach their saved data on a flaky network.
-  if (
-    import.meta.env.PROD &&
-    typeof navigator !== "undefined" &&
-    "serviceWorker" in navigator
-  ) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("/service-worker.js")
-        .then((reg) => {
-          // eslint-disable-next-line no-console
-          console.log("[SW] registered:", reg.scope);
-
-          // Detect new SW installs and surface an "Update available" signal.
-          // The SW intentionally does NOT auto-skipWaiting, so the page must
-          // accept the update by posting { type: "SKIP_WAITING" }. We dispatch
-          // a CustomEvent any component (e.g. a toast) can subscribe to.
-          reg.addEventListener("updatefound", () =>
-            handleServiceWorkerUpdateFound(reg),
-          );
-        })
-        .catch((err) => {
-          console.warn("[SW] registration failed:", err.message);
-        });
-
-      // After the SW activates a new version, reload once so the new bundle
-      // is the one running. Guarded so it only fires after a real change.
-      let reloaded = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (reloaded) return;
-        reloaded = true;
-        window.location.reload();
-      });
-    });
+  // Register the service worker for the offline shell (Sprint 5 /
+  // pwa-privacy), once the app is on screen. Production only: dev mode
+  // bypasses the worker so HMR works correctly. The worker lives at
+  // public/service-worker.js and caches /index.html plus core assets, so the
+  // veteran can reach their saved data on a flaky network.
+  if (import.meta.env.PROD) {
+    registerServiceWorkerAfter(appRendered);
   }
 }

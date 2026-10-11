@@ -32,6 +32,7 @@ const PREBOOT_GRAPH = [
   "utils/importProgressMarker.js",
   "utils/nativeStorage.js",
   "utils/safetyRedirect.js",
+  "utils/serviceWorkerRegistration.js",
   "utils/siloDb.js",
   "utils/siloKeyval.js",
   "utils/siloScope.js",
