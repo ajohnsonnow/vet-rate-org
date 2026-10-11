@@ -1,37 +1,57 @@
 /**
- * Minimal Web Locks stand-in: exclusive, first-come-first-served locks by
- * name, held until the callback's promise settles. `owner` tags a request so
- * a test can drop everything a "page" holds or has queued, the way a browser
- * does when that page unloads.
+ * Minimal Web Locks stand-in: exclusive and shared locks by name, granted in
+ * the order they were asked for and held until the callback's promise
+ * settles. A shared request is granted alongside other shared holders; an
+ * exclusive one waits until nothing is held, and whatever was asked for after
+ * it waits behind it.
+ *
+ * `owner` tags a request so a test can drop everything a "page" holds or has
+ * queued, the way a browser does when that page unloads.
  */
 export function createFakeLocks() {
-  const queues = new Map();
+  const locks = new Map();
+
+  function stateOf(name) {
+    if (!locks.has(name)) locks.set(name, { held: [], queue: [] });
+    return locks.get(name);
+  }
+
+  function canGrant(state, request) {
+    if (state.held.length === 0) return true;
+    return (
+      request.mode === "shared" &&
+      state.held.every((holder) => holder.mode === "shared")
+    );
+  }
 
   function pump(name) {
-    const queue = queues.get(name);
-    const next = queue?.[0];
-    if (!next || next.running) return;
-    next.running = true;
-    const finish = () => {
-      if (queue[0] === next) {
-        queue.shift();
-        pump(name);
-      }
-    };
-    Promise.resolve()
-      .then(() => next.callback({ name, mode: "exclusive" }))
-      .then(next.resolve, next.reject)
-      .finally(finish);
+    const state = stateOf(name);
+    while (state.queue.length > 0 && canGrant(state, state.queue[0])) {
+      const request = state.queue.shift();
+      state.held.push(request);
+      const release = () => {
+        const index = state.held.indexOf(request);
+        if (index !== -1) {
+          state.held.splice(index, 1);
+          pump(name);
+        }
+      };
+      Promise.resolve()
+        .then(() => request.callback({ name, mode: request.mode }))
+        .then(request.resolve, request.reject)
+        .finally(release);
+    }
   }
 
   function manager(owner) {
     return {
-      request(name, callback) {
+      request(name, optionsOrCallback, maybeCallback) {
+        const callback = maybeCallback ?? optionsOrCallback;
+        const mode = maybeCallback
+          ? (optionsOrCallback.mode ?? "exclusive")
+          : "exclusive";
         return new Promise((resolve, reject) => {
-          if (!queues.has(name)) queues.set(name, []);
-          queues
-            .get(name)
-            .push({ owner, callback, resolve, reject, running: false });
+          stateOf(name).queue.push({ owner, mode, callback, resolve, reject });
           pump(name);
         });
       },
@@ -40,14 +60,14 @@ export function createFakeLocks() {
 
   return {
     manager,
-    held: (name) => queues.get(name)?.[0]?.running === true,
-    waiting: (name) => Math.max((queues.get(name)?.length ?? 0) - 1, 0),
+    held: (name) => stateOf(name).held.length > 0,
+    holders: (name) =>
+      stateOf(name).held.map(({ owner, mode }) => ({ owner, mode })),
+    waiting: (name) => stateOf(name).queue.length,
     releaseOwner(owner) {
-      for (const [name, queue] of queues) {
-        queues.set(
-          name,
-          queue.filter((entry) => entry.owner !== owner),
-        );
+      for (const [name, state] of locks) {
+        state.held = state.held.filter((request) => request.owner !== owner);
+        state.queue = state.queue.filter((request) => request.owner !== owner);
         pump(name);
       }
     },

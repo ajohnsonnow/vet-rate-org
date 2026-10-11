@@ -72,6 +72,7 @@ describe("with no veteran registry", () => {
     expect(page.session.get("vet_rate_va_raw_data")).toBe("kept");
     expect(device.idb.control.opened).toEqual([]);
     expect(device.locks.held("vetrate_silo_switch")).toBe(false);
+    expect(device.locks.held("vetrate_silo_page")).toBe(false);
     expect(page.reload).not.toHaveBeenCalled();
     expect(document.body.children).toHaveLength(0);
   });
@@ -372,7 +373,7 @@ describe("switchSilo: a pending auto-backup", () => {
       reload: page.reload,
       codec: slow,
     });
-    await vi.advanceTimersByTimeAsync(3000 + page.engine.UNLOAD_GRACE_MS);
+    await vi.advanceTimersByTimeAsync(3000);
     await switching;
 
     expect(backedUpDuringPark).toBe(false);
@@ -780,8 +781,10 @@ describe("boot: a workspace with no journal", () => {
     await page.switchTo(a.id);
     device.disk.delete("vetrate_silo_switch_journal");
     const next = await device.reloadPage(page);
-    device.idb.control.onConnection = () => {
-      plant(device, { vet_rate_future_x: "written meanwhile" });
+    device.idb.control.onConnection = (_connection, name) => {
+      if (name === SNAPSHOT_DB) {
+        plant(device, { vet_rate_future_x: "written meanwhile" });
+      }
     };
 
     const state = await next.boot();
@@ -792,6 +795,157 @@ describe("boot: a workspace with no journal", () => {
     });
     expect(journalPhases(next)).toEqual([]);
     expect(snapshotOf(device, a)).toEqual(A_DATA);
+  });
+});
+
+const PAGE_LOCK = "vetrate_silo_page";
+
+// A page in another tab whose app is still running: it holds the page lock
+// until the returned function is called, which is that page going away.
+function pageStillOpenElsewhere() {
+  let close;
+  device.locks.manager("page in another tab").request(
+    PAGE_LOCK,
+    { mode: "shared" },
+    () =>
+      new Promise((resolve) => {
+        close = resolve;
+      }),
+  );
+  return () => close();
+}
+
+describe("the page lock: who holds it", () => {
+  it("is held, shared, by a page that booted in VSO mode, until that page is gone", async () => {
+    const { page } = await deviceWithTwoVeterans(device);
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([
+      { owner: page.id, mode: "shared" },
+    ]);
+
+    const next = await device.reloadPage(page);
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([]);
+
+    await next.boot();
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([
+      { owner: next.id, mode: "shared" },
+    ]);
+  });
+
+  it("is not taken by a single-user page", async () => {
+    const page = await device.openPage();
+    await page.boot();
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([]);
+  });
+
+  it("is taken by the page that turns VSO mode on, without a reload", async () => {
+    const page = await device.openPage();
+    await page.boot();
+    await page.engine.createSilo(A_FIELDS);
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([
+      { owner: page.id, mode: "shared" },
+    ]);
+  });
+
+  // A page that loaded before VSO mode was turned on in another tab never
+  // booted in VSO mode. If it is the one that switches, it must still be
+  // waited for while it unloads.
+  it("is taken by a page that switches without ever having booted in VSO mode", async () => {
+    plant(device, { ...DEVICE_DATA, ...A_DATA });
+    const page = await device.openPage();
+    await page.boot();
+    page.registry.addSilo({ ...A_FIELDS, legacy: true });
+    const b = page.registry.addSilo(B_FIELDS);
+    const [a] = page.registry.readRegistry().registry.silos;
+    plant(device, { [ACTIVE_SILO_KEY]: a.id });
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([]);
+
+    await page.switchTo(b.id);
+
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([
+      { owner: page.id, mode: "shared" },
+    ]);
+  });
+
+  it("is not taken by a boot that could not open the workspace", async () => {
+    const { page } = await deviceWithTwoVeterans(device);
+    plant(device, { [VSO_REGISTRY_KEY]: "{not json" });
+    const next = await device.reloadPage(page);
+    await next.boot();
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([]);
+  });
+
+  it("lets two pages on the same veteran run side by side", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    pageStillOpenElsewhere();
+    await flush();
+
+    const next = await device.reloadPage(page);
+    const state = await next.boot();
+
+    expect(state).toMatchObject({ mode: "vso", siloId: a.id });
+    expect(device.locks.holders(PAGE_LOCK)).toHaveLength(2);
+  });
+});
+
+describe("the page lock: no keys are loaded while an old page is alive", () => {
+  it("waits for a page on the previous veteran before loading the snapshot", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    const closeOtherPage = pageStillOpenElsewhere();
+    await page.switchTo(a.id);
+    const next = await device.reloadPage(page);
+
+    const booting = next.boot();
+    await vi.advanceTimersByTimeAsync(next.engine.LOCK_WAIT_NOTICE_MS);
+
+    expect(veteranData(device)).toEqual({});
+    expect(journal(device)).toEqual({ phase: "unparking", silo: a.id });
+    expect(document.querySelector(NOTICE_SELECTOR).textContent).toBe(
+      next.engine.PAGE_WAIT_NOTICE,
+    );
+
+    closeOtherPage();
+    expect(await booting).toMatchObject({ mode: "vso", unparked: true });
+    expect(veteranData(device)).toEqual(A_DATA);
+    expect(document.querySelector(NOTICE_SELECTOR)).toBeNull();
+    expect(device.locks.holders(PAGE_LOCK)).toEqual([
+      { owner: next.id, mode: "shared" },
+    ]);
+  });
+
+  it("removes what that page wrote before it went", async () => {
+    const { page, a } = await deviceWithTwoVeterans(device);
+    const closeOtherPage = pageStillOpenElsewhere();
+    await page.switchTo(a.id);
+    const next = await device.reloadPage(page);
+
+    const booting = next.boot();
+    await flush();
+    // A page that had not yet heard of the switch gets one last write in.
+    plant(device, { vet_rate_veteran_profile: "written by the old page" });
+    closeOtherPage();
+    await booting;
+
+    expect(veteranData(device)).toEqual(A_DATA);
+  });
+
+  it("waits the same way before opening a workspace that has nothing parked", async () => {
+    const { page, b } = await deviceWithTwoVeterans(device);
+    const closeOtherPage = pageStillOpenElsewhere();
+    await page.switchTo(b.id);
+    const first = await device.reloadPage(page);
+    const settled = vi.fn();
+
+    const booting = first.boot();
+    booting.then(settled);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(settled).not.toHaveBeenCalled();
+    plant(device, {
+      vet_rate_veteran_profile: A_DATA.vet_rate_veteran_profile,
+    });
+
+    closeOtherPage();
+    expect(await booting).toMatchObject({ siloId: b.id, unparked: false });
+    expect(veteranData(device)).toEqual({});
   });
 });
 
@@ -979,7 +1133,7 @@ describe("boot: the session marker and the switch lock", () => {
     const booting = next.boot();
     await vi.advanceTimersByTimeAsync(next.engine.LOCK_WAIT_NOTICE_MS);
     const notice = document.querySelector(NOTICE_SELECTOR);
-    expect(notice.textContent).toBe(next.engine.LOCK_WAIT_NOTICE);
+    expect(notice.textContent).toBe(next.engine.SWITCH_WAIT_NOTICE);
     expect(notice.getAttribute("role")).toBe("alert");
 
     releaseOther();

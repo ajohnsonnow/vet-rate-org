@@ -279,11 +279,12 @@ describe("the write guard once another tab has made a different veteran active",
 });
 
 describe("a tab that learns another tab is switching", () => {
-  it("on the switch-begin broadcast: shows the notice, drops its writes and reloads once the lock is free", async () => {
+  it("on the switch-begin broadcast: shows the notice, drops its writes and reloads at once", async () => {
     const { page } = await bootedAsA();
     page.autoBackup.startAutoBackup();
     page.autoBackup.triggerBackup();
-    const release = holdSwitchLockElsewhere();
+    // The other tab is still in the middle of its switch.
+    holdSwitchLockElsewhere();
     await flush();
 
     device.bus.deliver("vetrate-silo", { type: "switch-begin" });
@@ -297,25 +298,17 @@ describe("a tab that learns another tab is switching", () => {
     // The notice sits below the Quick Exit button's layer.
     expect(Number(notices()[0].style.zIndex)).toBeLessThan(9999);
 
+    // It does not wait for the other tab: the sooner this page is gone, the
+    // sooner the page lock it holds is free.
+    expect(page.reload).toHaveBeenCalledTimes(1);
+
     // Storage still looks like this tab's veteran, yet the write is dropped.
     localStorage.setItem(PROFILE, NEW_PROFILE);
     expect(veteranData(device)).toEqual(A_DATA);
 
-    // Not before the other tab has finished.
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(page.reload).not.toHaveBeenCalled();
     // The pending backup was stopped along with the patch.
+    await vi.advanceTimersByTimeAsync(5000);
     expect(device.idb.names()).not.toContain("VetRateAutoBackup");
-
-    release();
-    await flush();
-    expect(page.reload).toHaveBeenCalledTimes(1);
-
-    // It keeps the lock until it is gone, so nobody can load another
-    // veteran's keys while this page's code can still run.
-    expect(device.locks.held("vetrate_silo_switch")).toBe(true);
-    await vi.advanceTimersByTimeAsync(page.engine.UNLOAD_GRACE_MS);
-    expect(device.locks.held("vetrate_silo_switch")).toBe(false);
   });
 
   it("ignores other messages on the channel", async () => {
@@ -381,7 +374,7 @@ describe("a tab told more than once, or missing a browser feature", () => {
     );
     device.bus.deliver("vetrate-silo", { type: "switch-begin" });
     localStorage.setItem(PROFILE, NEW_PROFILE);
-    await vi.advanceTimersByTimeAsync(page.engine.UNLOAD_GRACE_MS);
+    await flush();
 
     expect(notices()).toHaveLength(1);
     expect(page.reload).toHaveBeenCalledTimes(1);
@@ -394,12 +387,12 @@ describe("a tab told more than once, or missing a browser feature", () => {
     page.engine.watchOtherTabs({ reload: page.reload });
 
     device.bus.deliver("vetrate-silo", { type: "switch-begin" });
-    await vi.advanceTimersByTimeAsync(page.engine.UNLOAD_GRACE_MS);
+    await flush();
 
     expect(page.reload).toHaveBeenCalledTimes(1);
   });
 
-  it("reloads straight away in a browser without Web Locks", async () => {
+  it("reloads in a browser without Web Locks", async () => {
     const { page } = await deviceWithTwoVeterans(device);
     const next = await device.reloadPage(page, { webLocks: false });
     await next.boot();
@@ -408,19 +401,6 @@ describe("a tab told more than once, or missing a browser feature", () => {
     await flush();
 
     expect(next.reload).toHaveBeenCalledTimes(1);
-  });
-
-  it("reloads anyway if the lock request itself is refused", async () => {
-    const { page } = await bootedAsA();
-    Object.defineProperty(navigator, "locks", {
-      value: { request: () => Promise.reject(new Error("refused")) },
-      configurable: true,
-    });
-
-    device.bus.deliver("vetrate-silo", { type: "switch-begin" });
-    await flush();
-
-    expect(page.reload).toHaveBeenCalledTimes(1);
   });
 
   it("still hears the storage event when no BroadcastChannel can be made", async () => {
@@ -454,6 +434,145 @@ describe("a tab told more than once, or missing a browser feature", () => {
   });
 });
 
+describe("a page that is still booting", () => {
+  // Until boot lets the app load there is no app to stop, and boot reads
+  // everything again under the switch lock. Reloading on each signal would
+  // only restart it, once for every step of the other tab's switch.
+  it("is not reloaded by switch signals, and is not left dropping writes", async () => {
+    const { page, a, b } = await deviceWithTwoVeterans(device);
+    const next = await device.reloadPage(page);
+    let finishUnlock;
+    const unlock = () =>
+      new Promise((resolve) => {
+        finishUnlock = () => resolve(next.engine.IDENTITY_CODEC);
+      });
+    const booting = next.boot({ unlock });
+    await flush();
+
+    device.bus.deliver("vetrate-silo", { type: "switch-begin" });
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: SILO_SWITCH_JOURNAL_KEY,
+        newValue: JSON.stringify({ phase: "begin", from: a.id, to: b.id }),
+      }),
+    );
+    await flush();
+    expect(next.reload).not.toHaveBeenCalled();
+    expect(notices()).toHaveLength(0);
+
+    finishUnlock();
+    expect(await booting).toMatchObject({ mode: "vso", siloId: a.id });
+    localStorage.setItem("vet_rate_saved_claims", "[]");
+    expect(device.disk.get("vet_rate_saved_claims")).toBe("[]");
+
+    // Once the app is running, the same signal does reload it.
+    device.bus.deliver("vetrate-silo", { type: "switch-begin" });
+    await flush();
+    expect(next.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("still drops a veteran write made while a journal exists", async () => {
+    const { page, a, b } = await deviceWithTwoVeterans(device);
+    const next = await device.reloadPage(page);
+    next.engine.installWriteGuard();
+    next.engine.watchOtherTabs({ reload: next.reload });
+    plantJournal(device, { phase: "begin", from: a.id, to: b.id });
+
+    localStorage.setItem(PROFILE, NEW_PROFILE);
+    await flush();
+
+    expect(veteranData(device)).toEqual(A_DATA);
+    expect(next.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("a page that booted before VSO mode existed", () => {
+  it("reloads when another tab turns VSO mode on", async () => {
+    plant(device, { ...DEVICE_DATA, ...A_DATA });
+    const page = await device.openPage();
+    expect(await page.boot()).toEqual({ mode: "single" });
+
+    // What the other tab's createSilo leaves in storage.
+    const a = page.registry.addSilo({ ...A_FIELDS, legacy: true });
+    plant(device, { [ACTIVE_SILO_KEY]: a.id });
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: ACTIVE_SILO_KEY, newValue: a.id }),
+    );
+    await flush();
+
+    expect(page.reload).toHaveBeenCalledTimes(1);
+    expect(notices()).toHaveLength(1);
+  });
+});
+
+describe("after the panic key has fired", () => {
+  // A reload started after the redirect would cancel it and bring the app
+  // back on screen.
+  it("a switch in another tab no longer reloads this one", async () => {
+    const { page } = await bootedAsA();
+    window.dispatchEvent(new CustomEvent("vetrate:panic-triggered"));
+
+    device.bus.deliver("vetrate-silo", { type: "switch-begin" });
+    await flush();
+
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it("this tab's own switch finishes in storage without reloading", async () => {
+    const { page, b } = await bootedAsA();
+    window.dispatchEvent(new CustomEvent("vetrate:panic-triggered"));
+
+    await page.switchTo(b.id);
+
+    expect(page.reload).not.toHaveBeenCalled();
+    // The journal is there for the next boot to finish from.
+    expect(JSON.parse(device.disk.get(SILO_SWITCH_JOURNAL_KEY))).toEqual({
+      phase: "unparking",
+      silo: b.id,
+    });
+  });
+});
+
+describe("a page brought back from the back/forward cache", () => {
+  const restore = (persisted) => {
+    const event = new Event("pageshow");
+    Object.defineProperty(event, "persisted", { value: persisted });
+    window.dispatchEvent(event);
+  };
+
+  it("reloads if the active veteran changed while it was away", async () => {
+    const { page, b } = await bootedAsA();
+    plant(device, { [ACTIVE_SILO_KEY]: b.id });
+
+    restore(true);
+
+    expect(page.reload).toHaveBeenCalledTimes(1);
+    expect(notices()).toHaveLength(1);
+  });
+
+  it("carries on if nothing changed", async () => {
+    const { page } = await bootedAsA();
+    restore(true);
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it("ignores an ordinary first show of the page", async () => {
+    const { page, b } = await bootedAsA();
+    plant(device, { [ACTIVE_SILO_KEY]: b.id });
+    restore(false);
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it("does nothing, and does not throw, if storage cannot be read", async () => {
+    const { page } = await bootedAsA();
+    page.readFault = () => {
+      throw new Error("storage unavailable");
+    };
+    expect(() => restore(true)).not.toThrow();
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+});
+
 describe("a tab reloading because another tab switched", () => {
   // jsdom cannot navigate (it prints "Not implemented: navigation" for the
   // reload this ends in), so the reload itself is asserted in the browser
@@ -461,7 +580,8 @@ describe("a tab reloading because another tab switched", () => {
   it("by default disarms the unsaved-changes prompt before it reloads the page", async () => {
     const { page } = await deviceWithTwoVeterans(device);
     const next = await device.reloadPage(page, { webLocks: false });
-    next.engine.installWriteGuard();
+    await next.boot();
+    // Back to the engine's own reload instead of the test's stand-in.
     next.engine.watchOtherTabs();
     const { setBeforeUnloadRemover } =
       await import("../../utils/beforeUnloadGuard");

@@ -8,7 +8,8 @@
  * state when they are evaluated. `device.reloadPage(page)` kills the old page
  * the way a browser does on unload (its locks are released, its listeners are
  * gone, its code can no longer touch storage) and opens the next one with the
- * same sessionStorage.
+ * same sessionStorage. `device.locks` shows who holds what: a page that booted
+ * in VSO mode holds the shared page lock until it is killed.
  *
  * `page.fault` may be set to `(op, key, area) => void`, where area is "local"
  * or "session"; throwing from it makes that one storage call fail, which is
@@ -157,20 +158,8 @@ async function loadPageModules(page) {
     page.engine.watchOtherTabs({ reload: page.reload });
     return page.engine.bootSilo({ reload: page.reload, ...options });
   };
-  // A switch ends by holding the lock until the page unloads; the fake clock
-  // stands in for the unload.
-  page.switchTo = async (toId, options = {}) => {
-    const settled = page.engine
-      .switchSilo(toId, { reload: page.reload, ...options })
-      .then(
-        (value) => ({ value }),
-        (error) => ({ error }),
-      );
-    await vi.advanceTimersByTimeAsync(page.engine.UNLOAD_GRACE_MS);
-    const outcome = await settled;
-    if (outcome.error) throw outcome.error;
-    return outcome.value;
-  };
+  page.switchTo = (toId, options = {}) =>
+    page.engine.switchSilo(toId, { reload: page.reload, ...options });
 }
 
 function killPage(page, locks) {

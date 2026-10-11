@@ -11,6 +11,13 @@
  * Every read and write of veteran keys here goes through nativeStorage.js,
  * never through the patched localStorage methods.
  *
+ * Two web locks. The switch lock serialises a switch, a create, and the two
+ * parts of boot that change storage. The page lock is held, shared, by every
+ * page whose app is running on a veteran's keys, until that page is gone; boot
+ * takes it exclusively before it loads keys after a switch, so one veteran's
+ * keys are never in localStorage while a page that booted on another veteran
+ * is still alive, whether or not that page has heard about the switch yet.
+ *
  * Encryption seam: park and unpark take a `{seal, open}` pair. Here it is
  * the identity; per-veteran encryption (docs/VSO_ENCRYPTION_BRIEF.md) supplies
  * the real pair from the unlock step of bootSilo.
@@ -30,17 +37,19 @@ import {
 import { readSnapshot, snapshotContext, writeSnapshot } from "./siloSnapshot";
 import { addSilo, readRegistry } from "./vsoRegistry";
 
-const SILO_SWITCH_LOCK = "vetrate_silo_switch";
+const SWITCH_LOCK = "vetrate_silo_switch";
+const PAGE_LOCK = "vetrate_silo_page";
 const SILO_CHANNEL = "vetrate-silo";
 const SESSION_SILO_KEY = "vetrate_session_silo";
 export const STORE_TIMEOUT_MS = 15000;
 export const LOCK_WAIT_NOTICE_MS = 400;
-export const UNLOAD_GRACE_MS = 10000;
 
 export const OTHER_TAB_NOTICE =
   "Another tab is switching veterans. This tab will reload.";
-export const LOCK_WAIT_NOTICE =
+export const SWITCH_WAIT_NOTICE =
   "Another tab is switching veterans. This tab will continue when it has finished.";
+export const PAGE_WAIT_NOTICE =
+  "Another tab still has the previous veteran open. This tab will continue when that tab has reloaded or been closed.";
 export const BOOT_BLOCKED_NOTICE =
   "This veteran workspace could not be opened. Reload the page to try again.";
 
@@ -68,7 +77,14 @@ let guardInstalled = false;
 let ownsSwitch = false;
 let otherTabSwitching = false;
 let watching = false;
+// True once this page's boot has let the app load. Until then there is no app
+// to stop, and boot reads everything again under the switch lock anyway.
+let appRunning = false;
+// True once the panic key has fired. Nothing here may then start a reload: a
+// reload begun after the redirect would cancel it and bring the app back.
+let leaving = false;
 let channel = null;
+let pageLock = null;
 let sessionCodec = IDENTITY_CODEC;
 let bootState = SINGLE;
 let reloadFromOtherTab = reloadPage;
@@ -81,15 +97,8 @@ function reloadPage() {
   window.location.reload();
 }
 
-// For a page whose app is running: asks for the reload, then keeps the switch
-// lock until the document is gone (the browser frees it on unload), so no
-// other tab can load a different veteran's keys while this page's code can
-// still read them. The timer only matters if the reload never happens.
-async function reloadHoldingLock(reload) {
-  reload();
-  await new Promise((resolve) => {
-    setTimeout(resolve, UNLOAD_GRACE_MS);
-  });
+function reloadUnlessLeaving(reload) {
+  if (!leaving) reload();
 }
 
 function locksAvailable() {
@@ -139,6 +148,43 @@ function showNotice(text) {
   });
   document.body.appendChild(notice);
   return notice;
+}
+
+// Runs `run` holding the named lock exclusively. If the lock is not free
+// straight away, says why the page is waiting. Without Web Locks it just runs.
+async function withLock(name, waitNotice, run) {
+  if (!locksAvailable()) return run();
+  let notice = null;
+  const timer = setTimeout(() => {
+    notice = showNotice(waitNotice);
+  }, LOCK_WAIT_NOTICE_MS);
+  const settle = () => {
+    clearTimeout(timer);
+    notice?.remove();
+  };
+  try {
+    return await navigator.locks.request(name, () => {
+      settle();
+      return run();
+    });
+  } finally {
+    settle();
+  }
+}
+
+// Takes the page lock, shared, and never lets go: the browser releases it
+// when this document is destroyed, which is the only moment that matters.
+function holdPageLock() {
+  if (!locksAvailable()) return Promise.resolve();
+  pageLock ??= new Promise((resolve) => {
+    navigator.locks
+      .request(PAGE_LOCK, { mode: "shared" }, () => {
+        resolve();
+        return new Promise(() => {});
+      })
+      .catch(resolve);
+  });
+  return pageLock;
 }
 
 // ---------------------------------------------------------------------------
@@ -270,7 +316,9 @@ function restoreParked(payload) {
 function finishSwitch(toId) {
   // The registry has gone: a full data wipe ran in another tab. Write nothing.
   if (nativeLocal.getItem(VSO_REGISTRY_KEY) === null) return;
-  cancelPendingBackup();
+  // This page is committed to reloading. A backup taken from here on would
+  // snapshot storage that is being emptied.
+  stopAutoBackup();
   removeVeteranKeys();
   writeJournal({ phase: "unparking", silo: toId });
   nativeLocal.setItem(ACTIVE_SILO_KEY, toId);
@@ -296,8 +344,9 @@ function tabMatchesLive() {
   );
 }
 
-function shouldDropWrite(key) {
-  if (isDeviceKey(key)) return false;
+// True once this page can no longer trust what it sees in localStorage: a
+// switch is under way somewhere, or another tab has finished one.
+function tabIsLeftBehind() {
   if (nativeLocal.getItem(VSO_REGISTRY_KEY) === null) return false;
   if (otherTabSwitching) return true;
   if (nativeLocal.getItem(SILO_SWITCH_JOURNAL_KEY) !== null) return true;
@@ -306,7 +355,7 @@ function shouldDropWrite(key) {
 
 function dropsVeteranWrite(key) {
   try {
-    if (!shouldDropWrite(key)) return false;
+    if (isDeviceKey(key) || !tabIsLeftBehind()) return false;
   } catch {
     // Storage that cannot be read cannot be guarded; the write itself will
     // fail the same way.
@@ -365,27 +414,35 @@ function getChannel() {
   return channel;
 }
 
-// Another tab is switching. From here this tab's veteran writes are dropped
-// whatever storage says, and it reloads as soon as the switch lock is free:
-// that is when the other tab has finished, or died.
+// Another tab is switching. This tab's veteran writes are dropped from here on
+// whatever storage says, and it reloads at once: the sooner its app is gone,
+// the sooner the page lock it holds is free and the switch can finish. Its
+// next boot waits its turn on the switch lock.
 function noteOtherTabSwitch() {
-  if (ownsSwitch || otherTabSwitching) return;
+  if (ownsSwitch || otherTabSwitching || !appRunning) return;
   otherTabSwitching = true;
   stopAutoBackup();
   showNotice(OTHER_TAB_NOTICE);
-  if (!locksAvailable()) {
-    reloadFromOtherTab();
-    return;
-  }
-  navigator.locks
-    .request(SILO_SWITCH_LOCK, () => reloadHoldingLock(reloadFromOtherTab))
-    .catch(() => reloadFromOtherTab());
+  reloadUnlessLeaving(reloadFromOtherTab);
 }
 
 function onStorage(event) {
   const journalWritten =
     event.key === SILO_SWITCH_JOURNAL_KEY && event.newValue !== null;
   if (journalWritten || event.key === ACTIVE_SILO_KEY) noteOtherTabSwitch();
+}
+
+// A page brought back from the back/forward cache has run no boot. If the
+// veteran changed while it was away, it is a tab left behind.
+function onPageShow(event) {
+  if (!event.persisted) return;
+  let leftBehind = false;
+  try {
+    leftBehind = tabIsLeftBehind();
+  } catch {
+    // Storage cannot be read: nothing to compare against.
+  }
+  if (leftBehind) noteOtherTabSwitch();
 }
 
 /**
@@ -401,31 +458,15 @@ export function watchOtherTabs({ reload = reloadPage } = {}) {
     if (event.data?.type === "switch-begin") noteOtherTabSwitch();
   });
   window.addEventListener("storage", onStorage);
+  window.addEventListener("pageshow", onPageShow);
+  window.addEventListener("vetrate:panic-triggered", () => {
+    leaving = true;
+  });
 }
 
 // ---------------------------------------------------------------------------
 // Boot (spec 3.4 steps 5 to 8)
 // ---------------------------------------------------------------------------
-
-async function withBootLock(run) {
-  if (!locksAvailable()) return run();
-  let notice = null;
-  const timer = setTimeout(() => {
-    notice = showNotice(LOCK_WAIT_NOTICE);
-  }, LOCK_WAIT_NOTICE_MS);
-  const settle = () => {
-    clearTimeout(timer);
-    notice?.remove();
-  };
-  try {
-    return await navigator.locks.request(SILO_SWITCH_LOCK, () => {
-      settle();
-      return run();
-    });
-  } finally {
-    settle();
-  }
-}
 
 function recoverBegin(registry, journal, activeId) {
   if (activeId !== journal.from || !findSilo(registry, journal.from)) {
@@ -441,7 +482,7 @@ function recoverParked(registry, journal, activeId, reload) {
     return blocked("journal-inconsistent");
   }
   finishSwitch(journal.to);
-  reload();
+  reloadUnlessLeaving(reload);
   return RELOADING;
 }
 
@@ -452,7 +493,7 @@ function recoverUnparking(registry, journal, activeId, reload) {
 
   nativeLocal.setItem(ACTIVE_SILO_KEY, journal.silo);
   nativeSession?.clear();
-  reload();
+  reloadUnlessLeaving(reload);
   return RELOADING;
 }
 
@@ -475,6 +516,28 @@ function recoverJournal(reload) {
   return recover(state.registry, journal, activeId, reload);
 }
 
+const LIVE_KEYS_KEPT = Object.freeze({
+  unparked: false,
+  lastSessionUnlocked: true,
+});
+
+// Puts the parked keys in place. Every page still running the app booted on
+// keys that have since been parked; their writes are dropped, but they can
+// still read. So nothing is loaded until the page lock shows they are gone.
+function loadParked(siloId, payload, hadJournal) {
+  return withLock(PAGE_LOCK, PAGE_WAIT_NOTICE, () => {
+    // Without a journal, another tab on this veteran may have written while
+    // the snapshot was being read. Its keys are the newer ones.
+    if (!hadJournal && veteranKeys().length > 0) return LIVE_KEYS_KEPT;
+
+    writeJournal({ phase: "unparking", silo: siloId });
+    removeVeteranKeys();
+    if (payload) restoreParked(payload);
+    clearJournal();
+    return { unparked: payload !== null, lastSessionUnlocked: false };
+  });
+}
+
 // Step 8. Resolves "restart" when another tab changed the active veteran, or
 // began a switch, while this one was waiting.
 async function unparkActive(siloId, codec) {
@@ -490,27 +553,18 @@ async function unparkActive(siloId, codec) {
   if (journal && !unparking) return "restart";
 
   // No journal and keys present: the last session closed without parking.
-  // Those keys are newer than the snapshot, so they stay.
-  const liveKeysKept = { unparked: false, lastSessionUnlocked: true };
-  if (!journal && veteranKeys().length > 0) return liveKeysKept;
+  // Those keys are newer than the snapshot, so they stay, and the snapshot is
+  // not even opened.
+  if (!journal && veteranKeys().length > 0) return LIVE_KEYS_KEPT;
 
   const payload = await withTimeout(readParked(silo, codec));
-  if (!journal) {
-    // A workspace that was never parked has nothing to load, and gets no
-    // journal: a journal tells every other tab on this veteran that a switch
-    // has begun, and two tabs opening a new workspace would reload each other.
-    if (payload === null) {
-      return { unparked: false, lastSessionUnlocked: false };
-    }
-    // Another tab on this veteran wrote while the snapshot was being read.
-    if (veteranKeys().length > 0) return liveKeysKept;
+  // A workspace that was never parked has nothing to load, and gets no
+  // journal: a journal tells every other tab on this veteran that a switch
+  // has begun, and two tabs opening a new workspace would reload each other.
+  if (!journal && payload === null) {
+    return { unparked: false, lastSessionUnlocked: false };
   }
-
-  writeJournal({ phase: "unparking", silo: siloId });
-  removeVeteranKeys();
-  if (payload) restoreParked(payload);
-  clearJournal();
-  return { unparked: payload !== null, lastSessionUnlocked: false };
+  return loadParked(siloId, payload, journal !== null);
 }
 
 function markSession(siloId) {
@@ -529,7 +583,9 @@ function resolveActiveSilo() {
 async function bootVso({ unlock, reload }) {
   if (!guardInstalled) return blocked("guard-unavailable");
 
-  const stopped = await withBootLock(() => recoverJournal(reload));
+  const stopped = await withLock(SWITCH_LOCK, SWITCH_WAIT_NOTICE, () =>
+    recoverJournal(reload),
+  );
   if (stopped) return stopped;
 
   const silo = resolveActiveSilo();
@@ -539,21 +595,31 @@ async function bootVso({ unlock, reload }) {
   // different veteran than the one now active, only a reload can correct it.
   const loaded = getLoadedScope();
   if (loaded.silo?.id !== silo.id) {
-    reload();
+    reloadUnlessLeaving(reload);
     return RELOADING;
   }
 
   markSession(silo.id);
   sessionCodec = await unlock(silo);
+  await withTimeout(markSiloMigrated(silo));
 
-  const outcome = await withBootLock(() => unparkActive(silo.id, sessionCodec));
+  const outcome = await withLock(SWITCH_LOCK, SWITCH_WAIT_NOTICE, async () => {
+    const result = await unparkActive(silo.id, sessionCodec);
+    // Both done before the switch lock is let go, so no switch can slip in
+    // between this page deciding its keys are in place and saying so. From
+    // here a switch-begin can only mean a later switch.
+    if (result !== "restart" && result.mode !== "blocked") {
+      await holdPageLock();
+      appRunning = true;
+    }
+    return result;
+  });
   if (outcome === "restart") {
-    reload();
+    reloadUnlessLeaving(reload);
     return RELOADING;
   }
   if (outcome.mode === "blocked") return outcome;
 
-  await withTimeout(markSiloMigrated(silo));
   return Object.freeze({ mode: "vso", siloId: silo.id, ...outcome });
 }
 
@@ -582,6 +648,7 @@ export async function bootSilo({
   reload = reloadPage,
 } = {}) {
   if (!registryPresent()) {
+    appRunning = true;
     bootState = SINGLE;
     return bootState;
   }
@@ -652,6 +719,8 @@ function resolveSwitch(toId) {
 async function runSwitch(toId, codec, reload) {
   const { from, to } = resolveSwitch(toId);
   const ids = { from: from.id, to: to.id };
+  // A page that turned VSO mode on without reloading has not taken it yet.
+  await holdPageLock();
 
   ownsSwitch = true;
   try {
@@ -682,7 +751,7 @@ async function runSwitch(toId, codec, reload) {
   try {
     finishSwitch(to.id);
   } finally {
-    await reloadHoldingLock(reload);
+    reloadUnlessLeaving(reload);
   }
   return ids;
 }
@@ -696,7 +765,7 @@ export async function switchSilo(
   { codec = sessionCodec, reload = reloadPage } = {},
 ) {
   requireEngine();
-  return navigator.locks.request(SILO_SWITCH_LOCK, () =>
+  return navigator.locks.request(SWITCH_LOCK, () =>
     runSwitch(toId, codec, reload),
   );
 }
@@ -730,6 +799,8 @@ async function runCreate(fields, now) {
       "The new workspace's storage could not be prepared.",
     );
   }
+  // From here this page is running the app on a veteran's keys.
+  await holdPageLock();
   return entry;
 }
 
@@ -744,7 +815,5 @@ async function runCreate(fields, now) {
  */
 export async function createSilo(fields, now = new Date()) {
   requireEngine();
-  return navigator.locks.request(SILO_SWITCH_LOCK, () =>
-    runCreate(fields, now),
-  );
+  return navigator.locks.request(SWITCH_LOCK, () => runCreate(fields, now));
 }
