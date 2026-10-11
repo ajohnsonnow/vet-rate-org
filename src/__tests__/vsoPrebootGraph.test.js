@@ -1,0 +1,173 @@
+/**
+ * Source scan of what main.jsx loads before the pre-boot has finished.
+ *
+ * docs/VSO_SILOS_SPEC.md section 3.4: the app graph is loaded with a dynamic
+ * import() only after unpark, so no app module can read storage before the
+ * active veteran's keys are in place. That holds only while main.jsx's STATIC
+ * import graph stays the short list below. A static import of an app module
+ * added to main.jsx, or to anything on the list, breaks it silently; this
+ * fails instead, and whoever adds to the list has to check the new module
+ * reads no veteran storage when it is evaluated.
+ *
+ * The same list is why the panic key is live early: safetyRedirect.js is on
+ * it, so it installs while this graph is evaluated rather than after the app
+ * chunk has been fetched.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const PREBOOT_GRAPH = [
+  "main.jsx",
+  "vsoPreboot.js",
+  "config/vaAuth.js",
+  "generated/palette-themes.css",
+  "index.css",
+  "utils/autoBackup.js",
+  "utils/beforeUnloadGuard.js",
+  "utils/dataWipeChannel.js",
+  "utils/importProgressMarker.js",
+  "utils/nativeStorage.js",
+  "utils/safetyRedirect.js",
+  "utils/siloDb.js",
+  "utils/siloKeyval.js",
+  "utils/siloScope.js",
+  "utils/siloSnapshot.js",
+  "utils/siloSwitch.js",
+  "utils/systemCapabilityCheck.js",
+  "utils/vsoLabel.js",
+  "utils/vsoRegistry.js",
+  "utils/webVitals.js",
+];
+
+function stripComments(source) {
+  let result = "";
+  let index = 0;
+  for (;;) {
+    const start = source.indexOf("/*", index);
+    if (start === -1) {
+      result += source.slice(index);
+      break;
+    }
+    result += source.slice(index, start);
+    const end = source.indexOf("*/", start + 2);
+    index = end === -1 ? source.length : end + 2;
+  }
+  return result
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("//"))
+    .join("\n");
+}
+
+// `import x from "./y"`, `export ... from "./y"` and the side-effect form
+// `import "./y"`. A dynamic import("./y") is not matched: that is the point.
+const STATIC_IMPORT = /(?:\bfrom\s*|\bimport\s+)["'](\.[^"']+)["']/g;
+
+function staticImports(file) {
+  if (!/\.jsx?$/.test(file)) return [];
+  const source = stripComments(fs.readFileSync(file, "utf8"));
+  return Array.from(source.matchAll(STATIC_IMPORT), (match) => match[1]);
+}
+
+function resolve(fromFile, specifier) {
+  const base = path.resolve(path.dirname(fromFile), specifier);
+  const candidates = [base, `${base}.js`, `${base}.jsx`];
+  const found = candidates.find(
+    (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
+  );
+  if (!found) throw new Error(`Cannot resolve ${specifier} from ${fromFile}`);
+  return found;
+}
+
+function staticGraph(entry) {
+  const seen = new Set();
+  const queue = [entry];
+  while (queue.length > 0) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const specifier of staticImports(file)) {
+      queue.push(resolve(file, specifier));
+    }
+  }
+  return [...seen]
+    .map((file) => path.relative(SRC, file).replaceAll("\\", "/"))
+    .sort();
+}
+
+const mainSource = stripComments(
+  fs.readFileSync(path.join(SRC, "main.jsx"), "utf8"),
+);
+const prebootSource = stripComments(
+  fs.readFileSync(path.join(SRC, "vsoPreboot.js"), "utf8"),
+);
+const firstImport = (source) => /\bimport\b[^;]*?["']([^"']+)["']/.exec(source);
+
+describe("what loads before the pre-boot has finished", () => {
+  it("is exactly the pre-boot graph", () => {
+    expect(staticGraph(path.join(SRC, "main.jsx"))).toEqual(
+      [...PREBOOT_GRAPH].sort(),
+    );
+  });
+
+  it("main.jsx imports the pre-boot first", () => {
+    expect(firstImport(mainSource)[1]).toBe("./vsoPreboot");
+  });
+
+  it("the pre-boot captures the native storage methods first, then installs the panic key", () => {
+    const imports = Array.from(
+      prebootSource.matchAll(STATIC_IMPORT),
+      (match) => match[1],
+    );
+    expect(imports.slice(0, 2)).toEqual([
+      "./utils/nativeStorage",
+      "./utils/safetyRedirect",
+    ]);
+  });
+
+  it("nativeStorage.js has no imports of its own", () => {
+    expect(staticImports(path.join(SRC, "utils/nativeStorage.js"))).toEqual([]);
+  });
+
+  it("main.jsx reaches the app only through one dynamic import, after the pre-boot", () => {
+    const dynamic = Array.from(
+      mainSource.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
+      (match) => match[1],
+    );
+    expect(dynamic).toEqual(["./appRoot"]);
+    expect(mainSource.indexOf("await prebootReady")).toBeGreaterThan(-1);
+    expect(mainSource.indexOf("await prebootReady")).toBeLessThan(
+      mainSource.indexOf('import("./appRoot")'),
+    );
+  });
+
+  // In the production bundle a chunk group also takes in the dependencies of
+  // its modules. Without a group of their own, the pre-boot modules that the
+  // app shares (siloDb.js and others) land in an app chunk, the entry chunk
+  // imports that chunk statically, and megabytes of app code run before the
+  // pre-boot does. The "$initial" group in vite.config.js prevents that; the
+  // deprecated manualChunks option cannot express it and would be ignored
+  // alongside it.
+  it("the build keeps the pre-boot graph out of the app's chunks", () => {
+    const config = stripComments(
+      fs.readFileSync(path.join(SRC, "../vite.config.js"), "utf8"),
+    );
+    expect(config).toContain(
+      '{ name: "preboot", tags: ["$initial"], priority: 1 }',
+    );
+    expect(config).toContain("codeSplitting: CODE_SPLITTING");
+    expect(config).not.toContain("manualChunks:");
+  });
+
+  it("the app root itself is not in the pre-boot graph", () => {
+    const graph = staticGraph(path.join(SRC, "main.jsx"));
+    for (const file of ["appRoot.jsx", "App.jsx"]) {
+      expect(graph).not.toContain(file);
+    }
+    expect(graph.filter((file) => file.startsWith("contexts/"))).toEqual([]);
+    expect(graph.filter((file) => file.startsWith("components/"))).toEqual([]);
+  });
+});

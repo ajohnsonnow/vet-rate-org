@@ -1,0 +1,48 @@
+/**
+ * Vet-Rate.org - Copyright (c) 2024-2026 Anthony Johnson
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Pre-boot. main.jsx imports this module first, and loads the app graph with
+ * a dynamic import() only after `prebootReady` resolves, so no app module can
+ * read storage before the active veteran's keys are in place
+ * (docs/VSO_SILOS_SPEC.md section 3.4).
+ *
+ * The order of the imports below is load-bearing:
+ * 1. nativeStorage captures the browser's own Storage methods before any
+ *    other module can replace them.
+ * 2. safetyRedirect installs the panic key and, through dataWipeChannel, the
+ *    cross-tab wipe listener. They are static imports here so they install
+ *    while this small graph is evaluated, not after the app has been fetched.
+ *    Nothing below waits on them and they wait on nothing below.
+ */
+
+import "./utils/nativeStorage";
+import "./utils/safetyRedirect";
+import {
+  bootSilo,
+  installWriteGuard,
+  watchOtherTabs,
+} from "./utils/siloSwitch";
+
+// Step 7 of the boot sequence is bootSilo's `unlock` option. It is left at its
+// default, which resolves immediately; per-veteran encryption passes the
+// unlock screen here.
+async function runPreboot() {
+  try {
+    installWriteGuard();
+    watchOtherTabs();
+  } catch {
+    // A single-user app must still load if the guard cannot be installed.
+    // With a registry present, bootSilo refuses to open a workspace without it.
+  }
+  const state = await bootSilo();
+  if (state.mode === "single" || state.mode === "vso") return state;
+  // Blocked or reloading: the app must not load on this page.
+  return new Promise(() => {});
+}
+
+/**
+ * Resolves with the boot state once the app may load. With no veteran
+ * registry that is on the next microtask, having touched no storage.
+ */
+export const prebootReady = runPreboot();
