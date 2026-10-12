@@ -33,6 +33,8 @@ const PREBOOT_GRAPH = [
   "utils/nativeStorage.js",
   "utils/safetyRedirect.js",
   "utils/serviceWorkerRegistration.js",
+  // The takeover rules: a closure over three flags, no storage, no imports.
+  "utils/serviceWorkerTakeover.js",
   "utils/siloDb.js",
   "utils/siloKeyval.js",
   "utils/siloScope.js",
