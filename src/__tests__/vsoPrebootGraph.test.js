@@ -40,6 +40,9 @@ const PREBOOT_GRAPH = [
   "utils/siloScope.js",
   "utils/siloSnapshot.js",
   "utils/siloSwitch.js",
+  // Reads one key from each storage area to see whether storage throws. It
+  // is a key nothing writes, so there is no veteran's value for it to see.
+  "utils/storageAvailability.js",
   "utils/systemCapabilityCheck.js",
   "utils/vsoLabel.js",
   "utils/vsoRegistry.js",
@@ -108,6 +111,11 @@ const prebootSource = stripComments(
   fs.readFileSync(path.join(SRC, "vsoPreboot.js"), "utf8"),
 );
 const firstImport = (source) => /\bimport\b[^;]*?["']([^"']+)["']/.exec(source);
+const dynamicImports = (source) =>
+  Array.from(
+    source.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
+    (match) => match[1],
+  );
 
 describe("what loads before the pre-boot has finished", () => {
   it("is exactly the pre-boot graph", () => {
@@ -136,11 +144,8 @@ describe("what loads before the pre-boot has finished", () => {
   });
 
   it("main.jsx reaches the app only through one dynamic import, after the pre-boot", () => {
-    const dynamic = Array.from(
-      mainSource.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
-      (match) => match[1],
-    );
-    expect(dynamic).toEqual(["./appRoot"]);
+    expect(dynamicImports(mainSource)).toContain("./appRoot");
+    expect(mainSource.split('import("./appRoot")')).toHaveLength(2);
     expect(mainSource.indexOf("await prebootReady")).toBeGreaterThan(-1);
     expect(mainSource.indexOf("await prebootReady")).toBeLessThan(
       mainSource.indexOf('import("./appRoot")'),
@@ -187,5 +192,63 @@ describe("what loads before the pre-boot has finished", () => {
     }
     expect(graph.filter((file) => file.startsWith("contexts/"))).toEqual([]);
     expect(graph.filter((file) => file.startsWith("components/"))).toEqual([]);
+  });
+});
+
+// With site storage blocked the app cannot start, and main.jsx shows a notice
+// instead. The notice is React, so it has a root of its own behind a second
+// dynamic import: none of it may ride in the entry chunk, where it would be
+// fetched and evaluated ahead of the panic key on every page load.
+describe("the storage-blocked notice", () => {
+  const BLOCKED_ROOT_ONLY = [
+    "components/QuickExitButton.jsx",
+    "components/StorageBlockedNotice.jsx",
+    "storageBlockedRoot.jsx",
+  ];
+
+  it("main.jsx has two dynamic imports and no others: the app and this notice", () => {
+    expect(dynamicImports(mainSource).sort()).toEqual([
+      "./appRoot",
+      "./storageBlockedRoot",
+    ]);
+  });
+
+  it("loads only itself on top of what the pre-boot has already loaded", () => {
+    const graph = staticGraph(path.join(SRC, "storageBlockedRoot.jsx"));
+    expect(graph.filter((file) => !PREBOOT_GRAPH.includes(file))).toEqual(
+      BLOCKED_ROOT_ONLY,
+    );
+    expect(graph).not.toContain("appRoot.jsx");
+    expect(graph).not.toContain("App.jsx");
+    expect(graph.filter((file) => file.startsWith("contexts/"))).toEqual([]);
+  });
+
+  it("nothing main.jsx loads statically imports React or a React component", () => {
+    const usesReact = PREBOOT_GRAPH.filter((file) => /\.jsx?$/.test(file))
+      .filter((file) =>
+        /["']react(?:-dom)?(?:\/[^"']*)?["']/.test(
+          stripComments(fs.readFileSync(path.join(SRC, file), "utf8")),
+        ),
+      )
+      .sort();
+    expect(usesReact).toEqual([]);
+    expect(mainSource).not.toContain("StorageBlockedNotice");
+  });
+
+  it("the storage probe runs after the capability check and before the app is asked for", () => {
+    const capability = mainSource.indexOf("checkSystemCapabilities()");
+    const probe = mainSource.indexOf("isStorageBlocked()");
+    const app = mainSource.lastIndexOf("loadApp(");
+    expect(capability).toBeGreaterThan(-1);
+    expect(probe).toBeGreaterThan(capability);
+    expect(app).toBeGreaterThan(probe);
+  });
+
+  // The pre-boot's import of safetyRedirect.js has installed the panic key
+  // before any of main.jsx's own code runs. A second call here would be the
+  // only reason for main.jsx to name it.
+  it("main.jsx does not install the panic key a second time", () => {
+    expect(mainSource).not.toContain("initializePanicKey");
+    expect(mainSource).not.toContain("safetyRedirect");
   });
 });

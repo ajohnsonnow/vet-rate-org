@@ -17,6 +17,7 @@
 import { prebootReady } from "./vsoPreboot";
 import { isVaApiEnabled } from "./config/vaAuth";
 import { registerServiceWorkerAfter } from "./utils/serviceWorkerRegistration";
+import { isStorageBlocked } from "./utils/storageAvailability";
 import {
   checkSystemCapabilities,
   renderBrowserWarning,
@@ -35,6 +36,14 @@ async function loadApp(route) {
   const { renderApp } = await import("./appRoot");
   renderApp(document.getElementById("root"), route);
   initWebVitals();
+}
+
+// The notice shown instead of the app when the browser blocks site storage.
+// It is React, so like the app it is loaded with a dynamic import and kept
+// out of this file's static graph; it needs nothing the pre-boot waits for.
+async function showStorageBlocked() {
+  const { renderStorageBlocked } = await import("./storageBlockedRoot");
+  renderStorageBlocked(document.getElementById("root"));
 }
 
 // The loading line from index.html is still in #root if the app never
@@ -83,6 +92,12 @@ if (!capabilityResults.passed) {
     capabilityResults.failedTests,
   );
   renderBrowserWarning(capabilityResults);
+} else if (isStorageBlocked()) {
+  // The app's providers read storage on their first render and would throw,
+  // leaving the loading line on screen for good. Say why instead. The panic
+  // key needs nothing here: the pre-boot installed it.
+  console.warn("[Storage] Site storage is blocked; not starting the app.");
+  showStorageBlocked().catch(showLoadFailure);
 } else {
   // All systems go - render the app
   // eslint-disable-next-line no-console
