@@ -113,6 +113,41 @@ const hasController = (page: Page) =>
     },
   );
 
+// The browser's "leave site?" dialog. A reload the veteran did not ask for
+// would raise it over unsaved work, so a tab nobody clicked in must count 0.
+function leaveDialogs(page: Page): { count: () => number } {
+  let n = 0;
+  page.on("dialog", (dialog) => {
+    n += 1;
+    void dialog.accept().catch(() => {});
+  });
+  return { count: () => n };
+}
+
+const notice = (page: Page) =>
+  page.getByRole("status").filter({ hasText: TEXT });
+
+// Has the browser fetch the worker script again from `page` and waits until
+// the new worker has installed and is waiting behind the one in control.
+async function installWaitingWorker(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    await reg!.update();
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        return Boolean(reg!.waiting);
+      }),
+    )
+    .toBe(true);
+}
+
+// The notice's own fallback reloads 4 s after the click. A reload the
+// takeover did is there well before that.
+const AT_ONCE_MS = 3000;
+
 test.describe("service worker update across tabs", () => {
   let dist: string;
   let rig: Rig;
@@ -147,6 +182,7 @@ test.describe("service worker update across tabs", () => {
     await first.close();
     const aLoads = await loads(a);
     const bLoads = await loads(b);
+    const bDialogs = leaveDialogs(b);
 
     await b.evaluate(() => {
       (window as unknown as { __alive: boolean }).__alive = true;
@@ -192,6 +228,7 @@ test.describe("service worker update across tabs", () => {
 
     await b.waitForTimeout(4000);
     expect(bLoads.count()).toBe(0);
+    expect(bDialogs.count()).toBe(0);
     expect(await b.evaluate(() => (window as any).__alive)).toBe(true);
     expect(await b.locator("#tab-b-field").inputValue()).toBe("typed in tab B");
     expect(aLoads.count()).toBe(aBefore + 1);
@@ -218,6 +255,7 @@ test.describe("service worker update across tabs", () => {
     const started = Date.now();
     await page.goto(rig.origin);
     const seen = await loads(page);
+    const asked = leaveDialogs(page);
     await page.evaluate(() => {
       (window as unknown as { __alive: boolean }).__alive = true;
     });
@@ -225,7 +263,117 @@ test.describe("service worker update across tabs", () => {
     const remaining = 10_000 - (Date.now() - started);
     if (remaining > 0) await page.waitForTimeout(remaining);
     expect(seen.count()).toBe(0);
+    expect(asked.count()).toBe(0);
     expect(await page.evaluate(() => (window as any).__alive)).toBe(true);
+    await context.close();
+  });
+
+  test("a tab opened before any worker existed reloads at once on its own Reload click", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const context = await browser.newContext();
+    await seedStorage(context);
+    const page = await context.newPage();
+    await page.goto(rig.origin);
+    // No worker existed when this page loaded; the first one claims it here.
+    await hasController(page);
+    const seen = await loads(page);
+
+    rig.setWorkerVersion(2);
+    await installWaitingWorker(page);
+    await expect(notice(page)).toBeVisible();
+    expect(seen.count()).toBe(0);
+
+    await notice(page).getByRole("button", { name: "Reload" }).click();
+    await expect.poll(() => seen.count(), { timeout: AT_ONCE_MS }).toBe(1);
+    // Once, not again when the notice's fallback would have fired.
+    await page.waitForTimeout(5000);
+    expect(seen.count()).toBe(1);
+    await context.close();
+  });
+
+  test("a tab opened before any worker existed is told when another tab takes the update", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const context = await browser.newContext();
+    await seedStorage(context);
+    const early = await context.newPage();
+    await early.goto(rig.origin);
+    await hasController(early);
+    const other = await context.newPage();
+    await other.goto(rig.origin);
+    await hasController(other);
+    const earlyLoads = await loads(early);
+    const earlyDialogs = leaveDialogs(early);
+    const otherLoads = await loads(other);
+    await early.evaluate(() => {
+      (window as unknown as { __alive: boolean }).__alive = true;
+    });
+
+    rig.setWorkerVersion(2);
+    await installWaitingWorker(other);
+    // Both tabs are offered the waiting worker. The early tab's veteran says
+    // not now.
+    await expect(notice(early)).toBeVisible();
+    await notice(early)
+      .getByRole("button", { name: "Dismiss update notice" })
+      .click();
+    await expect(notice(early)).toHaveCount(0);
+
+    await expect(notice(other)).toBeVisible();
+    await notice(other).getByRole("button", { name: "Reload" }).click();
+    await expect.poll(() => otherLoads.count()).toBe(1);
+
+    // The new worker now controls the early tab too. It is told, by the
+    // notice coming back, and nothing has reloaded it.
+    await expect(notice(early)).toBeVisible();
+    expect(earlyLoads.count()).toBe(0);
+    expect(earlyDialogs.count()).toBe(0);
+    expect(await early.evaluate(() => (window as any).__alive)).toBe(true);
+
+    // What it is offered now is a reload of its own, and only on its click.
+    await early.waitForTimeout(3000);
+    expect(earlyLoads.count()).toBe(0);
+    await notice(early).getByRole("button", { name: "Reload" }).click();
+    await expect
+      .poll(() => earlyLoads.count(), { timeout: AT_ONCE_MS })
+      .toBe(1);
+    await early.waitForTimeout(2000);
+    expect(earlyLoads.count()).toBe(1);
+    await context.close();
+  });
+
+  test("a tab opened while an update is already waiting is offered it", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const context = await browser.newContext();
+    await seedStorage(context);
+    const first = await context.newPage();
+    await first.goto(rig.origin);
+    await hasController(first);
+    rig.setWorkerVersion(2);
+    await installWaitingWorker(first);
+    await expect(notice(first)).toBeVisible();
+    const firstLoads = await loads(first);
+    const firstDialogs = leaveDialogs(first);
+
+    // This tab never sees the new worker being found: it was found, and had
+    // finished installing, before the tab existed.
+    const late = await context.newPage();
+    await late.goto(rig.origin);
+    const lateLoads = await loads(late);
+    await expect(notice(late)).toBeVisible();
+
+    await notice(late).getByRole("button", { name: "Reload" }).click();
+    await expect.poll(() => lateLoads.count(), { timeout: AT_ONCE_MS }).toBe(1);
+
+    await first.waitForTimeout(3000);
+    expect(firstLoads.count()).toBe(0);
+    expect(firstDialogs.count()).toBe(0);
+    await expect(notice(first)).toBeVisible();
     await context.close();
   });
 });
