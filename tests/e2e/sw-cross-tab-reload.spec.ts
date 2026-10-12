@@ -1,16 +1,20 @@
 import { createServer, Server } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, normalize } from "node:path";
 import { test, expect, BrowserContext, Page } from "@playwright/test";
+import { productionBuild } from "./production-build";
 
 /**
- * Cross-tab behaviour of the service worker update, against the PRODUCTION
- * build (run `npm run build` first). The worker only registers in a production
- * build, so this spec serves `dist/` itself and can change the worker script's
- * bytes between loads, which is what makes the browser install a real second
- * worker that waits behind the first.
+ * Cross-tab behaviour of the service worker update, against a PRODUCTION
+ * build. The worker only registers in a production build, so this spec serves
+ * one itself and can change the worker script's bytes between loads, which is
+ * what makes the browser install a real second worker that waits behind the
+ * first.
+ *
+ * The build is of the sources as they are now (production-build.ts makes it,
+ * or reuses the one it made from the same sources). It is never whatever
+ * `dist/` happens to hold.
  */
-const DIST = resolve("dist");
 const APP_VERSION: string = JSON.parse(
   readFileSync("package.json", "utf-8"),
 ).version;
@@ -34,10 +38,7 @@ type Rig = {
   setWorkerDelay: (ms: number) => void;
 };
 
-async function startRig(): Promise<Rig> {
-  if (!existsSync(join(DIST, "index.html"))) {
-    throw new Error("dist/ is missing. Run `npm run build` before this spec.");
-  }
+async function startRig(DIST: string): Promise<Rig> {
   let workerVersion = 1;
   let workerDelay = 0;
   const server = createServer((req, res) => {
@@ -113,9 +114,16 @@ const hasController = (page: Page) =>
   );
 
 test.describe("service worker update across tabs", () => {
+  let dist: string;
   let rig: Rig;
+  // eslint-disable-next-line no-empty-pattern
+  test.beforeAll(async ({}, testInfo) => {
+    // A first build of these sources takes about a minute.
+    testInfo.setTimeout(15 * 60_000);
+    dist = await productionBuild();
+  });
   test.beforeEach(async () => {
-    rig = await startRig();
+    rig = await startRig(dist);
   });
   test.afterEach(async () => {
     await new Promise((ok) => rig.server.close(ok));
