@@ -34,12 +34,10 @@ function showExitHint() {
 
 // The same test safetyRedirect.js makes before it installs the panic key; its
 // own DOMContentLoaded listener was added first, so it has run by then.
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showExitHint);
-  } else {
-    showExitHint();
-  }
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", showExitHint);
+} else {
+  showExitHint();
 }
 
 // Step 7 of the boot sequence is bootSilo's `unlock` option. It is left at its
