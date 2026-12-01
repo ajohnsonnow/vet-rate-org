@@ -81,6 +81,9 @@ function fingerprint(): string {
 
 function build(outDir: string): Promise<void> {
   return new Promise((done, failed) => {
+    // The command is this Node binary, the arguments are vite's own script,
+    // fixed flags and a cache path built here from a hash; no shell is used.
+    // nosemgrep: local.detect-child-process-strict,javascript.lang.security.detect-child-process.detect-child-process
     const child = spawn(
       process.execPath,
       [
@@ -167,7 +170,9 @@ export async function productionBuild(): Promise<string> {
   try {
     const unfinished = `${dir}.building`;
     rmSync(unfinished, { recursive: true, force: true });
-    console.log(`[production-build] building the current sources (${key})`);
+    process.stdout.write(
+      `[production-build] building the current sources (${key})\n`,
+    );
     await build(unfinished);
     renameSync(unfinished, dir);
     removeOtherBuilds(key);

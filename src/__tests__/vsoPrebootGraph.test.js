@@ -30,6 +30,9 @@ const PREBOOT_GRAPH = [
   "utils/beforeUnloadGuard.js",
   "utils/dataWipeChannel.js",
   "utils/importProgressMarker.js",
+  // Reads storage only when a line is logged, and the one caller here logs
+  // after the app has rendered. Evaluating it reads nothing.
+  "utils/logger.js",
   "utils/nativeStorage.js",
   "utils/safetyRedirect.js",
   "utils/serviceWorkerRegistration.js",
@@ -176,6 +179,8 @@ describe("what loads before the pre-boot has finished", () => {
   it("index.html ships the loading line with the panic-key sentence hidden", () => {
     const html = fs.readFileSync(path.join(SRC, "../index.html"), "utf8");
     const start = html.indexOf('<div id="root">');
+    // A text search of index.html for where #root ends; no markup is built.
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
     const root = html.slice(start, html.indexOf("<script", start));
     expect(start).toBeGreaterThan(-1);
     expect(root).toContain('<p id="boot-status-text">');

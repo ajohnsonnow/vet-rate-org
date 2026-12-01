@@ -85,8 +85,8 @@ try {
   });
   const icon = iconFile(drawn.map((png) => Buffer.from(png, "base64")));
   writeFileSync(OUT, icon);
-  console.log(
-    `Generated public/favicon.ico: ${SIZES.join(", ")} px, ${icon.length} bytes`,
+  process.stdout.write(
+    `Generated public/favicon.ico: ${SIZES.join(", ")} px, ${icon.length} bytes\n`,
   );
 } finally {
   await browser.close();
