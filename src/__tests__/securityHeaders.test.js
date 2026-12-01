@@ -44,6 +44,63 @@ describe("render.yaml security headers (D-H08/D-H13/D-M15/D-M16)", () => {
   });
 });
 
+function parseCsp(policy) {
+  const directives = {};
+  for (const part of policy.split(";")) {
+    const [name, ...sources] = part.trim().split(/\s+/);
+    if (name) directives[name] = sources.sort();
+  }
+  return directives;
+}
+
+// A browser enforces the <meta> policy and the header policy together, and a
+// request must pass both. A source the header leaves out is blocked in
+// production even though index.html allows it.
+describe("render.yaml CSP header allows what the index.html meta policy allows", () => {
+  const meta = parseCsp(
+    (read("index.html").match(
+      /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/,
+    ) || [])[1] || "",
+  );
+  const headers = [
+    ...read("render.yaml").matchAll(
+      /name: Content-Security-Policy\s+value: "([^"]+)"/g,
+    ),
+  ].map((m) => parseCsp(m[1]));
+
+  it("found the meta policy and a header policy on both service blocks", () => {
+    expect(Object.keys(meta).length).toBeGreaterThan(5);
+    expect(headers).toHaveLength(2);
+  });
+
+  it("lists the same sources directive by directive, plus frame-ancestors", () => {
+    for (const header of headers) {
+      const { "frame-ancestors": frameAncestors, ...rest } = header;
+      expect(frameAncestors).toEqual(["'self'"]);
+      expect(rest).toEqual(meta);
+    }
+  });
+});
+
+describe("render.yaml headers leave the app's own features working", () => {
+  const yaml = read("render.yaml");
+
+  it("keeps the microphone for the app itself, which voice input needs", () => {
+    const values = [
+      ...yaml.matchAll(/name: Permissions-Policy\s+value: (.+)/g),
+    ].map((m) => m[1].trim());
+    expect(values).toEqual([
+      "geolocation=(), microphone=(self), camera=()",
+      "geolocation=(), microphone=(self), camera=()",
+    ]);
+  });
+
+  it("sends no cross-origin isolation headers while cloud sign-in polls its pop-up", () => {
+    expect(yaml).not.toContain("name: Cross-Origin-Opener-Policy");
+    expect(yaml).not.toContain("name: Cross-Origin-Embedder-Policy");
+  });
+});
+
 describe("CSP connect-src vs. actual fetch origins (D-H11)", () => {
   const indexHtml = read("index.html");
   const connectSrc = (indexHtml.match(/connect-src([^;]*);/) || [])[1] || "";
