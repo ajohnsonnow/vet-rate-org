@@ -703,7 +703,14 @@ describe("the write guard on a real Storage object", () => {
     expect(real.getItem("setItem")).toBeNull();
 
     // A call for anything that is not this storage goes to the real method,
-    // which rejects a receiver that is not a Storage.
-    expect(() => proto.setItem.call({}, PROFILE, "x")).toThrow(TypeError);
+    // which rejects a receiver that is not a Storage. jsdom throws its own
+    // realm's TypeError, so the check is by name, not by `instanceof`.
+    let rejection;
+    try {
+      proto.setItem.call({}, PROFILE, "x");
+    } catch (err) {
+      rejection = err;
+    }
+    expect(rejection?.name).toBe("TypeError");
   });
 });
