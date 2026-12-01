@@ -13,7 +13,6 @@
  * without a click in that page.
  */
 
-import { logger } from "./logger";
 import { createTakeoverGuard } from "./serviceWorkerTakeover";
 
 // The offer made last. The notice that shows it mounts with the app, and an
@@ -74,10 +73,7 @@ function watchForUpdates(registration, takeover) {
 function register(takeover) {
   navigator.serviceWorker
     .register("/service-worker.js")
-    .then((registration) => {
-      logger.info("[SW] registered", { scope: registration.scope });
-      watchForUpdates(registration, takeover);
-    })
+    .then((registration) => watchForUpdates(registration, takeover))
     .catch((error) => {
       console.warn("[SW] registration failed:", error.message);
     });

@@ -30,9 +30,6 @@ const PREBOOT_GRAPH = [
   "utils/beforeUnloadGuard.js",
   "utils/dataWipeChannel.js",
   "utils/importProgressMarker.js",
-  // Reads storage only when a line is logged, and the one caller here logs
-  // after the app has rendered. Evaluating it reads nothing.
-  "utils/logger.js",
   "utils/nativeStorage.js",
   "utils/safetyRedirect.js",
   "utils/serviceWorkerRegistration.js",
