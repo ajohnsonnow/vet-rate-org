@@ -25,19 +25,15 @@ services:
       - key: VITE_VA_BENEFITS_REF_API_KEY
         sync: false # Set in Render Dashboard (sensitive)
     headers:
-      # RT8-1: COOP + COEP enable crossOriginIsolated, required for
-      # SharedArrayBuffer (Tesseract.js multi-thread, wllama). COEP uses
-      # "credentialless" (not "require-corp") so third-party assets (CDN fonts,
-      # Hugging Face model weights, GoatCounter analytics) load without needing
-      # CORP headers. COOP same-origin closes the opener channel.
-      # FLAG: owner should verify CDN/HF fetches load correctly in prod before
-      # enabling on main. Test with: window.crossOriginIsolated === true in console.
-      - path: /*
-        name: Cross-Origin-Opener-Policy
-        value: same-origin
-      - path: /*
-        name: Cross-Origin-Embedder-Policy
-        value: credentialless
+      # RT8-1: Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy are
+      # not sent. Together (same-origin + credentialless) they make the page
+      # crossOriginIsolated, which SharedArrayBuffer needs (multi-threaded
+      # Tesseract.js and wllama), and Hugging Face fetches still load. But COOP
+      # same-origin cuts the link to a cross-origin pop-up: the opener reads
+      # popup.closed as true while the window is still open. The Dropbox and
+      # OneDrive sign-in in multiCloudStorage.js polls popup.closed, and
+      # Google's token pop-up reports back through its opener. Move those
+      # flows off pop-ups before adding the two headers.
       - path: /*
         name: X-Frame-Options
         value: SAMEORIGIN
@@ -46,9 +42,13 @@ services:
         value: nosniff
       # D-M16: X-XSS-Protection removed — deprecated; the legacy auditor can
       # introduce XSS on some browsers. CSP below is the real defense.
+      # The page also enforces the <meta> policy in index.html, and a request
+      # must pass both, so this value lists the same sources
+      # (securityHeaders.test.js compares them). frame-ancestors is set here
+      # only, because a <meta> policy cannot set it.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com https://gc.zgo.at https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gravatar.com https://flagcdn.com https://*.flagcdn.com; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://vet-rate-org.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co https://raw.githubusercontent.com https://www.federalregister.gov https://sandbox-api.va.gov https://api.va.gov https://api.dropboxapi.com https://content.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://cdn.jsdelivr.net https://valighthouse.statuspage.io https://formsubmit.co; frame-src 'self' https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob: https://cdn.jsdelivr.net"
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com https://gc.zgo.at https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gravatar.com https://flagcdn.com https://*.flagcdn.com; connect-src 'self' data: blob: ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:* https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://vet-rate-org.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co https://raw.githubusercontent.com https://www.federalregister.gov https://sandbox-api.va.gov https://api.va.gov https://api.dropboxapi.com https://content.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://cdn.jsdelivr.net https://valighthouse.statuspage.io https://formsubmit.co; frame-src 'self' https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob: https://cdn.jsdelivr.net"
       # D-M15: HSTS — force HTTPS for a year incl. subdomains (no preload: keeps
       # this reversible without an HSTS-preload-list removal request).
       - path: /*
@@ -57,9 +57,12 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
+      # microphone=(self): voice input (VoiceInput.jsx) uses speech recognition,
+      # which the browser refuses in a document whose policy disables the
+      # microphone.
       - path: /*
         name: Permissions-Policy
-        value: geolocation=(), microphone=(), camera=()
+        value: geolocation=(), microphone=(self), camera=()
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
@@ -89,12 +92,6 @@ services:
         value: supplylocker
     headers:
       - path: /*
-        name: Cross-Origin-Opener-Policy
-        value: same-origin
-      - path: /*
-        name: Cross-Origin-Embedder-Policy
-        value: credentialless
-      - path: /*
         name: X-Frame-Options
         value: SAMEORIGIN
       - path: /*
@@ -104,7 +101,7 @@ services:
       # introduce XSS on some browsers. CSP below is the real defense.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com https://gc.zgo.at https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gravatar.com https://flagcdn.com https://*.flagcdn.com; connect-src 'self' data: blob: https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://vet-rate-org.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co https://raw.githubusercontent.com https://www.federalregister.gov https://sandbox-api.va.gov https://api.va.gov https://api.dropboxapi.com https://content.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://cdn.jsdelivr.net https://valighthouse.statuspage.io https://formsubmit.co; frame-src 'self' https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob: https://cdn.jsdelivr.net"
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com https://gc.zgo.at https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gravatar.com https://flagcdn.com https://*.flagcdn.com; connect-src 'self' data: blob: ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:* https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://vet-rate-org.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co https://raw.githubusercontent.com https://www.federalregister.gov https://sandbox-api.va.gov https://api.va.gov https://api.dropboxapi.com https://content.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://cdn.jsdelivr.net https://valighthouse.statuspage.io https://formsubmit.co; frame-src 'self' https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob: https://cdn.jsdelivr.net"
       # D-M15: HSTS — force HTTPS for a year incl. subdomains (no preload: keeps
       # this reversible without an HSTS-preload-list removal request).
       - path: /*
@@ -115,7 +112,7 @@ services:
         value: strict-origin-when-cross-origin
       - path: /*
         name: Permissions-Policy
-        value: geolocation=(), microphone=(), camera=()
+        value: geolocation=(), microphone=(self), camera=()
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
