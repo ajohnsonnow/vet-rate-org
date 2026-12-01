@@ -11,3 +11,6 @@ idna>=3.15
 
 # Transitive (weasyprint via mkdocs-with-pdf): floor above the vulnerable 9.5.0
 pillow>=12.3.0
+
+# Transitive (via requests): floor above the vulnerable 2026.7.22 (PYSEC-2026-4320)
+certifi>=2026.10.18
