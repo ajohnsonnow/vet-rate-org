@@ -4,6 +4,12 @@
  * their requests settle), plus switches that reproduce the two ways a real
  * browser leaves a caller waiting forever - a write transaction that never
  * completes, and an open that is blocked and never settles.
+ *
+ * Stores take both key styles: put(value) keys on value.id (an "id" keyPath),
+ * put(value, key) keys out of line, which is what idb-keyval uses.
+ *
+ * control.onConnection, if set, is handed each new connection before the
+ * caller sees it, so a test can watch or replace one of its methods.
  */
 
 // A full device: the write request itself succeeds, then the commit fails and
@@ -37,8 +43,11 @@ function makeStore(records, tx, control) {
   const writes = () => control.stallWrites;
   const reads = () => false;
   return {
+    transaction: tx,
     get: (key) =>
       makeRequest(() => structuredClone(records.get(key)), tx, reads, control),
+    getAllKeys: () =>
+      makeRequest(() => [...records.keys()], tx, reads, control),
     getAll: () =>
       makeRequest(
         () => [...records.values()].map((v) => structuredClone(v)),
@@ -46,12 +55,15 @@ function makeStore(records, tx, control) {
         reads,
         control,
       ),
-    put: (value) =>
+    put: (value, key) =>
       makeRequest(
         () => {
           tx.wrote = true;
-          if (!control.quotaFull) records.set(value.id, structuredClone(value));
-          return value.id;
+          const recordKey = key ?? value.id;
+          if (!control.quotaFull) {
+            records.set(recordKey, structuredClone(value));
+          }
+          return recordKey;
         },
         tx,
         writes,
@@ -59,10 +71,11 @@ function makeStore(records, tx, control) {
       ),
     delete: (key) =>
       makeRequest(() => records.delete(key) && undefined, tx, writes, control),
+    clear: () => makeRequest(() => records.clear(), tx, writes, control),
   };
 }
 
-function makeConnection(stores, control) {
+function makeConnection(name, stores, control) {
   return {
     objectStoreNames: { contains: (name) => stores.has(name) },
     createObjectStore: (name) => {
@@ -78,13 +91,23 @@ function makeConnection(stores, control) {
       };
       return tx;
     },
-    close: () => {},
+    close: () => {
+      control.closed.push(name);
+    },
   };
 }
 
 export function createFakeIndexedDB() {
   const databases = new Map();
-  const control = { stallWrites: false, blockOpen: false, quotaFull: false };
+  const control = {
+    stallWrites: false,
+    blockOpen: false,
+    quotaFull: false,
+    failOpen: false,
+    onConnection: null,
+    opened: [],
+    closed: [],
+  };
 
   const indexedDB = {
     open: (name) => {
@@ -94,9 +117,16 @@ export function createFakeIndexedDB() {
           request.onblocked?.();
           return;
         }
+        if (control.failOpen) {
+          request.error = new DOMException("The open failed.", "UnknownError");
+          request.onerror?.();
+          return;
+        }
+        control.opened.push(name);
         const isNew = !databases.has(name);
         if (isNew) databases.set(name, new Map());
-        request.result = makeConnection(databases.get(name), control);
+        request.result = makeConnection(name, databases.get(name), control);
+        control.onConnection?.(request.result, name);
         if (isNew) request.onupgradeneeded?.({ target: request });
         request.onsuccess?.();
       });
@@ -110,5 +140,10 @@ export function createFakeIndexedDB() {
     records: (database, store) => [
       ...(databases.get(database)?.get(store)?.values() ?? []),
     ],
+    entries: (database, store) => [
+      ...(databases.get(database)?.get(store)?.entries() ?? []),
+    ],
+    names: () => [...databases.keys()],
+    stores: (database) => [...(databases.get(database)?.keys() ?? [])],
   };
 }

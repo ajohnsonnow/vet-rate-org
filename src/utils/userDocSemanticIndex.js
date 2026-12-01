@@ -41,6 +41,7 @@
  */
 
 import { embedText, EMBED_DIM } from "../services/legalRag";
+import { siloDbName } from "./siloDb";
 
 // --- Storage ---------------------------------------------------------------
 const USERDOC_DB_NAME = "VetRate_UserDocVectors";
@@ -161,7 +162,7 @@ export function cosineQ8(queryVec, bin) {
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(USERDOC_DB_NAME, USERDOC_DB_VERSION);
+    const req = indexedDB.open(siloDbName(USERDOC_DB_NAME), USERDOC_DB_VERSION);
     req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(req.result);
     req.onupgradeneeded = (e) => {

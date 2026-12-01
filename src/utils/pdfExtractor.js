@@ -11,6 +11,7 @@ import * as pdfjsLib from "pdfjs-dist";
 import pdfjsWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { describePdfPasswordError } from "./fileTypeGuards";
 import { FileReadError, forLog, isFileReadFailure } from "./fileReadFailure";
+import { siloDbName } from "./siloDb";
 
 /**
  * Wire pdf.js's onPassword callback to a prompt+retry. The VA ships encrypted
@@ -154,7 +155,7 @@ const CFILE_STORE = "page_batches";
 
 function openCFileDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(CFILE_DB_NAME, CFILE_DB_VERSION);
+    const req = indexedDB.open(siloDbName(CFILE_DB_NAME), CFILE_DB_VERSION);
     req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(req.result);
     req.onupgradeneeded = (e) => {

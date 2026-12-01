@@ -28,6 +28,7 @@ import {
 import { isSameCalendarDay } from "./serviceEntryDate";
 import { scrubText, redactVeteranIdentifiers } from "./piiScrubber";
 import { loadVKB } from "./veteranKnowledgeBase";
+import { siloDbName } from "./siloDb";
 
 // ============================================================
 // DATABASE CONFIGURATION
@@ -57,7 +58,10 @@ const openPacketDB = () => {
       return;
     }
 
-    const request = indexedDB.open(PACKET_DB_NAME, PACKET_DB_VERSION);
+    const request = indexedDB.open(
+      siloDbName(PACKET_DB_NAME),
+      PACKET_DB_VERSION,
+    );
 
     request.onerror = () => {
       console.error("Failed to open My Packet database:", request.error);

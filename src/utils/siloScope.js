@@ -2,6 +2,7 @@ export const VSO_REGISTRY_KEY = "vetrate_vso_registry";
 export const ACTIVE_SILO_KEY = "vetrate_active_silo";
 export const SILO_SWITCH_JOURNAL_KEY = "vetrate_silo_switch_journal";
 export const VSO_IDLE_MINUTES_KEY = "vetrate_vso_idle_minutes";
+export const SILO_PARK_GENERATION_KEY = "vetrate_silo_park_generation";
 
 const DEVICE_KEY_NAMES = new Set([
   "vet-rate-theme",
@@ -40,6 +41,7 @@ const DEVICE_KEY_NAMES = new Set([
   ACTIVE_SILO_KEY,
   SILO_SWITCH_JOURNAL_KEY,
   VSO_IDLE_MINUTES_KEY,
+  SILO_PARK_GENERATION_KEY,
 ]);
 
 const DEVICE_KEY_PREFIXES = Object.freeze([

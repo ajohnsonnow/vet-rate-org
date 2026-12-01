@@ -68,6 +68,7 @@ Default rule: **every storage area belongs to a veteran unless it is on the devi
 - `vetrate_active_silo`: the active veteran's id.
 - `vetrate_silo_switch_journal`: exists only while a switch, lock or unpark is in progress.
 - `vetrate_vso_idle_minutes`: the idle auto-lock setting (brief B §3.5).
+- `vetrate_silo_park_generation`: the number of the latest park on this device (§3.4 step 8; added by AMEND-3, 2026-10-11).
 
 If there is no registry, VSO mode is off and every code path below does nothing. **If a registry exists, the VSO code paths run whatever the build flag says**, so data is never stranded (§3.7).
 
@@ -76,7 +77,7 @@ If there is no registry, VSO mode is off and every code path below does nothing.
 - display and accessibility: theme, colour-blind mode, reduced motion, font size, `vetrate_language` (Q7, device preference), helper mode and tooltips, focus mode, the tour-completed flag
 - AI and runtime settings: local AI model, experimental WebGPU, selected GPU, GPU preference, token limit config, AI mode, AI preset, swarm config, wllama config and cache, local server config
 - `vet_rate_last_seen_version`, `pwa_install_dismissed`, `vetrate_system_status`, `vetrate-mobile-notice-dismissed`
-- the four `vetrate_vso_*` / `vetrate_silo_*` / `vetrate_active_silo` keys in §3.1
+- the five `vetrate_vso_*` / `vetrate_silo_*` / `vetrate_active_silo` keys in §3.1
 - `vet_rate_kek_*`, `vet_rate_wrapped_key_*`, `vet_rate_rotating_key_*`, `vet_rate_backup_key_*`
 
 Every other key belongs to a veteran. There is no list of veteran keys to maintain.
@@ -101,8 +102,9 @@ A _switch_ goes from A to B. A _lock_ is the same sequence with `to = from`. Bot
 2. Park A:
    - Copy every veteran key currently in localStorage into A's `VetRate_SiloSnapshot` store (one record, overwritten each time). With brief B it is sealed with A's key.
    - Read it back and check it matches (with B, open and compare), then set the journal to `phase:"parked"`.
+   - **Amendment (AMEND-3, 2026-10-11):** every park is numbered. Before the copy, add one to `vetrate_silo_park_generation` in localStorage, then store the same number in the snapshot record. localStorage first, snapshot second, never the other way round (see step 8).
 3. Remove every veteran key from localStorage, using the browser's own `removeItem`.
-4. Set `vetrate_active_silo` to `to`, delete the journal, run `sessionStorage.clear()`, then `location.reload()`.
+4. Set `vetrate_active_silo` to `to` (and, when `to` is not `from`, that veteran's `lastOpenedAt`), delete the journal, run `sessionStorage.clear()`, then `location.reload()`.
 
 **Boot.** A pre-boot module is imported first by [main.jsx](../src/main.jsx). The app graph, currently statically imported at [main.jsx:18-20](../src/main.jsx#L18), is loaded with a dynamic `import()` only after step 8. This stops any app module from reading storage before unpark.
 
@@ -114,7 +116,10 @@ A _switch_ goes from A to B. A _lock_ is the same sequence with `to = from`. Bot
 - **Step 7, with brief B:** show the unlock screen, unwrap the active veteran's key, and drop the device key from memory (brief B §3.5).
 - **Step 8, unpark:**
   - **No veteran keys in localStorage:** write the journal `{phase:"unparking", silo}`, load the active veteran's snapshot (if any) into localStorage using the browser's own `setItem`, then delete the journal.
-  - **Veteran keys present** (the last session closed without locking): keep them, because they are newer than the snapshot. Show the notice "Last session wasn't locked."
+  - **Veteran keys present:** keep them only if `vetrate_silo_park_generation` is not behind the number in the active veteran's snapshot record. Then the last session closed without locking and the keys are newer than the snapshot. Show the notice "Last session wasn't locked."
+  - **Amendment (AMEND-3, 2026-10-11).** This step used to keep any veteran keys it found, "because they are newer than the snapshot". After a crash they are not. The browser writes localStorage to disk some time after the page asks, and the snapshot at once. Verification wrote an edit, locked, and killed the browser 300 ms later: on restart the disk held the pre-edit keys and no journal, boot kept them, and the next lock parked them over the snapshot that held the edit.
+    - If the snapshot's number is ahead of `vetrate_silo_park_generation`, localStorage predates that park. Load the snapshot in place of the keys (journal `unparking`, as in the first case) and set the boot-state flag `lastSessionReplaced`, so the VSO can be told the workspace was restored to its last locked state. If the keys already equal the snapshot, change nothing except the number.
+    - The numbers cannot mislead in the other direction. Because localStorage gets the number before the snapshot does, it is only ever behind a snapshot when it has lost that park's writes, and then it has also lost everything written after them.
 - **Step 9:** load the app with a dynamic import and render it.
 
 **3.5 Guard for other open tabs.**
@@ -311,7 +316,7 @@ Record A's full storage state as a hash per storage area.
 
 **Legal questions still open (to answer before any public announcement; not code gates):**
 
-- **Q3:** Does a VSO's Terms of Service acceptance cover the veterans they enter data for? Is written veteran consent (e.g. VA Form 21-22/21-22a) required, and does the app need to show a notice? The ToS keys are currently device-level.
+- **Q3:** Does a VSO's Terms of Service acceptance cover the veterans they enter data for? Is written veteran consent (e.g. VA Form 21-22/21-22a) required, and does the app need to show a notice? **Corrected 2026-10-11:** the ToS keys (`vet-rate-tos-accepted`, `vet-rate-tos-accepted-date`, `vetrate_disclaimer-acknowledged`) are per veteran, not device-level as this line used to say. They are not on §3.2's device list, so by its rule they belong to the active veteran, and the code has treated them that way since S1: every new workspace starts without an acceptance and shows the terms again. Whether one acceptance by the VSO should cover every veteran is part of this question.
 - **Q5:** Do accredited representatives have retention or deletion duties (38 CFR 14.629 and VSO organisation policy) that need more than a reminder?
 
 **Deviations and flags found while finalising (need Anth's call where marked):**
@@ -321,6 +326,7 @@ Record A's full storage state as a hash per storage area.
 - **SPEC-DEFECT-2 (fixed in brief B):** The VKB load fallbacks ([veteranKnowledgeBase.js:422-477](../src/utils/veteranKnowledgeBase.js#L422)) return a fresh empty VKB after a read failure. With encrypted records, the next save would overwrite the real VKB.
 - **AMEND-1 (§3.4):** Loading the incoming veteran moved from before the reload to boot, and main.jsx loads the app dynamically. This is caused by brief B: the device key exists only in tab memory, so it is gone after every reload.
 - **AMEND-2 (§3.4):** A pending auto-backup is cancelled at park.
+- **AMEND-3 (§3.4 steps 2 and 8, 2026-10-11):** Parks are numbered, in localStorage and in the snapshot record, so that a lock survives the browser stopping before localStorage has been written to disk. Found by Vera's V1 browser-kill runs.
 - **Open question:** Panic wipe in VSO mode destroys every veteran's data without asking for the passphrase. Should it stay that way (it is a safety feature), or should VSO mode require the passphrase?
 - **Open question:** Should brief B later cover single-user mode too? [storage.js:218-220](../src/utils/storage.js#L218) still records plaintext as security debt.
 

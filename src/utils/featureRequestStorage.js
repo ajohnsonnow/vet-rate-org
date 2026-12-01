@@ -8,6 +8,8 @@
  * Built by a fellow veteran. "Every idea counts."
  */
 
+import { siloDbName } from "./siloDb";
+
 // ============================================
 // DATABASE CONFIGURATION
 // ============================================
@@ -34,7 +36,7 @@ const openDatabase = () => {
       return;
     }
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(siloDbName(DB_NAME), DB_VERSION);
 
     request.onerror = () => {
       console.error("Failed to open Feature Requests database:", request.error);

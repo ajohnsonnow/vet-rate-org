@@ -38,6 +38,7 @@ import { awardDisplayName } from "./combatService";
 import { redactVeteranIdentifiers } from "./piiScrubber";
 import { awardNumberOf } from "./dd214AwardRowText";
 import { getVeteranProfile } from "./veteranProfile";
+import { siloDbName } from "./siloDb";
 
 const VKB_STORAGE_KEY = "vetrate_knowledge_base";
 const VKB_VERSION = "1.0.0";
@@ -88,7 +89,7 @@ const openVKBDatabase = () => {
       return;
     }
 
-    const request = indexedDB.open(VKB_DB_NAME, VKB_DB_VERSION);
+    const request = indexedDB.open(siloDbName(VKB_DB_NAME), VKB_DB_VERSION);
 
     request.onerror = () => {
       console.error("❌ Failed to open VKB database:", request.error);

@@ -8,9 +8,15 @@
  * Automatically migrates from localStorage to IndexedDB on first use.
  */
 
-import { get, set, del, keys, clear } from "idb-keyval";
+import {
+  get,
+  set,
+  del,
+  keys,
+  clear,
+  MIGRATED_MARKER_KEY as MIGRATION_KEY,
+} from "./siloKeyval";
 
-const MIGRATION_KEY = "vet_rate_migrated_to_indexeddb";
 const MIGRATION_TIMESTAMP_KEY = "vet_rate_migration_timestamp";
 
 /**

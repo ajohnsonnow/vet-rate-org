@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ACTIVE_SILO_KEY,
+  SILO_PARK_GENERATION_KEY,
   SILO_SWITCH_JOURNAL_KEY,
   VSO_IDLE_MINUTES_KEY,
   VSO_REGISTRY_KEY,
@@ -45,6 +46,8 @@ const SPEC_DEVICE_KEYS = [
   "vetrate_active_silo",
   "vetrate_silo_switch_journal",
   "vetrate_vso_idle_minutes",
+  // the number of the latest park (spec 3.4 step 8, amended 2026-10-11)
+  "vetrate_silo_park_generation",
 ];
 
 // Keys the spec says belong to a veteran (sections 2 and 3.2).
@@ -59,6 +62,11 @@ const VETERAN_KEYS = [
   "vet_rate_app_version",
   "vet-rate-palette",
   "vetrate_affiliation-prompt-seen",
+  // Terms acceptance is per veteran: a new workspace shows the terms again
+  // (spec section 9, Q3, corrected 2026-10-11).
+  "vet-rate-tos-accepted",
+  "vet-rate-tos-accepted-date",
+  "vetrate_disclaimer-acknowledged",
   "vetrate_ai_consent",
   "vetrate_gemini_key",
   "vetrate_session_silo",
@@ -134,5 +142,6 @@ describe("isDeviceKey", () => {
     expect(ACTIVE_SILO_KEY).toBe("vetrate_active_silo");
     expect(SILO_SWITCH_JOURNAL_KEY).toBe("vetrate_silo_switch_journal");
     expect(VSO_IDLE_MINUTES_KEY).toBe("vetrate_vso_idle_minutes");
+    expect(SILO_PARK_GENERATION_KEY).toBe("vetrate_silo_park_generation");
   });
 });

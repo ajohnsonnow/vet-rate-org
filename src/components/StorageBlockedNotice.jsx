@@ -3,8 +3,8 @@ import QuickExitButton from "./QuickExitButton";
 /**
  * Shown instead of the app when the browser blocks site storage. It needs no
  * providers (they read storage on their first render, which is what threw), and
- * carries its own Quick Exit button; main.jsx also starts the triple-Escape
- * panic key before rendering it.
+ * carries its own Quick Exit button. The triple-Escape panic key is already
+ * running: the pre-boot installs it before anything else on the page.
  */
 const StorageBlockedNotice = () => (
   <main
