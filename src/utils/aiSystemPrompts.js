@@ -1669,7 +1669,11 @@ async function retrieveShardPassages(query, topK, shardIds = DKB_SHARD_IDS) {
   let timer;
   try {
     const { queryCorpus } = await import("../services/knowledgeQuery");
-    work = queryCorpus(text, { only: [...shardIds], topK });
+    work = queryCorpus(text, {
+      only: [...shardIds],
+      topK,
+      skipUnavailable: true,
+    });
     const release = () => {
       shardRetrievalInFlight = false;
     };
@@ -1681,6 +1685,12 @@ async function retrieveShardPassages(query, topK, shardIds = DKB_SHARD_IDS) {
       );
     });
     const result = await Promise.race([work, timeout]);
+    if (Array.isArray(result?.skipped) && result.skipped.length > 0) {
+      console.warn(
+        "[DKB] shards left out because they could not be loaded:",
+        result.skipped.map((s) => s.id).join(", "),
+      );
+    }
     return Array.isArray(result?.chunks) ? result.chunks : [];
   } catch (err) {
     console.warn(
