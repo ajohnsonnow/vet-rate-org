@@ -69,6 +69,9 @@ export function tierPrior(tierRank) {
   return (TIER_PRIOR_WEIGHT * (MAX_TIER_RANK - r)) / (MAX_TIER_RANK - 1);
 }
 
+// A host that does not resolve Git LFS serves the pointer text with a 200.
+const LFS_POINTER_PREFIX = "version https://git-lfs.github.com/spec/";
+
 async function fetchText(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`dkbShardedRag: ${url} → HTTP ${res.status}`);
@@ -96,6 +99,11 @@ export async function loadPart(shard, part) {
     fetchText(urls.chunks),
     fetchBytes(urls.vectors),
   ]);
+  if (chunksText.startsWith(LFS_POINTER_PREFIX)) {
+    throw new Error(
+      `dkbShardedRag: ${urls.chunks} is a Git LFS pointer, not shard data`,
+    );
+  }
   if (vectors.length > PER_PART_BYTE_BUDGET) {
     throw new Error(
       `dkbShardedRag: shard ${shard.id} part ${urls.vectors} is ` +
@@ -171,6 +179,36 @@ function fusePart({
 }
 
 /**
+ * Score every part of one shard, keeping only each part's top candidates (each
+ * with a retained 384-float vector) so the part's big arrays can be released.
+ * Rejects if any part fails to load: a shard is fully represented or absent,
+ * so a half-loaded shard never ranks against complete ones.
+ */
+async function poolForShard(shard, scoring) {
+  const shardPool = [];
+  for (const part of shard.parts) {
+    const { chunks, vectors } = await loadPart(shard, part);
+    for (const c of fusePart({ chunks, vectors, shard, ...scoring }))
+      shardPool.push(c);
+  }
+  return shardPool;
+}
+
+async function poolAcrossShards(shards, scoring, skipUnavailable) {
+  const pool = [];
+  const skipped = [];
+  for (const shard of shards) {
+    try {
+      for (const c of await poolForShard(shard, scoring)) pool.push(c);
+    } catch (err) {
+      if (!skipUnavailable) throw err;
+      skipped.push({ id: shard.id, reason: err?.message ?? String(err) });
+    }
+  }
+  return { pool, skipped };
+}
+
+/**
  * Fan a query out across selected shards and return top-K cited chunks.
  *
  * @param {string} text
@@ -183,7 +221,9 @@ function fusePart({
  * @param {string} [opts.deviceTier="desktop-high"]
  * @param {string[]} [opts.only]
  * @param {boolean} [opts.ignoreDeviceGate=false]
- * @returns {Promise<{query: string, shards: string[], chunks: Array<Object>}>}
+ * @param {boolean} [opts.skipUnavailable=false] - leave out a shard that fails
+ *   to load and list it in `skipped`, instead of rejecting the whole query
+ * @returns {Promise<{query: string, shards: string[], chunks: Array<Object>, skipped: Array<{id: string, reason: string}>}>}
  */
 export async function queryShards(text, opts = {}) {
   const {
@@ -195,43 +235,37 @@ export async function queryShards(text, opts = {}) {
     deviceTier = "desktop-high",
     only,
     ignoreDeviceGate = false,
+    skipUnavailable = false,
   } = opts;
 
   if (!text || typeof text !== "string" || text.trim().length === 0) {
-    return { query: text || "", shards: [], chunks: [] };
+    return { query: text || "", shards: [], chunks: [], skipped: [] };
   }
 
   const registry = await loadRegistry();
   const shards = selectShards(registry, { deviceTier, only, ignoreDeviceGate });
-  if (shards.length === 0) return { query: text, shards: [], chunks: [] };
+  if (shards.length === 0)
+    return { query: text, shards: [], chunks: [], skipped: [] };
 
   const queryVec = await embedQuery(text);
   const queryTokens = tokenize(text);
   const poolSize = mmr ? Math.max(topK, MMR_POOL_SIZE) : topK;
 
-  // Stream every selected shard's parts, keeping only each part's top pool.
-  let pool = [];
-  for (const shard of shards) {
-    for (const part of shard.parts) {
-      const { chunks, vectors } = await loadPart(shard, part);
-      const partPool = fusePart({
-        chunks,
-        vectors,
-        shard,
-        queryVec,
-        queryTokens,
-        threshold,
-        hybrid,
-        poolSize,
-      });
-      for (const c of partPool) pool.push(c);
-      // `chunks` + `vectors` fall out of scope here - only partPool (≤poolSize,
-      // each with a 384-float retained vector) survives.
-    }
-  }
+  const collected = await poolAcrossShards(
+    shards,
+    { queryVec, queryTokens, threshold, hybrid, poolSize },
+    skipUnavailable,
+  );
+  let pool = collected.pool;
+  const { skipped } = collected;
 
   if (pool.length === 0)
-    return { query: text, shards: shards.map((s) => s.id), chunks: [] };
+    return {
+      query: text,
+      shards: shards.map((s) => s.id),
+      chunks: [],
+      skipped,
+    };
 
   // Authority-tier prior: nudge near-ties toward the more authoritative shard.
   if (useTierPrior) {
@@ -273,7 +307,7 @@ export async function queryShards(text, opts = {}) {
     };
   });
 
-  return { query: text, shards: shards.map((s) => s.id), chunks };
+  return { query: text, shards: shards.map((s) => s.id), chunks, skipped };
 }
 
 /** Test/diagnostic - no persistent cache today (parts stream); present for API parity. */

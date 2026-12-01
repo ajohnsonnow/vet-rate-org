@@ -360,6 +360,120 @@ describe("dkbShardedRag - queryShards integration", () => {
   });
 });
 
+const LFS_POINTER =
+  "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 12\n";
+
+// REGISTRY with a second presumptive part that the fetch mock answers with 404.
+const TWO_PART_REGISTRY = {
+  ...REGISTRY,
+  shards: REGISTRY.shards.map((s) =>
+    s.id === "presumptive"
+      ? {
+          ...s,
+          parts: [
+            ...s.parts,
+            {
+              chunks: "chunks.part1.jsonl",
+              vectors: "vectors.part1.bin",
+              count: 1,
+              bytes: EMBED_DIM,
+            },
+          ],
+        }
+      : s,
+  ),
+};
+
+/**
+ * Import queryShards over a mocked two-shard corpus. `pointerUnder` makes every
+ * URL containing it answer 200 with Git LFS pointer text, the way a host that
+ * does not resolve LFS serves those files.
+ */
+async function loadQueryShards({ seed, registry = REGISTRY, pointerUnder }) {
+  const eA = unitVecQ8(seed),
+    eB = unitVecQ8(seed + 1),
+    pA = unitVecQ8(seed + 2);
+  const inner = mockShardFetch({
+    registry,
+    ecfrQ8s: [eA.q8, eB.q8],
+    presumptiveQ8s: [pA.q8],
+  });
+  if (pointerUnder) {
+    globalThis.fetch = vi.fn(async (url) =>
+      url.includes(pointerUnder)
+        ? new Response(LFS_POINTER, { status: 200 })
+        : inner(url),
+    );
+  }
+  mockEmbedderPipeline(toUnitFloat32(eA.q8));
+  const mod = await import("../../services/dkbShardedRag.js");
+  mod._resetForTesting();
+  return mod.queryShards;
+}
+
+describe("dkbShardedRag - a shard that cannot be loaded", () => {
+  let originalFetch;
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.resetModules();
+  });
+
+  const loadWithPointerShard = () =>
+    loadQueryShards({ seed: 30, pointerUnder: "/dkb-index/presumptive/" });
+
+  it("rejects by default and names the Git LFS pointer", async () => {
+    const queryShards = await loadWithPointerShard();
+    await expect(
+      queryShards("musculoskeletal", { threshold: 0, ignoreDeviceGate: true }),
+    ).rejects.toThrow(/Git LFS pointer/);
+  });
+
+  it("with skipUnavailable, leaves that shard out and still answers from the rest", async () => {
+    const queryShards = await loadWithPointerShard();
+    const res = await queryShards("musculoskeletal", {
+      topK: 5,
+      threshold: 0,
+      ignoreDeviceGate: true,
+      skipUnavailable: true,
+    });
+    expect(res.chunks.length).toBeGreaterThan(0);
+    expect(res.chunks.every((c) => c.source === "ecfr")).toBe(true);
+    expect(res.skipped).toHaveLength(1);
+    expect(res.skipped[0].id).toBe("presumptive");
+    expect(res.skipped[0].reason).toMatch(/Git LFS pointer/);
+  });
+
+  it("with skipUnavailable, a shard with one missing part contributes nothing", async () => {
+    const queryShards = await loadQueryShards({
+      seed: 40,
+      registry: TWO_PART_REGISTRY,
+    });
+    const res = await queryShards("agent orange musculoskeletal", {
+      topK: 5,
+      threshold: 0,
+      ignoreDeviceGate: true,
+      skipUnavailable: true,
+    });
+    expect(res.chunks.some((c) => c.source === "presumptive")).toBe(false);
+    expect(res.chunks.some((c) => c.source === "ecfr")).toBe(true);
+    expect(res.skipped.map((s) => s.id)).toEqual(["presumptive"]);
+    expect(res.skipped[0].reason).toMatch(/HTTP 404/);
+  });
+
+  it("reports nothing skipped when every shard loads", async () => {
+    const queryShards = await loadQueryShards({ seed: 50 });
+    const res = await queryShards("agent orange musculoskeletal", {
+      threshold: 0,
+      ignoreDeviceGate: true,
+      skipUnavailable: true,
+    });
+    expect(res.skipped).toEqual([]);
+  });
+});
+
 describe("dkbShardedRag - eCFR regression parity with legalRag.query()", () => {
   let originalFetch;
   beforeEach(() => {
