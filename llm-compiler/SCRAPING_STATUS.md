@@ -81,7 +81,7 @@ response = requests.get(url, verify=False)
 ### 3. M21-1 Manual (KnowVA)
 
 **Issue**: JavaScript-heavy portal requires authentication  
-**URL Attempted**: <https://www.knowva.ebenefits.va.gov/>
+**URL Attempted**: `https://www.knowva.ebenefits.va.gov/` (answers 404 to automated clients)
 
 **Alternative Approaches**:
 
