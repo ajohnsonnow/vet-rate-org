@@ -92,10 +92,12 @@ async function fetchKevSet() {
 
 async function readAuditJson() {
   if (auditFile) {
+    // nosemgrep: local.argv-flows-to-fs -- --audit-file is this CLI's own input, chosen by whoever runs it; the script is read-only on it and never deployed
     if (!existsSync(auditFile)) {
       console.error(`[kev-triage] ERROR: audit file not found: ${auditFile}`);
       process.exit(1);
     }
+    // nosemgrep: local.argv-flows-to-fs -- same --audit-file input as above
     return JSON.parse(readFileSync(auditFile, "utf8"));
   }
 
