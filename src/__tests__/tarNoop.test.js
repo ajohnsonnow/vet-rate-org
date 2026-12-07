@@ -36,6 +36,21 @@ describe("tar is replaced by a stub that cannot read or unpack an archive", () =
     );
   });
 
+  it("throws the same error when the module itself is called", () => {
+    expect(() => loadStub()({})).toThrow(/^\[tar-noop\] tar is not installed/);
+  });
+
+  it("has one dependent in the lockfile, the one whose use of tar is switched off", () => {
+    const lock = JSON.parse(
+      readFileSync(join(root, "package-lock.json"), "utf8"),
+    );
+    const kinds = ["dependencies", "optionalDependencies", "peerDependencies"];
+    const dependents = Object.entries(lock.packages)
+      .filter(([path, entry]) => path && kinds.some((kind) => entry[kind]?.tar))
+      .map(([path]) => path);
+    expect(dependents).toEqual(["node_modules/onnxruntime-node"]);
+  });
+
   it("is not mistaken for a promise or an ES module wrapper", () => {
     const stub = loadStub();
     expect(stub.then).toBeUndefined();

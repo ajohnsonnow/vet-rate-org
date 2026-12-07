@@ -14,13 +14,10 @@ function unavailable() {
   throw new Error(ERR);
 }
 
-module.exports = new Proxy(
-  {},
-  {
-    get(_target, prop) {
-      if (typeof prop === "symbol" || prop === "then" || prop === "__esModule")
-        return undefined;
-      return unavailable;
-    },
+module.exports = new Proxy(unavailable, {
+  get(_target, prop) {
+    if (typeof prop === "symbol" || prop === "then" || prop === "__esModule")
+      return undefined;
+    return unavailable;
   },
-);
+});
