@@ -171,6 +171,9 @@
     "markdown-it": "^14.3.2",
     "smol-toml": "^1.9.1",
     "katex": "^0.18.2",
+    "eslint": {
+      "file-entry-cache": "^8.0.0"
+    },
     "postcss-nested": {
       "postcss-selector-parser": "^7.1.6"
     },
