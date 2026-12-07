@@ -42,69 +42,84 @@ let escapeTimer = null;
 export const ESCAPE_THRESHOLD = 3;
 export const ESCAPE_WINDOW_MS = 600; // Must tap 3 times within 600ms
 
+// A browser that blocks site storage throws a SecurityError on any access to
+// it. That is a state the veteran chose, not a fault, so it is not logged.
+const isBlockedStorageError = (error) => error?.name === "SecurityError";
+
+// Every step of the redirect runs on its own: one that fails must never cost
+// the veteran the steps after it, or the redirect itself.
+const runStep = (step) => {
+  try {
+    step();
+  } catch (error) {
+    if (!isBlockedStorageError(error)) {
+      console.error("Panic redirect step failed (still redirecting):", error);
+    }
+  }
+};
+
 /**
  * Trigger the panic redirect - silences audio, clears session, redirects
  */
 export const triggerPanicRedirect = () => {
-  try {
-    // 1. IMMEDIATELY silence all AI voice output
+  // 1. IMMEDIATELY silence all AI voice output
+  runStep(() => {
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+  });
 
-    // 2. Stop any playing audio elements
-    const audioElements = document.querySelectorAll("audio, video");
-    audioElements.forEach((el) => {
+  // 2. Stop any playing audio elements
+  runStep(() => {
+    document.querySelectorAll("audio, video").forEach((el) => {
       el.pause();
       el.muted = true;
     });
+  });
 
-    // 3. Clear temporary session data (NOT persistent localStorage)
-    sessionStorage.clear();
-    clearAllImportMarkers();
+  // 3. Clear temporary session data (NOT persistent localStorage)
+  runStep(() => sessionStorage.clear());
+  runStep(clearAllImportMarkers);
 
-    // 3b. Stop autoBackup's pending debounced backup (D13-8) - a write from
-    // moments before this redirect can still be sitting in its 2s debounce
-    // window, and navigating away doesn't reliably cancel it (e.g. under
-    // test, or if replace() is briefly async) before it would otherwise
-    // fire and write a fresh snapshot to IndexedDB after a veteran asked to
-    // leave immediately.
-    stopAutoBackup();
+  // 3b. Stop autoBackup's pending debounced backup (D13-8) - a write from
+  // moments before this redirect can still be sitting in its 2s debounce
+  // window, and navigating away doesn't reliably cancel it (e.g. under
+  // test, or if replace() is briefly async) before it would otherwise
+  // fire and write a fresh snapshot to IndexedDB after a veteran asked to
+  // leave immediately.
+  runStep(stopAutoBackup);
 
-    // 4. Increment safety use counter (anonymous UX metric)
-    incrementSafetyUseCount();
+  // 4. Increment safety use counter (anonymous UX metric)
+  runStep(incrementSafetyUseCount);
 
-    // 5. Dispatch event for any listeners (e.g., analytics)
+  // 5. Dispatch event for any listeners (e.g., analytics)
+  runStep(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("vetrate:panic-triggered"));
     }
+  });
 
-    // 6. Disable every beforeunload guard before navigating away. A
-    // `beforeunload` handler that calls preventDefault() shows the browser's
-    // native "Leave site?" prompt, which blocks location.replace() exactly
-    // like any other navigation - the panic redirect must never be
-    // blockable, in any state (mid-migration, with unsaved changes, etc).
-    // `onbeforeunload = null` is a second, independent guard for any
-    // property-style (not addEventListener) registration, present or future.
-    clearBeforeUnloadWarning();
+  // 6. Disable every beforeunload guard before navigating away. A
+  // `beforeunload` handler that calls preventDefault() shows the browser's
+  // native "Leave site?" prompt, which blocks location.replace() exactly
+  // like any other navigation - the panic redirect must never be
+  // blockable, in any state (mid-migration, with unsaved changes, etc).
+  // `onbeforeunload = null` is a second, independent guard for any
+  // property-style (not addEventListener) registration, present or future.
+  runStep(clearBeforeUnloadWarning);
+  runStep(() => {
     if (typeof window !== "undefined") {
       window.onbeforeunload = null;
     }
+  });
 
-    // 7. Redirect to neutral site using replace (no back button)
+  // 7. Redirect to neutral site using replace (no back button). Only if
+  // replace itself fails does it fall back to href, which leaves a history
+  // entry but still leaves the page.
+  try {
     window.location.replace(SAFE_REDIRECT_URL);
   } catch (error) {
-    // Failsafe: even if something errors, still redirect. Repeats the
-    // beforeunload teardown in case the try block failed before reaching it
-    // above - a blocked failsafe redirect would defeat the entire point of
-    // a failsafe.
-    console.error("Panic redirect error (still redirecting):", error);
-    try {
-      clearBeforeUnloadWarning();
-    } catch {
-      // already failing; fall through to the property-style guard below
-    }
-    window.onbeforeunload = null;
+    console.error("Panic redirect could not replace the page:", error);
     window.location.href = SAFE_REDIRECT_URL;
   }
 };
