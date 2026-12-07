@@ -10,11 +10,29 @@ updates:
       default-days: 7
     labels:
       - "dependencies"
+    # A dependency joins the first group it matches. The two catch-all groups
+    # take minor and patch updates only, so a major version gets a pull
+    # request of its own. With majors inside the catch-all groups, one
+    # breaking upgrade made the whole weekly pull request unmergeable. The
+    # groups above the catch-alls keep packages that must move together in
+    # one pull request, whatever the size of the update.
     groups:
+      react:
+        patterns: ["react", "react-dom"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      eslint:
+        patterns: ["eslint", "@eslint/*"]
+      commitlint:
+        patterns: ["@commitlint/*"]
+      stylelint:
+        patterns: ["stylelint", "stylelint-config-*"]
       dev-dependencies:
         dependency-type: "development"
+        update-types: ["minor", "patch"]
       production-dependencies:
         dependency-type: "production"
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
