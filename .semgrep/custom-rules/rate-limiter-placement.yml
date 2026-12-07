@@ -64,13 +64,12 @@ rules:
       exclude:
         - "templates/codemods/**"
         - "scripts/codemods/**"
-    patterns:
-      - pattern-either:
-          - pattern: |
-              $X = process.argv...;
-              ...
-              fs.$M($X, ...);
-          - pattern: |
-              $X = process.argv...;
-              ...
-              fs.promises.$M($X, ...);
+    mode: taint
+    pattern-sources:
+      - pattern: process.argv
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fs.$M($X, ...)
+              - pattern: fs.promises.$M($X, ...)
+          - focus-metavariable: $X
