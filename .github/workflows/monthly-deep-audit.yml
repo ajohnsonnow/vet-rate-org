@@ -171,7 +171,25 @@ jobs:
         with:
           persist-credentials: false
 
+      # The action fetches syft with a download that is neither retried nor
+      # resumed. A truncated tarball fails its checksum and the job with it
+      # (2026-12-01), although the release is intact and the same step passed
+      # on 2026-10-01 and 2026-11-01. One more attempt after a pause covers it.
       - name: Generate fresh SBOM
+        id: sbom
+        continue-on-error: true
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cyclonedx.json
+          upload-artifact: false
+
+      - name: Wait before retrying the SBOM
+        if: steps.sbom.outcome == 'failure'
+        run: sleep 30
+
+      - name: Generate fresh SBOM (retry)
+        if: steps.sbom.outcome == 'failure'
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
         with:
           format: cyclonedx-json
