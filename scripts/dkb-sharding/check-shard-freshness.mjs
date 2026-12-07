@@ -41,7 +41,7 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 // Each source is one of:
 //   { id, kind: "live-fetch", fetcher, cadence, lastVerified, boundedEnv? }
 //   { id, kind: "staleness-only", cadence, lastVerified }
-const SOURCES = [
+export const SOURCES = [
   {
     id: "m21-1",
     kind: "live-fetch",
@@ -160,7 +160,7 @@ export function computeStaleness(
  * Run a live fetcher in bounded mode (if bounded env vars are provided).
  * Returns { status: "ok" | "failure" | "skipped", message: string }.
  */
-function checkLiveFetcher(source, skipLiveFetch) {
+export function checkLiveFetcher(source, skipLiveFetch) {
   if (skipLiveFetch) {
     return {
       status: "skipped",
@@ -168,7 +168,7 @@ function checkLiveFetcher(source, skipLiveFetch) {
     };
   }
 
-  const fetcherPath = path.join(REPO_ROOT, source.fetcher);
+  const fetcherPath = path.resolve(REPO_ROOT, source.fetcher);
   const env = {
     ...process.env,
     ...(source.boundedEnv || {}),
@@ -183,17 +183,44 @@ function checkLiveFetcher(source, skipLiveFetch) {
 
   if (result.status === 0) {
     return { status: "ok", message: "fetcher succeeded" };
-  } else if (result.status === null && result.signal) {
+  }
+  const reason = failureReason(result.stderr);
+  const detail = reason ? `: \`${reason}\`` : "";
+  if (result.status === null && result.signal) {
     return {
       status: "failure",
-      message: `fetcher killed by signal ${result.signal}`,
-    };
-  } else {
-    return {
-      status: "failure",
-      message: `fetcher exited with code ${result.status}`,
+      message: `fetcher killed by signal ${result.signal}${detail}`,
     };
   }
+  return {
+    status: "failure",
+    message: `fetcher exited with code ${result.status}${detail}`,
+  };
+}
+
+/**
+ * One safe line describing why a fetcher died, from its stderr. Prefers the
+ * fetcher's own "FAILED: ..." line or Node's "Error ..." line over the stack
+ * trace tail; falls back to the last non-empty line. The text goes into a
+ * public GitHub issue body, so it is single-line, length-capped and has no
+ * backticks (the caller wraps it in one inline-code span).
+ * @param {Buffer|string|null|undefined} stderr
+ * @returns {string} "" when there was no stderr
+ */
+function failureReason(stderr) {
+  const lines = String(stderr || "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return "";
+  const line =
+    lines.find((l) => /\bFAILED:|^\w*Error\b/.test(l)) ??
+    lines[lines.length - 1];
+  return line
+    .replace(/[\p{Cc}`]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
 }
 
 /**
