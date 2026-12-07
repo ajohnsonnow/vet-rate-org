@@ -41,7 +41,12 @@ jobs:
         with:
           node-version: "20"
 
-      # No npm ci — every script in this job uses node builtins only.
+      # The shard check spawns fetch-rate-tables (jsdom), fetch-fedcir and
+      # fetch-ogc (pdfjs-dist); without these packages each dies at import and
+      # reports "fetcher exited with code 1". Lockfile install, no lifecycle
+      # scripts (postinstall/husky aren't needed here).
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
 
       - name: Fetch eCFR Part 4
         id: fetch
