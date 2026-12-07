@@ -118,6 +118,7 @@
     "react-dropzone": "^14.3.8",
     "react-markdown": "^10.1.0",
     "sharp": "file:packages/sharp-noop",
+    "tar": "file:packages/tar-noop",
     "tesseract.js": "^7.0.0",
     "topojson-client": "^3.1.0"
   },
@@ -165,7 +166,7 @@
     "sharp": "$sharp",
     "@xmldom/xmldom": "^0.8.13",
     "protobufjs": "^7.6.4",
-    "tar": "7.5.21",
+    "tar": "$tar",
     "js-yaml": "^4.3.2",
     "markdown-it": "^14.3.2",
     "smol-toml": "^1.9.1",

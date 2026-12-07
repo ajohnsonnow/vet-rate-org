@@ -1,0 +1,7 @@
+{
+  "name": "tar-noop",
+  "version": "1.0.0",
+  "description": "Stand-in for tar. onnxruntime-node 1.21 (a dependency of @huggingface/transformers 3.x) loads tar in its install script and calls it only to unpack CUDA binaries, a download this project switches off in .npmrc. Every call throws.",
+  "main": "index.js",
+  "license": "MIT"
+}
