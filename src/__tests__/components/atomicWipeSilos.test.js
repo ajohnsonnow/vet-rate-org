@@ -116,20 +116,24 @@ describe("the full wipe without indexedDB.databases()", () => {
 
   it("still deletes the unsuffixed names when the registry cannot be read at all", async () => {
     addTwoVeterans();
-    const realGetItem = Storage.prototype.getItem;
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (key) {
-      if (key === VSO_REGISTRY_KEY) {
-        throw new DOMException("denied", "SecurityError");
-      }
-      return realGetItem.call(this, key);
-    });
+    const realGetItem = localStorage.getItem;
+    const getItem = vi
+      .spyOn(localStorage, "getItem")
+      .mockImplementation((key) => {
+        if (key === VSO_REGISTRY_KEY) {
+          throw new DOMException("denied", "SecurityError");
+        }
+        return realGetItem.call(localStorage, key);
+      });
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await expect(wipeAllLocalData()).resolves.toBeUndefined();
 
+    expect(getItem).toHaveBeenCalledWith(VSO_REGISTRY_KEY);
     for (const base of PER_VETERAN_DB_BASES) {
       expect(deleted).toContain(base);
     }
+    expect(deleted.filter((name) => name.includes("__s_"))).toEqual([]);
     expect(errorLog).not.toHaveBeenCalled();
   });
 });
