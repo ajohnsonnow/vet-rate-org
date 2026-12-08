@@ -79,6 +79,9 @@ export async function loadRegistry({ force = false } = {}) {
     state.registry = registry;
     return registry;
   })();
+  state.promise.catch(() => {
+    state.promise = null;
+  });
   return state.promise;
 }
 

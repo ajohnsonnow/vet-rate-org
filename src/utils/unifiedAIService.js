@@ -2337,6 +2337,18 @@ const _referenceBudget = (options, effectiveMode) => {
   return { ...budget, maxChars: options.maxDKBChars || budget.maxChars };
 };
 
+// The shards the veteran's chosen backend queries, so the warm-up fetches only
+// those: on-device backends leave the court shards out of every answer. The
+// stored preference is read, not the effective mode, which still reports a
+// fallback while the on-device engine is loading.
+export async function getDKBShardIdsInUse() {
+  const { dkbShardIdsFor } = await getAISystemPrompts();
+  const { excludeCourtDecisions } = _referenceBudget({}, getAIMode());
+  return dkbShardIdsFor({
+    excludeCourtDecisions: Boolean(excludeCourtDecisions),
+  });
+}
+
 /**
  * The === VERIFIED REFERENCE === block for this request: regulation and
  * manual text quoted from the bundled data, chosen by the question and tool.

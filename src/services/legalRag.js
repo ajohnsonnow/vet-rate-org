@@ -135,6 +135,9 @@ async function getEmbedder() {
     state.embedder = e;
     return e;
   })();
+  state.embedderPromise.catch(() => {
+    state.embedderPromise = null;
+  });
   return state.embedderPromise;
 }
 
