@@ -11,25 +11,25 @@ and the weekly cron action.
 
 ## Sources
 
-| Source | What we ingest | Fetcher |
-|---|---|---|
-| eCFR | 38 CFR Parts 3, 4, 19, 20 | `fetch-ecfr.mjs` |
-| VA M21-1 | Adjudication manual | `fetch-m21-1.mjs` |
-| CAVC | Precedential decisions (rolling 5-year window) | `fetch-cavc.mjs` |
-| Federal Circuit | Veteran-law opinions | `fetch-fedcir.mjs` |
+| Source          | What we ingest                                 | Fetcher            |
+| --------------- | ---------------------------------------------- | ------------------ |
+| eCFR            | 38 CFR Parts 3, 4, 19, 20                      | `fetch-ecfr.mjs`   |
+| VA M21-1        | Adjudication manual                            | `fetch-m21-1.mjs`  |
+| CAVC            | Precedential decisions (rolling 5-year window) | `fetch-cavc.mjs`   |
+| Federal Circuit | Veteran-law opinions                           | `fetch-fedcir.mjs` |
 
 Every fetcher emits JSONL with the same schema:
 
 ```jsonc
 {
-  "source": "ecfr",           // ecfr | m21-1 | cavc | fedcir
+  "source": "ecfr", // ecfr | m21-1 | cavc | fedcir
   "jurisdiction": "federal",
   "citation": "38 CFR § 4.71a",
   "title": "Schedule of Ratings — Musculoskeletal System",
-  "body": "…",                // HTML/script-stripped plain text
+  "body": "…", // HTML/script-stripped plain text
   "fetched_at": "2026-05-14T04:00:00Z",
   "source_url": "https://www.ecfr.gov/current/title-38/...",
-  "content_hash": "sha256:…"  // for change detection across runs
+  "content_hash": "sha256:…", // for change detection across runs
 }
 ```
 
@@ -92,8 +92,14 @@ pipeline meets the OWASP LLM01 indirect-prompt-injection bar documented in
 
 ## Failure modes
 
-- **HTTP non-2xx** — script exits 1 with the URL + status. CI surfaces this
-  as a failed weekly run (`legal-ingestion-stale` issue auto-filed).
+- **HTTP non-2xx** — a network error, HTTP 429 or HTTP 5xx on an eCFR section
+  is retried (three attempts, 2 s then 6 s apart); any other 4xx fails at once.
+  A section that still fails stops the run: the script exits 1 with the URL +
+  status and writes no `ecfr.jsonl`, so a section the structure endpoint lists
+  is never published as absent. `ECFR_MAX_FAIL_RATE` (a fraction, default `0`)
+  allows a deliberate partial run, for example `ECFR_MAX_FAIL_RATE=0.05`.
+  `run-all.mjs` then reports that every fetcher failed, skips the rebuild and
+  exits 0, leaving the committed index in place.
 - **Schema mismatch** — fail fast; do NOT silently coerce. A changed
   upstream API requires a human review.
 - **Empty result** — fail fast; an empty fetch is more dangerous than a
