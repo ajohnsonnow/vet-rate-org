@@ -122,7 +122,7 @@ const VersionDropdown = () => {
     return (
       <button
         className="px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors"
-        aria-label="Loading version information..."
+        aria-label="v1.0.0 - Loading version information..."
       >
         v1.0.0
       </button>
@@ -136,7 +136,7 @@ const VersionDropdown = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors flex items-center gap-1"
-        aria-label="View version changelog"
+        aria-label={`v${version} - View version changelog`}
       >
         v{version}
         <ChevronDown

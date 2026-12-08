@@ -976,13 +976,21 @@ function CompactKnowledgeBaseStatus({
   handleDownloadFullDKB,
   formatDate,
 }) {
+  const dkbCount = kbStatus.loading
+    ? "Loading..."
+    : kbStatus.dkbEntries.toLocaleString();
+  const badgeText =
+    kbStatus.localAIReady && !kbStatus.isWebOptimized && !kbStatus.loading
+      ? "EXPANDED DKB"
+      : `DKB: ${dkbCount}`;
+
   return (
     <div ref={dropdownRef} className="relative">
       <style>{scrollbarStyles}</style>
       <button
         onClick={() => setShowDetails(!showDetails)}
         className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-xs bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
-        aria-label="Diamond Knowledge Base - Click for details"
+        aria-label={`${badgeText} - Diamond Knowledge Base, click for details`}
       >
         <span className={getStatusColor()}>{getStatusIcon()}</span>
         <span className="font-medium text-gray-700 dark:text-gray-200">

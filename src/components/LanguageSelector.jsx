@@ -271,7 +271,7 @@ const CompactToggleButton = ({
     onClick={() => setIsOpen(!isOpen)}
     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600/80 to-blue-600/80 hover:from-cyan-500 hover:to-blue-500
                  border border-cyan-400/50 hover:border-cyan-300 transition-all shadow-md hover:shadow-lg group"
-    aria-label={t("language", "selectLanguage")}
+    aria-label={`${language.toUpperCase()} - ${t("language", "selectLanguage")}`}
   >
     {showFlag && (
       <FlagIcon

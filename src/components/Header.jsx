@@ -229,7 +229,7 @@ const QuickActionsRow = ({
       type="button"
       onClick={onLegislativeWatchdogClick}
       className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 transition-colors focus:outline-none focus:ring-1 focus:ring-va-gold text-[10px] font-medium relative"
-      aria-label={t("tools", "legislativeWatchdog")}
+      aria-label={`Watch - ${t("tools", "legislativeWatchdog")}`}
     >
       <span>📡</span>
       <span>Watch</span>
@@ -253,9 +253,9 @@ const QuickActionsRow = ({
       id="tour-workflow-guide-btn"
       onClick={onWorkflowGuideClick}
       className="hover:text-va-gold transition duration-200 focus:outline-none focus:ring-2 focus:ring-va-gold focus:ring-offset-2 focus:ring-offset-va-blue rounded px-1.5 py-0.5 text-sm flex items-center gap-1 whitespace-nowrap"
-      aria-label={t("tools", "missions")}
+      aria-label={`${t("tools", "missions")} ${t("common", "new").toUpperCase()}`}
     >
-      🗺️ <span className="hidden lg:inline">{t("tools", "missions")}</span>
+      🗺️ <span className="hidden lg:inline">{t("tools", "missions")}</span>{" "}
       <span className="px-1 py-0.5 bg-va-gold text-gray-900 text-[9px] font-bold rounded">
         {t("common", "new").toUpperCase()}
       </span>
@@ -1619,7 +1619,7 @@ const LowerHeaderRow = ({
       type="button"
       onClick={onFeatureRequestClick}
       className="inline-flex items-center justify-center gap-1 bg-purple-600 hover:bg-purple-700 hover:scale-105 text-white px-2 lg:px-3 py-1.5 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-300 text-xs whitespace-nowrap min-w-[70px]"
-      aria-label={t("buttons", "featureRequest")}
+      aria-label={`${t("header", "ideas")} - ${t("buttons", "featureRequest")}`}
     >
       <svg
         className="w-3 h-3"

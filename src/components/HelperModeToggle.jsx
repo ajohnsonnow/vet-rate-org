@@ -100,14 +100,14 @@ function CompactToggle({
         }`}
         aria-label={
           isHelperMode
-            ? "Helper Mode Active - Jargon translated to plain English"
-            : "I'm helping a veteran - Click for simplified language"
+            ? "Helper ON - Helper Mode active, jargon translated to plain English"
+            : "Helping Caregiver? - I'm helping a veteran, click for simplified language"
         }
       >
         <span className="text-lg">{isHelperMode ? "💝" : "🤝"}</span>
         <span className="hidden sm:inline">
           {isHelperMode ? "Helper ON" : "Helping"}
-        </span>
+        </span>{" "}
         {!isHelperMode && (
           <span className="hidden lg:inline text-[10px] px-1 py-0.5 bg-pink-600 text-white rounded font-bold group-hover:animate-pulse">
             Caregiver?
