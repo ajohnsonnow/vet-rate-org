@@ -16,28 +16,32 @@
  *    Nothing below waits on them and they wait on nothing below.
  *
  * index.html carries a loading line with a second sentence, hidden, about the
- * panic key. This module shows that sentence at the moment safetyRedirect
- * installs the key, so the page never describes a key that is not there yet.
+ * panic key and the Quick Exit button. This module shows that sentence and
+ * puts the button on the page at the moment safetyRedirect installs the key,
+ * so the page never describes a key or a button that is not there yet. The
+ * button stays until the app's own QuickExitButton mounts, which is the only
+ * way to leave on a touch screen while the app is still being fetched.
  */
 
 import "./utils/nativeStorage";
-import "./utils/safetyRedirect";
+import { createQuickExitButton } from "./utils/safetyRedirect";
 import {
   bootSilo,
   installWriteGuard,
   watchOtherTabs,
 } from "./utils/siloSwitch";
 
-function showExitHint() {
+function showExitControls() {
+  createQuickExitButton();
   document.getElementById("boot-exit-hint")?.removeAttribute("hidden");
 }
 
 // The same test safetyRedirect.js makes before it installs the panic key; its
 // own DOMContentLoaded listener was added first, so it has run by then.
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", showExitHint);
+  document.addEventListener("DOMContentLoaded", showExitControls);
 } else {
-  showExitHint();
+  showExitControls();
 }
 
 // Step 7 of the boot sequence is bootSilo's `unlock` option. It is left at its

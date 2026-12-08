@@ -42,69 +42,84 @@ let escapeTimer = null;
 export const ESCAPE_THRESHOLD = 3;
 export const ESCAPE_WINDOW_MS = 600; // Must tap 3 times within 600ms
 
+// A browser that blocks site storage throws a SecurityError on any access to
+// it. That is a state the veteran chose, not a fault, so it is not logged.
+const isBlockedStorageError = (error) => error?.name === "SecurityError";
+
+// Every step of the redirect runs on its own: one that fails must never cost
+// the veteran the steps after it, or the redirect itself.
+const runStep = (step) => {
+  try {
+    step();
+  } catch (error) {
+    if (!isBlockedStorageError(error)) {
+      console.error("Panic redirect step failed (still redirecting):", error);
+    }
+  }
+};
+
 /**
  * Trigger the panic redirect - silences audio, clears session, redirects
  */
 export const triggerPanicRedirect = () => {
-  try {
-    // 1. IMMEDIATELY silence all AI voice output
+  // 1. IMMEDIATELY silence all AI voice output
+  runStep(() => {
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+  });
 
-    // 2. Stop any playing audio elements
-    const audioElements = document.querySelectorAll("audio, video");
-    audioElements.forEach((el) => {
+  // 2. Stop any playing audio elements
+  runStep(() => {
+    document.querySelectorAll("audio, video").forEach((el) => {
       el.pause();
       el.muted = true;
     });
+  });
 
-    // 3. Clear temporary session data (NOT persistent localStorage)
-    sessionStorage.clear();
-    clearAllImportMarkers();
+  // 3. Clear temporary session data (NOT persistent localStorage)
+  runStep(() => sessionStorage.clear());
+  runStep(clearAllImportMarkers);
 
-    // 3b. Stop autoBackup's pending debounced backup (D13-8) - a write from
-    // moments before this redirect can still be sitting in its 2s debounce
-    // window, and navigating away doesn't reliably cancel it (e.g. under
-    // test, or if replace() is briefly async) before it would otherwise
-    // fire and write a fresh snapshot to IndexedDB after a veteran asked to
-    // leave immediately.
-    stopAutoBackup();
+  // 3b. Stop autoBackup's pending debounced backup (D13-8) - a write from
+  // moments before this redirect can still be sitting in its 2s debounce
+  // window, and navigating away doesn't reliably cancel it (e.g. under
+  // test, or if replace() is briefly async) before it would otherwise
+  // fire and write a fresh snapshot to IndexedDB after a veteran asked to
+  // leave immediately.
+  runStep(stopAutoBackup);
 
-    // 4. Increment safety use counter (anonymous UX metric)
-    incrementSafetyUseCount();
+  // 4. Increment safety use counter (anonymous UX metric)
+  runStep(incrementSafetyUseCount);
 
-    // 5. Dispatch event for any listeners (e.g., analytics)
+  // 5. Dispatch event for any listeners (e.g., analytics)
+  runStep(() => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("vetrate:panic-triggered"));
     }
+  });
 
-    // 6. Disable every beforeunload guard before navigating away. A
-    // `beforeunload` handler that calls preventDefault() shows the browser's
-    // native "Leave site?" prompt, which blocks location.replace() exactly
-    // like any other navigation - the panic redirect must never be
-    // blockable, in any state (mid-migration, with unsaved changes, etc).
-    // `onbeforeunload = null` is a second, independent guard for any
-    // property-style (not addEventListener) registration, present or future.
-    clearBeforeUnloadWarning();
+  // 6. Disable every beforeunload guard before navigating away. A
+  // `beforeunload` handler that calls preventDefault() shows the browser's
+  // native "Leave site?" prompt, which blocks location.replace() exactly
+  // like any other navigation - the panic redirect must never be
+  // blockable, in any state (mid-migration, with unsaved changes, etc).
+  // `onbeforeunload = null` is a second, independent guard for any
+  // property-style (not addEventListener) registration, present or future.
+  runStep(clearBeforeUnloadWarning);
+  runStep(() => {
     if (typeof window !== "undefined") {
       window.onbeforeunload = null;
     }
+  });
 
-    // 7. Redirect to neutral site using replace (no back button)
+  // 7. Redirect to neutral site using replace (no back button). Only if
+  // replace itself fails does it fall back to href, which leaves a history
+  // entry but still leaves the page.
+  try {
     window.location.replace(SAFE_REDIRECT_URL);
   } catch (error) {
-    // Failsafe: even if something errors, still redirect. Repeats the
-    // beforeunload teardown in case the try block failed before reaching it
-    // above - a blocked failsafe redirect would defeat the entire point of
-    // a failsafe.
-    console.error("Panic redirect error (still redirecting):", error);
-    try {
-      clearBeforeUnloadWarning();
-    } catch {
-      // already failing; fall through to the property-style guard below
-    }
-    window.onbeforeunload = null;
+    console.error("Panic redirect could not replace the page:", error);
     window.location.href = SAFE_REDIRECT_URL;
   }
 };
@@ -387,7 +402,9 @@ const incrementSafetyUseCount = () => {
     localStorage.setItem(SAFETY_USE_KEY, String(count + 1));
   } catch (e) {
     // Silently fail - this is just UX analytics
-    console.warn("Failed to update safety usage counter:", e);
+    if (!isBlockedStorageError(e)) {
+      console.warn("Failed to update safety usage counter:", e);
+    }
   }
 };
 
@@ -462,8 +479,53 @@ export const initializeShakeToExit = (threshold = 15) => {
   };
 };
 
+const QUICK_EXIT_ID = "vetrate-quick-exit";
+const QUICK_EXIT_STYLE_ID = "vetrate-quick-exit-style";
+
+// QuickExitButton.jsx dispatches this when the app's own button mounts.
+const QUICK_EXIT_MOUNTED_EVENT = "vetrate:quick-exit-mounted";
+
+// One appearance for every background (the light and dark loading screens,
+// the browser-update page): white text on navy is 14:1, and the white border
+// keeps the edge visible on a navy page. Two-tone focus ring for the same
+// reason. The position is the app's own button's (top-left below 640px,
+// top-right from 640px, 0.75rem in), moved in by the safe-area insets.
+// index.html's `.boot-status` padding-top clears the button's 44px height.
+const QUICK_EXIT_CSS = `
+#${QUICK_EXIT_ID} {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  z-index: 99999;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid #ffffff;
+  border-radius: 0.5rem;
+  background: #102a43;
+  color: #ffffff;
+  font: 600 1rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (min-width: 640px) {
+  #${QUICK_EXIT_ID} {
+    left: auto;
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+}
+#${QUICK_EXIT_ID}:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #102a43;
+}
+`;
+
 /**
- * Add a visible "Quick Exit" button to the page
+ * Add a visible "Quick Exit" button to the page. It is removed again when the
+ * app's own QuickExitButton mounts, so only one is ever on the page at rest.
  * @param {HTMLElement} container - Container element to append button to
  * @returns {HTMLElement} - The created button element
  */
@@ -471,11 +533,19 @@ export const createQuickExitButton = (container = document.body) => {
   if (typeof document === "undefined") return null;
 
   // Check if button already exists
-  const existing = document.getElementById("vetrate-quick-exit");
+  const existing = document.getElementById(QUICK_EXIT_ID);
   if (existing) return existing;
 
+  if (!document.getElementById(QUICK_EXIT_STYLE_ID)) {
+    const style = document.createElement("style");
+    style.id = QUICK_EXIT_STYLE_ID;
+    style.textContent = QUICK_EXIT_CSS;
+    document.head.appendChild(style);
+  }
+
   const button = document.createElement("button");
-  button.id = "vetrate-quick-exit";
+  button.id = QUICK_EXIT_ID;
+  button.type = "button";
   button.textContent = "Quick Exit";
   button.setAttribute("aria-label", "Quick exit - immediately leave this page");
   button.setAttribute(
@@ -483,34 +553,8 @@ export const createQuickExitButton = (container = document.body) => {
     "Click to quickly exit this page (or press Escape 3 times)",
   );
 
-  // Styling
-  Object.assign(button.style, {
-    position: "fixed",
-    top: "10px",
-    right: "10px",
-    zIndex: "99999",
-    padding: "8px 16px",
-    backgroundColor: "#64748b",
-    color: "white",
-    border: "none",
-    borderRadius: "6px",
-    fontSize: "12px",
-    fontWeight: "600",
-    cursor: "pointer",
-    opacity: "0.7",
-    transition: "opacity 0.2s",
-  });
-
-  // Hover effect
-  button.addEventListener("mouseenter", () => {
-    button.style.opacity = "1";
-  });
-  button.addEventListener("mouseleave", () => {
-    button.style.opacity = "0.7";
-  });
-
-  // Click handler
   button.addEventListener("click", triggerPanicRedirect);
+  window.addEventListener(QUICK_EXIT_MOUNTED_EVENT, removeQuickExitButton);
 
   container.appendChild(button);
 
@@ -521,10 +565,9 @@ export const createQuickExitButton = (container = document.body) => {
  * Remove the quick exit button
  */
 export const removeQuickExitButton = () => {
-  const button = document.getElementById("vetrate-quick-exit");
-  if (button) {
-    button.remove();
-  }
+  window.removeEventListener(QUICK_EXIT_MOUNTED_EVENT, removeQuickExitButton);
+  document.getElementById(QUICK_EXIT_ID)?.remove();
+  document.getElementById(QUICK_EXIT_STYLE_ID)?.remove();
 };
 
 // Auto-initialize panic key when module loads (browser only)

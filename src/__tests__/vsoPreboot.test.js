@@ -240,6 +240,49 @@ describe("the loading line in index.html", () => {
     const { prebootReady } = await import("../vsoPreboot");
     expect(await prebootReady).toEqual({ mode: "single" });
   });
+
+  it("puts a Quick Exit button on the page at the moment it shows the sentence", async () => {
+    await device.openPage();
+    const hint = addLoadingLine();
+    expect(document.getElementById("vetrate-quick-exit")).toBeNull();
+
+    await import("../vsoPreboot");
+
+    const button = document.getElementById("vetrate-quick-exit");
+    expect(hint.hidden).toBe(false);
+    expect(button).not.toBeNull();
+    expect(button.parentElement).toBe(document.body);
+  });
+
+  it("the button leaves through the panic redirect, with no app module loaded", async () => {
+    await device.openPage();
+    addLoadingLine();
+    await import("../vsoPreboot");
+    const fired = onPanic();
+
+    document.getElementById("vetrate-quick-exit").click();
+
+    expect(fired).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows neither the button nor the sentence for as long as the key is not installed", async () => {
+    await device.openPage();
+    const hint = addLoadingLine();
+    Object.defineProperty(document, "readyState", {
+      get: () => "loading",
+      configurable: true,
+    });
+
+    await import("../vsoPreboot");
+
+    expect(document.getElementById("vetrate-quick-exit")).toBeNull();
+    expect(hint.hidden).toBe(true);
+
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+
+    expect(document.getElementById("vetrate-quick-exit")).not.toBeNull();
+    expect(hint.hidden).toBe(false);
+  });
 });
 
 describe("pre-boot in VSO mode", () => {

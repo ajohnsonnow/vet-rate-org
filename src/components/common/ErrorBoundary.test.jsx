@@ -3,6 +3,10 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ErrorBoundary from "./ErrorBoundary";
 import { ToastContext } from "../../contexts/ToastContext";
 import { saveBugReport } from "../../utils/bugReportStorage";
+import {
+  createQuickExitButton,
+  removeQuickExitButton,
+} from "../../utils/safetyRedirect";
 
 vi.mock("../../utils/bugReportStorage", () => ({
   saveBugReport: vi.fn(),
@@ -41,6 +45,43 @@ beforeEach(() => {
 afterEach(() => {
   consoleErrorSpy.mockRestore();
   vi.clearAllMocks();
+  removeQuickExitButton();
+});
+
+describe("ErrorBoundary and the page's Quick Exit button", () => {
+  const exitButtons = () => document.querySelectorAll("#vetrate-quick-exit");
+
+  it("an app-level crash puts the page's Quick Exit button back, outside the fallback", () => {
+    renderThrower({ level: "app", name: "Vet-Rate.org" });
+
+    expect(exitButtons()).toHaveLength(1);
+    expect(
+      screen.getByTestId("error-boundary-fallback").contains(exitButtons()[0]),
+    ).toBe(false);
+  });
+
+  it("does not add a second button or stylesheet when one is already on the page", () => {
+    createQuickExitButton();
+
+    renderThrower({ level: "app", name: "Vet-Rate.org" });
+
+    expect(exitButtons()).toHaveLength(1);
+    expect(document.querySelectorAll("#vetrate-quick-exit-style")).toHaveLength(
+      1,
+    );
+  });
+
+  it.each([
+    ["cluster", {}],
+    ["overlay", { overlay: true }],
+  ])(
+    "a %s crash leaves the shell's own button alone and adds none",
+    (_, props) => {
+      renderThrower({ name: "Test", ...props });
+
+      expect(exitButtons()).toHaveLength(0);
+    },
+  );
 });
 
 describe("ErrorBoundary", () => {
