@@ -7,8 +7,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { removeQuickExitButton } from "../utils/safetyRedirect";
+import {
+  cleanupPanicKey,
+  removeQuickExitButton,
+} from "../utils/safetyRedirect";
 import { renderBrowserWarning } from "../utils/systemCapabilityCheck";
+
+const calls = vi.hoisted(() => ({ order: [] }));
+vi.mock("../utils/safetyRedirect", async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    createQuickExitButton: (...args) => {
+      calls.order.push("button");
+      return real.createQuickExitButton(...args);
+    },
+    initializePanicKey: (...args) => {
+      calls.order.push("key");
+      return real.initializePanicKey(...args);
+    },
+  };
+});
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -50,5 +69,43 @@ describe("the page for a browser the app cannot run in", () => {
     expect(buttons).toHaveLength(1);
     expect(buttons[0].textContent).toBe("Quick Exit");
     expect(document.getElementById("vetrate-quick-exit-style")).not.toBeNull();
+  });
+
+  // jsdom's document.open() drops no listeners and its write() leaves the old
+  // body alone, so what a real browser does to the page is not reproduced
+  // here. These pin the two calls that answer it, and where they sit.
+  it("puts the Quick Exit button and the panic key back after the document is written", () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(document, "close").mockImplementation(() => {
+      calls.order.push("close");
+    });
+    calls.order.length = 0;
+
+    renderBrowserWarning({ failedTests: [] });
+
+    const after = calls.order.slice(calls.order.indexOf("close") + 1);
+    expect(calls.order).toContain("close");
+    expect(after).toContain("button");
+    expect(after).toContain("key");
+  });
+
+  it("leaves triple Escape working after the window's listeners were dropped", () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.stubGlobal("location", { replace: vi.fn() });
+    const fired = vi.fn();
+    window.addEventListener("vetrate:panic-triggered", fired);
+    cleanupPanicKey();
+
+    renderBrowserWarning({ failedTests: [] });
+    for (let press = 0; press < 3; press += 1) {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    }
+
+    window.removeEventListener("vetrate:panic-triggered", fired);
+    cleanupPanicKey();
+    vi.unstubAllGlobals();
+    expect(fired).toHaveBeenCalledTimes(1);
   });
 });
