@@ -33,6 +33,14 @@ jobs:
     name: Refresh legal-index
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 60
+    env:
+      # `npm ci` runs the `prepare` script, which makes husky install the
+      # developer hooks on this runner. .husky/pre-push refuses a shallow
+      # clone (this checkout is depth 1) and runs the doc generators, so the
+      # bot's push would fail. HUSKY=0 skips the install and makes any hook
+      # that is already installed exit at once; the hooks stay in force for
+      # people pushing from their own machines.
+      HUSKY: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
