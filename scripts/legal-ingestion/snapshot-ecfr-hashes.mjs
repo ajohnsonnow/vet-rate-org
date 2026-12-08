@@ -9,6 +9,10 @@
  * are reported with the diagnostic codes they affect, resolved via
  * public/data/ecfr-dc-map.json.
  *
+ * content_hash covers the text sanitize-html.mjs produces, not the HTML eCFR
+ * serves. A change to the sanitizer therefore changes the hashes without any
+ * change in the regulation: refresh the snapshot in the same change.
+ *
  * Usage:
  *   node scripts/legal-ingestion/fetch-ecfr.mjs --part=4
  *   node scripts/legal-ingestion/snapshot-ecfr-hashes.mjs           # diff (markdown to stdout)
