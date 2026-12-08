@@ -128,11 +128,18 @@ function readMarker(id) {
   }
 }
 
+// Blocked site storage throws a SecurityError and is an expected state, so it
+// is not worth a warning. safetyRedirect.js imports this module, so it cannot
+// share its own check of the same name.
+const isBlockedStorageError = (error) => error?.name === "SecurityError";
+
 function removeKey(key) {
   try {
     localStorage.removeItem(key);
-  } catch {
-    console.warn("The import progress marker could not be cleared.");
+  } catch (error) {
+    if (!isBlockedStorageError(error)) {
+      console.warn("The import progress marker could not be cleared.");
+    }
   }
 }
 
@@ -364,8 +371,10 @@ export function clearAllImportMarkers() {
   try {
     sessionStorage.removeItem(IMPORT_MARKER_KEY);
     sessionStorage.removeItem(LEGACY_OWNER_KEY);
-  } catch {
-    console.warn("The import progress marker could not be cleared.");
+  } catch (error) {
+    if (!isBlockedStorageError(error)) {
+      console.warn("The import progress marker could not be cleared.");
+    }
   }
   stopHeartbeat();
 }

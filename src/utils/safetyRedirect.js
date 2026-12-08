@@ -402,7 +402,9 @@ const incrementSafetyUseCount = () => {
     localStorage.setItem(SAFETY_USE_KEY, String(count + 1));
   } catch (e) {
     // Silently fail - this is just UX analytics
-    console.warn("Failed to update safety usage counter:", e);
+    if (!isBlockedStorageError(e)) {
+      console.warn("Failed to update safety usage counter:", e);
+    }
   }
 };
 

@@ -37,6 +37,7 @@ const realSession = Object.getOwnPropertyDescriptor(
 let replace;
 let hrefAssigned;
 let errorLog;
+let warnLog;
 let panicEvents;
 
 function blockStorage() {
@@ -72,7 +73,7 @@ beforeEach(() => {
     cancel: () => calls.order.push("speech"),
   });
   errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.spyOn(console, "warn").mockImplementation(() => {});
+  warnLog = vi.spyOn(console, "warn").mockImplementation(() => {});
   window.addEventListener("vetrate:panic-triggered", onPanicEvent);
 });
 
@@ -103,12 +104,67 @@ describe("the redirect with site storage blocked", () => {
     expect(hrefAssigned).not.toHaveBeenCalled();
   });
 
-  it("logs no error: blocked storage is an expected state", () => {
+  it("logs no error and no warning: blocked storage is an expected state", () => {
     blockStorage();
 
     triggerPanicRedirect();
 
     expect(errorLog).not.toHaveBeenCalled();
+    expect(warnLog).not.toHaveBeenCalled();
+  });
+});
+
+describe("storage failing for a reason other than being blocked", () => {
+  it("still warns when the use counter cannot be written", () => {
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    triggerPanicRedirect();
+
+    expect(warnLog).toHaveBeenCalledWith(
+      "Failed to update safety usage counter:",
+      expect.objectContaining({ name: "QuotaExceededError" }),
+    );
+    expect(errorLog).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a SecurityError", new DOMException("denied", "SecurityError"), 0],
+    ["any other error", new Error("storage is odd"), 1],
+  ])("an import marker whose removal throws %s", (_, error, warns) => {
+    localStorage.setItem("vetrate_import_in_progress:x1", "{}");
+    vi.spyOn(localStorage, "removeItem").mockImplementation(() => {
+      throw error;
+    });
+
+    triggerPanicRedirect();
+
+    expect(
+      warnLog.mock.calls.filter(
+        ([message]) =>
+          message === "The import progress marker could not be cleared.",
+      ),
+    ).toHaveLength(warns);
+    localStorage.clear();
+  });
+
+  it("still warns when the import markers cannot be cleared", () => {
+    Object.defineProperty(globalThis, "sessionStorage", {
+      configurable: true,
+      value: {
+        clear() {},
+        removeItem() {
+          throw new Error("storage is odd");
+        },
+      },
+    });
+
+    triggerPanicRedirect();
+
+    expect(warnLog).toHaveBeenCalledWith(
+      "The import progress marker could not be cleared.",
+    );
   });
 });
 
