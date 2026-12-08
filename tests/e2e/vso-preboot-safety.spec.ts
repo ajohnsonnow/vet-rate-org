@@ -304,6 +304,34 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
     await page.waitForURL(/weather\.com/, { timeout: 15_000 });
   });
 
+  test("the browser-update page keeps both exits: the button, and triple Escape", async ({
+    page,
+  }) => {
+    // Writing that page (document.open) drops every listener on the window, the
+    // panic key's included; the page has to put them back.
+    await page.addInitScript(() => {
+      delete (Navigator.prototype as unknown as { serviceWorker?: unknown })
+        .serviceWorker;
+    });
+    const safeUrlRequests: string[] = [];
+    page.on("request", (request) => {
+      if (/^https:\/\/www\.weather\.com\//.test(request.url())) {
+        safeUrlRequests.push(request.url());
+      }
+    });
+    await page.route("https://www.weather.com/**", (route) => route.abort());
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveTitle(/Browser Update Required/);
+    await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+
+    await pressEscapeThreeTimes(page);
+
+    await expect.poll(() => safeUrlRequests.length).toBe(1);
+    await page.waitForTimeout(1_000);
+    expect(safeUrlRequests).toHaveLength(1);
+  });
+
   for (const [width, height] of [
     [390, 844],
     [1280, 800],

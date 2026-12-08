@@ -10,7 +10,7 @@
  * Prevents cryptic errors for veterans using older devices or library computers.
  */
 
-import { createQuickExitButton } from "./safetyRedirect";
+import { createQuickExitButton, initializePanicKey } from "./safetyRedirect";
 
 /**
  * Required capabilities and their descriptions
@@ -440,7 +440,10 @@ export function renderBrowserWarning(results) {
 
   // Writing the page replaced everything, including the Quick Exit button the
   // pre-boot put on the loading screen, and the app will never mount its own.
+  // document.open() also dropped every listener on the window, the panic key's
+  // included.
   createQuickExitButton();
+  initializePanicKey();
 }
 
 /**
