@@ -92,13 +92,14 @@ pipeline meets the OWASP LLM01 indirect-prompt-injection bar documented in
 
 ## Failure modes
 
-- **HTTP non-2xx** — a network error, HTTP 429, HTTP 5xx or a blank body on an
-  eCFR section is retried (three attempts, 2 s then 6 s apart); any other 4xx
-  fails at once. A section that still fails, or whose body has no text left
-  after sanitizing, stops the run: the script exits 1 with the URL + status and
-  writes no `ecfr.jsonl`, so a section the structure endpoint lists is never
-  published as absent. `run-all.mjs` then reports that every fetcher failed,
-  skips the rebuild and exits 0, leaving the committed index in place.
+- **Section fetch failures** — a network error, HTTP 429, HTTP 5xx or a blank
+  body on an eCFR section is retried (three attempts, 2 s then 6 s apart); any
+  other 4xx fails at once. A section that still fails, or whose body has no
+  text left after sanitizing, stops the run: the script logs the failing
+  section and the reason, exits 1 and writes no `ecfr.jsonl`, so a section the
+  structure endpoint lists is never published as absent. `run-all.mjs` then
+  reports that every fetcher failed, skips the rebuild and exits 0, leaving
+  the committed index in place.
   - **No issue is filed for that.** The weekly run stays green and the only
     trace is the warning in its log. The `dkb-freshness` job files a
     `dkb-freshness-stale` issue when its own fetch fails, but it fetches Part 4
