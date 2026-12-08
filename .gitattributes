@@ -20,6 +20,12 @@
 *.bash     text eol=lf
 *.zsh      text eol=lf
 *.toml     text eol=lf
+*.xml      text eol=lf
+*.html     text eol=lf
+*.svg      text eol=lf
+*.css      text eol=lf
+*.env      text eol=lf
+*.typ      text eol=lf
 
 # Windows-only scripts — must use CRLF or cmd.exe / PowerShell legacy hosts mis-parse
 *.bat      text eol=crlf
@@ -34,6 +40,9 @@
 *.webp     binary
 *.ico      binary
 *.pdf      binary
+*.epub     binary
+*.docx     binary
+*.icc      binary
 *.zip      binary
 *.gz       binary
 *.tar      binary

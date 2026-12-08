@@ -70,14 +70,14 @@ Can't test → say so. Guessing → say "I'm guessing." Never fabricate file pat
 
 ## Claude model selection (when applicable)
 
-| Use case                                | Model ID           |
-| --------------------------------------- | ------------------ |
-| Hardest reasoning, long-horizon agentic | `claude-fable-5`   |
-| Complex engineering, architecture       | `claude-opus-5`    |
-| Daily coding, code review               | `claude-sonnet-5`  |
-| Classification, extraction, routing     | `claude-haiku-4-5` |
+| Use case                                | Model ID            |
+| --------------------------------------- | ------------------- |
+| Hardest reasoning, long-horizon agentic | `claude-fable-5-1`  |
+| Most work: agentic coding, architecture | `claude-opus-5-5`   |
+| Fast daily coding, code review          | `claude-sonnet-5-5` |
+| Classification, extraction, routing     | `claude-haiku-4-5`  |
 
-IDs are complete as written — never append a date suffix. Opus 5 (`claude-opus-5`) is the current flagship at $5/$25 per MTok, 1M context; thinking is on by default and `thinking:{type:"disabled"}` 400s above `high` effort. Sonnet 5 is intro-priced $2/$10 through 2026-08-31 and uses a new tokenizer (~30% more tokens than Sonnet 4.6). Legacy but active: Opus 4.8/4.7/4.6, Sonnet 4.6. Retired (404): Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3, Sonnet 4 / Opus 4 `*-20250514`. Opus 4.1 retires 2026-08-05.
+IDs are complete as written — never append a date suffix. Opus 5.5 (`claude-opus-5-5`, $4/$20 per MTok, 1M context) is Anthropic's recommended starting point: thinking is always on (`thinking:{type:"disabled"}` and `budget_tokens` 400; effort is the only control, default `medium`), forced `tool_choice` `any`/`tool` 400s, and editing earlier conversation history invalidates its thinking blocks. Fable 5.1 is $10/$50 and Sonnet 5.5 is $2/$10; both default to `high` effort. Legacy but active: Fable 5, Opus 5, Opus 4.8/4.7/4.6/4.5, Sonnet 5, Sonnet 4.6/4.5. Retired (404): Opus 4.1, Sonnet 4 / Opus 4 `*-20250514`, Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3.
 
 ## Output style
 
