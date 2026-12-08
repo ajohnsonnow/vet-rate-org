@@ -217,7 +217,7 @@ function failureReason(stderr) {
     lines.find((l) => /\bFAILED:|^\w*Error\b/.test(l)) ??
     lines[lines.length - 1];
   return line
-    .replace(/[\p{Cc}`]/gu, " ")
+    .replace(/[\p{Cc}\p{Cf}`]/gu, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 300);

@@ -38,15 +38,39 @@ describe("checkLiveFetcher failure message", () => {
     expect(result.message).toContain("this-package-is-not-installed-anywhere");
   });
 
-  it("keeps the message on one line and free of markdown-breaking backticks", () => {
+  it("reports one line of a multi-line error", () => {
     const source = fakeFetcher(
-      "noisy.mjs",
-      "console.error('[demo] FAILED: line one\\nline two `code` ' + 'x'.repeat(2000)); process.exit(1);",
+      "multi-line.mjs",
+      "console.error('[demo] FAILED: line one\\nline two'); process.exit(1);",
     );
     const result = checkLiveFetcher(source, false);
     expect(result.message).not.toMatch(/[\r\n]/);
-    expect(result.message.length).toBeLessThan(400);
-    expect(result.message.match(/`/g)).toHaveLength(2);
+    expect(result.message).toContain("line one");
+    expect(result.message).not.toContain("line two");
+  });
+
+  describe("when the reported line itself is hostile", () => {
+    const hostile = fakeFetcher(
+      "hostile.mjs",
+      'process.stderr.write("[demo] FAILED: a `b` c\\x1b[31m d\\te \\u202e\\u2066\\u200b\\ufeff " + "x".repeat(2000) + "\\n"); process.exit(1);',
+    );
+    const reasonOf = (message) => /`([^`]*)`/.exec(message)?.[1];
+
+    it("leaves only the two backticks of its own code span", () => {
+      const { message } = checkLiveFetcher(hostile, false);
+      expect(message.match(/`/g)).toHaveLength(2);
+    });
+
+    it("strips control characters and invisible format characters", () => {
+      const { message } = checkLiveFetcher(hostile, false);
+      expect(message).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(message).toContain("a b c");
+    });
+
+    it("cuts the reason at 300 characters", () => {
+      const { message } = checkLiveFetcher(hostile, false);
+      expect(reasonOf(message)).toHaveLength(300);
+    });
   });
 
   it("is a plain success when the fetcher exits 0", () => {
