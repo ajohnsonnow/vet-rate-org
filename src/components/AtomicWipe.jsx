@@ -137,7 +137,7 @@ function registeredSilos() {
 
 // What the fallback deletes: it cannot discover a database it does not know
 // the name of. The veterans' ids are in the registry in localStorage, which
-// the wipe clears, so wipeAllLocalData calls this before that. A registry that
+// the wipe clears, so this has to run before the first clear. A registry that
 // is missing, corrupt or unreadable leaves the unsuffixed names, which are
 // deleted either way.
 function knownDatabaseNames() {
@@ -246,8 +246,13 @@ function disableBeforeUnloadPrompt() {
  * a hard reload or a UI progress flag layer that on top; this function is
  * just the deletion itself, so the list of what gets cleared lives in
  * exactly one place.
+ *
+ * `databaseNames` is the fallback path's list of databases to delete. The
+ * default reads it from the veteran registry, which this function clears from
+ * localStorage; a caller that wipes more than once passes the list it read
+ * before the first clear (see performFullDataWipe).
  */
-export async function wipeAllLocalData() {
+export async function wipeAllLocalData(databaseNames = knownDatabaseNames()) {
   disableBeforeUnloadPrompt();
   // Stop before clearing storage: a debounced backup already scheduled by a
   // write from moments earlier fires on its own timer regardless of how
@@ -255,7 +260,6 @@ export async function wipeAllLocalData() {
   // snapshot right back after this wipe (D13-8).
   stopAutoBackup();
 
-  const databaseNames = knownDatabaseNames();
   clearLocalAndSessionStorage();
   clearCookies();
   await clearIndexedDb(databaseNames);
@@ -294,10 +298,11 @@ export async function wipeAllLocalData() {
  * what the first pass might have missed.
  */
 export async function performFullDataWipe(onWipeComplete, onError) {
+  const databaseNames = knownDatabaseNames();
   broadcastWipePending();
 
   try {
-    await wipeAllLocalData();
+    await wipeAllLocalData(databaseNames);
     onWipeComplete?.();
   } catch (error) {
     console.error("Error during data wipe:", error);
@@ -319,7 +324,7 @@ export async function performFullDataWipe(onWipeComplete, onError) {
   // restores forceReloadWithCacheBypass's original guarantee (it must always
   // run) without giving up the re-wipe when it does finish in time.
   await Promise.race([
-    wipeAllLocalData().catch((error) => {
+    wipeAllLocalData(databaseNames).catch((error) => {
       console.error("Error during pre-reload re-wipe:", error);
     }),
     new Promise((resolve) => setTimeout(resolve, 3000)),

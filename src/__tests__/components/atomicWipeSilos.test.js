@@ -6,10 +6,20 @@
  * invented.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearIndexedDb, wipeAllLocalData } from "../../components/AtomicWipe";
+import {
+  clearIndexedDb,
+  performFullDataWipe,
+  wipeAllLocalData,
+} from "../../components/AtomicWipe";
 import { PER_VETERAN_DB_BASES, dbNameForSilo } from "../../utils/siloDb";
 import { addSilo } from "../../utils/vsoRegistry";
 import { VSO_REGISTRY_KEY } from "../../utils/siloScope";
+
+const channel = vi.hoisted(() => ({ onBroadcast: () => {} }));
+vi.mock("../../utils/dataWipeChannel", () => ({
+  broadcastWipePending: () => {},
+  broadcastDataWipe: () => channel.onBroadcast(),
+}));
 
 let deleted;
 
@@ -121,6 +131,39 @@ describe("the full wipe without indexedDB.databases()", () => {
       expect(deleted).toContain(base);
     }
     expect(errorLog).not.toHaveBeenCalled();
+  });
+});
+
+describe("the full wipe's passes without indexedDB.databases()", () => {
+  // performFullDataWipe wipes twice; the second pass runs with localStorage,
+  // and so the registry, already gone, and is what catches a database another
+  // tab re-created in between.
+  it("the second pass of the full wipe deletes the veterans' databases too", async () => {
+    const silo = addSilo({
+      initials: "AB",
+      caseRef: "T-001",
+      authorizationAcknowledged: true,
+    });
+    vi.stubGlobal("location", { search: "", pathname: "/", href: "" });
+    let firstPassEnd = -1;
+    channel.onBroadcast = () => {
+      firstPassEnd = deleted.length;
+    };
+
+    try {
+      await performFullDataWipe();
+    } finally {
+      channel.onBroadcast = () => {};
+      vi.unstubAllGlobals();
+    }
+
+    expect(firstPassEnd).toBeGreaterThan(0);
+    const secondPass = deleted.slice(firstPassEnd);
+    for (const base of PER_VETERAN_DB_BASES) {
+      expect(secondPass).toContain(dbNameForSilo(base, silo));
+      expect(secondPass).toContain(base);
+    }
+    expect(secondPass).toEqual(deleted.slice(0, firstPassEnd));
   });
 
   it("clearIndexedDb on its own also finds the veterans", async () => {
