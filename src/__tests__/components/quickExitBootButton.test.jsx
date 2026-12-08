@@ -39,9 +39,10 @@ describe("the pre-boot button and the app's own", () => {
     for (const variant of ["subtle", "visible", "floating"]) {
       createQuickExitButton();
 
-      render(<QuickExitButton variant={variant} />);
+      const { container } = render(<QuickExitButton variant={variant} />);
 
       expect(document.getElementById("vetrate-quick-exit")).toBeNull();
+      expect(container.querySelector(EXIT_BUTTONS)).not.toBeNull();
       cleanup();
     }
   });
