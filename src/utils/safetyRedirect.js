@@ -477,8 +477,53 @@ export const initializeShakeToExit = (threshold = 15) => {
   };
 };
 
+const QUICK_EXIT_ID = "vetrate-quick-exit";
+const QUICK_EXIT_STYLE_ID = "vetrate-quick-exit-style";
+
+// QuickExitButton.jsx dispatches this when the app's own button mounts.
+const QUICK_EXIT_MOUNTED_EVENT = "vetrate:quick-exit-mounted";
+
+// One appearance for every background (the light and dark loading screens,
+// the browser-update page): white text on navy is 14:1, and the white border
+// keeps the edge visible on a navy page. Two-tone focus ring for the same
+// reason. The position is the app's own button's (top-left below 640px,
+// top-right from 640px, 0.75rem in), moved in by the safe-area insets.
+// index.html's `.boot-status` padding-top clears the button's 44px height.
+const QUICK_EXIT_CSS = `
+#${QUICK_EXIT_ID} {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  z-index: 99999;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid #ffffff;
+  border-radius: 0.5rem;
+  background: #102a43;
+  color: #ffffff;
+  font: 600 1rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (min-width: 640px) {
+  #${QUICK_EXIT_ID} {
+    left: auto;
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+}
+#${QUICK_EXIT_ID}:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #102a43;
+}
+`;
+
 /**
- * Add a visible "Quick Exit" button to the page
+ * Add a visible "Quick Exit" button to the page. It is removed again when the
+ * app's own QuickExitButton mounts, so only one is ever on the page at rest.
  * @param {HTMLElement} container - Container element to append button to
  * @returns {HTMLElement} - The created button element
  */
@@ -486,11 +531,19 @@ export const createQuickExitButton = (container = document.body) => {
   if (typeof document === "undefined") return null;
 
   // Check if button already exists
-  const existing = document.getElementById("vetrate-quick-exit");
+  const existing = document.getElementById(QUICK_EXIT_ID);
   if (existing) return existing;
 
+  if (!document.getElementById(QUICK_EXIT_STYLE_ID)) {
+    const style = document.createElement("style");
+    style.id = QUICK_EXIT_STYLE_ID;
+    style.textContent = QUICK_EXIT_CSS;
+    document.head.appendChild(style);
+  }
+
   const button = document.createElement("button");
-  button.id = "vetrate-quick-exit";
+  button.id = QUICK_EXIT_ID;
+  button.type = "button";
   button.textContent = "Quick Exit";
   button.setAttribute("aria-label", "Quick exit - immediately leave this page");
   button.setAttribute(
@@ -498,34 +551,8 @@ export const createQuickExitButton = (container = document.body) => {
     "Click to quickly exit this page (or press Escape 3 times)",
   );
 
-  // Styling
-  Object.assign(button.style, {
-    position: "fixed",
-    top: "10px",
-    right: "10px",
-    zIndex: "99999",
-    padding: "8px 16px",
-    backgroundColor: "#64748b",
-    color: "white",
-    border: "none",
-    borderRadius: "6px",
-    fontSize: "12px",
-    fontWeight: "600",
-    cursor: "pointer",
-    opacity: "0.7",
-    transition: "opacity 0.2s",
-  });
-
-  // Hover effect
-  button.addEventListener("mouseenter", () => {
-    button.style.opacity = "1";
-  });
-  button.addEventListener("mouseleave", () => {
-    button.style.opacity = "0.7";
-  });
-
-  // Click handler
   button.addEventListener("click", triggerPanicRedirect);
+  window.addEventListener(QUICK_EXIT_MOUNTED_EVENT, removeQuickExitButton);
 
   container.appendChild(button);
 
@@ -536,10 +563,9 @@ export const createQuickExitButton = (container = document.body) => {
  * Remove the quick exit button
  */
 export const removeQuickExitButton = () => {
-  const button = document.getElementById("vetrate-quick-exit");
-  if (button) {
-    button.remove();
-  }
+  window.removeEventListener(QUICK_EXIT_MOUNTED_EVENT, removeQuickExitButton);
+  document.getElementById(QUICK_EXIT_ID)?.remove();
+  document.getElementById(QUICK_EXIT_STYLE_ID)?.remove();
 };
 
 // Auto-initialize panic key when module loads (browser only)

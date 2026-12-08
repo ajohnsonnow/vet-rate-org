@@ -10,6 +10,8 @@
  * Prevents cryptic errors for veterans using older devices or library computers.
  */
 
+import { createQuickExitButton } from "./safetyRedirect";
+
 /**
  * Required capabilities and their descriptions
  */
@@ -435,6 +437,10 @@ export function renderBrowserWarning(results) {
   document.open();
   document.write(html); // nosemgrep
   document.close();
+
+  // Writing the page replaced everything, including the Quick Exit button the
+  // pre-boot put on the loading screen, and the app will never mount its own.
+  createQuickExitButton();
 }
 
 /**

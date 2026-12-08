@@ -93,7 +93,7 @@
       .boot-status {
         box-sizing: border-box;
         min-height: 100vh;
-        padding: 2rem 1.25rem;
+        padding: calc(4.5rem + env(safe-area-inset-top, 0px)) 1.25rem 2rem;
         background: #f8f9fa;
         color: #102a43;
         font:
@@ -119,11 +119,13 @@
     <!-- The app renders into #root and replaces what is in it. Until then the
          page says it is loading: on a slow connection that can be a long
          time. The second line is shown by the pre-boot (src/vsoPreboot.js)
-         once the panic key it describes is installed, never before. -->
+         once the panic key and the Quick Exit button it describes are both
+         in place, never before. The button sits outside #root, in the top
+         corner, so the top padding above keeps the text clear of it. -->
     <div id="root">
       <div id="boot-status" class="boot-status" role="status">
         <p id="boot-status-text">Loading. This can take a moment on a slow connection.</p>
-        <p id="boot-exit-hint" hidden>To leave this site quickly, press the Escape key three times.</p>
+        <p id="boot-exit-hint" hidden>To leave this site quickly, use the Quick Exit button or press the Escape key three times.</p>
       </div>
     </div>
     <script type="module" src="/src/main.jsx"></script>

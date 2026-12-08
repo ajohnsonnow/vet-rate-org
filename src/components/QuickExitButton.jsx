@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { triggerPanicRedirect, triggerSoftExit } from "../utils/safetyRedirect";
 
 const SubtleExit = ({
@@ -77,6 +77,14 @@ const QuickExitButton = ({
   className = "",
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+
+  // The page shows a Quick Exit button of its own until this one exists
+  // (safetyRedirect.js's createQuickExitButton); this tells it to go. The
+  // event, not an import, because tests of the screens that render this
+  // button replace safetyRedirect.js with only the exports they use.
+  useLayoutEffect(() => {
+    window.dispatchEvent(new Event("vetrate:quick-exit-mounted"));
+  }, []);
 
   // Position styles.
   //
