@@ -35,16 +35,34 @@ const DEFAULT_PARTS = new Set(["3", "4", "19", "20"]);
 const USER_AGENT =
   "vet-rate-org legal-ingestion/0.1 (anthony.johnson.now@gmail.com)";
 const THROTTLE_MS = 500;
-// Coverage floor (C-H01): a transient eCFR outage that drops a chunk of
-// sections must not silently publish a partial index as the new canonical RAG
-// corpus. Fail the fetch if more than this fraction of discovered sections
-// error out. Env-tunable for a deliberate partial run against a flaky upstream.
-const MAX_SECTION_FAIL_RATE = Number(process.env.ECFR_MAX_FAIL_RATE ?? "0.05");
+// Delays before the 2nd and 3rd attempt at a section (three attempts in total).
+const RETRY_DELAYS_MS = [2000, 6000];
+
+const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Coverage floor (C-H01): the structure endpoint lists a section, so a body we
+// could not fetch must never reach the snapshot as "absent" — downstream diff
+// would report it as a repeal and the weekly job would open a PR deleting it.
+// Zero tolerance by default: any section still failing after its retries fails
+// the run. ECFR_MAX_FAIL_RATE (a fraction, 0-1) allows a deliberate partial run
+// against a flaky upstream.
+export function resolveMaxFailRate(env = process.env) {
+  const raw = env.ECFR_MAX_FAIL_RATE ?? "0";
+  const rate = Number(raw);
+  if (!Number.isFinite(rate) || rate < 0 || rate > 1) {
+    throw new Error(
+      `ECFR_MAX_FAIL_RATE must be a fraction between 0 and 1, got "${raw}"`,
+    );
+  }
+  return rate;
+}
+
+const MAX_SECTION_FAIL_RATE = resolveMaxFailRate();
 
 /**
  * Enforce the per-run section coverage floor. Returns the observed fail rate;
- * throws when it exceeds `maxRate` so the pipeline refuses to embed and publish
- * an index missing a large slice of the rating schedule.
+ * throws when it exceeds `maxRate` (default: no failed section tolerated) so the
+ * pipeline refuses to embed and publish an index missing part of the schedule.
  */
 export function assertCoverageFloor(
   failCount,
@@ -56,8 +74,9 @@ export function assertCoverageFloor(
     throw new Error(
       `eCFR coverage floor breached: ${failCount}/${total} sections failed ` +
         `(${(failRate * 100).toFixed(1)}% > ${(maxRate * 100).toFixed(1)}% allowed). ` +
-        `Refusing to publish a partial index — re-run after the upstream recovers, ` +
-        `or set ECFR_MAX_FAIL_RATE for a deliberate partial run.`,
+        `Sections that still fail after retries are never published as absent — ` +
+        `re-run after the upstream recovers, or set ECFR_MAX_FAIL_RATE ` +
+        `(a fraction, e.g. 0.05) for a deliberate partial run.`,
     );
   }
   return failRate;
@@ -108,7 +127,12 @@ function parseArgs(argv) {
   const out = { parts: null, limit: null, date: null };
   for (const a of argv) {
     if (a.startsWith("--part=")) {
-      out.parts = new Set(a.slice(7).split(",").map((s) => s.trim()));
+      out.parts = new Set(
+        a
+          .slice(7)
+          .split(",")
+          .map((s) => s.trim()),
+      );
     } else if (a.startsWith("--limit=")) {
       out.limit = Number.parseInt(a.slice(8), 10);
     } else if (/^\d{4}-\d{2}-\d{2}$/.test(a)) {
@@ -128,14 +152,31 @@ async function fetchStructure(date) {
   return res.json();
 }
 
-async function fetchSectionHtml({ date, part, section }) {
+const isRetryableStatus = (status) => status === 429 || status >= 500;
+
+async function fetchSectionHtml(
+  { date, part, section },
+  { fetchImpl = fetch, sleep = defaultSleep } = {},
+) {
   const url = `${ECFR_BASE}/api/renderer/v1/content/enhanced/${date}/title-${TITLE}?part=${part}&section=${section}`;
-  const res = await fetch(url, {
-    headers: { Accept: "text/html", "User-Agent": USER_AGENT },
-    redirect: "follow",
-  });
-  if (!res.ok) throw new Error(`section ${url} → HTTP ${res.status}`);
-  return res.text();
+  let lastFailure;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await sleep(RETRY_DELAYS_MS[attempt - 1]);
+    let res;
+    try {
+      res = await fetchImpl(url, {
+        headers: { Accept: "text/html", "User-Agent": USER_AGENT },
+        redirect: "follow",
+      });
+      if (res.ok) return await res.text();
+    } catch (e) {
+      lastFailure = e.message;
+      continue;
+    }
+    lastFailure = `HTTP ${res.status}`;
+    if (!isRetryableStatus(res.status)) break;
+  }
+  throw new Error(`section ${url} → ${lastFailure}`);
 }
 
 /**
@@ -209,8 +250,7 @@ async function main() {
         section: sec.section,
       });
       const citation = `38 CFR § ${sec.section}`;
-      const sourceUrl =
-        `${ECFR_BASE}/current/title-${TITLE}/chapter-I/part-${sec.part}/section-${sec.section}`;
+      const sourceUrl = `${ECFR_BASE}/current/title-${TITLE}/chapter-I/part-${sec.part}/section-${sec.section}`;
       records.push(
         await makeRecord({
           source: "ecfr",
@@ -226,15 +266,15 @@ async function main() {
     } catch (e) {
       failCount += 1;
       console.error(`[ecfr] section ${sec.section} failed: ${e.message}`);
+      assertCoverageFloor(failCount, sections.length);
     }
-    if (i < sections.length) await new Promise((r) => setTimeout(r, THROTTLE_MS));
+    if (i < sections.length)
+      await new Promise((r) => setTimeout(r, THROTTLE_MS));
   }
 
   if (records.length === 0) {
     throw new Error("eCFR fetcher produced ZERO records after fetching");
   }
-
-  assertCoverageFloor(failCount, sections.length);
 
   const out = records.map((r) => JSON.stringify(r)).join("\n") + "\n";
   const outPath = path.join(WORK_DIR, "ecfr.jsonl");
