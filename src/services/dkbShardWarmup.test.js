@@ -316,13 +316,41 @@ describe("startShardWarmup stops", () => {
   });
 });
 
+const spyOnConsole = () => [
+  vi.spyOn(console, "error").mockImplementation(() => {}),
+  vi.spyOn(console, "warn").mockImplementation(() => {}),
+  vi.spyOn(console, "log").mockImplementation(() => {}),
+  vi.spyOn(console, "info").mockImplementation(() => {}),
+];
+
+function collectUnhandledRejections() {
+  const unhandled = [];
+  const collect = (reason) => unhandled.push(reason);
+  let savedListeners = [];
+
+  beforeEach(() => {
+    unhandled.length = 0;
+    savedListeners = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    process.on("unhandledRejection", collect);
+  });
+
+  afterEach(() => {
+    process.removeListener("unhandledRejection", collect);
+    for (const listener of savedListeners) {
+      process.on("unhandledRejection", listener);
+    }
+  });
+
+  return async (spies) => {
+    await flush();
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    expect(unhandled).toEqual([]);
+  };
+}
+
 describe("startShardWarmup failure is silent", () => {
-  const spyOnConsole = () => [
-    vi.spyOn(console, "error").mockImplementation(() => {}),
-    vi.spyOn(console, "warn").mockImplementation(() => {}),
-    vi.spyOn(console, "log").mockImplementation(() => {}),
-    vi.spyOn(console, "info").mockImplementation(() => {}),
-  ];
+  const expectSilent = collectUnhandledRejections();
 
   it("a network error stops the warm-up without throwing or logging", async () => {
     turnFlagOn();
@@ -338,7 +366,7 @@ describe("startShardWarmup failure is silent", () => {
     await flush();
 
     expect(shardRequests().some((u) => u.includes("ogc"))).toBe(false);
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    await expectSilent(spies);
   });
 
   it("an HTTP error stops the warm-up without throwing or logging", async () => {
@@ -354,7 +382,7 @@ describe("startShardWarmup failure is silent", () => {
     await flush();
 
     expect(shardRequests().some((u) => u.includes("cavc"))).toBe(false);
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    await expectSilent(spies);
   });
 
   it("an unreachable registry is silent too", async () => {
@@ -367,7 +395,7 @@ describe("startShardWarmup failure is silent", () => {
     expect(() => startShardWarmup()).not.toThrow();
     await flush();
 
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    await expectSilent(spies);
   });
 
   it("an embedder that cannot start is silent and does not stop the shards", async () => {
@@ -378,7 +406,7 @@ describe("startShardWarmup failure is silent", () => {
     startShardWarmup();
     await finished(8);
 
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    await expectSilent(spies);
   });
 
   it("a registry fetch that failed during the warm-up does not fail the first question's own fetch", async () => {
