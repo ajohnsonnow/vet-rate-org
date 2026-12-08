@@ -44,14 +44,14 @@ const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // could not fetch must never reach the snapshot as "absent" — downstream diff
 // would report it as a repeal and the weekly job would open a PR deleting it.
 // Zero tolerance by default: any section still failing after its retries fails
-// the run. ECFR_MAX_FAIL_RATE (a fraction, 0-1) allows a deliberate partial run
-// against a flaky upstream.
+// the run. ECFR_MAX_FAIL_RATE (a fraction, at least 0 and below 1) allows a
+// deliberate partial run against a flaky upstream; 1 would switch the floor off.
 export function resolveMaxFailRate(env = process.env) {
   const raw = env.ECFR_MAX_FAIL_RATE ?? "0";
   const rate = Number(raw);
-  if (!Number.isFinite(rate) || rate < 0 || rate > 1) {
+  if (!Number.isFinite(rate) || rate < 0 || rate >= 1) {
     throw new Error(
-      `ECFR_MAX_FAIL_RATE must be a fraction between 0 and 1, got "${raw}"`,
+      `ECFR_MAX_FAIL_RATE must be a fraction of at least 0 and below 1, got "${raw}"`,
     );
   }
   return rate;
@@ -168,7 +168,12 @@ async function fetchSectionHtml(
         headers: { Accept: "text/html", "User-Agent": USER_AGENT },
         redirect: "follow",
       });
-      if (res.ok) return await res.text();
+      if (res.ok) {
+        const html = await res.text();
+        if (html.trim()) return html;
+        lastFailure = "empty body";
+        continue;
+      }
     } catch (e) {
       lastFailure = e.message;
       continue;
@@ -211,6 +216,60 @@ export function enumerateSections(root, wantParts) {
   return out;
 }
 
+/**
+ * Fetch every listed section, in order, and return one record per section.
+ *
+ * A section that cannot be fetched, or whose body has no text left after
+ * sanitizing (even a "[Reserved]" section has its heading), is counted against
+ * the coverage floor at once. With the default floor the run therefore stops at
+ * the first lost section instead of fetching every remaining one first.
+ *
+ * @param {Array<{ part: string, section: string, label: string }>} sections
+ * @param {{ date: string, maxFailRate?: number, fetchSection?: Function, throttle?: Function }} options
+ * @returns {Promise<Array<Object>>}
+ */
+export async function fetchSectionRecords(
+  sections,
+  {
+    date,
+    maxFailRate = MAX_SECTION_FAIL_RATE,
+    fetchSection = fetchSectionHtml,
+    throttle = defaultSleep,
+  },
+) {
+  const records = [];
+  let failCount = 0;
+  let i = 0;
+  for (const sec of sections) {
+    i += 1;
+    try {
+      const html = await fetchSection({
+        date,
+        part: sec.part,
+        section: sec.section,
+      });
+      const record = await makeRecord({
+        source: "ecfr",
+        citation: `38 CFR § ${sec.section}`,
+        title: sec.label,
+        body: html,
+        source_url: `${ECFR_BASE}/current/title-${TITLE}/chapter-I/part-${sec.part}/section-${sec.section}`,
+      });
+      if (!record.body) throw new Error("no text left after sanitizing");
+      records.push(record);
+      if (i % 10 === 0 || i === sections.length) {
+        console.log(`[ecfr] fetched ${i}/${sections.length} sections`);
+      }
+    } catch (e) {
+      failCount += 1;
+      console.error(`[ecfr] section ${sec.section} failed: ${e.message}`);
+      assertCoverageFloor(failCount, sections.length, maxFailRate);
+    }
+    if (i < sections.length) await throttle(THROTTLE_MS);
+  }
+  return records;
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const startDate = args.date || todayIso();
@@ -238,39 +297,7 @@ async function main() {
     );
   }
 
-  const records = [];
-  let failCount = 0;
-  let i = 0;
-  for (const sec of sections) {
-    i += 1;
-    try {
-      const html = await fetchSectionHtml({
-        date,
-        part: sec.part,
-        section: sec.section,
-      });
-      const citation = `38 CFR § ${sec.section}`;
-      const sourceUrl = `${ECFR_BASE}/current/title-${TITLE}/chapter-I/part-${sec.part}/section-${sec.section}`;
-      records.push(
-        await makeRecord({
-          source: "ecfr",
-          citation,
-          title: sec.label,
-          body: html,
-          source_url: sourceUrl,
-        }),
-      );
-      if (i % 10 === 0 || i === sections.length) {
-        console.log(`[ecfr] fetched ${i}/${sections.length} sections`);
-      }
-    } catch (e) {
-      failCount += 1;
-      console.error(`[ecfr] section ${sec.section} failed: ${e.message}`);
-      assertCoverageFloor(failCount, sections.length);
-    }
-    if (i < sections.length)
-      await new Promise((r) => setTimeout(r, THROTTLE_MS));
-  }
+  const records = await fetchSectionRecords(sections, { date });
 
   if (records.length === 0) {
     throw new Error("eCFR fetcher produced ZERO records after fetching");
