@@ -23,7 +23,7 @@
  *     can rewrite the chain end-to-end — there is no signing key.
  */
 
-import { get, set, keys, del } from "idb-keyval";
+import { get, set, keys, del } from "./siloKeyval";
 
 const SEQ_PREFIX = "ailog:";
 const META_KEY = "ailog:_meta";

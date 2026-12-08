@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { readActiveImportMarker } from "../../utils/importProgressMarker";
+import { pendingServiceWorkerUpdate } from "../../utils/serviceWorkerRegistration";
 
 const RECHECK_MS = 1500;
 const DIALOG_SELECTOR =
@@ -23,9 +24,10 @@ function somethingIsInProgress() {
 
 /**
  * State for the "a new version is ready" notice. Listens for the
- * `sw-update-available` event main.jsx dispatches when a new service worker
- * has installed and is waiting. Nothing here reloads the page by itself:
- * `apply` runs only from the veteran's own click.
+ * `sw-update-available` event serviceWorkerRegistration.js dispatches when a
+ * new service worker has installed and is waiting, or has taken over from
+ * another tab. Nothing here reloads the page by itself: `apply` runs only
+ * from the veteran's own click.
  */
 export function useServiceWorkerUpdate() {
   const [waiting, setWaiting] = useState(null);
@@ -34,14 +36,20 @@ export function useServiceWorkerUpdate() {
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    const onUpdate = (event) => {
-      const accept = event.detail?.accept;
+    const show = (detail) => {
+      const accept = detail?.accept;
       setWaiting({ accept: typeof accept === "function" ? accept : null });
       setDismissed(false);
     };
+    const onUpdate = (event) => show(event.detail);
     const onPanic = () => setLeaving(true);
     window.addEventListener("sw-update-available", onUpdate);
     window.addEventListener("vetrate:panic-triggered", onPanic);
+    // An offer can be made before the app, and so this listener, exists: the
+    // worker is registered as the app renders, and another tab can take an
+    // update while this one is still loading.
+    const earlier = pendingServiceWorkerUpdate();
+    if (earlier) show(earlier);
     return () => {
       window.removeEventListener("sw-update-available", onUpdate);
       window.removeEventListener("vetrate:panic-triggered", onPanic);
@@ -62,8 +70,9 @@ export function useServiceWorkerUpdate() {
     try {
       if (waiting?.accept) {
         waiting.accept();
-        // main.jsx reloads once the new worker takes over. This only covers a
-        // worker that never does, so the click is never a silent no-op.
+        // The takeover guard reloads once the new worker takes over. This only
+        // covers a worker that never does, so the click is never a silent
+        // no-op.
         setTimeout(() => window.location.reload(), FALLBACK_RELOAD_MS);
         return;
       }

@@ -171,7 +171,141 @@ test.describe("SEO + social meta", () => {
   });
 });
 
+const WORKER_CACHE = "vetrate-v3";
+const PREVIOUS_WORKER_CACHE = "vetrate-v2";
+const OLD_SHELL_TITLE = "shell of an older build";
+
+// Registers the worker by hand (the app only does so in production builds)
+// and resolves once it controls the page.
+async function registerWorker(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register("/service-worker.js");
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) => {
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        );
+      });
+    }
+  });
+}
+
+// Writes a stand-in for an older build's app shell into a worker cache.
+async function plantOldShell(
+  page: Page,
+  cacheName: string,
+  urls: string[],
+): Promise<void> {
+  await page.evaluate(
+    async ({ name, paths, title }) => {
+      const cache = await caches.open(name);
+      for (const path of paths) {
+        await cache.put(
+          path,
+          new Response(
+            `<!doctype html><title>${title}</title><div id="root"></div>`,
+            { headers: { "Content-Type": "text/html; charset=utf-8" } },
+          ),
+        );
+      }
+    },
+    { name: cacheName, paths: urls, title: OLD_SHELL_TITLE },
+  );
+}
+
+async function expectCurrentShell(page: Page): Promise<void> {
+  expect(await page.title()).not.toBe(OLD_SHELL_TITLE);
+  expect(await page.title()).toContain("Vet-Rate.org");
+  await expect(page.locator("#root")).toBeAttached();
+  await expect(page.locator('script[src*="main.jsx"]')).toHaveCount(1);
+}
+
 test.describe("service worker offline shell", () => {
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "Service worker offline behavior is verified on Chromium",
+  );
+
+  test("an upgrade from the previous build's cache starts offline on the new shell", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    // What the previous worker left behind: its cache, holding the shell of
+    // the build it was installed with under both names it used.
+    await plantOldShell(page, PREVIOUS_WORKER_CACHE, ["/", "/index.html"]);
+
+    await registerWorker(page);
+
+    // The new worker's activation removed the previous cache outright.
+    await expect
+      .poll(() => page.evaluate(() => caches.keys()))
+      .toEqual([WORKER_CACHE]);
+
+    await page.context().setOffline(true);
+    try {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expectCurrentShell(page);
+    } finally {
+      await page.context().setOffline(false);
+    }
+  });
+
+  test("an offline start uses the shell from the last online visit, not an older copy", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await registerWorker(page);
+    // The copy cached when the worker was installed belongs to the build of
+    // that day. "/" is where earlier versions of the worker kept a second one.
+    await plantOldShell(page, WORKER_CACHE, ["/", "/index.html"]);
+
+    // An online visit to the app replaces the cached shell with what the
+    // server sent.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const cached = await caches.match("/index.html");
+          return cached ? cached.text() : "";
+        }),
+      )
+      .not.toContain(OLD_SHELL_TITLE);
+
+    await page.context().setOffline(true);
+    try {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expectCurrentShell(page);
+    } finally {
+      await page.context().setOffline(false);
+    }
+  });
+
+  test("visiting another page of the site does not replace the cached shell", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await registerWorker(page);
+
+    // A real document of its own, served online through the worker.
+    await page.goto("/offline.html");
+    await expect(page).toHaveTitle(/^Offline/);
+
+    await page.context().setOffline(true);
+    try {
+      // Offline, that page still comes back as itself...
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(page).toHaveTitle(/^Offline/);
+      // ...and the app still starts on the app's shell, not on that page.
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expectCurrentShell(page);
+    } finally {
+      await page.context().setOffline(false);
+    }
+  });
+
   test("serves the app shell when the network is gone", async ({
     page,
     browserName,

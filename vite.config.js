@@ -235,6 +235,23 @@ function resolveManualChunk(id) {
   return rule ? rule[1] : undefined;
 }
 
+// A chunk group also takes in the dependencies of the modules it captures.
+// The pre-boot graph (everything src/main.jsx imports statically, see
+// src/vsoPreboot.js) shares modules with the app, so without a group of its
+// own those modules land in an app chunk such as "ai-utils", the entry chunk
+// then imports that chunk statically, and megabytes of app code are evaluated
+// before the pre-boot has run: before the panic key is installed and, in VSO
+// mode, before the active veteran's storage is in place. "$initial" is the
+// bundler's own tag for the entry's static dependency chain, and the higher
+// priority claims those modules first. The second group is the rule table
+// above, applied exactly as `manualChunks` applied it.
+const CODE_SPLITTING = {
+  groups: [
+    { name: "preboot", tags: ["$initial"], priority: 1 },
+    { name: (id) => resolveManualChunk(id) ?? null },
+  ],
+};
+
 // Resolve dompurify to a no-op stub. This is intentional — see
 // packages/dompurify-noop/README.md for the full design rationale.
 // Summary: no direct callers; jspdf lists it as optional peer; all 3.x
@@ -354,7 +371,7 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 7000, // Suppress for WebLLM (6MB), main bundle, PDF libs - all optimally chunked
     rollupOptions: {
       output: {
-        manualChunks: resolveManualChunk,
+        codeSplitting: CODE_SPLITTING,
       },
     },
   },

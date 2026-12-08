@@ -20,7 +20,7 @@
  * See docs/OBSERVABILITY.md for the full rationale.
  */
 
-import { get, set, keys, del } from "idb-keyval";
+import { get, set, keys, del } from "./siloKeyval";
 
 const LEVELS = Object.freeze({ debug: 10, info: 20, warn: 30, error: 40 });
 const RING_SIZE = 500;

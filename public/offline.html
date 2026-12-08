@@ -189,9 +189,11 @@
     </main>
 
     <script>
-      // Auto-retry once the browser tells us we're back online.
+      // Auto-retry once the browser tells us we're back online. Chromium can
+      // fire "online" at a page it is navigating away from while still
+      // offline, and reloading then would cancel that navigation.
       window.addEventListener("online", () => {
-        window.location.reload();
+        if (navigator.onLine) window.location.reload();
       });
     </script>
   </body>

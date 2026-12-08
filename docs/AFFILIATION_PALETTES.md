@@ -257,8 +257,9 @@ the build is the permanent gate. Run `npm run build:tokens` after editing a `bra
 
 ## 6. Sources (raw brand color references)
 
-- US Army brand (black + Philippine gold `#FFCB05`): Army brand portal / palette card —
-  <https://www.mwrbrandcentral.com/application/files/3616/7942/8646/US_Army_Guidelines_09FEB_FINAL_1.pdf>
+- US Army brand (black + Philippine gold `#FFCB05`): Army brand portal / palette card. The
+  original PDF is no longer published; archived copy (2026-04-25) —
+  <https://web.archive.org/web/20260425174440/https://www.mwrbrandcentral.com/application/files/3616/7942/8646/US_Army_Guidelines_09FEB_FINAL_1.pdf>
 - US Navy design guide (navy + gold): <https://usnavy.github.io/Navy-Design-Guide/brand-colors.html>
 - US Air Force / Space Force palette (TIOH): <https://www.dvidshub.net/image/9471524/us-air-force-and-space-force-color-palette>
 - USMC scarlet & gold: <https://en.wikipedia.org/wiki/Flag_of_the_United_States_Marine_Corps>

@@ -382,6 +382,29 @@ describe("failure handling", () => {
     );
   });
 
+  it("asks retrieval to leave out a shard it cannot load instead of failing", async () => {
+    await buildDKBContext(nextQuery("skip-option"), on);
+    const [, queryOpts] = queryCorpusMock.mock.calls[0];
+    expect(queryOpts.skipUnavailable).toBe(true);
+  });
+
+  it("uses the shards that loaded and names the ones that did not", async () => {
+    queryCorpusMock.mockResolvedValue({
+      chunks: [shardChunk()],
+      skipped: [
+        { id: "cavc", reason: "is a Git LFS pointer, not shard data" },
+        { id: "ogc", reason: "HTTP 404" },
+      ],
+    });
+    const out = await buildDKBContext(nextQuery("partial"), on);
+
+    expect(out).toContain("Citation: 38 CFR 3.303");
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("left out because they could not be loaded"),
+      "cavc, ogc",
+    );
+  });
+
   it("falls back to flat-file context when retrieval throws synchronously", async () => {
     queryCorpusMock.mockImplementation(() => {
       throw new Error("embedder missing");

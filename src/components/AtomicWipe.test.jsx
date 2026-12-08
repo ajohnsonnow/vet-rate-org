@@ -267,7 +267,9 @@ const CONST_ASSIGN_REGEX = /const\s+(\w+)\s*=\s*["'`]([^"'`]+)["'`]/g;
 // file) - the unanchored `(\w+):` shape flags eslint's own ReDoS heuristic
 // when scanned globally across an arbitrarily long string.
 const OBJECT_PROP_LINE_REGEX = /^\s*(\w+)\s*:\s*["'`]([^"'`]+)["'`],?\s*$/;
-const OPEN_CALL_REGEX = /indexedDB\.open\(\s*([\w.]+)/g;
+// Per-veteran databases are opened as indexedDB.open(siloDbName(NAME), ...);
+// the optional group looks through that wrapper to the constant inside it.
+const OPEN_CALL_REGEX = /indexedDB\.open\(\s*(?:siloDbName\(\s*)?([\w.]+)/g;
 
 // Resolves each real `indexedDB.open(SOME_NAME, ...)` call site in src/ back
 // to its literal database name, by finding that identifier's own

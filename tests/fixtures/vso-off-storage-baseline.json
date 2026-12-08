@@ -1,0 +1,37 @@
+{
+  "chromium": {
+    "localStorage": [
+      "vet-rate-color-blind-mode",
+      "vet-rate-font-size",
+      "vet-rate-palette",
+      "vet-rate-reduced-motion",
+      "vet-rate-theme",
+      "vet-rate-tos-accepted",
+      "vet_rate_app_version",
+      "vet_rate_data_schema_version",
+      "vet_rate_last_seen_version",
+      "vet_rate_maintenance_mode_cached",
+      "vet_rate_maintenance_mode_cached_at",
+      "vetrate-focus-mode",
+      "vetrate-helper-mode",
+      "vetrate-helper-tooltips",
+      "vetrate-tour-completed",
+      "vetrate_affiliation-prompt-seen",
+      "vetrate_disclaimer-acknowledged",
+      "vetrate_last_backup_time"
+    ],
+    "sessionStorage": ["vet_rate_console_logs"],
+    "indexedDB": [
+      "VetRateAutoBackup",
+      "VetRateBugSquasher",
+      "VetRateFeatureRequests",
+      "VetRateMyPacket",
+      "VetRateVKB",
+      "VetRate_CFileStream",
+      "VetRate_DKB",
+      "VetRate_UserDocVectors",
+      "keyval-store",
+      "vet-rate-dbq-cache"
+    ]
+  }
+}
