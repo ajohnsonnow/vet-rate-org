@@ -62,7 +62,11 @@ Default: zero comments. Add only when _why_ is non-obvious. Never explain _what_
 
 ### Git branch workflow
 
-A push of a feature/fix branch is a request to land it: once verified, merge to `main`, then delete the branch locally and on the remote. Standing authorization for that merge + delete — not for skipping gates, force-pushing, or merging unverified work.
+A push of a feature/fix branch is a request to land it: once verified, merge to `main`, then delete the branch locally and on the remote. Verified = the PR's GitHub CI checks, read with `gh pr checks <n>` (`--required` where checks are required), all concluded success/neutral/skipped, with at least one reported; local preflight is never a substitute. No checks reported, pending or cancelled is not green. No CI workflow, or CI can't run (billing block, outage): stop and ask. Don't use `gh pr merge --auto` unless the default branch requires checks (without them it merges at once). After a merge that deploys, confirm the deployed commit and its readiness check before reporting done. Standing authorization for that merge + delete — not for skipping gates, force-pushing, or merging unverified work.
+
+### Deploy gate and production verification
+
+Before the first merge in a repo that deploys, check that a default-branch ruleset requires the CI check and the host waits for it (e.g. Render `checksPass`); if not, tell the owner it's a blocking gap and propose the fix. Changing rulesets or host deploy settings is modifying CI: explicit auth only. Critical-path tests can't be skipped or deleted silently. Anything that takes money gets a read-only readiness check after each deploy and daily, alerting through a channel that doesn't share the app's dependencies, plus a heartbeat monitor for runs that never happen. See `production-verification-best-practices.md`.
 
 ### Honesty
 
@@ -72,12 +76,12 @@ Can't test → say so. Guessing → say "I'm guessing." Never fabricate file pat
 
 | Use case                                | Model ID            |
 | --------------------------------------- | ------------------- |
-| Hardest reasoning, long-horizon agentic | `claude-fable-5-1`  |
+| Hardest reasoning, long-horizon agentic | `claude-fable-5-2`  |
 | Most work: agentic coding, architecture | `claude-opus-5-5`   |
 | Fast daily coding, code review          | `claude-sonnet-5-5` |
-| Classification, extraction, routing     | `claude-haiku-4-5`  |
+| Classification, extraction, routing     | `claude-haiku-5-5`  |
 
-IDs are complete as written — never append a date suffix. Opus 5.5 (`claude-opus-5-5`, $4/$20 per MTok, 1M context) is Anthropic's recommended starting point: thinking is always on (`thinking:{type:"disabled"}` and `budget_tokens` 400; effort is the only control, default `medium`), forced `tool_choice` `any`/`tool` 400s, and editing earlier conversation history invalidates its thinking blocks. Fable 5.1 is $10/$50 and Sonnet 5.5 is $2/$10; both default to `high` effort. Legacy but active: Fable 5, Opus 5, Opus 4.8/4.7/4.6/4.5, Sonnet 5, Sonnet 4.6/4.5. Retired (404): Opus 4.1, Sonnet 4 / Opus 4 `*-20250514`, Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3.
+IDs are complete as written — never append a date suffix. Opus 5.5 (`claude-opus-5-5`, $4/$20 per MTok, 1M context) is Anthropic's recommended starting point: thinking is always on (`thinking:{type:"disabled"}` and `budget_tokens` 400; effort is the only control, default `medium`), forced `tool_choice` `any`/`tool` 400s, and editing earlier conversation history invalidates its thinking blocks. Fable 5.1 is $10/$50 and Sonnet 5.5 is $2/$10; both default to `high` effort. Legacy but active: Fable 5.1, Fable 5, Opus 5, Opus 4.8/4.7/4.6/4.5, Sonnet 5, Sonnet 4.6, Haiku 4.5. Deprecated: Sonnet 4.5 (retires 2026-11-30). Retired (404): Opus 4.1, Sonnet 4 / Opus 4 `*-20250514`, Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3.
 
 ## Output style
 
