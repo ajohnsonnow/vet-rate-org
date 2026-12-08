@@ -64,6 +64,8 @@ const FloatingExit = ({
   </button>
 );
 
+const RENDERED_VARIANTS = ["subtle", "visible", "floating"];
+
 /**
  * QuickExitButton Component
  *
@@ -82,9 +84,13 @@ const QuickExitButton = ({
   // (safetyRedirect.js's createQuickExitButton); this tells it to go. The
   // event, not an import, because tests of the screens that render this
   // button replace safetyRedirect.js with only the exports they use.
+  // Only for a variant that renders a button: none at all would leave nothing
+  // to leave by.
   useLayoutEffect(() => {
-    window.dispatchEvent(new Event("vetrate:quick-exit-mounted"));
-  }, []);
+    if (RENDERED_VARIANTS.includes(variant)) {
+      window.dispatchEvent(new Event("vetrate:quick-exit-mounted"));
+    }
+  }, [variant]);
 
   // Position styles.
   //

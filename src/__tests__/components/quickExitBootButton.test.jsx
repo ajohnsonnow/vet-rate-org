@@ -46,6 +46,15 @@ describe("the pre-boot button and the app's own", () => {
     }
   });
 
+  it("keeps the pre-boot button when the app's component renders no control", () => {
+    createQuickExitButton();
+
+    const { container } = render(<QuickExitButton variant="unknown" />);
+
+    expect(container.querySelector("button")).toBeNull();
+    expect(document.getElementById("vetrate-quick-exit")).not.toBeNull();
+  });
+
   it("keeps the pre-boot button for as long as no app button has mounted", () => {
     createQuickExitButton();
 
