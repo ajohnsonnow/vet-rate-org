@@ -228,7 +228,8 @@ describe("Community Roadmap vote button", () => {
     );
     expect(voted).not.toBeNull();
     expectVisibleTextInName(voted);
-    expect(voted.getAttribute("aria-label")).toMatch(/^\d+ votes? - /);
+    expect(voted.textContent).toBe("1");
+    expect(voted.getAttribute("aria-label")).toMatch(/^1 vote - /);
   });
 });
 

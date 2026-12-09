@@ -73,7 +73,7 @@ const CompactGroupedLanguageList = ({
             aria-label={[
               lang.nativeName,
               lang.name !== lang.nativeName && `(${lang.name})`,
-              lang.note,
+              lang.note && `- ${lang.note}`,
               `- Switch to ${lang.name}`,
             ]
               .filter(Boolean)
