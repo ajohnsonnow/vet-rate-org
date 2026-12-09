@@ -82,9 +82,12 @@ const REGISTRY = {
 
 const log = {
   requests: [],
+  probes: [],
   drained: new Set(),
   signals: new Map(),
   holds: new Map(),
+  notKept: new Set(),
+  cancelled: new Set(),
 };
 
 function body(url, signal) {
@@ -106,9 +109,25 @@ function body(url, signal) {
   });
 }
 
+function cachedAnswer(path) {
+  return new Response(
+    new ReadableStream({
+      cancel() {
+        log.cancelled.add(path);
+      },
+    }),
+    { status: 200 },
+  );
+}
+
 function stubFetch(overrides = {}) {
   globalThis.fetch = vi.fn(async (url, init = {}) => {
     const path = String(url);
+    if (init.cache === "only-if-cached") {
+      log.probes.push({ path, init, drainedBefore: log.drained.has(path) });
+      if (log.notKept.has(path)) throw new TypeError("Failed to fetch");
+      return cachedAnswer(path);
+    }
     log.requests.push(path);
     log.signals.set(path, init.signal);
     if (path.endsWith("registry.json")) {
@@ -136,6 +155,9 @@ beforeEach(() => {
   resetRegistry();
   localStorage.clear();
   log.requests.length = 0;
+  log.probes.length = 0;
+  log.notKept.clear();
+  log.cancelled.clear();
   log.drained.clear();
   log.signals.clear();
   log.holds.clear();
@@ -512,5 +534,144 @@ describe("startShardWarmup failure is silent", () => {
     const registry = await loadRegistry();
 
     expect(registry.shards.map((shard) => shard.id)).toContain("cavc");
+  });
+});
+
+const OGC_CHUNKS = "/dkb-index/ogc/chunks.part0.jsonl";
+const OGC_VECTORS = "/dkb-index/ogc/vectors.part0.bin";
+const ECFR_CHUNKS = "/legal-index/v0.1.0/chunks/ecfr.jsonl";
+const ECFR_VECTORS = "/legal-index/v0.1.0/vectors/ecfr.bin";
+
+describe("startShardWarmup checks that the browser kept what it drained", () => {
+  it("asks the cache, not the network, once for every file, after that file was read to its end", async () => {
+    turnFlagOn();
+    startShardWarmup();
+    await finished(8);
+    await flush();
+
+    expect(log.probes.map((p) => p.path).sort()).toEqual(
+      [...shardRequests()].sort(),
+    );
+    for (const probe of log.probes) {
+      expect(probe.init).toEqual({
+        cache: "only-if-cached",
+        mode: "same-origin",
+      });
+      expect(probe.drainedBefore).toBe(true);
+    }
+    expect(new Set(shardRequests()).size).toBe(8);
+  });
+
+  it("changes nothing for a browser that keeps the files: the same requests in the same order", async () => {
+    turnFlagOn();
+    startShardWarmup();
+    await finished(8);
+    await flush();
+
+    expect(shardRequests()).toEqual([
+      OGC_CHUNKS,
+      OGC_VECTORS,
+      ECFR_CHUNKS,
+      ECFR_VECTORS,
+      "/dkb-index/cavc/chunks.part0.jsonl",
+      "/dkb-index/cavc/vectors.part0.bin",
+      "/dkb-index/cavc/chunks.part1.jsonl",
+      "/dkb-index/cavc/vectors.part1.bin",
+    ]);
+    expect(mocks.embedQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not read the cached copy: the answer's body is cancelled", async () => {
+    turnFlagOn();
+    startShardWarmup();
+    await finished(8);
+    await flush();
+
+    expect([...log.cancelled].sort()).toEqual([...shardRequests()].sort());
+  });
+});
+
+describe("startShardWarmup stops at the first file the browser did not keep", () => {
+  const expectSilent = collectUnhandledRejections();
+
+  it("stops at the first file the browser did not keep, and asks for nothing after it", async () => {
+    turnFlagOn();
+    log.notKept.add(ECFR_CHUNKS);
+    startShardWarmup();
+    await flush();
+    await flush();
+    await flush();
+
+    expect(shardRequests()).toEqual([
+      OGC_CHUNKS,
+      OGC_VECTORS,
+      ECFR_CHUNKS,
+      ECFR_VECTORS,
+    ]);
+  });
+
+  it("cuts the sibling download of the same part short", async () => {
+    turnFlagOn();
+    log.notKept.add(OGC_CHUNKS);
+    log.holds.set(OGC_VECTORS, new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() => expect(log.probes).toHaveLength(1));
+    await flush();
+
+    expect(log.signals.get(OGC_VECTORS).aborted).toBe(true);
+    expect(shardRequests()).toEqual([OGC_CHUNKS, OGC_VECTORS]);
+  });
+
+  it("does not start again for the rest of the page load", async () => {
+    turnFlagOn();
+    log.notKept.add(OGC_CHUNKS);
+    startShardWarmup();
+    await flush();
+    await flush();
+    const spent = shardRequests().length;
+
+    startShardWarmup();
+    await flush();
+
+    expect(shardRequests()).toHaveLength(spent);
+  });
+
+  it("treats a cache answer that is not a success as not kept", async () => {
+    turnFlagOn();
+    stubFetch();
+    const answer = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (url, init = {}) =>
+      init.cache === "only-if-cached" && String(url) === OGC_VECTORS
+        ? new Response(null, { status: 504 })
+        : answer(url, init),
+    );
+    startShardWarmup();
+    await flush();
+    await flush();
+
+    expect(shardRequests().some((u) => u.includes("ecfr"))).toBe(false);
+  });
+
+  it("is silent when the browser did not keep a file", async () => {
+    turnFlagOn();
+    const spies = spyOnConsole();
+    log.notKept.add(OGC_CHUNKS);
+
+    expect(() => startShardWarmup()).not.toThrow();
+
+    await expectSilent(spies);
+  });
+
+  it("an HTTP error on one file of a part cuts the other file of that part short", async () => {
+    turnFlagOn();
+    stubFetch({
+      [OGC_CHUNKS]: async () => new Response("no", { status: 503 }),
+    });
+    log.holds.set(OGC_VECTORS, new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() => expect(shardRequests()).toContain(OGC_VECTORS));
+    await flush();
+
+    expect(log.signals.get(OGC_VECTORS).aborted).toBe(true);
   });
 });

@@ -9,6 +9,11 @@
  * "one part resident at a time" rule of dkbShardedRag.js still holds. Shard
  * requests use the same URLs and fetch options as loadPart, so a question
  * asked mid-warm-up joins the download in flight instead of starting another.
+ *
+ * It relies on the browser keeping what it drained. Some browsers (an
+ * in-memory cache, as in a private window) drop the large files. After each
+ * file the warm-up asks the cache whether the entry is there, and stops for
+ * the rest of the page load at the first file that is not.
  */
 
 import {
@@ -31,6 +36,31 @@ async function drain(url, signal) {
     const { done } = await reader.read();
     if (done) return;
   }
+}
+
+// A cache-only request: it never touches the network, and it answers for an
+// entry that is present but stale (every shard response is revalidated on
+// use). A browser that did not keep the file, such as one with an in-memory
+// cache, fails the request instead. When it fails the browser itself prints a
+// "net::ERR_CACHE_MISS" line; nothing here logs.
+async function isKept(url) {
+  try {
+    const res = await fetch(url, {
+      cache: "only-if-cached",
+      mode: "same-origin",
+    });
+    await res.body?.cancel();
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function warmFile(url, controller) {
+  await drain(url, controller.signal);
+  if (await isKept(url)) return;
+  controller.abort();
+  throw new Error(`${url} is not kept by the HTTP cache`);
 }
 
 async function warmEmbedder(signal) {
@@ -85,8 +115,8 @@ async function warmShards(controller) {
     const [{ shard, part }] = parts.splice(next, 1);
     const urls = partUrls(shard, part);
     await Promise.all([
-      drain(urls.chunks, controller.signal),
-      drain(urls.vectors, controller.signal),
+      warmFile(urls.chunks, controller),
+      warmFile(urls.vectors, controller),
     ]);
   }
 }
