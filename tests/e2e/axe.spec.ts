@@ -11,8 +11,10 @@ const APP_VERSION: string = JSON.parse(
 
 /**
  * Accessibility gate (audit cycle S9–S17, Sprint S12; simulators added in
- * WS-5). Runs axe-core against the home page plus 22 event-mountable modals
- * and fails on any serious/critical WCAG 2.0/2.1/2.2 A + AA violation.
+ * WS-5). Runs axe-core against the home page plus the 22 modals in
+ * MODAL_SURFACES (the app has 67 `open*` window-event listeners; the rest are
+ * not scanned here) and fails on any serious/critical WCAG 2.0/2.1/2.2 A + AA
+ * violation.
  *
  * Scope rationale: the S12 Definition of Done is "axe = 0 serious/critical on
  * top-20 (CI-gated)"; WS-5 extended the list with the three interactive
@@ -38,20 +40,7 @@ const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
  * interactive simulators added by WS-5 (each has a window-event listener in
  * its lazy feature cluster).
  */
-/**
- * A violation that is known, understood and waiting on a visible change. It is
- * matched on rule id AND the end of the node's selector, so only that one node
- * on that one surface is let through: any other node, rule or surface still
- * fails. Delete the entry when the underlying element is fixed.
- */
-type KnownViolation = { rule: string; targetEndsWith: string; why: string };
-
-const MODAL_SURFACES: {
-  label: string;
-  event: string;
-  ready?: string;
-  known?: KnownViolation[];
-}[] = [
+const MODAL_SURFACES: { label: string; event: string; ready?: string }[] = [
   // Migrated to ResponsiveModal (full dialog contract from the shell).
   { label: "Privacy Policy", event: "openPrivacyPolicy" },
   { label: "Contact Us", event: "openContactUs" },
@@ -59,22 +48,7 @@ const MODAL_SURFACES: {
   { label: "Symptom Logger", event: "openSymptomLogger" },
   { label: "State Benefit Hunter", event: "openStateBenefitHunter" },
   { label: "Decision Decoder", event: "openDecisionDecoder" },
-  {
-    label: "Legislative Watchdog",
-    event: "openLegislativeWatchdog",
-    known: [
-      {
-        rule: "color-contrast",
-        targetEndsWith: ".bg-red-600.animate-pulse.py-0\\.5",
-        why:
-          "The URGENT badge pulses its opacity. @axe-core/playwright 4.14.1 " +
-          "(axe-core 4.14) scores the blended mid-pulse colour as 3.63:1 " +
-          "against the 4.5:1 floor on every run; 4.11.3 never flags it. " +
-          "Fixing it means removing the pulse or darkening the badge, both " +
-          "visible changes that need an owner decision.",
-      },
-    ],
-  },
+  { label: "Legislative Watchdog", event: "openLegislativeWatchdog" },
   { label: "Workflow Guide", event: "openWorkflowGuide" },
   { label: "DD214 Analyzer", event: "openDD214Analyzer" },
   { label: "Community Roadmap", event: "openCommunityRoadmap" },
@@ -290,12 +264,7 @@ function summarize(
  * Re-open and retry on that specific error only; any real violation still
  * surfaces through the returned list, so this never masks one.
  */
-async function scanDialogViolations(
-  page: Page,
-  event: string,
-  ready?: string,
-  known: KnownViolation[] = [],
-) {
+async function scanDialogViolations(page: Page, event: string, ready?: string) {
   await expect(
     page.locator(DIALOG),
     "a dialog is already open before the event, so it could be scanned in place of the one under test",
@@ -308,20 +277,9 @@ async function scanDialogViolations(
         .include(`[${SCAN_TARGET}]`)
         .withTags(WCAG_TAGS)
         .analyze();
-      return results.violations
-        .filter((v) => BLOCKING_IMPACTS.has(v.impact ?? ""))
-        .map((v) => ({
-          ...v,
-          nodes: v.nodes.filter(
-            (n) =>
-              !known.some(
-                (k) =>
-                  k.rule === v.id &&
-                  n.target.join(" ").endsWith(k.targetEndsWith),
-              ),
-          ),
-        }))
-        .filter((v) => v.nodes.length > 0);
+      return results.violations.filter((v) =>
+        BLOCKING_IMPACTS.has(v.impact ?? ""),
+      );
     } catch (err) {
       if (!String(err).includes("No elements found for include")) throw err;
       lastError = err;
@@ -445,7 +403,6 @@ test.describe("axe: WCAG 2.2 AA — serious/critical", () => {
         page,
         surface.event,
         surface.ready,
-        surface.known,
       );
       expect(blocking, summarize(blocking)).toEqual([]);
     });
