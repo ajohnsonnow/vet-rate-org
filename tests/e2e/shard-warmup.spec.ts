@@ -8,6 +8,9 @@ const APP_VERSION: string = JSON.parse(
 
 const SHARD_FILE = /\/(?:dkb-index|legal-index)\/.+\.(?:jsonl|bin)$/;
 const EMBEDDER_HOST = /^https:\/\/(?:[^/]+\.)?(?:huggingface\.co|hf\.co)\//;
+// Any stored key that is not a placeholder makes the cloud backend count as
+// ready (isCloudAIAvailable); nothing contacts Google until a question is sent.
+const CLOUD_KEY = "AIzaSyE2EFAKEKEY00000000000000000000";
 
 interface Recorder {
   shardRequests: string[];
@@ -41,9 +44,12 @@ function recordWarmup(page: Page): Recorder {
   return recorder;
 }
 
-async function bootApp(page: Page, { flag }: { flag: boolean }) {
+async function bootApp(
+  page: Page,
+  { flag, cloudKey = false }: { flag: boolean; cloudKey?: boolean },
+) {
   await page.addInitScript(
-    ({ version, flagOn }) => {
+    ({ version, flagOn, key }) => {
       localStorage.setItem("vet-rate-tos-accepted", "true");
       localStorage.setItem("vet_rate_last_seen_version", version);
       localStorage.setItem("vetrate-tour-completed", "true");
@@ -51,8 +57,9 @@ async function bootApp(page: Page, { flag }: { flag: boolean }) {
       localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
       if (flagOn)
         localStorage.setItem("vet_rate_experimental_full_dkb", "true");
+      if (key) localStorage.setItem("vetrate_gemini_key", key);
     },
-    { version: APP_VERSION, flagOn: flag },
+    { version: APP_VERSION, flagOn: flag, key: cloudKey ? CLOUD_KEY : "" },
   );
   await page.goto("/");
   await dismissDisclaimer(page);
@@ -85,11 +92,11 @@ test.describe("Shard warm-up on opening the assistant", () => {
       .toBeGreaterThan(0);
   });
 
-  test("flag on, a browser that does not keep the large files: the warm-up stops before the court shards and asks for no file twice", async ({
+  test("flag on with a cloud backend ready, a browser that does not keep the large files: the warm-up stops before the court shards and asks for no file twice", async ({
     page,
   }) => {
     const recorder = recordWarmup(page);
-    await bootApp(page, { flag: true });
+    await bootApp(page, { flag: true, cloudKey: true });
 
     await openAssistant(page);
     await expect
