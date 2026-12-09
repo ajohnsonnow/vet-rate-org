@@ -77,6 +77,7 @@ import SecurityBadge from "../../components/SecurityBadge";
 import AIAssistantBubble from "../../features/ai-assistant/AIAssistantBubble";
 import { DD214InputMethodTabs } from "../../components/DD214Analyzer";
 import { MyPacketTabNav } from "../../components/MyPacket";
+import MobileBottomNav from "../../components/MobileBottomNav";
 
 const normalise = (text) =>
   text
@@ -390,6 +391,52 @@ describe("About dialog Zonk button", () => {
       .find((button) => /zonk/i.test(button.getAttribute("aria-label") ?? ""));
     expect(zonk).toBeDefined();
     expectVisibleTextInName(zonk);
+  });
+});
+
+describe("Bottom navigation badges", () => {
+  const renderNav = (props) =>
+    render(
+      <ThemeProvider>
+        <MobileBottomNav {...props} />
+      </ThemeProvider>,
+    );
+  const navButton = (pattern) =>
+    screen
+      .getAllByRole("button")
+      .find((button) => pattern.test(button.textContent));
+
+  it("names the combined rating the Calculator button shows", () => {
+    renderNav({ currentRating: 30 });
+    const calculator = navButton(/Calculator/);
+    expect(calculator.textContent).toBe("30% Calculator");
+    expectVisibleTextInName(calculator);
+    expect(calculator).toHaveAccessibleName("30% Calculator - combined rating");
+  });
+
+  it.each([
+    [1, "1 My Packet - 1 condition"],
+    [3, "3 My Packet - 3 conditions"],
+  ])(
+    "names the %i condition count the My Packet button shows",
+    (count, name) => {
+      renderNav({ conditionCount: count });
+      const packet = navButton(/My Packet/);
+      expect(packet.textContent).toBe(`${count} My Packet`);
+      expectVisibleTextInName(packet);
+      expect(packet).toHaveAccessibleName(name);
+    },
+  );
+
+  it("keeps the plain names when no badge shows", () => {
+    renderNav({});
+    expect(
+      screen.getByRole("button", { name: "Calculator" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "My Packet" }),
+    ).toBeInTheDocument();
+    screen.getAllByRole("button").forEach(expectVisibleTextInName);
   });
 });
 
