@@ -48,12 +48,12 @@ const REGISTRY = {
         {
           chunks: "chunks.part0.jsonl",
           vectors: "vectors.part0.bin",
-          bytes: 300,
+          bytes: 20,
         },
         {
           chunks: "chunks.part1.jsonl",
           vectors: "vectors.part1.bin",
-          bytes: 300,
+          bytes: 20,
         },
       ],
     },
@@ -723,5 +723,48 @@ describe("startShardWarmup stops at the first file the browser did not keep", ()
     await flush();
 
     expect(log.signals.get(OGC_VECTORS).aborted).toBe(true);
+  });
+});
+
+describe("startShardWarmup cleans up after itself", () => {
+  const listenersAdded = (spy) =>
+    spy.mock.calls
+      .filter(([type]) => type === "pagehide" || type === "storage")
+      .map(([type, handler]) => [type, handler]);
+
+  it("adds its two listeners only when it starts", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    startShardWarmup();
+    await flush();
+
+    expect(listenersAdded(add)).toEqual([]);
+  });
+
+  it("removes exactly the listeners it added once the warm-up has finished", async () => {
+    turnFlagOn();
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    startShardWarmup();
+    await finished(8);
+    await flush();
+
+    const added = listenersAdded(add);
+    expect(added.map(([type]) => type).sort()).toEqual(["pagehide", "storage"]);
+    expect(listenersAdded(remove)).toEqual(expect.arrayContaining(added));
+  });
+
+  it("removes them after a stop as well", async () => {
+    turnFlagOn();
+    log.notKept.add(OGC_CHUNKS);
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    startShardWarmup();
+    await flush();
+    await flush();
+
+    expect(listenersAdded(remove)).toEqual(
+      expect.arrayContaining(listenersAdded(add)),
+    );
+    expect(listenersAdded(add)).toHaveLength(2);
   });
 });

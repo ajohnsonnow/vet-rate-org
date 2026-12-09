@@ -56,10 +56,9 @@ async function isKept(url) {
   }
 }
 
-async function warmFile(url, controller) {
-  await drain(url, controller.signal);
+async function warmFile(url, signal) {
+  await drain(url, signal);
   if (await isKept(url)) return;
-  controller.abort();
   throw new Error(`${url} is not kept by the HTTP cache`);
 }
 
@@ -115,8 +114,8 @@ async function warmShards(controller) {
     const [{ shard, part }] = parts.splice(next, 1);
     const urls = partUrls(shard, part);
     await Promise.all([
-      warmFile(urls.chunks, controller),
-      warmFile(urls.vectors, controller),
+      warmFile(urls.chunks, controller.signal),
+      warmFile(urls.vectors, controller.signal),
     ]);
   }
 }
