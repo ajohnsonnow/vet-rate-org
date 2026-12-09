@@ -53,6 +53,8 @@ import CommunityRoadmap from "../../components/CommunityRoadmap";
 import WhatIfSandbox from "../../components/WhatIfSandbox";
 import LanguageSelector from "../../components/LanguageSelector";
 import Header from "../../components/Header";
+import SecurityBadge from "../../components/SecurityBadge";
+import AIAssistantBubble from "../../features/ai-assistant/AIAssistantBubble";
 
 const normalise = (text) =>
   text
@@ -66,8 +68,10 @@ function expectVisibleTextInName(control) {
   const visible = normalise(control.textContent);
   expect(visible, "the control shows text").not.toBe("");
   expect(control).toHaveAccessibleName({
-    asymmetricMatch: (name) => normalise(name).includes(visible),
-    toString: () => `a name containing "${visible}"`,
+    asymmetricMatch: (name) => {
+      return ` ${normalise(name)} `.startsWith(` ${visible} `);
+    },
+    toString: () => `a name that starts with the words "${visible}"`,
   });
 }
 
@@ -211,6 +215,12 @@ describe("Community Roadmap vote button", () => {
     );
     const votes = [...document.querySelectorAll(notVoted)];
     votes.forEach(expectVisibleTextInName);
+    votes.forEach((button) => {
+      const count = Number(button.textContent);
+      expect(button.getAttribute("aria-label")).toMatch(
+        new RegExp(`^${count} ${count === 1 ? "vote" : "votes"} - `),
+      );
+    });
 
     fireEvent.click(votes[0]);
     const voted = document.querySelector(
@@ -218,6 +228,7 @@ describe("Community Roadmap vote button", () => {
     );
     expect(voted).not.toBeNull();
     expectVisibleTextInName(voted);
+    expect(voted.getAttribute("aria-label")).toMatch(/^\d+ votes? - /);
   });
 });
 
@@ -233,26 +244,116 @@ describe("What-If Sandbox condition pills", () => {
   });
 });
 
-describe("LanguageSelector compact toggle", () => {
-  it("names the language code it shows", () => {
+describe("LanguageSelector", () => {
+  const openCompact = (props = {}) => {
+    const { container } = render(
+      inLanguage(<LanguageSelector variant="compact" {...props} />),
+    );
+    const toggle = container.querySelector("button");
+    expectVisibleTextInName(toggle);
+    fireEvent.click(toggle);
+    return [...container.querySelectorAll('button[aria-label*="Switch to"]')];
+  };
+
+  it("names the language code the compact toggle shows", () => {
     const { container } = render(
       inLanguage(<LanguageSelector variant="compact" />),
     );
     expectVisibleTextInName(container.querySelector("button"));
   });
+
+  it("names every language in the grouped list", () => {
+    const options = openCompact();
+    expect(options.length).toBeGreaterThan(20);
+    options.forEach(expectVisibleTextInName);
+  });
+
+  it("names every language in the flat list", () => {
+    const options = openCompact({ groupByRegion: false });
+    expect(options.length).toBeGreaterThan(20);
+    options.forEach(expectVisibleTextInName);
+  });
+
+  it.each(["en", "es"])(
+    "names the full toggle in %s, including the native name",
+    (code) => {
+      localStorage.setItem("vetrate_language", code);
+      const { container } = render(inLanguage(<LanguageSelector />));
+      expectVisibleTextInName(container.querySelector("button"));
+    },
+  );
 });
 
 describe("Header quick actions", () => {
-  it("name the visible text of Watch, Missions and Ideas", () => {
+  const renderHeader = () => {
     stubHeaderFetch();
-    render(
+    return render(
       <ThemeProvider>
         <HelperModeProvider>{inLanguage(<Header />)}</HelperModeProvider>
       </ThemeProvider>,
     );
-    expectVisibleTextInName(byVisibleText(/^watch$/));
-    expectVisibleTextInName(document.getElementById("tour-workflow-guide-btn"));
-    expectVisibleTextInName(byVisibleText(/^ideas$/));
+  };
+
+  it.each(["en", "es"])(
+    "name the visible text of Watch, Missions and Ideas in %s",
+    (code) => {
+      localStorage.setItem("vetrate_language", code);
+      renderHeader();
+      expectVisibleTextInName(byVisibleText(/^watch$/));
+      expectVisibleTextInName(
+        document.getElementById("tour-workflow-guide-btn"),
+      );
+      const ideas = document.querySelector("button.bg-purple-600");
+      expect(ideas).not.toBeNull();
+      expectVisibleTextInName(ideas);
+      expect(
+        document
+          .getElementById("tour-workflow-guide-btn")
+          .getAttribute("aria-label"),
+      ).toMatch(code === "es" ? /^Misiones/ : /^Missions/);
+    },
+  );
+
+  it.each([
+    ["en", "dark", /^light$/, "Light"],
+    ["en", "light", /^dark$/, "Dark"],
+    ["es", "dark", /^light$/, "Light"],
+    ["es", "light", /^dark$/, "Dark"],
+  ])(
+    "names the %s theme toggle while the theme is %s",
+    (code, theme, pattern) => {
+      localStorage.setItem("vetrate_language", code);
+      localStorage.setItem("vet-rate-theme", theme);
+      renderHeader();
+      expectVisibleTextInName(byVisibleText(pattern));
+    },
+  );
+});
+
+describe("SecurityBadge", () => {
+  it("names the 100% Private text it shows", () => {
+    const { container } = render(<SecurityBadge />);
+    expectVisibleTextInName(container.querySelector("button"));
+  });
+});
+
+describe("AI Navigator button", () => {
+  it("names the text it shows on hover", () => {
+    const { container } = render(inLanguage(<AIAssistantBubble />));
+    expectVisibleTextInName(container.querySelector("button"));
+  });
+});
+
+describe("About dialog Zonk button", () => {
+  it.each(["en", "es"])("names the text it shows in %s", (code) => {
+    localStorage.setItem("vetrate_language", code);
+    generateChangelog.mockReturnValue({ version: "9.9.9", changelog: [] });
+    render(inLanguage(<AboutUs onClose={() => {}} />));
+    const zonk = screen
+      .getAllByRole("button")
+      .find((button) => /zonk/i.test(button.getAttribute("aria-label") ?? ""));
+    expect(zonk).toBeDefined();
+    expectVisibleTextInName(zonk);
   });
 });
 
