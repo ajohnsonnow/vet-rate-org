@@ -20,6 +20,8 @@ import ResponsiveModal from "./common/ResponsiveModal";
 import { removeBeforeUnloadWarning } from "../utils/dataPersistence";
 import { stopAutoBackup } from "../utils/autoBackup";
 import { clearAllImportMarkers } from "../utils/importProgressMarker";
+import { PER_VETERAN_DB_BASES, dbNameForSilo } from "../utils/siloDb";
+import { readRegistry } from "../utils/vsoRegistry";
 import {
   broadcastDataWipe,
   broadcastWipePending,
@@ -108,40 +110,54 @@ async function clearIndexedDbModern() {
   await Promise.all(deletePromises);
 }
 
-async function clearIndexedDbFallback() {
-  // Fallback: delete known database names, for the rare browser without
-  // indexedDB.databases() (clearIndexedDbModern's path, used everywhere
-  // else). Audited against every indexedDB.open(name, ...) call site in
-  // src/ (2026-09-27) - this list must stay in sync with that grep, since
-  // unlike the modern path it cannot discover a database it doesn't already
-  // know the name of.
-  // eslint-disable-next-line no-console
-  console.log("  Using fallback database deletion...");
-  const knownDbs = [
-    "vetrate-storage",
-    "vetrate-ai-models",
-    "vetrate-vectors",
-    "voy-vectors",
-    "transformers-cache",
-    "onnx-models",
-    "webllm-cache",
-    "vet-rate-cache",
-    "keyval-store", // idb-keyval default DB - src/utils/storage.js's primary packet/claims store
-    "VetRateVKB", // src/utils/veteranKnowledgeBase.js - the Veteran Knowledge Base
-    "VetRateAutoBackup", // src/utils/autoBackup.js
-    "VetRateBugSquasher", // src/utils/bugReportStorage.js
-    "vet-rate-dbq-cache", // src/utils/dbqOfflineStorage.js
-    "VetRate_DKB", // src/utils/dkbIndexedDB.js
-    "VetRateFeatureRequests", // src/utils/featureRequestStorage.js
-    "VetRateMyPacket", // src/utils/myPacketManager.js
-    "VetRate_CFileStream", // src/utils/pdfExtractor.js
-    "VetRate_UserDocVectors", // src/utils/userDocSemanticIndex.js
-  ];
-  const deletePromises = knownDbs.map(deleteDatabaseFallback);
-  await Promise.all(deletePromises);
+// Databases that no veteran owns: one set per device, whatever the mode.
+// Audited against every indexedDB.open(name, ...) call site in src/
+// (2026-09-27); the per-veteran ones come from siloDb.js, not from here.
+const DEVICE_DATABASES = [
+  "vetrate-storage",
+  "vetrate-ai-models",
+  "vetrate-vectors",
+  "voy-vectors",
+  "transformers-cache",
+  "onnx-models",
+  "webllm-cache",
+  "vet-rate-cache",
+  "vet-rate-dbq-cache", // src/utils/dbqOfflineStorage.js
+  "VetRate_DKB", // src/utils/dkbIndexedDB.js
+];
+
+function registeredSilos() {
+  try {
+    const state = readRegistry();
+    return state.state === "ok" ? state.registry.silos : [];
+  } catch {
+    return [];
+  }
 }
 
-export async function clearIndexedDb() {
+// What the fallback deletes: it cannot discover a database it does not know
+// the name of. The veterans' ids are in the registry in localStorage, which
+// the wipe clears, so this has to run before the first clear. A registry that
+// is missing, corrupt or unreadable leaves the unsuffixed names, which are
+// deleted either way.
+function knownDatabaseNames() {
+  const perVeteran = registeredSilos().flatMap((silo) =>
+    PER_VETERAN_DB_BASES.map((base) => dbNameForSilo(base, silo)),
+  );
+  return [
+    ...new Set([...DEVICE_DATABASES, ...PER_VETERAN_DB_BASES, ...perVeteran]),
+  ];
+}
+
+async function clearIndexedDbFallback(names) {
+  // For the rare browser without indexedDB.databases() (clearIndexedDbModern's
+  // path, used everywhere else).
+  // eslint-disable-next-line no-console
+  console.log("  Using fallback database deletion...");
+  await Promise.all(names.map(deleteDatabaseFallback));
+}
+
+export async function clearIndexedDb(names = knownDatabaseNames()) {
   // 4. Clear IndexedDB (Vector Store, AI Models, etc.)
   // eslint-disable-next-line no-console
   console.log("🔥 Clearing IndexedDB...");
@@ -152,7 +168,7 @@ export async function clearIndexedDb() {
     if (window.indexedDB.databases) {
       await clearIndexedDbModern();
     } else {
-      await clearIndexedDbFallback();
+      await clearIndexedDbFallback(names);
     }
   } catch (e) {
     console.error("  IndexedDB cleanup error:", e);
@@ -230,8 +246,13 @@ function disableBeforeUnloadPrompt() {
  * a hard reload or a UI progress flag layer that on top; this function is
  * just the deletion itself, so the list of what gets cleared lives in
  * exactly one place.
+ *
+ * `databaseNames` is the fallback path's list of databases to delete. The
+ * default reads it from the veteran registry, which this function clears from
+ * localStorage; a caller that wipes more than once passes the list it read
+ * before the first clear (see performFullDataWipe).
  */
-export async function wipeAllLocalData() {
+export async function wipeAllLocalData(databaseNames = knownDatabaseNames()) {
   disableBeforeUnloadPrompt();
   // Stop before clearing storage: a debounced backup already scheduled by a
   // write from moments earlier fires on its own timer regardless of how
@@ -241,7 +262,7 @@ export async function wipeAllLocalData() {
 
   clearLocalAndSessionStorage();
   clearCookies();
-  await clearIndexedDb();
+  await clearIndexedDb(databaseNames);
   await clearCacheStorage();
   await unregisterServiceWorkers();
 
@@ -277,10 +298,11 @@ export async function wipeAllLocalData() {
  * what the first pass might have missed.
  */
 export async function performFullDataWipe(onWipeComplete, onError) {
+  const databaseNames = knownDatabaseNames();
   broadcastWipePending();
 
   try {
-    await wipeAllLocalData();
+    await wipeAllLocalData(databaseNames);
     onWipeComplete?.();
   } catch (error) {
     console.error("Error during data wipe:", error);
@@ -302,7 +324,7 @@ export async function performFullDataWipe(onWipeComplete, onError) {
   // restores forceReloadWithCacheBypass's original guarantee (it must always
   // run) without giving up the re-wipe when it does finish in time.
   await Promise.race([
-    wipeAllLocalData().catch((error) => {
+    wipeAllLocalData(databaseNames).catch((error) => {
       console.error("Error during pre-reload re-wipe:", error);
     }),
     new Promise((resolve) => setTimeout(resolve, 3000)),

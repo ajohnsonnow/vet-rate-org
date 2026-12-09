@@ -406,9 +406,9 @@ const ConditionLibrary = ({
                 onDragStart={(e) => onDragStart(e, condition)}
                 onClick={() => onAddCondition(condition)}
                 className={`${getCategoryColor(condition.category)} flex w-full cursor-move items-center justify-between rounded p-2 text-xs text-white transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`}
-                aria-label={`Add ${condition.name} at ${condition.rating}%`}
+                aria-label={`${condition.name} ${condition.rating}% - Quick add`}
               >
-                <span>{condition.name}</span>
+                <span>{condition.name}</span>{" "}
                 <span className="font-bold">{condition.rating}%</span>
               </button>
             ))}

@@ -28,8 +28,12 @@ describe("MobileBottomNavWrapper badges", () => {
     ]);
     render(<MobileBottomNavWrapper userConditions={[]} />);
 
-    const calculator = screen.getByRole("button", { name: "Calculator" });
-    const packet = screen.getByRole("button", { name: "My Packet" });
+    const calculator = screen.getByRole("button", {
+      name: "70% Calculator - combined rating",
+    });
+    const packet = screen.getByRole("button", {
+      name: "3 My Packet - 3 conditions",
+    });
     expect(calculator).toHaveTextContent("70%");
     expect(packet).toHaveTextContent("3");
   });
@@ -41,7 +45,7 @@ describe("MobileBottomNavWrapper badges", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Calculator" }),
+      screen.getByRole("button", { name: "10% Calculator - combined rating" }),
     ).toHaveTextContent("10%");
   });
 

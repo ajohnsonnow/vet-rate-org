@@ -57,6 +57,7 @@ const NAV_ITEMS = [
       </svg>
     ),
     badge: null, // Can show current rating
+    describeBadge: () => "combined rating",
   },
   {
     id: "packet",
@@ -77,6 +78,8 @@ const NAV_ITEMS = [
       </svg>
     ),
     badge: null, // Can show condition count
+    describeBadge: (count) =>
+      `${count} ${count === 1 ? "condition" : "conditions"}`,
   },
   {
     id: "missions",
@@ -99,6 +102,16 @@ const NAV_ITEMS = [
     highlight: true, // New feature highlight
   },
 ];
+
+// The badge is read before the label, so the name starts with the same words:
+// "30% Calculator - combined rating", "3 My Packet - 3 conditions".
+function navButtonName(item, badge) {
+  if (!badge) return item.label;
+  const detail = item.describeBadge?.(badge);
+  return detail
+    ? `${badge} ${item.label} - ${detail}`
+    : `${badge} ${item.label}`;
+}
 
 function NavButton({
   item,
@@ -130,7 +143,7 @@ function NavButton({
         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset
         ${isAaaContrast && isActive ? "text-yellow-400" : ""}
       `}
-      aria-label={item.label}
+      aria-label={navButtonName(item, badge)}
       aria-current={isActive ? "page" : undefined}
     >
       {/* Icon */}
@@ -155,8 +168,7 @@ function NavButton({
         {item.highlight && (
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-amber-400 rounded-full animate-pulse" />
         )}
-      </div>
-
+      </div>{" "}
       {/* Label */}
       <span
         className={`
@@ -166,7 +178,6 @@ function NavButton({
       >
         {item.label}
       </span>
-
       {/* Active indicator bar */}
       {isActive && (
         <span

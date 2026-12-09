@@ -1629,6 +1629,10 @@ export const DKB_SHARD_IDS = Object.freeze([
   "fedcir",
   "ogc",
 ]);
+export const dkbShardIdsFor = ({ excludeCourtDecisions = false } = {}) =>
+  excludeCourtDecisions
+    ? DKB_SHARD_IDS.filter((id) => !COURT_SHARD_IDS.has(id))
+    : DKB_SHARD_IDS;
 export const DKB_SHARD_TIMEOUT_MS = 4000;
 const DKB_SHARD_BUDGET_SHARE = 0.5;
 const DKB_SHARD_QUERY_MAX_CHARS = 1500;
@@ -1839,9 +1843,7 @@ async function buildDKBContextWithShards(query, options) {
     withVerifiedReference,
   } = options;
 
-  const shardIds = excludeCourtDecisions
-    ? DKB_SHARD_IDS.filter((id) => !COURT_SHARD_IDS.has(id))
-    : DKB_SHARD_IDS;
+  const shardIds = dkbShardIdsFor({ excludeCourtDecisions });
   const [flatEntries, retrieved] = await Promise.all([
     searchCuratedEntries(query, maxEntries, {
       excludeBoardDecisions,

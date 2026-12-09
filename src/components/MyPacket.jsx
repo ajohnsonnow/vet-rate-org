@@ -968,13 +968,18 @@ function MyPacketTabNavPrimary({
   vkbTimeline = [],
   t,
 }) {
+  const serviceCount =
+    serviceHistory.deployments.length +
+    serviceHistory.awards.length +
+    serviceHistory.dutyStations.length;
+  const timelineCount = timelineEvents.length + vkbTimeline.length;
   return (
     <>
       {/* Primary Data */}
       <button
         type="button"
         onClick={() => setActiveTab("claims")}
-        aria-label={t("myPacketSection.claims")}
+        aria-label={`${t("myPacketSection.claims")} ${claims.length}`}
         {...myPacketTabProps("claims", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "claims"
@@ -983,7 +988,7 @@ function MyPacketTabNavPrimary({
         }`}
       >
         📋{" "}
-        <span className="hidden sm:inline">{t("myPacketSection.claims")}</span>
+        <span className="hidden sm:inline">{t("myPacketSection.claims")}</span>{" "}
         <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs px-1.5 py-0.5 rounded-full">
           {claims.length}
         </span>
@@ -992,7 +997,7 @@ function MyPacketTabNavPrimary({
       <button
         type="button"
         onClick={() => setActiveTab("ratings")}
-        aria-label={t("myPacketSection.ratings")}
+        aria-label={`${t("myPacketSection.ratings")} ${myRatings.length}`}
         {...myPacketTabProps("ratings", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "ratings"
@@ -1001,7 +1006,7 @@ function MyPacketTabNavPrimary({
         }`}
       >
         📊{" "}
-        <span className="hidden sm:inline">{t("myPacketSection.ratings")}</span>
+        <span className="hidden sm:inline">{t("myPacketSection.ratings")}</span>{" "}
         <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 text-xs px-1.5 py-0.5 rounded-full">
           {myRatings.length}
         </span>
@@ -1016,7 +1021,7 @@ function MyPacketTabNavPrimary({
       <button
         type="button"
         onClick={() => setActiveTab("service")}
-        aria-label={t("myPacketSection.service")}
+        aria-label={`${t("myPacketSection.service")} ${serviceCount}`}
         {...myPacketTabProps("service", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "service"
@@ -1025,18 +1030,16 @@ function MyPacketTabNavPrimary({
         }`}
       >
         🎖️{" "}
-        <span className="hidden sm:inline">{t("myPacketSection.service")}</span>
+        <span className="hidden sm:inline">{t("myPacketSection.service")}</span>{" "}
         <span className="bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs px-1.5 py-0.5 rounded-full">
-          {serviceHistory.deployments.length +
-            serviceHistory.awards.length +
-            serviceHistory.dutyStations.length}
+          {serviceCount}
         </span>
       </button>
 
       <button
         type="button"
         onClick={() => setActiveTab("timeline")}
-        aria-label={t("myPacketSection.timeline")}
+        aria-label={`${t("myPacketSection.timeline")} ${timelineCount}`}
         {...myPacketTabProps("timeline", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "timeline"
@@ -1047,9 +1050,9 @@ function MyPacketTabNavPrimary({
         🧵{" "}
         <span className="hidden sm:inline">
           {t("myPacketSection.timeline")}
-        </span>
+        </span>{" "}
         <span className="bg-slate-100 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 text-xs px-1.5 py-0.5 rounded-full">
-          {timelineEvents.length + vkbTimeline.length}
+          {timelineCount}
         </span>
       </button>
     </>
@@ -1057,11 +1060,16 @@ function MyPacketTabNavPrimary({
 }
 
 function VaRecordsTabButton({ activeTab, setActiveTab, vaRecords }) {
+  const recordCount = vaRecords
+    ? (vaRecords.claims?.length || 0) + (vaRecords.appeals?.length || 0)
+    : null;
   return (
     <button
       type="button"
       onClick={() => setActiveTab("varecords")}
-      aria-label="VA Records"
+      aria-label={
+        recordCount === null ? "VA Records" : `VA Records ${recordCount}`
+      }
       {...myPacketTabProps("varecords", activeTab)}
       className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
         activeTab === "varecords"
@@ -1069,13 +1077,10 @@ function VaRecordsTabButton({ activeTab, setActiveTab, vaRecords }) {
           : "border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800"
       }`}
     >
-      🏛️ <span className="hidden sm:inline">VA Records</span>
-      {vaRecords && (
+      🏛️ <span className="hidden sm:inline">VA Records</span>{" "}
+      {recordCount !== null && (
         <span className="bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 text-xs px-1.5 py-0.5 rounded-full">
-          {[
-            vaRecords.claims?.length || 0,
-            vaRecords.appeals?.length || 0,
-          ].reduce((a, b) => a + b, 0)}
+          {recordCount}
         </span>
       )}
     </button>
@@ -1090,7 +1095,9 @@ function DocumentsTabButton({ activeTab, setActiveTab, documents }) {
     <button
       type="button"
       onClick={() => setActiveTab("documents")}
-      aria-label="Documents"
+      aria-label={
+        documentCount > 0 ? `Documents ${documentCount}` : "Documents"
+      }
       {...myPacketTabProps("documents", activeTab)}
       className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
         activeTab === "documents"
@@ -1098,7 +1105,7 @@ function DocumentsTabButton({ activeTab, setActiveTab, documents }) {
           : "border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800"
       }`}
     >
-      📁 <span className="hidden sm:inline">Documents</span>
+      📁 <span className="hidden sm:inline">Documents</span>{" "}
       {documentCount > 0 && (
         <span className="bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-xs px-1.5 py-0.5 rounded-full">
           {documentCount}
@@ -1130,7 +1137,7 @@ function MyPacketTabNavSecondary({
       <button
         type="button"
         onClick={() => setActiveTab("painmaps")}
-        aria-label={t("myPacketSection.painMaps")}
+        aria-label={`${t("myPacketSection.painMaps")} ${painMaps.length}`}
         {...myPacketTabProps("painmaps", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "painmaps"
@@ -1141,7 +1148,7 @@ function MyPacketTabNavSecondary({
         🎨{" "}
         <span className="hidden sm:inline">
           {t("myPacketSection.painMaps")}
-        </span>
+        </span>{" "}
         <span className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 text-xs px-1.5 py-0.5 rounded-full">
           {painMaps.length}
         </span>
@@ -1170,7 +1177,7 @@ function MyPacketTabNavSecondary({
       <button
         type="button"
         onClick={() => setActiveTab("forms")}
-        aria-label={t("myPacketSection.forms")}
+        aria-label={`${t("myPacketSection.forms")} ${savedForms.length}`}
         {...myPacketTabProps("forms", activeTab)}
         className={`py-2.5 px-3 border-b-2 font-medium text-sm transition-colors whitespace-nowrap flex items-center gap-1.5 ${
           activeTab === "forms"
@@ -1179,7 +1186,7 @@ function MyPacketTabNavSecondary({
         }`}
       >
         📄{" "}
-        <span className="hidden sm:inline">{t("myPacketSection.forms")}</span>
+        <span className="hidden sm:inline">{t("myPacketSection.forms")}</span>{" "}
         <span className="bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs px-1.5 py-0.5 rounded-full">
           {savedForms.length}
         </span>
@@ -1200,7 +1207,7 @@ function MyPacketTabNavSecondary({
   );
 }
 
-function MyPacketTabNav({
+export function MyPacketTabNav({
   activeTab,
   setActiveTab,
   claims,

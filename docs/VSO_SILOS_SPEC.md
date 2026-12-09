@@ -327,6 +327,7 @@ Record A's full storage state as a hash per storage area.
 - **AMEND-1 (§3.4):** Loading the incoming veteran moved from before the reload to boot, and main.jsx loads the app dynamically. This is caused by brief B: the device key exists only in tab memory, so it is gone after every reload.
 - **AMEND-2 (§3.4):** A pending auto-backup is cancelled at park.
 - **AMEND-3 (§3.4 steps 2 and 8, 2026-10-11):** Parks are numbered, in localStorage and in the snapshot record, so that a lock survives the browser stopping before localStorage has been written to disk. Found by Vera's V1 browser-kill runs.
+- **AMEND-4 (§2 panic wipe row, 2026-12-07):** The wipe cleared every database only where the browser has `indexedDB.databases()`. Without it, the fallback list had no per-veteran names and no `VetRate_SiloSnapshot`; it now deletes `dbNameForSilo(base, silo)` for every registered veteran and each unsuffixed base in `PER_VETERAN_DB_BASES`, with the registry read before localStorage is cleared, and both passes of the full wipe use the list read before the first clear. A corrupt or unreadable registry leaves only the unsuffixed names.
 - **Open question:** Panic wipe in VSO mode destroys every veteran's data without asking for the passphrase. Should it stay that way (it is a safety feature), or should VSO mode require the passphrase?
 - **Open question:** Should brief B later cover single-user mode too? [storage.js:218-220](../src/utils/storage.js#L218) still records plaintext as security debt.
 

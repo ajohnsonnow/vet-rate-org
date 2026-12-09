@@ -9,6 +9,11 @@ import { LanguageProvider } from "../../contexts/LanguageContext.jsx";
 import { VaAuthProvider } from "../../contexts/VaAuthContext.jsx";
 import { saveMyRatings } from "../../utils/veteranProfile.js";
 
+// A tab's name is its label followed by its count ("Claims 3"), so match the
+// label and an optional trailing count rather than the label alone.
+const tabNamed = (label) =>
+  screen.getByRole("tab", { name: new RegExp(`^${label}( [0-9]+)?$`) });
+
 // My Packet imports the PDF reader, whose worker file this test never runs.
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
 globalThis.DOMMatrix ??= class DOMMatrix {};
@@ -30,7 +35,7 @@ describe("My Packet Ratings tab: editing a rating", () => {
         </VaAuthProvider>
       </LanguageProvider>,
     );
-    fireEvent.click(screen.getByRole("tab", { name: "Ratings" }));
+    fireEvent.click(tabNamed("Ratings"));
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
     const name = screen.getByLabelText("Condition name");

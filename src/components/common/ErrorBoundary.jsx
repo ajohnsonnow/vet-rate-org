@@ -27,6 +27,7 @@ import { Component } from "react";
 import { AlertTriangle } from "lucide-react";
 import { ToastContext } from "../../contexts/ToastContext";
 import { saveBugReport } from "../../utils/bugReportStorage";
+import { createQuickExitButton } from "../../utils/safetyRedirect";
 import {
   logConsoleError,
   getSystemInfo,
@@ -95,6 +96,9 @@ export default class ErrorBoundary extends Component {
       }`,
       stack: error?.stack || this.componentStack,
     });
+    // The fallback replaces the whole tree, the shell's own Quick Exit button
+    // with it. The page-level one lives outside the React root.
+    if (this.props.level === "app") createQuickExitButton();
   }
 
   // False until the children have mounted without throwing: a failure while

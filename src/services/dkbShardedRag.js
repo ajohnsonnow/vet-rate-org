@@ -33,8 +33,7 @@ import {
   embedQuery,
   cosineQ8,
   tokenize,
-  buildBM25Index,
-  bm25ScoreAll,
+  bm25ScoreTexts,
   hybridFuse,
   mmrRerank,
   dequantizeQ8,
@@ -143,7 +142,10 @@ function fusePart({
   for (let i = 0; i < chunks.length; i++)
     cosine[i] = cosineQ8(queryVec, vectors, i);
   const bm25 = hybrid
-    ? bm25ScoreAll(buildBM25Index(chunks.map((c) => c.text)), queryTokens)
+    ? bm25ScoreTexts(
+        chunks.map((c) => c.text),
+        queryTokens,
+      )
     : new Array(chunks.length).fill(0);
 
   let ranked;

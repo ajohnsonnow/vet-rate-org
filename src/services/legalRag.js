@@ -129,13 +129,17 @@ async function loadSource(source, version) {
 async function getEmbedder() {
   if (state.embedder) return state.embedder;
   if (state.embedderPromise) return state.embedderPromise;
-  state.embedderPromise = (async () => {
+  const start = (async () => {
     const { pipeline } = await import("@huggingface/transformers");
     const e = await pipeline("feature-extraction", EMBED_MODEL);
     state.embedder = e;
     return e;
   })();
-  return state.embedderPromise;
+  state.embedderPromise = start;
+  start.catch(() => {
+    if (state.embedderPromise === start) state.embedderPromise = null;
+  });
+  return start;
 }
 
 /**
@@ -261,6 +265,62 @@ export function bm25ScoreAll(
     const idf = Math.log(1 + (N - dfi + 0.5) / (dfi + 0.5));
     for (let i = 0; i < N; i++) {
       const f = tf[i].get(t);
+      if (!f) continue;
+      scores[i] +=
+        (idf * (f * (k1 + 1))) / (f + k1 * (1 - b + (b * docLen[i]) / avg));
+    }
+  }
+  return scores;
+}
+
+function countQueryTerms(texts, terms) {
+  const docLen = new Array(texts.length);
+  const tf = new Array(texts.length);
+  const df = new Map();
+  let totalLen = 0;
+  for (let i = 0; i < texts.length; i++) {
+    const toks = tokenize(texts[i]);
+    docLen[i] = toks.length;
+    totalLen += toks.length;
+    let counts = null;
+    for (const t of toks) {
+      if (!terms.has(t)) continue;
+      counts ??= new Map();
+      counts.set(t, (counts.get(t) || 0) + 1);
+    }
+    tf[i] = counts;
+    for (const t of counts?.keys() ?? []) df.set(t, (df.get(t) || 0) + 1);
+  }
+  return { docLen, tf, df, totalLen };
+}
+
+/**
+ * The scores bm25ScoreAll(buildBM25Index(texts), queryTokens) returns, to the
+ * last bit, for a corpus that is scored once and thrown away. Only the query's
+ * own terms are counted per document, so no map of every word in every
+ * document is built; on the shard parts that was most of a question's time.
+ *
+ * @param {string[]} texts
+ * @param {string[]} queryTokens
+ * @param {{k1?:number, b?:number}} [params]
+ * @returns {Float64Array}
+ */
+export function bm25ScoreTexts(
+  texts,
+  queryTokens,
+  { k1 = BM25_K1, b = BM25_B } = {},
+) {
+  const terms = new Set(queryTokens);
+  const N = texts.length;
+  const { docLen, tf, df, totalLen } = countQueryTerms(texts, terms);
+  const scores = new Float64Array(N);
+  const avg = (N > 0 ? totalLen / N : 0) || 1;
+  for (const t of terms) {
+    const dfi = df.get(t);
+    if (!dfi) continue;
+    const idf = Math.log(1 + (N - dfi + 0.5) / (dfi + 0.5));
+    for (let i = 0; i < N; i++) {
+      const f = tf[i]?.get(t);
       if (!f) continue;
       scores[i] +=
         (idf * (f * (k1 + 1))) / (f + k1 * (1 - b + (b * docLen[i]) / avg));

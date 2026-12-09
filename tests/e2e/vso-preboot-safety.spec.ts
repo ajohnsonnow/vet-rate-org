@@ -214,7 +214,7 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
       "Loading. This can take a moment on a slow connection.",
     );
     await expect(page.locator("#boot-exit-hint")).toHaveText(
-      "To leave this site quickly, press the Escape key three times.",
+      "To leave this site quickly, use the Quick Exit button or press the Escape key three times.",
     );
     await expect(page.locator("#boot-exit-hint")).toBeVisible();
     // Plain text only: nothing in it comes from storage.
@@ -249,6 +249,138 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
       expect(shift).toBeLessThanOrEqual(0.1);
     }
   });
+
+  test("a Quick Exit button is on the page while the app has not loaded, and one click leaves", async ({
+    page,
+  }) => {
+    await stubWeatherRedirect(page);
+    const appRoot = await holdAppRoot(page);
+    await gotoWithAppHeld(page, appRoot);
+
+    const button = page.locator("#vetrate-quick-exit");
+    await expect(button).toBeVisible();
+    await expect(button).toHaveText("Quick Exit");
+    await expect(button).toHaveAccessibleName(
+      "Quick exit - immediately leave this page",
+    );
+    await expect(page.locator("#main-content")).toHaveCount(0);
+
+    await button.click();
+
+    await page.waitForURL(/weather\.com/, { timeout: 15_000 });
+  });
+
+  test("the pre-boot button is replaced, not joined, by the app's own", async ({
+    page,
+  }) => {
+    const exitControls = page.locator('button[aria-label^="Quick exit"]');
+    const appRoot = await holdAppRoot(page);
+    await gotoWithAppHeld(page, appRoot);
+    await expect(exitControls).toHaveCount(1);
+    await expect(page.locator("#vetrate-quick-exit")).toHaveCount(1);
+
+    await appRoot.release();
+
+    await expect(page.locator("#vetrate-quick-exit")).toHaveCount(0);
+    await expect(exitControls).toHaveCount(1);
+    await page.waitForTimeout(1_000);
+    await expect(exitControls).toHaveCount(1);
+  });
+
+  test("a failed app import leaves the button on the page, and it works", async ({
+    page,
+  }) => {
+    await stubWeatherRedirect(page);
+    await page.route(APP_ROOT, (route) => route.abort());
+
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator("#boot-status-text")).toHaveText(
+      "The app could not finish loading. Check your connection and reload the page.",
+    );
+    await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+
+    await page.locator("#vetrate-quick-exit").click();
+
+    await page.waitForURL(/weather\.com/, { timeout: 15_000 });
+  });
+
+  test("the browser-update page keeps both exits: the button, and triple Escape", async ({
+    page,
+  }) => {
+    // Writing that page (document.open) drops every listener on the window, the
+    // panic key's included; the page has to put them back.
+    await page.addInitScript(() => {
+      delete (Navigator.prototype as unknown as { serviceWorker?: unknown })
+        .serviceWorker;
+    });
+    const safeUrlRequests: string[] = [];
+    page.on("request", (request) => {
+      if (/^https:\/\/www\.weather\.com\//.test(request.url())) {
+        safeUrlRequests.push(request.url());
+      }
+    });
+    await page.route("https://www.weather.com/**", (route) => route.abort());
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveTitle(/Browser Update Required/);
+    await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+
+    await pressEscapeThreeTimes(page);
+
+    await expect.poll(() => safeUrlRequests.length).toBe(1);
+    await page.waitForTimeout(1_000);
+    expect(safeUrlRequests).toHaveLength(1);
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 800],
+    [3840, 2160],
+  ]) {
+    test(`the button is at least 44px, on the app's side, clear of the text and of any scrollbar at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const appRoot = await holdAppRoot(page);
+      await gotoWithAppHeld(page, appRoot);
+
+      const button = page.locator("#vetrate-quick-exit");
+      await expect(button).toBeVisible();
+      const geometry = await page.evaluate(() => {
+        const box = (id: string) => {
+          const rect = document.getElementById(id)!.getBoundingClientRect();
+          return {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        };
+        return {
+          button: box("vetrate-quick-exit"),
+          status: box("boot-status-text"),
+          hint: box("boot-exit-hint"),
+          width: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      const { button: b, status, hint } = geometry;
+      const sizeBox = (await button.boundingBox())!;
+
+      expect(sizeBox.width).toBeGreaterThanOrEqual(44);
+      expect(sizeBox.height).toBeGreaterThanOrEqual(44);
+      // Top-left below 640px wide, top-right from 640px: where the app's own is.
+      if (width < 640) expect(b.left).toBeLessThan(geometry.width / 2);
+      else expect(b.right).toBeGreaterThan(geometry.width / 2);
+      expect(b.top).toBeGreaterThanOrEqual(0);
+      expect(b.left).toBeGreaterThanOrEqual(0);
+      expect(b.right).toBeLessThanOrEqual(geometry.width);
+      expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.width);
+      // Both lines of text start below the button.
+      expect(status.top).toBeGreaterThanOrEqual(b.bottom);
+      expect(hint.top).toBeGreaterThanOrEqual(b.bottom);
+    });
+  }
 
   for (const scheme of ["light", "dark"] as const) {
     test(`the loading line follows a ${scheme} colour scheme`, async ({
