@@ -11,10 +11,10 @@ const APP_VERSION: string = JSON.parse(
 
 /**
  * Accessibility gate (audit cycle S9–S17, Sprint S12; simulators added in
- * WS-5). Runs axe-core against the home page plus the 22 modals in
- * MODAL_SURFACES (the app has 67 `open*` window-event listeners; the rest are
- * not scanned here) and fails on any serious/critical WCAG 2.0/2.1/2.2 A + AA
- * violation.
+ * WS-5). Runs axe-core against the home page plus the modals in
+ * MODAL_SURFACES and fails on any serious/critical WCAG 2.0/2.1/2.2 A + AA
+ * violation. The list is a subset: the app has more `open*` window-event
+ * listeners than it names, and those surfaces are not scanned here.
  *
  * Scope rationale: the S12 Definition of Done is "axe = 0 serious/critical on
  * top-20 (CI-gated)"; WS-5 extended the list with the three interactive
