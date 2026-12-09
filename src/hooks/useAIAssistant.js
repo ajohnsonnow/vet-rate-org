@@ -4,6 +4,7 @@
  */
 
 import { useState, useCallback, useEffect } from "react";
+import { startShardWarmup } from "../services/dkbShardWarmup";
 
 export const useAIAssistant = () => {
   const [isOpen, setIsOpen] = useState(() => {
@@ -30,6 +31,7 @@ export const useAIAssistant = () => {
     setIsOpen(true);
     setCurrentTool(tool);
     localStorage.setItem("vet_rate_ai_assistant_used", "true");
+    startShardWarmup();
   }, []);
 
   const close = useCallback(() => {
