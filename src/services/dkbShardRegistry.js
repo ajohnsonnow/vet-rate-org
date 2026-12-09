@@ -72,17 +72,18 @@ async function fetchJson(url) {
 export async function loadRegistry({ force = false } = {}) {
   if (state.registry && !force) return state.registry;
   if (state.promise && !force) return state.promise;
-  state.promise = (async () => {
+  const load = (async () => {
     const raw = await fetchJson(REGISTRY_URL);
     const shards = (raw.shards || []).map(normalizeShard);
     const registry = { ...raw, shards };
     state.registry = registry;
     return registry;
   })();
-  state.promise.catch(() => {
-    state.promise = null;
+  state.promise = load;
+  load.catch(() => {
+    if (state.promise === load) state.promise = null;
   });
-  return state.promise;
+  return load;
 }
 
 function normalizeShard(s) {

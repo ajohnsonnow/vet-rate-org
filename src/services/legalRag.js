@@ -129,16 +129,17 @@ async function loadSource(source, version) {
 async function getEmbedder() {
   if (state.embedder) return state.embedder;
   if (state.embedderPromise) return state.embedderPromise;
-  state.embedderPromise = (async () => {
+  const start = (async () => {
     const { pipeline } = await import("@huggingface/transformers");
     const e = await pipeline("feature-extraction", EMBED_MODEL);
     state.embedder = e;
     return e;
   })();
-  state.embedderPromise.catch(() => {
-    state.embedderPromise = null;
+  state.embedderPromise = start;
+  start.catch(() => {
+    if (state.embedderPromise === start) state.embedderPromise = null;
   });
-  return state.embedderPromise;
+  return start;
 }
 
 /**
