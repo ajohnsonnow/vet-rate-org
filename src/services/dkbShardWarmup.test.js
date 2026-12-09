@@ -336,20 +336,75 @@ describe("startShardWarmup follows the effective mode", () => {
 
     expect(shardRequests().some((u) => u.includes("cavc"))).toBe(false);
   });
+});
 
-  it("never drops a shard every mode queries, whatever the effective mode says", async () => {
+describe("startShardWarmup with no backend ready", () => {
+  const EVERY_MODE_REQUESTS = [
+    "/dkb-index/ogc/chunks.part0.jsonl",
+    "/dkb-index/ogc/vectors.part0.bin",
+    "/legal-index/v0.1.0/chunks/ecfr.jsonl",
+    "/legal-index/v0.1.0/vectors/ecfr.bin",
+  ];
+
+  it("with no backend ready throughout, requests only the shards every mode queries", async () => {
     turnFlagOn();
     mocks.inUse = [];
     startShardWarmup();
     await finished(4);
     await flush();
+    await flush();
 
-    expect(shardRequests()).toEqual([
-      "/dkb-index/ogc/chunks.part0.jsonl",
-      "/dkb-index/ogc/vectors.part0.bin",
-      "/legal-index/v0.1.0/chunks/ecfr.jsonl",
+    expect(shardRequests()).toEqual(EVERY_MODE_REQUESTS);
+  });
+
+  it("with no backend at the start and a cloud backend ready before the court turn, requests the court shards", async () => {
+    turnFlagOn();
+    mocks.inUse = [];
+    let release;
+    log.holds.set(
       "/legal-index/v0.1.0/vectors/ecfr.bin",
-    ]);
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/legal-index/v0.1.0/vectors/ecfr.bin"),
+    );
+
+    mocks.inUse = ["ecfr", "cavc", "ogc"];
+    release();
+
+    await finished(8);
+    expect(
+      shardRequests()
+        .slice(4)
+        .every((u) => u.includes("cavc")),
+    ).toBe(true);
+  });
+
+  it("with no backend at the start and an on-device backend ready before the court turn, does not request the court shards", async () => {
+    turnFlagOn();
+    mocks.inUse = [];
+    let release;
+    log.holds.set(
+      "/legal-index/v0.1.0/vectors/ecfr.bin",
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/legal-index/v0.1.0/vectors/ecfr.bin"),
+    );
+
+    mocks.inUse = ["ecfr", "ogc"];
+    release();
+    await finished(4);
+    await flush();
+    await flush();
+
+    expect(shardRequests()).toEqual(EVERY_MODE_REQUESTS);
   });
 });
 

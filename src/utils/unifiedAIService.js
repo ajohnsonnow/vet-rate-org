@@ -2340,11 +2340,13 @@ const _referenceBudget = (options, effectiveMode) => {
 // The shards a question asked right now would query. A question picks them
 // from the effective mode (see _injectDKBContext), which follows which backend
 // is ready, not from the stored preference. On-device backends leave the court
-// shards out of every answer; with no backend ready the default budget applies
-// and includes them.
+// shards out of every answer. With no backend ready a question stops at "No AI
+// available" before any shard retrieval, so it queries none.
 export async function getDKBShardIdsInUse() {
+  const effectiveMode = getEffectiveAIMode();
+  if (!effectiveMode) return [];
   const { dkbShardIdsFor } = await getAISystemPrompts();
-  const { excludeCourtDecisions } = _referenceBudget({}, getEffectiveAIMode());
+  const { excludeCourtDecisions } = _referenceBudget({}, effectiveMode);
   return dkbShardIdsFor({
     excludeCourtDecisions: Boolean(excludeCourtDecisions),
   });

@@ -68,10 +68,11 @@ async function warmEmbedder(signal) {
   await embedQuery(EMBEDDER_WARMUP_TEXT);
 }
 
-// Shards every mode queries come first, smallest first (the registry gives the
-// vector size of each part, which tracks the chunk size), so a problem that
-// shows up on the first file costs the least. The rest follow, also smallest
-// first, and are only fetched while the effective mode still queries them.
+// Shards every mode queries come first, then the rest. Each group is ordered
+// smallest first, approximately: the registry gives only the vector size of a
+// part, and that does not follow the chunk size (m21_5 has 1.3 MB of chunks and
+// 0.17 MB of vectors, ogc 0.37 MB and 0.34 MB). The rest are only fetched while
+// the effective mode queries them, and none are while no backend is ready.
 function planParts(registry, selectShards, { always, possible }) {
   const everyMode = new Set(always);
   const bytes = (shard) => shard.parts.reduce((n, p) => n + (p.bytes || 0), 0);

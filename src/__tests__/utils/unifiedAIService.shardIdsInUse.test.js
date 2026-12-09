@@ -155,9 +155,29 @@ describe("getDKBShardIdsInUse follows the effective mode, not the stored prefere
     expect(await getDKBShardIdsInUse()).toEqual([...DKB_SHARD_IDS]);
   });
 
-  it("no backend ready: the default budget applies and queries all six", async () => {
+  it("no backend ready: a question stops before shard retrieval, so none are in use", async () => {
     expect(getEffectiveAIMode()).toBeNull();
+    expect(await getDKBShardIdsInUse()).toEqual([]);
+    await expect(generateAI("Decode my denial", callOptions())).rejects.toThrow(
+      /No AI available/,
+    );
+    expect(buildDKBContextSpy).not.toHaveBeenCalled();
+  });
+
+  it("no backend ready, then a cloud key is saved: all six", async () => {
+    expect(await getDKBShardIdsInUse()).toEqual([]);
+
+    cloudKey();
+
     expect(await getDKBShardIdsInUse()).toEqual([...DKB_SHARD_IDS]);
+  });
+
+  it("no backend ready, then the on-device engine becomes ready: no court shards", async () => {
+    expect(await getDKBShardIdsInUse()).toEqual([]);
+
+    swarmReady();
+
+    expect(await getDKBShardIdsInUse()).toEqual(ON_DEVICE_IDS);
   });
 
   it("changes when the on-device engine finishes loading", async () => {
