@@ -351,7 +351,7 @@ const UpdateCardBadges = ({ update }) => (
       {update.status.replace("_", " ").toUpperCase()}
     </span>
     {update.urgency === "high" && (
-      <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full animate-pulse">
+      <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full">
         🚨 URGENT
       </span>
     )}
