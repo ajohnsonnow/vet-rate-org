@@ -354,39 +354,6 @@ describe("startShardWarmup follows the effective mode", () => {
 });
 
 describe("startShardWarmup stops", () => {
-  it("aborts the download in flight when another tab turns the flag off", async () => {
-    turnFlagOn();
-    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
-    startShardWarmup();
-    await vi.waitFor(() =>
-      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
-    );
-
-    localStorage.removeItem(FULL_DKB_GROUNDING_KEY);
-    window.dispatchEvent(
-      new StorageEvent("storage", { key: FULL_DKB_GROUNDING_KEY }),
-    );
-
-    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
-      true,
-    );
-  });
-
-  it("ignores a storage event for some other key", async () => {
-    turnFlagOn();
-    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
-    startShardWarmup();
-    await vi.waitFor(() =>
-      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
-    );
-
-    window.dispatchEvent(new StorageEvent("storage", { key: "other" }));
-
-    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
-      false,
-    );
-  });
-
   it("starts no further part once the flag is off in this tab", async () => {
     turnFlagOn();
     let release;
@@ -424,6 +391,89 @@ describe("startShardWarmup stops", () => {
 
     expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
       true,
+    );
+  });
+});
+
+describe("startShardWarmup stops on a storage event", () => {
+  it("aborts the download in flight when another tab turns the flag off", async () => {
+    turnFlagOn();
+    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
+    );
+
+    localStorage.removeItem(FULL_DKB_GROUNDING_KEY);
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: FULL_DKB_GROUNDING_KEY }),
+    );
+
+    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
+      true,
+    );
+  });
+
+  it("ignores a storage event for some other key", async () => {
+    turnFlagOn();
+    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
+    );
+
+    window.dispatchEvent(new StorageEvent("storage", { key: "other" }));
+
+    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
+      false,
+    );
+  });
+
+  it("aborts the download in flight when another tab clears all of local storage", async () => {
+    turnFlagOn();
+    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
+    );
+
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+
+    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
+      true,
+    );
+  });
+
+  it("keeps going on a clear event when the flag is still on", async () => {
+    turnFlagOn();
+    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
+    );
+
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+
+    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
+      false,
+    );
+  });
+
+  it("keeps going on an event for the flag's key while the flag is still on", async () => {
+    turnFlagOn();
+    log.holds.set("/dkb-index/cavc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/cavc/chunks.part0.jsonl"),
+    );
+
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: FULL_DKB_GROUNDING_KEY }),
+    );
+
+    expect(log.signals.get("/dkb-index/cavc/chunks.part0.jsonl").aborted).toBe(
+      false,
     );
   });
 });

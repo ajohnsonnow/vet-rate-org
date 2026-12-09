@@ -141,10 +141,11 @@ export function startShardWarmup() {
 
   const controller = new AbortController();
   const abort = () => controller.abort();
+  // key === null is localStorage.clear() in another tab.
   const onStorage = (event) => {
-    if (event.key === FULL_DKB_GROUNDING_KEY && !isFullDKBGroundingEnabled()) {
-      abort();
-    }
+    const concernsFlag =
+      event.key === null || event.key === FULL_DKB_GROUNDING_KEY;
+    if (concernsFlag && !isFullDKBGroundingEnabled()) abort();
   };
   window.addEventListener("pagehide", abort, { once: true });
   window.addEventListener("storage", onStorage);
