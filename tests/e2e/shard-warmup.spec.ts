@@ -14,21 +14,29 @@ interface Recorder {
   embedderRequests: string[];
 }
 
-// Shard files are answered with a few bytes and the embedder's host is
-// refused, so the spec exercises the requests without downloading anything.
-async function recordWarmup(page: Page): Promise<Recorder> {
+// Nothing is routed. A page.route handler switches off the browser's HTTP
+// cache for the whole page, and the warm-up's check that the cache kept a file
+// would then always fail. The embedder's host is refused by the browser's
+// resolver instead, so the spec starts the embedder without downloading a
+// model. Only shard requests that finish are counted: the warm-up's cache
+// check is a request the page cancels.
+test.use({
+  launchOptions: {
+    args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"],
+  },
+});
+
+function recordWarmup(page: Page): Recorder {
   const recorder: Recorder = { shardRequests: [], embedderRequests: [] };
-  await page.route(SHARD_FILE, async (route) => {
-    recorder.shardRequests.push(new URL(route.request().url()).pathname);
-    await route.fulfill({
-      status: 200,
-      contentType: "binary/octet-stream",
-      body: Buffer.alloc(1024),
-    });
+  page.on("requestfinished", (request) => {
+    if (SHARD_FILE.test(request.url())) {
+      recorder.shardRequests.push(new URL(request.url()).pathname);
+    }
   });
-  await page.route(EMBEDDER_HOST, async (route) => {
-    recorder.embedderRequests.push(route.request().url());
-    await route.abort();
+  page.on("request", (request) => {
+    if (EMBEDDER_HOST.test(request.url())) {
+      recorder.embedderRequests.push(request.url());
+    }
   });
   return recorder;
 }
@@ -56,10 +64,10 @@ async function openAssistant(page: Page) {
 }
 
 test.describe("Shard warm-up on opening the assistant", () => {
-  test("flag on: opening the assistant requests the shard parts before any question is asked", async ({
+  test("flag on: opening the assistant requests the smallest shard parts first, before any question is asked", async ({
     page,
   }) => {
-    const recorder = await recordWarmup(page);
+    const recorder = recordWarmup(page);
     await bootApp(page, { flag: true });
     expect(recorder.shardRequests).toEqual([]);
 
@@ -67,28 +75,43 @@ test.describe("Shard warm-up on opening the assistant", () => {
 
     await expect
       .poll(() => recorder.shardRequests.length, { timeout: 30_000 })
-      .toBe(8);
-    expect([...recorder.shardRequests].sort()).toEqual(
-      [
-        "/dkb-index/m21_1/chunks.part0.jsonl",
-        "/dkb-index/m21_1/vectors.part0.bin",
-        "/dkb-index/m21_5/chunks.part0.jsonl",
-        "/dkb-index/m21_5/vectors.part0.bin",
-        "/dkb-index/ogc/chunks.part0.jsonl",
-        "/dkb-index/ogc/vectors.part0.bin",
-        "/legal-index/v0.1.0/chunks/ecfr.jsonl",
-        "/legal-index/v0.1.0/vectors/ecfr.bin",
-      ].sort(),
-    );
+      .toBeGreaterThanOrEqual(2);
+    expect(recorder.shardRequests.slice(0, 2).sort()).toEqual([
+      "/dkb-index/m21_5/chunks.part0.jsonl",
+      "/dkb-index/m21_5/vectors.part0.bin",
+    ]);
     await expect
       .poll(() => recorder.embedderRequests.length, { timeout: 30_000 })
       .toBeGreaterThan(0);
   });
 
+  test("flag on, a browser that does not keep the large files: the warm-up stops before the court shards and asks for no file twice", async ({
+    page,
+  }) => {
+    const recorder = recordWarmup(page);
+    await bootApp(page, { flag: true });
+
+    await openAssistant(page);
+    await expect
+      .poll(() => recorder.shardRequests.length, { timeout: 30_000 })
+      .toBeGreaterThanOrEqual(2);
+    await page.waitForTimeout(8000);
+
+    const asked = recorder.shardRequests;
+    expect(new Set(asked).size).toBe(asked.length);
+    expect(asked).toEqual(
+      expect.arrayContaining([
+        "/dkb-index/ogc/chunks.part0.jsonl",
+        "/legal-index/v0.1.0/chunks/ecfr.jsonl",
+      ]),
+    );
+    expect(asked.some((path) => /\/(?:cavc|fedcir)\//.test(path))).toBe(false);
+  });
+
   test("flag off: opening the assistant requests no shard part and starts no embedder", async ({
     page,
   }) => {
-    const recorder = await recordWarmup(page);
+    const recorder = recordWarmup(page);
     const registryRequests: string[] = [];
     page.on("request", (request) => {
       if (request.url().endsWith("/dkb-index/registry.json")) {
