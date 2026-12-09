@@ -78,7 +78,7 @@ test.describe("simulator accessibility (WS-5)", () => {
   }) => {
     const dialog = await openModalByEvent(page, "openWhatIfSandbox");
 
-    const pill = dialog.locator('button[aria-label="Add PTSD at 10%"]');
+    const pill = dialog.locator('button[aria-label="PTSD 10% - Quick add"]');
     await pill.waitFor({ state: "visible" });
 
     await tabTo(page, pill, 15);

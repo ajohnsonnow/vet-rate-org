@@ -35,7 +35,7 @@ const SecurityBadge = () => {
       <button
         onClick={() => setShowModal(true)}
         className="above-mobile-nav fixed bottom-4 right-4 z-50 bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold"
-        aria-label="View Security Proof"
+        aria-label="100% Private - View Security Proof"
       >
         <Shield className="w-5 h-5" />
         <span className="hidden sm:inline">🔒 100% Private</span>

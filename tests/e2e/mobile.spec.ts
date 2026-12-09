@@ -829,10 +829,10 @@ for (const vp of VIEWPORTS) {
       // cycle the tool-header tests above account for; a single unguarded
       // `page.evaluate` snapshot doesn't and was flaky here.
       const missions = page.locator(
-        'nav[aria-label="Main navigation"]:visible button[aria-label="Missions"]',
+        'nav[aria-label="Main navigation"]:visible button[aria-label^="Missions"]',
       );
       await expect(missions).toBeVisible();
-      const badge = page.locator('button[aria-label="View Security Proof"]');
+      const badge = page.locator('button[aria-label$="View Security Proof"]');
       await expect(badge).toBeVisible();
 
       const hitsSelf = (el: HTMLElement) => {
