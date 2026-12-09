@@ -172,11 +172,17 @@ async function openModalByEvent(
         // visible, or a finite animation or transition is still running.
         // Looping animations (a pulse, a spinner's rotation) never finish, so
         // they are only counted through the spinner and aria-busy checks.
+        // A dialog that loads behind plain text or a looping skeleton shows
+        // none of these signals: give its surface a `ready` selector.
         const busyNow = () => {
           const busy: string[] = [];
           el.querySelectorAll('.animate-spin, [aria-busy="true"]').forEach(
             (node) => {
-              if ((node as HTMLElement).checkVisibility())
+              if (
+                (node as HTMLElement).checkVisibility({
+                  visibilityProperty: true,
+                })
+              )
                 busy.push(`loading indicator ${describe(node)}`);
             },
           );
