@@ -38,7 +38,7 @@ const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
  * interactive simulators added by WS-5 (each has a window-event listener in
  * its lazy feature cluster).
  */
-const MODAL_SURFACES = [
+const MODAL_SURFACES: { label: string; event: string; ready?: string }[] = [
   // Migrated to ResponsiveModal (full dialog contract from the shell).
   { label: "Privacy Policy", event: "openPrivacyPolicy" },
   { label: "Contact Us", event: "openContactUs" },
@@ -62,24 +62,41 @@ const MODAL_SURFACES = [
   // S12 BVA-data tool migrated to the shell.
   { label: "Appeals Lane Advisor", event: "openAppealsLaneAdvisor" },
   // WS-5: the three interactive simulators.
-  { label: "What-If Sandbox", event: "openWhatIfSandbox" },
+  {
+    label: "What-If Sandbox",
+    event: "openWhatIfSandbox",
+    ready: 'button[draggable="true"]',
+  },
   { label: "The Tribunal", event: "openTheTribunal" },
   { label: "Body Map Selector", event: "openBodyMapSelector" },
 ];
 
-/** Set the returning-user fixture so the only dialog on screen is the one under test. */
-async function bootReturningUser(page: Page): Promise<void> {
-  await page.addInitScript((appVersion) => {
-    localStorage.setItem("vet-rate-tos-accepted", "true");
-    localStorage.setItem("vet_rate_last_seen_version", appVersion);
-    localStorage.setItem("vetrate-tour-completed", "true");
-    // Suppress the first-visit DisclaimerSplash so it can never linger into a
-    // sibling dialog's scan. Without this the splash mounts on every test and
-    // its (now-fixed) BETA badge contrast was caught intermittently against
-    // whichever modal was under test — a "flaky→passed" masking of a real
-    // violation. The splash itself is gated separately by its own test below.
-    localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
-  }, APP_VERSION);
+/**
+ * Set the returning-user fixture so the only dialog on screen is the one under
+ * test. `affiliationPromptSeen` also dismisses the first-visit affiliation
+ * prompt, which otherwise stays open over the home page.
+ */
+async function bootReturningUser(
+  page: Page,
+  { affiliationPromptSeen = false } = {},
+): Promise<void> {
+  await page.addInitScript(
+    ({ appVersion, promptSeen }) => {
+      localStorage.setItem("vet-rate-tos-accepted", "true");
+      localStorage.setItem("vet_rate_last_seen_version", appVersion);
+      localStorage.setItem("vetrate-tour-completed", "true");
+      // Suppress the first-visit DisclaimerSplash so it can never linger into a
+      // sibling dialog's scan. Without this the splash mounts on every test and
+      // its (now-fixed) BETA badge contrast was caught intermittently against
+      // whichever modal was under test — a "flaky→passed" masking of a real
+      // violation. The splash itself is gated separately by its own test below.
+      localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+      if (promptSeen) {
+        localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+      }
+    },
+    { appVersion: APP_VERSION, promptSeen: affiliationPromptSeen },
+  );
   await page.goto("/");
   await dismissDisclaimer(page);
 }
@@ -90,7 +107,11 @@ async function bootReturningUser(page: Page): Promise<void> {
  * sent before the listener attaches is silently lost; every open handler is an
  * idempotent `setShow(true)`, so re-dispatching is safe.
  */
-async function openModalByEvent(page: Page, event: string): Promise<void> {
+async function openModalByEvent(
+  page: Page,
+  event: string,
+  ready?: string,
+): Promise<void> {
   await expect
     .poll(
       async () => {
@@ -113,6 +134,7 @@ async function openModalByEvent(page: Page, event: string): Promise<void> {
     .locator("button, a, h1, h2, h3, input, [role='button']")
     .first()
     .waitFor({ state: "visible" });
+  if (ready) await dialog.locator(ready).first().waitFor({ state: "visible" });
 }
 
 /** Human-readable one-liner per violation for the failure message. */
@@ -138,10 +160,10 @@ function summarize(
  * race, not a finding. Re-open and retry on that specific error only; any real
  * violation still surfaces through the returned list, so this never masks one.
  */
-async function scanDialogViolations(page: Page, event: string) {
+async function scanDialogViolations(page: Page, event: string, ready?: string) {
   let lastError: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
-    await openModalByEvent(page, event);
+    await openModalByEvent(page, event, ready);
     try {
       const results = await new AxeBuilder({ page })
         .include('[role="dialog"]')
@@ -230,6 +252,22 @@ test("AffiliationPickerPrompt dialog (first-visit onboarding)", async ({
   expect(blocking, summarize(blocking)).toEqual([]);
 });
 
+test("home page with the affiliation prompt dismissed", async ({ page }) => {
+  await bootReturningUser(page, { affiliationPromptSeen: true });
+  await expect(
+    page.locator('[role="dialog"][aria-labelledby="affiliation-prompt-title"]'),
+  ).toHaveCount(0);
+  await page.getByRole("banner").waitFor({ state: "visible" });
+  await page
+    .locator('button[aria-label*="Security Proof"]')
+    .waitFor({ state: "visible" });
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const blocking = results.violations.filter((v) =>
+    BLOCKING_IMPACTS.has(v.impact ?? ""),
+  );
+  expect(blocking, summarize(blocking)).toEqual([]);
+});
+
 test.describe("axe: WCAG 2.2 AA — serious/critical", () => {
   test.beforeEach(async ({ page }) => {
     await bootReturningUser(page);
@@ -247,7 +285,11 @@ test.describe("axe: WCAG 2.2 AA — serious/critical", () => {
 
   for (const surface of MODAL_SURFACES) {
     test(`${surface.label} dialog`, async ({ page }) => {
-      const blocking = await scanDialogViolations(page, surface.event);
+      const blocking = await scanDialogViolations(
+        page,
+        surface.event,
+        surface.ready,
+      );
       expect(blocking, summarize(blocking)).toEqual([]);
     });
   }
