@@ -208,7 +208,9 @@ const QuickActionsRow = ({
       onClick={toggleTheme}
       className="inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-1 focus:ring-va-gold text-[10px] font-medium"
       aria-label={
-        isDark ? t("header", "switchToLight") : t("header", "switchToDark")
+        isDark
+          ? `Light - ${t("header", "switchToLight")}`
+          : `Dark - ${t("header", "switchToDark")}`
       }
     >
       {isDark ? (

@@ -1187,7 +1187,7 @@ function AboutUsFooter({ onClose, onZonk }) {
           <button
             onClick={onZonk}
             className="px-3 py-1 text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded hover:from-amber-600 hover:to-orange-600 transition-all transform hover:scale-105 shadow-sm"
-            aria-label="Zonk! (Click me)"
+            aria-label={`${t("about", "dismissed")} - Zonk! (Click me)`}
           >
             {t("about", "dismissed")}
           </button>
