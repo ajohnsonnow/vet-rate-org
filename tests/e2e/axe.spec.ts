@@ -182,18 +182,69 @@ async function openModalByEvent(
     (el, attr) => el.setAttribute(attr, "true"),
     SCAN_TARGET,
   );
-  await dialog.evaluate(
-    (el) =>
-      new Promise<void>((resolve) => {
+  const stillBusy = await dialog.evaluate(
+    (el, { quietMs, deadlineMs }) =>
+      new Promise<string | null>((resolve) => {
+        const describe = (node: Element | null | undefined) =>
+          node
+            ? `${node.tagName.toLowerCase()}.${String(
+                node.getAttribute("class") ?? "",
+              )
+                .split(/\s+/)
+                .slice(0, 3)
+                .join(".")}`
+            : "(detached)";
+        // A loading state is busy while a spinner or aria-busy region is
+        // visible, or a finite animation or transition is still running.
+        // Looping animations (a pulse, a spinner's rotation) never finish, so
+        // they are only counted through the spinner and aria-busy checks.
+        const busyNow = () => {
+          const busy: string[] = [];
+          el.querySelectorAll('.animate-spin, [aria-busy="true"]').forEach(
+            (node) => {
+              if ((node as HTMLElement).checkVisibility())
+                busy.push(`loading indicator ${describe(node)}`);
+            },
+          );
+          for (const animation of el.getAnimations({ subtree: true })) {
+            const running =
+              animation.playState === "running" ||
+              animation.playState === "pending";
+            const target = (animation.effect as KeyframeEffect | null)?.target;
+            if (
+              running &&
+              animation.effect?.getComputedTiming().iterations !== Infinity
+            )
+              busy.push(`running animation on ${describe(target)}`);
+          }
+          return busy;
+        };
+        let lastBusy: string[] = [];
         let quiet: ReturnType<typeof setTimeout>;
-        const observer = new MutationObserver(() => arm());
+        const finish = (result: string | null) => {
+          observer.disconnect();
+          clearTimeout(quiet);
+          clearTimeout(deadline);
+          resolve(result);
+        };
         const arm = () => {
           clearTimeout(quiet);
           quiet = setTimeout(() => {
-            observer.disconnect();
-            resolve();
-          }, 300);
+            lastBusy = busyNow();
+            if (lastBusy.length > 0) return arm();
+            finish(null);
+          }, quietMs);
         };
+        const observer = new MutationObserver(arm);
+        const deadline = setTimeout(
+          () =>
+            finish(
+              lastBusy.length > 0
+                ? lastBusy.join("; ")
+                : `its content was still changing after ${deadlineMs} ms`,
+            ),
+          deadlineMs,
+        );
         observer.observe(el, {
           subtree: true,
           childList: true,
@@ -202,7 +253,12 @@ async function openModalByEvent(
         });
         arm();
       }),
+    { quietMs: 300, deadlineMs: 8000 },
   );
+  expect(
+    stillBusy,
+    `the dialog for "${event}" never finished loading, so it was not scanned: ${stillBusy}`,
+  ).toBeNull();
 }
 
 /** Human-readable one-liner per violation for the failure message. */
