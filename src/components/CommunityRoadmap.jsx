@@ -261,11 +261,13 @@ const FILTER_TABS = [
 // ============================================
 // ROADMAP CARD COMPONENT
 // ============================================
-const RoadmapCardVoteButton = ({ item, onVote, hasVoted, isSubmitting }) => (
-  <button
-    onClick={() => onVote(item.id)}
-    disabled={isSubmitting}
-    className={`
+const RoadmapCardVoteButton = ({ item, onVote, hasVoted, isSubmitting }) => {
+  const votes = item.votes + (hasVoted ? 1 : 0);
+  return (
+    <button
+      onClick={() => onVote(item.id)}
+      disabled={isSubmitting}
+      className={`
             flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all
             ${
               hasVoted
@@ -273,24 +275,25 @@ const RoadmapCardVoteButton = ({ item, onVote, hasVoted, isSubmitting }) => (
                 : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             }
           `}
-    aria-label={`${item.votes + (hasVoted ? 1 : 0)} - ${hasVoted ? "You voted for this!" : "Vote for this feature"}`}
-  >
-    <svg
-      className="w-3.5 h-3.5"
-      fill={hasVoted ? "currentColor" : "none"}
-      stroke="currentColor"
-      viewBox="0 0 24 24"
+      aria-label={`${votes} ${votes === 1 ? "vote" : "votes"} - ${hasVoted ? "You voted for this!" : "Vote for this feature"}`}
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M5 15l7-7 7 7"
-      />
-    </svg>
-    <span>{item.votes + (hasVoted ? 1 : 0)}</span>
-  </button>
-);
+      <svg
+        className="w-3.5 h-3.5"
+        fill={hasVoted ? "currentColor" : "none"}
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M5 15l7-7 7 7"
+        />
+      </svg>
+      <span>{votes}</span>
+    </button>
+  );
+};
 
 const RoadmapCard = ({ item, onVote, hasVoted, isSubmitting }) => {
   return (
