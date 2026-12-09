@@ -64,7 +64,10 @@ function openMyPacket() {
   cleanup();
   inApp(<MyPacket onClose={() => {}} />);
 }
-const tab = (name) => screen.getByRole("tab", { name });
+// A tab's name is its label followed by its count ("Claims 3"), so match the
+// label and an optional trailing count rather than the label alone.
+const tab = (label) =>
+  screen.getByRole("tab", { name: new RegExp(`^${label}( [0-9]+)?$`) });
 const countOn = (name) => Number(/\d+/.exec(tab(name).textContent)?.[0]);
 
 beforeEach(() => {

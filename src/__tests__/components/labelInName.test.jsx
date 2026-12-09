@@ -18,6 +18,26 @@ const { generateChangelog } = vi.hoisted(() => ({
   generateChangelog: vi.fn(),
 }));
 
+// DD214Analyzer and MyPacket transitively import pdfjs-dist, which reads
+// canvas globals jsdom does not provide.
+vi.hoisted(() => {
+  globalThis.DOMMatrix ??= class DOMMatrix {};
+  globalThis.Path2D ??= class Path2D {};
+  globalThis.ImageData ??= class ImageData {};
+});
+
+vi.mock("../../utils/documentAnalyzer", () => ({
+  OCR_STATES: {},
+  getProgressStyling: () => ({}),
+  formatFileSize: (bytes) => `${bytes} bytes`,
+  isFileSupported: () => true,
+  getAcceptString: () => "",
+}));
+vi.mock("../../utils/smolVLMService", () => ({
+  smolVLMService: {},
+  isSmolVLMSupported: () => false,
+}));
+
 vi.mock("../../utils/changelogGenerator", () => ({
   generateWhatsNewChangelog: generateChangelog,
 }));
@@ -42,7 +62,7 @@ vi.mock("../../hooks/useColorSchemas", () => {
   };
 });
 
-import { LanguageProvider } from "../../contexts/LanguageContext";
+import { LanguageProvider, useLanguage } from "../../contexts/LanguageContext";
 import { HelperModeProvider } from "../../contexts/HelperModeContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import KnowledgeBaseStatus from "../../components/KnowledgeBaseStatus";
@@ -55,6 +75,9 @@ import LanguageSelector from "../../components/LanguageSelector";
 import Header from "../../components/Header";
 import SecurityBadge from "../../components/SecurityBadge";
 import AIAssistantBubble from "../../features/ai-assistant/AIAssistantBubble";
+import { DD214InputMethodTabs } from "../../components/DD214Analyzer";
+import { MyPacketTabNav } from "../../components/MyPacket";
+import MobileBottomNav from "../../components/MobileBottomNav";
 
 const normalise = (text) =>
   text
@@ -269,6 +292,19 @@ describe("LanguageSelector", () => {
     options.forEach(expectVisibleTextInName);
   });
 
+  it("separates a language's note from its name with a dash in the grouped list", () => {
+    const withNote = openCompact().filter((option) =>
+      option.querySelector("span.truncate"),
+    );
+    expect(withNote.length).toBeGreaterThan(0);
+    withNote.forEach((option) => {
+      const note = option.querySelector("span.truncate").textContent;
+      expect(option.getAttribute("aria-label")).toContain(
+        `- ${note} - Switch to`,
+      );
+    });
+  });
+
   it("names every language in the flat list", () => {
     const options = openCompact({ groupByRegion: false });
     expect(options.length).toBeGreaterThan(20);
@@ -355,6 +391,156 @@ describe("About dialog Zonk button", () => {
       .find((button) => /zonk/i.test(button.getAttribute("aria-label") ?? ""));
     expect(zonk).toBeDefined();
     expectVisibleTextInName(zonk);
+  });
+});
+
+describe("Bottom navigation badges", () => {
+  const renderNav = (props) =>
+    render(
+      <ThemeProvider>
+        <MobileBottomNav {...props} />
+      </ThemeProvider>,
+    );
+  const navButton = (pattern) =>
+    screen
+      .getAllByRole("button")
+      .find((button) => pattern.test(button.textContent));
+
+  it("names the combined rating the Calculator button shows", () => {
+    renderNav({ currentRating: 30 });
+    const calculator = navButton(/Calculator/);
+    expect(calculator.textContent).toBe("30% Calculator");
+    expectVisibleTextInName(calculator);
+    expect(calculator).toHaveAccessibleName("30% Calculator - combined rating");
+  });
+
+  it.each([
+    [1, "1 My Packet - 1 condition"],
+    [3, "3 My Packet - 3 conditions"],
+  ])(
+    "names the %i condition count the My Packet button shows",
+    (count, name) => {
+      renderNav({ conditionCount: count });
+      const packet = navButton(/My Packet/);
+      expect(packet.textContent).toBe(`${count} My Packet`);
+      expectVisibleTextInName(packet);
+      expect(packet).toHaveAccessibleName(name);
+    },
+  );
+
+  it("keeps the plain names when no badge shows", () => {
+    renderNav({});
+    expect(
+      screen.getByRole("button", { name: "Calculator" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "My Packet" }),
+    ).toBeInTheDocument();
+    screen.getAllByRole("button").forEach(expectVisibleTextInName);
+  });
+});
+
+function WithT({ children }) {
+  const { t } = useLanguage();
+  return children(t);
+}
+
+describe("DD214 Analyzer input method buttons", () => {
+  const renderTabs = (code, extractedTexts) => {
+    localStorage.setItem("vetrate_language", code);
+    return render(
+      inLanguage(
+        <WithT>
+          {(t) => (
+            <DD214InputMethodTabs
+              inputMethod="paste"
+              setInputMethod={() => {}}
+              extractedTexts={extractedTexts}
+              t={t}
+            />
+          )}
+        </WithT>,
+      ),
+    );
+  };
+
+  it.each([
+    ["en", [], "Paste Text"],
+    ["en", ["page one", "page two"], "Drop In PDF (2)"],
+    ["es", [], "Pegar Texto"],
+    ["es", ["page one"], "Soltar PDF (1)"],
+  ])(
+    "name what the three buttons show in %s with %j extracted texts",
+    (code, extractedTexts, expectedShown) => {
+      renderTabs(code, extractedTexts);
+      const buttons = screen.getAllByRole("button");
+      expect(buttons).toHaveLength(3);
+      buttons.forEach(expectVisibleTextInName);
+      expect(
+        buttons.some((button) =>
+          normalise(button.textContent).startsWith(normalise(expectedShown)),
+        ),
+      ).toBe(true);
+    },
+  );
+});
+
+describe("My Packet tabs", () => {
+  const packetProps = (count) => {
+    const items = (n) => Array.from({ length: n }, (_, i) => ({ id: i }));
+    return {
+      activeTab: "claims",
+      setActiveTab: () => {},
+      claims: items(count),
+      myRatings: items(count),
+      serviceHistory: {
+        deployments: items(count),
+        awards: items(count),
+        dutyStations: items(count),
+      },
+      timelineEvents: items(count),
+      vkbTimeline: items(count),
+      painMaps: items(count),
+      veteranProfile: { firstName: count > 0 ? "Pat" : "" },
+      savedForms: items(count),
+      vaRecords: count > 0 ? { claims: items(count), appeals: [] } : null,
+      documents: { evidence: { count } },
+    };
+  };
+
+  it.each([
+    ["en", 0],
+    ["en", 1],
+    ["en", 4],
+    ["es", 0],
+    ["es", 1],
+    ["es", 4],
+  ])("name what every tab shows in %s with a count of %i", (code, count) => {
+    localStorage.setItem("vetrate_language", code);
+    render(
+      inLanguage(
+        <WithT>
+          {(t) => <MyPacketTabNav {...packetProps(count)} t={t} />}
+        </WithT>,
+      ),
+    );
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(9);
+    tabs.forEach(expectVisibleTextInName);
+  });
+
+  it("names a tab's count after its label", () => {
+    render(
+      inLanguage(
+        <WithT>{(t) => <MyPacketTabNav {...packetProps(3)} t={t} />}</WithT>,
+      ),
+    );
+    expect(document.getElementById("mypacket-tab-claims")).toHaveAccessibleName(
+      "Claims 3",
+    );
+    expect(
+      document.getElementById("mypacket-tab-service"),
+    ).toHaveAccessibleName("Service 9");
   });
 });
 

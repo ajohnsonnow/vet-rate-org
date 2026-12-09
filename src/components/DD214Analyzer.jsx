@@ -1541,12 +1541,20 @@ function DD214SmartAiLoadSection({ aiStatus, setAIStatus }) {
   );
 }
 
-function DD214InputMethodTabs({
+export function DD214InputMethodTabs({
   inputMethod,
   setInputMethod,
   extractedTexts,
   t,
 }) {
+  const pasteLabel = t("dd214Analyzer", "pasteText");
+  const uploadLabel = [
+    t("dd214Analyzer", "dropInPdf"),
+    extractedTexts.length > 0 && `(${extractedTexts.length})`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const manualLabel = t("dd214Analyzer", "manualEntry");
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
@@ -1565,7 +1573,7 @@ function DD214InputMethodTabs({
               ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50 dark:bg-blue-900/20"
               : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
           }`}
-          aria-label="Copy text from a digital DD214 and paste it here"
+          aria-label={`${pasteLabel} - Copy text from a digital DD214 and paste it here`}
         >
           📋 {t("dd214Analyzer", "pasteText")}
         </button>
@@ -1576,7 +1584,7 @@ function DD214InputMethodTabs({
               ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50 dark:bg-blue-900/20"
               : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
           }`}
-          aria-label="Upload PDF or image files - we'll extract the text for you"
+          aria-label={`${uploadLabel} - Upload PDF or image files - we'll extract the text for you`}
         >
           📄 {t("dd214Analyzer", "dropInPdf")}{" "}
           {extractedTexts.length > 0 && `(${extractedTexts.length})`}
@@ -1588,7 +1596,7 @@ function DD214InputMethodTabs({
               ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50 dark:bg-blue-900/20"
               : "text-gray-500 hover:text-gray-700 dark:text-gray-400"
           }`}
-          aria-label="Fill out a guided form if you don't have a digital copy"
+          aria-label={`${manualLabel} - Fill out a guided form if you don't have a digital copy`}
         >
           ✏️ {t("dd214Analyzer", "manualEntry")}
         </button>
