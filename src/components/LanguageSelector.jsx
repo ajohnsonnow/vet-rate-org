@@ -70,7 +70,14 @@ const CompactGroupedLanguageList = ({
             onClick={() => handleLanguageChange(lang.code)}
             className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-gray-800
                        transition-colors ${language === lang.code ? "bg-cyan-900/30 text-cyan-400" : "text-gray-300"}`}
-            aria-label={lang.note || `Switch to ${lang.name}`}
+            aria-label={[
+              lang.nativeName,
+              lang.name !== lang.nativeName && `(${lang.name})`,
+              lang.note,
+              `- Switch to ${lang.name}`,
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
             <span className="w-6 flex items-center justify-center">
               <FlagIcon
@@ -81,11 +88,11 @@ const CompactGroupedLanguageList = ({
             </span>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{lang.nativeName}</span>
+                <span className="text-sm font-medium">{lang.nativeName}</span>{" "}
                 {lang.name !== lang.nativeName && (
                   <span className="text-xs text-gray-500">({lang.name})</span>
                 )}
-              </div>
+              </div>{" "}
               {lang.note && (
                 <span className="text-[10px] text-cyan-400 truncate block">
                   {lang.note}
@@ -124,11 +131,17 @@ const CompactFlatLanguageList = ({
       onClick={() => handleLanguageChange(lang.code)}
       className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-gray-800
                  transition-colors ${language === lang.code ? "bg-cyan-900/30 text-cyan-400" : "text-gray-300"}`}
-      aria-label={lang.note || `Switch to ${lang.name}`}
+      aria-label={[
+        lang.nativeName,
+        lang.name !== lang.nativeName && `(${lang.name})`,
+        `- Switch to ${lang.name}`,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <FlagIcon langCode={lang.code} size="sm" fallbackEmoji={lang.flag} />
       <div className="flex-1 flex items-center gap-2">
-        <span className="text-sm font-medium">{lang.nativeName}</span>
+        <span className="text-sm font-medium">{lang.nativeName}</span>{" "}
         {lang.name !== lang.nativeName && (
           <span className="text-xs text-gray-500">({lang.name})</span>
         )}
@@ -461,7 +474,15 @@ const DefaultToggleButton = ({
     onClick={() => setIsOpen(!isOpen)}
     className="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-800/50 hover:bg-gray-700/50
                border border-gray-700 hover:border-cyan-500/50 transition-all w-full"
-    aria-label={t("language", "selectLanguage")}
+    aria-label={[
+      currentLang.nativeName,
+      showNativeName &&
+        currentLang.name !== currentLang.nativeName &&
+        currentLang.name,
+      `- ${t("language", "selectLanguage")}`,
+    ]
+      .filter(Boolean)
+      .join(" ")}
   >
     {showFlag && (
       <FlagIcon
@@ -471,7 +492,7 @@ const DefaultToggleButton = ({
       />
     )}
     <div className="flex-1 text-left">
-      <div className="text-white font-medium">{currentLang.nativeName}</div>
+      <div className="text-white font-medium">{currentLang.nativeName}</div>{" "}
       {showNativeName && currentLang.name !== currentLang.nativeName && (
         <div className="text-xs text-gray-400">{currentLang.name}</div>
       )}
