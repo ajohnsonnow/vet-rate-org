@@ -13,6 +13,11 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { LanguageProvider } from "../../contexts/LanguageContext.jsx";
 import { VaAuthProvider } from "../../contexts/VaAuthContext.jsx";
 
+// A tab's name is its label followed by its count ("Claims 3"), so match the
+// label and an optional trailing count rather than the label alone.
+const tabNamed = (label) =>
+  screen.getByRole("tab", { name: new RegExp(`^${label}( [0-9]+)?$`) });
+
 // MyPacket transitively imports pdfjs, which references canvas globals
 // jsdom doesn't provide (same pattern as musterCallProcessor.*.test.js).
 globalThis.DOMMatrix ??= class DOMMatrix {};
@@ -69,7 +74,7 @@ describe("MyPacket tabs: WAI-ARIA Tabs pattern - structure", () => {
     expect(tabs).toHaveLength(TAB_ORDER.length);
 
     for (const id of TAB_ORDER) {
-      const tab = screen.getByRole("tab", { name: TAB_NAMES[id] });
+      const tab = tabNamed(TAB_NAMES[id]);
       expect(tab).toHaveAttribute("id", `mypacket-tab-${id}`);
       expect(tab).toHaveAttribute("aria-controls", `mypacket-panel-${id}`);
     }
@@ -79,25 +84,13 @@ describe("MyPacket tabs: WAI-ARIA Tabs pattern - structure", () => {
     renderMyPacket();
 
     // Default active tab is "claims".
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(screen.getByRole("tab", { name: "Service" })).toHaveAttribute(
-      "aria-selected",
-      "false",
-    );
+    expect(tabNamed("Claims")).toHaveAttribute("aria-selected", "true");
+    expect(tabNamed("Service")).toHaveAttribute("aria-selected", "false");
 
-    fireEvent.click(screen.getByRole("tab", { name: "Service" }));
+    fireEvent.click(tabNamed("Service"));
 
-    expect(screen.getByRole("tab", { name: "Service" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "aria-selected",
-      "false",
-    );
+    expect(tabNamed("Service")).toHaveAttribute("aria-selected", "true");
+    expect(tabNamed("Claims")).toHaveAttribute("aria-selected", "false");
 
     const panel = screen.getByRole("tabpanel");
     expect(panel).toHaveAttribute("id", "mypacket-panel-service");
@@ -107,27 +100,15 @@ describe("MyPacket tabs: WAI-ARIA Tabs pattern - structure", () => {
   it("uses roving tabindex: only the selected tab is tab-reachable", () => {
     renderMyPacket();
 
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "tabIndex",
-      "0",
-    );
+    expect(tabNamed("Claims")).toHaveAttribute("tabIndex", "0");
     for (const id of TAB_ORDER.filter((t) => t !== "claims")) {
-      expect(screen.getByRole("tab", { name: TAB_NAMES[id] })).toHaveAttribute(
-        "tabIndex",
-        "-1",
-      );
+      expect(tabNamed(TAB_NAMES[id])).toHaveAttribute("tabIndex", "-1");
     }
 
-    fireEvent.click(screen.getByRole("tab", { name: "Forms" }));
+    fireEvent.click(tabNamed("Forms"));
 
-    expect(screen.getByRole("tab", { name: "Forms" })).toHaveAttribute(
-      "tabIndex",
-      "0",
-    );
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "tabIndex",
-      "-1",
-    );
+    expect(tabNamed("Forms")).toHaveAttribute("tabIndex", "0");
+    expect(tabNamed("Claims")).toHaveAttribute("tabIndex", "-1");
   });
 });
 
@@ -135,39 +116,30 @@ describe("MyPacket tabs: WAI-ARIA Tabs pattern - keyboard navigation", () => {
   it("moves selection and focus with ArrowRight/ArrowLeft/Home/End", () => {
     renderMyPacket();
 
-    const claimsTab = screen.getByRole("tab", { name: "Claims" });
+    const claimsTab = tabNamed("Claims");
     claimsTab.focus();
 
     fireEvent.keyDown(claimsTab, { key: "ArrowRight" });
-    const ratingsTab = screen.getByRole("tab", { name: "Ratings" });
+    const ratingsTab = tabNamed("Ratings");
     expect(ratingsTab).toHaveAttribute("aria-selected", "true");
     expect(document.activeElement).toBe(ratingsTab);
 
     fireEvent.keyDown(ratingsTab, { key: "ArrowLeft" });
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(tabNamed("Claims")).toHaveAttribute("aria-selected", "true");
 
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Claims" }), {
+    fireEvent.keyDown(tabNamed("Claims"), {
       key: "ArrowLeft",
     });
-    const documentsTab = screen.getByRole("tab", { name: "Documents" });
+    const documentsTab = tabNamed("Documents");
     expect(documentsTab).toHaveAttribute("aria-selected", "true");
     expect(document.activeElement).toBe(documentsTab);
 
     fireEvent.keyDown(documentsTab, { key: "Home" });
-    expect(screen.getByRole("tab", { name: "Claims" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(tabNamed("Claims")).toHaveAttribute("aria-selected", "true");
 
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Claims" }), {
+    fireEvent.keyDown(tabNamed("Claims"), {
       key: "End",
     });
-    expect(screen.getByRole("tab", { name: "Documents" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(tabNamed("Documents")).toHaveAttribute("aria-selected", "true");
   });
 });
