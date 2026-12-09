@@ -1,12 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  shardIds: ["ecfr", "cavc", "ogc"],
+  inUse: ["ecfr", "cavc", "ogc"],
+  always: ["ecfr", "ogc"],
+  possible: ["ecfr", "cavc", "ogc"],
   embedQuery: vi.fn(),
 }));
 
 vi.mock("../utils/unifiedAIService", () => ({
-  getDKBShardIdsInUse: vi.fn(async () => mocks.shardIds),
+  getDKBShardIdsInUse: vi.fn(async () => mocks.inUse),
+  getDKBShardIdsByNeed: vi.fn(async () => ({
+    always: mocks.always,
+    possible: mocks.possible,
+  })),
 }));
 vi.mock("./legalRag.js", () => ({ embedQuery: mocks.embedQuery }));
 
@@ -25,7 +31,13 @@ const REGISTRY = {
       layout: "shard",
       path: "/dkb-index/ogc",
       tier_rank: 5,
-      parts: [{ chunks: "chunks.part0.jsonl", vectors: "vectors.part0.bin" }],
+      parts: [
+        {
+          chunks: "chunks.part0.jsonl",
+          vectors: "vectors.part0.bin",
+          bytes: 50,
+        },
+      ],
     },
     {
       id: "cavc",
@@ -33,8 +45,16 @@ const REGISTRY = {
       path: "/dkb-index/cavc",
       tier_rank: 3,
       parts: [
-        { chunks: "chunks.part0.jsonl", vectors: "vectors.part0.bin" },
-        { chunks: "chunks.part1.jsonl", vectors: "vectors.part1.bin" },
+        {
+          chunks: "chunks.part0.jsonl",
+          vectors: "vectors.part0.bin",
+          bytes: 300,
+        },
+        {
+          chunks: "chunks.part1.jsonl",
+          vectors: "vectors.part1.bin",
+          bytes: 300,
+        },
       ],
     },
     {
@@ -42,7 +62,13 @@ const REGISTRY = {
       layout: "legal-index",
       path: "/legal-index/v0.1.0",
       tier_rank: 1,
-      parts: [{ chunks: "chunks/ecfr.jsonl", vectors: "vectors/ecfr.bin" }],
+      parts: [
+        {
+          chunks: "chunks/ecfr.jsonl",
+          vectors: "vectors/ecfr.bin",
+          bytes: 100,
+        },
+      ],
     },
     {
       id: "bva",
@@ -113,7 +139,9 @@ beforeEach(() => {
   log.drained.clear();
   log.signals.clear();
   log.holds.clear();
-  mocks.shardIds = ["ecfr", "cavc", "ogc"];
+  mocks.inUse = ["ecfr", "cavc", "ogc"];
+  mocks.always = ["ecfr", "ogc"];
+  mocks.possible = ["ecfr", "cavc", "ogc"];
   mocks.embedQuery.mockReset();
   mocks.embedQuery.mockResolvedValue(new Float32Array(384));
   stubFetch();
@@ -176,26 +204,26 @@ describe("startShardWarmup gates", () => {
 });
 
 describe("startShardWarmup work", () => {
-  it("fetches the in-use shards one part at a time, most authoritative first, and nothing else", async () => {
+  it("fetches the shards every mode queries first, then the others, each group smallest first, one part at a time, and nothing else", async () => {
     turnFlagOn();
     startShardWarmup();
     await finished(8);
 
     expect(shardRequests()).toEqual([
+      "/dkb-index/ogc/chunks.part0.jsonl",
+      "/dkb-index/ogc/vectors.part0.bin",
       "/legal-index/v0.1.0/chunks/ecfr.jsonl",
       "/legal-index/v0.1.0/vectors/ecfr.bin",
       "/dkb-index/cavc/chunks.part0.jsonl",
       "/dkb-index/cavc/vectors.part0.bin",
       "/dkb-index/cavc/chunks.part1.jsonl",
       "/dkb-index/cavc/vectors.part1.bin",
-      "/dkb-index/ogc/chunks.part0.jsonl",
-      "/dkb-index/ogc/vectors.part0.bin",
     ]);
   });
 
-  it("leaves out a shard the chosen backend does not query", async () => {
+  it("leaves out a shard the effective mode does not query", async () => {
     turnFlagOn();
-    mocks.shardIds = ["ecfr", "ogc"];
+    mocks.inUse = ["ecfr", "ogc"];
     startShardWarmup();
     await finished(4);
     await flush();
@@ -241,6 +269,68 @@ describe("startShardWarmup work", () => {
   });
 });
 
+describe("startShardWarmup follows the effective mode", () => {
+  it("fetches a shard only some modes query when the effective mode turns to include it while the warm-up runs", async () => {
+    turnFlagOn();
+    mocks.inUse = ["ecfr", "ogc"];
+    let release;
+    log.holds.set(
+      "/legal-index/v0.1.0/vectors/ecfr.bin",
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/legal-index/v0.1.0/vectors/ecfr.bin"),
+    );
+
+    mocks.inUse = ["ecfr", "cavc", "ogc"];
+    release();
+
+    await finished(8);
+    expect(shardRequests().some((u) => u.includes("cavc"))).toBe(true);
+  });
+
+  it("drops a shard only some modes query when the effective mode turns to exclude it before its turn", async () => {
+    turnFlagOn();
+    let release;
+    log.holds.set(
+      "/legal-index/v0.1.0/vectors/ecfr.bin",
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/legal-index/v0.1.0/vectors/ecfr.bin"),
+    );
+
+    mocks.inUse = ["ecfr", "ogc"];
+    release();
+    await finished(4);
+    await flush();
+    await flush();
+
+    expect(shardRequests().some((u) => u.includes("cavc"))).toBe(false);
+  });
+
+  it("never drops a shard every mode queries, whatever the effective mode says", async () => {
+    turnFlagOn();
+    mocks.inUse = [];
+    startShardWarmup();
+    await finished(4);
+    await flush();
+
+    expect(shardRequests()).toEqual([
+      "/dkb-index/ogc/chunks.part0.jsonl",
+      "/dkb-index/ogc/vectors.part0.bin",
+      "/legal-index/v0.1.0/chunks/ecfr.jsonl",
+      "/legal-index/v0.1.0/vectors/ecfr.bin",
+    ]);
+  });
+});
+
 describe("startShardWarmup stops", () => {
   it("aborts the download in flight when another tab turns the flag off", async () => {
     turnFlagOn();
@@ -279,14 +369,14 @@ describe("startShardWarmup stops", () => {
     turnFlagOn();
     let release;
     log.holds.set(
-      "/legal-index/v0.1.0/vectors/ecfr.bin",
+      "/dkb-index/ogc/vectors.part0.bin",
       new Promise((resolve) => {
         release = resolve;
       }),
     );
     startShardWarmup();
     await vi.waitFor(() =>
-      expect(shardRequests()).toContain("/legal-index/v0.1.0/vectors/ecfr.bin"),
+      expect(shardRequests()).toContain("/dkb-index/ogc/vectors.part0.bin"),
     );
 
     localStorage.removeItem(FULL_DKB_GROUNDING_KEY);
@@ -295,8 +385,8 @@ describe("startShardWarmup stops", () => {
     await flush();
 
     expect(shardRequests()).toEqual([
-      "/legal-index/v0.1.0/chunks/ecfr.jsonl",
-      "/legal-index/v0.1.0/vectors/ecfr.bin",
+      "/dkb-index/ogc/chunks.part0.jsonl",
+      "/dkb-index/ogc/vectors.part0.bin",
     ]);
   });
 
@@ -356,7 +446,7 @@ describe("startShardWarmup failure is silent", () => {
     turnFlagOn();
     const spies = spyOnConsole();
     stubFetch({
-      "/dkb-index/cavc/chunks.part0.jsonl": async () => {
+      "/legal-index/v0.1.0/chunks/ecfr.jsonl": async () => {
         throw new TypeError("Failed to fetch");
       },
     });
@@ -365,7 +455,7 @@ describe("startShardWarmup failure is silent", () => {
     await flush();
     await flush();
 
-    expect(shardRequests().some((u) => u.includes("ogc"))).toBe(false);
+    expect(shardRequests().some((u) => u.includes("cavc"))).toBe(false);
     await expectSilent(spies);
   });
 

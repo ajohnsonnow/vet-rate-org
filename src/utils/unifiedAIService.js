@@ -2337,16 +2337,32 @@ const _referenceBudget = (options, effectiveMode) => {
   return { ...budget, maxChars: options.maxDKBChars || budget.maxChars };
 };
 
-// The shards the veteran's chosen backend queries, so the warm-up fetches only
-// those: on-device backends leave the court shards out of every answer. The
-// stored preference is read, not the effective mode, which still reports a
-// fallback while the on-device engine is loading.
+// The shards a question asked right now would query. A question picks them
+// from the effective mode (see _injectDKBContext), which follows which backend
+// is ready, not from the stored preference. On-device backends leave the court
+// shards out of every answer; with no backend ready the default budget applies
+// and includes them.
 export async function getDKBShardIdsInUse() {
   const { dkbShardIdsFor } = await getAISystemPrompts();
-  const { excludeCourtDecisions } = _referenceBudget({}, getAIMode());
+  const { excludeCourtDecisions } = _referenceBudget({}, getEffectiveAIMode());
   return dkbShardIdsFor({
     excludeCourtDecisions: Boolean(excludeCourtDecisions),
   });
+}
+
+// What the shard warm-up needs to know before the effective mode settles:
+// `always` are the shards every mode queries (safe to fetch at once),
+// `possible` every shard some mode queries.
+export async function getDKBShardIdsByNeed() {
+  const { dkbShardIdsFor } = await getAISystemPrompts();
+  const budgets = [...Object.values(DKB_BUDGET_BY_MODE), DKB_BUDGET_DEFAULT];
+  const always = dkbShardIdsFor({
+    excludeCourtDecisions: budgets.some((b) => b.excludeCourtDecisions),
+  });
+  const possible = dkbShardIdsFor({
+    excludeCourtDecisions: budgets.every((b) => b.excludeCourtDecisions),
+  });
+  return { always, possible };
 }
 
 /**

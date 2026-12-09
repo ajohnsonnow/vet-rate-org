@@ -39,28 +39,55 @@ async function warmEmbedder(signal) {
   await embedQuery(EMBEDDER_WARMUP_TEXT);
 }
 
+// Shards every mode queries come first, smallest first (the registry gives the
+// vector size of each part, which tracks the chunk size), so a problem that
+// shows up on the first file costs the least. The rest follow, also smallest
+// first, and are only fetched while the effective mode still queries them.
+function planParts(registry, selectShards, { always, possible }) {
+  const everyMode = new Set(always);
+  const bytes = (shard) => shard.parts.reduce((n, p) => n + (p.bytes || 0), 0);
+  return {
+    everyMode,
+    parts: selectShards(registry, { only: possible })
+      .sort(
+        (a, b) =>
+          Number(everyMode.has(b.id)) - Number(everyMode.has(a.id)) ||
+          bytes(a) - bytes(b) ||
+          a.tier_rank - b.tier_rank,
+      )
+      .flatMap((shard) => shard.parts.map((part) => ({ shard, part }))),
+  };
+}
+
 async function warmShards(controller) {
-  const [{ loadRegistry, selectShards, partUrls }, { getDKBShardIdsInUse }] =
-    await Promise.all([
-      import("./dkbShardRegistry.js"),
-      import("../utils/unifiedAIService"),
-    ]);
-  const [registry, ids] = await Promise.all([
-    loadRegistry(),
-    getDKBShardIdsInUse(),
+  const [
+    { loadRegistry, selectShards, partUrls },
+    { getDKBShardIdsInUse, getDKBShardIdsByNeed },
+  ] = await Promise.all([
+    import("./dkbShardRegistry.js"),
+    import("../utils/unifiedAIService"),
   ]);
-  for (const shard of selectShards(registry, { only: ids })) {
-    for (const part of shard.parts) {
-      if (controller.signal.aborted || !isFullDKBGroundingEnabled()) {
-        controller.abort();
-        return;
-      }
-      const urls = partUrls(shard, part);
-      await Promise.all([
-        drain(urls.chunks, controller.signal),
-        drain(urls.vectors, controller.signal),
-      ]);
+  const [registry, byNeed] = await Promise.all([
+    loadRegistry(),
+    getDKBShardIdsByNeed(),
+  ]);
+  const { everyMode, parts } = planParts(registry, selectShards, byNeed);
+  while (parts.length) {
+    const inUse = new Set(await getDKBShardIdsInUse());
+    if (controller.signal.aborted || !isFullDKBGroundingEnabled()) {
+      controller.abort();
+      return;
     }
+    const next = parts.findIndex(
+      ({ shard }) => everyMode.has(shard.id) || inUse.has(shard.id),
+    );
+    if (next < 0) return;
+    const [{ shard, part }] = parts.splice(next, 1);
+    const urls = partUrls(shard, part);
+    await Promise.all([
+      drain(urls.chunks, controller.signal),
+      drain(urls.vectors, controller.signal),
+    ]);
   }
 }
 
