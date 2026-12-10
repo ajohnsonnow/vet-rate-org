@@ -73,12 +73,11 @@ function autoVersion() {
 function runStep(label, scriptPath, args = []) {
   return new Promise((resolve, reject) => {
     console.log(`\n========== ${label} ==========`);
-    const child = spawn(
-      // nosemgrep: local.detect-child-process-strict
-      process.execPath,
-      [scriptPath, ...args],
-      { stdio: "inherit", cwd: ROOT },
-    );
+    // nosemgrep: local.detect-child-process-strict
+    const child = spawn(process.execPath, [scriptPath, ...args], {
+      stdio: "inherit",
+      cwd: ROOT,
+    });
     child.on("close", (code) => {
       if (code === 0 || code === 2) resolve(code);
       else reject(new Error(`${label} exited ${code}`));
@@ -140,6 +139,8 @@ async function main() {
     `--to=${version}`,
   ]);
 
+  // This script's console output is its interface; there is no logger to use.
+  // nosemgrep: semgrep.no-console-log-production
   console.log(
     `\n[run-all] DONE — index ${version} ready under public/legal-index/`,
   );
