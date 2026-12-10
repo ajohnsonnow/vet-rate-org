@@ -481,10 +481,19 @@ test.describe("Panic paths vs. the beforeunload unsaved-changes guard", () => {
     // ~3000ms, after which the main app mounts and renders one too, so a
     // regression that stopped MigrationScreen from rendering Quick Exit
     // could otherwise still pass this test via that later button.
+    //
+    // main.jsx brings the app in with a dynamic import(), which the load
+    // event goto() waits for does not cover: until it lands, the page shows
+    // index.html's pre-boot shell, whose status reads "Loading." and so does
+    // not match here. How long that takes is not bounded (seconds on a cold
+    // dev server), so the wait is generous, and what ties the click to
+    // MigrationScreen is the gated tree's #main-content still being absent,
+    // not a time limit.
     await page
       .getByRole("status")
       .filter({ hasText: /Loading\.\.\./ })
-      .waitFor({ state: "visible", timeout: 2000 });
+      .waitFor({ state: "visible", timeout: 15_000 });
+    await expect(page.locator("#main-content")).toHaveCount(0);
     await page.locator(QUICK_EXIT_SELECTOR).first().waitFor({
       state: "visible",
       timeout: 5000,

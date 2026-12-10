@@ -5,9 +5,13 @@ name: legal-ingestion
 #   - `run-all.mjs` fetches/chunks/embeds; emits a diff to stdout.
 #   - Exit code 0 = no diff (no-op, no PR opened).
 #   - Exit code 2 = diff detected → open a PR with the diff in the body.
-#   - Any other non-zero = fetcher failure → open an issue tagged
-#     `legal-ingestion-stale` so the on-call sees that the snapshot is
-#     stale.
+#   - Exit code 3 = every source fetch failed (an upstream outage or a moved
+#     URL); nothing is rebuilt and the committed index stays as it is.
+#   - Any other non-zero = the pipeline itself failed.
+#   Every code other than 0 and 2 opens one issue tagged
+#   `legal-ingestion-stale` (none while one is already open), so a stale
+#   snapshot is seen. The run stays green: a red scheduled run for an
+#   upstream outage reads like a regression.
 
 on:
   schedule:
@@ -113,12 +117,22 @@ jobs:
           INGEST_EXITCODE: ${{ steps.ingest.outputs.exitcode }}
         run: |
           DATE=$(date -u +%Y-%m-%d)
+          OPEN=$(gh issue list --label legal-ingestion-stale --state open --json number --jq 'length')
+          if [ "$OPEN" != "0" ]; then
+            echo "An open legal-ingestion-stale issue already exists — skipping duplicate."
+            exit 0
+          fi
+          if [ "$INGEST_EXITCODE" = "3" ]; then
+            CAUSE="Every source fetch failed: eCFR was unreachable, returned an error, or its address has moved. Nothing was rebuilt."
+          else
+            CAUSE="The pipeline failed after the fetch (chunk, embed or diff), or stopped on an unexpected error."
+          fi
           BODY=$(cat <<EOF
           The weekly legal-ingestion run exited with code \`${INGEST_EXITCODE}\`.
 
-          One or more sources (eCFR / M21-1 / CAVC / Fed-Cir) likely returned an unexpected response shape or HTTP error. The index is now stale; in-app legal answers will fall back to the last committed version under \`public/legal-index/\`.
+          ${CAUSE} In-app legal answers keep using the last committed version under \`public/legal-index/\`, which is now older than the weekly schedule intends.
 
-          See the workflow log for the captured \`ingest.log\` tail.
+          See the workflow log for the captured \`ingest.log\` tail. Close this issue once a later run succeeds; no new one is opened while it stays open.
 
           Run ID: ${{ github.run_id }}
           Triggered: ${DATE}
