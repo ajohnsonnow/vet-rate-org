@@ -98,12 +98,13 @@ pipeline meets the OWASP LLM01 indirect-prompt-injection bar documented in
   text left after sanitizing, stops the run: the script logs the failing
   section and the reason, exits 1 and writes no `ecfr.jsonl`, so a section the
   structure endpoint lists is never published as absent. `run-all.mjs` then
-  reports that every fetcher failed, skips the rebuild and exits 0, leaving
+  reports that every fetcher failed, skips the rebuild and exits 3, leaving
   the committed index in place.
-  - **No issue is filed for that.** The weekly run stays green and the only
-    trace is the warning in its log. The `dkb-freshness` job files a
-    `dkb-freshness-stale` issue when its own fetch fails, but it fetches Part 4
-    only, a day later.
+  - **One issue is filed for that.** The weekly workflow opens a
+    `legal-ingestion-stale` issue for exit code 3 (and for any pipeline
+    failure), unless one is already open. The run itself stays green, so an
+    eCFR outage does not look like a regression; close the issue once a later
+    run succeeds.
   - `ECFR_MAX_FAIL_RATE` (a fraction, default `0`, below `1`) allows a
     deliberate partial run, for example `ECFR_MAX_FAIL_RATE=0.05`. The file it
     writes lacks the failed sections, and the diff step reports every missing
