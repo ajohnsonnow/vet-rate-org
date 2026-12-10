@@ -37,6 +37,15 @@ const INDEX_ROOT = path.join(ROOT, "public", "legal-index");
 // `npm run refresh:m21-1-shard` / `refresh:cavc-shard` / `refresh:fedcir-shard`.
 const FETCHERS = [{ name: "ecfr", script: "fetch-ecfr.mjs" }];
 
+// The weekly workflow (.github/workflows/legal-ingestion.yml) reads 0 as "no
+// change" and 2 as "changes found", and files a `legal-ingestion-stale` issue
+// for any other code. This one is kept apart from 1, a pipeline failure.
+export const EXIT_ALL_FETCHERS_FAILED = 3;
+
+export function fetchPhaseExitCode(attempted, fetched) {
+  return attempted > 0 && fetched === 0 ? EXIT_ALL_FETCHERS_FAILED : null;
+}
+
 function parseArgs(argv) {
   const out = { skip: new Set() };
   for (let i = 0; i < argv.length; i++) {
@@ -51,9 +60,9 @@ function parseArgs(argv) {
 function autoVersion() {
   // v0.<minor>.0 where minor = count of existing v* versions
   if (!existsSync(INDEX_ROOT)) return "v0.1.0";
-  const existing = readdirSync(INDEX_ROOT).filter((d) =>
-    /^v\d+\.\d+\.\d+$/.test(d),
-  ).sort();
+  const existing = readdirSync(INDEX_ROOT)
+    .filter((d) => /^v\d+\.\d+\.\d+$/.test(d))
+    .sort();
   if (existing.length === 0) return "v0.1.0";
   const latest = existing[existing.length - 1];
   const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(latest);
@@ -64,7 +73,8 @@ function autoVersion() {
 function runStep(label, scriptPath, args = []) {
   return new Promise((resolve, reject) => {
     console.log(`\n========== ${label} ==========`);
-    const child = spawn( // nosemgrep: local.detect-child-process-strict
+    const child = spawn(
+      // nosemgrep: local.detect-child-process-strict
       process.execPath,
       [scriptPath, ...args],
       { stdio: "inherit", cwd: ROOT },
@@ -93,10 +103,7 @@ async function main() {
     }
     attempted += 1;
     try {
-      await runStep(
-        `FETCH ${f.name}`,
-        path.join(__dirname, f.script),
-      );
+      await runStep(`FETCH ${f.name}`, path.join(__dirname, f.script));
       fetched += 1;
     } catch (e) {
       console.error(`[run-all] fetcher ${f.name} failed: ${e.message}`);
@@ -107,15 +114,19 @@ async function main() {
   // Scraping live .gov sources is inherently flaky: a transient outage or a
   // moved URL is an upstream problem, not a pipeline regression. If EVERY
   // source failed there is nothing fresh to rebuild — leave the existing index
-  // untouched and exit 0 so the weekly cron does not go red (and desensitize
-  // the owner to real failures) on an external outage. A partial result (>=1
-  // source) still rebuilds below. See best-practices lessons-learned CI-21.
-  if (attempted > 0 && fetched === 0) {
+  // untouched. The weekly cron must not go red on an external outage (that
+  // desensitizes the owner to real failures), and it must not pass in silence
+  // either: a source that stays down would leave the index stale with no
+  // trace. The workflow step never fails on this exit code and files one
+  // tracking issue for it. A partial result (>=1 source) still rebuilds below.
+  // See best-practices lessons-learned CI-21.
+  const fetchExit = fetchPhaseExitCode(attempted, fetched);
+  if (fetchExit !== null) {
     console.warn(
       `[run-all] WARNING: all ${attempted} source fetchers failed — likely an upstream outage or a moved URL. ` +
         `Skipping rebuild and leaving the existing index in place. Re-run after verifying the source endpoints.`,
     );
-    process.exit(0);
+    process.exit(fetchExit);
   }
 
   // 2. Chunk
@@ -125,13 +136,13 @@ async function main() {
   await runStep("EMBED", path.join(__dirname, "embed.mjs"), [version]);
 
   // 4. Diff against the previous version (if any)
-  const exit = await runStep(
-    "DIFF",
-    path.join(__dirname, "diff.mjs"),
-    [`--to=${version}`],
-  );
+  const exit = await runStep("DIFF", path.join(__dirname, "diff.mjs"), [
+    `--to=${version}`,
+  ]);
 
-  console.log(`\n[run-all] DONE — index ${version} ready under public/legal-index/`);
+  console.log(
+    `\n[run-all] DONE — index ${version} ready under public/legal-index/`,
+  );
   // Bubble the diff exit code so CI can branch on "no-op vs changes".
   process.exit(exit);
 }
