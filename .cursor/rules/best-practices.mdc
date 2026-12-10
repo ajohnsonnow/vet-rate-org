@@ -42,7 +42,7 @@ alwaysApply: true
 - Most work, agentic coding, architecture: `claude-opus-5-5` (Anthropic's default pick; thinking always on, default effort `medium`)
 - Fast daily coding: `claude-sonnet-5-5`
 - Classification: `claude-haiku-5-5`
-- IDs are complete as written — never append a date suffix. Legacy but active: Fable 5.1, Fable 5, Opus 5, Opus 4.8/4.7/4.6/4.5, Sonnet 5, Sonnet 4.6, Haiku 4.5. Deprecated: Sonnet 4.5 (retires 2026-11-30). Retired (404): Opus 4.1, Sonnet 4 / Opus 4 `*-20250514`, Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3.
+- IDs are complete as written — never append a date suffix. Older models still served: Fable 5.1, Fable 5, Opus 5, Opus 4.8/4.7/4.6, Sonnet 5, Sonnet 4.6, Haiku 4.5. Deprecated: Opus 4.5 (retires 2027-01-22). Retired on Anthropic-operated platforms: Sonnet 4.5 (2026-11-30), Opus 4.1, Sonnet 4 / Opus 4 `*-20250514`, Opus 3, Sonnet 3.7, Haiku 3.5, Haiku 3.
 
 ## Output style
 
