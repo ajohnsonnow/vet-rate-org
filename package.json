@@ -115,7 +115,7 @@
     "pdfjs-dist": "^5.4.530",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-dropzone": "^14.3.8",
+    "react-dropzone": "^20.2.1",
     "react-markdown": "^10.1.0",
     "sharp": "file:packages/sharp-noop",
     "tar": "file:packages/tar-noop",
