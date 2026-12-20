@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { dismissDisclaimer } from "./helpers";
+import { blockedNoticeControls, dismissDisclaimer, openTool } from "./helpers";
 
 const APP_VERSION: string = JSON.parse(
   readFileSync("package.json", "utf-8"),
@@ -379,6 +379,71 @@ test.describe("The 988 notice over an open tool", () => {
       await page.waitForURL(/weather\.com/);
     });
   }
+});
+
+// crisis-notice-every-tool.spec.ts covers every tool. These three once hid it.
+test.describe("The 988 notice in tools that used to hide it", () => {
+  const showNotice = (page: Page) =>
+    page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+    );
+
+  for (const tool of [
+    "openUserManual",
+    "openMillionDollarDashboard",
+    "openVKBViewer",
+  ]) {
+    test(tool, async ({ page }) => {
+      await asReturningVeteran(page);
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+        [1440, 900],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await openTool(page, tool);
+        await showNotice(page);
+        await expect
+          .poll(() => blockedNoticeControls(page), {
+            message: `${width}x${height}`,
+            timeout: 5_000,
+          })
+          .toEqual([]);
+      }
+    });
+  }
+
+  // The knowledge viewer's footer arrives once its data has loaded, so it comes
+  // after the notice in the page.
+  test("a footer that loads later does not cover the notice on a short screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await asReturningVeteran(page);
+    await showNotice(page);
+    await openTool(page, "openVKBViewer");
+    await expect(
+      page.getByRole("button", { name: "Show LLM Context" }),
+    ).toBeVisible();
+    expect(await blockedNoticeControls(page)).toEqual([]);
+  });
+
+  // The contents list is longer than any phone, so it has to scroll.
+  test("the end of the Field Manual's contents can be reached on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await asReturningVeteran(page);
+    const manual = page.getByRole("dialog", { name: "Field Manual" });
+    await openTool(page, "openUserManual");
+    await expect(manual).toBeVisible();
+
+    const last = manual.getByRole("button", { name: /report a bug/i });
+    await page.mouse.move(195, 500);
+    await page.mouse.wheel(0, 20_000);
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click({ trial: true });
+  });
 });
 
 test.describe("PII protection", () => {

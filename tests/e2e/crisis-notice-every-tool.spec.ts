@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { test, expect, type Page } from "@playwright/test";
-import { dismissDisclaimer } from "./helpers";
+import { test, expect } from "@playwright/test";
+import { blockedNoticeControls, dismissDisclaimer, openTool } from "./helpers";
 
 /**
  * The 988 notice is placed inside the dialog in front. A dialog whose own
@@ -43,8 +43,6 @@ const SIZES = [
   [1440, 900],
 ];
 
-const DIALOG = '[aria-modal="true"]';
-
 const asReturningVeteran = (version: string) => {
   localStorage.setItem("vet-rate-tos-accepted", "true");
   localStorage.setItem("vet_rate_last_seen_version", version);
@@ -52,37 +50,6 @@ const asReturningVeteran = (version: string) => {
   localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
   localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
 };
-
-// What lies over each link and button of the notice, if anything does.
-async function blockedControls(page: Page): Promise<string[]> {
-  const notice = page.getByRole("region", { name: "Veterans Crisis Line" });
-  const controls = await notice.locator("a, button").evaluateAll((all) =>
-    all.map((el) => {
-      const box = el.getBoundingClientRect();
-      const x = box.left + box.width / 2;
-      const y = box.top + box.height / 2;
-      const onTop = document.elementFromPoint(x, y);
-      if (onTop && el.contains(onTop)) return "";
-      const place = `"${el.textContent}" at ${Math.round(x)},${Math.round(y)}`;
-      return onTop
-        ? `${place} is under ${onTop.outerHTML.slice(0, 160)}`
-        : `${place} is off the screen`;
-    }),
-  );
-  return controls.length === 4
-    ? controls.filter(Boolean)
-    : [`the notice has ${controls.length} of its 4 controls`];
-}
-
-async function openTool(page: Page, event: string): Promise<void> {
-  await expect(async () => {
-    await page.evaluate(
-      (name) => window.dispatchEvent(new CustomEvent(name)),
-      event,
-    );
-    await expect(page.locator(DIALOG).first()).toBeVisible({ timeout: 1_500 });
-  }).toPass();
-}
 
 test.describe("The 988 notice can be pressed in every tool", () => {
   for (const tool of TOOLS) {
@@ -97,7 +64,7 @@ test.describe("The 988 notice can be pressed in every tool", () => {
           window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
         );
         await expect
-          .poll(() => blockedControls(page), {
+          .poll(() => blockedNoticeControls(page), {
             message: `${tool} at ${width}x${height}`,
             timeout: 3_000,
           })
@@ -105,42 +72,4 @@ test.describe("The 988 notice can be pressed in every tool", () => {
       }
     });
   }
-});
-
-// The knowledge viewer's footer arrives once its data has loaded, so it comes
-// after the notice in the page.
-test("a footer that loads later does not cover the notice on a short screen", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(asReturningVeteran, APP_VERSION);
-  await page.goto("/");
-  await dismissDisclaimer(page);
-  await page.evaluate(() =>
-    window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
-  );
-  await openTool(page, "openVKBViewer");
-  await expect(
-    page.getByRole("button", { name: "Show LLM Context" }),
-  ).toBeVisible();
-  expect(await blockedControls(page)).toEqual([]);
-});
-
-// The contents list is longer than any phone, so it has to scroll.
-test("the end of the Field Manual's contents can be reached on a phone", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(asReturningVeteran, APP_VERSION);
-  await page.goto("/");
-  await dismissDisclaimer(page);
-  const manual = page.getByRole("dialog", { name: "Field Manual" });
-  await openTool(page, "openUserManual");
-  await expect(manual).toBeVisible();
-
-  const last = manual.getByRole("button", { name: /report a bug/i });
-  await page.mouse.move(195, 500);
-  await page.mouse.wheel(0, 20_000);
-  await expect(last).toBeInViewport({ ratio: 1 });
-  await last.click({ trial: true });
 });
