@@ -22,6 +22,8 @@ export default function AffiliationPickerPrompt({ onDone }) {
     <ResponsiveModal
       isOpen={pickerOpen}
       onClose={handleClose}
+      closeOnEscape={false}
+      crisisLink
       zIndex={80}
       size="md"
       labelledBy="affiliation-prompt-title"

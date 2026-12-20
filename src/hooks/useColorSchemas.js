@@ -1,6 +1,6 @@
 /**
  * Custom hook for accessing color schemas
- * Provides easy access to WCAG-compliant, color-blind-friendly colors
+ * Provides easy access to the color-blind-friendly color schemas
  * throughout the application
  */
 

@@ -13,8 +13,33 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { getTotalToolCount } from "../data/toolkitData";
 import { PROJECT_STATS } from "../data/projectStats";
+import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
+import { getReachable, handleReachTab, topDialog } from "../hooks/useFocusTrap";
+import { keepTourPopoverClear } from "../utils/tourPlacement";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
+
+// driver.js ends the tour on Escape, and an Escape that closes a dialog does
+// not count toward the triple-Escape panic exit (safetyRedirect.js, decision
+// C): three Escapes would never leave the site while the tour is open. The
+// tour's own Close button and X still end it.
+const ignoreEscape = (event) => {
+  if (event.key === "Escape") event.stopImmediatePropagation();
+};
+
+// driver.js keeps Tab inside its popover. Quick Exit and the 988 link join
+// the popover's Tab order, so a keyboard user can reach them during the tour;
+// driver.js does not see a Tab that was moved here.
+const SAFETY_CONTROLS = "[data-safety-control]";
+const tabThroughSafetyControls = (event) => {
+  if (event.key !== "Tab") return;
+  const popover = document.querySelector(".driver-popover");
+  if (!popover) return;
+  const top = topDialog(popover);
+  if (top !== popover && !popover.contains(top)) return;
+  handleReachTab(event, popover, getReachable(SAFETY_CONTROLS));
+  if (event.defaultPrevented) event.stopImmediatePropagation();
+};
 
 /**
  * Custom CSS overrides for driver.js to match Vet-Rate dark theme
@@ -28,6 +53,21 @@ const tourStyles = `
     max-width: 400px !important;
     z-index: 100001 !important;
     padding: 20px !important;
+    max-height: calc(100dvh - 6rem - 2 * env(safe-area-inset-top, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .driver-popover-title,
+  .driver-popover-footer {
+    flex: none !important;
+  }
+
+  .driver-popover-description {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
   }
   
   .driver-popover-title {
@@ -35,7 +75,7 @@ const tourStyles = `
     font-size: 1.25rem !important;
     font-weight: 700 !important;
     padding-bottom: 8px !important;
-    padding-right: 30px !important;
+    padding-right: 48px !important;
     border-bottom: 1px solid #374151 !important;
     margin-bottom: 12px !important;
   }
@@ -61,6 +101,8 @@ const tourStyles = `
     color: #ffffff !important;
     border: 1px solid #9ca3af !important;
     padding: 10px 18px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     border-radius: 6px !important;
     font-weight: 700 !important;
     font-size: 0.95rem !important;
@@ -80,6 +122,8 @@ const tourStyles = `
     color: #1a1a1a !important;
     border: none !important;
     padding: 10px 20px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     border-radius: 6px !important;
     font-weight: 800 !important;
     font-size: 0.95rem !important;
@@ -100,12 +144,14 @@ const tourStyles = `
     color: #9ca3af !important;
     border: none !important;
     padding: 4px 8px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     font-size: 1.5rem !important;
     font-weight: 400 !important;
     line-height: 1 !important;
     position: absolute !important;
-    top: 12px !important;
-    right: 12px !important;
+    top: 6px !important;
+    right: 6px !important;
     border-radius: 4px !important;
     transition: all 0.2s !important;
   }
@@ -117,6 +163,12 @@ const tourStyles = `
     box-shadow: none !important;
   }
   
+  /* driver.css sets pointer-events:none on everything while a tour runs;
+     the two safety exits must stay tappable. */
+  .driver-active [data-safety-control] {
+    pointer-events: auto !important;
+  }
+
   /* FIXED: Minimal overlay - almost transparent */
   .driver-overlay {
     background: rgba(0, 0, 0, 0.1) !important;
@@ -516,6 +568,23 @@ function buildTourSteps(t) {
 const BootCampTour = ({ forceShow = false, onComplete }) => {
   const { t } = useLanguage();
   const [, setTourDriver] = useState(null);
+  const [tourActive, setTourActive] = useState(false);
+
+  useFirstRunSafetyBar(tourActive);
+
+  useEffect(() => {
+    if (!tourActive) return undefined;
+    window.addEventListener("keydown", ignoreEscape, true);
+    window.addEventListener("keydown", tabThroughSafetyControls, true);
+    window.addEventListener("keyup", ignoreEscape, true);
+    const stopKeepingClear = keepTourPopoverClear();
+    return () => {
+      stopKeepingClear();
+      window.removeEventListener("keydown", ignoreEscape, true);
+      window.removeEventListener("keydown", tabThroughSafetyControls, true);
+      window.removeEventListener("keyup", ignoreEscape, true);
+    };
+  }, [tourActive]);
 
   useEffect(() => {
     // Inject custom styles
@@ -575,6 +644,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
           if (footer) {
             footer.style.display = "";
           }
+          setTourActive(false);
           // Mark tour as completed
           localStorage.setItem(TOUR_SEEN_KEY, "true");
           if (onComplete) onComplete();
@@ -584,6 +654,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
       });
 
       setTourDriver(driverObj);
+      setTourActive(true);
       driverObj.drive();
     }, 100); // End of setTimeout delay
   };

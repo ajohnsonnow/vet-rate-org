@@ -1,5 +1,6 @@
 import CrisisListener from "../crisis/CrisisListener";
 import QuickExitButton from "../../components/QuickExitButton";
+import FirstRunCrisisLink from "../../components/FirstRunCrisisLink";
 import SecurityBadge from "../../components/SecurityBadge";
 import InterruptedImportNotice from "../../components/musterCall/InterruptedImportNotice";
 import UnreadableProfileNotice from "../../components/UnreadableProfileNotice";
@@ -23,6 +24,7 @@ export default function AppShellOverlays({ userConditions }) {
     <>
       <CrisisListener />
       <QuickExitButton position="top-right" variant="subtle" />
+      <FirstRunCrisisLink />
       <SecurityBadge />
       <InterruptedImportNotice />
       <UnreadableProfileNotice />

@@ -154,7 +154,7 @@ test.describe("S12 dialog contract: trap / ESC / restore", () => {
     expect(box?.height ?? 0).toBeGreaterThan(1);
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#main-content$/);
+    await expect(page.locator("#main-content")).toBeFocused();
   });
 
   for (const surface of DISMISSABLE_SURFACES) {

@@ -1782,7 +1782,7 @@ const PainPainterMapControls = ({
   setZoom,
 }) => (
   <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-4 sm:mb-6">
-    {/* Standard Views Toggle - WCAG Compliant */}
+    {/* Standard Views Toggle */}
     <div
       className="flex bg-gray-800 rounded-lg p-1"
       role="tablist"

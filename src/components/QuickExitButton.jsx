@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from "react";
 import { triggerPanicRedirect, triggerSoftExit } from "../utils/safetyRedirect";
 
+// Above the tour's popover (z-index 100001, BootCampTour.jsx) and every dialog,
+// so Quick Exit is tappable at every step of the first run.
 const SubtleExit = ({
   posClass,
   className,
@@ -12,11 +14,12 @@ const SubtleExit = ({
     onClick={handleClick}
     onMouseEnter={() => setIsHovered(true)}
     onMouseLeave={() => setIsHovered(false)}
-    className={`${posClass} z-[9999] px-3 py-1.5 text-xs
+    className={`${posClass} z-[100002] px-3 py-1.5 text-xs
       ${isHovered ? "bg-slate-700 text-white" : "bg-slate-800 text-slate-400"}
       border border-slate-700 rounded-md transition-all hover:border-slate-600
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    data-safety-control
   >
     {isHovered ? "✕ Exit Now" : "Quick Exit"}
   </button>
@@ -25,11 +28,12 @@ const SubtleExit = ({
 const VisibleExit = ({ posClass, className, handleClick }) => (
   <button
     onClick={handleClick}
-    className={`${posClass} z-[9999] px-4 py-2
+    className={`${posClass} z-[100002] px-4 py-2
       bg-slate-700 hover:bg-red-600 text-white text-sm font-medium
       rounded-lg transition-all shadow-lg hover:shadow-red-500/20
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    data-safety-control
   >
     ✕ Quick Exit
   </button>
@@ -46,7 +50,7 @@ const FloatingExit = ({
     onClick={handleClick}
     onMouseEnter={() => setIsHovered(true)}
     onMouseLeave={() => setIsHovered(false)}
-    className={`${posClass} z-[9999]
+    className={`${posClass} z-[100002]
       ${isHovered ? "w-auto px-4" : "w-12"} h-12
       bg-slate-800 hover:bg-red-600 text-white
       rounded-full transition-all duration-200 shadow-xl
@@ -54,6 +58,7 @@ const FloatingExit = ({
       flex items-center justify-center overflow-hidden
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    data-safety-control
   >
     <span className="text-lg">{isHovered ? "✕" : "🚪"}</span>
     {isHovered && (
@@ -129,8 +134,10 @@ const QuickExitButton = ({
   // isn't a title-bar patch: it has to clear whatever a given tool's header
   // renders, and only the shared shell sees every dialog.
   const positions = {
-    "top-right": "fixed top-3 left-3 sm:left-auto sm:right-3",
-    "top-left": "fixed top-3 left-3",
+    "top-right":
+      "fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] sm:left-auto sm:right-[max(0.75rem,env(safe-area-inset-right))]",
+    "top-left":
+      "fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))]",
     "bottom-right": "fixed bottom-3 right-3",
     "bottom-left": "fixed bottom-3 left-3",
     floating: "fixed bottom-28 right-4",
