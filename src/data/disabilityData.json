@@ -10686,20 +10686,22 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "With workload of greater than 7 METs but not greater than 10 METs results in dyspnea, fatigue, angina, dizziness, or syncope, or continuous medication required",
-          "30": "With workload of greater than 5 METs but not greater than 7 METs results in dyspnea, fatigue, angina, dizziness, or syncope",
-          "60": "With workload of greater than 3 METs but not greater than 5 METs results in dyspnea, fatigue, angina, dizziness, or syncope",
-          "100": "With congestive heart failure, or workload of 3 METs or less results in dyspnea, fatigue, angina, dizziness, or syncope"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "During active infection with cardiac involvement and for three months following cessation of therapy for the active infection / Workload of 3.0 METs or less results in heart failure symptoms"
         },
-        "specialInstructions": "MET = Metabolic Equivalent. Measure functional capacity with exercise tolerance testing when possible.",
+        "ratedUnder": "Thereafter, with diagnosis confirmed by findings on physical examination and either echocardiogram, Doppler echocardiogram, or cardiac catheterization, use the General Rating Formula.",
         "notes": [
-          "Rate based on functional impairment and symptoms",
-          "Consider NYHA classification and exercise tolerance"
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 365,
@@ -10712,53 +10714,50 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate endocarditis under diagnostic code 7000 (valvular heart disease) based on resulting cardiac impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
+        "ratings": {
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "During active infection with cardiac involvement and for three months following cessation of therapy for the active infection / Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "ratedUnder": "Thereafter, with diagnosis confirmed by findings on physical examination and either echocardiogram, Doppler echocardiogram, or cardiac catheterization, use the General Rating Formula.",
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 366,
       "diagnosticCode": "7002",
-      "conditionName": "Congestive Heart Failure",
-      "aliases": ["CHF", "heart failure", "cardiac failure"],
-      "searchTerms": [
-        "congestive heart failure",
-        "CHF",
-        "heart failure",
-        "cardiac failure"
-      ],
+      "conditionName": "Pericarditis",
+      "aliases": ["pericarditis"],
+      "searchTerms": ["pericarditis", "7002", "cardiovascular heart"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
-      "documentationRequirements": "Documentation must include: echocardiogram showing ejection fraction, NYHA classification, symptoms (dyspnea, edema, fatigue), exercise tolerance, current medications, hospitalizations, and functional limitations.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Peripheral Edema",
-          "diagnosticCode": "7120"
-        },
-        {
-          "name": "Pulmonary Hypertension",
-          "diagnosticCode": "6817"
-        },
-        {
-          "name": "Cardiac Arrhythmia",
-          "diagnosticCode": "7010"
-        }
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "With documented congestive heart failure but asymptomatic with treatment (NYHA Class I)",
-          "30": "With symptoms on moderate activity such as walking several blocks or climbing several flights of stairs (NYHA Class II)",
-          "60": "With symptoms on light activity such as walking one or two blocks or climbing one flight of stairs (NYHA Class III)",
-          "100": "With symptoms at rest (NYHA Class IV)"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "During active infection with cardiac involvement and for three months following cessation of therapy for the active infection / Workload of 3.0 METs or less results in heart failure symptoms"
         },
+        "ratedUnder": "Thereafter, with diagnosis confirmed by findings on physical examination and either echocardiogram, Doppler echocardiogram, or cardiac catheterization, use the General Rating Formula.",
         "notes": [
-          "NYHA = New York Heart Association functional classification",
-          "Rate based on symptoms despite optimal medical therapy"
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 367,
@@ -10777,14 +10776,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "With evidence of pericardial adhesions but asymptomatic",
-          "60": "With definite symptoms on exertion",
-          "100": "With cardiac impairment equivalent to congestive heart failure"
-        }
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 368,
@@ -10796,8 +10802,8 @@
         "cardiovascular syphilis",
         "aortic insufficiency from syphilis"
       ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.114#p-4.114(SyphiliticHeart)",
-      "ratingSchedule": "38 CFR § 4.114",
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
+      "ratingSchedule": "38 CFR § 4.104",
       "documentationRequirements": "Documentation must include: serological evidence (RPR, VDRL, FTA-ABS), echocardiography showing valvular involvement, cardiac catheterization findings if available, current cardiac function, medications (beta-blockers, ACE inhibitors), and functional cardiac limitations.",
       "relatedSecondaryConditions": [
         {
@@ -10814,10 +10820,22 @@
         }
       ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate syphilitic heart disease under the appropriate cardiovascular code based on predominant cardiac impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
+        "ratings": {
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "notes": [
+          "Evaluate syphilitic aortic aneurysms under DC 7110 (Aortic aneurysm: Ascending, thoracic, abdominal).",
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 369,
@@ -10837,7 +10855,10 @@
         "ischemic heart disease",
         "heart disease",
         "arteriosclerotic",
-        "atherosclerotic"
+        "atherosclerotic",
+        "heart failure",
+        "congestive heart failure",
+        "CHF"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -10862,21 +10883,22 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases of the Heart - Rate based on METs workload and cardiac symptoms",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "Workload of greater than 7 METs but not greater than 10 METs results in dyspnea, fatigue, angina, dizziness, or syncope; or continuous medication required",
-          "30": "Workload of greater than 5 METs but not greater than 7 METs results in dyspnea, fatigue, angina, dizziness, or syncope; or evidence of cardiac hypertrophy or dilatation on echocardiogram",
-          "60": "Workload of greater than 3 METs but not greater than 5 METs results in dyspnea, fatigue, angina, dizziness, or syncope; or left ventricular dysfunction with ejection fraction of 30-50%",
-          "100": "Workload of 3 METs or less results in dyspnea, fatigue, angina, dizziness, or syncope; or left ventricular dysfunction with ejection fraction less than 30%"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "Workload of 3.0 METs or less results in heart failure symptoms"
         },
         "notes": [
-          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 ml/kg/min",
-          "If METs testing cannot be done for medical reasons, estimate based on specific activities (e.g., slow stair climbing = 4 METs)",
-          "Agent Orange presumptive condition for Vietnam Veterans",
-          "Evaluate hypertension separately under DC 7101"
+          "If non-service-connected arteriosclerotic heart disease is superimposed on service-connected valvular or other non-arteriosclerotic heart disease, request a medical opinion as to which condition is causing the current signs and symptoms.",
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
+          "Ischemic heart disease, including coronary artery disease, is on VA's list of diseases presumed to be caused by herbicide (Agent Orange) exposure in 38 CFR 3.309(e)."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 370,
@@ -10895,17 +10917,22 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "With history of documented myocardial infarction, but asymptomatic with treatment",
-          "20": "With workload of greater than 7 METs but not greater than 10 METs with symptoms",
-          "40": "With workload of greater than 5 METs but not greater than 7 METs with symptoms",
-          "60": "Following three month period: with history of documented myocardial infarction and workload of greater than 3 METs but not greater than 5 METs",
-          "100": "During and for three months following myocardial infarction"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "During and for three months following myocardial infarction, confirmed by laboratory tests / Workload of 3.0 METs or less results in heart failure symptoms"
         },
-        "specialInstructions": "Automatic 100% for three months following MI, then rate based on functional capacity."
+        "ratedUnder": "Thereafter, use the General Rating Formula.",
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 371,
@@ -10918,17 +10945,31 @@
         "hypertensive heart disease",
         "hypertensive",
         "cardiovascular heart",
-        "heart"
+        "heart",
+        "heart failure",
+        "congestive heart failure",
+        "CHF"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate hypertensive heart disease under diagnostic code 7005 for hypertension, or under diagnostic code 7000 for valvular disease, or 7002 for congestive heart failure, whichever results in the higher rating."
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
+        "ratings": {
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 372,
@@ -10949,9 +10990,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate hyperthyroid heart disease under diagnostic code 7000 (valvular heart disease) based on cardiac impairment, and rate thyroid disorder separately under diagnostic code 7900."
+        "ratedUnder": "Rate under the appropriate cardiovascular diagnostic code, depending on particular findings."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 373,
@@ -10977,24 +11018,46 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "30": "With permanent cardiac pacemaker in place for symptomatic bradycardia",
-          "100": "With congestive heart failure despite permanent pacemaker"
-        }
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "For one month following hospital discharge for implantation or re-implantation / Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "ratedUnder": "Thereafter, use the General Rating Formula.",
+        "notes": [
+          "Bradycardia (bradyarrhythmia) refers to conduction abnormalities that produce a heart rate less than 60 beats/min. There are five general classes of bradyarrhythmia: Sinus bradycardia, including sinoatrial block; atrioventricular (AV) junctional (nodal) escape rhythm; AV heart block (second or third degree) or AV dissociation; atrial fibrillation or flutter with a slow ventricular response; and, idioventricular escape rhythm.",
+          "Asymptomatic bradycardia (bradyarrhythmia) is a medical finding only. It is not a disability subject to compensation.",
+          "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture.",
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 374,
       "diagnosticCode": "7010",
-      "conditionName": "Atrial Fibrillation",
-      "aliases": ["AFib", "AF", "irregular heartbeat", "atrial fibrillation"],
+      "conditionName": "Supraventricular Tachycardia (Including Atrial Fibrillation)",
+      "aliases": [
+        "AFib",
+        "AF",
+        "irregular heartbeat",
+        "atrial fibrillation",
+        "supraventricular tachycardia",
+        "SVT"
+      ],
       "searchTerms": [
         "atrial fibrillation",
         "AFib",
         "irregular heartbeat",
-        "arrhythmia"
+        "arrhythmia",
+        "supraventricular tachycardia",
+        "SVT",
+        "7010"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11016,12 +11079,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented atrial fibrillation, paroxysmal or chronic",
-          "30": "With persistent or permanent atrial fibrillation requiring anticoagulation therapy and rate control medication",
-          "100": "With persistent or permanent atrial fibrillation with congestive heart failure"
-        }
+          "10": "Confirmed by ECG, with one to four treatment interventions per year; or, confirmed by ECG with either continuous use of oral medications to control or use of vagal maneuvers to control",
+          "30": "Confirmed by ECG, with five or more treatment interventions per year"
+        },
+        "notes": [
+          "Examples of supraventricular tachycardia include, but are not limited to: Atrial fibrillation, atrial flutter, sinus tachycardia, sinoatrial nodal reentrant tachycardia, atrioventricular nodal reentrant tachycardia, atrioventricular reentrant tachycardia, atrial tachycardia, junctional tachycardia, and multifocal atrial tachycardia.",
+          "For the purposes of this diagnostic code, a treatment intervention occurs whenever a symptomatic patient requires intravenous pharmacologic adjustment, cardioversion, and/or ablation for symptom relief.",
+          "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 375,
@@ -11042,13 +11109,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented ventricular arrhythmia, controlled by medication",
-          "30": "With non-sustained ventricular tachycardia or frequent premature ventricular contractions requiring continuous medication",
-          "60": "With sustained ventricular tachycardia",
-          "100": "With sustained ventricular tachycardia or cardiac arrest, with implantable defibrillator"
-        }
+          "100": "For an indefinite period from the date of inpatient hospital admission for initial medical therapy for a sustained ventricular arrhythmia; or, for an indefinite period from the date of inpatient hospital admission for ventricular aneurysmectomy; or, with an automatic implantable cardioverter-defibrillator (AICD) in place"
+        },
+        "notes": [
+          "When inpatient hospitalization for sustained ventricular arrhythmia or ventricular aneurysmectomy is required, a 100-percent evaluation begins on the date of hospital admission with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination.",
+          "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 376,
@@ -11067,15 +11135,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented heart block not requiring pacemaker",
-          "30": "With second-degree heart block requiring permanent pacemaker",
-          "60": "With complete heart block requiring permanent pacemaker",
-          "100": "With complete (third-degree) heart block with symptoms despite pacemaker"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Benign (First-Degree and Second-Degree, Type I): Evaluate under the General Rating Formula. Non-Benign (Second-Degree, Type II and Third-Degree): Evaluate under DC 7018 (implantable cardiac pacemakers).",
+        "notes": [
+          "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 377,
@@ -11095,19 +11161,23 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "With prosthetic valve not requiring anticoagulation, asymptomatic",
-          "30": "With prosthetic valve requiring anticoagulation and asymptomatic or minimal symptoms",
-          "40": "With workload of greater than 5 METs but not greater than 7 METs",
-          "60": "Following three month period: with prosthetic valve requiring anticoagulation and with workload of greater than 3 METs but not greater than 5 METs",
-          "100": "For three months following heart valve replacement surgery"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "For an indefinite period following date of hospital admission for valve replacement / Workload of 3.0 METs or less results in heart failure symptoms"
         },
+        "ratedUnder": "Thereafter, use the General Rating Formula.",
         "notes": [
-          "Automatic 100% for three months post-surgery, then rate based on functional capacity and anticoagulation requirement"
+          "Six months following discharge from inpatient hospitalization, disability evaluation shall be conducted by mandatory VA examination using the General Rating Formula. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination.",
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 378,
@@ -11127,17 +11197,22 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "10": "Post-CABG with asymptomatic status on medication",
-          "20": "With workload of greater than 7 METs but not greater than 10 METs results in symptoms",
-          "40": "With workload of greater than 5 METs but not greater than 7 METs results in symptoms",
-          "60": "Following three month period: with workload of greater than 3 METs but not greater than 5 METs results in symptoms",
-          "100": "For three months following coronary artery bypass surgery"
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "For three months following hospital admission for surgery / Workload of 3.0 METs or less results in heart failure symptoms"
         },
-        "notes": ["Automatic 100% for three months post-surgery"]
+        "ratedUnder": "Thereafter, use the General Rating Formula.",
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 379,
@@ -11159,12 +11234,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With permanent pacemaker for symptomatic arrhythmia",
-          "60": "With implantable cardioverter defibrillator (ICD) in place",
-          "100": "With implantable cardioverter defibrillator (ICD) with congestive heart failure"
-        }
+          "10": "Thereafter: Minimum",
+          "100": "For one month following hospital discharge for implantation or re-implantation"
+        },
+        "ratedUnder": "Thereafter: Evaluate as supraventricular tachycardia (DC 7010), ventricular arrhythmias (DC 7011), or atrioventricular block (DC 7015).",
+        "notes": [
+          "Evaluate automatic implantable cardioverter-defibrillators (AICDs) under DC 7011."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 380,
@@ -11183,37 +11261,76 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
         "ratings": {
-          "70": "Following initial 100% period: with moderate to severe symptoms limiting daily activities",
-          "100": "For indefinite period from date of hospital admission for cardiac transplantation"
+          "30": "Thereafter: Minimum / Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "For a minimum of one year from the date of hospital admission for cardiac transplantation / Workload of 3.0 METs or less results in heart failure symptoms"
         },
+        "ratedUnder": "Thereafter: Evaluate under the General Rating Formula.",
         "notes": [
-          "Minimum rating is 100% indefinitely or until readjusted by VA"
+          "One year following discharge from inpatient hospitalization, determine the appropriate disability rating by mandatory VA examination. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination.",
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 381,
       "diagnosticCode": "7020",
       "conditionName": "Cardiomyopathy",
-      "aliases": ["cardiomyopathy"],
-      "searchTerms": ["cardiovascular heart", "7020", "cardiomyopathy"],
+      "aliases": [
+        "cardiomyopathy",
+        "heart failure",
+        "congestive heart failure",
+        "CHF",
+        "cardiac failure"
+      ],
+      "searchTerms": [
+        "cardiovascular heart",
+        "7020",
+        "cardiomyopathy",
+        "heart failure",
+        "congestive heart failure",
+        "CHF",
+        "cardiac failure"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented cardiomyopathy with ejection fraction greater than 50%, asymptomatic",
-          "30": "With left ventricular dysfunction with ejection fraction of 30-50% and asymptomatic or mild symptoms",
-          "60": "With ejection fraction of 30-50%, or workload of greater than 3 METs but not greater than 5 METs results in symptoms",
-          "100": "With congestive heart failure, or ejection fraction less than 30%, or workload of 3 METs or less results in symptoms"
+      "documentationRequirements": "Documentation must include: echocardiogram showing ejection fraction, NYHA classification, symptoms (dyspnea, edema, fatigue), exercise tolerance, current medications, hospitalizations, and functional limitations.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Peripheral Edema",
+          "diagnosticCode": "7120"
+        },
+        {
+          "name": "Pulmonary Hypertension",
+          "diagnosticCode": "6817"
+        },
+        {
+          "name": "Cardiac Arrhythmia",
+          "diagnosticCode": "7010"
         }
+      ],
+      "ratingCriteria": {
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Heart",
+        "ratings": {
+          "10": "Workload of 7.1-10.0 METs results in heart failure symptoms; or continuous medication required for control",
+          "30": "Workload of 5.1-7.0 METs results in heart failure symptoms; or evidence of cardiac hypertrophy or dilatation confirmed by echocardiogram or equivalent (e.g., multigated acquisition scan or magnetic resonance imaging)",
+          "60": "Workload of 3.1-5.0 METs results in heart failure symptoms",
+          "100": "Workload of 3.0 METs or less results in heart failure symptoms"
+        },
+        "notes": [
+          "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
+          "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
+          "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 382,
@@ -11258,20 +11375,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Diastolic pressure predominantly 100 or more, or systolic pressure predominantly 160 or more, or minimum evaluation for individual with history of diastolic pressure predominantly 100 or more who requires continuous medication for control",
-          "20": "Diastolic pressure predominantly 110 or more, or systolic pressure predominantly 200 or more",
+          "10": "Diastolic pressure predominantly 100 or more, or; systolic pressure predominantly 160 or more, or; minimum evaluation for an individual with a history of diastolic pressure predominantly 100 or more who requires continuous medication for control",
+          "20": "Diastolic pressure predominantly 110 or more, or; systolic pressure predominantly 200 or more",
           "40": "Diastolic pressure predominantly 120 or more",
           "60": "Diastolic pressure predominantly 130 or more"
         },
         "notes": [
-          "Hypertension must be confirmed by readings taken two or more times on at least three different days",
-          "Hypertension means diastolic blood pressure is predominantly 90mm or greater",
-          "Isolated systolic hypertension means systolic pressure predominantly 160mm or greater with diastolic less than 90mm",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease",
-          "Agent Orange presumptive condition (added by PACT Act)"
+          "Hypertension or isolated systolic hypertension must be confirmed by readings taken two or more times on at least three different days. For purposes of this section, the term hypertension means that the diastolic blood pressure is predominantly 90mm. or greater, and isolated systolic hypertension means that the systolic blood pressure is predominantly 160mm. or greater with a diastolic blood pressure of less than 90mm.",
+          "Evaluate hypertension due to aortic insufficiency or hyperthyroidism, which is usually the isolated systolic type, as part of the condition causing it rather than by a separate evaluation.",
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Hypertension is presumed to be caused by herbicide (Agent Orange) exposure under the PACT Act of 2022 (38 U.S.C. 1116)."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 383,
@@ -11292,13 +11408,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Aneurysm less than 4 cm, requiring surveillance",
-          "20": "Thoracic or abdominal aortic aneurysm 4-5 cm in diameter",
-          "60": "Thoracic or abdominal aortic aneurysm 5 cm or larger in diameter",
-          "100": "With dissection, rupture, or requiring surgical repair"
-        }
+          "0": "Otherwise",
+          "100": "Evaluate at 100 percent if the aneurysm is any one of the following: Five centimeters or larger in diameter; symptomatic (e.g., precludes exertion); or requires surgery"
+        },
+        "ratedUnder": "Evaluate non-cardiovascular residuals of surgical correction according to organ systems affected.",
+        "notes": [
+          "When surgery is required, a 100-percent evaluation begins on the date a physician recommends surgical correction with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 384,
@@ -11320,13 +11438,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With claudication on walking more than 200 yards, or cramping in calves after prolonged standing or walking",
-          "40": "With claudication between 100 and 200 yards",
-          "60": "With claudication between 25 and 100 yards",
-          "100": "With intermittent claudication within less than 25 yards walking on level ground at 2 mph, or with ischemic rest pain"
-        }
+          "100": "If symptomatic; or, for the period beginning on the date a physician recommends surgical correction and continuing for six months following discharge from inpatient hospital admission for surgical correction"
+        },
+        "ratedUnder": "Following surgery: Evaluate under DC 7114 (peripheral arterial disease).",
+        "notes": [
+          "Six months following discharge from inpatient hospitalization for surgery, determine the appropriate disability rating by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 385,
@@ -11348,13 +11467,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With moderate symptoms",
-          "40": "With definite interference in one extremity",
-          "60": "With definite interference with arterial circulation in two or more extremities",
-          "100": "With marked interference with arterial circulation in two or more extremities"
-        }
+          "0": "Asymptomatic"
+        },
+        "notes": [
+          "If symptomatic, evaluate according to body system affected. Following surgery, evaluate residuals under the body system affected."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 386,
@@ -11380,42 +11499,72 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With few attacks, slight edema",
-          "20": "With frequent attacks and definite edema",
-          "40": "With frequent attacks and persistent edema or subcutaneous induration",
-          "60": "With frequent attacks and marked edema, stasis pigmentation or eczema, and ulceration",
-          "100": "With persistent ulceration of ischemic origin, widespread involvement, or marked interference with circulation"
+          "20": "Without cardiac involvement but with chronic edema or stasis dermatitis: Upper extremity",
+          "30": "Without cardiac involvement but with chronic edema or stasis dermatitis: Lower extremity",
+          "40": "Without cardiac involvement but with chronic edema, stasis dermatitis, and either ulceration or cellulitis: Upper extremity",
+          "50": "Without cardiac involvement but with chronic edema, stasis dermatitis, and either ulceration or cellulitis: Lower extremity",
+          "60": "Without heart failure but with enlarged heart, wide pulse pressure, and tachycardia",
+          "100": "With high-output heart failure"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 387,
       "diagnosticCode": "7114",
       "conditionName": "Peripheral arterial disease",
-      "aliases": ["PAD", "peripheral arterial disease"],
+      "aliases": [
+        "PAD",
+        "peripheral arterial disease",
+        "peripheral artery disease",
+        "peripheral vascular disease",
+        "claudication"
+      ],
       "searchTerms": [
         "disease",
         "peripheral arterial disease",
         "7114",
         "cardiovascular heart",
         "arterial",
-        "peripheral"
+        "peripheral",
+        "peripheral artery disease",
+        "PAD",
+        "claudication",
+        "leg pain walking"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "documentationRequirements": "Documentation must include: ankle-brachial index (ABI), vascular imaging (angiography, duplex ultrasound), claudication distance, rest pain, tissue loss, treatment history (medications, angioplasty, bypass), and functional limitations.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Amputation",
+          "diagnosticCode": "5170"
+        },
+        {
+          "name": "Chronic Pain Syndrome",
+          "diagnosticCode": "5003"
+        },
+        {
+          "name": "Limited Mobility",
+          "diagnosticCode": "5270"
+        }
+      ],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With edema of extremity after prolonged standing or during hot weather",
-          "20": "With persistent edema and stasis pigmentation, or eczema, with intermittent episodes",
-          "40": "With persistent edema, incompletely relieved by elevation, and stasis pigmentation or eczema with symptoms aggravated by minor trauma or infection",
-          "60": "With persistent edema and stasis pigmentation or eczema, with or without intermittent ulceration"
-        }
+          "20": "At least one of the following: Ankle/brachial index of 0.67-0.79; ankle pressure of 84-99 mm Hg; toe pressure of 50-59 mm Hg; or transcutaneous oxygen tension of 50-59 mm Hg",
+          "40": "At least one of the following: Ankle/brachial index of 0.54-0.66; ankle pressure of 66-83 mm Hg; toe pressure of 40-49 mm Hg; or transcutaneous oxygen tension of 40-49 mm Hg",
+          "60": "At least one of the following: Ankle/brachial index of 0.40-0.53; ankle pressure of 50-65 mm Hg; toe pressure of 30-39 mm Hg; or transcutaneous oxygen tension of 30-39 mm Hg",
+          "100": "At least one of the following: Ankle/brachial index less than or equal to 0.39; ankle pressure less than 50 mm Hg; toe pressure less than 30 mm Hg; or transcutaneous oxygen tension less than 30 mm Hg"
+        },
+        "notes": [
+          "The ankle/brachial index (ABI) is the ratio of the systolic blood pressure at the ankle divided by the simultaneous brachial artery systolic blood pressure. For the purposes of this diagnostic code, normal ABI will be greater than or equal to 0.80. The ankle pressure (AP) is the systolic blood pressure measured at the ankle. Normal AP is greater than or equal to 100 mm Hg. The toe pressure (TP) is the systolic blood pressure measured at the great toe. Normal TP is greater than or equal to 60 mm Hg. Transcutaneous oxygen tension (TcPO2) is measured at the first intercostal space on the foot. Normal TcPO2 is greater than or equal to 60 mm Hg. All measurements must be determined by objective testing.",
+          "If AP, TP, and TcPO2 testing are not of record, evaluate based on ABI unless the examiner states that an AP, TP, or TcPO2 test is needed in a particular case because ABI does not sufficiently reflect the severity of the veteran's peripheral arterial disease. In all other cases, evaluate based on the test that provides the highest impairment value",
+          "Evaluate residuals of aortic and large arterial bypass surgery or arterial graft as peripheral arterial disease.",
+          "These evaluations involve a single extremity. If more than one extremity is affected, evaluate each extremity separately and combine (under § 4.25), using the bilateral factor (§ 4.26), if applicable."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 388,
@@ -11442,52 +11591,54 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With mild but definite symptoms",
-          "40": "With moderate symptoms",
-          "60": "With moderately severe symptoms",
-          "100": "With severe symptoms affecting ability to walk"
-        }
+          "20": "Upper extremity: Diminished upper extremity pulses",
+          "40": "Upper extremity: Trophic changes with numbness and paresthesia at the tips of the fingers, and diminished upper extremity pulses",
+          "60": "Upper extremity: Persistent coldness of the extremity, trophic changes with pains in the hands during physical activity, and diminished upper extremity pulses",
+          "100": "Upper extremity: Deep ischemic ulcers and necrosis of the fingers with persistent coldness of the extremity, trophic changes with pains in the hand during physical activity, and diminished upper extremity pulses"
+        },
+        "ratedUnder": "Lower extremity: Rate under DC 7114.",
+        "notes": [
+          "These evaluations involve a single extremity. If more than one extremity is affected, evaluate each extremity separately and combine (under § 4.25), using the bilateral factor (§ 4.26), if applicable.",
+          "Trophic changes include, but are not limited to, skin changes (thinning, atrophy, fissuring, ulceration, scarring, absence of hair) as well as nail changes (clubbing, deformities)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 389,
       "diagnosticCode": "7117",
-      "conditionName": "Peripheral Artery Disease",
-      "aliases": ["PAD", "peripheral vascular disease", "claudication"],
+      "conditionName": "Raynaud's syndrome (secondary Raynaud's)",
+      "aliases": [
+        "Raynaud's syndrome",
+        "secondary Raynaud's",
+        "secondary Raynaud's phenomenon"
+      ],
       "searchTerms": [
-        "peripheral artery disease",
-        "PAD",
-        "claudication",
-        "leg pain walking"
+        "Raynaud's syndrome",
+        "Raynaud's",
+        "Raynaud's phenomenon",
+        "7117",
+        "cardiovascular heart"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
-      "documentationRequirements": "Documentation must include: ankle-brachial index (ABI), vascular imaging (angiography, duplex ultrasound), claudication distance, rest pain, tissue loss, treatment history (medications, angioplasty, bypass), and functional limitations.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Amputation",
-          "diagnosticCode": "5170"
-        },
-        {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
-        },
-        {
-          "name": "Limited Mobility",
-          "diagnosticCode": "5270"
-        }
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With one episode of documented thrombophlebitis requiring treatment",
-          "40": "With recurrent attacks requiring anticoagulation therapy",
-          "60": "With recurrent attacks despite anticoagulation requiring prolonged bed rest",
-          "100": "With recurrent attacks of thrombophlebitis despite anticoagulation, or with massive edema and disabling symptoms"
-        }
+          "10": "Characteristic attacks occurring one to three times a week",
+          "20": "Characteristic attacks occurring four to six times a week",
+          "40": "Characteristic attacks occurring at least daily",
+          "60": "With two or more digital ulcers and history of characteristic attacks",
+          "100": "With two or more digital ulcers plus auto-amputation of one or more digits and history of characteristic attacks"
+        },
+        "notes": [
+          "For purposes of this section, characteristic attacks consist of sequential color changes of the digits of one or more extremities lasting minutes to hours, sometimes with pain and paresthesias, and precipitated by exposure to cold or by emotional upsets. These evaluations are for Raynaud's syndrome as a whole, regardless of the number of extremities involved or whether the nose and ears are involved.",
+          "This section is for evaluating Raynaud's syndrome (secondary Raynaud's phenomenon or secondary Raynaud's). For evaluation of Raynaud's disease (primary Raynaud's), see DC 7124."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 390,
@@ -11508,14 +11659,12 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented Raynaud's syndrome",
-          "20": "With symptoms affecting minor digit(s)",
-          "40": "With symptoms affecting major digit(s)",
-          "60": "With two or more major digits affected with characteristic coldness, numbness, and color changes",
-          "100": "With gangrene or impending gangrene"
+          "10": "Attacks without laryngeal involvement lasting one to seven days and occurring two to four times a year",
+          "20": "Attacks without laryngeal involvement lasting one to seven days and occurring five to eight times a year, or; attacks with laryngeal involvement of any duration occurring once or twice a year",
+          "40": "Attacks without laryngeal involvement lasting one to seven days or longer and occurring more than eight times a year, or; attacks with laryngeal involvement of any duration occurring more than twice a year"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 391,
@@ -11530,13 +11679,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With mild symptoms",
-          "40": "With moderate symptoms",
-          "60": "With definite symptoms and objective findings",
-          "100": "With gangrene of toes"
-        }
+          "10": "Characteristic attacks that occur less than daily but at least three times a week and that respond to treatment",
+          "30": "Characteristic attacks that occur daily or more often but that respond to treatment",
+          "60": "Characteristic attacks that occur more than once a day, last an average of more than two hours each, and respond poorly to treatment, but that do not restrict most routine daily activities",
+          "100": "Characteristic attacks that occur more than once a day, last an average of more than two hours each, respond poorly to treatment, and that restrict most routine daily activities"
+        },
+        "notes": [
+          "For purposes of this section, a characteristic attack of erythromelalgia consists of burning pain in the hands, feet, or both, usually bilateral and symmetrical, with increased skin temperature and redness, occurring at warm ambient temperatures. These evaluations are for the disease as a whole, regardless of the number of extremities involved."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 392,
@@ -11555,15 +11707,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "20": "With mild symptoms",
-          "40": "With moderate symptoms",
-          "60": "With moderately severe symptoms",
-          "100": "With marked symptoms interfering with occupation"
-        }
+          "0": "With the following findings attributed to venous disease: Asymptomatic palpable or visible varicose veins",
+          "10": "With the following findings attributed to venous disease: Intermittent edema of extremity or aching and fatigue in leg after prolonged standing or walking, with symptoms relieved by elevation of extremity or compression hosiery",
+          "20": "With the following findings attributed to venous disease: Persistent edema, incompletely relieved by elevation of extremity, with or without beginning stasis pigmentation or eczema",
+          "40": "With the following findings attributed to venous disease: Persistent edema and stasis pigmentation or eczema, with or without intermittent ulceration",
+          "60": "With the following findings attributed to venous disease: Persistent edema or subcutaneous induration, stasis pigmentation or eczema, and persistent ulceration",
+          "100": "With the following findings attributed to venous disease: Massive board-like edema with constant pain at rest"
+        },
+        "ratedUnder": "Evaluate under diagnostic code 7121.",
+        "notes": [
+          "These evaluations are for involvement of a single extremity. If more than one extremity is involved, evaluate each extremity separately and combine (under § 4.25), using the bilateral factor (§ 4.26), if applicable."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 393,
@@ -11584,10 +11742,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented post-phlebitic syndrome"
-        }
+          "0": "With the following findings attributed to venous disease: Asymptomatic palpable or visible varicose veins",
+          "10": "With the following findings attributed to venous disease: Intermittent edema of extremity or aching and fatigue in leg after prolonged standing or walking, with symptoms relieved by elevation of extremity or compression hosiery",
+          "20": "With the following findings attributed to venous disease: Persistent edema, incompletely relieved by elevation of extremity, with or without beginning stasis pigmentation or eczema",
+          "40": "With the following findings attributed to venous disease: Persistent edema and stasis pigmentation or eczema, with or without intermittent ulceration",
+          "60": "With the following findings attributed to venous disease: Persistent edema or subcutaneous induration, stasis pigmentation or eczema, and persistent ulceration",
+          "100": "With the following findings attributed to venous disease: Massive board-like edema with constant pain at rest"
+        },
+        "notes": [
+          "These evaluations are for involvement of a single extremity. If more than one extremity is involved, evaluate each extremity separately and combine (under § 4.25), using the bilateral factor (§ 4.26), if applicable."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 394,
@@ -11609,10 +11775,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With cold sensitivity residual following cold injury"
-        }
+          "10": "With the following in affected parts: Arthralgia or other pain, numbness, or cold sensitivity",
+          "20": "With the following in affected parts: Arthralgia or other pain, numbness, or cold sensitivity plus one of the following: Tissue loss, nail abnormalities, color changes, locally impaired sensation, hyperhidrosis, anhydrosis, X-ray abnormalities (osteoporosis, subarticular punched-out lesions, or osteoarthritis), atrophy or fibrosis of the affected musculature, flexion or extension deformity of distal joints, volar fat pad loss in fingers or toes, avascular necrosis of bone, chronic ulceration, carpal or tarsal tunnel syndrome",
+          "30": "With the following in affected parts: Arthralgia or other pain, numbness, or cold sensitivity plus two or more of the following: Tissue loss, nail abnormalities, color changes, locally impaired sensation, hyperhidrosis, anhydrosis, X-ray abnormalities (osteoporosis, subarticular punched-out lesions, or osteoarthritis), atrophy or fibrosis of the affected musculature, flexion or extension deformity of distal joints, volar fat pad loss in fingers or toes, avascular necrosis of bone, chronic ulceration, carpal or tarsal tunnel syndrome"
+        },
+        "notes": [
+          "Separately evaluate amputations of fingers or toes, and complications such as squamous cell carcinoma at the site of a cold injury scar or peripheral neuropathy, under other diagnostic codes. Separately evaluate other disabilities diagnosed as the residual effects of cold injury, such as Raynaud's syndrome (which is otherwise known as secondary Raynaud's phenomenon), muscle atrophy, etc., unless they are used to support an evaluation under diagnostic code 7122.",
+          "Evaluate each affected part (e.g., hand, foot, ear, nose) separately and combine the ratings in accordance with §§ 4.25 and 4.26."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 395,
@@ -11640,12 +11812,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With mild symptoms",
-          "40": "With moderate symptoms",
-          "60": "With severe symptoms"
-        }
+          "100": "Soft tissue sarcoma (of vascular origin)"
+        },
+        "notes": [
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 396,
@@ -11654,7 +11827,8 @@
       "aliases": [
         "raynaud's disease (primary",
         "RD(R",
-        "raynaud's disease (primary raynaud's)"
+        "raynaud's disease (primary raynaud's)",
+        "Raynaud's disease"
       ],
       "searchTerms": [
         "disease",
@@ -11662,7 +11836,8 @@
         "raynaud's disease (primary raynaud's)",
         "raynaud's",
         "cardiovascular heart",
-        "7124"
+        "7124",
+        "Raynaud's disease"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11673,9 +11848,14 @@
         "ratings": {
           "0": "Characteristic attacks without trophic change(s)",
           "10": "Characteristic attacks associated with trophic change(s), such as tight, shiny skin"
-        }
+        },
+        "notes": [
+          "For purposes of this section, characteristic attacks consist of intermittent and episodic color changes of the digits of one or more extremities, lasting minutes or longer, with occasional pain and paresthesias, and precipitated by exposure to cold or by emotional upsets. These evaluations are for the disease as a whole, regardless of the number of extremities involved or whether the nose and ears are involved.",
+          "Trophic changes include, but are not limited to, skin changes (thinning, atrophy, fissuring, ulceration, scarring, absence of hair) as well as nail changes (clubbing, deformities).",
+          "This section is for evaluating Raynaud's disease (primary Raynaud's). For evaluation of Raynaud's syndrome (also known as secondary Raynaud's phenomenon, or secondary Raynaud's), see DC 7117."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 397,
