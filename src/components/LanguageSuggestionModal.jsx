@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { useLanguage } from "../contexts/LanguageContext";
+import { useLanguage, getOfferedLanguages } from "../contexts/LanguageContext";
 import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
@@ -508,6 +508,8 @@ function useLanguageSuggestionForm(currentLang, language) {
 const LanguageSuggestionModal = ({ isOpen, onClose, onReportBug }) => {
   const { language, getCurrentLanguage } = useLanguage();
   const currentLang = getCurrentLanguage();
+  const offered = getOfferedLanguages();
+  const partlyTranslated = offered.filter((l) => l.partlyTranslated).length;
 
   const {
     languages,
@@ -568,8 +570,9 @@ const LanguageSuggestionModal = ({ isOpen, onClose, onReportBug }) => {
       {/* Footer note */}
       <div className="bg-gray-50 dark:bg-gray-900/50 rounded-xl px-6 py-3">
         <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-          🎖️ Currently supporting 40+ languages • Your suggestion helps veterans
-          worldwide
+          🎖️ The language menu offers {offered.length} languages (
+          {partlyTranslated} only partly translated) • Your suggestion helps
+          veterans worldwide
         </p>
       </div>
     </ResponsiveModal>

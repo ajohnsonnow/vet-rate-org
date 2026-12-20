@@ -241,7 +241,7 @@ html.dark body header[role="banner"] {
 
 /* ============================================
    THEME SYSTEM - Dark Mode & Accessibility
-   Section 508 & WCAG 2.1 AA Compliant
+   Aims at WCAG 2.2 AA; known gaps remain
    ============================================ */
 
 /* Light Mode (Default) - Softer, warmer tones for eye comfort */
@@ -759,7 +759,7 @@ html:not(.dark) .to-blue-50 {
 
 /* ============================================
    COLOR BLIND MODES
-   WCAG 2.1 AA Compliant Color Alternatives
+   Color alternatives aimed at WCAG 2.2 AA contrast
    ============================================ */
 
 /* Protanopia (Red-blind) - Uses Blue/Yellow spectrum */
@@ -1299,7 +1299,7 @@ html.dark .bg-orange-100 {
 
 /* ============================================
    DARK MODE TEXT CONTRAST FIXES
-   Ensuring WCAG 2.1 AA compliant contrast ratios
+   Raising text contrast toward WCAG 2.2 AA
    ============================================ */
 
 /* Blue text - convert to light blue for dark backgrounds */

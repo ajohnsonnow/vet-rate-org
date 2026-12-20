@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { APP_TRANSLATIONS } from "../../contexts/LanguageContext";
 
@@ -27,12 +27,23 @@ const publicHtml = readdirSync(join(ROOT, "public"))
   .filter((name) => name.endsWith(".html"))
   .map((name) => join("public", name));
 
-const FILES = [
-  "README.md",
-  "index.html",
-  "src/components/AccessibilityMenu.jsx",
-  ...publicHtml,
-];
+// Comments in the source count too: they are read as the project's own claim.
+// vaGovRatingParser.js is left out: it matches the text of VA.gov pages and
+// has a pattern for their "508 compliance" notice, which is not a claim.
+function sourceFiles(dir) {
+  return readdirSync(join(ROOT, dir)).flatMap((name) => {
+    const rel = join(dir, name);
+    if (statSync(join(ROOT, rel)).isDirectory()) {
+      return name === "__tests__" ? [] : sourceFiles(rel);
+    }
+    const skip = rel === join("src", "utils", "vaGovRatingParser.js");
+    return /\.(jsx?|css)$/.test(name) && !/\.test\./.test(name) && !skip
+      ? [rel]
+      : [];
+  });
+}
+
+const FILES = ["README.md", "index.html", ...sourceFiles("src"), ...publicHtml];
 
 function claimsIn(text) {
   return text

@@ -1657,7 +1657,6 @@ const MobileMenuHeader = ({ setShowMobileMenu }) => (
       <h2 id="mobile-menu-title" className="text-lg font-bold">
         Menu
       </h2>
-      <p className="text-xs text-white/80">39 Pro Tools</p>
     </div>
     <button
       type="button"
