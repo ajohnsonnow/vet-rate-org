@@ -24750,7 +24750,11 @@
         "peripheral neuropathy",
         "neuropathy",
         "nerve damage",
-        "diabetic neuropathy"
+        "diabetic neuropathy",
+        "complex regional pain syndrome",
+        "CRPS",
+        "reflex sympathetic dystrophy",
+        "RSD"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -24771,7 +24775,7 @@
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "This entry covers peripheral nerve conditions as a group, which have no percentages of their own. Rate under the specific nerve's diagnostic code: paralysis (8510 to 8530), neuritis (8610 to 8630), or neuralgia (8710 to 8730). See 38 CFR §§ 4.123, 4.124 and 4.124a.",
+        "ratedUnder": "This entry covers peripheral nerve conditions as a group, which have no percentages of their own. Rate under the specific nerve's diagnostic code: paralysis (8510 to 8530), neuritis (8610 to 8630), or neuralgia (8710 to 8730). See 38 CFR §§ 4.123, 4.124 and 4.124a. Complex regional pain syndrome (CRPS), also called reflex sympathetic dystrophy (RSD), has no diagnostic code of its own. VA can rate a condition the schedule does not list under a closely related one when the functions affected, the location and the symptoms are closely alike (38 CFR § 4.20). A nerve code is one possibility, not a rule. The code depends on the case.",
         "notes": [
           "The term “incomplete paralysis,” with this and other peripheral nerve injuries, indicates a degree of lost or impaired function substantially less than the type picture for complete paralysis given with each nerve, whether due to varied level of the nerve lesion or to partial regeneration. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree. The ratings for the peripheral nerves are for unilateral involvement; when bilateral, combine with application of the bilateral factor."
         ]

@@ -149,3 +149,26 @@ describe("common names and old codes lead to the current code", () => {
     expect(first.diagnosticCode).toBe(code);
   });
 });
+
+describe("a condition the schedule does not list", () => {
+  it.each([
+    "CRPS",
+    "RSD",
+    "reflex sympathetic dystrophy",
+    "complex regional pain syndrome",
+  ])("%s leads to a pointer that names no code as the rule", (term) => {
+    const results = searchDisabilityData(term, disabilityData);
+    expect(results.map((r) => r.diagnosticCode)).toEqual(["8510-8540"]);
+    const { ratings, ratedUnder } = results[0].ratingCriteria;
+    expect(ratings).toBeUndefined();
+    expect(ratedUnder).toContain(
+      "(CRPS), also called reflex sympathetic dystrophy (RSD), has no diagnostic code of its own",
+    );
+    expect(ratedUnder).toContain("38 CFR § 4.20");
+  });
+
+  it("is not offered as another name for the entry", () => {
+    const { aliases } = entries.find((e) => e.diagnosticCode === "8510-8540");
+    expect(aliases.join(" ")).not.toMatch(/CRPS|RSD|sympathetic|regional/);
+  });
+});

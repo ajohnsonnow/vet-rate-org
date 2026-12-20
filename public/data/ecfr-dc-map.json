@@ -1,9 +1,9 @@
 {
   "meta": {
-    "generatedAt": "2026-12-20T05:55:41.964Z",
+    "generatedAt": "2026-12-20T05:58:38.854Z",
     "source": "src/data/disabilityData.json",
     "conditionCount": 725,
-    "sectionCount": 36,
+    "sectionCount": 37,
     "mappedDcCount": 725
   },
   "sections": {
@@ -46,6 +46,7 @@
       "7544",
       "7545"
     ],
+    "4.20": ["8510-8540"],
     "4.25": [
       "5010",
       "5243",
