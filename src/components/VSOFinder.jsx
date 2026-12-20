@@ -9,6 +9,8 @@ import { generateAI, isAnyAIAvailable } from "../utils/unifiedAIService";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { AIStatusBadge } from "./AIModeSelector";
 import VoiceInputButton from "./VoiceInput";
+import CrisisCard from "./CrisisCard";
+import { checkTypedText } from "../utils/crisisWatch";
 
 /**
  * VSOFinder Component
@@ -323,6 +325,7 @@ const AIConsultationPanel = ({
   onAskAI,
   isAIThinking,
   aiResponse,
+  crisisLevel,
 }) => (
   <div className="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl p-6 mb-6 border border-purple-200 dark:border-purple-700">
     <div className="flex items-center gap-3 mb-4">
@@ -370,6 +373,8 @@ const AIConsultationPanel = ({
           </>
         )}
       </button>
+
+      {crisisLevel && <CrisisCard />}
 
       {aiResponse && (
         <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-lg border border-purple-200 dark:border-purple-700">
@@ -637,6 +642,7 @@ const VSOFinderBody = ({
   setAIQuestion,
   isAIThinking,
   aiResponse,
+  crisisLevel,
   onZipCodeChange,
   onOfficialSearch,
   onAISearch,
@@ -661,6 +667,7 @@ const VSOFinderBody = ({
       onAskAI={onAskAI}
       isAIThinking={isAIThinking}
       aiResponse={aiResponse}
+      crisisLevel={crisisLevel}
     />
 
     {error && <VSOErrorDisplay error={error} />}
@@ -766,11 +773,20 @@ function useVSOZipSearch(t) {
  */
 function useVSOAIConsultation(t, setError) {
   const [aiQuestion, setAIQuestion] = useState("");
+  const [crisisLevel, setCrisisLevel] = useState(null);
   const [aiResponse, setAIResponse] = useState(null);
   const [isAIThinking, setIsAIThinking] = useState(false);
 
   const handleAIQuestion = async () => {
     if (!aiQuestion.trim()) return;
+
+    const level = checkTypedText(aiQuestion, "vso-finder");
+    setCrisisLevel(level);
+    if (level === "page") {
+      setError(null);
+      setAIResponse(null);
+      return;
+    }
 
     if (!isAnyAIAvailable()) {
       setError(t("vsoFinder", "aiRequiresKey"));
@@ -784,6 +800,7 @@ function useVSOAIConsultation(t, setError) {
       // ADR-009: "context" - the veteran's own typed question only.
       const response = await generateAI(buildVSOAdvisorPrompt(aiQuestion), {
         dataClass: AI_DATA_CLASS.CONTEXT,
+        skipCrisisCheck: true, // Checked above
       });
 
       // generateAI returns { text, mode } object - extract the text content
@@ -808,6 +825,7 @@ function useVSOAIConsultation(t, setError) {
     setAIQuestion,
     aiResponse,
     isAIThinking,
+    crisisLevel,
     handleAIQuestion,
   };
 }
@@ -832,6 +850,7 @@ const VSOFinder = ({ onClose, onReportBug }) => {
     setAIQuestion,
     aiResponse,
     isAIThinking,
+    crisisLevel,
     handleAIQuestion,
   } = useVSOAIConsultation(t, setError);
 
@@ -867,6 +886,7 @@ const VSOFinder = ({ onClose, onReportBug }) => {
         setAIQuestion={setAIQuestion}
         isAIThinking={isAIThinking}
         aiResponse={aiResponse}
+        crisisLevel={crisisLevel}
         onZipCodeChange={handleZipCodeChange}
         onOfficialSearch={handleOfficialSearch}
         onAISearch={handleAISearch}

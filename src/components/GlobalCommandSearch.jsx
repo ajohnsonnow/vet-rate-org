@@ -19,6 +19,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import useFocusTrap from "../hooks/useFocusTrap";
 import { getAllConditions } from "../services/knowledgeQuery";
+import CrisisWatch from "./CrisisWatch";
 
 // Extract diagnostic codes from disability data for quick search
 const diagnosticCodes = getAllConditions().map((d) => ({
@@ -238,41 +239,46 @@ function CommandSearchInputBar({
   isTbiComfort,
 }) {
   return (
-    <div
-      className={`flex items-center gap-3 p-4 border-b ${isDark || isTbiComfort ? "border-gray-700" : "border-slate-200"}`}
-    >
-      <svg
-        className={`w-5 h-5 ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-400"}`}
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
+    <>
+      <div
+        className={`flex items-center gap-3 p-4 border-b ${isDark || isTbiComfort ? "border-gray-700" : "border-slate-200"}`}
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-        />
-      </svg>
-      <input
-        ref={inputRef}
-        type="text"
-        value={query}
-        onChange={(e) => onQueryChange(e.target.value)}
-        onKeyDown={onKeyDown}
-        placeholder="Search tools, conditions, or diagnostic codes (e.g., 5237)"
-        className={`
+        <svg
+          className={`w-5 h-5 ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-400"}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder="Search tools, conditions, or diagnostic codes (e.g., 5237)"
+          className={`
           flex-1 bg-transparent text-lg outline-none
           ${isDark || isTbiComfort ? "text-white placeholder-gray-500" : "text-slate-900 placeholder-slate-400"}
         `}
-        aria-label="Search query"
-      />
-      <kbd
-        className={`hidden sm:inline-block px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-800 text-gray-400" : "bg-slate-100 text-slate-500"}`}
-      >
-        ESC
-      </kbd>
-    </div>
+          aria-label="Search query"
+        />
+        <kbd
+          className={`hidden sm:inline-block px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-800 text-gray-400" : "bg-slate-100 text-slate-500"}`}
+        >
+          ESC
+        </kbd>
+      </div>
+      <div className="px-4">
+        <CrisisWatch text={query} source="command-search" />
+      </div>
+    </>
   );
 }
 
