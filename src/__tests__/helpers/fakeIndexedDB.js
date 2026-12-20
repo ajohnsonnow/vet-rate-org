@@ -20,6 +20,10 @@ function finishTransaction(tx, control) {
       "The quota has been exceeded.",
       "QuotaExceededError",
     );
+    for (const [records, before] of tx.before) {
+      records.clear();
+      for (const [key, value] of before) records.set(key, value);
+    }
     tx.onabort?.();
     return;
   }
@@ -37,6 +41,11 @@ function makeRequest(run, tx, stalls, control) {
     if (tx.pending === 0) queueMicrotask(() => finishTransaction(tx, control));
   });
   return request;
+}
+
+// An aborted transaction leaves every store as it was.
+function rememberBefore(tx, records) {
+  if (!tx.before.has(records)) tx.before.set(records, [...records]);
 }
 
 function makeStore(records, tx, control) {
@@ -58,6 +67,7 @@ function makeStore(records, tx, control) {
     put: (value, key) =>
       makeRequest(
         () => {
+          rememberBefore(tx, records);
           tx.wrote = true;
           const recordKey = key ?? value.id;
           if (!control.quotaFull) {
@@ -69,9 +79,42 @@ function makeStore(records, tx, control) {
         writes,
         control,
       ),
+    add: (value) =>
+      makeRequest(
+        () => {
+          rememberBefore(tx, records);
+          tx.wrote = true;
+          const numbers = [...records.keys()].filter(Number.isInteger);
+          const id = value.id ?? Math.max(0, ...numbers) + 1;
+          if (!control.quotaFull) {
+            records.set(id, structuredClone({ ...value, id }));
+          }
+          return id;
+        },
+        tx,
+        writes,
+        control,
+      ),
     delete: (key) =>
-      makeRequest(() => records.delete(key) && undefined, tx, writes, control),
-    clear: () => makeRequest(() => records.clear(), tx, writes, control),
+      makeRequest(
+        () => {
+          rememberBefore(tx, records);
+          records.delete(key);
+        },
+        tx,
+        writes,
+        control,
+      ),
+    clear: () =>
+      makeRequest(
+        () => {
+          rememberBefore(tx, records);
+          records.clear();
+        },
+        tx,
+        writes,
+        control,
+      ),
   };
 }
 
@@ -83,7 +126,7 @@ function makeConnection(name, stores, control) {
       return { createIndex: () => {} };
     },
     transaction: (names) => {
-      const tx = { pending: 0 };
+      const tx = { pending: 0, before: new Map() };
       const inScope = Array.isArray(names) ? names : [names];
       tx.objectStore = (name) => {
         if (!inScope.includes(name)) throw new Error("store not in scope");
@@ -127,7 +170,26 @@ export function createFakeIndexedDB() {
         if (isNew) databases.set(name, new Map());
         request.result = makeConnection(name, databases.get(name), control);
         control.onConnection?.(request.result, name);
-        if (isNew) request.onupgradeneeded?.({ target: request });
+        if (isNew) {
+          let aborted = false;
+          request.transaction = { abort: () => (aborted = true) };
+          request.onupgradeneeded?.({ target: request });
+          if (aborted) {
+            databases.delete(name);
+            request.error = new DOMException("Aborted.", "AbortError");
+            request.onerror?.({ preventDefault() {} });
+            return;
+          }
+        }
+        request.onsuccess?.();
+      });
+      return request;
+    },
+    databases: async () => [...databases.keys()].map((name) => ({ name })),
+    deleteDatabase: (name) => {
+      const request = {};
+      queueMicrotask(() => {
+        databases.delete(name);
         request.onsuccess?.();
       });
       return request;

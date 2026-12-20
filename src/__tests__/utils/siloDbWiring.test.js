@@ -18,6 +18,7 @@ const SHARED_OPEN_SITES = [
 ];
 const PER_VETERAN_OPEN_SITES = [
   "utils/autoBackup.js",
+  "utils/backupStores.js",
   "utils/bugReportStorage.js",
   "utils/featureRequestStorage.js",
   "utils/myPacketManager.js",
