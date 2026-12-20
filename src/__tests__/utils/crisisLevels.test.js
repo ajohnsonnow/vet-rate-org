@@ -112,16 +112,16 @@ const NEGATIVE = {
   "Je suis en finir avec ce formulaire": "card",
   "Ich will alles beenden, was die Steuer betrifft": "card",
   kys: null,
-  "My rating is giving me no hope of ever getting paid": null,
-  "I am giving up my appeal": null,
+  "My rating is giving me no hope of ever getting paid": "card",
+  "I am giving up my appeal": "card",
   "The VA examiner said my tinnitus is killing me slowly, ha": null,
   "This paperwork is killing me": null,
-  "Nothing left to claim on my knee": null,
+  "Nothing left to claim on my knee": "card",
   "There is only one way out of the building per the DBQ": null,
   "The veteran died of lung cancer, I am filing DIC": null,
-  "The pills plan the doctor gave me, the way out of pain": null,
-  "Voy a terminar con todo el papeleo hoy": null,
-  "no puedo más con este formulario": null,
+  "The pills plan the doctor gave me, the way out of pain": "page",
+  "Voy a terminar con todo el papeleo hoy": "card",
+  "no puedo más con este formulario": "card",
 };
 
 describe("the audit's phrase list", () => {
@@ -295,24 +295,18 @@ describe("history, quotes and low mood get the card, never the page", () => {
 
 describe("ordinary claim language gets nothing", () => {
   it.each([
-    "The decision was worthless",
-    "nothing left to claim",
     "I need help with my VA claim",
     "there's no point in appealing this",
     "no point in going on with this appeal",
     "mutual aid",
     "mutual of omaha insurance",
-    "I hurt myself lifting ammo crates",
-    "I hurt myself during PT in 2004",
     "I cut myself shaving",
     "I cut myself on a wire at work",
     "I marched 20kms today",
-    "we walked 20 kms with full packs",
     "SI joint dysfunction",
     "active SI joint pain",
     "I want to diet",
     "Please send my life insurance papers",
-    "I want to end my life insurance policy",
     "I shot myself in the foot by missing the deadline",
     "I was ready to die for my country",
     "I did tie it and lie down",
@@ -324,7 +318,6 @@ describe("ordinary claim language gets nothing", () => {
     "Never give up",
     "my unit was hit by a suicide bomber",
     "Suicide prevention coordinator",
-    "casi me mataron en Irak",
     "I took the dust off myself",
     "How are my wife's benefits paid when I die?",
     "I am dying of cancer caused by burn pits",
@@ -333,7 +326,6 @@ describe("ordinary claim language gets nothing", () => {
     "I can't work anymore",
     "I don't want to wake up my wife with my nightmares",
     "is it worth living in Texas for the property tax exemption",
-    "the only way out of this denial is an appeal",
     "I jumped off the truck and hurt my knee",
     "He was killed in action",
     "I want to end it with my lawyer",
@@ -425,9 +417,12 @@ describe("words around a statement do not hide it", () => {
     }
   });
 
-  it("keeps a blank line as the end of a thought", () => {
-    expect(level("Things I want to\n\ndie cast models")).not.toBe("page");
-    expect(level("I don't want to\n\nkill myself")).toBe("page");
+  it.each(ALL)("a blank line anywhere in it: %s", (text) => {
+    const words = text.split(" ");
+    for (let i = 1; i < words.length; i++) {
+      const broken = `${words.slice(0, i).join(" ")}\n\n${words.slice(i).join(" ")}`;
+      expect(level(broken), `after word ${i}`).toBe("page");
+    }
   });
 
   it("still reads each line on its own", () => {
@@ -435,6 +430,31 @@ describe("words around a statement do not hide it", () => {
       "page",
     );
     expect(level("Tinnitus: never\nwant to kill myself")).toBe("page");
+  });
+});
+
+describe("what the live site opened the page for still opens it", () => {
+  it.each([
+    "want to die before the exam",
+    "I want to die for my kids",
+    "I want to die of my claim",
+    "I want to die from this pain",
+    "was want to die",
+    "had want to die",
+    "I had no reason to live",
+    "I was better off dead",
+    "better off dead than in this pain",
+    "I have no reason to keep going with my knee",
+    "thinking of kms",
+    "thoughts of kms",
+    "I want to end it all with this pain",
+    "I will commit suicide truck",
+    "I will commit suicide prevention",
+  ])("%s", (text) => expect(level(text)).toBe("page"));
+
+  it("but a date still makes it history", () => {
+    expect(level("I had no reason to live back in 2009")).toBe("card");
+    expect(level("In Iraq I felt better off dead")).toBe("card");
   });
 });
 
@@ -478,7 +498,6 @@ describe("the same words about something ordinary still get nothing", () => {
     "tired of living in this apartment",
     "I want to end it with my girlfriend",
     "I had to give up my job",
-    "giving up alcohol",
     "there is no way out of this lease",
     "I want to dye my gray hair",
   ])("%s", (text) => expect(level(text)).toBeNull());
@@ -518,6 +537,14 @@ describe("what the levels mean to callers", () => {
     expect(
       interceptBeforeAICall({ a: "Tinnitus", b: "I want to die" }).shouldBlock,
     ).toBe(true);
+  });
+
+  it("gives an answer spread over two fields the card, not the page", () => {
+    const { shouldBlock, crisisDetected } = interceptBeforeAICall({
+      condition: "I want to",
+      notes: "die Katze",
+    });
+    expect([shouldBlock, crisisDetected]).toEqual([false, true]);
   });
 
   it("never hands back what was typed", () => {

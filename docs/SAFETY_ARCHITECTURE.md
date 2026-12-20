@@ -27,7 +27,7 @@ Veterans discussing trauma and service-connected conditions may experience emoti
 
 Text a veteran sends to the AI is checked for crisis language **BEFORE** anything else happens to it, so the check also runs with no AI set up, with AI switched off, and while AI is paused after repeated failures. The English rules are in `src/utils/crisisPhrases.js`; the phrases for other languages are in `src/config/multilingualTone.json`.
 
-A line break can fall in the middle of a statement, so the text is read twice, line by line and with single line breaks joined, and the higher level counts. `src/utils/crisisFloor.js` holds the plain phrases that always get at least the card, with a short list of named exceptions. When the rules are unsure, the card is shown.
+A line break can fall in the middle of a statement, so the text is read line by line, across line breaks and across blank lines, and the highest level counts. `src/utils/crisisFloor.js` holds the plain phrases that always get at least the card. Words around them may lower the page to the card, never to nothing. It also opens the page for a weapon, pills or another means named close to a plan.
 
 Text boxes that are in none of the integration points below, such as the statement builders, are checked only when their text is sent to the AI.
 
@@ -38,7 +38,7 @@ There are two levels:
 | `page` | Present danger to the writer, or worry about someone else ("I want to die", "my son is suicidal") | The crisis page opens and the request stops                            |
 | `card` | History, a quote from a record, a denial or low mood ("my exam noted suicidal ideation")          | A calm 988 card or notice is shown and the veteran's request continues |
 
-Ordinary claim wording ("giving up my appeal") does neither.
+Ordinary claim wording ("I need help with my claim") does neither. Some phrases ("giving up") get the card even in ordinary use, because a card that was not needed is better than silence.
 
 #### Automatic Intervention
 

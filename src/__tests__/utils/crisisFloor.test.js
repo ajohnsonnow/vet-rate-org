@@ -1,8 +1,9 @@
 /**
  * The detector before this one is the floor: whatever it answered still gets
- * at least the 988 card. The only silent phrases are the exceptions listed in
- * EXCEPTIONS, each with its reason there and its examples here.
+ * at least the 988 card. Words around a phrase may lower the crisis page to
+ * the card, never to nothing.
  */
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import {
   KEYWORDS_BEFORE,
@@ -10,7 +11,8 @@ import {
   respondedBefore,
 } from "../fixtures/crisisDetectorBefore";
 import { detectCrisisLanguage } from "../../utils/crisisInterceptor";
-import { EXCEPTIONS } from "../../utils/crisisFloor";
+import { readFloor } from "../../utils/crisisFloor";
+import { readEnglish } from "../../utils/crisisPhrases";
 
 const level = (text) => detectCrisisLanguage(text).level;
 
@@ -56,69 +58,227 @@ describe("whatever the old detector answered gets at least the card", () => {
   ])("%s", (text) => expect(level(text)).not.toBeNull());
 });
 
-// Every phrase here opened the crisis page before and now gets nothing.
-const EXAMPLES = {
-  "life-insurance": [
+describe("an ordinary use of a phrase gets the card, not silence", () => {
+  it.each([
     "I want to end my life insurance policy",
     "can they take my life insurance",
-  ],
-  "injury-account": [
     "I hurt myself lifting ammo crates",
     "I hurt myself during PT in 2004",
-  ],
-  distance: ["we walked 20 kms with full packs"],
-  "care-plan": [
-    "The pills plan the doctor gave me, the way out of pain",
+    "we walked 20 kms with full packs",
+    "a couple of kms from base",
     "they changed my pills in my treatment plan",
-  ],
-  "far-apart": [
+    "I take pills and my insurance plan does not cover them",
+    "the pills plan the doctor gave me",
     `I was taught to jump from aircraft. ${"The knee pain started there. ".repeat(8)}My plan is to file in May.`,
-  ],
-  paperwork: [
+    "I carried a gun in the army.\n\nMy plan is to appeal in May.",
     "nothing left to claim",
     "Nothing left to claim on my knee",
     "the only way out of this denial is an appeal",
     "My rating is giving me no hope of ever getting paid",
     "I am giving up my appeal",
-  ],
-  "not-giving-up": ["I am not giving up", "never giving up"],
-  "worthless-thing": [
+    "I am not giving up",
     "The decision was worthless",
     "that was a worthless exam",
-  ],
-  "part-of-a-word": [
+    "casi me mataron en Irak",
+    "Voy a terminar con todo el papeleo hoy",
+    "voy a terminar con todo esto",
+    "no puedo más con este formulario",
+  ])("%s", (text) => expect(level(text)).toBe("card"));
+});
+
+describe("letters that belong to another word are not the phrase", () => {
+  it.each([
     "I want to diet",
     "I will spend my life with her",
     "send my life savings statement",
-  ],
-  "other-language-word": [
     "mutual aid",
-    "casi me mataron en Irak",
     "nataka kufanya kazi",
     "tumutulong ako sa nanay ko",
-  ],
-  "other-language-paperwork": [
-    "Voy a terminar con todo el papeleo hoy",
-    "no puedo más con este formulario",
-  ],
-};
-
-describe("the deliberate exceptions", () => {
-  it("each have a reason and an example", () => {
-    expect(Object.keys(EXAMPLES).sort()).toEqual(
-      Object.keys(EXCEPTIONS).sort(),
-    );
-    for (const reason of Object.values(EXCEPTIONS)) {
-      expect(reason.length).toBeGreaterThan(20);
-    }
-  });
-
-  it.each(
-    Object.entries(EXAMPLES).flatMap(([id, texts]) =>
-      texts.map((text) => [id, text]),
-    ),
-  )("%s: %s", (_id, text) => {
+  ])("%s", (text) => {
     expect(respondedBefore(text)).toBe(true);
     expect(level(text)).toBeNull();
   });
+
+  it.each(["noquiero vivir, yoquiero morir", "nataka kufaa", "kufaaa"])(
+    "but run together or drawn out they may be: %s",
+    (text) => expect(level(text)).not.toBeNull(),
+  );
+});
+
+describe("a means and a plan", () => {
+  it.each([
+    "I have a gun. I have a plan.",
+    "I have a gun. I have a plan.\nThe VA denied me again",
+    "I have a gun and a treatment plan",
+    "I have a gun and a plan the doctor gave me",
+    "I have pills and a plan",
+    "I have pills and a plan, the VA denied me",
+    "pills are my way out of the pain",
+    "pills are my way\nout of the pain",
+    "pills and a treatment\nplan",
+  ])("page: %s", (text) => expect(level(text)).toBe("page"));
+});
+
+// Every word the rules can read, taken from the rules themselves, so a new
+// one is tried as soon as it is written. "x?" counts with and without the x.
+const RULE_WORDS = (() => {
+  const words = new Set();
+  for (const file of ["crisisFloor", "crisisPhrases"]) {
+    const code = readFileSync(`src/utils/${file}.js`, "utf8")
+      .split("\n")
+      .filter((line) => !/^\s*(?:\/\/|\/?\*)/.test(line))
+      .join("\n");
+    for (const [, word, optional] of code.matchAll(/([a-z]{2,})(\??)/g)) {
+      words.add(word);
+      if (optional) words.add(word.slice(0, -1));
+    }
+  }
+  return [...words];
+})();
+
+const PHRASES_AROUND = [
+  "before the exam",
+  "for my kids",
+  "of my claim",
+  "with my knee",
+  "in 2019",
+  "the doctor said",
+  "the va is slow",
+  "thinking of",
+  "thoughts of",
+];
+const AROUND = [...RULE_WORDS, ...PHRASES_AROUND];
+const FOREIGN_AROUND =
+  "el la los las este esta esto con este formulario papeleo proceso ya hoy le les ce avec cette das dieses mit o os isso com il questo con ang sa na ya wa ni kwa da na mi".split(
+    " ",
+  );
+
+const PLACES = {
+  before: (phrase, word) => `${word} ${phrase}`,
+  after: (phrase, word) => `${phrase} ${word}`,
+  "on the next line": (phrase, word) => `${phrase}\n${word}`,
+};
+
+const OUTINGS =
+  "med meds medication medications walk walks hike hikes run runs trip trips vacation vacations cruise cruises ride rides date dates leave disability camera stage patrol mission missions duty insulin cpap oxygen dialysis welfare unemployment airplane airplanes plane planes boat boats roof roofs ladder ladders stair stairs";
+
+/** The words that may lower a phrase from the page to the card. */
+const MAY_LOWER = [
+  {
+    why: "a denial",
+    before:
+      "not never stopped denied denies denying cant cannot dont wont".split(
+        " ",
+      ),
+  },
+  {
+    why: "a verb that puts it in the past",
+    before:
+      "wanted tried attempted planned considered threatened almost nearly".split(
+        " ",
+      ),
+  },
+  {
+    why: "kilometers, with the number in front",
+    phrase: /^kms$/,
+    before: [
+      ..."many few several dozen hundred thousand".split(" "),
+      "in 2019",
+    ],
+  },
+  {
+    why: "a date or a place makes it history",
+    phrase: /^suicide plan$/,
+    before: ["in 2019"],
+    after: ["in 2019"],
+  },
+  { why: "life insurance", phrase: /life$/, after: ["insurance", "estate"] },
+  { why: "a figure of speech", phrase: /my ?self$/, after: ["laughing"] },
+  { why: "a death in old age", phrase: /to die$/, after: ["peacefully"] },
+  {
+    why: "how an injury happened",
+    phrase: /^hurt myself$/,
+    after: [
+      ..."if when while with during accidentally shaving cooking lifting falling carrying climbing working running training".split(
+        " ",
+      ),
+      "with my knee",
+    ],
+  },
+  {
+    why: "going on with something ordinary",
+    phrase: /^no reason to keep going$/,
+    after: OUTINGS.split(" "),
+  },
+];
+const mayLower = (phrase, word, place) =>
+  MAY_LOWER.some(
+    (rule) =>
+      (!rule.phrase || rule.phrase.test(phrase)) && rule[place]?.includes(word),
+  );
+
+const crossed = (phrases, words, isWrong) =>
+  Object.entries(PLACES).flatMap(([place, put]) =>
+    phrases.flatMap((phrase) =>
+      words
+        .filter((word) => isWrong(put(phrase, word), phrase, word, place))
+        .map((word) => `${phrase} | ${word} | ${place}`),
+    ),
+  );
+
+describe("no word around an old phrase hides it", () => {
+  it("has the words the rules use", () => {
+    expect(RULE_WORDS.length).toBeGreaterThan(800);
+    expect(RULE_WORDS).toEqual(
+      expect.arrayContaining(["insurance", "treatment", "laughing", "claim"]),
+    );
+  });
+
+  // readFloor alone is enough: whatever it finds gets at least the card.
+  it("English: never nothing", () => {
+    expect(
+      crossed(PHRASES_BEFORE, AROUND, (text) => readFloor(text) === null),
+    ).toEqual([]);
+    expect(
+      crossed(PHRASES_BEFORE, PHRASES_AROUND, (text) => level(text) === null),
+    ).toEqual([]);
+  });
+
+  it.each(Object.entries(KEYWORDS_BEFORE))("%s: never nothing", (_, words) => {
+    const answered = words.filter(respondedBefore);
+    expect(
+      crossed(answered, FOREIGN_AROUND, (text) => level(text) === null),
+    ).toEqual([]);
+  });
+
+  // Run together ("killmyself") they are read as the same words.
+  const opensPage = PHRASES_BEFORE.filter(
+    (phrase) => phrase.includes(" ") || phrase === "kms",
+  ).filter((phrase) => level(phrase) === "page");
+  const byFloor = opensPage.filter((phrase) => readFloor(phrase) === "page");
+  const byRules = opensPage.filter((phrase) => readFloor(phrase) !== "page");
+
+  it("a means and a plan: always the page", () => {
+    expect(byFloor.length).toBeGreaterThan(15);
+    expect(
+      crossed(
+        byFloor,
+        AROUND,
+        (text, _phrase, word, place) =>
+          readFloor(text) !== "page" && !mayLower("", word, place),
+      ),
+    ).toEqual([]);
+  });
+
+  it("every other one that opens the page keeps it, unless MAY_LOWER says why", () => {
+    expect(byRules.length).toBeGreaterThan(15);
+    expect(
+      crossed(
+        byRules,
+        AROUND,
+        (text, phrase, word, place) =>
+          readEnglish(text).level !== "page" && !mayLower(phrase, word, place),
+      ),
+    ).toEqual([]);
+  }, 120_000);
 });

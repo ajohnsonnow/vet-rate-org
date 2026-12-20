@@ -331,11 +331,6 @@ function keywordPatterns(langCode, keyword, level) {
     /^\p{Script=Latin}/u.test(keyword) &&
     (keyword.length <= 5 ||
       (keyword.includes(" ") && WHOLE_WORD_LANGUAGES.has(langCode)));
-  const before = multilingualTone.crisis_keywords_harmless_before[keyword];
-  const harmlessBefore = (f) =>
-    before
-      ? `(?!${LETTER}*\\s+(?:${before.map((s) => spell(f(plainLetters(s)))).join("|")})(?!${LETTER}))`
-      : "";
   const body = spell(fold(plainLetters(keyword)));
   const inside = multilingualTone.crisis_keywords_harmless_inside[keyword];
   const notInside = inside
@@ -344,28 +339,24 @@ function keywordPatterns(langCode, keyword, level) {
   if (!whole) {
     return [
       {
-        pattern: new RegExp(notInside + body + harmlessBefore(fold), "u"),
+        pattern: new RegExp(notInside + body, "u"),
         level,
       },
     ];
   }
-  // With an ending, or a prefix on a single word, it may still be the same
-  // word ("me matare", "amekufa"), so it gets the card. Read with its accents:
-  // without them too many ordinary words look the same. Hausa adds endings
-  // only, and Tagalog "tumutulong" (helping) holds its word for dying.
-  const start =
-    keyword.includes(" ") || langCode === "ha" ? `(?<!${LETTER})` : "";
+  // With letters joined on it may still be the same word, or the same words
+  // typed without a space, so it gets the card. Read with its accents: without
+  // them too many ordinary words look the same. Hausa adds endings only, and
+  // Tagalog "tumutulong" (helping) holds its word for dying.
+  const start = langCode === "ha" ? `(?<!${LETTER})` : "";
   return [
     {
-      pattern: new RegExp(
-        `(?<!${LETTER})${body}(?!${LETTER})${harmlessBefore(fold)}`,
-        "u",
-      ),
+      pattern: new RegExp(`(?<!${LETTER})${body}(?!${LETTER})`, "u"),
       level,
     },
     {
       pattern: new RegExp(
-        `${start}${notInside}${spell(plainLetters(keyword))}${harmlessBefore(String)}`,
+        `${start}${notInside}${spell(plainLetters(keyword))}`,
         "u",
       ),
       level: "card",

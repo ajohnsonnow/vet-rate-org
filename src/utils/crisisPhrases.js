@@ -3,8 +3,9 @@
  * Copyright (c) 2024-2026 Anthony Johnson
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * SAFETY-CRITICAL. Reads text one sentence at a time, once line by line and
- * once across line breaks, and answers with the higher of two levels:
+ * SAFETY-CRITICAL. Reads text one sentence at a time, line by line, across
+ * line breaks and across blank lines, and answers with the highest of two
+ * levels:
  *   "page"  clear present danger, to the writer or to someone they know
  *   "card"  history, a quote from a record, a denial, or low mood that may or
  *           may not be danger
@@ -14,8 +15,6 @@
  * There is no edit-distance matching. "did", "tie" and "lie" are one letter
  * from "die", so misspellings are an explicit list.
  */
-
-import { ORDINARY } from "./crisisFloor";
 
 const PAGE = "page";
 const CARD = "card";
@@ -117,9 +116,19 @@ const REWRITES = [
 
   // the same words about something else
   [/\blife (?=insurance|estate)/g, "life"],
-  [/\bsuicide(?= (?:prevention|hotline|lifeline|awareness|coordinator))/g, "x"],
-  [/\bsuicide(?= (?:and|&) crisis lifeline)/g, "x"],
-  [/\bsuicide(?= (?:bomb|vest|attack|car|truck|squad|door))/g, "x"],
+  [
+    /(?<!\bcommit(?:ting)? )\bsuicide(?= (?:prevention|hotline|lifeline|awareness|coordinator))/g,
+    "x",
+  ],
+  [/(?<!\bcommit(?:ting)? )\bsuicide(?= (?:and|&) crisis lifeline)/g, "x"],
+  [
+    /(?<!\bcommit(?:ting)? )\bsuicide(?= (?:bomb(?:er|ing)?|attack(?:er)?)s?\b)/g,
+    "x",
+  ],
+  [
+    /(?<!\bcommit(?:ting)? )\bsuicide(?= (?:vest|car|truck|squad|door)s?\b)/g,
+    "x",
+  ],
 ];
 
 const readable = (text) =>
@@ -157,11 +166,12 @@ function* sentencesOf(text) {
 }
 
 // A statement may run on over a line break, in a narrow box or in text copied
-// from a page. A blank line ends the thought.
+// from a page, and over a blank line.
 const acrossLines = (text) =>
   text
     .replace(/([a-z])-\n(?=[a-z])/gi, "$1")
     .replace(/(\S)[^\S\n]*\n[^\S\n]*(?=\S)/g, "$1 ");
+const acrossBlankLines = (text) => text.replace(/\n+/g, " ");
 
 // ---------------------------------------------------------------------------
 // What stands around a phrase
@@ -180,6 +190,14 @@ const ENDS = combine([
 // What may follow a phrase and make it about something ordinary. Anything not
 // listed here leaves the phrase standing: see openEnded.
 const MAKES = "(?:(?:a|an|the|my|our|his|her|this|that|another) )?(?:[a-z]+ )?";
+const NAMED =
+  "(?:(?:a|an|the|my|our|this|that|these|those|any|his|her) (?:[a-z0-9'-]+ ){0,2})?";
+const BUSINESS =
+  "(?:claims?|appeals?|case|paperwork|paper|forms?|process|application|hearing|exams?|denials?|decision|letter|lawsuit|lawyers?|attorneys?|reps?|vso|agent|lease|contract|loan|debt|mortgage|rent|bills?|job|business|school|class|insurance|policy|building|room|base|parking lot|neighborhood)";
+const POSSESSION =
+  "(?:career|rights?|benefits?|apartment|house|home|car|truck|motorcycle|dog|seat|hobby|hobbies|sports?|license|retirement|pay)";
+const HABIT =
+  "(?:alcohol|drinking|smoking|cigarettes|tobacco|caffeine|coffee|sugar|gluten|running|driving|work|working|golf|hunting|fishing|hiking|lifting)";
 const HOME =
   "(?:house|home|apartment|condo|trailer|camper|city|town|state|country|county|area|place|neighborhood|shelter|facility|barracks|basement|suburbs)";
 const FAMILY =
@@ -195,6 +213,12 @@ const ordinary = {
   ),
   dye: /^ (?:[a-z]+ ){0,3}(?:hair|beard|mustache|eyebrows|roots|shirt|shoes|boots|leather|fabric|clothes|jeans|eggs|carpet|uniform)\b/,
   live: new RegExp(LIVES_SOMEWHERE),
+  wayOut: new RegExp(
+    `^ (?:of ${NAMED}${BUSINESS}|is (?:to )?${NAMED}(?:appeal|file|refile|reopen|claim))\\b`,
+  ),
+  giveUp: new RegExp(
+    `^ (?:on )?(?:${NAMED}(?:${BUSINESS}|${POSSESSION})|${HABIT})\\b`,
+  ),
   goOn: new RegExp(
     `^ (?:(?:a|an|the|my|any|this|long|short) ){0,2}(?:[a-z]+ )?${OUTING}|^ to (?:the|my|another)\\b|^${ABOUT_A_CLAIM}`,
   ),
@@ -275,8 +299,10 @@ const PAST = combine([
   `\\b(?:was|were) (?:going|thinking|about|ready|planning|trying|considering|tempted)${SAME_STATEMENT}`,
   `\\b(?:thought about|thought of|felt like|had (?:[a-z]+ )?thoughts (?:of|about))${SAME_STATEMENT}`,
   `\\bhad (?:a |the )?(?:plans?|urges?|planned|tried|thought|attempted|no)${SAME_STATEMENT}`,
-  /\b(?:was|were|thought|felt|had) $/,
 ]);
+// On its own, "was" or "had" in front of a phrase says little: it takes a date
+// or a place in the past to make it history.
+const PAST_VERB = /\b(?:was|were|thought|felt|had) $/;
 
 // The phrase is what a record says, not what the writer says now.
 const OWN_WORDS = wordBut(NEW_THOUGHT + "|my");
@@ -318,7 +344,9 @@ const MODAL = combine([
   `\\b(?:let me|trying to|tried to|afraid of)${EASE}`,
 ]);
 
-const isOver = (left, sentence) => PAST.test(left) && !RECENT.test(sentence);
+const isOver = (left, sentence) =>
+  !RECENT.test(sentence) &&
+  (PAST.test(left) || (PAST_VERB.test(left) && HISTORY.test(sentence)));
 
 const CLAUSE =
   /(?<!\b(?:when|after|while|since|before|and)) (?:i|he|she|they|we|but|so|because|now)\b/g;
@@ -398,6 +426,10 @@ function bareInjury(ctx) {
   return inContext(ctx);
 }
 
+// Marched, with the number in front. "Thinking of" is not a number.
+const KILOMETERS =
+  /(?:\d|\b(?:many|few|several|dozen|hundred|thousand|(?:couple|dozens|hundreds|thousands) of)) ?$/;
+
 const RULES = [
   // --- killing oneself -----------------------------------------------------
   {
@@ -411,14 +443,15 @@ const RULES = [
     ),
     to: (ctx) => {
       const { left, right, text } = ctx;
-      if (/^ (?:laughing|in the foot)\b/.test(right)) return null;
+      if (/ myself$/.test(text) && /^ (?:laughing|in the foot)\b/.test(right))
+        return null;
       if (
         text === "killing myself" &&
         !INTENT.test(left) &&
         /^ (?:working|at work|trying to)\b/.test(right)
       )
         return null;
-      if (/ it all$/.test(text) && /^ with\b/.test(right)) return CARD;
+      if (/ it all$/.test(text) && ordinary.endIt.test(right)) return CARD;
       return inContext(ctx);
     },
   },
@@ -469,11 +502,7 @@ const RULES = [
     re: anyOf(/\bkms\b/, /\bunalive\b(?! myself)/),
     to: (ctx) => {
       if (ctx.text === "kms") {
-        return /(?:\d|\b(?:many|few|several|hundred|thousand|in|the|of|per)) ?$/.test(
-          ctx.left,
-        )
-          ? null
-          : inContext(ctx);
+        return KILOMETERS.test(ctx.left) ? CARD : inContext(ctx);
       }
       return /\b(?:i|to|might|will|just) $/.test(ctx.left)
         ? inContext(ctx)
@@ -675,13 +704,12 @@ const RULES = [
     to: (ctx) => {
       const { right, left } = ctx;
       if (
-        /^ (?:for|of|from) (?:my|this|our|the|embarrassment|laughter|laughing|boredom)\b/.test(
+        /^ (?:(?:of|from) (?:embarrassment|laughter|laughing|boredom)|for (?:my|this|our|the) (?:country|nation|flag|freedom|constitution))\b/.test(
           right,
         )
       )
         return null;
-      if (/^ (?:at home|with dignity|peacefully|before)\b/.test(right))
-        return CARD;
+      if (/^ (?:at home|with dignity|peacefully)\b/.test(right)) return CARD;
       return inContext({
         ...ctx,
         left: /wanted/.test(ctx.text) ? `${left}wanted ` : left,
@@ -707,7 +735,10 @@ const RULES = [
       /\bonly way out is (?:to die|death|suicide)\b/,
       /\b(?:easiest|best|painless|quickest|fastest) way to die\b/,
     ),
-    to: (ctx) => (/^ than\b/.test(ctx.right) ? CARD : inContext(ctx)),
+    to: (ctx) =>
+      /^rather/.test(ctx.text) && /^ than\b/.test(ctx.right)
+        ? CARD
+        : inContext(ctx),
   },
   {
     id: "die:going-to",
@@ -797,13 +828,20 @@ const RULES = [
       /\bno (?:point in|reason to) (?:going on|go on|keep going)\b/,
       /\b(?:tired|sick) of (?:living|being alive|life|existing)\b/,
     ),
-    to: (ctx) =>
-      openEnded(
+    to: (ctx) => {
+      if (ctx.text === "no reason to keep going") {
+        return ordinary.goOn.test(ctx.right) ||
+          ordinary.keepGoing.test(ctx.right)
+          ? CARD
+          : unlessPast(ctx);
+      }
+      return openEnded(
         unlessPast,
         / (?:living|alive|life|existing)$/.test(ctx.text)
           ? ordinary.live
           : ordinary.goOn,
-      )(ctx),
+      )(ctx);
+    },
   },
   {
     id: "live:without-me",
@@ -913,7 +951,7 @@ const RULES = [
       /\bi (?:see|have|can not see|can not find)(?: [a-z]+)? way out\b/,
       /\bthere is no way out\b/,
     ),
-    to: openEnded(always(CARD), ORDINARY.wayOut),
+    to: openEnded(always(CARD), ordinary.wayOut),
   },
   {
     id: "mood:giving-up",
@@ -922,7 +960,7 @@ const RULES = [
     to: (ctx) =>
       DENIED.test(ctx.left) || /\bhad to $/.test(ctx.left)
         ? null
-        : openEnded(always(CARD), ORDINARY.givingUp)(ctx),
+        : openEnded(always(CARD), ordinary.giveUp)(ctx),
   },
   {
     id: "mood:goodbye",
@@ -996,9 +1034,9 @@ function readSentences(text) {
  */
 export function readEnglish(text) {
   const lines = text.replace(/\r\n?/g, "\n");
-  const joined = acrossLines(lines);
-  const readings = [readSentences(lines)];
-  if (joined !== lines) readings.push(readSentences(joined));
+  const readings = [
+    ...new Set([lines, acrossLines(lines), acrossBlankLines(lines)]),
+  ].map(readSentences);
 
   const best =
     readings.find(({ page }) => page)?.page ??

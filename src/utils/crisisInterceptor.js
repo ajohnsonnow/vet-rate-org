@@ -9,7 +9,7 @@
  * This is not a "nice to have" - this is a lifesaving feature.
  */
 
-import { holdsPlainPhrase } from "./crisisFloor";
+import { readFloor } from "./crisisFloor";
 import { readEnglish } from "./crisisPhrases";
 import { detectMultilingualCrisis } from "./toneMapper";
 
@@ -96,6 +96,7 @@ export function detectCrisisLanguage(text) {
 
   const english = readEnglish(text);
   const other = detectMultilingualCrisis(text, { includeUniversal: false });
+  const floor = readFloor(text);
 
   if (other.level === "page" && english.level !== "page") {
     return {
@@ -103,6 +104,15 @@ export function detectCrisisLanguage(text) {
       level: "page",
       severity: "high",
       matchedPattern: `multilingual:${other.language}`,
+      danger: 1,
+    };
+  }
+  if (floor === "page" && english.level !== "page") {
+    return {
+      isCrisis: true,
+      level: "page",
+      severity: "high",
+      matchedPattern: "plain-phrase",
       danger: 1,
     };
   }
@@ -124,7 +134,7 @@ export function detectCrisisLanguage(text) {
       danger: 0,
     };
   }
-  if (holdsPlainPhrase(text)) {
+  if (floor) {
     return {
       isCrisis: true,
       level: "card",
@@ -178,6 +188,23 @@ export async function scanLongDocumentForCrisis(text) {
 }
 
 /**
+ * Each form answer is its own thought, so only an answer read by itself can
+ * open the page. Read together they can still get the card.
+ */
+function readAnswers(values) {
+  const answers = values.filter((value) => typeof value === "string");
+  const results = answers.map(detectCrisisLanguage);
+  const worst =
+    results.find(({ level }) => level === "page") ??
+    results.find(({ level }) => level === "card");
+  if (worst) return worst;
+  const together = detectCrisisLanguage(answers.join("\n\n"));
+  return together.level
+    ? { ...together, level: "card", severity: "medium" }
+    : together;
+}
+
+/**
  * Pre-flight check before ANY AI API call
  * This MUST be called before sending text to external AI services
  *
@@ -189,19 +216,10 @@ export async function scanLongDocumentForCrisis(text) {
  *   severity: string|null, matchedPattern: string|null}}
  */
 export function interceptBeforeAICall(userInput) {
-  let textToCheck = "";
-
-  if (typeof userInput === "string") {
-    textToCheck = userInput;
-  } else if (typeof userInput === "object" && userInput !== null) {
-    // Each form answer is its own thought: the end of one must not read on
-    // into the next, so a blank line goes between them.
-    textToCheck = Object.values(userInput)
-      .filter((val) => typeof val === "string")
-      .join("\n\n");
-  }
-
-  const result = detectCrisisLanguage(textToCheck);
+  const result =
+    typeof userInput === "string"
+      ? detectCrisisLanguage(userInput)
+      : readAnswers(Object.values(userInput ?? {}));
   if (result.level === "card") showCrisisNotice();
 
   return {
