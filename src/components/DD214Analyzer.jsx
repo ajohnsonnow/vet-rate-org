@@ -50,13 +50,13 @@ import {
   addAward,
   getVeteranProfile,
   updateVeteranProfile,
-  upsertServicePeriod,
   hasPeriodBackedServiceEntry,
   isKnownServiceEntryDate,
   recordServiceEntryDisagreement,
   setServiceEntryDate,
 } from "../utils/veteranProfile";
 import { parseExplicitDate } from "../utils/dateUtils";
+import { upsertConfirmedServicePeriod } from "../utils/servicePeriodImport";
 import {
   extractDD214Fields,
   mergeAIAndRegexResults,
@@ -928,7 +928,7 @@ function _dd214SourceFileName(extractedTexts) {
 // this source; it is only ever compared against a RE-analysis of this
 // same file (upsertServicePeriod's own identity match).
 function _upsertDd214CanonicalPeriod(analysisResult, sourceFileName) {
-  return upsertServicePeriod(
+  return upsertConfirmedServicePeriod(
     {
       serviceStartDate: parseExplicitDate(analysisResult.entryDate),
       serviceEndDate: parseExplicitDate(analysisResult.separationDate),
@@ -968,7 +968,7 @@ function _saveDd214EntryDate(analysisResult, sourceFileName) {
       "DD-214 analysis (multiple DD-214s)",
     );
   }
-  return null;
+  return { id: null, notice: null };
 }
 
 function _saveDd214Awards(awards) {
@@ -1128,10 +1128,10 @@ export function _saveDd214ToProfile(
   meta = {},
   extractedTexts = [],
 ) {
-  if (!_hasAnySelected(selectedFields)) return;
+  if (!_hasAnySelected(selectedFields)) return null;
   const sourceFileName = _dd214SourceFileName(extractedTexts);
   const record = _dd214RecordFromTicks(analysisResult, selectedFields);
-  const periodId = _saveDd214EntryDate(
+  const { id: periodId, notice } = _saveDd214EntryDate(
     { ...record, dd214Count: analysisResult.dd214Count },
     sourceFileName,
   );
@@ -1172,6 +1172,7 @@ export function _saveDd214ToProfile(
     }
     updateVeteranProfile(fieldsToSave);
   }
+  return notice;
 }
 
 // Owner decision (F): identifiers reach the Knowledge Base only when the
@@ -3328,13 +3329,14 @@ function _buildDd214SaveHandlers(state) {
       );
 
       // ── 1. SAVE TO VETERAN PROFILE (existing behavior) ──
-      _saveDd214ToProfile(
+      const periodNotice = _saveDd214ToProfile(
         analysisResult,
         combinedText,
         selectedFields,
         meta,
         extractedTexts,
       );
+      const periodLine = periodNotice ? `\n• ${periodNotice}` : "";
 
       // ── 2. SAVE TO VETERAN KNOWLEDGE BASE (VKB) ──
       // This makes ALL extracted DD214 data available to every AI tool
@@ -3367,7 +3369,7 @@ function _buildDd214SaveHandlers(state) {
       // Success message
       const fieldCount = Object.keys(selectedFields).length;
       alert(
-        `✅ ${t("dd214Analyzer", "dd214DataSaved")}\n• ${t("dd214Analyzer", "serviceHistoryUpdated")}\n• ${analysisResult.awards?.length || 0} ${t("dd214Analyzer", "awardsRecorded")}\n• ${fieldCount} ${t("dd214Analyzer", "profileFieldsImported")}\n• Saved to Knowledge Base (AI-ready)\n• Archived in My Packet`,
+        `✅ ${t("dd214Analyzer", "dd214DataSaved")}\n• ${t("dd214Analyzer", "serviceHistoryUpdated")}\n• ${analysisResult.awards?.length || 0} ${t("dd214Analyzer", "awardsRecorded")}\n• ${fieldCount} ${t("dd214Analyzer", "profileFieldsImported")}\n• Saved to Knowledge Base (AI-ready)\n• Archived in My Packet${periodLine}`,
       );
     } catch (err) {
       console.error("Save error:", err);

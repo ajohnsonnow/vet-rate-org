@@ -16,8 +16,8 @@ import {
   getServiceHistory,
   getVeteranProfile,
   saveDD214Data,
-  upsertServicePeriod,
 } from "./veteranProfile";
+import { upsertConfirmedServicePeriod } from "./servicePeriodImport";
 
 const FIELD_TYPES = {
   branch: "string",
@@ -292,9 +292,10 @@ function checkTypedDates(fields) {
 
 function writeRows(fields, awards, review) {
   let failed = false;
+  let notice = null;
   const period = buildPeriod(fields, review);
   if (period) {
-    const id = upsertServicePeriod(period, {
+    const { id, notice: mergeNotice } = upsertConfirmedServicePeriod(period, {
       sourceDocument: "Pasted DD214 Text",
       confidence: 0.4,
     });
@@ -304,6 +305,7 @@ function writeRows(fields, awards, review) {
       ...(history.unmatchedServiceRecords || []),
     ];
     if (!id || !stored.some((p) => p.id === id)) failed = true;
+    else notice = mergeNotice;
   }
   const dd214Saved = saveDD214Data({
     ...fields,
@@ -317,7 +319,7 @@ function writeRows(fields, awards, review) {
       failed = true;
     }
   }
-  return !failed;
+  return { failed, notice };
 }
 
 /**
@@ -327,19 +329,25 @@ function writeRows(fields, awards, review) {
  * not take is read back and reported in message, never as a success. The
  * pasted text itself is never stored: it can hold an identifier the veteran
  * chose not to save.
- * @returns {{ok: boolean, problems: Object<string,string>, message: string|null}}
+ * @returns {{ok: boolean, problems: Object<string,string>, message: string|null, notice: string|null}}
  */
 export function savePastedDD214Selection(ticked, review) {
   const { awards = [], ...typed } = onlyReadValues(ticked);
   if (Object.keys(typed).length === 0 && awards.length === 0) {
-    return { ok: false, problems: {}, message: null };
+    return { ok: false, problems: {}, message: null, notice: null };
   }
   const { values: fields, problems } = checkTypedDates(typed);
   if (Object.keys(problems).length > 0) {
-    return { ok: false, problems, message: null };
+    return { ok: false, problems, message: null, notice: null };
   }
-  if (!writeRows(fields, awards, review)) {
-    return { ok: false, problems: {}, message: SAVE_FAILED_MESSAGE };
+  const { failed, notice } = writeRows(fields, awards, review);
+  if (failed) {
+    return {
+      ok: false,
+      problems: {},
+      message: SAVE_FAILED_MESSAGE,
+      notice: null,
+    };
   }
-  return { ok: true, problems: {}, message: null };
+  return { ok: true, problems: {}, message: null, notice };
 }

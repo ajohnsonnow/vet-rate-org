@@ -13,7 +13,11 @@ import {
   savePastedDD214Selection,
 } from "../../utils/dd214PasteReview";
 import { VALUE_SOURCE } from "../../utils/dd214ValueSources";
-import { getServiceHistory, saveDD214Data } from "../../utils/veteranProfile";
+import {
+  getServiceHistory,
+  saveDD214Data,
+  updateServicePeriod,
+} from "../../utils/veteranProfile";
 
 const PASTED = "pasted text that is only used as a source line";
 const saved = () => getServiceHistory().dd214Data;
@@ -341,6 +345,67 @@ describe("dates the veteran retyped in the review", () => {
   it("normalizes a retyped birth date too", () => {
     savePastedDD214Selection({ dateOfBirth: "3/14/1985" }, review());
     expect(saved().dateOfBirth).toBe("1985-03-14");
+  });
+});
+
+describe("pasting again with a corrected date", () => {
+  const review = () => buildParserPasteReview({ branch: "Army" });
+  const periods = () =>
+    getServiceHistory().servicePeriods.map((p) => [
+      p.serviceStartDate,
+      p.serviceEndDate,
+    ]);
+  const first = () =>
+    savePastedDD214Selection(
+      { entryDate: "2004-06-01", separationDate: "2010-05-28" },
+      review(),
+    );
+
+  it("says nothing the first time or when nothing changed", () => {
+    expect(first().notice).toBeNull();
+    expect(
+      savePastedDD214Selection(
+        { entryDate: "2004-06-01", separationDate: "2010-05-28" },
+        review(),
+      ).notice,
+    ).toBeNull();
+    expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
+  });
+
+  it("updates the saved end date and says so", () => {
+    first();
+    const result = savePastedDD214Selection(
+      { entryDate: "2004-06-01", separationDate: "2010-05-31" },
+      review(),
+    );
+    expect(result.ok).toBe(true);
+    expect(periods()).toEqual([["2004-06-01", "2010-05-31"]]);
+    expect(saved().separationDate).toBe("2010-05-31");
+    expect(result.notice).toMatch(/end date.*May 28, 2010.*May 31, 2010/);
+  });
+
+  it("does not change a period the veteran edited by hand, and says that", () => {
+    first();
+    const [period] = getServiceHistory().servicePeriods;
+    updateServicePeriod(period.id, { notes: "edited by me" });
+    const result = savePastedDD214Selection(
+      { entryDate: "2004-06-01", separationDate: "2010-05-31" },
+      review(),
+    );
+    expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
+    expect(result.notice).toMatch(/you edited.*not changed/i);
+  });
+
+  it("adds a second period when the start date differs, and says a new one was added", () => {
+    first();
+    const result = savePastedDD214Selection(
+      { entryDate: "2004-08-01", separationDate: "2010-05-28" },
+      review(),
+    );
+    expect(periods()).toHaveLength(2);
+    expect(result.notice).toMatch(/new service period was added/i);
+    expect(result.notice).toMatch(/August 1, 2004/);
+    expect(result.notice).toMatch(/remove the old one/i);
   });
 });
 

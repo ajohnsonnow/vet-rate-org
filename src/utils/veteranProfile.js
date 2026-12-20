@@ -3143,6 +3143,27 @@ export const updateServicePeriod = (periodId, updates) => {
   }
 };
 
+/**
+ * Set only the end date of a saved period, for a date the veteran ticked in
+ * a review and so confirmed. An import's own merge never moves an end date
+ * (only the code sheet's authoritative option does), and this leaves the
+ * period's other fields and its userEdited flag alone.
+ * @returns {boolean} Success status
+ */
+export const setServicePeriodEndDate = (periodId, endDate) => {
+  try {
+    const history = getServiceHistory();
+    const period = history.servicePeriods.find((p) => p.id === periodId);
+    if (!period) return false;
+    period.serviceEndDate = endDate;
+    period.incomplete = !(period.serviceStartDate && period.serviceEndDate);
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error setting service period end date:", error);
+    return false;
+  }
+};
+
 // ADR-007 §11.2: removing a period can retarget the resolved entry onto a
 // different, unrelated period. Without supersededValue, that surviving
 // period's own flat-mirror/dd214Data projection (this save's own prior
