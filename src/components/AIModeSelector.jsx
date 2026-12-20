@@ -10,6 +10,7 @@
 
 import { useState, useEffect } from "react";
 import { Tooltip } from "./common/Tooltip";
+import { useFullKnowledgeSearchEnabled } from "../hooks/useFullKnowledgeSearch";
 import {
   AI_MODES,
   getAIMode,
@@ -38,7 +39,7 @@ function useAIStatus(intervalMs = 1000) {
   return [status, refreshStatus];
 }
 
-function useAIStatusBadgeMeta(status) {
+function useAIStatusBadgeMeta(status, fullSearchOn) {
   let badgeStyle;
   if (status.localInitializing || status.wllamaInitializing) {
     badgeStyle =
@@ -63,26 +64,26 @@ function useAIStatusBadgeMeta(status) {
       "bg-yellow-700 text-white border-yellow-400 shadow-yellow-500/50 shadow-md animate-attention";
   }
 
-  // DKB coverage is currently identical across every mode - Local and Cloud
-  // alike answer from the same curated ~8K-entry set (searchDKB reads the
-  // static diamond_knowledge.json regardless of AI mode). The 130K+ sharded
-  // corpus downloads to the device but isn't wired into answer generation
-  // yet, so these used to overclaim what loading a local backend actually
-  // unlocks - only privacy/offline capability changes, not DKB coverage.
+  // With the Settings switch off, every mode answers from the same curated
+  // ~8K-entry set (searchDKB reads the static diamond_knowledge.json) and only
+  // privacy and offline capability differ. With it on, the AI also searches
+  // the full source library (see dkbGroundingFlag.js).
+  const coverage = fullSearchOn
+    ? "💎 DKB 8K + full source library"
+    : "💎 DKB 8K web-optimized*";
   let tooltip;
   if (status.localInitializing || status.wllamaInitializing) {
     tooltip = "AI is warming up...";
   } else if (status.effectiveMode === AI_MODES.SWARM) {
-    tooltip = "Warrant Council - 100% Private (💎 DKB 8K web-optimized*)";
+    tooltip = `Warrant Council - 100% Private (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.WLLAMA) {
-    tooltip = "Wllama (Browser) - 100% Private (💎 DKB 8K web-optimized*)";
+    tooltip = `Wllama (Browser) - 100% Private (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.LOCAL_SERVER) {
-    tooltip =
-      "Local Server (llama.cpp) - 100% Private (💎 DKB 8K web-optimized*)";
+    tooltip = `Local Server (llama.cpp) - 100% Private (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.LOCAL) {
-    tooltip = `${status.localModelName} - 100% Private (💎 DKB 8K web-optimized*)`;
+    tooltip = `${status.localModelName} - 100% Private (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.CLOUD) {
-    tooltip = `${status.cloudModelName} - Cloud (💎 DKB 8K web-optimized*)`;
+    tooltip = `${status.cloudModelName} - Cloud (${coverage})`;
   } else {
     tooltip = "No AI configured - Click to set up";
   }
@@ -90,7 +91,7 @@ function useAIStatusBadgeMeta(status) {
   return { badgeStyle, tooltip };
 }
 
-function AIStatusBadgeContent({ status }) {
+function AIStatusBadgeContent({ status, fullSearchOn }) {
   if (status.localInitializing || status.wllamaInitializing) {
     return (
       <>
@@ -138,9 +139,13 @@ function AIStatusBadgeContent({ status }) {
         <span className="text-base">{status.cloudModelName}</span>
         <span
           className="text-xs px-1.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full font-medium"
-          aria-label="Web-optimized DKB (8K entries) - the same set every AI mode currently uses. A larger 130K+ corpus downloads to your device for future use, but doesn't yet expand AI answers."
+          aria-label={
+            fullSearchOn
+              ? "Curated DKB (8K entries) plus VA's full source library, which you turned on in Settings."
+              : "Web-optimized DKB (8K entries) - the same set every AI mode currently uses. A larger 130K+ corpus downloads to your device for future use, but doesn't expand AI answers unless you turn on \"Search VA's full source library\" in Settings."
+          }
         >
-          💎 DKB*
+          {fullSearchOn ? "💎 DKB+" : "💎 DKB*"}
         </span>
       </>
     );
@@ -158,7 +163,8 @@ function AIStatusBadgeContent({ status }) {
  */
 export const AIStatusBadge = ({ onClick, className = "", compact = false }) => {
   const [status] = useAIStatus(1000);
-  const { badgeStyle, tooltip } = useAIStatusBadgeMeta(status);
+  const fullSearchOn = useFullKnowledgeSearchEnabled();
+  const { badgeStyle, tooltip } = useAIStatusBadgeMeta(status, fullSearchOn);
 
   return (
     <Tooltip content={tooltip} placement="bottom">
@@ -168,7 +174,7 @@ export const AIStatusBadge = ({ onClick, className = "", compact = false }) => {
         aria-label={tooltip}
         data-testid="ai-status-badge"
       >
-        <AIStatusBadgeContent status={status} />
+        <AIStatusBadgeContent status={status} fullSearchOn={fullSearchOn} />
       </button>
     </Tooltip>
   );
