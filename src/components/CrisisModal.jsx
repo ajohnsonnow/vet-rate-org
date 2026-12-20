@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * SAFETY-CRITICAL COMPONENT: Full-screen emergency modal for crisis intervention
- * Displays when self-harm language is detected, blocking all other application functions
- * until veteran connects with crisis support.
+ * Displays when self-harm language is detected. It covers the app until the
+ * veteran says they are safe, then hands the screen back exactly as it was.
  */
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CRISIS_RESOURCES } from "../utils/crisisInterceptor";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import useFocusTrap from "../hooks/useFocusTrap";
@@ -24,22 +24,34 @@ const SEVERITY_MESSAGE_KEYS = {
 };
 
 /**
- * CrisisModal Component
- * - Full screen, non-dismissible
- * - Compassionate, veteran-focused messaging
- * - Direct contact options (call, text, chat)
- * - High contrast, accessible design
+ * CrisisListener keeps this mounted once it has opened, so it also listens for
+ * the event itself: a later detection has to bring the page back after the
+ * veteran has closed it.
  */
-const CrisisModal = ({ severity = "high", _source = "application" }) => {
+const CrisisModal = ({ severity = "high" }) => {
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const reopen = () => setDismissed(false);
+    window.addEventListener("vetrate:crisis", reopen);
+    return () => window.removeEventListener("vetrate:crisis", reopen);
+  }, []);
+
+  if (dismissed) return null;
+  return <CrisisPage severity={severity} onGoBack={() => setDismissed(true)} />;
+};
+
+const CrisisPage = ({ severity, onGoBack }) => {
   const { t } = useLanguage();
   const containerRef = useRef(null);
 
   // Lock background scroll when modal is open
   useBodyScrollLock(true);
 
-  // Trap keyboard focus inside the crisis resources. onEscape is intentionally
-  // omitted: this alertdialog is non-dismissible by design, so ESC must not
-  // close it. autoFocus lands the keyboard user on the Call button.
+  // onEscape is intentionally omitted. An Escape that closes a dialog does not
+  // count toward the triple-Escape Quick Exit, so closing here would make
+  // leaving in a hurry take a fourth press. autoFocus lands the keyboard user
+  // on the Call button.
   useFocusTrap(containerRef, { active: true });
 
   const message = t(
@@ -62,35 +74,47 @@ const CrisisModal = ({ severity = "high", _source = "application" }) => {
       ref={containerRef}
       // pt-20 below `sm` reserves the same Quick Exit gutter as
       // ResponsiveModal.jsx (see D3, 52a1edd8) so the fixed top-left Quick
-      // Exit button never sits over the title glyphs. `overflow-y-auto`
-      // (was `overflow-hidden`) replaces the old clip: this is
-      // non-dismissible and has no close button, so on a short viewport
-      // (320x568) `overflow-hidden` could silently cut off the call/text/
-      // chat actions with no way to reach them - QA flagged that as the
-      // real "content not fully visible" bug. Centered content that still
-      // exceeds the viewport now scrolls instead of being clipped.
-      className="fixed inset-0 z-[9999] bg-red-900 flex items-center justify-center overflow-y-auto p-4 pt-20 sm:pt-4"
+      // Exit button never sits over the title glyphs. `overflow-y-auto`:
+      // content taller than a short viewport (320x568) has to scroll, or the
+      // call/text/chat actions are cut off with no way to reach them.
+      className="fixed inset-0 z-[9999] bg-red-900 flex items-start justify-center overflow-y-auto p-4 pt-20 sm:pt-4"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="crisis-modal-title"
       aria-describedby="crisis-modal-description"
     >
       {/* Content Container */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-2xl w-full p-8 border-4 border-red-600 my-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-2xl w-full p-5 sm:p-8 border-4 border-red-600 my-auto">
         <CrisisModalHeader t={t} />
 
         {/* Message */}
-        <div id="crisis-modal-description" className="mb-8 text-center">
-          <p className="text-lg text-gray-700 dark:text-gray-300 mb-4">
+        <div id="crisis-modal-description" className="mb-4 sm:mb-8 text-center">
+          <p className="text-lg text-gray-700 dark:text-gray-300 mb-2 sm:mb-4">
             {message}
           </p>
           <p className="text-base text-gray-600 dark:text-gray-400">
             {t("crisisModal", "applicationPaused")}
           </p>
+          <p className="mt-2 text-base text-gray-600 dark:text-gray-400">
+            {t("crisisModal", "worriedAboutSomeone")}
+          </p>
         </div>
 
         <CrisisModalCallAction t={t} handleCallClick={handleCallClick} />
         <CrisisModalAlternateContacts t={t} handleChatClick={handleChatClick} />
+
+        <div className="mt-4 sm:mt-6 text-center">
+          <button
+            type="button"
+            onClick={onGoBack}
+            className="min-h-[48px] w-full rounded-lg border-2 border-gray-700 bg-white px-6 py-3 text-lg font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-300 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700"
+          >
+            {t("crisisModal", "goBack")}
+          </button>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {t("crisisModal", "typedTextIsKept")}
+          </p>
+        </div>
 
         {/* Footer Message */}
         <div className="mt-8 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
@@ -99,18 +123,7 @@ const CrisisModal = ({ severity = "high", _source = "application" }) => {
           </p>
         </div>
 
-        {/* International Users */}
-        <div className="mt-4 text-center">
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t("crisisModal", "internationalUsers")}{" "}
-            <a
-              href={`tel:${CRISIS_RESOURCES.international.phone}`}
-              className="underline hover:text-red-600 dark:hover:text-red-400"
-            >
-              {CRISIS_RESOURCES.international.display}
-            </a>
-          </p>
-        </div>
+        <CrisisModalOverseas t={t} />
       </div>
 
       {/* Screen Reader Announcement */}
@@ -122,8 +135,8 @@ const CrisisModal = ({ severity = "high", _source = "application" }) => {
 };
 
 const CrisisModalHeader = ({ t }) => (
-  <div className="text-center mb-8">
-    <div className="inline-flex items-center justify-center w-20 h-20 bg-red-100 dark:bg-red-900 rounded-full mb-4">
+  <div className="text-center mb-4 sm:mb-8">
+    <div className="hidden sm:inline-flex items-center justify-center w-20 h-20 bg-red-100 dark:bg-red-900 rounded-full mb-4">
       <svg
         className="w-12 h-12 text-red-600 dark:text-red-400"
         fill="none"
@@ -152,10 +165,10 @@ const CrisisModalHeader = ({ t }) => (
 );
 
 const CrisisModalCallAction = ({ t, handleCallClick }) => (
-  <div className="mb-6">
+  <div className="mb-4 sm:mb-6">
     <button
       onClick={handleCallClick}
-      className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-6 px-8 rounded-lg text-2xl flex items-center justify-center gap-3 transition-all duration-200 transform hover:scale-105 shadow-lg"
+      className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 sm:py-6 px-4 sm:px-8 rounded-lg text-2xl flex items-center justify-center gap-3 transition-all duration-200 transform hover:scale-105 shadow-lg"
       aria-label="Call Veterans Crisis Line"
     >
       <svg
@@ -174,7 +187,7 @@ const CrisisModalCallAction = ({ t, handleCallClick }) => (
       </svg>
       <div className="text-left">
         <div className="text-xl">{t("crisisModal", "veteransCrisisLine")}</div>
-        <div className="text-3xl font-extrabold tracking-wide">
+        <div className="text-2xl sm:text-3xl font-extrabold tracking-wide">
           {CRISIS_RESOURCES.phone.display}
         </div>
       </div>
@@ -186,12 +199,12 @@ const CrisisModalCallAction = ({ t, handleCallClick }) => (
 );
 
 const CrisisModalAlternateContacts = ({ t, handleChatClick }) => (
-  <div className="border-t border-gray-200 dark:border-gray-700 pt-6 space-y-4">
+  <div className="border-t border-gray-200 dark:border-gray-700 pt-4 sm:pt-6 space-y-3 sm:space-y-4">
     <p className="text-center text-sm font-semibold text-gray-600 dark:text-gray-400 mb-3">
       {t("crisisModal", "otherWaysToConnect")}
     </p>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
       {/* Text Option */}
       <a
         href={`sms:${CRISIS_RESOURCES.text.number}`}
@@ -199,7 +212,7 @@ const CrisisModalAlternateContacts = ({ t, handleChatClick }) => (
         aria-label="Text Veterans Crisis Line"
       >
         <svg
-          className="w-5 h-5"
+          className="w-5 h-5 shrink-0"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -225,7 +238,7 @@ const CrisisModalAlternateContacts = ({ t, handleChatClick }) => (
         aria-label="Start online chat with Veterans Crisis Line"
       >
         <svg
-          className="w-5 h-5"
+          className="w-5 h-5 shrink-0"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -248,5 +261,42 @@ const CrisisModalAlternateContacts = ({ t, handleChatClick }) => (
     </div>
   </div>
 );
+
+const CrisisModalOverseas = ({ t }) => {
+  const { regions, onBase, chat } = CRISIS_RESOURCES.overseas;
+  const link =
+    "inline-block py-1 font-semibold underline hover:text-red-700 dark:hover:text-red-300";
+  return (
+    <div className="mt-6 text-sm text-gray-700 dark:text-gray-300">
+      <p className="font-semibold">{t("crisisModal", "internationalUsers")}</p>
+      <ul className="mt-1 grid gap-x-6 sm:grid-cols-2">
+        {regions.map(({ command, area, display, tel }) => (
+          <li key={command}>
+            {area} ({command}){" "}
+            <a href={tel} className={link}>
+              {display}
+            </a>
+          </li>
+        ))}
+        <li className="py-1">
+          {t("crisisModal", "onBase")}{" "}
+          <span className="font-semibold">{onBase}</span>
+        </li>
+        <li>
+          {t("crisisModal", "onlineChat")}{" "}
+          <a
+            href={CRISIS_RESOURCES.chat.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={link}
+          >
+            {chat}
+          </a>
+        </li>
+      </ul>
+      <p className="mt-2">{t("crisisModal", "ttyUsers")}</p>
+    </div>
+  );
+};
 
 export default CrisisModal;

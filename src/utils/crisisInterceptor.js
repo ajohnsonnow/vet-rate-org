@@ -119,9 +119,42 @@ export const CRISIS_RESOURCES = {
     url: "https://www.veteranscrisisline.net/get-help-now/chat/",
     display: "Chat at VeteransCrisisLine.net",
   },
-  international: {
-    phone: "+1-800-273-8255",
-    display: "+1-800-273-8255 (International)",
+  // As published on veteranscrisisline.net for people outside the US.
+  overseas: {
+    regions: [
+      {
+        command: "PACOM",
+        area: "Pacific",
+        display: "+1 844-702-5493",
+        tel: "tel:+18447025493",
+      },
+      {
+        command: "EUCOM",
+        area: "Europe",
+        display: "+1 844-702-5495",
+        tel: "tel:+18447025495",
+      },
+      {
+        command: "CENTCOM",
+        area: "Central",
+        display: "+1 855-422-7719",
+        tel: "tel:+18554227719",
+      },
+      {
+        command: "AFRICOM",
+        area: "Africa",
+        display: "+1 888-482-6054",
+        tel: "tel:+18884826054",
+      },
+      {
+        command: "SOUTHCOM",
+        area: "South",
+        display: "+1 866-989-9599",
+        tel: "tel:+18669899599",
+      },
+    ],
+    onBase: "DSN 988",
+    chat: "VeteransCrisisLine.net/Chat",
   },
 };
 
