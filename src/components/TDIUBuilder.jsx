@@ -932,11 +932,14 @@ function TDIUExplanation() {
             What is TDIU?
           </h3>
           <p className="text-green-700 dark:text-green-300 text-sm mt-1">
-            <strong>Total Disability Individual Unemployability</strong> pays
-            you at the 100% rate even if your combined rating is only 60-70%.
-            You qualify if you{" "}
-            <strong>cannot maintain substantially gainful employment</strong>{" "}
-            due to your service-connected disabilities.
+            <strong>Total Disability Individual Unemployability</strong> can pay
+            at the 100% rate even if your combined rating is lower, such as
+            60-70%. VA may grant it when your service-connected disabilities{" "}
+            <strong>
+              keep you from maintaining substantially gainful employment
+            </strong>{" "}
+            and you meet the rating thresholds in 38 CFR § 4.16, or VA refers
+            the case under § 4.16(b). VA decides each claim on its own evidence.
           </p>
         </div>
       </div>
