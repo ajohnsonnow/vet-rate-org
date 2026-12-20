@@ -97,7 +97,7 @@ const forms = [
       "Use for any non-VA medical treatment",
       "Include all doctors, hospitals, and specialists",
       "Be as specific as possible with dates",
-      "Expires after 180 days from signature",
+      "Valid for 12 months from signature",
     ],
   },
   {
@@ -1231,7 +1231,7 @@ const medicalReleaseSteps = [
       {
         name: "understandExpiration",
         label:
-          "I understand this authorization expires 180 days from signature",
+          "I understand this authorization expires 12 months from signature",
         type: "checkbox",
         required: true,
       },
@@ -6503,7 +6503,7 @@ information pertaining to the conditions listed to the Department of
 Veterans Affairs. This information is needed to evaluate my claim for
 VA disability benefits.
 
-EXPIRATION: This authorization expires 180 days from the date of signature.
+EXPIRATION: This authorization expires 12 months from the date of signature.
 
 
 Signature: ________________________________________
@@ -6534,7 +6534,7 @@ IMPORTANT REMINDERS:
 [ ] Verify provider addresses and phone numbers are current
 [ ] Include complete dates of treatment (from - to)
 [ ] List ALL conditions treated by each provider
-[ ] Authorization expires in 180 days - submit promptly
+[ ] Authorization is valid for 12 months from signature - submit promptly
 [ ] Keep copies of all signed forms for your records
 [ ] Follow up with the VA if records aren't obtained within 30 days
 
