@@ -29,7 +29,7 @@ export const FULL_SEARCH_SHARD_BYTES = Object.freeze({
   ecfr: 2_617_637,
   m21_1: 16_113_444,
   m21_5: 1_487_802,
-  ogc: 2_527_379,
+  ogc: 1_011_173,
   cavc: 36_799_405,
   fedcir: 21_846_051,
 });

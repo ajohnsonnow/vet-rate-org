@@ -12,9 +12,9 @@ Open the **Accessibility** menu in the header, go to **AI Features**, and use th
 
 | AI mode                             | Collections searched                                                                               | Download                     |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------- |
-| On-device (Swarm, Local AI, wllama) | 38 CFR, the M21-1 and M21-5 claims manuals, 129 VA General Counsel opinions                        | about 60 MB                  |
-| Cloud AI or a local server          | The same, plus the federal court decisions (Court of Appeals for Veterans Claims, Federal Circuit) | about 119 MB                 |
-| No AI backend ready yet             | The on-device list, and the text says the cloud and local-server size                              | 60 MB, with a note on 119 MB |
+| On-device (Swarm, Local AI, wllama) | 38 CFR, the M21-1 and M21-5 claims manuals, 55 VA General Counsel opinions                         | about 59 MB                  |
+| Cloud AI or a local server          | The same, plus the federal court decisions (Court of Appeals for Veterans Claims, Federal Circuit) | about 117 MB                 |
+| No AI backend ready yet             | The on-device list, and the text says the cloud and local-server size                              | 59 MB, with a note on 117 MB |
 
 Board of Veterans' Appeals decisions and the M21-4 manual are never searched. The sizes are the real file sizes plus the search model (`Xenova/bge-small-en-v1.5`, about 37 MB), computed by `src/utils/fullKnowledgeSearch.js`. A unit test compares them with the shipped files and fails if any differs by more than 10%.
 
