@@ -53,6 +53,25 @@ node scripts/legal-ingestion/run-all.mjs
 node scripts/legal-ingestion/diff.mjs --against v0.1.0
 ```
 
+## Court decisions in the curated knowledge file
+
+`public/data/diamond_knowledge.json` holds one plain entry per court decision
+listed in `src/data/verifiedCaseLaw.json` (name, citation, court, one-sentence
+holding, source link; each checked against a public copy of the decision, not
+reviewed by a lawyer). `rewrite-court-entries.mjs` replaces every entry whose
+`metadata.source` is `CAVC`, `FEDERAL_CIRCUIT` or `SUPREME_COURT` with those
+entries and keeps `public/data/dkb_search_index.json` in step. No network access.
+
+```bash
+node scripts/legal-ingestion/rewrite-court-entries.mjs --dry-run --expect-removed N
+node scripts/legal-ingestion/rewrite-court-entries.mjs --expect-removed N
+```
+
+After a run, set `WEB_DATABASE_COUNT` and `DKB_FILE_VERSION` in
+`src/utils/dkbIndexedDB.js` to the new count and version (a test pins both).
+`src/__tests__/utils/caseLawCitations.test.js` fails when any case the app or
+the file names is missing from the list.
+
 ## Output layout
 
 ```

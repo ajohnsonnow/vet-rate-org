@@ -56,7 +56,7 @@ const TRIBUNAL_QUESTIONS = [
       "service treatment records",
     ],
     feedback:
-      "Good. Remember to cite Layno v. Brown - lay evidence of in-service incurrence can be sufficient for non-complex conditions.",
+      "Good. Remember that you can testify to what you saw and felt yourself, including symptoms in service (Layno v. Brown, 6 Vet. App. 465 (1994)).",
     correction:
       "You need to establish either: 1) Evidence of in-service occurrence, OR 2) Continuity of symptomatology post-service.",
   },
@@ -73,9 +73,9 @@ const TRIBUNAL_QUESTIONS = [
       "medication side effect",
     ],
     feedback:
-      "Excellent. You're using the 'intermediate step' argument from Walsh v. Wilkie. That's exactly what I needed to hear.",
+      "Excellent. VA recognizes obesity caused or worsened by a service-connected condition as an 'intermediate step' to secondary service connection (VAOPGCPREC 1-2017; Walsh v. Wilkie, 32 Vet. App. 300 (2020)). That's exactly what I needed to hear.",
     correction:
-      "Reframe your argument. Say: 'My {primary} caused [intermediate condition], which in turn caused {secondary}.' This is legally sufficient per Allen v. Brown.",
+      "Reframe your argument. Say: 'My {primary} caused [intermediate condition], which in turn caused {secondary}.' For obesity, VA recognizes obesity caused or worsened by a service-connected condition as an 'intermediate step' to secondary service connection (VAOPGCPREC 1-2017; Walsh v. Wilkie, 32 Vet. App. 300 (2020)).",
   },
   {
     id: "severity",
@@ -108,7 +108,7 @@ const TRIBUNAL_QUESTIONS = [
       "medication management",
     ],
     feedback:
-      "Good distinction. You're allowed to have fluctuating symptoms. That's Esteban v. Brown - lay testimony of pain is credible even if you remain employed.",
+      "Good distinction. You're allowed to have fluctuating symptoms, and you can describe your own pain and how it varies (Layno v. Brown, 6 Vet. App. 465 (1994)).",
     correction:
       "You're contradicting yourself. Either clarify that symptoms fluctuate, or explain how you managed to work despite pain. The VA will deny based on this inconsistency.",
   },

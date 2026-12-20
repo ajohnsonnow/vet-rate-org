@@ -2304,8 +2304,8 @@ async function _redactPiecesForSend(pieces) {
 // not placed in the block on the small-budget on-device backends, where the
 // model reads a decision-shaped entry as the veteran's own decision. The
 // ranking is unchanged; the next-ranked entries fill the budget.
-// excludeCourtDecisions: the same for CAVC and Federal Circuit entries, which
-// keyword search returned for unrelated questions.
+// excludeCourtDecisions: the same for CAVC, Federal Circuit and Supreme Court
+// entries, which keyword search returned for unrelated questions.
 // maxVerifiedChars: the share of maxChars the verified-reference block may
 // take. It is a share, not an addition, so reference material as a whole
 // never grows past maxChars on a small context window.

@@ -106,7 +106,8 @@ export const DTA_VIOLATIONS = {
     severity: "MEDIUM",
     description: "C&P exam was inadequate (missing nexus, incomplete)",
     cfrReference: "38 CFR § 3.159(c)(4)",
-    remedy: "Request new exam citing Barr v. Nicholson",
+    remedy:
+      "Ask for an adequate exam: once VA provides one, it must be adequate (Barr v. Nicholson, 21 Vet. App. 303 (2007)).",
   },
   MISSING_RECORDS: {
     code: "DTA-004",
@@ -359,7 +360,7 @@ function buildGapLegalArguments(potentialViolations, gapCount) {
   if (potentialViolations.length > 0) {
     legalArguments.push({
       argument: "The VA failed to consider all evidence of record.",
-      support: `Per 38 CFR § 3.159(c), the VA must consider all evidence. ${gapCount} documents in the C-File were not mentioned in the decision.`,
+      support: `The decision must rest on all the evidence of record (38 U.S.C. § 5107(b)) and give reasons for rejecting favorable evidence. ${gapCount} documents in the C-File were not mentioned in the decision.`,
       caselaw: "See Gabrielson v. Brown, 7 Vet. App. 36 (1994)",
     });
   }
