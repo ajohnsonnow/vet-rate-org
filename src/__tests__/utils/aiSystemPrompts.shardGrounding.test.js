@@ -129,7 +129,13 @@ describe("flag on (includeShards true)", () => {
 
     expect(queryCorpusMock).toHaveBeenCalledTimes(1);
     const [, queryOpts] = queryCorpusMock.mock.calls[0];
-    expect(queryOpts.only).toEqual(["ecfr", "m21_1", "m21_5", "cavc", "fedcir"]);
+    expect(queryOpts.only).toEqual([
+      "ecfr",
+      "m21_1",
+      "m21_5",
+      "cavc",
+      "fedcir",
+    ]);
     expect(queryOpts.only).not.toContain("bva");
     expect(queryOpts.only).not.toContain("ogc");
     expect(queryOpts.only).not.toContain("m21_4");
