@@ -71,14 +71,11 @@ const CrisisModal = ({ severity = "high", onGoBack }) => {
 
         {/* Message */}
         <div id="crisis-modal-description" className="mb-4 sm:mb-8 text-center">
-          <p className="text-lg text-gray-700 dark:text-gray-300 mb-2 sm:mb-4">
+          <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 mb-2 sm:mb-4">
             {message}
           </p>
           <p className="text-base text-gray-600 dark:text-gray-400">
             {t("crisisModal", "applicationPaused")}
-          </p>
-          <p className="mt-2 text-base text-gray-600 dark:text-gray-400">
-            {t("crisisModal", "worriedAboutSomeone")}
           </p>
         </div>
 
@@ -136,7 +133,7 @@ const CrisisModalHeader = ({ t }) => (
     </div>
     <h1
       id="crisis-modal-title"
-      className="text-3xl font-bold text-gray-900 dark:text-white mb-2"
+      className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2"
     >
       {t("crisisModal", "weCareAboutYou")}
     </h1>
@@ -176,6 +173,9 @@ const CrisisModalCallAction = ({ t, handleCallClick }) => (
     </button>
     <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-2">
       {t("crisisModal", "available247")}
+    </p>
+    <p className="mt-2 text-center text-base text-gray-600 dark:text-gray-400">
+      {t("crisisModal", "worriedAboutSomeone")}
     </p>
   </div>
 );
