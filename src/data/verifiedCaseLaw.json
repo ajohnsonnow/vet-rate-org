@@ -983,6 +983,15 @@
       "source_url": "https://static.case.law/vet-app/12/html/0341-01.html"
     },
     {
+      "name": "Procopio v. Wilkie",
+      "citation": "913 F.3d 1371",
+      "year": 2019,
+      "court": "Federal Circuit",
+      "holding": "Sitting en banc, the Federal Circuit held that veterans who served in the 12-nautical-mile territorial sea of the Republic of Vietnam are entitled to the Agent Orange presumption of service connection in 38 U.S.C. 1116.",
+      "limits": null,
+      "source_url": "https://www.cafc.uscourts.gov/12-05-2019-19-2184-procopio-v-secretary-of-veterans-affairs-opinion-precedential-19-2184-opinion-12-5-2019/"
+    },
+    {
       "name": "Quartuccio v. Principi",
       "citation": "16 Vet. App. 183",
       "year": 2002,
@@ -1116,6 +1125,15 @@
       "holding": "Service connection requires a present disability, an in-service disease or injury (or aggravation), and a causal link between them.",
       "limits": null,
       "source_url": "https://static.case.law/f3d/381/html/1163-01.html"
+    },
+    {
+      "name": "Shinseki v. Sanders",
+      "citation": "556 U.S. 396",
+      "year": 2009,
+      "court": "U.S. Supreme Court",
+      "holding": "The Supreme Court reversed the Federal Circuit's rule that VA notice errors are presumed harmful: the party attacking VA's decision normally carries the burden of showing that an error was harmful.",
+      "limits": null,
+      "source_url": "https://www.law.cornell.edu/supct/html/07-1209.ZO.html"
     },
     {
       "name": "Shipwash v. Brown",
