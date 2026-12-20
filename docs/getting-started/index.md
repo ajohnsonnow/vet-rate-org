@@ -15,7 +15,7 @@ _The home page is your command center - search bar front and center, with tools 
 
 Vet-Rate.org is a **free, comprehensive VA claims toolkit** designed specifically for veterans by a fellow service-disabled veteran. The platform helps you:
 
-- 🔍 **Research** - Search 748 VA-rated disabilities with official criteria
+- 🔍 **Research** - Search 725 VA-rated disabilities with official criteria
 - 📊 **Understand** - Learn exact rating percentages from 38 CFR Part 4
 - 🔗 **Discover** - Find secondary conditions linked to your disabilities
 - 📋 **Prepare** - Practice for C&P exams with condition-specific questions

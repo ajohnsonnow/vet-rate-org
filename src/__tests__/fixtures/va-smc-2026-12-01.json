@@ -1,0 +1,395 @@
+{
+  "source": "https://www.va.gov/disability/compensation-rates/special-monthly-compensation-rates/",
+  "effectiveDate": "2026-12-01",
+  "note": "Cells exactly as printed on the VA page, except the prose column of the SMC-K and SMC-Q rows. Printed typos are listed in corrections and applied by the generator and the tests.",
+  "corrections": [
+    {
+      "printed": "1,0332.79",
+      "value": 10332.79,
+      "why": "VA page typo: the SMC-R.1 child-only cell. Every other letter in that row is the veteran-alone amount plus 152.14, and 10180.65 + 152.14 = 10332.79."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "SMC rate payment variations",
+      "head": "SMC-K and SMC-Q rates",
+      "rows": [
+        [
+          "SMC letter designation",
+          "Monthly payment (in U.S. $)",
+          "How this payment variation works"
+        ],
+        ["SMC-K", "144.91"],
+        ["SMC-Q", "67.00"]
+      ]
+    },
+    {
+      "caption": "Basic SMC rates",
+      "head": "SMC-L through SMC-N rates",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-L (in U.S. $)",
+          "SMC-L 1/2 (in U.S. $)",
+          "SMC-M (in U.S. $)",
+          "SMC-M 1/2 (in U.S. $)",
+          "SMC-N (in U.S. $)"
+        ],
+        [
+          "Veteran alone(no dependents)",
+          "5,077.26",
+          "5,340.00",
+          "5,603.26",
+          "5,988.00",
+          "6,374.14"
+        ],
+        [
+          "With spouse(no parents or children)",
+          "5,304.76",
+          "5,567.50",
+          "5,830.76",
+          "6,215.50",
+          "6,601.64"
+        ],
+        [
+          "With spouse and 1 parent(no children)",
+          "5,487.34",
+          "5,750.08",
+          "6013.34",
+          "6,398.08",
+          "6,784.22"
+        ],
+        [
+          "With spouse and 2 parents(no children)",
+          "5,669.92",
+          "5,932.66",
+          "6,195.92",
+          "6,580.66",
+          "6,966.80"
+        ],
+        [
+          "With 1 parent (no spouse or children)",
+          "5,259.84",
+          "5,522.58",
+          "5,785.84",
+          "6,170.58",
+          "6,556.72"
+        ],
+        [
+          "With 2 parents(no spouse or children)",
+          "5,442.42",
+          "5,705.16",
+          "5,968.42",
+          "6,353.16",
+          "6,739.30"
+        ]
+      ]
+    },
+    {
+      "caption": "Added amounts",
+      "head": "SMC-L through SMC-N rates",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-L (in U.S. $)",
+          "SMC-L 1/2 (in U.S. $)",
+          "SMC-M (in U.S. $)",
+          "SMC-M 1/2 (in U.S. $)",
+          "SMC-N (in U.S. $)"
+        ],
+        [
+          "Spouse receiving Aid and Attendance",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66"
+        ]
+      ]
+    },
+    {
+      "caption": "Basic SMC rates",
+      "head": "SMC-N 1/2 through SMC-S",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-N 1/2 (in U.S. $)",
+          "SMC-O/P (in U.S. $)",
+          "SMC-R.1 (in U.S. $)",
+          "SMC-R.2/T (in U.S. $)",
+          "SMC-S (in U.S. $)"
+        ],
+        [
+          "Veteran alone(no dependents)",
+          "6,749.00",
+          "7,124.70",
+          "10,180.65",
+          "11,677.45",
+          "4,567.24"
+        ],
+        [
+          "With spouse(no parents or children)",
+          "6,976.50",
+          "7,352.20",
+          "10,408.15",
+          "11,904.95",
+          "4,794.74"
+        ],
+        [
+          "With spouse and 1 parent(no children)",
+          "7,159.08",
+          "7,534.78",
+          "10,590.73",
+          "12,087.53",
+          "4,977.32"
+        ],
+        [
+          "With spouse and 2 parents(no children)",
+          "7,341.66",
+          "7,717.36",
+          "10,773.31",
+          "12,270.11",
+          "5,159.90"
+        ],
+        [
+          "With 1 parent(no spouse or children)",
+          "6,931.58",
+          "7,307.28",
+          "10,363.23",
+          "11,860.03",
+          "4,749.82"
+        ],
+        [
+          "With 2 parents(no spouse or children)",
+          "7,114.16",
+          "7,489.86",
+          "10,545.81",
+          "12,042.61",
+          "4,932.40"
+        ]
+      ]
+    },
+    {
+      "caption": "Added amounts",
+      "head": "SMC-N 1/2 through SMC-S",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-N 1/2 (in U.S. $)",
+          "SMC-O/P (in U.S. $)",
+          "SMC-R.1 (in U.S. $)",
+          "SMC-R.2/T (in U.S. $)",
+          "SMC-S (in U.S. $)"
+        ],
+        [
+          "Spouse receiving Aid and Attendance",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66"
+        ]
+      ]
+    },
+    {
+      "caption": "Basic SMC rates",
+      "head": "SMC-L through SMC-N",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-L (in U.S. $)",
+          "SMC-L 1/2 (in U.S. $)",
+          "SMC-M (in U.S. $)",
+          "SMC-M 1/2 (in U.S. $)",
+          "SMC-N (in U.S. $)"
+        ],
+        [
+          "Veteran with 1 child(no spouse or parents)",
+          "5,229.40",
+          "5,492.14",
+          "5,755.40",
+          "6,140.14",
+          "6,526.28"
+        ],
+        [
+          "With 1 child and spouse(no parents)",
+          "5,471.36",
+          "5,734.10",
+          "5,997.36",
+          "6,382.10",
+          "6,768.24"
+        ],
+        [
+          "With 1 child, spouse, and 1 parent",
+          "5,653.94",
+          "5,916.68",
+          "6,179.94",
+          "6,564.68",
+          "6,950.82"
+        ],
+        [
+          "With 1 child, spouse, and 2 parents",
+          "5,836.52",
+          "6,099.26",
+          "6,362.52",
+          "6,747.26",
+          "7133.40"
+        ],
+        [
+          "With 1 child and 1 parent(no spouse)",
+          "5,411.98",
+          "5,674.72",
+          "5,937.98",
+          "6,322.72",
+          "6,708.86"
+        ],
+        [
+          "With 1 child and 2 parents(no spouse)",
+          "5,594.56",
+          "5,857.30",
+          "6,120.56",
+          "6,505.30",
+          "6,891.44"
+        ]
+      ]
+    },
+    {
+      "caption": "Added amounts",
+      "head": "SMC-L through SMC-N",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-L (in U.S. $)",
+          "SMC-L 1/2 (in U.S. $)",
+          "SMC-M (in U.S. $)",
+          "SMC-M 1/2 (in U.S. $)",
+          "SMC-N (in U.S. $)"
+        ],
+        [
+          "Each additional child under age 18",
+          "113.04",
+          "113.04",
+          "113.04",
+          "113.04",
+          "113.04"
+        ],
+        [
+          "Each additional child over age 18 in a qualifying school program",
+          "365.14",
+          "365.14",
+          "365.14",
+          "365.14",
+          "365.14"
+        ],
+        [
+          "Spouse receiving Aid and Attendance",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66"
+        ]
+      ]
+    },
+    {
+      "caption": "Basic SMC rates",
+      "head": "SMC-N 1/2 through SMC-S",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-N 1/2 (in U.S. $)",
+          "SMC-O/P (in U.S. $)",
+          "SMC-R.1 (in U.S. $)",
+          "SMC-R.2/T (in U.S. $)",
+          "SMC-S (in U.S. $)"
+        ],
+        [
+          "Veteran with 1 child(no spouse or parents)",
+          "6,901.14",
+          "7,276.84",
+          "1,0332.79",
+          "11,829.59",
+          "4719.38"
+        ],
+        [
+          "With 1 child and spouse(no parents)",
+          "7,143.10",
+          "7,518.80",
+          "10,574.75",
+          "12,071.55",
+          "4,961.34"
+        ],
+        [
+          "With 1 child, spouse, and 1 parent",
+          "7,325.68",
+          "7,701.38",
+          "10,757.33",
+          "12,254.13",
+          "5143.92"
+        ],
+        [
+          "With 1 child, spouse, and 2 parents",
+          "7,508.26",
+          "7,883.96",
+          "10,939.91",
+          "12,436.71",
+          "5,326.50"
+        ],
+        [
+          "With 1 child and 1 parent(no spouse)",
+          "7,083.72",
+          "7,459.42",
+          "10,515.37",
+          "12,012.17",
+          "4,901.96"
+        ],
+        [
+          "With 1 child and 2 parents(no spouse)",
+          "7,266.30",
+          "7,642.00",
+          "10,697.95",
+          "12,194.75",
+          "5,084.54"
+        ]
+      ]
+    },
+    {
+      "caption": "Added amounts",
+      "head": "SMC-N 1/2 through SMC-S",
+      "rows": [
+        [
+          "Dependent status",
+          "SMC-N 1/2 (in U.S. $)",
+          "SMC-O/P (in U.S. $)",
+          "SMC-R.1 (in U.S. $)",
+          "SMC-R.2/T (in U.S. $)",
+          "SMC-S (in U.S. $)"
+        ],
+        [
+          "Each additional child under age 18",
+          "113.04",
+          "113.04",
+          "113.04",
+          "113.04",
+          "113.04"
+        ],
+        [
+          "Each additional child over age 18 in a qualifying school program",
+          "365.14",
+          "365.14",
+          "365.14",
+          "365.14",
+          "365.14"
+        ],
+        [
+          "Spouse receiving Aid and Attendance",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66",
+          "208.66"
+        ]
+      ]
+    }
+  ]
+}

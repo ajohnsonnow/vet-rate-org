@@ -13,6 +13,8 @@ import ResponsiveModal from "./common/ResponsiveModal";
 import { getMyRatings, hasMyRatings } from "../utils/veteranProfile";
 import { getSavedClaims } from "../utils/claimsStorage";
 import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
+import { formatMoney } from "../utils/rateFormat";
+import RateTableNotice from "./RateTableNotice";
 import {
   BODY_PARTS,
   calculateVARating,
@@ -344,7 +346,7 @@ const SandboxHeader = ({
               isAnimating ? "scale-110 text-green-300" : "scale-100"
             }`}
           >
-            ${monthlyPay.toFixed(2)}
+            {formatMoney(monthlyPay)}
           </p>
           <p className="mt-1 text-xs text-white/60">
             {ratesYear} rates (no dependents)
@@ -525,6 +527,9 @@ const ScenarioInfoBox = ({ ratesYear }) => (
       <li>• Monthly pay reflects {ratesYear} compensation rates</li>
       <li>• Test &quot;what-if&quot; scenarios before filing claims</li>
     </ul>
+    <div className="mt-3">
+      <RateTableNotice />
+    </div>
   </div>
 );
 
