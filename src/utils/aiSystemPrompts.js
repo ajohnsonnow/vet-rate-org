@@ -69,7 +69,7 @@ eCFR integration:
 Vet-Rate.org is FULLY INTEGRATED with the official eCFR (Electronic Code of Federal Regulations). This means:
 - Its ${getDisabilityCount()} VA disability entries use the official eCFR diagnostic codes
 - Direct links to eCFR sections are provided throughout the application
-- Rating criteria comes directly from 38 CFR Part 4 (compared on December 19, 2026 with the July 2026 text)
+- Rating criteria comes from 38 CFR Part 4 (last compared with it December 19, 2026)
 - Eligibility rules come from 38 CFR Part 3
 - Every condition includes its official eCFR URL for verification
 - The Legislative Watchdog monitors Federal Register for 38 CFR changes in real-time
