@@ -95,7 +95,7 @@ The main content area starts with:
 
 With the description:
 
-> Search **748 rated disabilities** with official rating criteria, discover secondary conditions, practice for C&P exams, and build your evidence packet-all in one place.
+> Search **725 rated disabilities** with official rating criteria, discover secondary conditions, practice for C&P exams, and build your evidence packet-all in one place.
 
 ### Search Bar
 

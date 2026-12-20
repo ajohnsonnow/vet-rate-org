@@ -30,6 +30,24 @@ describe("ScrollRegion", () => {
   });
 });
 
+describe("a pinned last column and a scrolling table", () => {
+  it("ScrollRegion carries the scroll-region class the stylesheet looks for", () => {
+    render(<ScrollRegion label="Rates">x</ScrollRegion>);
+    expect(screen.getByRole("region", { name: "Rates" }).className).toMatch(
+      /\bscroll-region\b/,
+    );
+  });
+
+  it("the stylesheet does not pin the last column of a table inside one", () => {
+    const css = readFileSync(join(process.cwd(), "src", "index.css"), "utf8");
+    const rule = css.match(
+      /\.modal-content table([^{]*)th:last-child,[^{]*\{[^}]*position: sticky/,
+    );
+    expect(rule).not.toBeNull();
+    expect(rule[1]).toContain(":not(.scroll-region table)");
+  });
+});
+
 describe("the calculator's horizontally scrolling tables", () => {
   it("all use ScrollRegion, none a bare overflow-x-auto div", () => {
     const source = readFileSync(

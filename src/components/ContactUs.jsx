@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
+import { FEEDBACK_EMAIL } from "../utils/feedbackEmail";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
+import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import EmailPreview from "./common/EmailPreview";
+
+const DEFAULT_SUBJECT = "Contact from Vet-Rate.org";
+
+function buildContactBody({ name, message }) {
+  const lines = [];
+  if (name.trim()) lines.push(`Name: ${name.trim()}`, "");
+  lines.push("Message:", message.trim());
+  return lines.join("\n");
+}
 
 const ContactUs = ({ onClose, onReportBug }) => {
   const { t } = useLanguage();
@@ -12,31 +25,12 @@ const ContactUs = ({ onClose, onReportBug }) => {
     subject: "",
     message: "",
   });
-  const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    // Create mailto link with form data
-    const mailtoLink = `mailto:Anth@StructuredForGrowth.com?subject=${encodeURIComponent(formData.subject || "Contact from Vet-Rate.org")}&body=${encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`,
-    )}`;
-
-    window.location.href = mailtoLink;
-    setSubmitted(true);
-
-    // Reset form after 2 seconds
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ name: "", email: "", subject: "", message: "" });
-    }, 2000);
   };
 
   return (
@@ -55,16 +49,7 @@ const ContactUs = ({ onClose, onReportBug }) => {
           <p className="text-gray-700 mb-4">{t("contactUs", "introText")}</p>
         </section>
 
-        {submitted ? (
-          <ContactUsSuccessMessage t={t} />
-        ) : (
-          <ContactUsForm
-            formData={formData}
-            handleChange={handleChange}
-            handleSubmit={handleSubmit}
-            t={t}
-          />
-        )}
+        <ContactUsForm formData={formData} handleChange={handleChange} t={t} />
 
         <ContactUsOtherWays t={t} />
         <ContactUsFaq t={t} />
@@ -86,32 +71,10 @@ const ContactUsFooter = ({ onClose, onReportBug, t }) => (
     )}
     <button
       onClick={onClose}
-      className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+      className="min-h-[44px] px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
     >
       {t("common", "close")}
     </button>
-  </div>
-);
-
-const ContactUsSuccessMessage = ({ t }) => (
-  <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-    <svg
-      className="mx-auto mb-4 w-16 h-16 text-green-500"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-      ></path>
-    </svg>
-    <h3 className="text-xl font-bold text-green-800 mb-2">
-      {t("contactUs", "successTitle")}
-    </h3>
-    <p className="text-green-700">{t("contactUs", "successMessage")}</p>
   </div>
 );
 
@@ -122,16 +85,16 @@ const ContactUsFormFields = ({ formData, handleChange, t }) => (
         htmlFor="name"
         className="block text-sm font-semibold text-gray-700 mb-2"
       >
-        {t("contactUs", "nameLabel")} *
+        {t("contactUs", "nameLabel")}
       </label>
       <input
         type="text"
         id="name"
         name="name"
-        required
+        autoComplete="name"
         value={formData.name}
         onChange={handleChange}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full min-h-[44px] px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         placeholder={t("contactUs", "namePlaceholder")}
       />
     </div>
@@ -141,18 +104,21 @@ const ContactUsFormFields = ({ formData, handleChange, t }) => (
         htmlFor="email"
         className="block text-sm font-semibold text-gray-700 mb-2"
       >
-        {t("contactUs", "emailLabel")} *
+        {t("contactUs", "emailLabel")}
       </label>
       <input
         type="email"
         id="email"
         name="email"
-        required
+        autoComplete="email"
         value={formData.email}
         onChange={handleChange}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full min-h-[44px] px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         placeholder={t("contactUs", "emailPlaceholder")}
       />
+      <p className="text-xs text-gray-500 mt-1 italic">
+        {t("featureRequest", "emailPrivacyNote")}
+      </p>
     </div>
 
     <div>
@@ -168,7 +134,7 @@ const ContactUsFormFields = ({ formData, handleChange, t }) => (
         name="subject"
         value={formData.subject}
         onChange={handleChange}
-        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full min-h-[44px] px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         placeholder={t("contactUs", "subjectPlaceholder")}
       />
     </div>
@@ -194,32 +160,49 @@ const ContactUsFormFields = ({ formData, handleChange, t }) => (
   </>
 );
 
-const ContactUsForm = ({ formData, handleChange, handleSubmit, t }) => (
-  <form onSubmit={handleSubmit} className="space-y-4">
-    <ContactUsFormFields
-      formData={formData}
-      handleChange={handleChange}
-      t={t}
-    />
+const ContactUsForm = ({ formData, handleChange, t }) => {
+  const ready = formData.message.trim() !== "";
+  const mail = prepareFeedbackEmail({
+    subject: formData.subject.trim() || DEFAULT_SUBJECT,
+    body: buildContactBody(formData),
+    replyEmail: formData.email,
+  });
+  return (
+    <div className="space-y-4">
+      <ContactUsFormFields
+        formData={formData}
+        handleChange={handleChange}
+        t={t}
+      />
 
-    <div className="bg-blue-50 border-l-4 border-blue-500 p-4">
-      <p className="text-sm text-blue-800">
-        <strong>{t("contactUs", "noteLabel")}:</strong>{" "}
-        {t("contactUs", "noteText")}{" "}
-        <a href="mailto:Anth@StructuredForGrowth.com" className="underline">
-          Anth@StructuredForGrowth.com
-        </a>
-      </p>
+      <div className="bg-blue-50 border-l-4 border-blue-500 p-4">
+        <p className="text-sm text-blue-800">
+          <strong>{t("contactUs", "noteLabel")}:</strong>{" "}
+          {t("contactUs", "noteText")}{" "}
+          <a href={`mailto:${FEEDBACK_EMAIL}`} className="underline">
+            {FEEDBACK_EMAIL}
+          </a>
+        </p>
+      </div>
+
+      {ready && (
+        <EmailPreview
+          kind="message"
+          subject={mail.subject}
+          body={mail.body}
+          bodyHeight="h-48"
+        />
+      )}
+
+      <FeedbackEmailActions
+        subject={mail.subject}
+        body={mail.body}
+        disabled={!ready}
+        disabledHint={t("feedbackEmail", "hintContact")}
+      />
     </div>
-
-    <button
-      type="submit"
-      className="w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
-    >
-      {t("contactUs", "sendButton")}
-    </button>
-  </form>
-);
+  );
+};
 
 const ContactUsOtherWays = ({ t }) => (
   <section className="mt-8 pt-6 border-t border-gray-200">
@@ -233,7 +216,7 @@ const ContactUsOtherWays = ({ t }) => (
           href="https://github.com/ajohnsonnow/vet-rate-org"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-700 underline hover:no-underline"
         >
           github.com/ajohnsonnow/vet-rate-org
         </a>
@@ -245,7 +228,7 @@ const ContactUsOtherWays = ({ t }) => (
           href="https://github.com/ajohnsonnow/vet-rate-org/issues"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-700 underline hover:no-underline"
         >
           {t("contactUs", "githubIssuesPage")}
         </a>

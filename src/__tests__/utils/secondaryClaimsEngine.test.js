@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { isConditionAlreadyRated } from "../../utils/secondaryClaimsEngine";
+import {
+  findSecondaryClaims,
+  isConditionAlreadyRated,
+} from "../../utils/secondaryClaimsEngine";
 
 // Regression coverage for a bug found during an independent QA pass on a
 // large AI-recommendations refactor: bidirectional substring matching let a
@@ -40,5 +43,16 @@ describe("isConditionAlreadyRated", () => {
 
   it("does not match an unrelated condition", () => {
     expect(isConditionAlreadyRated("Tinnitus", ["Hypertension"])).toBe(false);
+  });
+});
+
+describe("SMC-K amount", () => {
+  it("shows the current SMC-K rate with its effective date", () => {
+    const claims = findSecondaryClaims(["PTSD"]);
+    const withNote = claims.find((c) => c.smcNote);
+    expect(withNote).toBeDefined();
+    expect(withNote.smcNote.message).toContain("+$144.91/mo");
+    expect(withNote.smcNote.message).toContain("effective 12/01/2026");
+    expect(withNote.smcNote.message).not.toContain("139.87");
   });
 });

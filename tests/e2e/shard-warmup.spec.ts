@@ -108,7 +108,7 @@ test.describe("Shard warm-up on opening the assistant", () => {
     expect(new Set(asked).size).toBe(asked.length);
     expect(asked).toEqual(
       expect.arrayContaining([
-        "/dkb-index/ogc/chunks.part0.jsonl",
+        "/dkb-index/m21_5/chunks.part0.jsonl",
         "/legal-index/v0.1.0/chunks/ecfr.jsonl",
       ]),
     );

@@ -2663,9 +2663,11 @@ body {
     padding: 8px 4px;
   }
 
-  /* Hide less important columns on small screens */
-  .modal-content table th:last-child,
-  .modal-content table td:last-child {
+  /* Pin the last column of a table that fits the modal. A table in a
+     scroll region scrolls sideways, and a pinned column would print over the
+     columns beside it. */
+  .modal-content table:not(.scroll-region table) th:last-child,
+  .modal-content table:not(.scroll-region table) td:last-child {
     position: sticky;
     right: 0;
     background: inherit;

@@ -2,8 +2,8 @@
 /**
  * build-inverse-index.mjs — eCFR section → diagnostic codes map.
  *
- * Reads src/data/disabilityData.json (ratingSchedule + ecfrUrl per entry)
- * and emits public/data/ecfr-dc-map.json so automation can answer
+ * Reads src/data/disabilityData.json (ratingSchedule, ecfrUrl and the sections
+ * of Part 4 that ratingCriteria cites, per entry) and emits public/data/ecfr-dc-map.json so automation can answer
  * "§ 4.87 changed — which DKB entries are affected?".
  *
  * scripts/validate-dkb.mjs imports buildSectionMap to verify the committed
@@ -26,11 +26,21 @@ const OUT_PATH = path.join(ROOT, "public", "data", "ecfr-dc-map.json");
 // Range refs like "4.75-4.84" yield their two endpoints.
 const SECTION_RE = /\b(\d+\.\d+[a-z]?)\b/g;
 
+// Criteria also hold measurements such as "15/200 (4.5/60)", so a number counts
+// only after "§" or "CFR". "§§ 4.88b or 4.89" and "4.75-4.78" yield both.
+const CITED_RE =
+  /(?:§|CFR) (4\.\d+[a-z]?)(?:\([a-z0-9]\))*(?:(?:, | and | or |-)(4\.\d+[a-z]?))?/g;
+
 export function extractSections(entry) {
   const sections = new Set();
   for (const text of [entry.ratingSchedule, entry.ecfrUrl]) {
     if (typeof text !== "string") continue;
     for (const m of text.matchAll(SECTION_RE)) sections.add(m[1]);
+  }
+  const criteria = JSON.stringify(entry.ratingCriteria ?? {});
+  for (const [, first, second] of criteria.matchAll(CITED_RE)) {
+    sections.add(first);
+    if (second) sections.add(second);
   }
   return sections;
 }

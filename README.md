@@ -1,6 +1,6 @@
 # Vet-Rate.org - VA Disability Claims Command Center
 
-A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data fully validated against the eCFR.
+A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data from the eCFR.
 
 **🌐 Live Site:** [https://vet-rate.org](https://vet-rate.org)
 
@@ -39,15 +39,15 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 
 ### �-️ Core Intelligence Tools
 
-- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 748 validated conditions
-- **748 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (eCFR validated Jan 2026)
+- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 725 validated conditions
+- **725 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (criteria compared with the July 2026 text)
 - **Rating Criteria**: Detailed percentage breakdowns for every condition (0%-100%)
 - **PACT Act Navigator**: ☢️ Identify toxic exposure presumptive conditions and eligibility
 - **Web of Conditions**: 🕸️ Interactive force-directed graph visualization of connected disabilities
 
 ### 💰 Rating & Benefits Calculators
 
-- **Tactical Calculator**: 🧮 Advanced combined rating calculator with bilateral factors, dependents, and 2026 pay rates
+- **Tactical Calculator**: 🧮 Advanced combined rating calculator with bilateral factors, dependents, and VA's published pay rates
 - **Million Dollar Dashboard**: 💰 Calculate lifetime benefit value ($1-2.5M+) and retirement projections
 - **TDIU Builder**: 💼 Evaluate Total Disability Individual Unemployability eligibility
 - **State Benefit Hunter**: �-�️ Discover state-level veteran benefits by location (all 50 states + DC)
@@ -208,7 +208,7 @@ vet-rate-org/
 │   │   ├── bugReportUtils.js         # Error capture
 │   │   └── ... (10 more utilities)
 │   ├── data/                 # Data files
-│   │   ├── disabilityData.json       # 748 disabilities
+│   │   ├── disabilityData.json       # 725 disabilities
 │   │   ├── secondary_conditions_db.json
 │   │   ├── cfr3Regulations.json
 │   │   ├── title38Regulations.json
@@ -256,12 +256,12 @@ Degenerative Disc Disease, Radiculopathy, Migraines
 
 ## 📚 Data Sources
 
-Our comprehensive knowledge base has been **fully validated against the official eCFR** (Electronic Code of Federal Regulations):
+The knowledge base comes from the **official eCFR** (Electronic Code of Federal Regulations):
 
-- **38 CFR Part 3 - Verified**: Adjudication rules, eligibility requirements, and claims procedures
-- **38 CFR Part 4 - Verified**: Every diagnostic code, rating percentage, and evaluation criteria
-- **748 VA Disabilities**: Complete coverage of all body systems with validated rating criteria
-- **100% Rating Criteria Validated**: All conditions include detailed percentage breakdowns
+- **38 CFR Part 3**: Source for the adjudication rules, eligibility requirements, and claims procedures
+- **38 CFR Part 4**: Diagnostic codes, rating percentages, and evaluation criteria. One code has no entry: 6037 (pinguecula)
+- **725 VA Disabilities**: Complete coverage of all body systems
+- **Rating Criteria Compared With 38 CFR Part 4**: A test compares every entry's percentages and criteria with the bundled regulation text from July 2026. Some codes show no percentages because VA rates them under another code or from a table
 - **Secondary Conditions Database**: Medically-recognized secondary conditions linked to primary disabilities
 
 **Official Sources:**
@@ -270,7 +270,7 @@ Our comprehensive knowledge base has been **fully validated against the official
 - **eCFR Part 4**: <https://www.ecfr.gov/current/title-38/chapter-I/part-4>
 - **VA Benefits**: <https://www.va.gov/disability/>
 
-_Last validated: January 2026 against eCFR Title 38, Parts 3 & 4_
+_Rating criteria last compared on December 19, 2026 with eCFR Title 38, Part 4. Part 3 was not part of that comparison._
 
 ## 📊 Development Stats
 
@@ -287,7 +287,7 @@ This comprehensive platform represents significant development effort to create 
 - **App Size**: 483.7 MB
 - **Components**: 273 React components (45 major tools + 228 supporting)
 - **Utilities**: 354 helper modules
-- **Data Validation**: 748 disabilities verified against 38 CFR (250 hours validation work)
+- **Data Validation**: 725 disabilities verified against 38 CFR (250 hours validation work)
 - **VA Glossary**: 150+ VA terms and definitions
 
 ### Cost Analysis by Team Composition
@@ -342,7 +342,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 ### Development Breakdown (Traditional Equivalent)
 
 - **13,147 hrs** - Coding (128,477 lines @ 9.77 LOC/hr blended team rate)
-- **250 hrs** - Data validation (748 disabilities against 38 CFR)
+- **250 hrs** - Data validation (725 disabilities against 38 CFR)
 - **1,200 hrs** - Testing & QA (15% of dev time)
 - **400 hrs** - UI/UX design & iterations
 - **200 hrs** - Documentation & field manual
@@ -384,12 +384,12 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 | ------------------------ | ---------- | ----- | ------------------------- | --------------------------------------------------- |
 | C-File AI Analyzer       | 920 hrs    | 9,200 | 1 Senior, 1 Mid           | AI analysis of claims files ($500+ value elsewhere) |
 | C&P Exam Simulator       | 780 hrs    | 7,800 | 1 Senior, 2 Mid           | DBQ-aligned practice questions with AI predictions  |
-| Tactical Calculator      | 850 hrs    | 8,500 | 2 Senior                  | Combined rating calculator with 2026 pay rates      |
+| Tactical Calculator      | 850 hrs    | 8,500 | 2 Senior                  | Combined rating calculator with VA's pay rates      |
 | Forms Helper             | 680 hrs    | 6,800 | 1 Senior, 1 Mid, 1 Junior | Guided assistance for 16+ VA forms                  |
 | Blue Button X-Ray        | 510 hrs    | 5,100 | 1 Senior, 1 Mid           | Extracts claim evidence from medical records        |
 | Secondary Scout          | 620 hrs    | 6,200 | 1 Senior, 1 Mid           | Discovers 65+ secondary conditions                  |
 | Decision Decoder         | 490 hrs    | 4,900 | 1 Senior                  | AI translation of VA decision letters               |
-| Smart Search             | 520 hrs    | 5,200 | 1 Senior, 1 Mid           | 748 conditions with synonym matching                |
+| Smart Search             | 520 hrs    | 5,200 | 1 Senior, 1 Mid           | 725 conditions with synonym matching                |
 | Nexus Builder            | 540 hrs    | 5,400 | 1 Senior, 1 Mid           | Medical nexus statement generator                   |
 | Million Dollar Dashboard | 450 hrs    | 4,500 | 1 Senior                  | Lifetime benefit value calculator                   |
 | My Packet                | 420 hrs    | 4,200 | 1 Mid, 1 Junior           | Claims evidence organizer                           |

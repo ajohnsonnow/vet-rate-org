@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { isStaleData, getDataAgeDays } from "../../utils/staleDataDetection";
+import {
+  isStaleData,
+  getDataAgeDays,
+  getStaleDataStatus,
+  generateReportOutdatedLink,
+} from "../../utils/staleDataDetection";
 
 describe("staleDataDetection", () => {
   describe("isStaleData", () => {
@@ -49,5 +54,19 @@ describe("staleDataDetection", () => {
       // NaN or Infinity depending on implementation
       expect(typeof result).toBe("number");
     });
+  });
+
+  it("says what the date stands for wherever it is shown", () => {
+    const entry = {
+      conditionName: "Tinnitus",
+      diagnosticCode: "6260",
+      lastVerifiedDate: "2024-01-02",
+    };
+    expect(getStaleDataStatus(entry).description).toMatch(
+      /^Compared with 38 CFR Part 4 \d+ years? ago$/,
+    );
+    expect(decodeURIComponent(generateReportOutdatedLink(entry))).toContain(
+      "Last compared with 38 CFR Part 4: 2024-01-02",
+    );
   });
 });

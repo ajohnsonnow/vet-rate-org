@@ -170,8 +170,26 @@ const _DOB_DATE_SRC =
   "|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}" +
   `|\\d{1,2}(?:st|nd|rd|th)?(?:\\s{1,5}of)?[\\s-]{0,5}${_DOB_MONTH_SRC},?[\\s-]{0,5}\\d{2,4}` +
   `|${_DOB_MONTH_SRC}\\s{1,5}\\d{1,2}(?:st|nd|rd|th)?,?\\s{1,5}\\d{2,4}` +
+  // A birth date given without its year ("born 3/15", "born March 15"). Only
+  // reached after a birth label, so a bare month and day stay untouched.
+  "|\\d{1,2}[/.-]\\d{1,2}(?![\\d/.-])" +
+  `|${_DOB_MONTH_SRC}\\s{1,5}\\d{1,2}(?:st|nd|rd|th)?(?!\\d)` +
+  `|\\d{1,2}(?:st|nd|rd|th)?(?:\\s{1,5}of)?[\\s-]{0,5}${_DOB_MONTH_SRC}` +
   "|\\d{8}" +
   ")";
+
+// Dash-like characters people type or paste for a hyphen: the hyphen-minus, the
+// Unicode hyphen (a non-breaking hyphen folds to it), figure, en and em dash,
+// the horizontal bar and the minus sign. NFKC leaves all of these as they are.
+const _DASHES = "\\-\\u2010-\\u2015\\u2212";
+// What may sit between the groups of an SSN: a dash or slash, which may end a
+// line ("123-45-" / "6789").
+const _SSN_JOIN = `[${_DASHES}/](?:[ \\t]{0,2}\\r?\\n[ \\t]{0,3})?`;
+// The same for a phone number, where a space or a dot also separates.
+const _PHONE_JOIN = `(?:[\\s.${_DASHES}/]|[.${_DASHES}/][ \\t]{0,2}\\r?\\n[ \\t]{0,3})`;
+const _PHONE_EXT =
+  "(?:[ \\t]{0,2}(?:ext\\.?|extension|x|#)[ \\t]{0,2}\\d{1,6})?";
+const _PHONE_EXT_TAIL = /[ \t]{0,2}(?:ext\.?|extension|x|#)[ \t]{0,2}\d{1,6}$/i;
 
 // Pattern application order matters: longest / most-specific first so the
 // less-specific catchalls don't consume tokens they shouldn't. Listed in the
@@ -182,14 +200,25 @@ const PII_PATTERNS = {
 
   // Phone numbers (international + US formats). Run before SSN/EDIPI to
   // claim the 10-digit space.
+  // Any of them may end in an extension ("x12", "ext. 12"), use another dash
+  // or a slash, or break the line after a dash.
   phone: [
-    /\b\+\d{1,2}\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, // +1 (555) 123-4567
-    /\(\d{3}\)\s?\d{3}[\s.-]?\d{4}\b/g, // (555) 123-4567
-    /\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/g, // 555-123-4567 / 555.123.4567 / 555 123 4567
+    new RegExp(
+      `\\b\\+\\d{1,2}\\s?\\(?\\d{3}\\)?${_PHONE_JOIN}?\\d{3}${_PHONE_JOIN}?\\d{4}${_PHONE_EXT}(?!\\d)`,
+      "gi",
+    ), // +1 (555) 123-4567
+    new RegExp(
+      `\\(\\d{3}\\)\\s?\\d{3}${_PHONE_JOIN}?\\d{4}${_PHONE_EXT}(?!\\d)`,
+      "gi",
+    ), // (555) 123-4567
+    new RegExp(
+      `\\b\\d{3}${_PHONE_JOIN}\\d{3}${_PHONE_JOIN}\\d{4}${_PHONE_EXT}(?!\\d)`,
+      "gi",
+    ), // 555-123-4567 / 555.123.4567 / 555 123 4567
   ],
 
   // EDIPI / DOD ID — exactly 10 digits, no separators. Runs before SSN.
-  edipi: /\b\d{10}\b/g,
+  edipi: /(?<!\$)\b\d{10}\b/g,
 
   // VA file numbers — "C" prefix with 7–9 digits is canonical legacy form.
   // D15-1c: OCR'd/typed file numbers commonly re-group the digits with
@@ -216,13 +245,20 @@ const PII_PATTERNS = {
   // straight follows a substance word ("Vitamin C", "Hepatitis C") is skipped
   // (`_followsNonFileNumberWord`); 8 and 9 digits never are.
   vaFile: /\bC[-\s]?(?:(?!\d{4}[-\s]\d{2,4}\b)\d(?:[-\s]?\d){7,8}|\d{7})\b/gi,
-  vaFileStandalone: /\b\d{8,9}\b/g,
+  vaFileStandalone: /(?<!\$)\b\d{8,9}\b/g,
 
   // SSN — XXX-XX-XXXX is the canonical form. The bare 9-digit form is
   // only enabled in aggressive mode because it false-positives on VA file
   // numbers, claim IDs, etc. (which is exactly why `vaFile` runs first).
-  ssn: /\b\d{3}-\d{2}-\d{4}\b/g,
-  ssnBare: /\b\d{9}\b/g,
+  ssn: new RegExp(`\\b\\d{3}${_SSN_JOIN}\\d{2}${_SSN_JOIN}\\d{4}\\b`, "g"),
+  ssnBare: /(?<!\$)\b\d{9}\b/g,
+  // A space-separated SSN right after its own label may break the line
+  // ("SSN 123 45" / "6789"). Without the label that shape is a column of
+  // numbers, so it is not matched.
+  ssnLabeledSpaced: new RegExp(
+    String.raw`(?<=\b(?:SSN|SS#|social(?:[ \t]{1,3}security)?(?:[ \t]{1,3}(?:no|number|num)\.?)?)[ \t]{0,3}[:#=-]?[ \t]{0,3})\d{3}[ \t]{1,2}\d{2}(?:[ \t]{1,2}|[ \t]{0,2}\r?\n[ \t]{0,3})\d{4}\b`,
+    "gi",
+  ),
 
   // D16-5/D16-6: OCR letter-for-digit substitution inside an SSN's 3-2-4
   // grouping ("l23-O5-678l" for "123-05-6781" - O/o for 0, I/l for 1, S/s
@@ -371,7 +407,15 @@ const PII_PATTERNS = {
   // Highway/Trail/Loop/Pike/Route, which the original list omitted.
   address:
     // eslint-disable-next-line sonarjs/regex-complexity, sonarjs/duplicates-in-character-class -- flagged on alternation count (the street-suffix list) and the redundant A-Za-z under /i, not on backtracking; bounding below (S8786) addressed separately
-    /\b\d{1,6}\s{1,5}[A-Za-z0-9\s]{1,100}\b(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Boulevard|Blvd\.?|Lane|Ln\.?|Drive|Dr\.?|Court|Ct\.?|Circle|Cir\.?|Way|Plaza|Place|Pl\.?|Terrace|Ter\.?|Parkway|Pkwy\.?|Highway|Hwy\.?|Trail|Trl\.?|Loop|Pike|Route|Rte\.?)\b(?:[,.]?\s{1,5}(?:APT|UNIT|SUITE|STE|#)\.?\s{0,5}[A-Za-z0-9-]{1,10})?/gi,
+    /\b\d{1,6}\s{1,5}(?:[A-Za-z0-9\s]|\b(?:NE|NW|SE|SW|[NSEW]|Jr|Sr|St|Mt|Ft)\.){1,100}\b(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Boulevard|Blvd\.?|Lane|Ln\.?|Drive|Dr\.?|Court|Ct\.?|Circle|Cir\.?|Way|Plaza|Place|Pl\.?|Terrace|Ter\.?|Parkway|Pkwy\.?|Highway|Hwy\.?|Trail|Trl\.?|Loop|Pike|Route|Rte\.?)\b(?:[,.]?\s{1,5}(?:APT|UNIT|SUITE|STE|#)\.?\s{0,5}[A-Za-z0-9-]{1,10})?/gi,
+
+  // A house number then a highway or route with its own number ("1234
+  // Highway 12", "177 County Road 9"): the suffix comes first, so `address`
+  // above, which wants a name before the suffix, misses it. Three digits or
+  // more, so "mile 3 Hwy 1" is not taken for an address.
+  addressRoute:
+    // eslint-disable-next-line sonarjs/regex-complexity, sonarjs/duplicates-in-character-class -- flagged on the suffix list and the redundant A-Za-z under /i, not on backtracking; every quantifier is bounded
+    /\b\d{3,6}[ \t]{1,5}(?:[A-Za-z]{2,10}[ \t]{1,5}){0,2}(?:Highway|Hwy\.?|Route|Rte\.?|Road|Rd\.?)[ \t]{1,5}\d{1,4}[A-Za-z]?\b/gi,
 
   // PO Box — redacted regardless of provider (see `address` above).
   poBox: /\bP\.?\s*O\.?\s*Box\s+\d+\b/gi,
@@ -741,7 +785,7 @@ const BOX_LABEL_DEFS = [
 // be re-grouped by OCR, minus the 4-digit-group shape of a date.
 // String.raw so the regex escapes below read as they run.
 const _FILE_LABEL_SUFFIX = String.raw`(?:NO\.?(?![A-Za-z])|NUMBER(?![A-Za-z])|#)`;
-const _FILE_NUMBER_LABEL = String.raw`(?:(?:VA[ \t]{1,10})?(?:FILE|CLAIM)[ \t]{0,10}${_FILE_LABEL_SUFFIX}|(?:VA[ \t]{1,10})?C[- \t]?FILE(?![A-Za-z])(?:[ \t]{0,10}${_FILE_LABEL_SUFFIX})?|IN[ \t]{1,5}REPLY[ \t]{1,5}REFER[ \t]{1,5}TO(?![A-Za-z]))`;
+const _FILE_NUMBER_LABEL = String.raw`(?:VA[ \t]{1,10}(?:FILE|CLAIM)(?:[ \t]{0,10}${_FILE_LABEL_SUFFIX})?|(?:FILE|CLAIM)[ \t]{0,10}${_FILE_LABEL_SUFFIX}|(?:VA[ \t]{1,10})?C[- \t]?FILE(?![A-Za-z])(?:[ \t]{0,10}${_FILE_LABEL_SUFFIX})?|IN[ \t]{1,5}REPLY[ \t]{1,5}REFER[ \t]{1,5}TO(?![A-Za-z]))`;
 const _FILE_NUMBER_SEPARATOR = String.raw`[ \t]{0,10}[:=\-\u2013\u2014]?[ \t]{0,10}(?:\r?\n[ \t]{0,10}){0,3}`;
 const _FILE_NUMBER_VALUE = String.raw`(?:C[ \t]{0,3}[-.\u2013\u2014]?[ \t]{0,3})?(?:\d{7,9}(?!\d)|(?!\d{4}[- \t]\d{2,4}\b)\d(?:[ \t-]?\d){7,8}(?!\d))`;
 const FILE_NUMBER_LABEL_PATTERN = new RegExp(
@@ -1116,6 +1160,7 @@ function _applyAddressAndLabelRedaction(text) {
   // suffix, PO Box, city/state/ZIP shape, or military box line - none of
   // which collide with a bare date.
   [
+    PII_PATTERNS.addressRoute,
     PII_PATTERNS.address,
     PII_PATTERNS.poBox,
     PII_PATTERNS.militaryBoxLine,
@@ -1195,7 +1240,7 @@ function _applyPhoneMrnEdipiVaFile(
   PII_PATTERNS.phone.forEach((pattern) => {
     applyContextual(pattern, "Phone", _isAudiogramRow, (match) => {
       if (!preservePartial) return "[REDACTED_PHONE]";
-      const digits = match.replace(/\D/g, "");
+      const digits = match.replace(_PHONE_EXT_TAIL, "").replace(/\D/g, "");
       return `XXX-XXX-${digits.slice(-4)}`;
     });
   });
@@ -1257,7 +1302,22 @@ function _applySsnPatterns(
     const digits = match.replace(/\D/g, "");
     return `XXX-XX-${digits.slice(-4)}`;
   };
-  applyContextual(PII_PATTERNS.ssn, "SSN", _isAudiogramRow, redactSsnMatch);
+  // A slash-joined 3-2-4 run also fits a vitals or lab line ("BP 140/90/2019"),
+  // so it gets the clinical-row exception the space-joined form has.
+  applyContextual(
+    PII_PATTERNS.ssn,
+    "SSN",
+    (line, match) =>
+      _isAudiogramRow(line, match) ||
+      (match.includes("/") && _isAudiogramOrClinicalRow(line, match)),
+    redactSsnMatch,
+  );
+  applyContextual(
+    PII_PATTERNS.ssnLabeledSpaced,
+    "SSN",
+    () => false,
+    redactSsnMatch,
+  );
   applyContextual(
     PII_PATTERNS.ssnSpaced,
     "SSN",

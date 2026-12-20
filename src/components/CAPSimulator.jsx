@@ -23,6 +23,8 @@ import BuyMeCoffee from "./BuyMeCoffee";
 import ReportBugLink from "./ReportBugLink";
 import { getCalculatorFunction } from "../utils/capSimulatorLogic";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { getSmcSAboveHundredPercent } from "../data/vaSmcRatesHistorical";
+import { formatMoney } from "../utils/rateFormat";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import {
   getDbqLogicMap,
@@ -1416,14 +1418,7 @@ function _computePredictedRating(
     return hasTinnitus ? 10 : 0;
   }
 
-  if (ratingKeys.length === 0) {
-    // No ratings defined - fall back to generic scale
-    if (avgWeight >= 3.5) return 100;
-    if (avgWeight >= 2.5) return 50;
-    if (avgWeight >= 1.5) return 30;
-    if (avgWeight >= 0.5) return 10;
-    return 0;
-  }
+  if (ratingKeys.length === 0) return null;
 
   if (ratingKeys.length === 1) {
     // Only one rating level available
@@ -1623,7 +1618,10 @@ const calculateGenericRating = (answers, condition) => {
     conditionNameLower,
   );
   const ratingText = ratings[predictedRating] || "Condition present";
-  const gaps = _buildRatingGaps(predictedRating, ratingKeys, ratings);
+  const gaps =
+    predictedRating === null
+      ? []
+      : _buildRatingGaps(predictedRating, ratingKeys, ratings);
   const actionItems = _buildExamActionItems(conditionNameLower);
 
   const diagnosticCode = condition.diagnosticCode || "";
@@ -1639,7 +1637,10 @@ const calculateGenericRating = (answers, condition) => {
 
   return {
     predictedRating,
-    ratingRationale: `Based on your responses, your symptoms align with a ${predictedRating}% rating under ${ratingSchedule}, DC ${diagnosticCode}. Rating criteria: ${ratingText}`,
+    ratingRationale:
+      predictedRating === null
+        ? `VA's schedule lists no percentages of its own under DC ${diagnosticCode}, so this tool can't estimate a rating. How VA rates it: ${condition.ratingCriteria?.ratedUnder}`
+        : `Based on your responses, your symptoms align with a ${predictedRating}% rating under ${ratingSchedule}, DC ${diagnosticCode}. Rating criteria: ${ratingText}`,
     gaps,
     actionItems,
     warnings,
@@ -2827,7 +2828,9 @@ const TERM_CATEGORIES = [
         definition:
           "Additional compensation beyond schedular ratings for: loss of use of limbs/organs, blindness, deafness, being housebound, or needing aid and attendance.",
         example:
-          "I qualify for SMC(s) because I have 100% for PTSD plus 60% for other conditions that are separate and distinct. That's an extra ~$400/month.",
+          "I qualify for SMC(s) because I have 100% for PTSD plus 60% for other conditions that are separate and distinct. That's an extra " +
+          formatMoney(getSmcSAboveHundredPercent()) +
+          " a month at current rates.",
       },
       {
         term: "Procedural Due Process (§3.103)",

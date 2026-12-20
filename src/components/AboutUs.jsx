@@ -402,7 +402,7 @@ function DataSourcesSection() {
         </li>
       </ul>
       <p className="text-gray-600 dark:text-gray-400 text-sm mt-2 italic">
-        {t("about", "lastValidated")} January 2026 {t("about", "againstEcfr")}
+        {t("about", "lastValidated")} {t("about", "againstEcfr")}
       </p>
     </section>
   );

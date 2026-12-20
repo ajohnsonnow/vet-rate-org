@@ -19,17 +19,17 @@ You're in the right place! Use the search and navigation to find answers.
 Found an issue? Use the **Bug Squasher** tool:
 
 1. Click **"🐛 Bug Squasher"** in the footer
-2. Classify it, describe it, then review and submit
+2. Classify it, describe it, then review the report and click **"Open email"** - press **Send** in your email app to finish
 
 ![Bug Squasher's Classification step](../assets/images/screenshots/support/bug-squasher.png)
-_Bug Squasher walks through Classification, Description, and Review & Submit._
+_Bug Squasher walks through Classification, Description, and Review & Email._
 
 ### Contact Us
 
 For other questions:
 
 1. Click **"Contact Us"** in the footer
-2. Fill out the form and click **"Send Message"** - it opens your email client with the message pre-filled
+2. Fill out the form and click **"Open email"** - it opens your email app with the message ready, and you press **Send** there
 
 ---
 

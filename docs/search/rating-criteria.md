@@ -203,9 +203,9 @@ In the Disability Details view:
 
 ## Validating Criteria
 
-All criteria in Vet-Rate.org are sourced from and validated against:
+All criteria in Vet-Rate.org come from and were compared with:
 
 - **eCFR Title 38, Part 4** - [www.ecfr.gov](https://www.ecfr.gov/current/title-38/chapter-I/part-4)
-- **Last validation:** January 2026
+- **Last comparison:** December 19, 2026 (regulation text from July 2026)
 
 For the most current regulations, always verify with the official eCFR.

@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   calculatePaymentEffectiveDate,
   calculateBackpayMonths,
-  VA_PAY_RATES_2026,
 } from "../../utils/vaCalculator";
+import { VA_PAY_RATES_HISTORICAL } from "../../data/vaPayRatesHistorical";
+
+const SOLO_2026 = VA_PAY_RATES_HISTORICAL[2026].rates.solo;
 
 describe("calculatePaymentEffectiveDate", () => {
   it("returns first of next month", () => {
@@ -55,35 +57,35 @@ describe("calculateBackpayMonths", () => {
   });
 });
 
-describe("VA_PAY_RATES_2026", () => {
+describe("the 2026 table (VA_PAY_RATES_HISTORICAL[2026])", () => {
   it("has solo rates", () => {
-    expect(VA_PAY_RATES_2026.solo).toBeDefined();
+    expect(SOLO_2026).toBeDefined();
   });
 
   it("0% rate is $0", () => {
-    expect(VA_PAY_RATES_2026.solo[0]).toBe(0);
+    expect(SOLO_2026[0]).toBe(0);
   });
 
   it("100% rate is highest", () => {
-    const rates = Object.values(VA_PAY_RATES_2026.solo);
+    const rates = Object.values(SOLO_2026);
     const max = Math.max(...rates);
-    expect(VA_PAY_RATES_2026.solo[100]).toBe(max);
+    expect(SOLO_2026[100]).toBe(max);
   });
 
   it("rates increase with percentage", () => {
     const percentages = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     for (let i = 1; i < percentages.length; i++) {
-      expect(VA_PAY_RATES_2026.solo[percentages[i]]).toBeGreaterThan(
-        VA_PAY_RATES_2026.solo[percentages[i - 1]],
+      expect(SOLO_2026[percentages[i]]).toBeGreaterThan(
+        SOLO_2026[percentages[i - 1]],
       );
     }
   });
 
   it("10% rate matches 2026 published rate", () => {
-    expect(Math.round(VA_PAY_RATES_2026.solo[10] * 100)).toBe(18042);
+    expect(Math.round(SOLO_2026[10] * 100)).toBe(18042);
   });
 
   it("100% rate matches 2026 published rate", () => {
-    expect(Math.round(VA_PAY_RATES_2026.solo[100] * 100)).toBe(393858);
+    expect(Math.round(SOLO_2026[100] * 100)).toBe(393858);
   });
 });

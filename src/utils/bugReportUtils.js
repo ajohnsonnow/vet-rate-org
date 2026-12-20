@@ -666,7 +666,23 @@ ${additionalContext}
 `;
 };
 
-const buildSystemInfoSection = (systemInfo, divider) => `
+// A section the person unticked: the report says so instead of showing blanks.
+const buildLeftOutSection = (heading, note, divider) => `
+${divider}
+${heading}
+${divider}
+${note}
+`;
+
+const buildSystemInfoSection = (systemInfo, divider) => {
+  if (systemInfo.note) {
+    return buildLeftOutSection(
+      "🖥️ SYSTEM INFORMATION",
+      systemInfo.note,
+      divider,
+    );
+  }
+  return `
 ${divider}
 🖥️ SYSTEM INFORMATION
 ${divider}
@@ -681,8 +697,13 @@ ${divider}
 • Language: ${systemInfo.language}
 • Timestamp: ${systemInfo.timestamp}
 `;
+};
 
-const buildAppStateSection = (appState, divider) => `
+const buildAppStateSection = (appState, divider) => {
+  if (appState.note) {
+    return buildLeftOutSection("📱 APPLICATION STATE", appState.note, divider);
+  }
+  return `
 ${divider}
 📱 APPLICATION STATE
 ${divider}
@@ -705,8 +726,16 @@ ${
 ${appState.nexusBuilderCondition ? `• Nexus Builder Condition: ${appState.nexusBuilderCondition}` : ""}
 ${appState.hasError ? `• Error Present: Yes\n• Error Message: ${appState.errorMessage}` : "• Error Present: No"}
 `;
+};
 
 const buildStorageSection = (storageInfo, divider) => {
+  if (storageInfo.note) {
+    return buildLeftOutSection(
+      "💾 STORAGE INFORMATION",
+      storageInfo.note,
+      divider,
+    );
+  }
   let section = `
 ${divider}
 💾 STORAGE INFORMATION
@@ -748,6 +777,9 @@ const withholdUnverified = (entry) =>
   entry.scrubMode === PATTERN_ONLY_SCRUB
     ? { ...entry, message: WITHHELD_MESSAGE, stack: "" }
     : entry;
+
+const CONSOLE_LEFT_OUT_NOTE =
+  "Left out: you chose not to include console logs and errors.";
 
 const buildConsoleLogsSection = (capturedErrors, divider) => {
   const consoleErrors = capturedErrors?.map(withholdUnverified);
@@ -834,6 +866,11 @@ ${errorTypes.info
   return section;
 };
 
+const buildConsoleSection = (capturedErrors, divider, leftOut) =>
+  leftOut
+    ? buildLeftOutSection("🔍 CONSOLE LOGS", CONSOLE_LEFT_OUT_NOTE, divider)
+    : buildConsoleLogsSection(capturedErrors, divider);
+
 /**
  * Format the complete bug report for clipboard/display
  */
@@ -864,6 +901,9 @@ export const cleanReportData = (reportData) => ({
   consoleErrors: reportData.consoleErrors?.map(cleanConsoleEntry),
 });
 
+export const generateReportId = () =>
+  `BUG-${Date.now().toString(36).toUpperCase()}`;
+
 export const formatBugReport = (rawReportData) => {
   const reportData = cleanReportData(rawReportData);
   const {
@@ -879,12 +919,13 @@ export const formatBugReport = (rawReportData) => {
     appState,
     storageInfo,
     consoleErrors,
+    consoleExcluded,
     additionalContext,
   } = reportData;
 
   const divider = "─".repeat(60);
   const timestamp = new Date().toISOString();
-  const reportId = `BUG-${Date.now().toString(36).toUpperCase()}`;
+  const reportId = reportData.reportId || generateReportId();
 
   let report = buildSummarySection({
     severity,
@@ -904,7 +945,7 @@ export const formatBugReport = (rawReportData) => {
   report += buildSystemInfoSection(systemInfo, divider);
   report += buildAppStateSection(appState, divider);
   report += buildStorageSection(storageInfo, divider);
-  report += buildConsoleLogsSection(consoleErrors, divider);
+  report += buildConsoleSection(consoleErrors, divider, consoleExcluded);
 
   report += `
 ${divider}

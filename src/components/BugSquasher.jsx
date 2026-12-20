@@ -8,21 +8,14 @@ import {
   getStorageInfo,
   getConsoleErrors,
   formatBugReport,
-  copyToClipboard,
-  cleanReportData,
-  cleanReportText,
+  generateReportId,
 } from "../utils/bugReportUtils";
-import { saveBugReport, saveToLocalStorage } from "../utils/bugReportStorage";
-import { scrubText } from "../utils/piiScrubber";
+import { toPlainEmailText, compactReportText } from "../utils/feedbackEmail";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
-
-// Developer contact email for bug reports
-const DEVELOPER_EMAIL = "Anth@StructuredForGrowth.com";
-
-// FormSubmit.co endpoint — configurable via VITE_BUG_REPORT_ENDPOINT.
-// Empty string disables remote send (local save still works).
-const FORMSUBMIT_URL = import.meta.env.VITE_BUG_REPORT_ENDPOINT ?? "";
+import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import EmailPreview from "./common/EmailPreview";
 
 // Ordered module-detection flags — first match wins, mirrors legacy if-chain order.
 const MODULE_FLAG_MAP = [
@@ -77,125 +70,6 @@ const MODULE_FLAG_MAP = [
   ["showTermsOfService", APP_MODULES.TERMS_OF_SERVICE],
 ];
 
-export async function _saveBugReportLocally(reportId, formData, appState) {
-  try {
-    const systemInfo = formData.includeSystemInfo ? getSystemInfo() : {};
-    const currentAppState = formData.includeAppState
-      ? getAppState(appState)
-      : {};
-    const storageInfo = formData.includeStorageInfo ? getStorageInfo() : {};
-    const consoleErrors = formData.includeConsoleErrors
-      ? getConsoleErrors()
-      : [];
-
-    // Save to IndexedDB (sanitized automatically)
-    // A file name can hold a surname or the last four of an SSN, so the
-    // veteran's own text and the app error are cleaned the same way the
-    // formatted report is before anything is stored.
-    await saveBugReport(
-      cleanReportData({
-        report_id: reportId,
-        severity: formData.severity,
-        category: formData.category,
-        module: formData.module,
-        diagnosticCode: formData.diagnosticCode,
-        userDescription: formData.userDescription,
-        stepsToReproduce: formData.stepsToReproduce,
-        expectedBehavior: formData.expectedBehavior,
-        actualBehavior: formData.actualBehavior,
-        additionalContext: formData.additionalContext,
-        veteranEmail: formData.veteranEmail || null,
-        systemInfo,
-        appState: currentAppState,
-        storageInfo,
-        consoleErrors,
-      }),
-    );
-
-    // eslint-disable-next-line no-console
-    console.log(`✅ Bug report ${reportId} saved to My Tickets (Safe-Squash)`);
-  } catch (storageError) {
-    // Fallback to localStorage if IndexedDB fails
-    console.warn(
-      "IndexedDB save failed, using localStorage fallback:",
-      storageError,
-    );
-    saveToLocalStorage({
-      report_id: reportId,
-      severity: formData.severity?.value,
-      category: formData.category,
-      module: formData.module,
-      userDescription: cleanReportText(formData.userDescription),
-      created_at: new Date().toISOString(),
-    });
-  }
-}
-
-const _outbound = (text) => scrubText(cleanReportText(text));
-
-export async function _sendBugReportRemote(
-  reportId,
-  formData,
-  generatedReport,
-) {
-  try {
-    const severityLabel = formData.severity?.label || "Unknown";
-
-    const formPayload = {
-      _subject: `[${reportId}] ${severityLabel} - ${formData.category} Bug Report`,
-      _template: "table",
-      report_id: reportId,
-      severity: severityLabel,
-      category: formData.category,
-      module: formData.module,
-      diagnostic_code: formData.diagnosticCode || "N/A",
-      description: _outbound(formData.userDescription),
-      steps_to_reproduce: _outbound(
-        formData.stepsToReproduce || "Not provided",
-      ),
-      expected_behavior: _outbound(formData.expectedBehavior || "Not provided"),
-      actual_behavior: _outbound(formData.actualBehavior || "Not provided"),
-      additional_context: _outbound(formData.additionalContext || "None"),
-      veteran_email: formData.veteranEmail || "Anonymous (no reply requested)",
-      submitted_at: new Date().toISOString(),
-      full_report: scrubText(generatedReport),
-    };
-
-    const response = await fetch(FORMSUBMIT_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(formPayload),
-    });
-
-    if (!response.ok) {
-      console.warn(
-        `⚠️ FormSubmit returned ${response.status} - report saved locally`,
-      );
-      return;
-    }
-
-    const result = await response.json();
-    if (result.success) {
-      // eslint-disable-next-line no-console
-      console.log(
-        `✅ Bug report ${reportId} sent via FormSubmit AND saved locally`,
-      );
-    } else {
-      console.warn(
-        `⚠️ FormSubmit submission failed: ${result.message || "Unknown error"} - report saved locally`,
-      );
-    }
-  } catch (emailError) {
-    // Log but don't fail - local save is what matters
-    console.warn(
-      `⚠️ Could not send email notification (${emailError.message}). Your report was saved locally in My Tickets.`,
-    );
-  }
-}
-
 // Legacy fallback detection (if currentModule not passed from App.jsx)
 // DIAMOND LEVEL: Now supports ALL 45+ tools!
 function _detectCurrentModule(state) {
@@ -206,79 +80,35 @@ function _detectCurrentModule(state) {
   return APP_MODULES.SEARCH;
 }
 
-function _buildBugReport(formData, appState) {
+export function _buildBugEmail(formData, appState, reportId) {
   const systemInfo = formData.includeSystemInfo
     ? getSystemInfo()
-    : { note: "System info excluded by user" };
+    : { note: "Left out: you chose not to include system information." };
   const currentAppState = formData.includeAppState
     ? getAppState(appState)
-    : { note: "App state excluded by user" };
+    : { note: "Left out: you chose not to include application state." };
+  // Counts only: the names of saved claims are never added on their own.
   const storageInfo = formData.includeStorageInfo
-    ? getStorageInfo()
-    : { note: "Storage info excluded by user" };
+    ? { ...getStorageInfo(), savedClaimConditions: [] }
+    : { note: "Left out: you chose not to include storage information." };
   const consoleErrors = formData.includeConsoleErrors ? getConsoleErrors() : [];
 
   const reportData = {
     ...formData,
+    reportId,
+    consoleExcluded: !formData.includeConsoleErrors,
     systemInfo,
     appState: currentAppState,
     storageInfo,
     consoleErrors,
   };
 
-  return formatBugReport(reportData);
-}
-
-function _extractReportId(generatedReport) {
-  const match = generatedReport.match(/Report ID: (BUG-[A-Z0-9]+)/);
-  return match ? match[1] : "BUG-UNKNOWN";
-}
-
-// Submit bug report via FormSubmit.co API (no email client needed!) and optionally save locally
-async function _submitBugReport(formData, appState, generatedReport, ctx) {
-  ctx.setSubmitting(true);
-  ctx.setSubmitError("");
-
-  try {
-    const reportId = _extractReportId(generatedReport);
-
-    // === SAFE-SQUASH: Save to local database if user wants to track ===
-    if (formData.saveToMyTickets) {
-      await _saveBugReportLocally(reportId, formData, appState);
-    }
-    // === END SAFE-SQUASH ===
-
-    // Also copy to clipboard as backup
-    await copyToClipboard(generatedReport);
-
-    // === Send via FormSubmit.co API (stays in-browser, no email client!) ===
-    // Note: This is best-effort. Local save is the primary success path.
-    // Remote send is skipped entirely when VITE_BUG_REPORT_ENDPOINT is unset.
-    if (FORMSUBMIT_URL) {
-      await _sendBugReportRemote(reportId, formData, generatedReport);
-    }
-
-    // Always succeed if we got this far (local save succeeded)
-    ctx.setSubmitted(true);
-    ctx.setCopied(true);
-
-    ctx.setSubmitting(false);
-  } catch (error) {
-    console.error("Submit error:", error);
-    ctx.setSubmitError(
-      "Could not send report. Your report was saved locally. The report is copied to your clipboard - you can email it manually to " +
-        DEVELOPER_EMAIL,
-    );
-    ctx.setSubmitting(false);
-  }
-}
-
-async function _copyReportToClipboard(generatedReport, setCopied) {
-  const result = await copyToClipboard(generatedReport);
-  if (result.success) {
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
-  }
+  const severity = (formData.severity?.label || "Unknown").split(" - ")[0];
+  return prepareFeedbackEmail({
+    subject: `[${reportId}] ${severity} - ${formData.category} Bug Report`,
+    body: compactReportText(toPlainEmailText(formatBugReport(reportData))),
+    replyEmail: formData.veteranEmail,
+  });
 }
 
 // DIAMOND LEVEL: Auto-detect current module using smart context tracking.
@@ -330,22 +160,19 @@ function _initialFormData(appState) {
     includeAppState: true,
     includeStorageInfo: true,
     includeConsoleErrors: true,
-    saveToMyTickets: true, // Save to My Packet for tracking
     veteranEmail: "", // Optional email for follow-up
   };
 }
 
-function _computeWizardNav(step, formData, submitted, onClose, setStep) {
+function _computeWizardNav(step, formData, onClose, setStep) {
   const canProceedStep1 =
     formData.module && formData.severity && formData.category;
   const canProceedStep2 = formData.userDescription.trim().length >= 10;
 
   let backButtonHandler = () => setStep(step - 1);
-  if (step === 1 || submitted) backButtonHandler = onClose;
+  if (step === 1) backButtonHandler = onClose;
 
-  let backButtonLabel = "← Back";
-  if (step === 1) backButtonLabel = "Cancel";
-  else if (submitted) backButtonLabel = "Close";
+  const backButtonLabel = step === 1 ? "Cancel" : "← Back";
 
   return {
     canProceedCurrentStep: step === 1 ? canProceedStep1 : canProceedStep2,
@@ -429,7 +256,7 @@ function BugSquasherHeader({ step, onClose }) {
       <div className="flex justify-between text-xs text-red-100 mt-2 px-1">
         <span>Classification</span>
         <span className="ml-6">Description</span>
-        <span>Review & Submit</span>
+        <span>Review & Email</span>
       </div>
     </div>
   );
@@ -437,7 +264,6 @@ function BugSquasherHeader({ step, onClose }) {
 
 function BugSquasherFooter({
   step,
-  submitting,
   canProceedCurrentStep,
   backButtonHandler,
   backButtonLabel,
@@ -448,12 +274,7 @@ function BugSquasherFooter({
     <div className="flex justify-between items-center">
       <button
         onClick={backButtonHandler}
-        disabled={submitting}
-        className={`px-4 py-2 font-medium transition-colors ${
-          submitting
-            ? "text-gray-400 cursor-not-allowed"
-            : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100"
-        }`}
+        className="min-h-[44px] px-4 py-2 font-medium text-gray-700 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100"
       >
         {backButtonLabel}
       </button>
@@ -462,18 +283,18 @@ function BugSquasherFooter({
         <button
           onClick={onNext}
           disabled={!canProceedCurrentStep}
-          className={`px-6 py-2 rounded-lg font-semibold transition-all ${
+          className={`min-h-[44px] px-6 py-2 rounded-lg font-semibold transition-all ${
             canProceedCurrentStep
               ? "bg-red-600 text-white hover:bg-red-700"
               : "bg-gray-300 text-gray-500 cursor-not-allowed"
           }`}
         >
-          {step === 2 ? "Generate Report →" : "Next →"}
+          {step === 2 ? "Prepare Email →" : "Next →"}
         </button>
       ) : (
         <button
           onClick={onClose}
-          className="px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+          className="min-h-[44px] px-6 py-2 bg-green-700 text-white rounded-lg font-semibold hover:bg-green-800 transition-colors"
         >
           Done
         </button>
@@ -484,15 +305,19 @@ function BugSquasherFooter({
 
 function BugSquasherSeverityPicker({ formData, onInputChange }) {
   return (
-    <div>
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+    <div role="group" aria-labelledby="bug-squasher-severity-label">
+      <p
+        id="bug-squasher-severity-label"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         Bug Severity <span className="text-red-500">*</span>
-      </label>
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {Object.entries(BUG_SEVERITY).map(([key, sev]) => (
           <button
             key={key}
+            type="button"
+            aria-pressed={formData.severity?.value === sev.value}
             onClick={() => onInputChange("severity", sev)}
             className={`p-3 rounded-lg border-2 text-left transition-all ${
               formData.severity?.value === sev.value
@@ -517,8 +342,8 @@ function BugSquasherStep1Classification({ formData, onInputChange }) {
       <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
         <p className="text-sm text-blue-800 dark:text-blue-200">
           <strong>💡 Tip:</strong> The more details you provide, the faster I
-          can squash this bug! Technical details will be automatically captured
-          to help diagnose the issue.
+          can squash this bug! On the next step you choose which technical
+          details go in the email, and you see the full text before you open it.
         </p>
       </div>
 
@@ -547,11 +372,14 @@ function BugSquasherStep1Classification({ formData, onInputChange }) {
 
       {/* Diagnostic Code */}
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-diagnostic-code"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Diagnostic Code (if applicable)
         </label>
         <input
+          id="bug-squasher-diagnostic-code"
           type="text"
           value={formData.diagnosticCode}
           onChange={(e) => onInputChange("diagnosticCode", e.target.value)}
@@ -568,13 +396,15 @@ function BugSquasherStep1Classification({ formData, onInputChange }) {
         onInputChange={onInputChange}
       />
 
-      {/* Category */}
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-category"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Bug Category <span className="text-red-500">*</span>
         </label>
         <select
+          id="bug-squasher-category"
           value={formData.category}
           onChange={(e) => onInputChange("category", e.target.value)}
           className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-red-500 focus:border-transparent"
@@ -595,11 +425,14 @@ function BugSquasherExpectedActualFields({ formData, onInputChange }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-expected"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Expected Behavior
         </label>
         <textarea
+          id="bug-squasher-expected"
           value={formData.expectedBehavior}
           onChange={(e) => onInputChange("expectedBehavior", e.target.value)}
           placeholder="What should have happened?"
@@ -608,11 +441,14 @@ function BugSquasherExpectedActualFields({ formData, onInputChange }) {
         />
       </div>
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-actual"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Actual Behavior
         </label>
         <textarea
+          id="bug-squasher-actual"
           value={formData.actualBehavior}
           onChange={(e) => onInputChange("actualBehavior", e.target.value)}
           placeholder="What actually happened?"
@@ -628,11 +464,14 @@ function BugSquasherDescriptionFields({ formData, onInputChange }) {
   return (
     <>
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-description"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Describe the bug <span className="text-red-500">*</span>
         </label>
         <textarea
+          id="bug-squasher-description"
           value={formData.userDescription}
           onChange={(e) => onInputChange("userDescription", e.target.value)}
           onKeyDown={(e) => {
@@ -655,11 +494,14 @@ function BugSquasherDescriptionFields({ formData, onInputChange }) {
 
       {/* Steps to Reproduce */}
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-steps"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Steps to Reproduce
         </label>
         <textarea
+          id="bug-squasher-steps"
           value={formData.stepsToReproduce}
           onChange={(e) => onInputChange("stepsToReproduce", e.target.value)}
           placeholder="1. Go to...\n2. Click on...\n3. Enter...\n4. Bug appears when..."
@@ -675,11 +517,14 @@ function BugSquasherDescriptionFields({ formData, onInputChange }) {
 
       {/* Additional Context */}
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="bug-squasher-context"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           Additional Context
         </label>
         <textarea
+          id="bug-squasher-context"
           value={formData.additionalContext}
           onChange={(e) => onInputChange("additionalContext", e.target.value)}
           placeholder="Any other details that might help (screenshots link, specific data, etc.)"
@@ -705,7 +550,7 @@ const PRIVACY_CONTROL_ITEMS = [
   {
     key: "includeStorageInfo",
     label: "Storage Information",
-    desc: "Saved claims count, settings (no personal data)",
+    desc: "How many claims are saved and the theme setting (no claim names)",
   },
   {
     key: "includeConsoleErrors",
@@ -751,45 +596,30 @@ function BugSquasherTrackingOptions({ formData, onInputChange }) {
   return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-4 space-y-4">
       <h4 className="text-sm font-semibold text-red-800 dark:text-red-200 flex items-center gap-2">
-        <span>📋</span> Tracking & Follow-up
+        <span>📋</span> Reply Address
       </h4>
-
-      {/* Save to My Tickets */}
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={formData.saveToMyTickets}
-          onChange={(e) => onInputChange("saveToMyTickets", e.target.checked)}
-          className="mt-1 w-4 h-4 text-red-600 rounded focus:ring-red-500"
-        />
-        <div>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Save to My Tickets
-          </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Track this bug report in your My Packet. You&apos;ll be notified
-            when it&apos;s fixed!
-          </p>
-        </div>
-      </label>
 
       {/* Optional Email */}
       <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label
+          htmlFor="bug-squasher-reply-email"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+        >
           Email Address (Optional)
         </label>
         <input
+          id="bug-squasher-reply-email"
           type="email"
+          autoComplete="email"
           value={formData.veteranEmail}
           onChange={(e) => onInputChange("veteranEmail", e.target.value)}
           placeholder="email@example.com"
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
         />
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic">
-          We respect your privacy. Leave blank to stay anonymous. Only fill this
-          in if you&apos;d like me to email you when the bug is squashed.
+          Optional. The email comes from your own email address, so the reader
+          can see it anyway. An address typed here is also added at the top of
+          the email text.
         </p>
       </div>
     </div>
@@ -815,32 +645,11 @@ function BugSquasherStep2Description({ formData, onInputChange }) {
   );
 }
 
-function BugSquasherWhatHappensNext({ formData }) {
-  return (
-    <div className="bg-green-100 dark:bg-green-800/50 rounded-lg p-4 mb-4 text-left">
-      <h4 className="font-semibold text-green-800 dark:text-green-200 mb-2">
-        ✅ What happens next:
-      </h4>
-      <ul className="text-sm text-green-700 dark:text-green-100 space-y-1">
-        <li>• I&apos;ll investigate this bug personally</li>
-        {formData.saveToMyTickets && (
-          <li>
-            • Check &quot;My Tickets&quot; in My Packet for status updates
-          </li>
-        )}
-        {formData.veteranEmail && (
-          <li>• I&apos;ll email you when this bug is squashed</li>
-        )}
-      </ul>
-    </div>
-  );
-}
-
 function BugSquasherRoadmapCta({ onOpenRoadmap, onClose }) {
   if (!onOpenRoadmap) return null;
   return (
-    <div className="mt-6 pt-4 border-t border-green-200 dark:border-green-700">
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+    <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+      <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
         🗺️ See what&apos;s being built & vote on features:
       </p>
       <button
@@ -848,286 +657,32 @@ function BugSquasherRoadmapCta({ onOpenRoadmap, onClose }) {
           onClose();
           onOpenRoadmap();
         }}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg font-medium transition-colors"
+        className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-medium transition-colors"
       >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
-          />
-        </svg>
         View Community Roadmap
       </button>
     </div>
   );
 }
 
-function BugSquasherSuccessPanel({
-  formData,
-  generatedReport,
-  onOpenRoadmap,
-  onClose,
-}) {
+function BugSquasherStep3Review({ email, onOpenRoadmap, onClose }) {
   return (
-    <div className="bg-green-50 dark:bg-green-900/30 border-2 border-green-300 dark:border-green-600 rounded-lg p-6 text-center">
-      <div className="flex justify-center mb-4">
-        <div className="w-16 h-16 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center">
-          <svg
-            className="w-10 h-10 text-green-600 dark:text-green-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        </div>
-      </div>
-      <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">
-        Bug Report Saved! 🐛✓
-      </h3>
-      <p className="text-green-700 dark:text-green-100 mb-4">
-        Your bug report has been <strong>saved to My Tickets</strong> and the
-        report is copied to your clipboard!
-      </p>
-      <BugSquasherWhatHappensNext formData={formData} />
-      <p className="text-sm text-green-600 dark:text-green-400">
-        Report ID:{" "}
-        <span className="font-mono font-bold">
-          {_extractReportId(generatedReport)}
-        </span>
-      </p>
-      {formData.saveToMyTickets && (
-        <p className="text-xs text-green-600 dark:text-green-400 mt-2 italic">
-          Saved to your My Tickets for tracking
-        </p>
-      )}
+    <div className="space-y-4">
+      <EmailPreview kind="report" subject={email.subject} body={email.body} />
+
+      <FeedbackEmailActions subject={email.subject} body={email.body} />
 
       <BugSquasherRoadmapCta onOpenRoadmap={onOpenRoadmap} onClose={onClose} />
     </div>
   );
 }
 
-function BugSquasherReportTextarea({ generatedReport, copied, onCopyReport }) {
-  return (
-    <div className="relative">
-      <textarea
-        readOnly
-        value={generatedReport}
-        className="w-full h-72 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-mono text-xs resize-none"
-      />
-      <button
-        onClick={onCopyReport}
-        className={`absolute top-3 right-3 px-3 py-1.5 rounded-lg font-medium text-sm flex items-center gap-2 transition-all ${
-          copied
-            ? "bg-green-600 text-white"
-            : "bg-gray-600 text-white hover:bg-gray-700"
-        }`}
-      >
-        {copied ? (
-          <>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            Copied!
-          </>
-        ) : (
-          <>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
-              />
-            </svg>
-            Copy
-          </>
-        )}
-      </button>
-    </div>
-  );
-}
-
-function BugSquasherSubmitButton({ submitting, onSubmitReport }) {
-  return (
-    <button
-      onClick={onSubmitReport}
-      disabled={submitting}
-      className={`w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center gap-3 transition-all ${
-        submitting
-          ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-          : "bg-gradient-to-r from-red-600 to-orange-600 text-white hover:from-red-700 hover:to-orange-700 shadow-lg hover:shadow-xl"
-      }`}
-    >
-      {submitting ? (
-        <>
-          <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            ></circle>
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-          Submitting Report...
-        </>
-      ) : (
-        <>
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-            />
-          </svg>
-          Submit Bug Report
-        </>
-      )}
-    </button>
-  );
-}
-
-function BugSquasherReviewPanel({
-  generatedReport,
-  copied,
-  submitError,
-  submitting,
-  onCopyReport,
-  onSubmitReport,
-}) {
-  return (
-    <>
-      <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4">
-        <div className="flex items-center gap-2">
-          <svg
-            className="w-5 h-5 text-green-600 dark:text-green-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-          <span className="text-sm font-medium text-green-800 dark:text-green-200">
-            Bug report generated! Review it below and click &quot;Submit
-            Report&quot; to send it directly.
-          </span>
-        </div>
-      </div>
-
-      <BugSquasherReportTextarea
-        generatedReport={generatedReport}
-        copied={copied}
-        onCopyReport={onCopyReport}
-      />
-
-      {/* Submit Error Message */}
-      {submitError && (
-        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-3">
-          <p className="text-sm text-red-700 dark:text-red-100">
-            {submitError}
-          </p>
-        </div>
-      )}
-
-      <BugSquasherSubmitButton
-        submitting={submitting}
-        onSubmitReport={onSubmitReport}
-      />
-
-      <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-        Sends directly to the developer - no email app needed!
-      </p>
-    </>
-  );
-}
-
-function BugSquasherStep3Review({
-  submitted,
-  formData,
-  generatedReport,
-  copied,
-  submitError,
-  submitting,
-  onOpenRoadmap,
-  onClose,
-  onCopyReport,
-  onSubmitReport,
-}) {
-  return (
-    <div className="space-y-4">
-      {submitted ? (
-        <BugSquasherSuccessPanel
-          formData={formData}
-          generatedReport={generatedReport}
-          onOpenRoadmap={onOpenRoadmap}
-          onClose={onClose}
-        />
-      ) : (
-        <BugSquasherReviewPanel
-          generatedReport={generatedReport}
-          copied={copied}
-          submitError={submitError}
-          submitting={submitting}
-          onCopyReport={onCopyReport}
-          onSubmitReport={onSubmitReport}
-        />
-      )}
-    </div>
-  );
-}
-
 function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   const [step, setStep] = useState(1);
-  const [copied, setCopied] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  const [generatedReport, setGeneratedReport] = useState("");
+  const [email, setEmail] = useState(null);
+  // One ID for this dialog: going back to edit and preparing the email again
+  // keeps the ID, so every version of the email names the same report.
+  const [reportId] = useState(generateReportId);
 
   // Form state
   const [formData, setFormData] = useState(() => _initialFormData(appState));
@@ -1142,28 +697,16 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   };
 
   const handleGenerateReport = () => {
-    setGeneratedReport(_buildBugReport(formData, appState));
+    setEmail(_buildBugEmail(formData, appState, reportId));
     setStep(3);
   };
 
-  const handleSubmitReport = () =>
-    _submitBugReport(formData, appState, generatedReport, {
-      setSubmitting,
-      setSubmitError,
-      setSubmitted,
-      setCopied,
-    });
-
-  const handleCopyReport = () =>
-    _copyReportToClipboard(generatedReport, setCopied);
-
   const { canProceedCurrentStep, backButtonHandler, backButtonLabel } =
-    _computeWizardNav(step, formData, submitted, onClose, setStep);
+    _computeWizardNav(step, formData, onClose, setStep);
 
   const footer = (
     <BugSquasherFooter
       step={step}
-      submitting={submitting}
       canProceedCurrentStep={canProceedCurrentStep}
       backButtonHandler={backButtonHandler}
       backButtonLabel={backButtonLabel}
@@ -1196,18 +739,11 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
         />
       )}
 
-      {step === 3 && (
+      {step === 3 && email && (
         <BugSquasherStep3Review
-          submitted={submitted}
-          formData={formData}
-          generatedReport={generatedReport}
-          copied={copied}
-          submitError={submitError}
-          submitting={submitting}
+          email={email}
           onOpenRoadmap={onOpenRoadmap}
           onClose={onClose}
-          onCopyReport={handleCopyReport}
-          onSubmitReport={handleSubmitReport}
         />
       )}
     </ResponsiveModal>

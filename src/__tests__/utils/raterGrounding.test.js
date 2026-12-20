@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { lfsFile } from "../helpers/lfsFile";
 import { calculateVARating } from "../../utils/vaCalculator";
+import { checkTDIUEligibility } from "../../utils/smcDetector";
 import {
   buildCalculatorExplanation,
   buildTdiuThresholdParagraph,
@@ -139,7 +140,7 @@ describe("buildTdiuThresholdParagraph", () => {
     const text = tdiuText(30, 30, 20);
     expect(text).toContain(TDIU_REGULATION_QUOTES.commonOrigin);
     expect(text).toContain(TDIU_REGULATION_QUOTES.singleSystem);
-    expect(text).toContain("Vet-Rate does not evaluate these groupings");
+    expect(text).toContain("Vet-Rate does not evaluate the other groupings");
   });
 
   it("one 60% condition meets the single-disability threshold (case a25)", () => {
@@ -247,3 +248,59 @@ describe.skipIf(!ECFR.available)(
     );
   },
 );
+
+describe("the AI's TDIU paragraph agrees with the screens on limbs (38 CFR § 4.16(a))", () => {
+  const knee = (side, rating) =>
+    cond(`${side} knee strain`, rating, side.toLowerCase(), "knee");
+  const shoulder = (side, rating) =>
+    cond(`${side} shoulder strain`, rating, side.toLowerCase(), "shoulder");
+  const sets = {
+    "knees 40 and 40": [knee("Left", 40), knee("Right", 40)],
+    "knee 40 and ankle 30, same leg": [
+      cond("Left knee strain", 40, "left", "knee"),
+      cond("Left ankle sprain", 30, "left", "ankle"),
+    ],
+    "arm and leg of 40": [knee("Left", 40), shoulder("Right", 40)],
+    "shoulders 40 and 40 with a knee of 30": [
+      shoulder("Left", 40),
+      shoulder("Right", 40),
+      knee("Left", 30),
+    ],
+    "back 30, back 30, migraine 20": [
+      cond("Lumbar strain", 30, "none", "back"),
+      cond("Cervical strain", 30, "none", "back"),
+      cond("Migraine", 20, "none", "head"),
+    ],
+    "plain 60": [cond("PTSD", 60, "none", "mental")],
+  };
+
+  it.each(Object.entries(sets))(
+    "%s: the outcome sentence matches checkTDIUEligibility",
+    (_name, conditions) => {
+      const calc = calculateVARating(conditions);
+      const { eligible } = checkTDIUEligibility(conditions);
+      const text = buildCalculatorExplanation(calc, { tdiu: true });
+      expect(text.includes("TDIU in 38 CFR § 4.16(a) are met.")).toBe(eligible);
+      expect(text.includes("TDIU in 38 CFR § 4.16(a) are not met.")).toBe(
+        !eligible,
+      );
+    },
+  );
+
+  it("knees 40 and 40 meet the single-disability threshold, with the limb grouping said", () => {
+    const text = buildTdiuThresholdParagraph(
+      calculateVARating(sets["knees 40 and 40"]),
+    );
+    expect(text).toContain("meets the threshold for a single disability");
+    expect(text).toContain("one or both legs, or of one or both arms");
+    expect(text).toContain("Vet-Rate does not evaluate the other groupings");
+  });
+
+  it("an arm and a leg of 40 are not joined", () => {
+    const text = buildTdiuThresholdParagraph(
+      calculateVARating(sets["arm and leg of 40"]),
+    );
+    expect(text).toContain("neither threshold is met");
+    expect(text).not.toContain("meets the threshold for a single disability");
+  });
+});

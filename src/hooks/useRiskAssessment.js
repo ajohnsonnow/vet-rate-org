@@ -14,7 +14,7 @@
  */
 
 import { useMemo } from "react";
-import { VA_PAY_RATES_2026 } from "../utils/vaCalculator";
+import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
 
 /**
  * VA Protection Rules per 38 CFR
@@ -157,12 +157,12 @@ function applyFinancialGainFactor(rating, factors) {
     return 0;
   }
 
-  // Rough estimate for a veteran with no dependents (VA_PAY_RATES_2026 is the
-  // single source of truth, shared with the Tactical Calculator) — actual
-  // gain is higher with a spouse/children.
-  const currentPay = VA_PAY_RATES_2026.solo[rating] || 0;
-  const nextPay = VA_PAY_RATES_2026.solo[Math.min(100, rating + 10)] || 0;
-  return Math.round(nextPay - currentPay);
+  // Estimate for a veteran with no dependents, from the same table as every
+  // other rate screen. The gain is higher with a spouse or children.
+  const solo = getCurrentYearRates().rates.solo;
+  const currentPay = solo[rating] || 0;
+  const nextPay = solo[Math.min(100, rating + 10)] || 0;
+  return Math.round((nextPay - currentPay) * 100) / 100;
 }
 
 /**

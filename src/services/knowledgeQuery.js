@@ -69,7 +69,7 @@ const CONDITION_DATASET = Array.isArray(disabilityDataJson)
 // Conditions — disabilityData.json
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Raw conditions array (748 rating-schedule entries). */
+/** Raw conditions array (725 rating-schedule entries). */
 export function getAllConditions() {
   return CONDITION_DATASET.disabilities;
 }
@@ -84,7 +84,7 @@ export function getConditionCount() {
   return getDisabilityCount();
 }
 
-/** Display-formatted count, e.g. "748" or "748 conditions". */
+/** Display-formatted count, e.g. "725" or "725 conditions". */
 export function getFormattedConditionCount(includeLabel = false) {
   return getFormattedDisabilityCount(includeLabel);
 }
