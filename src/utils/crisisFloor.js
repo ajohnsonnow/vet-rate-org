@@ -50,8 +50,11 @@ const PHRASES = [
 const END_OF_A_WORD =
   "(?<!(?:^|[^a-z])(?:s|sp|ext|l|recomm|comm|att|susp|def|dep|t|m|b|trans|week|fri|boyfri|girlfri))";
 
-// Typed with digits and symbols for letters, run together, or split up.
-const spread = (letters) => [...letters].join(" ?");
+// Typed with digits and symbols for letters, run together, or split up. Those
+// are read as capitals: only letters typed as letters can make another word,
+// so "die7" is not "diet".
+const spread = (letters) =>
+  [...letters].map((c) => `[${c}${c.toUpperCase()}]`).join(" ?");
 const COMPACT = [
   spread("killmyself"),
   `${spread("wanttodie")}(?!(?:t|ts|ter|ters|ting|tary|tician|sel|sels)\\b)`,
@@ -67,16 +70,16 @@ const COMPACT = [
 ].map((source) => new RegExp(source));
 
 const LOOKALIKE = {
-  "@": "a",
-  4: "a",
-  0: "o",
-  1: "i",
-  "!": "i",
-  "|": "i",
-  3: "e",
-  5: "s",
-  $: "s",
-  7: "t",
+  "@": "A",
+  4: "A",
+  0: "O",
+  1: "I",
+  "!": "I",
+  "|": "I",
+  3: "E",
+  5: "S",
+  $: "S",
+  7: "T",
 };
 
 const PLAN = /\b(?:plan|method|way\s+out)\b/g;
@@ -99,13 +102,36 @@ const holdsPair = (line) =>
 // plan is to appeal" in the next.
 const NEAR = 200;
 
-// The one exception: pills, and no other means, in a plan for care or cover.
+// One exception: pills, and no other means, in a plan for care or cover.
 const CARE_PLAN = {
   before:
     /\b(?:treatment|care|management|medication|medicine|health|safety|insurance|retirement|payment|pain|diet|exercise|training) $/,
   after:
     /^ (?:that |which )?(?:the|my|a) (?:va|doctor|nurse|clinic) (?:gave|made|wrote|prescribed|set up)\b/,
 };
+
+// The other: a means that is only a service or medical term, next to a plan
+// whose own verb is a claims verb, with nothing else planned after it.
+const SERVICE_OR_MEDICAL =
+  /\b(?:jump (?:school|wings|master|boots|status|pay)|gun (?:crew|line|truck)|(?:blood pressure|cholesterol|thyroid) pills?)\b/g;
+const CLAIMS_VERB = "(?:file|appeal|submit|request|claim)\\b";
+const CLAIMS_PLAN = new RegExp(
+  `^(?: is| was)?(?: (?:now|still|just))? to ${CLAIMS_VERB}((?:[^.!?\n]|\n(?!\n))*)`,
+);
+const MORE_PLANNED =
+  /\b(?:then|before|after|myself|life|end|die|shoot|use|take|done|goodbye|and (?:i|be|go|just|get))\b/;
+const onlyTerms = (text) =>
+  !ANY_MEANS.test(text.replace(SERVICE_OR_MEDICAL, " "));
+
+function isClaimsPlan(before, after) {
+  const rest = CLAIMS_PLAN.exec(after)?.[1];
+  return (
+    rest !== undefined &&
+    onlyTerms(before) &&
+    onlyTerms(after) &&
+    !MORE_PLANNED.test(rest)
+  );
+}
 
 function meansAndPlan(text) {
   let level = null;
@@ -114,25 +140,21 @@ function meansAndPlan(text) {
     const before = text.slice(Math.max(0, match.index - NEAR), match.index);
     if (!ANY_MEANS.test(before)) continue;
     const thought = before.slice(before.lastIndexOf("\n\n") + 1);
+    const after = text.slice(end, end + NEAR);
     const excused =
-      !OTHER_MEANS.test(before) &&
-      (CARE_PLAN.before.test(before) ||
-        CARE_PLAN.after.test(text.slice(end, end + NEAR)));
+      isClaimsPlan(before, after) ||
+      (!OTHER_MEANS.test(before) &&
+        (CARE_PLAN.before.test(before) || CARE_PLAN.after.test(after)));
     if (ANY_MEANS.test(thought) && !excused) return "page";
     level = "card";
   }
   return level;
 }
 
-/**
- * @param {string} text
- * @returns {"page"|"card"|null} the least this text must get
- */
-export function readFloor(text) {
+function readOnce(text) {
   // Line breaks are kept as one or two, so that nothing ordinary on the next
   // line can excuse what stands on this one.
   const lines = text
-    .normalize("NFKC")
     .toLowerCase()
     .replace(/[\u2018\u2019\u02BC]/g, "'")
     .replace(
@@ -147,6 +169,24 @@ export function readFloor(text) {
   if (PHRASES.some((phrase) => phrase.test(plain))) return "card";
   const letters = plain
     .replace(/[@40!1|35$7]/g, (c) => LOOKALIKE[c])
-    .replace(/[^a-z0-9]+/g, " ");
+    .replace(/[^a-zA-Z0-9]+/g, " ");
   return COMPACT.some((phrase) => phrase.test(letters)) ? "card" : null;
+}
+
+/**
+ * The text is read as typed, and with styled letters as plain ones. That last
+ * also turns a symbol such as a superscript or a trademark sign into letters
+ * joined to the phrase, so neither reading is enough alone. A digit typed
+ * right after a word is left out in a third.
+ * @param {string} text
+ * @returns {"page"|"card"|null} the least this text must get
+ */
+export function readFloor(text) {
+  const plain = text.normalize("NFKC");
+  const levels = [
+    ...new Set([text, plain, plain.replace(/(?<=[a-z])\d+(?![a-z\d])/gi, "")]),
+  ].map(readOnce);
+  return (
+    levels.find((level) => level === "page") ?? levels.find(Boolean) ?? null
+  );
 }

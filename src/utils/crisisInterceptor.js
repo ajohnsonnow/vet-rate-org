@@ -198,10 +198,17 @@ function readAnswers(values) {
     results.find(({ level }) => level === "page") ??
     results.find(({ level }) => level === "card");
   if (worst) return worst;
-  const together = detectCrisisLanguage(answers.join("\n\n"));
-  return together.level
+  // Also as one line, so that no distance or line break between two answers
+  // keeps a means in one from a plan in the other.
+  const together = [
+    answers.join("\n\n"),
+    answers.join(" ").replace(/\s+/g, " "),
+  ]
+    .map(detectCrisisLanguage)
+    .find(({ level }) => level);
+  return together
     ? { ...together, level: "card", severity: "medium" }
-    : together;
+    : NO_CRISIS;
 }
 
 /**

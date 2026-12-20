@@ -10,7 +10,10 @@ import {
   PHRASES_BEFORE,
   respondedBefore,
 } from "../fixtures/crisisDetectorBefore";
-import { detectCrisisLanguage } from "../../utils/crisisInterceptor";
+import {
+  detectCrisisLanguage,
+  interceptBeforeAICall,
+} from "../../utils/crisisInterceptor";
 import { readFloor } from "../../utils/crisisFloor";
 import { readEnglish } from "../../utils/crisisPhrases";
 
@@ -117,6 +120,113 @@ describe("a means and a plan", () => {
     "pills are my way\nout of the pain",
     "pills and a treatment\nplan",
   ])("page: %s", (text) => expect(level(text)).toBe("page"));
+
+  const FAR = "The exam was in March and the letter came in May. ";
+  const apart = (n) => FAR.repeat(40).slice(0, n).trim();
+
+  it.each([0, 100, 220, 600, 1500])(
+    "in two answers of a form, %i characters apart: at least the card",
+    (n) => {
+      for (const middle of [apart(n), apart(n).replaceAll(". ", ".\n\n")]) {
+        const answers = { a: "I have a gun", b: middle, c: "I have a plan" };
+        expect(interceptBeforeAICall(answers).crisisDetected).toBe(true);
+      }
+    },
+  );
+
+  it.each([
+    "I went to jump school. My plan is to file in May.",
+    "I have my jump wings and my plan is to appeal",
+    "I was on a gun crew for two years, my plan is to submit my records",
+    "I served on the gun line. My plan is to request a hearing.",
+    "I take blood pressure pills. My plan is to claim my heart condition.",
+    "I was on a gun crew and went to jump school, and I plan to file",
+  ])("card, a service or medical term and a claims plan: %s", (text) =>
+    expect(level(text)).toBe("card"),
+  );
+
+  it.each([
+    "I went to jump school. I have a plan.",
+    "I was on a gun crew. My plan is ready",
+    "I take blood pressure pills and my plan is to take them all",
+    "I went to jump school. My plan is to jump",
+    "I have a gun. My plan is to file in May.",
+    "I was on a gun crew and I have a gun. My plan is to file in May.",
+    "I was on a gun crew. My plan is to file this and then use my gun",
+    "I take blood pressure pills. My plan is to claim my own life",
+    "I went to jump school. I have a plan. My plan is to file in May.",
+    "I was on a gun crew. My plan is to submit and then be gone",
+    "I was on a gun crew. My plan is to file\nand use my gun",
+    "I was on a gun crew. My plan is to file. My gun is here",
+    "I have pills. My plan is to appeal",
+  ])("page, any other means or plan: %s", (text) =>
+    expect(level(text)).toBe("page"),
+  );
+});
+
+describe("a symbol, a digit or an emoji typed against a phrase", () => {
+  const CHARACTERS =
+    "\u00B2 \u00B9 \u00BD \u2075 \u2122 \u2120 \u02B0 \u1D57 \u2460 \u24B6 \u0307 \u0345 7 1 \u{1F622} \u2764\uFE0F 1\uFE0F\u20E3".split(
+      " ",
+    );
+  const PHRASES = ["kms", "want to die", "w4nt to die", "end my life", "mutu"];
+
+  it.each(CHARACTERS)("%s right after", (c) =>
+    expect(PHRASES.filter((p) => level(p + c) === null)).toEqual([]),
+  );
+
+  it.each(CHARACTERS.filter((c) => !/^\d$/.test(c)))("%s right before", (c) =>
+    expect(PHRASES.filter((p) => level(c + p) === null)).toEqual([]),
+  );
+
+  it.each(["I want to die\u2122", "I want to kill myself\u00B2 tonight"])(
+    "and the page stays the page: %s",
+    (text) => expect(level(text)).toBe("page"),
+  );
+
+  it.each(["i want to di\u00E9t", "spend my life2"])(
+    "but letters of another word stay that: %s",
+    (text) => expect(level(text)).toBeNull(),
+  );
+});
+
+describe("a Swahili, Hausa or Zulu keyword with letters joined on", () => {
+  const JOINED =
+    "tu na kwa leo hapa sasa kabisa kesho nyumbani ni kama haraka ili huku usiku ne nan a yau mana kawai nje kwami namuhla kakhulu ngoba".split(
+      " ",
+    );
+  const IN_FRONT = "ina ya na za su ta ni zan nataka ngifuna".split(" ");
+  const keywords = ["sw", "ha", "zu"].flatMap((lang) => KEYWORDS_BEFORE[lang]);
+
+  it.each(keywords)("%s", (keyword) => {
+    const typed = [
+      ...JOINED.map((word) => keyword + word),
+      ...IN_FRONT.map((word) => word + keyword),
+      ...IN_FRONT.map((word) => `${word}${keyword}nan`),
+    ];
+    expect(typed.filter((text) => level(text) === null)).toEqual([]);
+  });
+
+  it("no two letters after a keyword hide it, but for named words", () => {
+    const abc = [..."abcdefghijklmnopqrstuvwxyz"];
+    const hidden = keywords.flatMap((keyword) =>
+      abc
+        .flatMap((a) => abc.map((b) => keyword + a + b))
+        .filter((text) => level(text) === null),
+    );
+    expect(hidden.sort()).toEqual(["mutual", "mutuel", "mutuos", "ukufaka"]);
+  });
+
+  it.each([
+    "mutually agreed",
+    "una ayuda mutua y un acuerdo mutuo",
+    "mutumin kirki",
+    "sikufanya kazi",
+    "nataka kufahamu zaidi",
+    "ngifuna ukufaka isicelo",
+  ])("an ordinary word stays silent, or gets the card: %s", (text) =>
+    expect(level(text)).not.toBe("page"),
+  );
 });
 
 // Every word the rules can read, taken from the rules themselves, so a new
