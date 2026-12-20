@@ -28,6 +28,10 @@ const WEB_DKB_URL = "/data/diamond_knowledge.json";
 export const FULL_DATABASE_COUNT = 130508;
 export const WEB_DATABASE_COUNT = 7986;
 
+// The "version" of public/data/diamond_knowledge.json. A copy cached under any
+// other version is stale and is downloaded again; a test pins this to the file.
+export const DKB_FILE_VERSION = "2.0.0";
+
 /**
  * Check if device is mobile
  */
@@ -83,15 +87,19 @@ export const getDKBMetadata = async () => {
 };
 
 /**
- * Check if the DKB is already cached in IndexedDB, so callers can skip a
- * redundant re-download. Name predates the web-file-only fix (see file
+ * Check if the current DKB is already cached in IndexedDB, so callers can
+ * skip a redundant re-download. Name predates the web-file-only fix (see file
  * header) - "full" here means "the dataset this module ever downloads",
- * not the 130K-entry corpus. A pre-existing genuine full cache from before
- * that fix (entryCount >= FULL_DATABASE_COUNT) still satisfies this too.
+ * not the 130K-entry corpus. A copy saved from another version of the file
+ * (including every copy saved before versions were recorded) is not current,
+ * so a returning visitor gets the corrected file once.
  */
 export const isFullDKBCached = async () => {
   const metadata = await getDKBMetadata();
-  return (metadata?.entryCount ?? 0) >= WEB_DATABASE_COUNT * 0.9;
+  return (
+    metadata?.version === DKB_FILE_VERSION &&
+    (metadata?.entryCount ?? 0) >= WEB_DATABASE_COUNT * 0.9
+  );
 };
 
 /**
@@ -167,10 +175,10 @@ async function _downloadDKBEntries(url, onProgress) {
 
   const entries = data.entries || data || [];
   logger.info(`[DKB] Parsed ${entries.length} entries from ${url}`);
-  return entries;
+  return { entries, version: data.version ?? null };
 }
 
-async function _storeDKBEntries(entries, onProgress) {
+async function _storeDKBEntries(entries, version, onProgress) {
   const db = await openDB();
   const tx = db.transaction(STORE_NAME, "readwrite");
   const store = tx.objectStore(STORE_NAME);
@@ -201,7 +209,7 @@ async function _storeDKBEntries(entries, onProgress) {
     id: METADATA_KEY,
     entryCount: entries.length,
     downloadedAt: new Date().toISOString(),
-    version: "1.0.0",
+    version,
   });
 
   await new Promise((resolve, reject) => {
@@ -221,11 +229,14 @@ async function _downloadFullDKBImpl(onProgress) {
     onProgress(5);
     logger.info("[DKB] Starting database download...");
 
-    const entries = await _downloadDKBEntries(WEB_DKB_URL, onProgress);
+    const { entries, version } = await _downloadDKBEntries(
+      WEB_DKB_URL,
+      onProgress,
+    );
 
     onProgress(80);
 
-    await _storeDKBEntries(entries, onProgress);
+    await _storeDKBEntries(entries, version, onProgress);
 
     onProgress(100);
     // eslint-disable-next-line no-console
