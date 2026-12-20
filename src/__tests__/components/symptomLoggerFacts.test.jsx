@@ -227,12 +227,13 @@ describe("Symptom Logger last 30 and 90 days count calendar days", () => {
   };
 
   it.each([
-    ["just after midnight", new Date(2026, 11, 19, 0, 5)],
-    ["midday", new Date(2026, 11, 19, 12, 0)],
-    ["just before midnight", new Date(2026, 11, 19, 23, 55)],
-  ])("gives the same counts %s", (_name, now) => {
+    ["just after midnight", 0, 5],
+    ["midday", 12, 0],
+    ["just before midnight", 23, 55],
+  ])("gives the same counts %s", (_name, hour, minute) => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(now);
+    // Built here, not in the table: the table is read before TZ is set.
+    vi.setSystemTime(new Date(2026, 11, 19, hour, minute));
     localStorage.setItem(KEY, JSON.stringify(boundaryLogs()));
     open();
     openTab("Stats & Export");
