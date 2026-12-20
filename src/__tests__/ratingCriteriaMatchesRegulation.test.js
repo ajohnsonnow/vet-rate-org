@@ -5,11 +5,14 @@ import { readFileSync } from "node:fs";
 import {
   compareEntry,
   parseRatingSchedule,
+  unshownText,
 } from "../../scripts/rating-criteria/rating-schedule.mjs";
 import {
   CODES_WITHOUT_ENTRY,
   EXTRA_NOTES,
   GROUP_ENTRIES,
+  NAMES,
+  NOT_SHOWN,
 } from "../../scripts/rating-criteria/exceptions.mjs";
 import disabilityData from "../data/disabilityData.json";
 import { searchDisabilityData } from "../utils/searchUtils";
@@ -34,6 +37,7 @@ describe("rating criteria match 38 CFR Part 4", () => {
       const extra = EXTRA_NOTES[e.diagnosticCode];
       return compareEntry(e, schedule, {
         allow: extra ? [extra.text] : [],
+        name: NAMES[e.diagnosticCode]?.name,
       }).map((p) => `${p.code} ${p.kind}: ${p.detail ?? ""}`.slice(0, 300));
     });
     expect(problems).toEqual([]);
@@ -58,12 +62,45 @@ describe("rating criteria match 38 CFR Part 4", () => {
     }
   });
 
+  it("group entries cover a run of codes, never one code", () => {
+    for (const key of Object.keys(GROUP_ENTRIES))
+      expect(key).toMatch(/^\d{4}-\d{4}$/);
+  });
+
+  it("the peripheral nerve group shows the rule that covers all its codes", () => {
+    const group = entries.find((e) => e.diagnosticCode === "8510-8540");
+    const one = entries.find((e) => e.diagnosticCode === "8510");
+    const rule = one.ratingCriteria.notes.find((n) =>
+      n.includes("wholly sensory"),
+    );
+    expect(group.ratingCriteria.notes).toEqual([rule]);
+  });
+
   it("every extra note is still in use", () => {
-    for (const [code, { text, reason }] of Object.entries(EXTRA_NOTES)) {
+    for (const [code, { text }] of Object.entries(EXTRA_NOTES)) {
       const entry = entries.find((e) => e.diagnosticCode === code);
       expect(entry.ratingCriteria.notes, code).toContain(text);
-      expect(reason).toBeTruthy();
     }
+  });
+
+  it("every sentence of the schedule is shown or listed with a reason", () => {
+    const { unshown, unused } = unshownText(schedule, entries, NOT_SHOWN);
+    expect(unshown).toEqual([]);
+    expect(unused).toEqual([]);
+  });
+
+  it("every exception gives its reason in words", () => {
+    const reasons = [
+      ...Object.entries(CODES_WITHOUT_ENTRY),
+      ...Object.entries(GROUP_ENTRIES),
+      ...Object.entries(EXTRA_NOTES).map(([code, e]) => [code, e.reason]),
+      ...Object.entries(NAMES).map(([code, e]) => [code, e.reason]),
+      ...NOT_SHOWN.map((e) => [`${e.section} ${e.text}`, e.reason]),
+    ];
+    const blank = reasons.filter(
+      ([, reason]) => (reason?.match(/[A-Za-z]{2,}/g) ?? []).length < 3,
+    );
+    expect(blank).toEqual([]);
   });
 });
 

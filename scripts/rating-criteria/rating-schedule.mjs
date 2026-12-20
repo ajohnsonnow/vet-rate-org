@@ -12,29 +12,18 @@
  * parser throws if a row they name is no longer there.
  */
 
-const SCHEDULE_SECTIONS = [
-  "4.71a",
-  "4.73",
-  "4.79",
-  "4.87",
-  "4.87a",
-  "4.88b",
-  "4.97",
-  "4.104",
-  "4.114",
-  "4.115a",
-  "4.115b",
-  "4.116",
-  "4.117",
-  "4.118",
-  "4.119",
-  "4.124a",
-  "4.130",
-  "4.150",
-];
+import {
+  SCHEDULE_SECTIONS,
+  clean,
+  normalize,
+  range,
+  readSharedRules,
+  sectionLines,
+  sharedNotes,
+  stripNote,
+} from "./section-text.mjs";
 
-const range = (from, to) =>
-  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+export { normalize, unshownText } from "./section-text.mjs";
 
 /** General formulas, found by the line that opens each one. */
 const FORMULAS = [
@@ -422,31 +411,12 @@ const NERVE_GROUPS = [
 ];
 const TRIGEMINAL_NEURALGIA = "8405";
 
-const clean = (s) =>
-  s
-    .replace(/\s+/g, " ")
-    .replace(/ ([.,;)])/g, "$1")
-    .replace(/\( /g, "(")
-    .replace(/^Note ?([:(—])/, "Note $1")
-    .replace(/^Note :/, "Note:")
-    .replace(/ ⁄ /g, "/")
-    .replace(/(?<=\d )(in|c?m) 2\b/g, "$1²")
-    .replace(/(\d) °/g, "$1°")
-    .replace(/([a-z])—([a-z])/gi, "$1 - $2")
-    .replace(/\bT c PO 2\b/g, "TcPO2")
-    .replace(/\bB 12\b/g, "B12")
-    .replace(/× 10 9 \/L/g, "× 10^9/L")
-    .trim();
-
 const percent = (cell) => {
   const m = /^(?:\*|(\d) )?(\d{1,3})$/.exec(cell);
   return m ? { value: m[2], flagged: Boolean(m[1]) || cell[0] === "*" } : null;
 };
 
 const isNote = (text) => /^Notes?\b/.test(text);
-const stripNote = (text) =>
-  text.replace(/^Note ?(\(\d+\)|\d+)?\s*[:—]\s*/, "").trim();
-
 const isHeading = (text) =>
   (/[:,]$/.test(text) && !/rate as below:$/.test(text)) ||
   /^(Pronounced|Severe);(?! Rate)/.test(text) ||
@@ -818,34 +788,38 @@ function readFacets(rows) {
  * @param {string} jsonl - contents of public/legal-index/<version>/chunks/ecfr.jsonl
  */
 export function parseRatingSchedule(jsonl) {
-  const bySection = new Map(SCHEDULE_SECTIONS.map((s) => [s, []]));
-  const plain = {};
-  const texts = [];
+  const bySection = new Map();
   for (const line of jsonl.split("\n")) {
     if (!line.includes("CFR § 4.")) continue;
     const chunk = JSON.parse(line);
     const section = chunk.citation.replace(/^.*§ /, "");
     const order = Number(/_(\d+)$/.exec(chunk.id)[1]);
-    bySection.get(section)?.push({ order, text: chunk.text });
-    plain[section] = (plain[section] ?? "") + `${chunk.text}\n`;
-    texts.push(chunk.text);
+    if (!bySection.has(section)) bySection.set(section, []);
+    bySection.get(section).push({ order, text: chunk.text });
   }
+  const textOf = new Map();
+  for (const [section, chunks] of bySection) {
+    chunks.sort((a, b) => a.order - b.order);
+    textOf.set(section, chunks.map((c) => c.text).join("\n"));
+  }
+  const linesOf = new Map(
+    [...textOf].map(([section, text]) => [section, sectionLines(text)]),
+  );
 
   const schedule = {
     codes: new Map(),
     formulas: new Map(),
     groupText: [],
+    sharedRules: readSharedRules(linesOf),
     facets: null,
-    neuritis: paragraph(plain["4.123"]),
-    neuralgia: paragraph(plain["4.124"]),
-    hearing: plain["4.85"],
-    allText: normalize(texts.join(" ")),
+    neuritis: paragraph(textOf.get("4.123")),
+    neuralgia: paragraph(textOf.get("4.124")),
+    hearing: textOf.get("4.85"),
+    linesOf,
   };
   const used = new Set();
-  for (const [section, chunks] of bySection) {
-    chunks.sort((a, b) => a.order - b.order);
-    readSection(schedule, section, chunks, used);
-  }
+  for (const section of SCHEDULE_SECTIONS)
+    readSection(schedule, section, bySection.get(section), used);
   for (const f of FORMULAS)
     if (!schedule.formulas.has(f.id))
       throw new Error(`rating schedule: formula not found: ${f.name}`);
@@ -1005,7 +979,7 @@ function specialCriteria(schedule, code, block) {
 
 /** Adds the levels and notes of the code this one is rated as. */
 function addRatedAs(schedule, target, ratings, notes) {
-  const other = expectedCriteria(schedule, target);
+  const other = ownCriteria(schedule, target);
   for (const [pct, text] of Object.entries(other.ratings))
     addLevel(ratings, pct, text);
   notes.push(...(other.notes ?? []));
@@ -1055,8 +1029,7 @@ function scheduleCriteria(schedule, code, block) {
   };
 }
 
-/** What the regulation says for one code, in the shape disabilityData.json uses. */
-export function expectedCriteria(schedule, code) {
+function ownCriteria(schedule, code) {
   if (code === HEARING_CODE) return tidy(hearingLoss(schedule));
   const block = schedule.codes.get(code);
   if (!block) return null;
@@ -1064,6 +1037,14 @@ export function expectedCriteria(schedule, code) {
     specialCriteria(schedule, code, block) ??
       scheduleCriteria(schedule, code, block),
   );
+}
+
+/** What the regulation says for one code, in the shape disabilityData.json uses. */
+export function expectedCriteria(schedule, code) {
+  const own = ownCriteria(schedule, code);
+  if (!own) return null;
+  const shared = sharedNotes(schedule.sharedRules, code, JSON.stringify(own));
+  return tidy({ ...own, notes: [...(own.notes ?? []), ...shared] });
 }
 
 const formulaInstructions = (f, code) =>
@@ -1082,34 +1063,50 @@ const tidy = (criteria) =>
     }).filter(([, v]) => v !== undefined && v !== ""),
   );
 
-export const normalize = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[“”]/g, '"')
-    .replace(/’/g, "'")
-    .replace(/[–—]/g, "-")
-    .replace(/[|\s]+/g, " ")
-    .replace(/ ([.,;:)])/g, "$1")
-    .replace(/\( /g, "(")
-    .replace(/(?<![.;,: ])[.;,: ]+$/, "")
-    .trim();
-
-const PARENTHESES = /\([^()]*\)/g;
+const FILLER = new Set(
+  "a an and as by due for from in of on or the to with".split(" "),
+);
 
 const words = (s) =>
-  normalize(s)
-    .replace(/[^a-z0-9 ]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 3)
-    .map((w) => w.slice(0, 6));
+  new Set(
+    normalize(s)
+      .replace(/'s\b/g, "")
+      .replace(/[^a-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w && !FILLER.has(w))
+      .map((w) => w.replace(/(?<=[a-z]{3})s$/, "")),
+  );
 
-/** True when the name shares its wording with the code's title. */
-export function nameMatches(name, block) {
-  const title = new Set(words(`${block.group ?? ""} ${block.title}`));
-  const own = [...new Set(words(name.replace(PARENTHESES, " ")))];
-  const all = own.length ? own : words(name);
-  const hits = all.filter((w) => title.has(w)).length;
-  return hits > 0 && hits / all.length >= 0.5;
+/**
+ * The words that tell a code apart. What a title leaves out, "(excluding ...)",
+ * does not, and a muscle group is told apart by its number and first function.
+ */
+const titleWords = ({ group, title }) =>
+  words(
+    title.startsWith("Group ")
+      ? title.split(/\. (?!Function)|[;(]/)[0]
+      : `${group ?? ""} ${title}`.replace(
+          /\((except|excluding|other than)\b[^()]*\)/g,
+          " ",
+        ),
+  );
+
+/**
+ * True when every word of the name is in the code's own title, and no other
+ * code of the section fits those words as well or better.
+ */
+export function nameMatches(name, schedule, code) {
+  const block = schedule.codes.get(code);
+  if (normalize(name) === normalize(block.title) && !block.group) return true;
+  const used = [...words(name)];
+  const fits = (title) => used.every((w) => title.has(w));
+  const own = titleWords(block);
+  if (!used.length || !fits(own)) return false;
+  return ![...schedule.codes.values()].some((other) => {
+    if (other === block || other.section !== block.section) return false;
+    const title = titleWords(other);
+    return fits(title) && title.size <= own.size;
+  });
 }
 
 const asList = (v) => (v == null ? [] : [].concat(v));
@@ -1140,9 +1137,10 @@ function compareNotes(actual, expected, allow, add) {
 
 /**
  * Differences between one disabilityData.json entry and the regulation.
- * `allow` lists text the entry may carry that is not in 38 CFR Part 4.
+ * `allow` lists text the entry may carry that is not in 38 CFR Part 4; `name`
+ * is the one name it may have instead of wording from its title.
  */
-export function compareEntry(entry, schedule, { allow = [] } = {}) {
+export function compareEntry(entry, schedule, { allow = [], name } = {}) {
   const code = entry.diagnosticCode;
   const expected = expectedCriteria(schedule, code);
   if (!expected) return [{ kind: "not-in-schedule", code }];
@@ -1150,8 +1148,11 @@ export function compareEntry(entry, schedule, { allow = [] } = {}) {
   const problems = [];
   const add = (kind, detail) => problems.push({ kind, code, detail });
   const block = schedule.codes.get(code);
-  if (block && !nameMatches(entry.conditionName, block))
-    add("name", `"${entry.conditionName}" is "${block.title}"`);
+  const named = name
+    ? entry.conditionName === name
+    : !block || nameMatches(entry.conditionName, schedule, code);
+  if (!named)
+    add("name", `"${entry.conditionName}" is "${name ?? block.title}"`);
   const section = sectionOf(schedule, code);
   if (entry.ratingSchedule !== section)
     add("section", `${entry.ratingSchedule} should be ${section}`);

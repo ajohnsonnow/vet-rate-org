@@ -16,8 +16,9 @@ import {
   compareEntry,
   expectedCriteria,
   parseRatingSchedule,
+  unshownText,
 } from "./rating-schedule.mjs";
-import { EXTRA_NOTES, GROUP_ENTRIES } from "./exceptions.mjs";
+import { EXTRA_NOTES, GROUP_ENTRIES, NAMES, NOT_SHOWN } from "./exceptions.mjs";
 
 const read = (path) =>
   readFileSync(
@@ -48,6 +49,7 @@ if (codes.length) {
     const extra = EXTRA_NOTES[entry.diagnosticCode];
     const problems = compareEntry(entry, schedule, {
       allow: extra ? [extra.text] : [],
+      name: NAMES[entry.diagnosticCode]?.name,
     });
     if (!problems.length) matching += 1;
     for (const kind of new Set(problems.map((p) => p.kind)))
@@ -59,5 +61,8 @@ if (codes.length) {
     `${compared.length} entries compared, ${matching} match, ${compared.length - matching} differ`,
   );
   console.log("entries with each kind of difference:", kinds);
-  if (matching < compared.length) process.exitCode = 1;
+  const { unshown } = unshownText(schedule, disabilities, NOT_SHOWN);
+  for (const text of unshown) console.log("not shown or listed:", text);
+  console.log(`${unshown.length} sentences neither shown nor listed`);
+  if (matching < compared.length || unshown.length) process.exitCode = 1;
 }

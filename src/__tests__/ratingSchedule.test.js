@@ -6,6 +6,7 @@ import {
   parseRatingSchedule,
   expectedCriteria,
   compareEntry,
+  nameMatches,
   sectionOf,
 } from "../../scripts/rating-criteria/rating-schedule.mjs";
 
@@ -212,5 +213,173 @@ describe("compareEntry", () => {
     expect(compareEntry(e, schedule).map((p) => p.kind)).toEqual([
       "not-in-schedule",
     ]);
+  });
+});
+
+const span = (from, to) =>
+  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+
+// Code lists are the ones the regulation prints next to each rule, or were
+// read off the tables by hand where it prints none.
+const peripheralNerves = [
+  ...span(8510, 8530),
+  ...span(8610, 8630),
+  ...span(8710, 8730),
+];
+const cranialNerves = ["05", "07", "09", "10", "11", "12"].flatMap((n) => [
+  `82${n}`,
+  `83${n}`,
+  `84${n}`,
+]);
+const pulmonaryFunctionCodes = [
+  ...["6600", "6603", "6604"],
+  ...span(6825, 6833),
+  ...span(6840, 6845),
+];
+const skinFormulaCodes = [
+  ...["7806", "7809", "7813", "7815", "7816"],
+  ...["7820", "7821", "7822", "7824"],
+];
+const visualAcuity = [
+  ...["6000", "6001", "6002", "6006", "6007", "6008", "6009"],
+  ...["6011", "6012", "6013", "6014", "6015", "6017", "6018", "6019"],
+  ...["6026", "6027", "6029", "6032", "6034", "6035", "6036"],
+  ...["6040", "6042", "6046", "6063", "6064", "6065", "6066"],
+  ...["6081", "6091"],
+];
+const genitourinary = [
+  ...["7500", "7501", "7502", "7504", "7507", "7508", "7509", "7511"],
+  ...["7512", "7515", "7516", "7517", "7518", "7519", "7525"],
+  ...span(7527, 7542),
+  ...["7544", "7545"],
+];
+
+const sharedRules = [
+  ["the rating should be for the mild, or at most", peripheralNerves, 63],
+  ["with application of the bilateral factor", peripheralNerves, 63],
+  ["combine but without the bilateral factor", cranialNerves, 18],
+  ["may be rated from 10 percent to 100 percent", span(8000, 8025), 23],
+  [
+    "will not be combined with each other",
+    [...span(6600, 6817), "6819", "6820", ...span(6822, 6847)],
+    45,
+  ],
+  ["use post-bronchodilator results", pulmonaryFunctionCodes, 18],
+  ["both greater than 100 percent", pulmonaryFunctionCodes, 18],
+  ["Pulmonary function tests (PFT's) are", pulmonaryFunctionCodes, 18],
+  [
+    "Entitled on August 19, 1968",
+    [...span(6701, 6704), ...span(6721, 6724)],
+    8,
+  ],
+  ["Initially Evaluated After August 19, 1968", span(6730, 6732), 3],
+  [
+    "Do not combine ratings under diagnostic codes 7301",
+    [
+      ...span(7301, 7329),
+      ...["7331", "7342", "7352"],
+      ...span(7345, 7350),
+      ...span(7355, 7357),
+    ],
+    31,
+  ],
+  ["unless otherwise directed", span(5051, 5056), 6],
+  ["Only evaluate a revision procedure", span(5051, 5056), 6],
+  ["The 100 percent rating for 1 year", ["5051", "5052", "5053", "5056"], 4],
+  ["The 100 percent rating for 4 months", ["5054", "5055"], 2],
+  ["for multiple finger amputations apply", span(5126, 5151), 26],
+  ["When two or more digits of the same hand", span(5216, 5230), 15],
+  [
+    "Evaluation of ankylosis of the index, long",
+    [...span(5216, 5223), ...span(5225, 5227)],
+    11,
+  ],
+  ["Evaluation of ankylosis of the thumb", span(5216, 5224), 9],
+  ["evaluate each digit separately", span(5228, 5230), 3],
+  ["criteria contained in § 4.56", span(5301, 5323), 23],
+  [
+    "As applicable, consider the long-term health effects",
+    ["6301", "6304", "6311", "6316", "6330", "6331", "6333", "6334", "6335"],
+    9,
+  ],
+  [
+    "Evaluate hypertension separately from hypertensive heart",
+    [...span(7000, 7020), "7101"],
+    19,
+  ],
+  ["only the predominant area of dysfunction", genitourinary, 33],
+  [
+    "systemic therapy is treatment that is administered",
+    [...skinFormulaCodes, "7817", "7826", "7827"],
+    12,
+  ],
+  ["same area of skin", span(7806, 7833), 25],
+  ["diagnostic imaging studies include", ["9903", "9916"], 2],
+  ["Separately evaluate loss of vocal", span(9900, 9918), 15],
+  ["The personality disorder will be rated", span(8910, 8914), 5],
+  ["on the basis of corrected distance vision", visualAcuity, 31],
+  ["diagnosis of chronic fatigue syndrome requires", ["6354"], 1],
+];
+
+describe("rules printed once for a section or group", () => {
+  const codesShowing = (phrase) =>
+    [...schedule.codes.keys()]
+      .filter((code) =>
+        (expectedCriteria(schedule, code).notes ?? []).some((n) =>
+          n.includes(phrase),
+        ),
+      )
+      .sort();
+  const inSchedule = (codes) => codes.filter((c) => schedule.codes.has(c));
+
+  it.each(sharedRules)("%s", (phrase, codes, count) => {
+    expect(codesShowing(phrase)).toEqual(inSchedule(codes).sort());
+    expect(inSchedule(codes)).toHaveLength(count);
+  });
+
+  it("quotes each rule in full, with the regulation's exceptions", () => {
+    const note = (code, start) =>
+      expectedCriteria(schedule, code).notes.find((n) => n.startsWith(start));
+    expect(note("8515", "The term")).toBe(
+      "The term “incomplete paralysis,” with this and other peripheral nerve injuries, indicates a degree of lost or impaired function substantially less than the type picture for complete paralysis given with each nerve, whether due to varied level of the nerve lesion or to partial regeneration. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree. The ratings for the peripheral nerves are for unilateral involvement; when bilateral, combine with application of the bilateral factor.",
+    );
+    expect(note("6829", "When evaluating based on PFT's")).toBe(
+      "When evaluating based on PFT's, use post-bronchodilator results in applying the evaluation criteria in the rating schedule unless the post-bronchodilator results were poorer than the pre-bronchodilator results. In those cases, use the pre-bronchodilator values for rating purposes. (38 CFR § 4.96(d))",
+    );
+    expect(note("6722", "Rating coexisting")).toMatch(
+      /However, in cases protected by the provisions of Pub\. L\. 90-493, the graduated ratings of 50 and 30 percent for inactive tuberculosis will not be elevated\. \(38 CFR § 4\.96\(a\)\)$/,
+    );
+    expect(note("6600", "Pulmonary function tests")).toMatch(
+      /except: \(i\) When the results .*\(iv\) When outpatient oxygen therapy is required\./,
+    );
+    expect(note("7319", "Do not combine")).toMatch(
+      /elevate it to the next higher evaluation if warranted by the severity of the overall disability\.$/,
+    );
+  });
+
+  it("does not pass one code's section rule on to a code rated as it", () => {
+    // § 4.114 leaves 7354 out although it is rated as 7345.
+    expect(JSON.stringify(expectedCriteria(schedule, "7345"))).toContain(
+      "Do not combine",
+    );
+    expect(JSON.stringify(expectedCriteria(schedule, "7354"))).not.toContain(
+      "Do not combine",
+    );
+  });
+});
+
+describe("nameMatches", () => {
+  it.each([
+    ["5260", "Leg, limitation of flexion of", true],
+    ["5260", "Leg, limitation of extension", false],
+    ["5260", "Leg, limitation of motion", false],
+    ["5260", "Leg, limitation of", false],
+    ["8520", "Sciatic nerve, paralysis of", true],
+    ["8520", "Femoral nerve, paralysis of", false],
+    ["8520", "Paralysis of nerve", false],
+    ["7003", "Pericarditis", false],
+    ["7117", "", false],
+  ])("%s as %s: %s", (code, name, ok) => {
+    expect(nameMatches(name, schedule, code)).toBe(ok);
   });
 });
