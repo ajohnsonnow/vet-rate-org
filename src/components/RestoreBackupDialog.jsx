@@ -8,6 +8,7 @@
 import { useState, useEffect, useRef } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import {
+  countDocumentsThatStay,
   olderCopyLabels,
   restoreBackup,
   restoreFromRestorePoint,
@@ -114,6 +115,10 @@ async function handleConfirmImport(
     lists: [
       { title: "Added or updated", items: result.added },
       { title: "Your own version was kept", items: result.kept },
+      {
+        title: "Not in the backup, so still on this device",
+        items: result.stayed,
+      },
       { title: "Skipped", items: result.skipped },
     ],
     advice: pendingImport.hasGuessableKey ? GUESSABLE_KEY_ADVICE : null,
@@ -218,7 +223,7 @@ export function ImportModeSelector({ importMode, setImportMode }) {
             className="mr-2"
           />
           <span className="text-gray-700 dark:text-gray-300">
-            Replace (Overwrite all existing data)
+            Replace (Use the backup&apos;s version)
           </span>
         </label>
         <label className="flex items-center cursor-pointer">
@@ -273,14 +278,62 @@ function ImportComparisonGrid({ pendingImport }) {
   );
 }
 
-function WhatImportDoes({ importMode }) {
+function useDocumentsThatStay(pendingImport) {
+  const [answer, setAnswer] = useState({ counted: false, count: null });
+  useEffect(() => {
+    if (!pendingImport) return undefined;
+    let isCurrent = true;
+    setAnswer({ counted: false, count: null });
+    countDocumentsThatStay(pendingImport).then((count) => {
+      if (isCurrent) setAnswer({ counted: true, count });
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [pendingImport]);
+  return answer;
+}
+
+function whatStays({ counted, count }) {
+  if (!counted) return "Counting the documents on this device...";
+  const rest = "Knowledge base entries the backup does not hold stay too.";
+  if (count === null) {
+    return `Documents that are only on this device stay. ${rest}`;
+  }
+  if (count === 0) {
+    return `Documents are never removed: this backup holds every document on this device. ${rest}`;
+  }
+  return count === 1
+    ? `1 document on this device is not in this backup. It stays. ${rest}`
+    : `${count} documents on this device are not in this backup. They stay. ${rest}`;
+}
+
+function WhatReplaceDoes({ documentsThatStay }) {
+  return (
+    <>
+      <p>
+        Replace All uses the backup&apos;s version of each kind of item it
+        holds, such as claims, statements, forms, ratings and display settings.
+        Items of those kinds that are only on this device are removed. Kinds the
+        backup does not hold stay as they are.
+      </p>
+      <p className="font-semibold">{whatStays(documentsThatStay)}</p>
+    </>
+  );
+}
+
+function WhatImportDoes({ importMode, documentsThatStay }) {
   return (
     <div className="space-y-3 text-gray-700 dark:text-gray-300">
-      <p>
-        {importMode === "merge"
-          ? "Merge keeps your current data and only adds items that don't exist yet. Display settings you already have here, such as theme and text size, stay as they are."
-          : "Replace All overwrites your current data with the backup, including display settings. Anything the backup does not hold stays as it is."}
-      </p>
+      {importMode === "merge" ? (
+        <p>
+          Merge keeps your current data and only adds items that don&apos;t
+          exist yet. Display settings you already have here, such as theme and
+          text size, stay as they are.
+        </p>
+      ) : (
+        <WhatReplaceDoes documentsThatStay={documentsThatStay} />
+      )}
       <p>
         A copy of your current data is saved first. If that copy cannot be
         saved, nothing is changed. You can undo the import right after it, or
@@ -325,7 +378,9 @@ export function RestoreBackupDialog({
 }) {
   const [withOlderCopies, setWithOlderCopies] = useState(false);
   useEffect(() => setWithOlderCopies(false), [pendingImport]);
+  const documentsThatStay = useDocumentsThatStay(pendingImport);
   if (!pendingImport) return null;
+  const isMerge = importMode === "merge";
 
   return (
     <ResponsiveModal
@@ -343,17 +398,18 @@ export function RestoreBackupDialog({
             Cancel
           </button>
           <button
+            disabled={!isMerge && !documentsThatStay.counted}
             onClick={() =>
               handleConfirmImport(
                 pendingImport,
-                { merge: importMode === "merge", withOlderCopies },
+                { merge: isMerge, withOlderCopies },
                 setStatus,
                 setPendingImport,
               )
             }
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors disabled:cursor-wait disabled:opacity-50"
           >
-            {importMode === "merge" ? "Merge New Items" : "Replace All"}
+            {isMerge ? "Merge New Items" : "Replace All"}
           </button>
         </div>
       }
@@ -382,7 +438,10 @@ export function RestoreBackupDialog({
           setImportMode={setImportMode}
         />
       )}
-      <WhatImportDoes importMode={importMode} />
+      <WhatImportDoes
+        importMode={importMode}
+        documentsThatStay={documentsThatStay}
+      />
       <OlderCopiesChoice
         labels={olderCopyLabels(pendingImport)}
         checked={withOlderCopies}

@@ -40,10 +40,10 @@ _The Utilities section: storage stats, a one-click restore point, and the Atomic
 
 When importing a backup, you choose how it interacts with data already on the device:
 
-| Option              | Behavior                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Merge New Items** | The default. Keeps your current data and display settings, and only adds items that don't already exist |
-| **Replace All**     | Overwrites your current data with the backup; what it doesn't hold stays as it is                       |
+| Option              | Behavior                                                                                                                                                                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Merge New Items** | The default. Keeps your current data and display settings, and only adds items that don't already exist                                                                                                                                                                                                      |
+| **Replace All**     | Uses the backup's version of each kind of item it holds (claims, statements, forms, ratings and so on, display settings too). Items of those kinds that are only on this device are removed. Documents and knowledge base entries that are only on this device stay, and so do kinds the backup doesn't hold |
 
 A restore point of your _current_ data is automatically saved before either operation, so a bad import can be undone: press "Undo" right after it, or use "Restore Previous Data" in the Utilities section until your next import. If that restore point can't be saved, nothing is imported. If the page is closed partway, the app offers your earlier data back the next time it opens. After an import, the app lists what was added, kept and skipped. API keys, sign-ins and agreement to the Terms are never part of a backup.
 
@@ -63,7 +63,7 @@ Deleting a claim doesn't remove it from copies made earlier. To remove it there 
 ## Utilities Section
 
 - **View Storage Stats** - see how much local data the app is holding, broken down by key
-- **Restore Previous Data** - available whenever a restore point exists (created automatically before an import)
+- **Restore Previous Data** - available whenever a restore point exists (created automatically before an import). It puts back your data as it was at that date and time, so work you added since is removed too
 - **Clear All Data** - deletes everything the app has saved in this browser, automatic copies and restore point included, after a confirmation. Files you downloaded stay
 - **Atomic Wipe** - the panic-button control for the same full delete; see [Atomic Wipe](atomic-wipe.md) for details
 

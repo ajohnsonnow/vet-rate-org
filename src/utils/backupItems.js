@@ -68,7 +68,7 @@ function canonical(value) {
   );
 }
 
-const fingerprint = (value) => JSON.stringify(canonical(value));
+export const fingerprint = (value) => JSON.stringify(canonical(value));
 
 export const isSameValue = (a, b) => fingerprint(a) === fingerprint(b);
 

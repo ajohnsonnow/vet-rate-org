@@ -21,11 +21,13 @@ import {
   checkShape,
   isBlank,
   isRecord,
+  isSameValue,
   mergeText,
   parseJson,
 } from "./backupItems";
 import {
   checkStores,
+  countDocumentsNotIn,
   packetSummary,
   planStores,
   prepareBackupStores,
@@ -46,6 +48,9 @@ import { storage } from "./storage";
 const MIGRATION_TIMESTAMP_KEY = "vet_rate_migration_timestamp";
 const PACKET_KEY = "vetrate_complete_packet";
 const PACKET_META_KEY = "vetrate_my_packet_meta";
+// A summary the app rewrites, except in an old install that still keeps its
+// only knowledge base here. So Replace leaves the device's own.
+const KNOWLEDGE_BASE_KEY = "vetrate_knowledge_base";
 
 // persistentStorage.js keeps its own copy of these after every save.
 const PACKET_FIELDS = {
@@ -206,6 +211,20 @@ export const olderCopyLabels = (backup) => [
       .filter(Boolean),
   ),
 ];
+
+/**
+ * How many documents on this device a backup does not hold, and Replace leaves
+ * here. Null when the documents cannot be read.
+ * @returns {Promise<number|null>}
+ */
+export const countDocumentsThatStay = async (backup) => {
+  try {
+    return await countDocumentsNotIn(backup?.stores);
+  } catch (error) {
+    console.error("Could not count the documents:", error?.name);
+    return null;
+  }
+};
 
 /**
  * Download backup as a JSON file
@@ -378,6 +397,17 @@ const skippedText = (key) => {
     : `${key.slice(0, 60)}: not something this app saves`;
 };
 
+const isSameText = (mine, theirs) => {
+  if (mine === null || mine === theirs) return mine === theirs;
+  const [a, b] = [parseJson(mine), parseJson(theirs)];
+  return a.ok && b.ok && isSameValue(a.value, b.value);
+};
+
+const replaceText = (mine, theirs) =>
+  isSameText(mine, theirs)
+    ? { text: null, added: 0, kept: 0 }
+    : { text: theirs, added: 1, kept: 0 };
+
 function planOneItem(plan, entry, key, text, merge) {
   const checked = checkShape(entry, text);
   if (!checked.ok) {
@@ -385,9 +415,11 @@ function planOneItem(plan, entry, key, text, merge) {
     return;
   }
   plan.damaged += checked.dropped ?? 0;
-  const merged = merge
-    ? mergeText(entry, localStorage.getItem(key), checked.text)
-    : { text: checked.text, added: 1, kept: 0 };
+  const mine = localStorage.getItem(key);
+  const merged =
+    merge || key === KNOWLEDGE_BASE_KEY
+      ? mergeText(entry, mine, checked.text)
+      : replaceText(mine, checked.text);
   if (merged.text !== null) plan.writes.set(key, merged.text);
   if (entry.summary) return;
   if (merged.added > 0) plan.added.push(entry.label);
@@ -451,6 +483,11 @@ function describeResult(plan, exportDate, totalKeys) {
   if (kept.length > 0) {
     parts.push(`Your own version was kept for: ${kept.join(", ")}.`);
   }
+  if (plan.stayed.length > 0) {
+    parts.push(
+      `Not in the backup, so still on this device: ${plan.stayed.join(", ")}.`,
+    );
+  }
   if (skipped.length > 0) {
     parts.push(`Skipped ${skipped.length}: ${skipped.join("; ")}.`);
   }
@@ -462,6 +499,7 @@ function describeResult(plan, exportDate, totalKeys) {
     exportDate,
     added,
     kept,
+    stayed: plan.stayed,
     skipped,
     message: parts.join(" "),
   };
@@ -670,10 +708,7 @@ async function makeRestorePoint() {
 }
 
 function planRestore(backup, checked, before, { merge, withOlderCopies }) {
-  const hasStores = Object.keys(checked.stores).length > 0;
-  const storePlan = hasStores
-    ? planStores(before.stores, checked.stores, merge)
-    : { contents: {}, added: [], kept: [] };
+  const storePlan = planStores(before.stores, checked.stores, merge);
   const plan = planLocalItems(backup.data, merge);
   if (withOlderCopies) addOlderCopies(plan, backup.olderCopies ?? {});
   else {
@@ -698,7 +733,7 @@ function planRestore(backup, checked, before, { merge, withOlderCopies }) {
     plan.skipped.push(`${checked.dropped} damaged documents`);
   }
   plan.skipped.push(...checked.unknown.map(skippedText));
-  return { ...plan, contents: storePlan.contents };
+  return { ...plan, contents: storePlan.contents, stayed: storePlan.stayed };
 }
 
 const changesNothing = (plan) =>

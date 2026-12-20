@@ -120,12 +120,12 @@ Choose <strong>Merge</strong> or <strong>Replace</strong>, confirm, then press <
 
 ### Restore Options
 
-| Option      | What Happens                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| **Merge**   | The default. Keeps current data and display settings, and adds only what isn't there yet             |
-| **Replace** | Overwrites current data and display settings with the backup. Anything the backup doesn't hold stays |
+| Option      | What Happens                                                                                                                                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Merge**   | The default. Keeps current data and display settings, and adds only what isn't there yet                                                                                                                                                                                                                     |
+| **Replace** | Uses the backup's version of each kind of item it holds (claims, statements, forms, ratings and so on, display settings too). Items of those kinds that are only on this device are removed. Documents and knowledge base entries that are only on this device stay, and so do kinds the backup doesn't hold |
 
-You can undo a restore right after it, or later with "Restore Previous Data" in the Backup Manager.
+You can undo a restore right after it, or later with "Restore Previous Data" in the Backup Manager. The later way also removes work you added since the restore.
 
 ---
 

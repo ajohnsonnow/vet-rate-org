@@ -3053,7 +3053,7 @@ Nothing is uploaded until you do this. Write the passphrase down: without it, no
 3. Choose Merge or Replace
 4. Read what was added, kept and skipped
 
-**Merge** is selected for you. It keeps what is on this device and adds what is missing. **Replace** overwrites it. Your current data is saved as a restore point first, so you can undo a restore with "Restore Previous Data" in The Bunker.
+**Merge** is selected for you. It keeps what is on this device and adds what is missing. **Replace** uses the file's version of each kind of item it holds, and removes items of those kinds that are only on this device. Documents that are only on this device always stay. Your current data is saved as a restore point first, so you can undo a restore with "Restore Previous Data" in The Bunker.
 
 Keys, sign-ins and your agreement to the Terms are never part of a backup.
 

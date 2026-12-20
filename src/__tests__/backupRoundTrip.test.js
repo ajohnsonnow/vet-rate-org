@@ -360,7 +360,9 @@ describe("restore point", () => {
       { ...OLD_FILE, data: LOCAL_TEXT, stores: STORES },
       { merge: false },
     );
-    expect(storedRecords(idb)).toEqual(STORES);
+    const stored = storedRecords(idb);
+    expect(stored.documents).toEqual([...STORES.documents, { id: "doc_9" }]);
+    expect(stored.knowledge_base).toEqual(STORES.knowledge_base);
 
     const undone = await backupApi.restoreFromRestorePoint();
     expect(undone.success).toBe(true);

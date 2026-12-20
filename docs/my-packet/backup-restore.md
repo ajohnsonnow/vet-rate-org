@@ -131,17 +131,19 @@ _Choose Replace or Merge, then drag your JSON backup file onto the drop zone (or
 
 ### Restore Options
 
-| Option          | What Happens                                                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Merge**       | The default. Keeps your current data and adds only what isn't there yet. Display settings you already have here, such as theme and text size, stay as they are |
-| **Replace All** | Overwrites your current data with the backup, display settings too. Anything the backup doesn't hold stays as it is                                            |
+| Option          | What Happens                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Merge**       | The default. Keeps your current data and adds only what isn't there yet. Display settings you already have here, such as theme and text size, stay as they are                                                                                                                                               |
+| **Replace All** | Uses the backup's version of each kind of item it holds (claims, statements, forms, ratings and so on, display settings too). Items of those kinds that are only on this device are removed. Documents and knowledge base entries that are only on this device stay, and so do kinds the backup doesn't hold |
+
+Before you confirm **Replace All**, the app says how many documents on this device are not in the backup and stay. The result lists them again.
 
 ### Undoing a Restore
 
 Before anything changes, the app saves a copy of your current data. If that copy can't be saved, nothing is restored. If the restore fails partway, your data is put back the way it was.
 
 - Press **"Undo"** right after the restore, or
-- Later, use **"Restore Previous Data"** in the Backup Manager's Utilities section. It works until your next restore.
+- Later, use **"Restore Previous Data"** in the Backup Manager's Utilities section. It works until your next restore. It puts back your data as it was at that date and time, so work you added after the restore is removed too.
 
 If the page is closed or reloaded in the middle of a restore, the app says so the next time it opens and asks what to do: put your earlier data back, keep what is here now, or download the earlier data as a file.
 

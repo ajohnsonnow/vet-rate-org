@@ -49,7 +49,9 @@ const CLEAN = { ...FILE, data: { [CLAIMS]: FILE.data[CLAIMS] } };
 const replaceWith = async (backup) => {
   fireEvent.click(screen.getByRole("radio", { name: /^Replace/ }));
   chooseFile(backup);
-  fireEvent.click(await screen.findByRole("button", { name: "Replace All" }));
+  const confirm = await screen.findByRole("button", { name: "Replace All" });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  fireEvent.click(confirm);
 };
 
 const seedClaim = () =>
@@ -264,6 +266,47 @@ describe("what the last step promises", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/other open Vet-Rate tabs will reload/i),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("Replace All, with documents the backup does not hold", () => {
+  beforeEach(async () => {
+    seedClaim();
+    await seedStores(idb, STORES);
+  });
+
+  it("says how many stay, and what is removed, before and after", async () => {
+    openBunker();
+    fireEvent.click(screen.getByRole("radio", { name: /^Replace/ }));
+    chooseFile(CLEAN);
+    const dialog = await screen.findByRole("dialog", {
+      name: /confirm import/i,
+    });
+    expect(
+      await within(dialog).findByText(
+        /2 documents on this device are not in this backup\. They stay/,
+      ),
+    ).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(/only on this device are removed/);
+    expect(dialog).not.toHaveTextContent(/overwrites? all/i);
+
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Replace All" }),
+    );
+    const result = await screen.findByRole("status");
+    await within(result).findByText("Documents in My Packet (2)");
+    expect(result).toHaveTextContent(
+      "Not in the backup, so still on this device",
+    );
+  });
+
+  it("says one document in the singular", async () => {
+    openBunker();
+    fireEvent.click(screen.getByRole("radio", { name: /^Replace/ }));
+    chooseFile({ ...CLEAN, stores: { documents: [STORES.documents[0]] } });
+    expect(
+      await screen.findByText(/1 document on this device is not in this/),
     ).toBeInTheDocument();
   });
 });

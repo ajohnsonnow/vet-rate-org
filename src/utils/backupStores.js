@@ -14,6 +14,7 @@ import {
   mergeRows,
   parseJson,
 } from "./backupItems";
+import { combineKnowledgeBases } from "./knowledgeBaseRestore";
 import { siloDbName } from "./siloDb";
 
 const PACKET_DB_NAME = "VetRateMyPacket";
@@ -239,52 +240,89 @@ function matchIndex(documents, ...indexes) {
   );
 }
 
+const documentsNotIn = (documents, others) => {
+  const ids = new Set(others.map((doc) => String(doc.id)));
+  return documents.filter((doc) => !ids.has(String(doc.id)));
+};
+
+/** How many documents on this device a backup does not hold. */
+export async function countDocumentsNotIn(rawStores) {
+  const { documents } = await readBackupStores(["documents"]);
+  return documentsNotIn(
+    documents,
+    checkStores(rawStores).stores.documents ?? [],
+  ).length;
+}
+
 function planDocuments(mine, theirs, merge) {
-  if (!theirs.documents) return null;
-  if (!merge) {
+  const theirDocuments = theirs.documents ?? [];
+  if (merge) {
+    const rows = mergeRows(mine.documents, theirDocuments);
     return {
-      documents: theirs.documents,
-      added: theirs.documents.length,
-      kept: 0,
-      index: matchIndex(theirs.documents, theirs.document_index),
+      documents: rows.value,
+      changed: rows.added,
+      kept: rows.kept,
+      index: matchIndex(rows.value, mine.document_index, theirs.document_index),
     };
   }
-  const rows = mergeRows(mine.documents, theirs.documents);
+  const mineById = new Map(mine.documents.map((doc) => [String(doc.id), doc]));
+  const staying = documentsNotIn(mine.documents, theirDocuments);
   return {
-    documents: rows.value,
-    added: rows.added,
-    kept: rows.kept,
-    index: matchIndex(rows.value, mine.document_index, theirs.document_index),
+    documents: [...theirDocuments, ...staying],
+    changed: theirDocuments.filter(
+      (doc) => !isSameValue(doc, mineById.get(String(doc.id)) ?? null),
+    ).length,
+    stayed: staying.length,
+    index: [
+      ...matchIndex(theirDocuments, theirs.document_index),
+      ...matchIndex(staying, mine.document_index),
+    ],
   };
 }
 
+function planKnowledgeBase(mine, theirs, merge) {
+  if (!merge) return combineKnowledgeBases(mine, theirs);
+  const differs = !isSameValue(mine, theirs) && !theirs.every(isBlank);
+  const fills = differs && mine.every(isBlank);
+  return { value: theirs, changed: fills, kept: differs && !fills };
+}
+
 /**
- * Work out what the stores should hold after a restore.
- * @returns {{contents: Object, added: string[], kept: string[]}} added and
- *   kept are lines for the veteran
+ * Work out what the stores should hold after a restore. Neither way of
+ * restoring removes a document or a knowledge base entry that the backup does
+ * not hold.
+ * @returns {{contents: Object, added: string[], kept: string[], stayed: string[]}}
+ *   all but contents are lines for the veteran; stayed is filled by Replace
  */
 export function planStores(mine, theirs, merge) {
   const contents = {};
-  const added = [];
-  const kept = [];
+  const lines = { added: [], kept: [], stayed: [] };
 
-  const plan = planDocuments(mine, theirs, merge);
-  if (plan && (!merge || plan.added > 0)) {
-    contents.documents = plan.documents;
-    contents.document_index = plan.index;
+  const documents = planDocuments(mine, theirs, merge);
+  const label = (count) => `Documents in My Packet (${count})`;
+  if (documents.changed > 0) {
+    contents.documents = documents.documents;
+    contents.document_index = documents.index;
+    lines.added.push(label(documents.changed));
   }
-  if (plan?.added) added.push(`Documents in My Packet (${plan.added})`);
-  if (plan?.kept) kept.push(`Documents in My Packet (${plan.kept})`);
+  if (documents.kept > 0) lines.kept.push(label(documents.kept));
+  if (documents.stayed > 0) lines.stayed.push(label(documents.stayed));
 
-  const theirBase = theirs.knowledge_base;
-  if (theirBase && !(merge && theirBase.every(isBlank))) {
-    const differs = !isSameValue(mine.knowledge_base, theirBase);
-    if (!merge || mine.knowledge_base.every(isBlank)) {
-      contents.knowledge_base = theirBase;
-      if (differs && theirBase.length > 0) added.push("Knowledge base");
-    } else if (differs) {
-      kept.push("Knowledge base");
-    }
+  const theirBase = theirs.knowledge_base ?? [];
+  const base = planKnowledgeBase(mine.knowledge_base, theirBase, merge);
+  if (base.changed) {
+    contents.knowledge_base = base.value;
+    lines.added.push("Knowledge base");
   }
-  return { contents, added, kept };
+  if (base.kept) lines.kept.push("Knowledge base");
+  if (base.stayed > 0) {
+    lines.stayed.push(`Knowledge base entries (${base.stayed})`);
+  } else if (
+    !merge &&
+    theirBase.every(isBlank) &&
+    !mine.knowledge_base.every(isBlank)
+  ) {
+    lines.stayed.push("Knowledge base");
+  }
+  return { contents, ...lines };
 }
