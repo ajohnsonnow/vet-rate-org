@@ -306,3 +306,33 @@ describe("useFocusTrap", () => {
     });
   });
 });
+
+describe("useFocusTrap: a dialog under another one", () => {
+  it("leaves focus in an inner dialog when the content under it changes", async () => {
+    function Dialog({ testId, children }) {
+      const ref = useRef(null);
+      useFocusTrap(ref, { active: true });
+      return (
+        <div ref={ref} role="dialog" data-testid={testId}>
+          {children}
+        </div>
+      );
+    }
+    const both = (extra) => (
+      <>
+        <Dialog testId="outer">
+          <button>outer close</button>
+          {extra && <p>The list has loaded.</p>}
+        </Dialog>
+        <Dialog testId="inner">
+          <button data-testid="inner-button">inner</button>
+        </Dialog>
+      </>
+    );
+    const { rerender } = render(both(false));
+    expect(screen.getByTestId("inner-button")).toHaveFocus();
+    rerender(both(true));
+    await Promise.resolve();
+    expect(screen.getByTestId("inner-button")).toHaveFocus();
+  });
+});

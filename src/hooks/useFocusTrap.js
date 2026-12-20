@@ -65,10 +65,12 @@ function getFocusables(node) {
  * `node`. Watching for content gives autoFocus a second, later chance
  * instead of only the one at activation. Skipped once focus is already
  * meaningfully inside `node` (not `node` itself) so a veteran who tabbed to
- * a real field doesn't get yanked back by an unrelated re-render.
+ * a real field doesn't get yanked back by an unrelated re-render, and while a
+ * dialog opened from this one is on top, whose focus this must not take.
  */
-function watchForFocusableContent(node) {
+function watchForFocusableContent(node, isTopmost) {
   const observer = new MutationObserver(() => {
+    if (!isTopmost()) return;
     if (
       node.contains(document.activeElement) &&
       document.activeElement !== node
@@ -196,7 +198,10 @@ function attachFocusTrap(node, { autoFocus, onEscapeRef, restoreRef }) {
     (items[0] || node).focus?.();
   }
 
-  const contentObserver = autoFocus ? watchForFocusableContent(node) : null;
+  const trapEntry = { onEscapeRef };
+  const contentObserver = autoFocus
+    ? watchForFocusableContent(node, () => escapeTrapStack.at(-1) === trapEntry)
+    : null;
 
   const onKeyDown = (e) => {
     if (e.key !== "Tab") return;
@@ -204,7 +209,6 @@ function attachFocusTrap(node, { autoFocus, onEscapeRef, restoreRef }) {
   };
 
   node.addEventListener("keydown", onKeyDown);
-  const trapEntry = { onEscapeRef };
   pushEscapeTrap(trapEntry);
 
   return () => {
