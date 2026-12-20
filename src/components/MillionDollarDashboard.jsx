@@ -27,6 +27,8 @@ import {
   getHistoricalRate,
 } from "../data/vaPayRatesHistorical";
 import ReportBugLink from "./ReportBugLink";
+import RateTableNotice from "./RateTableNotice";
+import { formatMoney } from "../utils/rateFormat";
 
 /**
  * State Property Tax Exemptions for 100% Disabled Veterans
@@ -91,19 +93,15 @@ const STATE_PROPERTY_TAX_EXEMPTIONS = {
 
 /**
  * Chapter 35 DEA (Dependents Education Assistance)
- * Available for dependents of 100% P&T veterans
+ * Available for dependents of 100% P&T veterans. VA's monthly rate, effective
+ * 2026-10-01; VA changes it every October 1.
  */
 const CHAPTER_35_DEA = {
-  monthlyBenefit: 1488, // Monthly payment
-  maxMonths: 36, // Maximum months of eligibility
-  totalValue: 1488 * 36, // $53,568 per eligible dependent
+  monthlyBenefit: 1621,
+  maxMonths: 36,
+  totalValue: 1621 * 36, // per eligible dependent
+  effectiveText: "October 1, 2026",
 };
-
-/**
- * CHAMPVA Healthcare Value Estimate
- * Annual premium savings for family coverage
- */
-const CHAMPVA_ANNUAL_VALUE = 12000; // Conservative estimate for family healthcare
 
 /**
  * Average life expectancy data
@@ -114,18 +112,6 @@ const LIFE_EXPECTANCY = 85; // Used for projection endpoint
  * COLA (Cost of Living Adjustment) estimate
  */
 const ESTIMATED_COLA_RATE = 0.025; // 2.5% annual increase
-
-/**
- * Format large numbers with commas
- */
-const formatCurrency = (num) => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(num);
-};
 
 /**
  * Calculate monthly VA pay based on rating and dependents
@@ -201,12 +187,6 @@ const calculateLifetimeValue = (
     educationValue = CHAPTER_35_DEA.totalValue * eligibleDependents;
   }
 
-  // CHAMPVA Healthcare (100% P&T only)
-  let healthcareValue = 0;
-  if (rating === 100 && (hasSpouse || numChildren > 0)) {
-    healthcareValue = CHAMPVA_ANNUAL_VALUE * yearsRemaining;
-  }
-
   return {
     yearsRemaining,
     monthlyPay,
@@ -214,10 +194,7 @@ const calculateLifetimeValue = (
     totalVAPay: Math.round(totalVAPay),
     propertyTaxSavings: Math.round(propertyTaxSavings),
     educationValue: Math.round(educationValue),
-    healthcareValue: Math.round(healthcareValue),
-    grandTotal: Math.round(
-      totalVAPay + propertyTaxSavings + educationValue + healthcareValue,
-    ),
+    grandTotal: Math.round(totalVAPay + propertyTaxSavings + educationValue),
     yearlyPayments,
   };
 };
@@ -300,9 +277,7 @@ function buildChartData(calculation, currentAge) {
     // Add proportional benefits
     const propertyPerYear =
       calculation.propertyTaxSavings / calculation.yearsRemaining;
-    const healthcarePerYear =
-      calculation.healthcareValue / calculation.yearsRemaining;
-    const total = yearData.vaPay + propertyPerYear * i + healthcarePerYear * i;
+    const total = yearData.vaPay + propertyPerYear * i;
 
     points.push({
       age: startYear + i,
@@ -401,7 +376,7 @@ const TheBigNumber = ({ animatedTotal, currentAge }) => (
     </p>
     <div className="relative">
       <h1 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
-        {formatCurrency(animatedTotal)}
+        {formatMoney(animatedTotal)}
       </h1>
       <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-transparent to-yellow-400/20 blur-3xl -z-10"></div>
     </div>
@@ -756,10 +731,10 @@ const VAPayCard = ({ calculation }) => (
       </div>
     </div>
     <p className="text-3xl font-black text-green-400">
-      {formatCurrency(calculation.totalVAPay)}
+      {formatMoney(calculation.totalVAPay)}
     </p>
     <p className="text-sm text-green-300/70 mt-2">
-      {formatCurrency(calculation.monthlyPay)}/mo × {calculation.yearsRemaining}{" "}
+      {formatMoney(calculation.monthlyPay)}/mo × {calculation.yearsRemaining}{" "}
       years
     </p>
   </div>
@@ -800,7 +775,7 @@ const PropertyTaxCard = ({ rating, state, calculation }) => {
       <p
         className={`text-3xl font-black ${isEligible ? "text-blue-400" : "text-gray-500"}`}
       >
-        {formatCurrency(calculation.propertyTaxSavings)}
+        {formatMoney(calculation.propertyTaxSavings)}
       </p>
       {!isEligible && (
         <p className="text-xs text-gray-500 mt-2">
@@ -848,20 +823,20 @@ const EducationCard = ({
     <p
       className={`text-3xl font-black ${rating === 100 ? "text-purple-400" : "text-gray-500"}`}
     >
-      {formatCurrency(calculation.educationValue)}
+      {formatMoney(calculation.educationValue)}
     </p>
     <p
       className={`text-sm mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-500"}`}
     >
       {hasSpouse || numChildren > 0
-        ? `${formatCurrency(CHAPTER_35_DEA.totalValue)} × ${dependentsCount} dependents`
+        ? `${formatMoney(CHAPTER_35_DEA.monthlyBenefit)}/mo × ${CHAPTER_35_DEA.maxMonths} months = ${formatMoney(CHAPTER_35_DEA.totalValue)} × ${dependentsCount} dependents (VA rate effective ${CHAPTER_35_DEA.effectiveText})`
         : "Add dependents to qualify"}
     </p>
   </div>
 );
 
 // CHAMPVA Healthcare breakdown card
-const HealthcareCard = ({ rating, hasSpouse, numChildren, calculation }) => (
+const HealthcareCard = ({ rating, hasSpouse, numChildren }) => (
   <div
     className={`rounded-2xl p-6 border ${
       rating === 100 && (hasSpouse || numChildren > 0)
@@ -884,19 +859,21 @@ const HealthcareCard = ({ rating, hasSpouse, numChildren, calculation }) => (
         <p
           className={`text-xs ${rating === 100 ? "text-red-400/70" : "text-gray-500"}`}
         >
-          Family healthcare coverage value
+          Health coverage for the family
         </p>
       </div>
     </div>
     <p
-      className={`text-3xl font-black ${rating === 100 ? "text-red-400" : "text-gray-500"}`}
+      className={`text-lg font-bold ${rating === 100 ? "text-red-400" : "text-gray-500"}`}
     >
-      {formatCurrency(calculation.healthcareValue)}
+      Not counted in the total
     </p>
     <p
       className={`text-sm mt-2 ${rating === 100 ? "text-red-300/70" : "text-gray-500"}`}
     >
-      ~{formatCurrency(CHAMPVA_ANNUAL_VALUE)}/year premium savings
+      CHAMPVA covers the spouse and children of a veteran who is rated 100%
+      permanent and total. VA shares the cost of covered care. It has no premium
+      and no set dollar value, so none is added here.
     </p>
   </div>
 );
@@ -932,7 +909,6 @@ const BreakdownCards = ({
         rating={rating}
         hasSpouse={hasSpouse}
         numChildren={numChildren}
-        calculation={calculation}
       />
     </div>
   );
@@ -978,7 +954,8 @@ const SMCNotIncludedNotice = ({ smcSCheck }) => (
 
 // Educational-estimate disclaimer
 const DashboardDisclaimer = () => (
-  <div className="bg-gray-800/30 rounded-xl p-4 text-center">
+  <div className="bg-gray-800/30 rounded-xl p-4 text-center space-y-2">
+    <RateTableNotice />
     <p className="text-xs text-gray-500">
       ⚠️ These are estimates for educational purposes only. Actual values depend
       on individual circumstances, VA policy changes, state laws, and other
@@ -1035,8 +1012,8 @@ const LunaTreatFund = ({ animatedTotal, grandTotal }) => {
               Luna&apos;s Treat Fund 🐾
             </p>
             <p className="text-purple-200 text-xs leading-relaxed mb-2">
-              Saved ${Math.round(grandTotal).toLocaleString()}? That&apos;s a
-              LOT of treats! Help keep this tool free (and Luna fed).
+              Saved {formatMoney(grandTotal)}? That&apos;s a LOT of treats! Help
+              keep this tool free (and Luna fed).
             </p>
             <a
               href="https://buymeacoffee.com/anthonyjohnson"
