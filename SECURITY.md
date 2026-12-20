@@ -18,14 +18,13 @@ We take security issues seriously. If you discover a vulnerability, please repor
 
 ### How to Report
 
-Please use the secure **Bug Report / Feedback** tool located directly within the Vet-Rate.org application:
+Report it by email, using the contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt) (also served at <https://vet-rate.org/.well-known/security.txt>). The support page at <https://vet-rate.org/support.html> lists the same contact.
 
-1. Open the application menu.
-2. Select **"Report a Bug"**.
-3. **CRITICAL**: Start your message with the tag `[SECURITY]`.
-4. Describe the vulnerability and steps to reproduce it.
+1. Write to the contact address from `security.txt`.
+2. **CRITICAL**: Start the subject with the tag `[SECURITY]`.
+3. Describe the vulnerability and the steps to reproduce it.
 
-These reports are routed to a private, high-priority channel for immediate review by the lead developer.
+The **Contact Us** form in the application prepares an email to the same address. It opens in your own email app, and nothing is sent until you press Send there.
 
 We aim to acknowledge reports within **48 hours** and will provide a timeline for the fix.
 
@@ -33,46 +32,47 @@ We aim to acknowledge reports within **48 hours** and will provide a timeline fo
 
 ### 1. Data Residency
 
-* **Storage**: All user inputs (ratings, medical history, logs) are stored in the browser's `localStorage` or `sessionStorage`.
-* **Encryption**: Sensitive data exported to "The Bunker" (backup files) is AES-encrypted before being generated.
-* **Transmission**: We do not transmit user data to any first-party server.
+- **Storage**: All user inputs (ratings, medical history, logs) are stored in the browser's `localStorage` or `sessionStorage`.
+- **Encryption**: Sensitive data exported to "The Bunker" (backup files) is AES-encrypted before being generated.
+- **Transmission**: We do not transmit user data to any first-party server.
 
 ### 2. AI Safety (Google Gemini & Local LLMs)
 
-* **Consent**: Users must explicitly enable AI features.
-* **Anonymization**: The application logic strips PII (names, SSNs, addresses) before sending prompts to the Google Gemini API.
-* **Local Option**: Users are encouraged to use the "Local AI" (WebLLM) features, which run entirely on-device with zero network requests after model download.
+- **Consent**: Users must explicitly enable AI features.
+- **Anonymization**: The application logic strips PII (names, SSNs, addresses) before sending prompts to the Google Gemini API.
+- **Local Option**: Users are encouraged to use the "Local AI" (WebLLM) features, which run entirely on-device with zero network requests after model download.
 
 ### 3. Third-Party Services
 
 We minimize external dependencies. Our only external connections are:
 
-* **Google Gemini API** (Optional, for Cloud AI features)
-* **Google Drive API** (Optional, for user-managed Cloud Sync)
-* **eCFR.gov** (For fetching updated regulations)
+- **Google Gemini API** (Optional, for Cloud AI features)
+- **Google Drive API** (Optional, for user-managed Cloud Sync)
+- **eCFR.gov** (For fetching updated regulations)
 
 ### 4. Content Security Policy (CSP)
 
 We enforce a strict CSP to prevent Cross-Site Scripting (XSS).
 
-* `script-src`: 'self' (and necessary analytics if applicable, otherwise strict)
-* `connect-src`: 'self', `generativelanguage.googleapis.com` (Gemini), `www.googleapis.com` (Drive)
+- `script-src`: 'self' (and necessary analytics if applicable, otherwise strict)
+- `connect-src`: 'self', `generativelanguage.googleapis.com` (Gemini), `www.googleapis.com` (Drive)
 
 ## 🚫 Out of Scope
 
 The following are **not** considered security vulnerabilities:
 
-* Attacks requiring physical access to the user's unlocked device.
-* Social engineering (phishing) of the user.
-* Vulnerabilities in the user's own browser or operating system.
-* "Self-XSS" (pasting malicious code into the console).
+- Attacks requiring physical access to the user's unlocked device.
+- Social engineering (phishing) of the user.
+- Vulnerabilities in the user's own browser or operating system.
+- "Self-XSS" (pasting malicious code into the console).
 
 ## 📜 Disclosure Policy
 
 We follow a **90-day disclosure deadline**. We ask that you give us reasonable time to fix the issue before making it public. In return, we commit to being transparent about the fix.
 
 ---
-*Last Updated: January 2026*
+
+_Last Updated: January 2026_
 
 ## Prevent clickjacking
 
@@ -90,7 +90,7 @@ Referrer-Policy: no-referrer
 
 Permissions-Policy: geolocation=(), microphone=(), camera=()
 
-```
+````
 
 ### Nginx Configuration Example
 
@@ -117,7 +117,7 @@ server {
         try_files $uri $uri/ /index.html;
     }
 }
-```
+````
 
 ### Apache Configuration Example
 
@@ -163,10 +163,10 @@ npm outdated
 
 Production dependencies are minimal:
 
-* **react**: 18.2.0 - UI framework
-* **react-dom**: 18.2.0 - DOM renderer
-* **jspdf**: 2.5.1 - PDF generation
-* **html2canvas**: 1.4.1 - HTML to canvas
+- **react**: 18.2.0 - UI framework
+- **react-dom**: 18.2.0 - DOM renderer
+- **jspdf**: 2.5.1 - PDF generation
+- **html2canvas**: 1.4.1 - HTML to canvas
 
 All dependencies are from reputable sources and regularly audited.
 
@@ -174,12 +174,12 @@ All dependencies are from reputable sources and regularly audited.
 
 ### Code Review Checklist
 
-* [ ] No hardcoded secrets or API keys
-* [ ] Input validation on all user inputs
-* [ ] No console.log with sensitive data
-* [ ] No eval() or dynamic code execution
-* [ ] XSS protection in place
-* [ ] CORS properly configured
+- [ ] No hardcoded secrets or API keys
+- [ ] Input validation on all user inputs
+- [ ] No console.log with sensitive data
+- [ ] No eval() or dynamic code execution
+- [ ] XSS protection in place
+- [ ] CORS properly configured
 
 ### Git Security
 
@@ -206,20 +206,20 @@ echo ".env.local" >> .gitignore
 
 ### Pre-Deployment
 
-* [ ] Run `npm audit` - no vulnerabilities
-* [ ] Run `npm run build` - successful build
-* [ ] Test all features in staging
-* [ ] Security headers configured
-* [ ] HTTPS/SSL certificate installed
-* [ ] Firewall rules configured
-* [ ] Rate limiting enabled
+- [ ] Run `npm audit` - no vulnerabilities
+- [ ] Run `npm run build` - successful build
+- [ ] Test all features in staging
+- [ ] Security headers configured
+- [ ] HTTPS/SSL certificate installed
+- [ ] Firewall rules configured
+- [ ] Rate limiting enabled
 
 ### Post-Deployment
 
-* [ ] Monitor error logs for suspicious activity
-* [ ] Regular security scans
-* [ ] Update dependencies monthly
-* [ ] Review access logs periodically
+- [ ] Monitor error logs for suspicious activity
+- [ ] Regular security scans
+- [ ] Update dependencies monthly
+- [ ] Review access logs periodically
 
 ## Incident Response
 
@@ -227,14 +227,14 @@ echo ".env.local" >> .gitignore
 
 **DO NOT** open public GitHub issues for security vulnerabilities.
 
-Instead, email security concerns to: **<security@example.com>**
+Instead, email the contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt) (also at <https://vet-rate.org/.well-known/security.txt>).
 
 Include:
 
-* Description of the vulnerability
-* Steps to reproduce
-* Potential impact
-* Suggested fix (if any)
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Suggested fix (if any)
 
 We will respond within 24-48 hours.
 
@@ -244,9 +244,9 @@ We will respond within 24-48 hours.
 
 The application links to:
 
-* <https://www.ecfr.gov> - Official eCFR data
-* <https://www.va.gov> - Official VA website
-* <https://www.va.gov/health-care/manage-health/> - VA health portal
+- <https://www.ecfr.gov> - Official eCFR data
+- <https://www.va.gov> - Official VA website
+- <https://www.va.gov/health-care/manage-health/> - VA health portal
 
 These are trusted government sources.
 
@@ -254,37 +254,37 @@ These are trusted government sources.
 
 This application does NOT use:
 
-* Google Analytics
-* Mixpanel
-* Amplitude
-* Any third-party trackers
+- Google Analytics
+- Mixpanel
+- Amplitude
+- Any third-party trackers
 
 ## Legal Compliance
 
 ### WCAG 2.1 Accessibility
 
-* Level AA compliant
-* Keyboard navigation
-* Screen reader support
-* Proper color contrast
+- Level AA compliant
+- Keyboard navigation
+- Screen reader support
+- Proper color contrast
 
 ### Browser Compatibility
 
-* No deprecated APIs
-* Progressive enhancement
-* Tested on major browsers
+- No deprecated APIs
+- Progressive enhancement
+- Tested on major browsers
 
 ## Maintenance
 
 ### Security Updates
 
-* Node.js security patches: Applied immediately
-* npm packages: Checked weekly
-* Browser compatibility: Tested monthly
+- Node.js security patches: Applied immediately
+- npm packages: Checked weekly
+- Browser compatibility: Tested monthly
 
 ## Questions?
 
 For security questions:
 
-* Email: <security@example.com>
-* GitHub Issues: For non-sensitive questions only
+- Contact: see [`public/.well-known/security.txt`](public/.well-known/security.txt) or <https://vet-rate.org/support.html>
+- GitHub Issues: For non-sensitive questions only
