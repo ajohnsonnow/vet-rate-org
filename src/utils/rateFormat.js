@@ -15,6 +15,19 @@ export const formatMoney = (amount) => {
   return USD.format(Number.isFinite(value) ? value : 0);
 };
 
+const USD_WHOLE = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+/** Money already rounded to whole dollars, as $4,932,541. */
+export const formatWholeDollars = (amount) => {
+  const value = Number(amount);
+  return USD_WHOLE.format(Number.isFinite(value) ? value : 0);
+};
+
 const DATE_LOCALES = {
   en: "en-US",
   es: "es",

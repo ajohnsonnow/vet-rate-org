@@ -1,7 +1,11 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { getRateTableFreshness } from "../../data/vaPayRatesHistorical";
-import { formatMoney, formatRateDate } from "../../utils/rateFormat";
+import {
+  formatMoney,
+  formatRateDate,
+  formatWholeDollars,
+} from "../../utils/rateFormat";
 import RateTableNotice from "../../components/RateTableNotice";
 import { LanguageProvider } from "../../contexts/LanguageContext";
 
@@ -112,5 +116,15 @@ describe("formatRateDate", () => {
 
   it("does not move the day with the time zone", () => {
     expect(formatRateDate("2026-12-01")).toBe("December 1, 2026");
+  });
+});
+
+describe("formatWholeDollars", () => {
+  it.each([
+    [4932541, "$4,932,541"],
+    [0, "$0"],
+    ["junk", "$0"],
+  ])("writes %s as %s", (input, expected) => {
+    expect(formatWholeDollars(input)).toBe(expected);
   });
 });

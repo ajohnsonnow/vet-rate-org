@@ -1686,9 +1686,13 @@ const payWithDependents = (rates, rating, solo, counts) => {
  * Takes VA's row for the veteran's mix (spouse, one child under 18, number of
  * dependent parents) and adds what VA adds on top of the row: each child under
  * 18 after the first, every school child (18 to 23), and a spouse's Aid and
- * Attendance. A veteran whose only child is a school child gets the row
- * without a child plus the school amount: VA's chart says rates for each
- * school child are shown separately and not included with any other rate.
+ * Attendance. VA's table effective 12/1/19 (benefits.va.gov/compensation/
+ * resources_comp01.asp, footnote 1) says: "Rates for each school child are
+ * shown separately. They are not included with any other compensation rates.
+ * All other entries on this chart reflecting a rate for children show the rate
+ * payable for children under 18 or helpless." A veteran whose only child is a
+ * school child gets the row without a child plus the school amount. That is
+ * our reading of the footnote, not an example VA gives.
  * Below 30 percent nothing is added for dependents.
  *
  * `breakdown` splits the row into steps for display. Each step is the

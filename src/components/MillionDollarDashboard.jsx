@@ -28,7 +28,7 @@ import {
 } from "../data/vaPayRatesHistorical";
 import ReportBugLink from "./ReportBugLink";
 import RateTableNotice from "./RateTableNotice";
-import { formatMoney } from "../utils/rateFormat";
+import { formatMoney, formatWholeDollars } from "../utils/rateFormat";
 
 /**
  * State Property Tax Exemptions for 100% Disabled Veterans
@@ -267,25 +267,25 @@ function animateTotalCounter(target, { setAnimatedTotal, setShowBreakdown }) {
 }
 
 // Build the (age, value) points used to plot the value growth chart
-function buildChartData(calculation, currentAge) {
-  const points = [];
-  const startYear = currentAge;
+export function buildChartData(calculation, currentAge) {
   const yearsToShow = Math.min(calculation.yearsRemaining, 50);
+  const propertyPerYear =
+    calculation.yearsRemaining > 0
+      ? calculation.propertyTaxSavings / calculation.yearsRemaining
+      : 0;
+  const steps = [];
+  for (let i = 0; i < yearsToShow; i += 5) steps.push(i);
+  steps.push(yearsToShow);
 
-  for (let i = 0; i <= yearsToShow; i += 5) {
-    const yearData = calculation.yearlyPayments[i] || { vaPay: 0 };
-    // Add proportional benefits
-    const propertyPerYear =
-      calculation.propertyTaxSavings / calculation.yearsRemaining;
-    const total = yearData.vaPay + propertyPerYear * i;
-
-    points.push({
-      age: startYear + i,
-      value: Math.round(total),
-    });
-  }
-
-  return points;
+  // The value after i years is the VA pay of the first i years plus that
+  // share of the property tax savings, so the last point is the full total.
+  return steps.map((i) => ({
+    age: currentAge + i,
+    value: Math.round(
+      (i === 0 ? 0 : calculation.yearlyPayments[i - 1].vaPay) +
+        propertyPerYear * i,
+    ),
+  }));
 }
 
 // Generate the SVG path "d" attribute for the value growth line/area
@@ -376,7 +376,7 @@ const TheBigNumber = ({ animatedTotal, currentAge }) => (
     </p>
     <div className="relative">
       <h1 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
-        {formatMoney(animatedTotal)}
+        {formatWholeDollars(animatedTotal)}
       </h1>
       <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-transparent to-yellow-400/20 blur-3xl -z-10"></div>
     </div>
@@ -832,6 +832,13 @@ const EducationCard = ({
         ? `${formatMoney(CHAPTER_35_DEA.monthlyBenefit)}/mo × ${CHAPTER_35_DEA.maxMonths} months = ${formatMoney(CHAPTER_35_DEA.totalValue)} × ${dependentsCount} dependents (VA rate effective ${CHAPTER_35_DEA.effectiveText})`
         : "Add dependents to qualify"}
     </p>
+    <p
+      className={`text-xs mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-500"}`}
+    >
+      This is VA's full-time rate. 36 months applies to someone who first used
+      DEA on or after August 1, 2018; before that it is up to 45 months (38
+      U.S.C. § 3511).
+    </p>
   </div>
 );
 
@@ -871,9 +878,12 @@ const HealthcareCard = ({ rating, hasSpouse, numChildren }) => (
     <p
       className={`text-sm mt-2 ${rating === 100 ? "text-red-300/70" : "text-gray-500"}`}
     >
-      CHAMPVA covers the spouse and children of a veteran who is rated 100%
-      permanent and total. VA shares the cost of covered care. It has no premium
-      and no set dollar value, so none is added here.
+      CHAMPVA covers the spouse and dependent children of a veteran rated
+      permanently and totally disabled (100%) from a service-connected
+      disability, if they aren&apos;t eligible for TRICARE. Anyone eligible for
+      Medicare needs Parts A and B. VA shares the cost: a yearly deductible of
+      $50 per person, up to $100 per family, then a 25% cost share. No dollar
+      value is added here.
     </p>
   </div>
 );
@@ -1012,8 +1022,8 @@ const LunaTreatFund = ({ animatedTotal, grandTotal }) => {
               Luna&apos;s Treat Fund 🐾
             </p>
             <p className="text-purple-200 text-xs leading-relaxed mb-2">
-              Saved {formatMoney(grandTotal)}? That&apos;s a LOT of treats! Help
-              keep this tool free (and Luna fed).
+              Saved {formatWholeDollars(grandTotal)}? That&apos;s a LOT of
+              treats! Help keep this tool free (and Luna fed).
             </p>
             <a
               href="https://buymeacoffee.com/anthonyjohnson"
