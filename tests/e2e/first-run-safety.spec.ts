@@ -151,8 +151,7 @@ async function walkTabOrder(
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return "body";
       if (el.matches('button[aria-label^="Quick exit"]')) return "quickExit";
-      if (el.matches('[data-testid="first-run-crisis-link"]'))
-        return "crisisLink";
+      if (el.matches('[data-testid^="first-run-crisis"]')) return "crisisLink";
       if (id && el.closest(`[aria-labelledby="${id}"]`)) return "dialog";
       return `other:${el.tagName}.${String(el.className).slice(0, 30)}`;
     }, dialogId);

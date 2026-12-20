@@ -85,19 +85,19 @@ const getTypeBadgeColor = (type, isNew) => {
 };
 
 const ModalHeader = ({ t, version, onClose }) => (
-  <div className="relative bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-6 overflow-hidden">
+  <div className="relative bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-4 sm:p-6 overflow-hidden">
     {/* Decorative elements */}
     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
     <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
 
-    <div className="flex items-start justify-between relative">
-      <div>
-        <div className="flex items-center gap-3 mb-2">
+    <div className="flex items-start justify-between gap-2 relative">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-3 mb-2">
           <div className="p-2 bg-white/20 rounded-xl backdrop-blur">
             <Gift className="w-7 h-7" />
           </div>
-          <div>
-            <h2 id="whats-new-title" className="text-2xl font-bold">
+          <div className="min-w-0 flex-1 basis-[12rem] [overflow-wrap:anywhere]">
+            <h2 id="whats-new-title" className="text-xl sm:text-2xl font-bold">
               {t("whatsNew", "title")}{" "}
               <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
                 {t("common", "beta")}
@@ -112,7 +112,7 @@ const ModalHeader = ({ t, version, onClose }) => (
       </div>
       <button
         onClick={onClose}
-        className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+        className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center p-2 hover:bg-white/20 rounded-lg transition-colors"
         aria-label={t("common", "close")}
       >
         <X className="w-6 h-6" />

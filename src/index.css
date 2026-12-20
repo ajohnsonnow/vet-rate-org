@@ -59,6 +59,40 @@ input[type="submit"] {
   }
 }
 
+/* First-run 988 dock: one line high at any text size. Its label shortens as
+   the room beside Quick Exit shrinks; rem units, so larger text gets the
+   shorter label sooner. From 640px it has the whole row and shows in full. */
+.first-run-dock-full,
+.first-run-dock-short,
+.first-run-dock-number {
+  display: none;
+}
+@media (width < 640px) {
+  .first-run-dock {
+    container-type: inline-size;
+  }
+  @container (min-width: 12rem) {
+    .first-run-dock-full {
+      display: inline;
+    }
+  }
+  @container (min-width: 7rem) and (max-width: 11.99rem) {
+    .first-run-dock-short {
+      display: inline;
+    }
+  }
+  @container (max-width: 6.99rem) {
+    .first-run-dock-number {
+      display: inline;
+    }
+  }
+}
+@media (width >= 640px) {
+  .first-run-dock-full {
+    display: inline;
+  }
+}
+
 /* Smooth scrolling handled by scroll-behavior: smooth */
 @media (width <= 767px) {
   * {
