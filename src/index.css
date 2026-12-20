@@ -2743,6 +2743,33 @@ body:has([role="dialog"], [role="alertdialog"], [aria-modal="true"])
   }
 }
 
+/* On a phone the bug tip would cover the Dial and Text links. */
+body:has([data-crisis-help]) .bug-tip {
+  display: none;
+}
+
+/* A tour step with the 988 notice in it: the step's text scrolls, so that its
+   buttons and the notice both stay on a short screen. driver.js places the
+   step with inline styles, and hides it that way between steps. */
+.driver-popover:has([data-crisis-help]):not([style*="display: none"]) {
+  display: flex !important;
+  flex-direction: column;
+  inset: auto 0 0.5rem !important;
+  width: calc(100% - 1rem);
+  max-height: calc(100dvh - 5.5rem);
+  margin-inline: auto !important;
+  overflow-y: auto;
+}
+
+.driver-popover:has([data-crisis-help]) .driver-popover-description {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.driver-popover:has([data-crisis-help]) .driver-popover-arrow {
+  display: none;
+}
+
 /* Print Styles */
 
 /* ═══════════════════════════════════════════════════════════════════════════

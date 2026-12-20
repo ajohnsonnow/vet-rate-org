@@ -44,7 +44,7 @@ function FloatingBugButton({ onClick }) {
     <div className="above-mobile-nav-stacked fixed bottom-24 left-4 z-50 flex flex-col items-start gap-2">
       {/* Tooltip */}
       {showTooltip && (
-        <div className="bg-gray-900 text-white text-sm px-3 py-2 rounded-lg shadow-lg animate-fade-in max-w-xs">
+        <div className="bug-tip bg-gray-900 text-white text-sm px-3 py-2 rounded-lg shadow-lg animate-fade-in max-w-xs">
           <p>🐛 Found a bug? Click here to report it!</p>
           <p className="text-xs text-gray-400 mt-1">Or press Ctrl+Shift+B</p>
           <div className="absolute bottom-0 left-6 transform translate-y-1/2 rotate-45 w-2 h-2 bg-gray-900"></div>

@@ -104,6 +104,24 @@ function describeCrisisResources() {
     it("has chat URL", () => {
       expect(CRISIS_RESOURCES.chat.url).toContain("veteranscrisisline.net");
     });
+
+    it("pins the published numbers for people overseas", () => {
+      expect(
+        Object.fromEntries(
+          CRISIS_RESOURCES.overseas.regions.map((r) => [r.command, r.display]),
+        ),
+      ).toEqual({
+        PACOM: "+1 844-702-5493",
+        EUCOM: "+1 844-702-5495",
+        CENTCOM: "+1 855-422-7719",
+        AFRICOM: "+1 888-482-6054",
+        SOUTHCOM: "+1 866-989-9599",
+      });
+      for (const region of CRISIS_RESOURCES.overseas.regions) {
+        expect(region.tel).toBe(`tel:${region.display.replace(/[ -]/g, "")}`);
+      }
+      expect(CRISIS_RESOURCES.overseas.onBase).toBe("DSN 988");
+    });
   });
 }
 

@@ -25,34 +25,41 @@ Veterans discussing trauma and service-connected conditions may experience emoti
 
 **Location**: `src/utils/crisisInterceptor.js`
 
-Every text input is scanned for crisis language **BEFORE** being sent to any external API:
+Text a veteran sends to the AI is checked for crisis language **BEFORE** anything else happens to it, so the check also runs with no AI set up, with AI switched off, and while AI is paused after repeated failures. The English rules are in `src/utils/crisisPhrases.js`; the phrases for other languages are in `src/config/multilingualTone.json`.
 
-```javascript
-// Triggered patterns (examples):
--"I can't take this anymore" -
-  "want to end it all" -
-  "thinking about suicide" -
-  "better off dead";
-```
+A line break can fall in the middle of a statement, so the text is read twice, line by line and with single line breaks joined, and the higher level counts. `src/utils/crisisFloor.js` holds the plain phrases that always get at least the card, with a short list of named exceptions. When the rules are unsure, the card is shown.
+
+Text boxes that are in none of the integration points below, such as the statement builders, are checked only when their text is sent to the AI.
+
+There are two levels:
+
+| Level  | Meaning                                                                                           | What happens                                                           |
+| ------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `page` | Present danger to the writer, or worry about someone else ("I want to die", "my son is suicidal") | The crisis page opens and the request stops                            |
+| `card` | History, a quote from a record, a denial or low mood ("my exam noted suicidal ideation")          | A calm 988 card or notice is shown and the veteran's request continues |
+
+Ordinary claim wording ("giving up my appeal") does neither.
 
 #### Automatic Intervention
 
-**Location**: `src/components/CrisisModal.jsx`
+**The crisis page** (`src/components/CrisisModal.jsx`) covers the whole screen with:
 
-When crisis language is detected:
+- **Veterans Crisis Line**: Dial 988, Press 1 (direct `tel:988` link)
+- Text 838255, online chat, the overseas numbers and TTY instructions
+- A button, "I'm safe, go back to what I was doing". What the veteran typed is still there.
 
-1. **Block** the AI API call immediately
-2. Display a full-screen, non-dismissible modal with:
-   - **Veterans Crisis Line**: Dial 988, Press 1
-   - Direct `tel:988` link (mobile-optimized)
-   - Alternative contact methods (text 838255, chat)
-   - Compassionate messaging emphasizing help is available
+One Escape does not close the page, so that three quick Escapes always leave the site. The page ends the guided tour, which would otherwise lie over it.
+
+**The 988 card** (`src/components/CrisisCard.jsx`) appears inside the tool, next to the text. **The 988 notice** (`src/features/crisis/CrisisNotice.jsx`) is used where a tool has no card of its own, and for uploaded documents. It is placed inside the dialog painted on top, or the open step of the guided tour, so it can be read by a screen reader and reached with the Tab key, and it can be dismissed.
 
 #### Integration Points
 
-- **Core AI helper**: `src/utils/aiStatementHelper.js` - `callGeminiAPI()`
-- **Nexus Builder**: Crisis events dispatched via `window.dispatchEvent('vetrate:crisis')`
-- **App-level handler**: `src/App.jsx` - Listens for crisis events from any component
+- **Every AI request**: `src/utils/unifiedAIService.js` - `generateAI()`, unless the caller passes `skipCrisisCheck` because it has already checked the text
+- **Statement tools** (Nexus Builder and others): `src/utils/aiStatementHelper.js`
+- **The Tribunal, VSO Finder, Ask the Regs, State Benefits question, Red Team**: `checkTypedText()` in `src/utils/crisisWatch.js`, when the veteran sends
+- **Tools that stop early when AI is not available**: `stopForDanger()` in `src/utils/crisisWatch.js` for typed text, and `scanLongDocumentForCrisis()` in `src/utils/crisisInterceptor.js` for uploaded documents, both before the early return
+- **Home search, quick search, Witness Bench answers, symptom notes**: `<CrisisWatch>` in `src/components/CrisisWatch.jsx`, shortly after typing stops
+- **App-level handler**: `src/features/crisis/CrisisListener.jsx` - listens for `vetrate:crisis` (page) and `vetrate:crisis-resources` (notice)
 
 #### Logging (Privacy-Safe)
 
@@ -230,7 +237,15 @@ testCrisisDetection();
 - Phone: 988, then Press 1
 - Text: 838255
 - Chat: [VeteransCrisisLine.net](https://www.veteranscrisisline.net/get-help-now/chat/)
-- International: +1-800-273-8255
+- From overseas:
+  - Pacific (PACOM): +1 844-702-5493
+  - Europe (EUCOM): +1 844-702-5495
+  - Central (CENTCOM): +1 855-422-7719
+  - Africa (AFRICOM): +1 888-482-6054
+  - South (SOUTHCOM): +1 866-989-9599
+  - On a base: DSN 988
+  - Chat: VeteransCrisisLine.net/Chat
+- TTY: use your preferred relay service, or dial 711, then 988
 
 **These resources are displayed:**
 
@@ -244,10 +259,11 @@ testCrisisDetection();
 
 When adding new AI features:
 
-- [ ] Import crisis interceptor: `import { interceptBeforeAICall } from './crisisInterceptor'`
-- [ ] Add pre-flight check before API call
-- [ ] Handle `CRISIS_DETECTED` error response
-- [ ] Dispatch crisis event: `window.dispatchEvent(new CustomEvent('vetrate:crisis'))`
+- [ ] Send AI requests through `generateAI()`, which checks the text and opens the crisis page
+- [ ] If the tool can answer without AI, check the text first with `checkTypedText()` and stop on `"page"`
+- [ ] For text that is not sent anywhere, put `<CrisisWatch>` next to the field
+- [ ] Show no error of the tool's own for `CRISIS_DETECTED`
+- [ ] Never log or store the text; pass only the tool's name as the source
 - [ ] Include PII protection in system prompt
 - [ ] Show consent modal before first use
 - [ ] Provide non-AI fallback (templates, manual entry)
@@ -268,6 +284,6 @@ If you fork this project:
 
 ---
 
-**Last Updated**: January 18, 2026  
+**Last Updated**: December 19, 2026  
 **Maintained By**: Anthony Johnson (Founder, Vet-Rate.org)  
 **Questions?** See [SECURITY.md](../SECURITY.md) for vulnerability reporting

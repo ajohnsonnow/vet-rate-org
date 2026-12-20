@@ -1468,6 +1468,7 @@ export const stressTestStatement = async (
       expectJSON: true,
       skipHallucinationCheck: true, // Stress test returns critique/score, not diagnostic codes
       dataClass: isDocument ? AI_DATA_CLASS.DOCUMENT : AI_DATA_CLASS.CONTEXT,
+      skipCrisisCheck: !isDocument, // RedTeam.jsx checked the typed statement
       toolId: "red-team",
     });
 

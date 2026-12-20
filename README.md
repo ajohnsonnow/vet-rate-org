@@ -505,8 +505,9 @@ For users who prefer cloud AI or don't have sufficient VRAM for local models:
 
 #### Crisis Intervention
 
-- **Pre-flight screening**: All text is checked for self-harm language BEFORE any AI processing
-- **Automatic intervention**: If crisis language is detected, the app immediately displays Veterans Crisis Line resources (988, press 1) and blocks the AI call
+- **Checked before the AI sees it**: Text you send to the AI is checked for self-harm language first. Home search, quick search, Ask the Regs, The Tribunal, VSO Finder, Witness Bench, symptom notes, the State Benefits question and the Red Team statement are checked even with no AI set up
+- **Not checked yet**: Other text boxes, such as the statement builders, are not checked while you type or save, only when you send the text to the AI
+- **Automatic intervention**: If the text shows present danger, the app opens a full Veterans Crisis Line page (988, press 1) and stops the AI call. For history, a quote from a record or low mood, it shows a 988 card and the request continues
 - **No AI therapy**: The AI never attempts to respond to crisis situations - only trained human counselors do
 
 #### PII Protection

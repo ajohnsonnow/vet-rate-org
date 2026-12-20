@@ -15,6 +15,7 @@
 
 import { logger } from "./logger";
 import { interceptBeforeAICall } from "./crisisInterceptor";
+import { openCrisisPage } from "./crisisWatch";
 import {
   scrubPII,
   scrubText,
@@ -2001,15 +2002,12 @@ export const resetAICircuitBreaker = () => {
 };
 
 function _recordGenerationFailure(err) {
-  // Crisis interception is a safety block, not an engine failure. Same for
-  // a fail-closed document-routing refusal (ADR-009) - a veteran who only
-  // has cloud AI configured hitting a document tool repeatedly must not
-  // trip the shared circuit breaker and lock out their unrelated "context"
-  // calls (e.g. the AI Assistant) for the cooldown window.
-  if (
-    err.message !== "CRISIS_DETECTED" &&
-    err.code !== "DOCUMENT_OFF_DEVICE_BLOCKED"
-  ) {
+  // A fail-closed document-routing refusal (ADR-009) is not an engine
+  // failure - a veteran who only has cloud AI configured hitting a document
+  // tool repeatedly must not trip the shared circuit breaker and lock out
+  // their unrelated "context" calls (e.g. the AI Assistant) for the cooldown
+  // window.
+  if (err.code !== "DOCUMENT_OFF_DEVICE_BLOCKED") {
     consecutiveGenerationFailures++;
     if (consecutiveGenerationFailures >= CIRCUIT_BREAKER_THRESHOLD) {
       circuitBreakerOpenedAt = Date.now();
@@ -2067,6 +2065,9 @@ export const generateAI = async (prompt, options = {}) => {
       onDevice: _isModeOnDevice(mode),
     };
   }
+
+  // First, so that it also runs with the AI paused, switched off or not set up.
+  _checkCrisisSafety(prompt, options);
 
   if (
     consecutiveGenerationFailures >= CIRCUIT_BREAKER_THRESHOLD &&
@@ -2155,10 +2156,11 @@ async function _checkAiFeatureFlags(options) {
   }
 }
 
-async function _checkCrisisSafety(prompt, options) {
+function _checkCrisisSafety(prompt, options) {
   if (options.skipCrisisCheck) return;
   const crisisResult = interceptBeforeAICall(prompt);
   if (crisisResult.shouldBlock) {
+    openCrisisPage(crisisResult.severity, "ai-request");
     throw new Error("CRISIS_DETECTED");
   }
 }
@@ -3232,9 +3234,6 @@ function _answerWithoutModel(prompt, options) {
 const generateAIInternal = async (prompt, options = {}) => {
   // Feature flag check (unless explicitly skipped)
   await _checkAiFeatureFlags(options);
-
-  // Crisis safety check (unless explicitly skipped)
-  await _checkCrisisSafety(prompt, options);
 
   const withoutModel = _answerWithoutModel(prompt, options);
   if (withoutModel) return withoutModel;

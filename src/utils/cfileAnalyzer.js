@@ -33,7 +33,10 @@ import {
   lookupDiagnosticCodeByName,
 } from "./hallucinationTrap";
 import { getAllConditions } from "../services/knowledgeQuery";
-import { scanDocumentForCrisis } from "./crisisInterceptor";
+import {
+  scanDocumentForCrisis,
+  scanLongDocumentForCrisis,
+} from "./crisisInterceptor";
 import { untrustedSection } from "./aiSystemPrompts";
 import { scrubText } from "./piiScrubber";
 import { getCachedDeviceProfile } from "./deviceCapabilityDetector";
@@ -2292,7 +2295,7 @@ function _trailingPhraseLength(words) {
 
 function _stripTrailingClauses(name) {
   let words = name.split(" ");
-  for (let n = _trailingPhraseLength(words); n > 0; ) {
+  for (let n = _trailingPhraseLength(words); n > 0;) {
     words = words.slice(0, -n);
     n = _trailingPhraseLength(words);
   }
@@ -2789,6 +2792,7 @@ function _buildOffDeviceSummary(potentialClaims) {
 // scan (surfaceDocumentedConditions) already used elsewhere in this file as
 // a safety net alongside AI results.
 async function _buildOffDeviceFallbackResult(fullText, providerLabel) {
+  await scanLongDocumentForCrisis(fullText);
   const result = createEmptyChunkResult();
   await _surfaceLocalParserConditions(result, fullText);
   surfaceDocumentedConditions(result, fullText);

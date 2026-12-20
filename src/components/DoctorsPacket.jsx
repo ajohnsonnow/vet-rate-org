@@ -19,6 +19,7 @@ import { isAnyAIAvailable } from "../utils/unifiedAIService";
 import { AIStatusBadge } from "./AIModeSelector";
 import { LLMRecommendationBadge } from "./LLMRecommendation";
 import ToolCardButton from "./ToolCardButton";
+import { stopForDanger } from "../utils/crisisWatch";
 
 // Icons
 const BrainIcon = () => (
@@ -195,6 +196,12 @@ async function generatePacket(ctx) {
 
   if (!primaryCondition.trim() || !secondaryCondition.trim()) {
     setError("Please enter both conditions");
+    return;
+  }
+
+  const typed = `${primaryCondition}\n\n${secondaryCondition}`;
+  if (stopForDanger(typed, "doctors-packet")) {
+    setError(null);
     return;
   }
 
