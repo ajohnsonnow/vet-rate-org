@@ -191,7 +191,7 @@ function BunkerHeader({ onClose }) {
 function CloudSyncSection({ onOpenCloudSync }) {
   return (
     <div className="border-2 border-blue-400 dark:border-blue-600 rounded-lg p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between mb-4">
         <div>
           <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
             ☁️ Google Drive Sync
@@ -203,7 +203,7 @@ function CloudSyncSection({ onOpenCloudSync }) {
         </div>
         <button
           onClick={onOpenCloudSync}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors shadow-lg flex items-center gap-2"
+          className="shrink-0 whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors shadow-lg flex items-center gap-2"
         >
           <span>☁️</span> Connect Drive
         </button>
