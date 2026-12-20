@@ -110,6 +110,21 @@ function checkJsonValue(shape, value) {
   return null;
 }
 
+function dropDamagedLists(checked, fields) {
+  for (const field of fields) {
+    const rows = checked.value[field];
+    if (rows === undefined || rows === null) continue;
+    if (Array.isArray(rows)) {
+      const good = keepGoodRows(rows, (row) => row !== null);
+      checked.value[field] = good.value;
+      checked.dropped += good.dropped;
+    } else {
+      delete checked.value[field];
+      checked.dropped += 1;
+    }
+  }
+}
+
 /**
  * Check one stored string against the shape its entry expects.
  * @returns {{ok: boolean, text?: string, value?: any, dropped?: number}} text
@@ -132,6 +147,7 @@ export function checkShape(entry, text) {
     checked.value[field] = inner.value;
     checked.dropped += inner.dropped;
   }
+  dropDamagedLists(checked, entry.lists ?? []);
   return {
     ok: true,
     text: JSON.stringify(checked.value),

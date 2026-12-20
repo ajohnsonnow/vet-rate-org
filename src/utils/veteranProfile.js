@@ -978,6 +978,13 @@ export const hasMyRatings = () => {
 // ============================================================================
 
 const SERVICE_HISTORY_KEY = "vet_rate_service_history";
+const SERVICE_HISTORY_LISTS = [
+  "deployments",
+  "awards",
+  "servicePeriods",
+  "unmatchedServiceRecords",
+  "dutyStations",
+];
 
 // D-A (final10 QA, 2026-09-25): schema version for one-time service-history
 // migrations - bumped to 1 for the Box-18-contamination repair
@@ -1090,20 +1097,14 @@ export const getServiceHistory = ({ strict = false } = {}) => {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("Saved service history is not an object");
     }
-    // Data saved before servicePeriods[]/dutyStations[]/
-    // unmatchedServiceRecords[] existed won't have the key - normalize so
-    // every caller can rely on it being an array.
-    parsed.servicePeriods = Array.isArray(parsed.servicePeriods)
-      ? parsed.servicePeriods
-      : [];
-    parsed.unmatchedServiceRecords = Array.isArray(
-      parsed.unmatchedServiceRecords,
-    )
-      ? parsed.unmatchedServiceRecords
-      : [];
-    parsed.dutyStations = Array.isArray(parsed.dutyStations)
-      ? parsed.dutyStations
-      : [];
+    // Data from before one of these lists existed, or from a backup someone
+    // edited, can lack it or hold empty rows - normalize so every caller can
+    // rely on an array.
+    for (const field of SERVICE_HISTORY_LISTS) {
+      parsed[field] = Array.isArray(parsed[field])
+        ? parsed[field].filter((row) => row !== null)
+        : [];
+    }
     // N9b: how many periods each document has ever produced - persisted
     // (not recomputed from current state) so a later merge that adds a
     // second document to a period's `sources` can never retroactively

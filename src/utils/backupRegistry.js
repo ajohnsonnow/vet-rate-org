@@ -28,6 +28,8 @@
  *   flag      "true" or "false"
  * summary: the app works this out from the documents, so a merge never reports it
  * inner: for a record that holds lists, the lists that merge item by item
+ * lists: fields that have to be lists of rows; damage in them is left out, and
+ *   the record still merges as a whole
  */
 
 // 1.1.0 added documents, the knowledge base and the rest of the listed keys.
@@ -76,6 +78,13 @@ export const BACKUP_ENTRIES = Object.freeze([
     label: "Service history",
     kind: "work",
     shape: "record",
+    lists: [
+      "deployments",
+      "awards",
+      "servicePeriods",
+      "unmatchedServiceRecords",
+      "dutyStations",
+    ],
   },
   {
     key: "vet_rate_timeline_events",
