@@ -51,6 +51,21 @@ function wordsBefore(text, end) {
   return words;
 }
 
+function readWord(raw) {
+  const bare = stripTrailing(raw);
+  const possessive = /['’]s$/u.test(bare);
+  return {
+    bare,
+    word: possessive ? bare.slice(0, -2) : bare,
+    ends: bare !== raw || possessive,
+  };
+}
+
+function nextIsWord(text, from) {
+  const next = /^\s+(\S+)/u.exec(text.slice(from));
+  return next !== null && WORD.test(stripTrailing(next[1]));
+}
+
 function wordsAfter(text, start) {
   const words = [];
   let position = start;
@@ -58,17 +73,15 @@ function wordsAfter(text, start) {
   tokens.lastIndex = start;
   let token = tokens.exec(text);
   while (token && words.length < MAX_WORDS) {
-    const bare = stripTrailing(token[0]);
-    const stopsHere = bare !== token[0];
-    if (WORD.test(bare)) {
+    const { bare, word, ends } = readWord(token[0]);
+    const end = token.index + token[0].length;
+    if (WORD.test(word)) {
+      words.push(word);
+      position = end;
+      if (ends) break;
+    } else if (bare === "of" && !ends && nextIsWord(text, end)) {
       words.push(bare);
-      position = token.index + token[0].length;
-      if (stopsHere) break;
-    } else if (bare === "of" && !stopsHere) {
-      const next = /^\s+(\S+)/u.exec(text.slice(token.index + token[0].length));
-      if (!next || !WORD.test(stripTrailing(next[1]))) break;
-      words.push(bare);
-      position = token.index + token[0].length;
+      position = end;
     } else break;
     token = tokens.exec(text);
   }

@@ -41,6 +41,15 @@ describe("findCaseMentions", () => {
     expect(mention.candidates).toContain("under alpha v. beta");
   });
 
+  it("reads a possessive as the name it belongs to", () => {
+    expect(names("the court departed from Alpha v. Beta's wording")).toEqual([
+      "Alpha v. Beta",
+    ]);
+    expect(names("departed from Alpha v. Beta’s wording")).toEqual([
+      "Alpha v. Beta",
+    ]);
+  });
+
   it("splits a parenthesised pair and ignores prose that merely has 'v.' in it", () => {
     expect(names("(Alpha v. Beta, Gamma v. Delta)")).toEqual([
       "Alpha v. Beta",
