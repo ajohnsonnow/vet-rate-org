@@ -423,6 +423,54 @@ function planOneItem(plan, entry, key, text, merge) {
   if (merged.kept > 0 && entry.kind === "work") plan.kept.push(entry.label);
 }
 
+const isContainer = (value) => value !== null && typeof value === "object";
+
+// "false" and "0" are answers, not empty values.
+const holdsNothing = (text) => {
+  const { value } = parseJson(text);
+  return isContainer(value) ? isBlank(value) : text === "" || text === "null";
+};
+
+const countRows = (value) =>
+  isContainer(value) ? Object.keys(value).length : 0;
+
+// How many of the device's rows an empty list in the backup would remove. Null
+// when the item is not a list and goes as a whole.
+function countEmptied(entry, mineText, theirText) {
+  const isWhole = !holdsNothing(mineText) && holdsNothing(theirText);
+  const mine = parseJson(mineText).value;
+  const theirs = parseJson(theirText).value;
+  const fields = entry.inner ?? entry.lists;
+  if (!fields && !isWhole) return 0;
+  if (!fields) return entry.shape === "record" ? null : countRows(mine) || null;
+  const count = fields
+    .filter((field) => isBlank(theirs[field]))
+    .reduce((sum, field) => sum + countRows(mine?.[field]), 0);
+  return count === 0 && isWhole ? null : count;
+}
+
+/**
+ * What Replace would leave empty on this device, because the backup holds an
+ * empty list where the device's has items.
+ * @returns {{key: string, label: string, count: number|null}[]} count is null for an item
+ *   that is not a list
+ */
+export const listEmptiedByReplace = (backup) =>
+  Object.entries(textValues(isRecord(backup?.data) ? backup.data : {}))
+    .map(([key, text]) => {
+      const entry = findBackupEntry(key);
+      const mine = localStorage.getItem(key);
+      if (!entry || entry.summary || mine === null) return null;
+      const checked = checkShape(entry, text);
+      if (!checked.ok) return null;
+      return {
+        key,
+        label: entry.label,
+        count: countEmptied(entry, mine, checked.text),
+      };
+    })
+    .filter((row) => row !== null && row.count !== 0);
+
 // Sorts every item in a backup into what may be written and what may not.
 function planLocalItems(data, merge) {
   const plan = {

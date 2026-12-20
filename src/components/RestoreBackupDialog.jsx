@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import {
   countDocumentsThatStay,
+  listEmptiedByReplace,
   olderCopyLabels,
   restoreBackup,
   restoreFromRestorePoint,
@@ -243,6 +244,11 @@ export function ImportModeSelector({ importMode, setImportMode }) {
   );
 }
 
+const describeCount = (count, value) => {
+  if (value === undefined || value === null) return "not in this backup";
+  return count === 0 ? "0 (empty list)" : count;
+};
+
 function ImportComparisonGrid({ pendingImport }) {
   return (
     <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
@@ -250,11 +256,17 @@ function ImportComparisonGrid({ pendingImport }) {
         <p className="font-semibold text-gray-800 dark:text-white mb-1">
           Backup file
         </p>
-        {countItems((k) => pendingImport.data[k]).map(({ label, count }) => (
-          <p key={label} className="text-gray-600 dark:text-gray-300">
-            {label}: {count}
-          </p>
-        ))}
+        {countItems((k) => pendingImport.data[k]).map(
+          ({ label, count }, index) => (
+            <p key={label} className="text-gray-600 dark:text-gray-300">
+              {label}:{" "}
+              {describeCount(
+                count,
+                pendingImport.data[COUNTED_KEYS[index].key],
+              )}
+            </p>
+          ),
+        )}
         {Array.isArray(pendingImport.stores?.documents) && (
           <p className="text-gray-600 dark:text-gray-300">
             Documents: {pendingImport.stores.documents.length}
@@ -308,7 +320,33 @@ function whatStays({ counted, count }) {
     : `${count} documents on this device are not in this backup. They stay. ${rest}`;
 }
 
-function WhatReplaceDoes({ documentsThatStay }) {
+const whatGoes = ({ label, count }) => {
+  if (count === null) return `${label}: will be removed`;
+  return `${label}: ${count} ${count === 1 ? "item" : "items"} will be removed`;
+};
+
+function WhatReplaceEmpties({ emptied }) {
+  if (emptied.length === 0) return null;
+  return (
+    <div
+      role="group"
+      aria-labelledby="backup-import-emptied-title"
+      className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-red-800 dark:bg-red-900 dark:text-red-100"
+    >
+      <p id="backup-import-emptied-title" className="font-semibold">
+        This backup holds an empty list, or nothing filled in, for these.
+        Replace All empties them on this device too:
+      </p>
+      <ul className="ml-5 mt-1 list-disc break-words">
+        {emptied.map((row) => (
+          <li key={row.key}>{whatGoes(row)}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function WhatReplaceDoes({ pendingImport, documentsThatStay }) {
   return (
     <>
       <p>
@@ -317,12 +355,13 @@ function WhatReplaceDoes({ documentsThatStay }) {
         Items of those kinds that are only on this device are removed. Kinds the
         backup does not hold stay as they are.
       </p>
+      <WhatReplaceEmpties emptied={listEmptiedByReplace(pendingImport)} />
       <p className="font-semibold">{whatStays(documentsThatStay)}</p>
     </>
   );
 }
 
-function WhatImportDoes({ importMode, documentsThatStay }) {
+function WhatImportDoes({ pendingImport, importMode, documentsThatStay }) {
   return (
     <div className="space-y-3 text-gray-700 dark:text-gray-300">
       {importMode === "merge" ? (
@@ -332,7 +371,10 @@ function WhatImportDoes({ importMode, documentsThatStay }) {
           text size, stay as they are.
         </p>
       ) : (
-        <WhatReplaceDoes documentsThatStay={documentsThatStay} />
+        <WhatReplaceDoes
+          pendingImport={pendingImport}
+          documentsThatStay={documentsThatStay}
+        />
       )}
       <p>
         A copy of your current data is saved first. If that copy cannot be
@@ -361,6 +403,15 @@ function OlderCopiesChoice({ labels, checked, onChange }) {
         {labels.join(", ")}). These can include things you deleted.
       </span>
     </label>
+  );
+}
+
+function MadeOn({ date }) {
+  if (!date) return null;
+  return (
+    <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+      This backup was made on {new Date(date).toLocaleString()}.
+    </p>
   );
 }
 
@@ -420,12 +471,7 @@ export function RestoreBackupDialog({
       >
         📥 Confirm Import
       </h3>
-      {pendingImport.exportDate && (
-        <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
-          This backup was made on{" "}
-          {new Date(pendingImport.exportDate).toLocaleString()}.
-        </p>
-      )}
+      <MadeOn date={pendingImport.exportDate} />
       {pendingImport.hasGuessableKey && (
         <p className="mb-4 rounded-lg border border-amber-500 p-3 text-sm text-gray-800 dark:text-gray-100">
           {GUESSABLE_KEY_ADVICE}
@@ -439,6 +485,7 @@ export function RestoreBackupDialog({
         />
       )}
       <WhatImportDoes
+        pendingImport={pendingImport}
         importMode={importMode}
         documentsThatStay={documentsThatStay}
       />
