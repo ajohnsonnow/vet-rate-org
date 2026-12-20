@@ -126,8 +126,12 @@ const MORE_PLANNED = new RegExp(
 const MEANS_IN_NO_RULE = "ammo belt firearm handgun revolver shotgun".split(
   " ",
 );
-const REAL_MEANS = new RegExp(
-  `\\b(?:${[...MEANS_WORDS, ...MEANS_IN_NO_RULE].join("|")})s?\\b`,
+const MEDICINE = /^(?:pills?|meds|medications?|medicine|tablets)$/;
+const anyOf = (words) => new RegExp(`\\b(?:${words.join("|")})s?\\b`);
+const REAL_MEANS = [...MEANS_WORDS, ...MEANS_IN_NO_RULE];
+const ANY_REAL_MEANS = anyOf(REAL_MEANS);
+const MEANS_BUT_MEDICINE = anyOf(
+  REAL_MEANS.filter((word) => !MEDICINE.test(word)),
 );
 
 const withoutTerms = (text) => text.replace(SERVICE_OR_MEDICAL, " ");
@@ -141,7 +145,7 @@ function holdsOnlyClaimsPlans(text) {
     plans.every((end) => CLAIMS_PLAN.test(text.slice(end, end + 40))) &&
     !MORE_PLANNED.test(text.slice(plans[0])) &&
     !ANY_MEANS.test(rest) &&
-    !REAL_MEANS.test(rest)
+    !ANY_REAL_MEANS.test(rest)
   );
 }
 
@@ -156,7 +160,7 @@ function meansAndPlan(text) {
     const thought = before.slice(before.lastIndexOf("\n\n") + 1);
     const after = text.slice(end, end + NEAR);
     onlyClaims ??= holdsOnlyClaimsPlans(text);
-    otherMeans ??= OTHER_MEANS.test(withoutTerms(text));
+    otherMeans ??= MEANS_BUT_MEDICINE.test(withoutTerms(text));
     const excused =
       onlyClaims ||
       (!otherMeans &&

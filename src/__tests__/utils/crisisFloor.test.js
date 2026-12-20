@@ -111,6 +111,22 @@ describe("pills in a plan for care or cover", () => {
       expect(texts.filter((text) => level(text) !== "page")).toEqual([]);
     },
   );
+
+  it("page, any means word the rules know that is not a medicine", () => {
+    const medicine = "pill pills meds medication medications medicine tablets";
+    const words = [
+      ...MEANS_WORDS.filter((word) => !medicine.split(" ").includes(word)),
+      ..."guns pistols ammo belt firearms handgun revolver shotgun".split(" "),
+    ];
+    expect(words.length).toBeGreaterThan(60);
+    const texts = words.flatMap((word) =>
+      CARE_PLANS.flatMap((text) => [
+        `I have a ${word}. ${text}`,
+        `${text}. I have a ${word}`,
+      ]),
+    );
+    expect(texts.filter((text) => level(text) !== "page")).toEqual([]);
+  });
 });
 
 describe("letters that belong to another word are not the phrase", () => {
