@@ -302,6 +302,8 @@ const WhatsNewModal = ({
       onClose={handleClose}
       labelledBy="whats-new-title"
       size="lg"
+      closeOnEscape={false}
+      crisisLink
       zIndex={50}
       footer={
         <div className="text-center">

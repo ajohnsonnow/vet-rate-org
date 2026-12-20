@@ -13,8 +13,17 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { getTotalToolCount } from "../data/toolkitData";
 import { PROJECT_STATS } from "../data/projectStats";
+import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
+
+// driver.js ends the tour on Escape, and an Escape that closes a dialog does
+// not count toward the triple-Escape panic exit (safetyRedirect.js, decision
+// C): three Escapes would never leave the site while the tour is open. The
+// tour's own Close button and X still end it.
+const ignoreEscape = (event) => {
+  if (event.key === "Escape") event.stopImmediatePropagation();
+};
 
 /**
  * Custom CSS overrides for driver.js to match Vet-Rate dark theme
@@ -117,6 +126,12 @@ const tourStyles = `
     box-shadow: none !important;
   }
   
+  /* driver.css sets pointer-events:none on everything while a tour runs;
+     the two safety exits must stay tappable. */
+  .driver-active [data-safety-control] {
+    pointer-events: auto !important;
+  }
+
   /* FIXED: Minimal overlay - almost transparent */
   .driver-overlay {
     background: rgba(0, 0, 0, 0.1) !important;
@@ -516,6 +531,19 @@ function buildTourSteps(t) {
 const BootCampTour = ({ forceShow = false, onComplete }) => {
   const { t } = useLanguage();
   const [, setTourDriver] = useState(null);
+  const [tourActive, setTourActive] = useState(false);
+
+  useFirstRunSafetyBar(tourActive);
+
+  useEffect(() => {
+    if (!tourActive) return undefined;
+    window.addEventListener("keydown", ignoreEscape, true);
+    window.addEventListener("keyup", ignoreEscape, true);
+    return () => {
+      window.removeEventListener("keydown", ignoreEscape, true);
+      window.removeEventListener("keyup", ignoreEscape, true);
+    };
+  }, [tourActive]);
 
   useEffect(() => {
     // Inject custom styles
@@ -575,6 +603,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
           if (footer) {
             footer.style.display = "";
           }
+          setTourActive(false);
           // Mark tour as completed
           localStorage.setItem(TOUR_SEEN_KEY, "true");
           if (onComplete) onComplete();
@@ -584,6 +613,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
       });
 
       setTourDriver(driverObj);
+      setTourActive(true);
       driverObj.drive();
     }, 100); // End of setTimeout delay
   };

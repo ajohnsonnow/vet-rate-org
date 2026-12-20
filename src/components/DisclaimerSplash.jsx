@@ -272,6 +272,7 @@ function DisclaimerSplash({ onAcknowledge }) {
       onClose={handleAcknowledge}
       dismissable={false}
       showClose={false}
+      crisisLink
       zIndex={100}
       size="lg"
       labelledBy="splash-title"

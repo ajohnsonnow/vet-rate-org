@@ -104,6 +104,20 @@ describe("ResponsiveModal", () => {
   });
 });
 
+describe("ResponsiveModal Escape handling", () => {
+  it("keeps Escape for the panic key when closeOnEscape is false, but the X and backdrop still close", () => {
+    const onClose = vi.fn();
+    renderModal({ onClose, closeOnEscape: false });
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByLabelText("Close dialog"));
+    fireEvent.mouseDown(screen.getByRole("dialog").parentElement);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("ResponsiveModal footer landmark", () => {
   it("does not expose the footer slot as a second contentinfo landmark", () => {
     renderModal({ footer: <button>Save</button> });

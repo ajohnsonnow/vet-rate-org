@@ -403,6 +403,7 @@ const TermsOfServiceModal = () => {
       onClose={handleAccept}
       dismissable={false}
       showClose={false}
+      crisisLink
       zIndex={99}
       size="xl"
       labelledBy="tos-title"

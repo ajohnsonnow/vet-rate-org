@@ -16,6 +16,9 @@
  * default close-X, `dismissable={false}` removes ESC/backdrop close (mandatory
  * consent gates), `zIndex` lifts nested children above their parent shell, and
  * `backdropClassName` overrides the default scrim (e.g. a branded gradient).
+ * `closeOnEscape={false}` keeps Escape for the panic key (three presses leave
+ * the site) while the X, buttons and backdrop still close; `crisisLink` shows
+ * the crisis line above the dialog, for dialogs that appear on their own.
  *
  * Migration target for the legacy `max-w-* + max-h-[90vh]` modals
  * (docs/SPRINT_PLAN_S9-S17.md, Layer 3).
@@ -26,6 +29,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import { useFirstRunSafetyBar } from "../../utils/firstRunSafety";
 
 // Desktop ceiling only — phones are always full width.
 const SIZE = {
@@ -124,6 +128,8 @@ export default function ResponsiveModal({
   children,
   footer,
   closeOnBackdrop = true,
+  closeOnEscape = true,
+  crisisLink = false,
   labelledBy,
   className = "",
   backdropClassName = "",
@@ -136,9 +142,10 @@ export default function ResponsiveModal({
   const surface = surfaceFor(className);
 
   useBodyScrollLock(isOpen);
+  useFirstRunSafetyBar(isOpen && crisisLink);
   useFocusTrap(panelRef, {
     active: isOpen,
-    onEscape: dismissable ? onClose : undefined,
+    onEscape: dismissable && closeOnEscape ? onClose : undefined,
   });
 
   if (!isOpen) return null;
