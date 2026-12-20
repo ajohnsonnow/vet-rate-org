@@ -278,6 +278,29 @@ describe("Google Drive, deleting a backup", () => {
   });
 });
 
+describe("deleting a backup when the cloud never answers", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["Dropbox", () => others.deleteBackup("dropbox", "f1")],
+    ["OneDrive", () => others.deleteBackup("onedrive", "f1")],
+    ["Google Drive", () => drive.deleteBackupFromGoogleDrive("f1")],
+  ])("%s: stops waiting and says it may still be there", async (_n, send) => {
+    const silence = () => new Promise(() => {});
+    vi.stubGlobal("fetch", silence);
+    window.gapi.client.drive.files.delete = silence;
+    vi.useFakeTimers();
+    let answer = "still waiting";
+    send().catch((error) => {
+      answer = error.message;
+    });
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(answer).toBe("still waiting");
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(answer).toMatch(/did not answer.*still be there/);
+  });
+});
+
 describe.each(["dropbox", "onedrive"])("%s, opening a backup", (provider) => {
   beforeEach(() => connectOther(provider));
 

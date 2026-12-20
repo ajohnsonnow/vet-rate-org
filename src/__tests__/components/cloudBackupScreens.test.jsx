@@ -253,4 +253,20 @@ describe.each([
     expect(screen.queryByText(/Deleted from/)).toBeNull();
     expect(screen.getByText("one.enc.json")).toBeVisible();
   });
+
+  it("lets the veteran try again when the cloud never answers", async () => {
+    const { fetch } = cloud;
+    vi.stubGlobal("fetch", (url, options = {}) =>
+      options.method === "DELETE" || url.endsWith("delete_v2")
+        ? new Promise(() => {})
+        : fetch(url, options),
+    );
+    const { setTimeout: later } = globalThis;
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((run, ms, ...args) =>
+      later(run, ms === 30_000 ? 50 : ms, ...args),
+    );
+    await deleteTheBackup();
+    expect(await screen.findByText(/can still be there/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /delete/i })).toBeEnabled();
+  });
 });

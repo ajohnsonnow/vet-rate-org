@@ -26,16 +26,30 @@ export const lockedByOlderVersion = () =>
     "This backup did not open, and your passphrase may be right. An older version of this app locked some Google Drive backups with a key it did not keep, or kept only on the device that made the backup. No passphrase opens those here. On the device that has your data, make a new backup and check that it opens.",
   );
 
+const ANSWER_LIMIT_MS = 30_000;
+
+async function answerInTime(send) {
+  let timer;
+  const limit = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("no answer")), ANSWER_LIMIT_MS);
+  });
+  try {
+    return await Promise.race([send(), limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Ask a provider to delete a file. Resolves only when the provider confirms it,
- * or says that the file is already gone.
+ * or says that the file is already gone. Waits 30 seconds for an answer.
  * @param {string} provider - Name for the veteran
  * @param {() => Promise<{ok: boolean, status: number, isGone?: boolean}>} send
  */
 export async function confirmDeletion(provider, send) {
   let answer;
   try {
-    answer = await send();
+    answer = await answerInTime(send);
   } catch {
     throw new Error(
       `${provider} did not answer, so the file can still be there. Check your connection and try again.`,
