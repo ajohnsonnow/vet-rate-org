@@ -17,6 +17,8 @@ All your data is stored locally in your browser:
 | **Veteran Profile** | Browser localStorage |
 | **Form Drafts**     | Browser localStorage |
 
+The text read from your documents, and the app's automatic copies of your work, are in the browser's IndexedDB storage.
+
 ### What This Means
 
 - ✅ Data never leaves your device
@@ -67,6 +69,8 @@ Regular backups protect against:
 - Computer changes
 - Accidental deletion
 
+The app also keeps automatic copies, listed in the Backup Manager. They are in the same browser, so they help with a deletion but not with the rest of this list.
+
 ### How to Backup
 
 <div class="step-container">
@@ -77,14 +81,14 @@ Open <strong>My Packet</strong>
 Click <strong>"Local Backup"</strong> in the toolbar
 </div>
 <div class="step">
-<strong>Save</strong> the JSON file
+<strong>Save</strong> the JSON file. It holds the same things as "Download Backup" in the Backup Manager
 </div>
 <div class="step">
 Store in a <strong>safe location</strong>, or use <strong>Google Drive Sync</strong> for a cloud backup locked with your passphrase. The downloaded file is not encrypted
 </div>
 </div>
 
-See [Backup & Restore](../my-packet/backup-restore.md) for the fuller **Backup Manager** ("The Bunker"), which adds Google Drive Sync, an HTML Dossier export, and storage utilities.
+See [Backup & Restore](../my-packet/backup-restore.md) for the fuller **Backup Manager** ("The Bunker"), which adds Google Drive Sync, the list of automatic copies, an HTML Dossier export, and storage utilities.
 
 ### Backup Best Practices
 
@@ -110,16 +114,18 @@ Open <strong>My Packet</strong> and click <strong>"Restore"</strong>, or open th
 <strong>Select</strong> your backup file (drag-and-drop works in the Backup Manager)
 </div>
 <div class="step">
-Choose <strong>Replace</strong> or <strong>Merge</strong>
+Choose <strong>Merge</strong> or <strong>Replace</strong>, confirm, then press <strong>"Reload Now"</strong>
 </div>
 </div>
 
 ### Restore Options
 
-| Option      | What Happens                     |
-| ----------- | -------------------------------- |
-| **Replace** | Backup replaces all current data |
-| **Merge**   | Backup data merges with current  |
+| Option      | What Happens                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| **Merge**   | The default. Keeps current data and display settings, and adds only what isn't there yet             |
+| **Replace** | Overwrites current data and display settings with the backup. Anything the backup doesn't hold stays |
+
+You can undo a restore right after it, or later with "Restore Previous Data" in the Backup Manager.
 
 ---
 
@@ -132,11 +138,11 @@ _Storage stats, "Clear All Data," and the compact "🔥 Clear Data" Atomic Wipe 
 
 ### Clear All Data
 
-The blue **"Clear All Data"** button removes Vet-Rate's known app data (My Packet, saved forms, profile, settings) after a confirmation step, then reloads the page.
+The **"Clear All Data"** button deletes everything Vet-Rate has saved in this browser (My Packet, documents, forms, profile, settings, automatic copies and the restore point) after a confirmation step, then reloads the page.
 
 ### Atomic Wipe
 
-The red **"🔥 Clear Data"** button opens **Atomic Wipe** - a more thorough wipe that also clears local AI models, vector databases, and cached/offline files, with its own typed confirmation. See the dedicated Atomic Wipe page for the full walkthrough.
+The red **"🔥 Clear Data"** button opens **Atomic Wipe**, the same full delete with its own confirmation screen. See the dedicated Atomic Wipe page for the full walkthrough.
 
 ![Atomic Wipe confirmation dialog listing everything that will be deleted](../assets/images/screenshots/settings/atomic-wipe-confirm.png)
 _Atomic Wipe's confirmation screen - nothing is deleted until you click "Confirm Wipe."_

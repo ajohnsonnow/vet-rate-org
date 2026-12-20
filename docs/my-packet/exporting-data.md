@@ -8,12 +8,12 @@ Download your packet data in various formats for submission, records, or sharing
 
 My Packet supports a few different export paths, depending on what you need:
 
-| Format                  | Best For                                | Contains                                                 |
-| ----------------------- | --------------------------------------- | -------------------------------------------------------- |
-| **Statement Download**  | A single condition's paperwork          | One nexus statement, as TXT / Word / PDF                 |
-| **Local Backup (JSON)** | Data preservation, transferring devices | Everything - claims, statements, forms, profile, ratings |
-| **Dossier (HTML)**      | Human-readable full report              | Everything, formatted as a readable, printable page      |
-| **Saved Form Download** | A single Forms Helper document          | One form, as plain text                                  |
+| Format                  | Best For                                | Contains                                                                                                                    |
+| ----------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Statement Download**  | A single condition's paperwork          | One nexus statement, as TXT / Word / PDF                                                                                    |
+| **Local Backup (JSON)** | Data preservation, transferring devices | Your saved work and settings, with the text read from your documents. Not the original document files, API keys or sign-ins |
+| **Dossier (HTML)**      | Human-readable report                   | Your main records, formatted as a readable, printable page                                                                  |
+| **Saved Form Download** | A single Forms Helper document          | One form, as plain text                                                                                                     |
 
 ![Backup Manager's Export Your Data and Dossier sections](../assets/images/screenshots/my-packet/backup-export.png)
 _The Local Backup (JSON) and Dossier (HTML) exports both live in the Backup Manager, alongside Google Drive Sync._
@@ -52,13 +52,15 @@ The Download button stays disabled until you've opened the statement and checked
 
 ### What's Included
 
-A complete, machine-readable export of your whole packet:
+A machine-readable copy of your saved work, the same file the Backup Manager makes:
 
-- All conditions with metadata
-- All statements (raw text)
-- All saved forms
-- Veteran profile
-- Service history, ratings, timeline events, pain maps
+- All saved claims and statements
+- Veteran profile, service history and form data
+- Ratings, secondary conditions, symptom log, pain maps, timeline events and claim progress
+- Documents in My Packet (the text and details read from them, not the original files)
+- Display settings
+
+The file is **not encrypted** and stays on your device until you delete it.
 
 ### How to Export
 
@@ -67,7 +69,7 @@ See [Backup & Restore](backup-restore.md) for detailed instructions - click **"L
 ### Output
 
 ```
-vet-rate-complete-backup-2026-08-20.json
+vet-rate-bunker-backup-2026-12-19.json
 ```
 
 ---
@@ -154,7 +156,7 @@ Before submitting:
 ```
 VA_Claims/
 ├── Backups/
-│   └── vet-rate-complete-backup-2026-08-20.json
+│   └── vet-rate-bunker-backup-2026-12-19.json
 ├── Statements/
 │   ├── PTSD_Statement.pdf
 │   └── BackPain_Statement.docx
