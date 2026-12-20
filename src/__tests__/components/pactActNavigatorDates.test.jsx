@@ -196,6 +196,23 @@ describe("PACT Act Navigator results", () => {
     expect(text).toMatch(/only if your service falls inside/);
   });
 
+  it("writes the header subtitle in white, not pale amber on orange", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    const subtitle = screen.getByText("Presumptive Condition Checker");
+    expect(subtitle.className).toContain("text-white");
+    expect(subtitle.className).not.toContain("amber-100");
+  });
+
+  it("lets the From and To month boxes shrink so they fit a 390 px phone", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Burn Pit");
+    clickButton("Iraq");
+    for (const input of document.querySelectorAll('input[type="month"]')) {
+      expect(input.className).toContain("min-w-0");
+      expect(input.parentElement.className).toContain("min-w-0");
+    }
+  });
+
   it("treats a From date after the To date as unchecked and says why", () => {
     const text = runNavigator({
       exposure: "Burn Pit",

@@ -282,7 +282,7 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
         the exact days in your records.
       </p>
       <div className="flex gap-4">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">
             From
@@ -296,10 +296,10 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
                 start: e.target.value,
               }))
             }
-            className="w-full p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+            className="w-full min-w-0 p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
           />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">
             To
@@ -310,7 +310,7 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
             onChange={(e) =>
               setServiceDates((prev) => ({ ...prev, end: e.target.value }))
             }
-            className="w-full p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+            className="w-full min-w-0 p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
           />
         </div>
       </div>
@@ -997,9 +997,7 @@ function renderModalHeader({ onClose, onReportBug }) {
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-amber-100">
-              Presumptive Condition Checker
-            </p>
+            <p className="text-sm text-white">Presumptive Condition Checker</p>
           </div>
         </div>
         {onReportBug && (
