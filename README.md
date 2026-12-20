@@ -1,6 +1,6 @@
 # Vet-Rate.org - VA Disability Claims Command Center
 
-A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data fully validated against the eCFR.
+A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data from the eCFR.
 
 **🌐 Live Site:** [https://vet-rate.org](https://vet-rate.org)
 
@@ -39,8 +39,8 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 
 ### �-️ Core Intelligence Tools
 
-- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 748 validated conditions
-- **748 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (eCFR validated Jan 2026)
+- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 725 validated conditions
+- **725 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (criteria compared with the July 2026 text)
 - **Rating Criteria**: Detailed percentage breakdowns for every condition (0%-100%)
 - **PACT Act Navigator**: ☢️ Identify toxic exposure presumptive conditions and eligibility
 - **Web of Conditions**: 🕸️ Interactive force-directed graph visualization of connected disabilities
@@ -208,7 +208,7 @@ vet-rate-org/
 │   │   ├── bugReportUtils.js         # Error capture
 │   │   └── ... (10 more utilities)
 │   ├── data/                 # Data files
-│   │   ├── disabilityData.json       # 748 disabilities
+│   │   ├── disabilityData.json       # 725 disabilities
 │   │   ├── secondary_conditions_db.json
 │   │   ├── cfr3Regulations.json
 │   │   ├── title38Regulations.json
@@ -256,12 +256,12 @@ Degenerative Disc Disease, Radiculopathy, Migraines
 
 ## 📚 Data Sources
 
-Our comprehensive knowledge base has been **fully validated against the official eCFR** (Electronic Code of Federal Regulations):
+The knowledge base comes from the **official eCFR** (Electronic Code of Federal Regulations):
 
-- **38 CFR Part 3 - Verified**: Adjudication rules, eligibility requirements, and claims procedures
-- **38 CFR Part 4 - Verified**: Every diagnostic code, rating percentage, and evaluation criteria
-- **748 VA Disabilities**: Complete coverage of all body systems with validated rating criteria
-- **100% Rating Criteria Validated**: All conditions include detailed percentage breakdowns
+- **38 CFR Part 3**: Source for the adjudication rules, eligibility requirements, and claims procedures
+- **38 CFR Part 4**: Diagnostic codes, rating percentages, and evaluation criteria. One code has no entry: 6037 (pinguecula)
+- **725 VA Disabilities**: Complete coverage of all body systems
+- **Rating Criteria Compared With 38 CFR Part 4**: A test compares every entry's percentages and criteria with the bundled regulation text from July 2026. Some codes show no percentages because VA rates them under another code or from a table
 - **Secondary Conditions Database**: Medically-recognized secondary conditions linked to primary disabilities
 
 **Official Sources:**
@@ -270,7 +270,7 @@ Our comprehensive knowledge base has been **fully validated against the official
 - **eCFR Part 4**: <https://www.ecfr.gov/current/title-38/chapter-I/part-4>
 - **VA Benefits**: <https://www.va.gov/disability/>
 
-_Last validated: January 2026 against eCFR Title 38, Parts 3 & 4_
+_Rating criteria last compared on December 19, 2026 with eCFR Title 38, Part 4. Part 3 was not part of that comparison._
 
 ## 📊 Development Stats
 
@@ -279,15 +279,15 @@ This comprehensive platform represents significant development effort to create 
 ### Overall Project
 
 - **Professional Team Value**: $2,089,580 (senior-heavy) to $2,592,745 (balanced team)
-- **Traditional Solo Development**: 54,348 hours (26.1 years full-time) @ $135/hr = $7,336,980
-- **Actual AI-Assisted Development**: 150 hours over 11 days = $63,000
-- **Productivity Multiplier**: 362x (AI-assisted development vs. traditional)
-- **Lines of Code**: 452,602 lines (src directory)
-- **Total Files**: 2,763 project files
-- **App Size**: 290.67 MB
-- **Components**: 296 React components (45 major tools + 251 supporting)
-- **Utilities**: 383 helper modules
-- **Data Validation**: 748 disabilities verified against 38 CFR (250 hours validation work)
+- **Traditional Solo Development**: 51,561 hours (24.8 years full-time) @ $135/hr = $6,960,735
+- **Actual AI-Assisted Development**: 150 hours over 92 days = $63,000
+- **Productivity Multiplier**: 344x (AI-assisted development vs. traditional)
+- **Lines of Code**: 428,934 lines (src directory)
+- **Total Files**: 2,979 project files
+- **App Size**: 483.7 MB
+- **Components**: 273 React components (45 major tools + 228 supporting)
+- **Utilities**: 354 helper modules
+- **Data Validation**: 725 disabilities verified against 38 CFR (250 hours validation work)
 - **VA Glossary**: 150+ VA terms and definitions
 
 ### Cost Analysis by Team Composition
@@ -313,8 +313,8 @@ This comprehensive platform represents significant development effort to create 
 
 **Option C: Solo Senior Developer** (Traditional)
 
-- 1 Senior Developer: $7,336,980
-- **Total: $7,336,980** | Timeline: 26.1 years (unrealistic)
+- 1 Senior Developer: $6,960,735
+- **Total: $6,960,735** | Timeline: 24.8 years (unrealistic)
 
 **Option D: AI-Assisted Development** (Actual) ✅
 
@@ -342,13 +342,13 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 ### Development Breakdown (Traditional Equivalent)
 
 - **13,147 hrs** - Coding (128,477 lines @ 9.77 LOC/hr blended team rate)
-- **250 hrs** - Data validation (748 disabilities against 38 CFR)
+- **250 hrs** - Data validation (725 disabilities against 38 CFR)
 - **1,200 hrs** - Testing & QA (15% of dev time)
 - **400 hrs** - UI/UX design & iterations
 - **200 hrs** - Documentation & field manual
 - **150 hrs** - Research (38 CFR regulations)
 - **73 hrs** - Deployment & optimization
-- **Total: 54,348 hours** (26.1 years solo, 12-24 months with team)
+- **Total: 51,561 hours** (24.8 years solo, 12-24 months with team)
 
 ### Actual Development Timeline
 
@@ -369,14 +369,14 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 
 **AI-Assisted Reality**: **55 hours** using Claude 4.5 Opus/Sonnet/Haiku in VS Code, combined with modern frameworks (React 18, Vite, Tailwind CSS) = **$7,425 total cost**.
 
-**This 362x productivity multiplier** is why we can offer professional-grade tools worth $2.5M that others charge $500+ per use or 30% of backpay ($15K-50K average) - completely free to veterans forever.
+**This 344x productivity multiplier** is why we can offer professional-grade tools worth $2.5M that others charge $500+ per use or 30% of backpay ($15K-50K average) - completely free to veterans forever.
 
 **Cost Breakdown by Developer Level** (industry standard rates):
 
 - **Balanced Team** (1 Principal, 2 Senior, 3 Mid, 2 Junior): $2,592,745 over 18-24 months
 - **Senior-Heavy Team** (1 Principal, 4 Senior, 1 Mid): $2,089,580 over 12-15 months
 - **Solo Senior Developer** (traditional): $2,081,700 over 7.4 years
-- **Actual AI-Assisted** (2026): **$63,000 over 11 days** ✅
+- **Actual AI-Assisted** (2026): **$63,000 over 92 days** ✅
 
 ### Major Component Development Hours (Traditional Team Estimates)
 
@@ -389,7 +389,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 | Blue Button X-Ray        | 510 hrs    | 5,100 | 1 Senior, 1 Mid           | Extracts claim evidence from medical records        |
 | Secondary Scout          | 620 hrs    | 6,200 | 1 Senior, 1 Mid           | Discovers 65+ secondary conditions                  |
 | Decision Decoder         | 490 hrs    | 4,900 | 1 Senior                  | AI translation of VA decision letters               |
-| Smart Search             | 520 hrs    | 5,200 | 1 Senior, 1 Mid           | 748 conditions with synonym matching                |
+| Smart Search             | 520 hrs    | 5,200 | 1 Senior, 1 Mid           | 725 conditions with synonym matching                |
 | Nexus Builder            | 540 hrs    | 5,400 | 1 Senior, 1 Mid           | Medical nexus statement generator                   |
 | Million Dollar Dashboard | 450 hrs    | 4,500 | 1 Senior                  | Lifetime benefit value calculator                   |
 | My Packet                | 420 hrs    | 4,200 | 1 Mid, 1 Junior           | Claims evidence organizer                           |

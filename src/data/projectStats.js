@@ -45,7 +45,7 @@ export const PROJECT_STATS = {
   disabilitiesValidated:
     dynamicStats.live?.disabilityCount ||
     parseNumeric(dynamicStats.validation_count) ||
-    748,
+    725,
 
   // Content Counts (from live calculation)
   vaForms:

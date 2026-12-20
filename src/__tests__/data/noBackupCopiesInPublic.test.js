@@ -11,7 +11,9 @@ describe("public/ holds no backup copies", () => {
     }).map((entry) => String(entry).replaceAll("\\", "/"));
     expect(entries).toContain("data/diamond_knowledge.json");
     expect(
-      entries.filter((entry) => /backup|pre_separation|\.bak$/i.test(entry)),
+      entries.filter((entry) =>
+        /backup|pre_separation|(?:\.bak$)/i.test(entry),
+      ),
     ).toEqual([]);
   });
 });
