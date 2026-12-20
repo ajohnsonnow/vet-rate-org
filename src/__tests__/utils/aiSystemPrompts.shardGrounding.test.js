@@ -129,15 +129,9 @@ describe("flag on (includeShards true)", () => {
 
     expect(queryCorpusMock).toHaveBeenCalledTimes(1);
     const [, queryOpts] = queryCorpusMock.mock.calls[0];
-    expect(queryOpts.only).toEqual([
-      "ecfr",
-      "m21_1",
-      "m21_5",
-      "cavc",
-      "fedcir",
-      "ogc",
-    ]);
+    expect(queryOpts.only).toEqual(["ecfr", "m21_1", "m21_5", "cavc", "fedcir"]);
     expect(queryOpts.only).not.toContain("bva");
+    expect(queryOpts.only).not.toContain("ogc");
     expect(queryOpts.only).not.toContain("m21_4");
     expect([...DKB_SHARD_IDS]).toEqual(queryOpts.only);
   });
@@ -393,7 +387,7 @@ describe("failure handling", () => {
       chunks: [shardChunk()],
       skipped: [
         { id: "cavc", reason: "is a Git LFS pointer, not shard data" },
-        { id: "ogc", reason: "HTTP 404" },
+        { id: "m21_5", reason: "HTTP 404" },
       ],
     });
     const out = await buildDKBContext(nextQuery("partial"), on);
@@ -401,7 +395,7 @@ describe("failure handling", () => {
     expect(out).toContain("Citation: 38 CFR 3.303");
     expect(console.warn).toHaveBeenCalledWith(
       expect.stringContaining("left out because they could not be loaded"),
-      "cavc, ogc",
+      "cavc, m21_5",
     );
   });
 
@@ -707,7 +701,7 @@ describe("excludeCourtDecisions with full-corpus grounding on", () => {
       opts({ maxEntries: 4, excludeCourtDecisions: true }),
     );
     const { only } = queryCorpusMock.mock.calls[0][1];
-    expect(only).toEqual(["ecfr", "m21_1", "m21_5", "ogc"]);
+    expect(only).toEqual(["ecfr", "m21_1", "m21_5"]);
     expect(out).not.toContain("Smith v. Jones");
     expect(out).toContain("38 CFR 3.303");
     expect(questionsIn(out)).not.toContain("Question 1");
