@@ -185,7 +185,7 @@ function presumeNote(status, location) {
     return "These conditions are on VA's list for this place, but your dates do not match the activities VA lists above. Ask VA or an accredited representative, and you can still claim them with medical evidence linking them to service.";
   }
   if (status === "notCompared") {
-    return `VA will presume these only if you meet the conditions VA lists above for ${location.name}.${notOnlyDates} Your dates were not compared, so ${decides}. No nexus letter is required if you meet them.`;
+    return `VA will presume these only if you meet the conditions VA lists for ${location.name}.${notOnlyDates} Your dates were not compared, so ${decides}. No nexus letter is required if you meet them.`;
   }
   return `VA will presume these only if your service there falls inside VA's dates above.${notOnlyDates} No nexus letter is required if it does.`;
 }

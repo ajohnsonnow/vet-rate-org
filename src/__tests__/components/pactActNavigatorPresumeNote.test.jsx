@@ -81,13 +81,27 @@ describe("the sentence under Presumptive Conditions", () => {
     expect(text).toMatch(/Ask VA or an accredited representative/);
   });
 
-  it("keeps the plain sentence when the dates fall inside a place VA sets only by date", () => {
+  it.each([
+    ["Palomares", { start: "1966-06", end: "1966-08" }],
+    ["Thule", { start: "1968-02", end: "1968-08" }],
+  ])("says %s needs onsite participation in the response", (place, dates) => {
     const text = sentenceUnderPresumptiveHeading({
       exposure: "Radiation",
-      place: "Palomares",
-      dates: { start: "1966-06", end: "1966-08" },
+      place,
+      dates,
     });
-    expect(text).toMatch(/no nexus letter required/i);
-    expect(text).not.toMatch(ALWAYS);
+    expect(text).toMatch(/whether you took part onsite in the response/);
+    expect(text).toMatch(/not only on your dates/);
+    expect(text).not.toMatch(/no nexus letter required!/i);
+  });
+
+  it("does not point to conditions above when none are shown there", () => {
+    const text = sentenceUnderPresumptiveHeading({
+      exposure: "Radiation",
+      place: "Nevada Test Site",
+      dates: { start: "1955-01", end: "1955-12" },
+    });
+    expect(text).toMatch(/conditions VA lists for/);
+    expect(text).not.toMatch(/lists above/);
   });
 });

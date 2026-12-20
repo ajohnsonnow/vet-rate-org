@@ -437,13 +437,15 @@
             "name": "Palomares, Spain",
             "description": "Response to the 1966 B-52 collision that released four thermonuclear weapons; 38 CFR 3.309(d)(3)(ii)(G)",
             "start": "1966-01-17",
-            "end": "1967-03-31"
+            "end": "1967-03-31",
+            "datesDependOn": "whether you took part onsite in the response"
           },
           {
             "name": "Thule Air Force Base, Greenland",
             "description": "Response to the 1968 B-52 crash and fire that released four thermonuclear weapons; 38 CFR 3.309(d)(3)(ii)(H)",
             "start": "1968-01-21",
-            "end": "1968-09-25"
+            "end": "1968-09-25",
+            "datesDependOn": "whether you took part onsite in the response"
           }
         ]
       },
