@@ -230,7 +230,7 @@ async function mapLimit(items, limit, fn) {
   const workers = Array.from({ length: limit }, async () => {
     while (next < items.length) {
       const i = next++;
-      results[i] = await fn(items[i], i);
+      results[i] = await fn(items[i]);
     }
   });
   await Promise.all(workers);

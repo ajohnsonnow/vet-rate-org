@@ -72,6 +72,13 @@ describe("parsing a VA index page", () => {
     expect(rows[1].notes).toEqual([]);
   });
 
+  it("leaves no markup in a title, not even from a tag that is never closed", () => {
+    const page =
+      '<h2 class="page-title">1993</h2><p>PREC 3-93 Third <b>Title</b> <script src=x';
+    const titles = parseIndexPage(page, 1993).rows.map((r) => r.title);
+    expect(titles).toEqual(["Third Title"]);
+  });
+
   it("lists every document link on the page so none can be left without a row", () => {
     expect(documentLinks(PAGE).map((l) => l.href)).toHaveLength(3);
   });
