@@ -92,6 +92,8 @@ const STATUS_COLORS = {
     "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
   comment_closed:
     "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200",
+  comment_deadline_unknown:
+    "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200",
   rescinded: "bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-gray-100",
 };
 
@@ -144,7 +146,9 @@ function formatAlertDate(value) {
   const date = match
     ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
     : new Date(value);
-  return date.toLocaleDateString();
+  return Number.isNaN(date.getTime())
+    ? "date unavailable"
+    : date.toLocaleDateString();
 }
 
 // Work out what an alert is today: a rescinded rule is never in force, and a
@@ -163,12 +167,21 @@ function readAlert(alert, today) {
       link: rescinded.link,
     };
   }
-  if (
-    alert.status === "comment_period" &&
-    DATE_ONLY.test(alert.commentDeadline || "") &&
-    alert.commentDeadline < today
-  ) {
-    return { ...alert, status: "comment_closed" };
+  const deadlineKnown = DATE_ONLY.test(alert.commentDeadline || "");
+  if (deadlineKnown && alert.commentDeadline < today) {
+    return {
+      ...alert,
+      status:
+        alert.status === "comment_period" ? "comment_closed" : alert.status,
+      urgency: "low",
+    };
+  }
+  if (alert.status === "comment_period" && !deadlineKnown) {
+    return {
+      ...alert,
+      status: "comment_deadline_unknown",
+      commentDeadline: null,
+    };
   }
   return alert;
 }
@@ -347,7 +360,7 @@ const UpdateCardBadges = ({ update }) => (
     <span
       className={`px-2 py-0.5 text-xs font-bold rounded-full ${STATUS_COLORS[update.status] || STATUS_COLORS.active}`}
     >
-      {update.status.replace("_", " ").toUpperCase()}
+      {update.status.replace(/_/g, " ").toUpperCase()}
     </span>
     {update.urgency === "high" && (
       <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full">
@@ -470,6 +483,12 @@ const UpdateCard = ({ update, analyzingDoc, aiAnalysis, handleAIAnalysis }) => (
           {update.commentDeadline && (
             <span className="text-orange-600 dark:text-orange-400 font-medium">
               💬 Comments Due: {formatAlertDate(update.commentDeadline)}
+            </span>
+          )}
+          {update.status === "comment_deadline_unknown" && (
+            <span className="font-medium">
+              💬 The comment deadline is unknown. Read the notice for the
+              deadline.
             </span>
           )}
         </div>

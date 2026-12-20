@@ -209,3 +209,59 @@ describe("the snapshot file itself", () => {
     expect(rule.summary).toMatch(/rescinded/i);
   });
 });
+
+describe("urgent badge and count", () => {
+  it("does not show URGENT or count a card whose deadline has passed", async () => {
+    await open([
+      alert({
+        id: "2099-00003",
+        title: "Old urgent rule",
+        type: "final_rule",
+        commentDeadline: "2026-03-15",
+        urgency: "high",
+      }),
+    ]);
+    expect(screen.getByText("Old urgent rule")).toBeTruthy();
+    expect(screen.queryByText(/URGENT/)).toBeNull();
+    expect(screen.queryByText(/Urgent Alert/)).toBeNull();
+  });
+
+  it("does not show URGENT or count a rescinded rule", async () => {
+    await open([MEDICATION_RULE]);
+    expect(screen.queryByText(/URGENT/)).toBeNull();
+    expect(screen.queryByText(/Urgent Alert/)).toBeNull();
+  });
+
+  it("still shows URGENT for a high-urgency card whose deadline is ahead", async () => {
+    await open([alert({ title: "Open urgent rule", urgency: "high" })]);
+    expect(screen.getByText(/🚨 URGENT/)).toBeTruthy();
+    expect(screen.getByText(/1 Urgent Alert/)).toBeTruthy();
+  });
+});
+
+describe("a comment period whose deadline cannot be read", () => {
+  it.each([
+    ["null", null],
+    ["a timestamp", "2027-01-19T00:00:00Z"],
+    ["unreadable text", "next spring"],
+  ])("is not shown as open when the deadline is %s", async (_name, value) => {
+    await open([
+      alert({ title: "Unknown deadline rule", commentDeadline: value }),
+    ]);
+    expect(screen.getByText("Unknown deadline rule")).toBeTruthy();
+    expect(screen.queryByText("COMMENT PERIOD")).toBeNull();
+    expect(screen.queryByText(/Open for Comment/)).toBeNull();
+    expect(screen.getByText(/deadline is unknown/i)).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: /Read More/ }).getAttribute("href"),
+    ).toBe("https://www.federalregister.gov/d/2099-00001");
+  });
+});
+
+describe("dates that cannot be read", () => {
+  it("does not print Invalid Date for a bad publication date", async () => {
+    await open([alert({ publicationDate: "not a date" })]);
+    expect(document.body.textContent).not.toMatch(/Invalid Date/);
+    expect(screen.getByText(/Published: date unavailable/)).toBeTruthy();
+  });
+});
