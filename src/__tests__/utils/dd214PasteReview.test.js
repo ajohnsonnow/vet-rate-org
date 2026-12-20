@@ -1,0 +1,256 @@
+/**
+ * Pasting a DD-214 in My Packet: the AI is never asked for an identifier,
+ * anything it returns for one is dropped, nothing is saved until the veteran
+ * confirms, and a saved value is never blanked by an empty one (ADR-009).
+ * All people, numbers and dates are invented.
+ */
+import { describe, it, expect, beforeEach } from "vitest";
+import {
+  buildAiPasteReview,
+  buildDD214PastePrompt,
+  buildParserPasteReview,
+  readDD214PasteReply,
+  savePastedDD214Selection,
+} from "../../utils/dd214PasteReview";
+import { VALUE_SOURCE } from "../../utils/dd214ValueSources";
+import { getServiceHistory, saveDD214Data } from "../../utils/veteranProfile";
+
+const PASTED = "pasted text that is only used as a source line";
+const saved = () => getServiceHistory().dd214Data;
+
+beforeEach(() => localStorage.clear());
+
+describe("the AI prompt", () => {
+  const prompt = buildDD214PastePrompt(PASTED);
+  const schema = prompt.slice(
+    prompt.indexOf("{"),
+    prompt.indexOf("DD214 TEXT:"),
+  );
+  const keys = [...schema.matchAll(/"(\w+)":/g)].map((m) => m[1]);
+
+  it("asks for no name, SSN, service number or birth date", () => {
+    expect(keys.length).toBeGreaterThan(5);
+    for (const key of keys) {
+      expect(key).not.toMatch(
+        /name$|^name|ssn|social|serviceNumber|birth|dob|address|phone/i,
+      );
+    }
+    expect(keys).not.toContain("fullName");
+  });
+
+  it("tells the model to leave identifiers out", () => {
+    expect(prompt).toMatch(
+      /do not include.*name.*social security.*service number.*birth/i,
+    );
+  });
+
+  it("still carries the pasted text", () => {
+    expect(prompt).toContain(PASTED);
+  });
+});
+
+describe("readDD214PasteReply", () => {
+  it("keeps the fields the prompt asks for", () => {
+    const out = readDD214PasteReply(
+      JSON.stringify({
+        branch: "Army",
+        mos: "11B",
+        entryDate: "2004-06-01",
+        separationDate: "2010-05-31",
+        characterOfService: "Honorable",
+        reenlisted: true,
+      }),
+    );
+    expect(out).toMatchObject({
+      branch: "Army",
+      mos: "11B",
+      entryDate: "2004-06-01",
+      separationDate: "2010-05-31",
+      characterOfService: "Honorable",
+      reenlisted: true,
+    });
+  });
+
+  it("drops an identifier the model returns anyway, under any key", () => {
+    const out = readDD214PasteReply(
+      JSON.stringify({
+        branch: "Army",
+        fullName: "Marlow Testwright",
+        veteranName: "Marlow Testwright",
+        dateOfBirth: "1985-03-14",
+        ssnFull: "900-12-3456",
+        ssn: "900-12-3456",
+        serviceNumber: "RA12345678",
+        personal: { name: "Marlow Testwright" },
+      }),
+    );
+    expect(out).toEqual({ branch: "Army" });
+  });
+
+  it("drops an SSN-shaped string the model hides in an allowed field", () => {
+    const out = readDD214PasteReply(
+      JSON.stringify({ branch: "Army", mosTitle: "900-12-3456" }),
+    );
+    expect(out.mosTitle).toBeUndefined();
+    expect(out.branch).toBe("Army");
+  });
+
+  it("drops a wrong-typed or bad-date value", () => {
+    const out = readDD214PasteReply(
+      JSON.stringify({
+        entryDate: "last spring",
+        yearsService: "many",
+        reenlisted: "maybe",
+      }),
+    );
+    expect(out).toEqual({});
+  });
+
+  it("reads a reply wrapped in a code fence", () => {
+    expect(readDD214PasteReply('```json\n{"branch":"Navy"}\n```').branch).toBe(
+      "Navy",
+    );
+  });
+
+  it("throws on text that is not JSON", () => {
+    expect(() => readDD214PasteReply("sorry, I cannot")).toThrow(
+      /Could not parse DD214 data/,
+    );
+  });
+});
+
+describe("the review the veteran sees", () => {
+  it("marks AI values as read by the model", () => {
+    const review = buildAiPasteReview({ branch: "Army", mos: "11B" });
+    expect(review.fieldSources).toEqual({
+      branch: VALUE_SOURCE.MODEL,
+      mos: VALUE_SOURCE.MODEL,
+    });
+    expect(review.extractedData).toEqual({ branch: "Army", mos: "11B" });
+  });
+
+  it("offers no empty value, so none can blank a saved one", () => {
+    const review = buildAiPasteReview({
+      branch: "Army",
+      mos: "",
+      entryDate: null,
+    });
+    expect(Object.keys(review.extractedData)).toEqual(["branch"]);
+  });
+
+  it("marks local parser values for checking, never pre-ticked, and includes identifiers it found", () => {
+    const review = buildParserPasteReview({
+      veteranName: "Marlow Testwright",
+      lastName: "Testwright",
+      firstName: "Marlow",
+      middleName: null,
+      dateOfBirth: "1985-03-14",
+      branch: "Army",
+      serviceStartDate: "2004-06-01",
+      serviceEndDate: "2010-05-31",
+      dischargeType: "Honorable",
+      spdCode: "KBK",
+      awards: [
+        { award: { name: "Army Commendation Medal" } },
+        { matchedText: "Good Conduct Medal" },
+      ],
+    });
+    expect(review.extractedData).toMatchObject({
+      fullName: "Marlow Testwright",
+      dateOfBirth: "1985-03-14",
+      branch: "Army",
+      entryDate: "2004-06-01",
+      separationDate: "2010-05-31",
+      characterOfService: "Honorable",
+      separationCode: "KBK",
+      awards: ["Army Commendation Medal", "Good Conduct Medal"],
+    });
+    expect(review.extractedData.middleName).toBeUndefined();
+    for (const source of Object.values(review.fieldSources)) {
+      expect(source).toBe(VALUE_SOURCE.PARSER_CHECK);
+    }
+  });
+});
+
+describe("saving what the veteran ticked", () => {
+  const review = () =>
+    buildParserPasteReview({
+      veteranName: "Marlow Testwright",
+      lastName: "Testwright",
+      firstName: "Marlow",
+      dateOfBirth: "1985-03-14",
+      branch: "Army",
+      mos: "11B",
+      serviceStartDate: "2004-06-01",
+      serviceEndDate: "2010-05-31",
+      awards: [{ matchedText: "Good Conduct Medal" }],
+    });
+
+  it("saves nothing when nothing was ticked", () => {
+    expect(savePastedDD214Selection({}, review())).toBe(false);
+    expect(saved()).toBeNull();
+    expect(getServiceHistory().awards).toHaveLength(0);
+    expect(getServiceHistory().servicePeriods).toHaveLength(0);
+  });
+
+  it("saves only the ticked rows and leaves the name and birth date unsaved", () => {
+    const r = review();
+    const ticked = { branch: "Army", mos: "11B" };
+    expect(savePastedDD214Selection(ticked, r)).toBe(true);
+    expect(saved().branch).toBe("Army");
+    expect(saved().mos).toBe("11B");
+    expect(saved().fullName).toBe("");
+    expect(saved().dateOfBirth).toBeNull();
+  });
+
+  it("saves a ticked name with its source form, and a ticked birth date", () => {
+    savePastedDD214Selection(
+      { fullName: "Marlow Testwright", dateOfBirth: "1985-03-14" },
+      review(),
+    );
+    expect(saved().fullName).toBe("Marlow Testwright");
+    expect(saved().fullNameSourceForm).toBe("DD214");
+    expect(saved().dateOfBirth).toBe("1985-03-14");
+  });
+
+  it("a saved birth date and name survive a paste in which they were not ticked", () => {
+    saveDD214Data({
+      fullName: "Marlow Testwright",
+      fullNameSourceForm: "DD214",
+      dateOfBirth: "1985-03-14",
+      branch: "Army",
+    });
+    savePastedDD214Selection({ branch: "Navy" }, review());
+    expect(saved().branch).toBe("Navy");
+    expect(saved().fullName).toBe("Marlow Testwright");
+    expect(saved().dateOfBirth).toBe("1985-03-14");
+  });
+
+  it("adds ticked awards and a service period built only from ticked dates", () => {
+    savePastedDD214Selection(
+      {
+        awards: ["Good Conduct Medal"],
+        entryDate: "2004-06-01",
+        separationDate: "2010-05-31",
+      },
+      review(),
+    );
+    expect(getServiceHistory().awards.map((a) => a.name)).toEqual([
+      "Good Conduct Medal",
+    ]);
+    const [period] = getServiceHistory().servicePeriods;
+    expect(period.serviceStartDate).toBe("2004-06-01");
+    expect(period.serviceEndDate).toBe("2010-05-31");
+    expect(period.branch).toBe("");
+  });
+
+  it("does not write a period when no service field was ticked", () => {
+    savePastedDD214Selection({ fullName: "Marlow Testwright" }, review());
+    expect(getServiceHistory().servicePeriods).toHaveLength(0);
+  });
+
+  it("never stores the pasted text", () => {
+    savePastedDD214Selection({ branch: "Army" }, review());
+    expect(saved().extractedText).toBe("");
+  });
+});

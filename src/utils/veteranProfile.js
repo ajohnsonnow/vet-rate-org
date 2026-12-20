@@ -4261,7 +4261,8 @@ export const removeAward = (awardId) => {
 };
 
 /**
- * Save DD214 extracted data
+ * Save DD214 extracted data. A field the new reading leaves empty keeps the
+ * value already saved; only clearDD214Data removes a record.
  * Includes sensitive PII fields for form autofill (SSN, service number, etc.)
  * ⚠️ SECURITY: All data is stored LOCALLY ONLY using encrypted localStorage
  * @param {Object} dd214Data - Extracted DD214 information
@@ -4385,17 +4386,53 @@ function _dd214MiscFields(d) {
   };
 }
 
+function _isEmptyDD214Value(value) {
+  if (value === undefined || value === null) return true;
+  if (typeof value === "string") return value.trim() === "";
+  return Array.isArray(value) && value.length === 0;
+}
+
+// A reading that found nothing for a field must not blank what is already
+// saved. These fields describe another field's value, so they follow it
+// instead of being kept on their own.
+const DD214_FOLLOWS = {
+  entryDateDerived: "entryDate",
+  fullNameSourceForm: "fullName",
+};
+const DD214_ALWAYS_NEW = new Set(["dateProcessed", "sensitiveDataStored"]);
+
+function _keepSavedWhereEmpty(next, previous, incoming) {
+  if (!previous) return next;
+  const merged = { ...next };
+  for (const key of Object.keys(next)) {
+    if (DD214_ALWAYS_NEW.has(key)) continue;
+    const owner = DD214_FOLLOWS[key] || key;
+    if (
+      _isEmptyDD214Value(incoming[owner]) &&
+      !_isEmptyDD214Value(previous[key])
+    ) {
+      merged[key] = previous[key];
+    }
+  }
+  merged.sensitiveDataStored = !!(merged.ssnFull || merged.serviceNumber);
+  return merged;
+}
+
 export const saveDD214Data = (dd214Data) => {
   try {
     const history = getServiceHistory();
-    history.dd214Data = {
-      ..._dd214PersonalFields(dd214Data),
-      ..._dd214ServiceFields(dd214Data),
-      ..._dd214DateFields(dd214Data),
-      ..._dd214BenefitsFields(dd214Data),
-      ..._dd214SeparationFields(dd214Data),
-      ..._dd214MiscFields(dd214Data),
-    };
+    history.dd214Data = _keepSavedWhereEmpty(
+      {
+        ..._dd214PersonalFields(dd214Data),
+        ..._dd214ServiceFields(dd214Data),
+        ..._dd214DateFields(dd214Data),
+        ..._dd214BenefitsFields(dd214Data),
+        ..._dd214SeparationFields(dd214Data),
+        ..._dd214MiscFields(dd214Data),
+      },
+      history.dd214Data,
+      dd214Data,
+    );
     return saveServiceHistory(history);
   } catch (error) {
     console.error("Error saving DD214 data:", error);
