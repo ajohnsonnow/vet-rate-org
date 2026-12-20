@@ -337,6 +337,9 @@ const scheduleDocumentsCopy = (stopped) => {
     });
 };
 
+/** Resolves once every documents copy started so far is written or given up. */
+export const documentsCopied = () => documentsWork;
+
 const newestFirst = (backups) =>
   [...backups].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 

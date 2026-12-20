@@ -24,10 +24,16 @@ let idb;
 let auto;
 
 const snapshotRecords = () => idb.records("VetRateAutoBackup", "backups");
-const settle = () =>
+// The fake storage and the pretend browser only use microtasks, which all run
+// before the next timer does.
+const microtasksDone = () =>
   new Promise((resolve) => {
-    setTimeout(resolve, 30);
+    setTimeout(resolve, 0);
   });
+const settle = async () => {
+  await auto.documentsCopied();
+  await microtasksDone();
+};
 
 beforeEach(async () => {
   vi.resetModules();
