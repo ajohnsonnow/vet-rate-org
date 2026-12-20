@@ -74,7 +74,7 @@ The Backup Manager has a **"Connect Drive"** button that syncs your backup to yo
 
 ### Other Cloud Storage
 
-If you'd rather manage it yourself, you can also manually upload the downloaded JSON file to Dropbox, OneDrive, iCloud, or any storage you prefer.
+If you'd rather manage it yourself, you can also manually upload the downloaded JSON file to Dropbox, OneDrive, iCloud, or any storage you prefer. That file is not encrypted, so anyone who can open it there can read it.
 
 ### Naming Convention
 

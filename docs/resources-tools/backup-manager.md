@@ -24,10 +24,10 @@ _The Utilities section: storage stats, a one-click restore point, and the Atomic
 <strong>Open Backup Manager</strong> - Home page "Support &amp; Resources," header Tools menu ("🏰 The Bunker"), or Settings &gt; Data Management
 </div>
 <div class="step">
-<strong>Export a backup</strong> - Click "Export Backup" to download a plain JSON file containing all your app data
+<strong>Export a backup</strong> - Click "Download Backup" to download a JSON file with your claims, documents and settings. The file is **not encrypted**
 </div>
 <div class="step">
-<strong>Store it somewhere safe</strong> - Cloud storage (Dropbox, Google Drive), a USB drive, or email it to yourself
+<strong>Store it somewhere safe</strong> - A private folder or a USB drive. For a copy in the cloud, use Google Drive Sync, which locks the backup with your passphrase. The file stays on your device until you delete it, even after you clear your data in the app
 </div>
 <div class="step">
 <strong>Restore when needed</strong> - Drag a backup file into the Import section, review the comparison of what's in the file vs. what's on this device, then choose Merge or Replace All
@@ -40,12 +40,12 @@ _The Utilities section: storage stats, a one-click restore point, and the Atomic
 
 When importing a backup, you choose how it interacts with data already on the device:
 
-| Option              | Behavior                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| **Merge New Items** | Keeps your current data and only adds items from the backup that don't already exist |
-| **Replace All**     | Overwrites your current data entirely with the backup                                |
+| Option              | Behavior                                                                          |
+| ------------------- | --------------------------------------------------------------------------------- |
+| **Merge New Items** | The default. Keeps your current data and only adds items that don't already exist |
+| **Replace All**     | Overwrites your current data with the backup; what it doesn't hold stays as it is |
 
-A restore point of your _current_ data is automatically saved before either operation, so a bad import can be undone from the Utilities section.
+A restore point of your _current_ data is automatically saved before either operation, so a bad import can be undone from the Utilities section. After an import, the app lists what was added, kept and skipped. API keys, sign-ins and agreement to the Terms are never part of a backup.
 
 ---
 
@@ -67,4 +67,4 @@ A restore point of your _current_ data is automatically saved before either oper
 ## Important Disclaimer
 
 !!! warning "Local-Only by Design"
-Your data is stored in your browser's local sandbox. Exporting a backup creates a private file on your own computer - Vet-Rate.org never sees, stores, or transmits this data. If you want an off-device copy without manually managing files, see [Cloud Sync Manager](cloud-sync-manager.md).
+Your data is stored in your browser's local sandbox. Exporting a backup creates a file on your own computer that is not encrypted - Vet-Rate.org never sees, stores, or transmits this data. If you want an off-device copy without manually managing files, see [Cloud Sync Manager](cloud-sync-manager.md).

@@ -5,6 +5,9 @@ Atomic Wipe - "The Panic Button" - is a single-click control that **permanently 
 !!! danger "This Cannot Be Undone"
 Atomic Wipe clears localStorage, sessionStorage, cookies, IndexedDB (including any downloaded local AI models), the browser cache, and unregisters service workers - then force-reloads the app to a completely clean state. There is **no recovery** after confirming, unless you exported a backup beforehand.
 
+!!! warning "Downloaded Files Stay"
+Files you downloaded from the app, such as backups, the dossier and letters, are not deleted. They stay on your device and are not encrypted, so delete them yourself.
+
 ---
 
 ## Screenshots

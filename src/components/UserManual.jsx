@@ -591,8 +591,8 @@ All data stays in your browser - we don't collect, store, or transmit any person
 
 **Storage & encryption status:**
 - Your data is stored in your browser's localStorage and IndexedDB. These are **not encrypted at rest** - anyone with physical or forensic access to your device can read them.
-- **Bunker Backup exports** (.json files you download) are **not encrypted** unless you enable cloud sync.
-- **Cloud Sync** (Google Drive / Dropbox / OneDrive) backups **are encrypted** with your passphrase before leaving your device.
+- **Files you download** (Bunker backups, the dossier, letters and forms) are **not encrypted**. They stay on your device until you delete them, even after you clear your data in the app.
+- **Cloud backups** are encrypted before they leave your device. Google Drive always needs a passphrase. On Dropbox and OneDrive you can use a key kept on this device instead, but then only this device can open the backup.
 - To protect sensitive data on shared or untrusted devices, use Cloud Sync with a strong passphrase and clear your browser storage when done.
     `,
   },
@@ -3019,22 +3019,39 @@ Your data is stored in your browser. If you:
 
 ## How to Backup
 
-1. Open My Packet
-2. Click "Backup Data"
-3. Save the file somewhere safe
+1. Open The Bunker
+2. Click "Download Backup"
+3. Save the file somewhere private
+
+The Bunker shows when you last made a backup and whether anything changed since.
+
+**The file is not encrypted.** Anyone who can open it can read it. It stays on your device until you delete it, even after you clear your data in the app.
+
+## How to Back Up to Google Drive
+
+1. Open The Bunker and click "Connect Drive"
+2. Sign in to your Google account
+3. Choose a passphrase and type it twice
+4. Click "Create New Backup Now"
+
+Nothing is uploaded until you do this. Write the passphrase down: without it, nobody can open the backup. Backups made before passphrases were required still open.
 
 ## How to Restore
 
-1. Open My Packet
-2. Click "Restore Data"
-3. Select your backup file
-4. Confirm restoration
+1. Open The Bunker
+2. Choose your backup file, or connect Google Drive and click "Restore" next to a backup
+3. Choose Merge or Replace
+4. Read what was added, kept and skipped
+
+**Merge** is selected for you. It keeps what is on this device and adds what is missing. **Replace** overwrites it. Your current data is saved as a restore point first, so you can undo a restore with "Restore Previous Data" in The Bunker.
+
+Keys, sign-ins and your agreement to the Terms are never part of a backup.
 
 ## Best Practices
 
-- Backup regularly
-- Keep multiple copies
-- Use cloud storage
+- Back up after every change you would not want to type again
+- Keep more than one copy
+- For a copy in the cloud, use Google Drive Sync, not the downloaded file
     `,
   },
 
@@ -3045,13 +3062,13 @@ Download your claims packet.
 
 ## Export Options
 
-- **Full Backup** - All data, restorable
+- **Full Backup** - Your claims, forms, documents and settings, restorable
 - **PDF Summary** - Printable overview
 - **Individual Items** - Specific documents
 
 ## Full Backup
 
-Creates a .json file containing everything. Use this for data portability.
+Creates a .json file with your work. It leaves out API keys, sign-ins and the original PDF files. The file is not encrypted and stays on your device until you delete it.
 
 ## PDF Summary
 
@@ -3253,7 +3270,7 @@ All data stored in your browser's localStorage:
 Check how much space your data uses.
 
 ### Clear All Data
-Remove everything. **Cannot be undone!**
+Remove everything the app saved on this device. **Cannot be undone!** Files you downloaded, such as backups and letters, are not deleted. They are not encrypted, so delete them yourself.
 
 ### Backup First
 Always backup before clearing data.

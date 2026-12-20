@@ -223,13 +223,13 @@ here so they're not lost.
    document, `S16_ROTATION_DEAUTH_DESIGN.md`, is not part of the public
    repository).
 
-9. **cloudSync falls back to a hardcoded low-entropy key.** With no passphrase,
-   `saveBackupToGoogleDrive` / `restoreBackupFromGoogleDrive` derive the key
-   from `currentUser?.email || "vet-rate-default-key"` — a public/static value
-   ([cloudSync.js:430](../src/utils/cloudSync.js#L430), [:501](../src/utils/cloudSync.js#L501)).
-   **Recognized S16.** Being addressed by forbidding the fallback for new writes
-   while keeping it as a last-resort decrypt for existing backups (S16 commit G,
-   per Q-LEGACY-DRIVE).
+9. **cloudSync used to fall back to a guessable key (fixed 2026-12).** With no
+   passphrase, older versions derived the Drive key from the account email or a
+   shared constant. `saveBackupToGoogleDrive` now refuses to upload without a
+   passphrase of at least 8 characters (`selectWriteKey` in
+   [cloudSync.js](../src/utils/cloudSync.js)). The old keys are kept only to
+   open backups already made with them. Those older files stay as weakly
+   protected as they were until the veteran replaces and deletes them.
 
 10. **Sign-out is OAuth-only; crypto keys are never revoked, and no
     key-rotation or device-deauthorization path exists.**

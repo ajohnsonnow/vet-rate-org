@@ -4350,11 +4350,11 @@ export const APP_TRANSLATIONS = {
       ko: "전략 분석",
     },
     cloudBackupTip: {
-      en: "Use Google Drive for automatic cloud backup",
-      es: "Usa Google Drive para respaldo automático en la nube",
-      tl: "Gamitin ang Google Drive para sa automatic cloud backup",
-      vi: "Sử dụng Google Drive để sao lưu đám mây tự động",
-      ko: "자동 클라우드 백업을 위해 Google Drive 사용",
+      en: "Use Google Drive for a cloud backup locked with your own passphrase",
+      es: "Usa Google Drive para un respaldo en la nube protegido con tu propia frase de contraseña",
+      tl: "Gamitin ang Google Drive para sa cloud backup na naka-lock gamit ang sarili mong passphrase",
+      vi: "Sử dụng Google Drive để sao lưu đám mây được khóa bằng cụm mật khẩu của riêng bạn",
+      ko: "본인이 정한 암호 문구로 잠근 클라우드 백업을 위해 Google Drive 사용",
     },
     // Ground Guide - Data Protection Guidance
     backupGuideTitle: {
@@ -4365,11 +4365,11 @@ export const APP_TRANSLATIONS = {
       ko: "그라운드 가이드: 데이터 보호!",
     },
     backupGuideMessage: {
-      en: "Your claims are stored in your browser. If you clear your browser data or use a different device, you could lose everything. Download a backup file to your device or enable Google Drive sync for automatic protection.",
-      es: "Tus reclamos están almacenados en tu navegador. Si borras los datos del navegador o usas otro dispositivo, podrías perder todo. Descarga un archivo de respaldo o habilita la sincronización de Google Drive para protección automática.",
-      tl: "Ang mga claim mo ay nakaimbak sa browser mo. Kung i-clear mo ang browser data o gumamit ng ibang device, maaari mong mawala ang lahat. Mag-download ng backup file o i-enable ang Google Drive sync para sa automatic protection.",
-      vi: "Dữ liệu yêu cầu được lưu trong trình duyệt. Nếu bạn xóa dữ liệu trình duyệt hoặc sử dụng thiết bị khác, bạn có thể mất tất cả. Tải xuống tệp sao lưu hoặc bật đồng bộ Google Drive để bảo vệ tự động.",
-      ko: "청구 데이터가 브라우저에 저장됩니다. 브라우저 데이터를 지우거나 다른 기기를 사용하면 모든 것을 잃을 수 있습니다. 백업 파일을 다운로드하거나 Google Drive 동기화를 활성화하세요.",
+      en: "Your claims are stored in your browser. If you clear your browser data or use a different device, you could lose everything. Download a backup file, or back up to your own Google Drive with a passphrase. A downloaded file stays on your device and is not encrypted.",
+      es: "Tus reclamos están almacenados en tu navegador. Si borras los datos del navegador o usas otro dispositivo, podrías perder todo. Descarga un archivo de respaldo o haz un respaldo en tu propio Google Drive con una frase de contraseña. El archivo descargado permanece en tu dispositivo y no está cifrado.",
+      tl: "Ang mga claim mo ay nakaimbak sa browser mo. Kung i-clear mo ang browser data o gumamit ng ibang device, maaari mong mawala ang lahat. Mag-download ng backup file, o mag-backup sa sarili mong Google Drive gamit ang passphrase. Nananatili sa device mo ang na-download na file at hindi ito naka-encrypt.",
+      vi: "Dữ liệu yêu cầu được lưu trong trình duyệt. Nếu bạn xóa dữ liệu trình duyệt hoặc sử dụng thiết bị khác, bạn có thể mất tất cả. Hãy tải xuống tệp sao lưu, hoặc sao lưu vào Google Drive của chính bạn bằng cụm mật khẩu. Tệp đã tải xuống vẫn nằm trên thiết bị của bạn và không được mã hóa.",
+      ko: "청구 데이터가 브라우저에 저장됩니다. 브라우저 데이터를 지우거나 다른 기기를 사용하면 모든 것을 잃을 수 있습니다. 백업 파일을 다운로드하거나 암호 문구를 사용해 본인의 Google Drive에 백업하세요. 다운로드한 파일은 기기에 그대로 남으며 암호화되지 않습니다.",
     },
     backupGuideDownload: {
       en: "Download Backup Now",

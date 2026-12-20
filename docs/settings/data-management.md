@@ -80,7 +80,7 @@ Click <strong>"Local Backup"</strong> in the toolbar
 <strong>Save</strong> the JSON file
 </div>
 <div class="step">
-Store in a <strong>safe location</strong>, or use <strong>Google Drive Sync</strong> for automatic cloud backup
+Store in a <strong>safe location</strong>, or use <strong>Google Drive Sync</strong> for a cloud backup locked with your passphrase. The downloaded file is not encrypted
 </div>
 </div>
 
@@ -161,7 +161,7 @@ Clear for <strong>vet-rate.org</strong> specifically (if possible)
 </div>
 
 !!! warning "Backup First!"
-Always backup your data before clearing, using Local Backup or Google Drive Sync in the Backup Manager. Both clearing methods above are **irreversible**.
+Always backup your data before clearing, using Local Backup or Google Drive Sync in the Backup Manager. Both clearing methods above are **irreversible**. Files you downloaded are not deleted and are not encrypted, so delete those yourself.
 
 ---
 
