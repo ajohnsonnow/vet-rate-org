@@ -700,8 +700,8 @@ function BugSquasherTrackingOptions({ formData, onInputChange }) {
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
         />
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic">
-          Leave blank to stay anonymous. If you fill it in, it is added to the
-          email text so I can reply to you.
+          Optional. Leave blank to stay anonymous. If you fill it in, it is
+          added at the end of the email text.
         </p>
       </div>
     </div>
