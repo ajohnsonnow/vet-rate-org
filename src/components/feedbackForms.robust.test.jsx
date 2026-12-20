@@ -7,7 +7,7 @@
  */
 import { StrictMode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 
 vi.mock("../utils/featureRequestStorage", () => ({
   saveFeatureRequest: vi.fn().mockResolvedValue(undefined),
@@ -25,8 +25,6 @@ import FeatureRequest from "./FeatureRequest";
 import BugSquasher from "./BugSquasher";
 import CommunityRoadmap from "./CommunityRoadmap";
 import ContactUs from "./ContactUs";
-import { saveBugReport } from "../utils/bugReportStorage";
-import { saveFeatureRequest } from "../utils/featureRequestStorage";
 
 const EMOJI = "\u{1F600}";
 const LONE_HALF = "\uD83D";
@@ -217,46 +215,32 @@ describe("Bug Squasher with technical details left out", () => {
 });
 
 describe("one report ID and the final text across back, edit and regenerate", () => {
-  it("Bug Squasher keeps the same ID and saves the last version", async () => {
+  it("Bug Squasher keeps the same ID in the preview, subject and link", () => {
     reachBugStep2();
     describeBug(WHAT);
     prepareEmail();
     const firstId = previewBody().value.match(/Report ID: (BUG-[A-Z0-9]+)/)[1];
-    fireEvent.click(openEmailLink());
-    await waitFor(() => expect(saveBugReport).toHaveBeenCalledTimes(1));
-    expect(saveBugReport.mock.calls[0][0].report_id).toBe(firstId);
 
     fireEvent.click(screen.getByRole("button", { name: /Back/ }));
     describeBug("The PDF button does nothing, and the page also freezes.");
     prepareEmail();
     const secondId = previewBody().value.match(/Report ID: (BUG-[A-Z0-9]+)/)[1];
     expect(secondId).toBe(firstId);
-    expect(linkParts().subject).toContain(firstId);
+    expect(previewSubject().value).toContain(firstId);
     expect(linkParts().body).toContain(firstId);
-
-    fireEvent.click(openEmailLink());
-    await waitFor(() => expect(saveBugReport).toHaveBeenCalledTimes(2));
-    const last = saveBugReport.mock.calls[1][0];
-    expect(last.report_id).toBe(firstId);
-    expect(last.userDescription).toMatch(/page also freezes/);
+    expect(previewBody().value).toMatch(/page also freezes/);
   });
 
-  it("Feature Request saves the last version under the same ID", async () => {
+  it("Feature Request shows the edited text under the same ID", () => {
     fillFeature({});
-    fireEvent.click(openEmailLink());
-    await waitFor(() => expect(saveFeatureRequest).toHaveBeenCalledTimes(1));
-
     fireEvent.click(screen.getByRole("button", { name: /Back/ }));
     fireEvent.change(screen.getByLabelText(/Describe Your Idea/i), {
       target: { value: `${IDEA} It should also work for the packet cover.` },
     });
     fireEvent.click(screen.getByRole("button", { name: /Generate Request/i }));
     expect(previewBody().value).toContain("Request ID: FR-TEST1");
-    fireEvent.click(openEmailLink());
-    await waitFor(() => expect(saveFeatureRequest).toHaveBeenCalledTimes(2));
-    const last = saveFeatureRequest.mock.calls[1][0];
-    expect(last.request_id).toBe("FR-TEST1");
-    expect(last.description).toMatch(/packet cover/);
+    expect(previewBody().value).toMatch(/packet cover/);
+    expect(linkParts().body).toMatch(/packet cover/);
   });
 });
 

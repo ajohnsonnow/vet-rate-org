@@ -9,13 +9,9 @@ import {
   getConsoleErrors,
   formatBugReport,
   generateReportId,
-  cleanReportData,
-  cleanReportText,
 } from "../utils/bugReportUtils";
-import { saveBugReport, saveToLocalStorage } from "../utils/bugReportStorage";
-import { scrubText } from "../utils/piiScrubber";
-import { toPlainEmailText, emailSubject } from "../utils/feedbackEmail";
-import { useLanguage } from "../contexts/LanguageContext";
+import { toPlainEmailText, compactReportText } from "../utils/feedbackEmail";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
@@ -74,60 +70,6 @@ const MODULE_FLAG_MAP = [
   ["showTermsOfService", APP_MODULES.TERMS_OF_SERVICE],
 ];
 
-export async function _saveBugReportLocally(reportId, formData, appState) {
-  try {
-    const systemInfo = formData.includeSystemInfo ? getSystemInfo() : {};
-    const currentAppState = formData.includeAppState
-      ? getAppState(appState)
-      : {};
-    const storageInfo = formData.includeStorageInfo ? getStorageInfo() : {};
-    const consoleErrors = formData.includeConsoleErrors
-      ? getConsoleErrors()
-      : [];
-
-    // Save to IndexedDB (sanitized automatically)
-    // A file name can hold a surname or the last four of an SSN, so the
-    // veteran's own text and the app error are cleaned the same way the
-    // formatted report is before anything is stored.
-    await saveBugReport(
-      cleanReportData({
-        report_id: reportId,
-        severity: formData.severity,
-        category: formData.category,
-        module: formData.module,
-        diagnosticCode: formData.diagnosticCode,
-        userDescription: formData.userDescription,
-        stepsToReproduce: formData.stepsToReproduce,
-        expectedBehavior: formData.expectedBehavior,
-        actualBehavior: formData.actualBehavior,
-        additionalContext: formData.additionalContext,
-        veteranEmail: formData.veteranEmail || null,
-        systemInfo,
-        appState: currentAppState,
-        storageInfo,
-        consoleErrors,
-      }),
-    );
-
-    // eslint-disable-next-line no-console
-    console.log(`✅ Bug report ${reportId} saved to My Tickets (Safe-Squash)`);
-  } catch (storageError) {
-    // Fallback to localStorage if IndexedDB fails
-    console.warn(
-      "IndexedDB save failed, using localStorage fallback:",
-      storageError,
-    );
-    saveToLocalStorage({
-      report_id: reportId,
-      severity: formData.severity?.value,
-      category: formData.category,
-      module: formData.module,
-      userDescription: cleanReportText(formData.userDescription),
-      created_at: new Date().toISOString(),
-    });
-  }
-}
-
 // Legacy fallback detection (if currentModule not passed from App.jsx)
 // DIAMOND LEVEL: Now supports ALL 45+ tools!
 function _detectCurrentModule(state) {
@@ -138,7 +80,7 @@ function _detectCurrentModule(state) {
   return APP_MODULES.SEARCH;
 }
 
-export function _buildBugReport(formData, appState, reportId) {
+export function _buildBugEmail(formData, appState, reportId) {
   const systemInfo = formData.includeSystemInfo
     ? getSystemInfo()
     : { note: "Left out: you chose not to include system information." };
@@ -161,18 +103,12 @@ export function _buildBugReport(formData, appState, reportId) {
     consoleErrors,
   };
 
-  const text = scrubText(toPlainEmailText(formatBugReport(reportData)));
-  // The reply address is typed on purpose so the developer can answer, so it
-  // is added after the scrub that would otherwise remove it.
-  const reply = formData.veteranEmail.trim();
-  return reply ? `${text}\n\nReply email: ${reply}` : text;
-}
-
-function _reportSubject(formData, reportId) {
-  const severity = formData.severity?.label || "Unknown";
-  return emailSubject(
-    `[${reportId}] ${severity} - ${formData.category} Bug Report`,
-  );
+  const severity = (formData.severity?.label || "Unknown").split(" - ")[0];
+  return prepareFeedbackEmail({
+    subject: `[${reportId}] ${severity} - ${formData.category} Bug Report`,
+    body: compactReportText(toPlainEmailText(formatBugReport(reportData))),
+    replyEmail: formData.veteranEmail,
+  });
 }
 
 // DIAMOND LEVEL: Auto-detect current module using smart context tracking.
@@ -224,7 +160,6 @@ function _initialFormData(appState) {
     includeAppState: true,
     includeStorageInfo: true,
     includeConsoleErrors: true,
-    saveToMyTickets: true, // Save to My Packet for tracking
     veteranEmail: "", // Optional email for follow-up
   };
 }
@@ -661,28 +596,8 @@ function BugSquasherTrackingOptions({ formData, onInputChange }) {
   return (
     <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-4 space-y-4">
       <h4 className="text-sm font-semibold text-red-800 dark:text-red-200 flex items-center gap-2">
-        <span>📋</span> Tracking & Follow-up
+        <span>📋</span> Reply Address
       </h4>
-
-      {/* Save to My Tickets */}
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={formData.saveToMyTickets}
-          onChange={(e) => onInputChange("saveToMyTickets", e.target.checked)}
-          className="mt-1 w-4 h-4 text-red-600 rounded focus:ring-red-500"
-        />
-        <div>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Save to My Tickets
-          </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            Keep a copy of this report in your My Packet on this device when you
-            open the email.
-          </p>
-        </div>
-      </label>
 
       {/* Optional Email */}
       <div>
@@ -702,8 +617,9 @@ function BugSquasherTrackingOptions({ formData, onInputChange }) {
           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm"
         />
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic">
-          Optional. Leave blank to stay anonymous. If you fill it in, it is
-          added at the end of the email text.
+          Optional. The email comes from your own email address, so the reader
+          can see it anyway. An address typed here is also added at the top of
+          the email text.
         </p>
       </div>
     </div>
@@ -749,27 +665,12 @@ function BugSquasherRoadmapCta({ onOpenRoadmap, onClose }) {
   );
 }
 
-function BugSquasherStep3Review({
-  generatedReport,
-  subject,
-  onOpenEmail,
-  onOpenRoadmap,
-  onClose,
-}) {
-  const { t } = useLanguage();
+function BugSquasherStep3Review({ email, onOpenRoadmap, onClose }) {
   return (
     <div className="space-y-4">
-      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-        {t("feedbackEmail", "reportIntro")}
-      </p>
+      <EmailPreview kind="report" subject={email.subject} body={email.body} />
 
-      <EmailPreview subject={subject} body={generatedReport} />
-
-      <FeedbackEmailActions
-        subject={subject}
-        body={generatedReport}
-        onOpen={onOpenEmail}
-      />
+      <FeedbackEmailActions subject={email.subject} body={email.body} />
 
       <BugSquasherRoadmapCta onOpenRoadmap={onOpenRoadmap} onClose={onClose} />
     </div>
@@ -778,9 +679,9 @@ function BugSquasherStep3Review({
 
 function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   const [step, setStep] = useState(1);
-  const [generatedReport, setGeneratedReport] = useState("");
+  const [email, setEmail] = useState(null);
   // One ID for this dialog: going back to edit and preparing the email again
-  // keeps the ID, so the email and My Tickets always name the same report.
+  // keeps the ID, so every version of the email names the same report.
   const [reportId] = useState(generateReportId);
 
   // Form state
@@ -796,15 +697,8 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   };
 
   const handleGenerateReport = () => {
-    setGeneratedReport(_buildBugReport(formData, appState, reportId));
+    setEmail(_buildBugEmail(formData, appState, reportId));
     setStep(3);
-  };
-
-  // Saved again on every open, under the same ID, so My Tickets holds the
-  // version the email was opened with after a trip back to edit.
-  const handleOpenEmail = () => {
-    if (!formData.saveToMyTickets) return;
-    _saveBugReportLocally(reportId, formData, appState);
   };
 
   const { canProceedCurrentStep, backButtonHandler, backButtonLabel } =
@@ -845,11 +739,9 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
         />
       )}
 
-      {step === 3 && (
+      {step === 3 && email && (
         <BugSquasherStep3Review
-          generatedReport={generatedReport}
-          subject={_reportSubject(formData, reportId)}
-          onOpenEmail={handleOpenEmail}
+          email={email}
           onOpenRoadmap={onOpenRoadmap}
           onClose={onClose}
         />

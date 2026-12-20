@@ -33,7 +33,6 @@ import FeatureRequest from "./FeatureRequest";
 import BugSquasher from "./BugSquasher";
 import CommunityRoadmap from "./CommunityRoadmap";
 import ContactUs from "./ContactUs";
-import { saveBugReport } from "../utils/bugReportStorage";
 
 const ADDRESS = "Anth@StructuredForGrowth.com";
 const SENT_CLAIM = /\b(sent|submitted|received)\b/i;
@@ -195,7 +194,7 @@ describe("FeatureRequest", () => {
 describe("BugSquasher", () => {
   const WHAT = "The PDF button does nothing when I press it twice.";
 
-  function reachReview() {
+  function reachReview(description = WHAT) {
     render(inApp(<BugSquasher onClose={() => {}} appState={{}} />));
     fireEvent.change(screen.getByLabelText(/Which module were you using/i), {
       target: { value: "My Packet" },
@@ -206,7 +205,7 @@ describe("BugSquasher", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /^Next/ }));
     fireEvent.change(screen.getByLabelText(/Describe the bug/i), {
-      target: { value: WHAT },
+      target: { value: description },
     });
     fireEvent.click(screen.getByRole("button", { name: /Prepare Email/i }));
   }
@@ -254,13 +253,6 @@ describe("BugSquasher", () => {
     await expectCopyAndFallback([WHAT, "SYSTEM INFORMATION"]);
   });
 
-  it("keeps a local ticket only when the email is opened", async () => {
-    reachReview();
-    expect(saveBugReport).not.toHaveBeenCalled();
-    fireEvent.click(openEmailLink());
-    await waitFor(() => expect(saveBugReport).toHaveBeenCalledTimes(1));
-  });
-
   it("keeps what was typed after the email is opened", async () => {
     reachReview();
     await expectOpenSaysReadyNotSent();
@@ -269,7 +261,7 @@ describe("BugSquasher", () => {
   });
 
   it("tells the person to use Copy when the report is too long for a link", () => {
-    reachReview();
+    reachReview(`${WHAT} ${"More detail about the bug. ".repeat(60)}`);
     expect(screen.getByText(/too long for an email link/i)).toBeInTheDocument();
     expect(openEmailLink().getAttribute("href").length).toBeLessThanOrEqual(
       2000,
@@ -473,12 +465,12 @@ describe("feedback text in translations.js, all five languages", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("has all five languages for the two rewritten sentences", () => {
-    for (const key of ["saveToMyTicketsDesc", "emailPrivacyNote"]) {
-      LANGUAGES.forEach((lang) =>
-        expect(APP_TRANSLATIONS.featureRequest[key][lang]).toBeTruthy(),
-      );
-    }
+  it("has all five languages for the rewritten reply-address sentence", () => {
+    LANGUAGES.forEach((lang) =>
+      expect(
+        APP_TRANSLATIONS.featureRequest.emailPrivacyNote[lang],
+      ).toBeTruthy(),
+    );
   });
 
   it("no longer holds the strings no form shows", () => {

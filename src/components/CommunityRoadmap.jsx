@@ -18,6 +18,8 @@ import changelogData from "../data/changelog.json";
 import { SQUASHED_BUGS } from "../data/squashedBugs";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
 import { useLanguage } from "../contexts/LanguageContext";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
+import EmailPreview from "./common/EmailPreview";
 
 // ============================================
 // CONFIGURATION
@@ -400,11 +402,15 @@ const PrivacyNoticeBox = () => (
             ✅ <strong>Nothing else</strong> is added for you
           </li>
           <li className="pt-2 border-t border-amber-200 dark:border-amber-600">
-            ❌ <strong>NO</strong> personal information, device data, or
-            browsing history
+            ❌ <strong>NO</strong> device data or browsing history
           </li>
           <li>
             ❌ <strong>NO</strong> connection to your claims or medical data
+          </li>
+          <li>
+            ⚠️ <strong>Please do not type personal details.</strong> Numbers
+            like Social Security and phone are removed from the text, but names
+            are not.
           </li>
         </ul>
         <p className="text-xs text-amber-600 dark:text-amber-400 mt-3 italic">
@@ -539,7 +545,7 @@ const SubmitFeatureForm = ({ onCancel }) => {
   const ready =
     formData.title.trim().length >= MIN_TITLE_CHARS &&
     formData.description.trim().length >= MIN_DESCRIPTION_CHARS;
-  const email = buildIdeaEmail(formData);
+  const email = prepareFeedbackEmail(buildIdeaEmail(formData));
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border-2 border-purple-300 dark:border-purple-700 p-6 shadow-lg">
@@ -550,6 +556,14 @@ const SubmitFeatureForm = ({ onCancel }) => {
         categories={categories}
       />
       <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-4">
+        {ready && (
+          <EmailPreview
+            kind="message"
+            subject={email.subject}
+            body={email.body}
+            bodyHeight="h-48"
+          />
+        )}
         <FeedbackEmailActions
           subject={email.subject}
           body={email.body}

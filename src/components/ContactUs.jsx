@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { FEEDBACK_EMAIL } from "../utils/feedbackEmail";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import EmailPreview from "./common/EmailPreview";
 
 const DEFAULT_SUBJECT = "Contact from Vet-Rate.org";
 
-function buildContactBody({ name, email, message }) {
+function buildContactBody({ name, message }) {
   const lines = [];
-  if (name.trim()) lines.push(`Name: ${name.trim()}`);
-  if (email.trim()) lines.push(`Email: ${email.trim()}`);
-  if (lines.length > 0) lines.push("");
+  if (name.trim()) lines.push(`Name: ${name.trim()}`, "");
   lines.push("Message:", message.trim());
   return lines.join("\n");
 }
@@ -157,32 +157,49 @@ const ContactUsFormFields = ({ formData, handleChange, t }) => (
   </>
 );
 
-const ContactUsForm = ({ formData, handleChange, t }) => (
-  <div className="space-y-4">
-    <ContactUsFormFields
-      formData={formData}
-      handleChange={handleChange}
-      t={t}
-    />
+const ContactUsForm = ({ formData, handleChange, t }) => {
+  const ready = formData.message.trim() !== "";
+  const mail = prepareFeedbackEmail({
+    subject: formData.subject.trim() || DEFAULT_SUBJECT,
+    body: buildContactBody(formData),
+    replyEmail: formData.email,
+  });
+  return (
+    <div className="space-y-4">
+      <ContactUsFormFields
+        formData={formData}
+        handleChange={handleChange}
+        t={t}
+      />
 
-    <div className="bg-blue-50 border-l-4 border-blue-500 p-4">
-      <p className="text-sm text-blue-800">
-        <strong>{t("contactUs", "noteLabel")}:</strong>{" "}
-        {t("contactUs", "noteText")}{" "}
-        <a href={`mailto:${FEEDBACK_EMAIL}`} className="underline">
-          {FEEDBACK_EMAIL}
-        </a>
-      </p>
+      <div className="bg-blue-50 border-l-4 border-blue-500 p-4">
+        <p className="text-sm text-blue-800">
+          <strong>{t("contactUs", "noteLabel")}:</strong>{" "}
+          {t("contactUs", "noteText")}{" "}
+          <a href={`mailto:${FEEDBACK_EMAIL}`} className="underline">
+            {FEEDBACK_EMAIL}
+          </a>
+        </p>
+      </div>
+
+      {ready && (
+        <EmailPreview
+          kind="message"
+          subject={mail.subject}
+          body={mail.body}
+          bodyHeight="h-48"
+        />
+      )}
+
+      <FeedbackEmailActions
+        subject={mail.subject}
+        body={mail.body}
+        disabled={!ready}
+        disabledHint={t("feedbackEmail", "hintContact")}
+      />
     </div>
-
-    <FeedbackEmailActions
-      subject={formData.subject.trim() || DEFAULT_SUBJECT}
-      body={buildContactBody(formData)}
-      disabled={formData.message.trim() === ""}
-      disabledHint={t("feedbackEmail", "hintContact")}
-    />
-  </div>
-);
+  );
+};
 
 const ContactUsOtherWays = ({ t }) => (
   <section className="mt-8 pt-6 border-t border-gray-200">
@@ -196,7 +213,7 @@ const ContactUsOtherWays = ({ t }) => (
           href="https://github.com/ajohnsonnow/vet-rate-org"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-700 underline hover:no-underline"
         >
           github.com/ajohnsonnow/vet-rate-org
         </a>
@@ -208,7 +225,7 @@ const ContactUsOtherWays = ({ t }) => (
           href="https://github.com/ajohnsonnow/vet-rate-org/issues"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-700 underline hover:no-underline"
         >
           {t("contactUs", "githubIssuesPage")}
         </a>

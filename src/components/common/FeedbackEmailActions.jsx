@@ -10,7 +10,7 @@ import {
 const BUTTON =
   "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-5 py-2 text-base font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-blue-500";
 const PRIMARY = `${BUTTON} bg-blue-700 text-white hover:bg-blue-800`;
-const SECONDARY = `${BUTTON} border border-gray-400 bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`;
+const SECONDARY = `${BUTTON} border border-gray-400 bg-white text-gray-900 hover:bg-slate-200 hover:underline dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-slate-700`;
 const DISABLED = `${BUTTON} cursor-not-allowed bg-gray-300 text-gray-600`;
 
 const STATUS_KEYS = {

@@ -12,18 +12,12 @@
 
 import { useState, useEffect } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { getSystemInfo } from "../utils/bugReportUtils";
-import {
-  saveFeatureRequest,
-  generateFeatureId,
-  saveFeatureToLocalStorage,
-} from "../utils/featureRequestStorage";
+import { generateFeatureId } from "../utils/featureRequestStorage";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
 import EmailPreview from "./common/EmailPreview";
-import { emailSubject, wellFormed } from "../utils/feedbackEmail";
-import { scrubText } from "../utils/piiScrubber";
+import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 
 // Feature request categories - keys for translation
 const FEATURE_CATEGORY_KEYS = [
@@ -46,12 +40,6 @@ const PRIORITY_EMOJIS = {
   MEDIUM: "💡",
   LOW: "💭",
 };
-const PRIORITY_VALUES = {
-  CRITICAL: "critical",
-  HIGH: "high",
-  MEDIUM: "medium",
-  LOW: "low",
-};
 
 // Modules for context - keys for translation
 const APP_MODULE_KEYS = [
@@ -72,44 +60,6 @@ function _charCountClass(length, minLength) {
   if (length >= minLength) return "text-green-600 dark:text-green-400";
   if (length > 0) return "text-red-500 dark:text-red-400";
   return "text-gray-500 dark:text-gray-400";
-}
-
-async function _saveFeatureRequestLocally(featureId, formData) {
-  const systemInfo = getSystemInfo();
-  try {
-    await saveFeatureRequest({
-      request_id: featureId,
-      priority: PRIORITY_VALUES[formData.priority] || "medium",
-      category: formData.category,
-      module: formData.module,
-      title: formData.title,
-      description: formData.description,
-      problemSolved: formData.problemSolved,
-      proposedSolution: formData.proposedSolution,
-      alternativesConsidered: formData.alternativesConsidered,
-      additionalContext: formData.additionalContext,
-      veteranEmail: formData.veteranEmail || null,
-      systemInfo,
-    });
-
-    // eslint-disable-next-line no-console
-    console.log(`✅ Feature request ${featureId} saved to My Tickets`);
-  } catch (storageError) {
-    // Fallback to localStorage if IndexedDB fails
-    console.warn(
-      "IndexedDB save failed, using localStorage fallback:",
-      storageError,
-    );
-    saveFeatureToLocalStorage({
-      request_id: featureId,
-      priority: PRIORITY_VALUES[formData.priority],
-      category: formData.category,
-      module: formData.module,
-      title: formData.title,
-      description: formData.description,
-      created_at: new Date().toISOString(),
-    });
-  }
 }
 
 function _isValidEmail(email) {
@@ -170,11 +120,7 @@ function _formatFeatureRequest(formData, featureId, t) {
     "Additional context:",
     formData.additionalContext || t("common", "none"),
   ];
-  const text = scrubText(wellFormed(lines.join("\n")));
-  // The reply address is typed on purpose so the developer can answer, so it
-  // is added after the scrub that would otherwise remove it.
-  const reply = formData.veteranEmail.trim();
-  return reply ? `${text}\n\nReply email: ${reply}` : text;
+  return lines.join("\n");
 }
 
 function _requestSubject(formData, featureId, t) {
@@ -182,9 +128,8 @@ function _requestSubject(formData, featureId, t) {
   if (formData.priority) {
     parts.push(t("featureRequest", `priority${formData.priority}Label`), "-");
   }
-  // The title is the veteran's own words, so it is scrubbed like the text.
-  parts.push(scrubText(formData.title.trim()));
-  return emailSubject(parts.join(" "));
+  parts.push(formData.title.trim());
+  return parts.join(" ");
 }
 
 function _computeFeatureRequestDerivedState(step, formData, emailError, t) {
@@ -661,27 +606,6 @@ function FeatureRequestPrivacySection({
         <span>🔒</span> {t("featureRequest", "privacyTrackingTitle")}
       </h4>
 
-      {/* Save to My Tickets */}
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={formData.saveToMyTickets}
-          onChange={(e) =>
-            handleInputChange("saveToMyTickets", e.target.checked)
-          }
-          className="mt-1 w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
-        />
-        <div>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            {t("featureRequest", "saveToMyTicketsLabel")}
-          </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t("featureRequest", "saveToMyTicketsDesc")}
-          </p>
-        </div>
-      </label>
-
       {/* Optional Email */}
       <div>
         <label
@@ -806,27 +730,12 @@ function FeatureRequestRoadmapCta({ onClose, onOpenRoadmap }) {
   );
 }
 
-function FeatureRequestReviewView({
-  t,
-  generatedReport,
-  subject,
-  onOpenEmail,
-  onClose,
-  onOpenRoadmap,
-}) {
+function FeatureRequestReviewView({ email, onClose, onOpenRoadmap }) {
   return (
     <>
-      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-        {t("feedbackEmail", "requestIntro")}
-      </p>
+      <EmailPreview kind="request" subject={email.subject} body={email.body} />
 
-      <EmailPreview subject={subject} body={generatedReport} />
-
-      <FeedbackEmailActions
-        subject={subject}
-        body={generatedReport}
-        onOpen={onOpenEmail}
-      />
+      <FeedbackEmailActions subject={email.subject} body={email.body} />
 
       <FeatureRequestRoadmapCta
         onClose={onClose}
@@ -836,23 +745,12 @@ function FeatureRequestReviewView({
   );
 }
 
-function FeatureRequestStep3({
-  step,
-  t,
-  generatedReport,
-  subject,
-  onOpenEmail,
-  onClose,
-  onOpenRoadmap,
-}) {
-  if (step !== 3) return null;
+function FeatureRequestStep3({ step, email, onClose, onOpenRoadmap }) {
+  if (step !== 3 || !email) return null;
   return (
     <div className="space-y-4">
       <FeatureRequestReviewView
-        t={t}
-        generatedReport={generatedReport}
-        subject={subject}
-        onOpenEmail={onOpenEmail}
+        email={email}
         onClose={onClose}
         onOpenRoadmap={onOpenRoadmap}
       />
@@ -868,12 +766,10 @@ function FeatureRequestModal({ s }) {
     setStep,
     formData,
     emailError,
-    generatedReport,
-    subject,
+    email,
     t,
     handleInputChange,
     handleGenerateReport,
-    handleOpenEmail,
     backButtonHandler,
     backButtonLabel,
     canProceedStep2,
@@ -921,10 +817,7 @@ function FeatureRequestModal({ s }) {
 
       <FeatureRequestStep3
         step={step}
-        t={t}
-        generatedReport={generatedReport}
-        subject={subject}
-        onOpenEmail={handleOpenEmail}
+        email={email}
         onClose={onClose}
         onOpenRoadmap={onOpenRoadmap}
       />
@@ -936,7 +829,7 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
   const { t } = useLanguage();
 
   const [step, setStep] = useState(1);
-  const [generatedReport, setGeneratedReport] = useState("");
+  const [email, setEmail] = useState(null);
   const [featureId, setFeatureId] = useState("");
   const [emailError, setEmailError] = useState("");
 
@@ -951,7 +844,6 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
     proposedSolution: "",
     alternativesConsidered: "",
     additionalContext: "",
-    saveToMyTickets: true, // Save to My Packet for tracking
     veteranEmail: "", // Optional email for follow-up
   });
 
@@ -964,15 +856,14 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
     _updateFormField(field, value, { setFormData, setEmailError, t });
 
   const handleGenerateReport = () => {
-    setGeneratedReport(_formatFeatureRequest(formData, featureId, t));
+    setEmail(
+      prepareFeedbackEmail({
+        subject: _requestSubject(formData, featureId, t),
+        body: _formatFeatureRequest(formData, featureId, t),
+        replyEmail: formData.veteranEmail,
+      }),
+    );
     setStep(3);
-  };
-
-  // Saved again on every open, under the same ID, so My Tickets holds the
-  // version the email was opened with after a trip back to edit.
-  const handleOpenEmail = () => {
-    if (!formData.saveToMyTickets) return;
-    _saveFeatureRequestLocally(featureId, formData);
   };
 
   const derived = _computeFeatureRequestDerivedState(
@@ -994,12 +885,10 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
         setStep,
         formData,
         emailError,
-        generatedReport,
-        subject: _requestSubject(formData, featureId, t),
+        email,
         t,
         handleInputChange,
         handleGenerateReport,
-        handleOpenEmail,
         backButtonHandler,
         backButtonLabel: derived.backButtonLabel,
         canProceedStep2: derived.canProceedStep2,
