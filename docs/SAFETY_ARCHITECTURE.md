@@ -48,9 +48,9 @@ Ordinary claim wording ("giving up my appeal") does neither.
 - Text 838255, online chat, the overseas numbers and TTY instructions
 - A button, "I'm safe, go back to what I was doing". What the veteran typed is still there.
 
-One Escape does not close the page, so that three quick Escapes always leave the site.
+One Escape does not close the page, so that three quick Escapes always leave the site. The page ends the guided tour, which would otherwise lie over it.
 
-**The 988 card** (`src/components/CrisisCard.jsx`) appears inside the tool, next to the text. **The 988 notice** (`src/features/crisis/CrisisNotice.jsx`) is used where a tool has no card of its own, and for uploaded documents. It is placed inside the open dialog, so it can be read by a screen reader and reached with the Tab key, and it can be dismissed.
+**The 988 card** (`src/components/CrisisCard.jsx`) appears inside the tool, next to the text. **The 988 notice** (`src/features/crisis/CrisisNotice.jsx`) is used where a tool has no card of its own, and for uploaded documents. It is placed inside the dialog painted on top, or the open step of the guided tour, so it can be read by a screen reader and reached with the Tab key, and it can be dismissed.
 
 #### Integration Points
 

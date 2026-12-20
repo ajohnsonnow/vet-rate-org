@@ -5,13 +5,32 @@ import { useLanguage } from "../../contexts/LanguageContext";
 
 const LINK = "inline-flex min-h-[44px] items-center font-semibold underline";
 
-/** The panel the veteran is working in: the top dialog, or the docked chat. */
+/** The z-index that decides what `el` is painted over: its outermost one. */
+function layerOf(el) {
+  let layer = 0;
+  for (let node = el; node; node = node.parentElement) {
+    const own = Number.parseInt(getComputedStyle(node).zIndex, 10);
+    if (!Number.isNaN(own)) layer = own;
+  }
+  return layer;
+}
+
+const TOUR = ".driver-popover";
+
+/**
+ * The panel the veteran is working in: the dialog or guided-tour step painted
+ * on top, or the docked chat. While the tour runs, nothing outside its step
+ * can be clicked.
+ */
 function panelInFront() {
-  const dialogs = document.querySelectorAll('[aria-modal="true"]');
+  let front = null;
+  let frontLayer = -Infinity;
+  for (const el of document.querySelectorAll(`[aria-modal="true"], ${TOUR}`)) {
+    const layer = layerOf(el);
+    if (layer >= frontLayer) [front, frontLayer] = [el, layer];
+  }
   return (
-    dialogs[dialogs.length - 1] ||
-    document.querySelector("[data-docked-assistant]") ||
-    document.body
+    front || document.querySelector("[data-docked-assistant]") || document.body
   );
 }
 
@@ -37,18 +56,23 @@ export default function CrisisNotice({ onDismiss }) {
   return createPortal(<NoticeBar panel={panel} onDismiss={onDismiss} />, panel);
 }
 
+// A column panel makes room for the notice, so it covers none of the tool's
+// own buttons. On a very short screen there is no room to make, so it lies
+// over the foot of the panel. index.css makes the room in a tour step.
+// Anywhere else it is fixed to the bottom of the screen, above the assistant
+// button (z-index 100001), which sits there too.
+function placementIn(panel) {
+  if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
+  if (panel.classList.contains("flex-col")) {
+    return "relative z-10 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0";
+  }
+  return "fixed inset-x-0 bottom-0 z-[100002]";
+}
+
 function NoticeBar({ panel, onDismiss }) {
   const { t } = useLanguage();
   const { phone, text, chat } = CRISIS_RESOURCES;
   const cameFrom = useRef(null);
-
-  // A column panel makes room for the notice, so it covers none of the tool's
-  // own buttons. On a very short screen there is no room to make, so it lies
-  // over the foot of the panel. Anywhere else it is fixed to the bottom of the
-  // screen, above the assistant button (z-index 100001), which sits there too.
-  const placement = panel.classList.contains("flex-col")
-    ? "relative z-10 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0"
-    : "fixed inset-x-0 bottom-0 z-[100002]";
 
   const handleDismiss = () => {
     const back = document.contains(cameFrom.current)
@@ -67,7 +91,7 @@ function NoticeBar({ panel, onDismiss }) {
           cameFrom.current = e.relatedTarget;
         }
       }}
-      className={`${placement} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
+      className={`${placementIn(panel)} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
     >
       <Announcement
         words={`${t("crisis", "youAreNotAlone")} ${t("crisis", "message")}`}

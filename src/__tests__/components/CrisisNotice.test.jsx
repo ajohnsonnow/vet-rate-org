@@ -122,6 +122,32 @@ describe("the 988 notice with a tool open", () => {
   });
 });
 
+describe("the 988 notice with two dialogs open", () => {
+  const Dialogs = ({ first, last }) => (
+    <LanguageProvider>
+      <CrisisListener />
+      <ResponsiveModal isOpen onClose={() => {}} title="First" zIndex={first}>
+        <p>First in the page</p>
+      </ResponsiveModal>
+      <ResponsiveModal isOpen onClose={() => {}} title="Last" zIndex={last}>
+        <p>Last in the page</p>
+      </ResponsiveModal>
+    </LanguageProvider>
+  );
+
+  it.each([
+    ["the first, painted on top", 80, 50, "First"],
+    ["the last, painted on top", 50, 80, "Last"],
+    ["the last, on a tie", 50, 50, "Last"],
+  ])("goes into %s", async (_, first, last, name) => {
+    render(<Dialogs first={first} last={last} />);
+    showNotice();
+    await waitFor(() =>
+      expect(screen.getByRole("dialog", { name })).toContainElement(notice()),
+    );
+  });
+});
+
 describe("the 988 notice and the crisis page", () => {
   it("gives way to the page and comes back after it", async () => {
     render(<Tool />);

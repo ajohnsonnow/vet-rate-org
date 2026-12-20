@@ -2,6 +2,11 @@ import { useState, useEffect } from "react";
 import CrisisModal from "../../components/CrisisModal";
 import CrisisNotice from "./CrisisNotice";
 
+// The guided tour is painted over the crisis page and holds the mouse and the
+// Tab key, so it has to end first. It can be started again from the manual.
+const endTour = () =>
+  document.querySelector(".driver-popover-close-btn")?.click();
+
 /**
  * Safety-critical crisis interception surface. Mounts globally and listens for:
  *  - `vetrate:crisis` - opens the BLOCKING <CrisisModal> (live user input that
@@ -24,6 +29,7 @@ export default function CrisisListener() {
     const handler = (event) => {
       const { severity: s, source } = event.detail || {};
       console.warn("🚨 Crisis detected:", { severity: s, source });
+      endTour();
       setSeverity(s || "high");
       setOpen(true);
     };

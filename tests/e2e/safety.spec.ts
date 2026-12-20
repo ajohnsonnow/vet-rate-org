@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { dismissDisclaimer } from "./helpers";
 
 const APP_VERSION: string = JSON.parse(
@@ -163,6 +163,124 @@ test.describe("The bug report tip on a phone", () => {
     for (const link of await notice.getByRole("link").all()) {
       await link.click({ trial: true });
     }
+  });
+});
+
+// The branch picker is painted over What's New, but comes before it in the page.
+test.describe("The 988 notice on a first visit, on a short phone", () => {
+  test.use({ viewport: { width: 390, height: 600 } });
+
+  const showNotice = (page: Page) =>
+    page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+    );
+  const canUse = async (control: Locator) => {
+    await expect(control).toBeInViewport({ ratio: 1 });
+    await control.click({ trial: true, timeout: 5_000 });
+  };
+
+  async function asNewVeteran(page: Page, seen: Record<string, string>) {
+    await page.addInitScript((entries) => {
+      localStorage.setItem("vet-rate-tos-accepted", "true");
+      localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+      for (const [key, value] of Object.entries(entries)) {
+        localStorage.setItem(key, value);
+      }
+    }, seen);
+    await page.goto("/");
+  }
+
+  test("is in the branch picker, then in What's New", async ({ page }) => {
+    await asNewVeteran(page, {});
+    const picker = page.locator('[aria-labelledby="affiliation-prompt-title"]');
+    const whatsNew = page.locator('[aria-labelledby="whats-new-title"]');
+    await expect(picker).toBeVisible();
+    await expect(whatsNew).toBeVisible();
+    await showNotice(page);
+
+    const inPicker = picker.getByRole("region", {
+      name: "Veterans Crisis Line",
+    });
+    await expect(inPicker).toBeVisible();
+    await canUse(inPicker.getByRole("link", { name: /^Dial 988/ }));
+
+    await inPicker
+      .getByRole("button", { name: "Dismiss crisis resources" })
+      .click();
+    await picker.getByRole("button", { name: "Skip" }).click();
+    await expect(picker).toHaveCount(0);
+    await showNotice(page);
+    const inWhatsNew = whatsNew.getByRole("region", {
+      name: "Veterans Crisis Line",
+    });
+    await canUse(inWhatsNew.getByRole("link", { name: /^Dial 988/ }));
+  });
+
+  const startTour = async (page: Page) => {
+    await asNewVeteran(page, {
+      vet_rate_last_seen_version: APP_VERSION,
+      "vetrate_affiliation-prompt-seen": "true",
+    });
+    const tour = page.locator(".driver-popover");
+    await expect(tour).toBeVisible({ timeout: 20_000 });
+    return tour;
+  };
+
+  test("and the tour's buttons can both be used at every step", async ({
+    page,
+  }) => {
+    const tour = await startTour(page);
+    await showNotice(page);
+    const notice = page.getByRole("region", { name: "Veterans Crisis Line" });
+    const next = tour.locator(".driver-popover-next-btn");
+    const title = tour.locator(".driver-popover-title");
+
+    for (let step = 1; ; step++) {
+      await canUse(notice.getByRole("link", { name: /^Dial 988/ }));
+      await canUse(notice.getByRole("link", { name: /^Text/ }));
+      await canUse(
+        notice.getByRole("button", { name: "Dismiss crisis resources" }),
+      );
+      await canUse(tour.locator(".driver-popover-close-btn"));
+      await canUse(next);
+      if (step > 1) await canUse(tour.locator(".driver-popover-prev-btn"));
+      if (step === 9) break;
+      const before = await title.innerText();
+      await next.click();
+      await expect(title).not.toHaveText(before);
+    }
+
+    const dismiss = notice.getByRole("button", {
+      name: "Dismiss crisis resources",
+    });
+    await next.focus();
+    await expect(async () => {
+      await page.keyboard.press("Tab");
+      await expect(dismiss).toBeFocused({ timeout: 50 });
+    }).toPass();
+    await page.keyboard.press("Enter");
+    await expect(notice).toHaveCount(0);
+    await canUse(next);
+  });
+
+  test("the crisis page ends the tour and can be used", async ({ page }) => {
+    const tour = await startTour(page);
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("vetrate:crisis")),
+    );
+    const crisis = crisisPage(page);
+    await expect(crisis).toBeVisible();
+    await expect(tour).toHaveCount(0);
+    await canUse(
+      crisis.getByRole("button", { name: "Call Veterans Crisis Line" }),
+    );
+    const text = crisis.getByRole("link", { name: /^Text Veterans/ });
+    await expect(async () => {
+      await page.keyboard.press("Tab");
+      await expect(text).toBeFocused({ timeout: 50 });
+    }).toPass();
+    await crisis.getByRole("button", { name: /^I'm safe, go back/ }).click();
+    await expect(crisis).toBeHidden();
   });
 });
 
