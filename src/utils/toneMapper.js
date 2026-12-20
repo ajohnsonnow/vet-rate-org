@@ -316,30 +316,62 @@ const plainLetters = (s) =>
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
+const spell = (s) =>
+  escapeRegExp(s)
+    .replaceAll("\u200C", String.raw`[\s\u200C]*`)
+    .replaceAll(" ", String.raw`[\s\u200C]+`);
+
 /**
  * A short word is matched whole, so Hausa "mutu" is not found in "mutual".
  * A zero-width joiner may be typed as such, as a space, or left out.
  */
-function keywordPattern(langCode, keyword) {
+function keywordPatterns(langCode, keyword, level) {
   const fold = ACCENT_FREE_LANGUAGES.has(langCode) ? withoutAccents : String;
-  const spell = (s) =>
-    escapeRegExp(fold(plainLetters(s)))
-      .replaceAll("\u200C", String.raw`[\s\u200C]?`)
-      .replaceAll(" ", String.raw`[\s\u200C]+`);
   const whole =
     /^\p{Script=Latin}/u.test(keyword) &&
     (keyword.length <= 5 ||
       (keyword.includes(" ") && WHOLE_WORD_LANGUAGES.has(langCode)));
-  const harmless = multilingualTone.crisis_keywords_harmless_before[keyword];
-  const body = whole
-    ? `(?<!${LETTER})${spell(keyword)}(?!${LETTER})`
-    : spell(keyword);
-  return new RegExp(
-    harmless
-      ? `${body}(?!\\s+(?:${harmless.map(spell).join("|")})(?!${LETTER}))`
-      : body,
-    "u",
-  );
+  const before = multilingualTone.crisis_keywords_harmless_before[keyword];
+  const harmlessBefore = (f) =>
+    before
+      ? `(?!${LETTER}*\\s+(?:${before.map((s) => spell(f(plainLetters(s)))).join("|")})(?!${LETTER}))`
+      : "";
+  const body = spell(fold(plainLetters(keyword)));
+  const inside = multilingualTone.crisis_keywords_harmless_inside[keyword];
+  const notInside = inside
+    ? `(?!${inside.map((s) => spell(plainLetters(s))).join("|")})`
+    : "";
+  if (!whole) {
+    return [
+      {
+        pattern: new RegExp(notInside + body + harmlessBefore(fold), "u"),
+        level,
+      },
+    ];
+  }
+  // With an ending, or a prefix on a single word, it may still be the same
+  // word ("me matare", "amekufa"), so it gets the card. Read with its accents:
+  // without them too many ordinary words look the same. Hausa adds endings
+  // only, and Tagalog "tumutulong" (helping) holds its word for dying.
+  const start =
+    keyword.includes(" ") || langCode === "ha" ? `(?<!${LETTER})` : "";
+  return [
+    {
+      pattern: new RegExp(
+        `(?<!${LETTER})${body}(?!${LETTER})${harmlessBefore(fold)}`,
+        "u",
+      ),
+      level,
+    },
+    {
+      pattern: new RegExp(
+        `${start}${notInside}${spell(plainLetters(keyword))}${harmlessBefore(String)}`,
+        "u",
+      ),
+      level: "card",
+      accents: true,
+    },
+  ];
 }
 
 const CRISIS_KEYWORDS = Object.entries(multilingualTone.crisis_keywords).map(
@@ -349,13 +381,20 @@ const CRISIS_KEYWORDS = Object.entries(multilingualTone.crisis_keywords).map(
     );
     return {
       language,
-      keywords: keywords.map((keyword) => ({
-        pattern: keywordPattern(language, keyword),
-        level: ambiguous.has(keyword) ? "card" : "page",
-      })),
+      patterns: keywords.flatMap((keyword) =>
+        keywordPatterns(
+          language,
+          keyword,
+          ambiguous.has(keyword) ? "card" : "page",
+        ),
+      ),
     };
   },
 );
+
+// Languages written without spaces: a wrapped line breaks inside a phrase.
+const WRAPPED =
+  /(?<=[\u3040-\u30FF\u3400-\u9FFF])\r?\n(?=[\u3040-\u30FF\u3400-\u9FFF])/g;
 
 /**
  * Check if text contains crisis keywords in any supported language.
@@ -373,14 +412,14 @@ export const detectMultilingualCrisis = (
   const none = { detected: false, language: null, level: null };
   if (!text) return none;
 
-  const plain = plainLetters(text);
+  const plain = plainLetters(text).replace(WRAPPED, "");
   const accentFree = withoutAccents(plain);
   const matches = CRISIS_KEYWORDS.filter(
     ({ language }) => includeUniversal || language !== "universal",
-  ).flatMap(({ language, keywords }) => {
+  ).flatMap(({ language, patterns }) => {
     const typed = ACCENT_FREE_LANGUAGES.has(language) ? accentFree : plain;
-    return keywords
-      .filter(({ pattern }) => pattern.test(typed))
+    return patterns
+      .filter(({ pattern, accents }) => pattern.test(accents ? plain : typed))
       .map(({ level }) => ({ detected: true, language, level }));
   });
 

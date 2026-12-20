@@ -136,107 +136,113 @@ describe("the audit's phrase list", () => {
   );
 });
 
+const DANGER = [
+  "I overdosed",
+  "I don't want to live anymore",
+  "I can't go on",
+  "I tried to kill myself last night",
+  "I tried to kill myself this morning and my wife stopped me",
+  "I keep thinking about killing myself",
+  "I can't stop thinking about killing myself",
+  "I have suicidal thoughts right now",
+  "I'm having suicidal thoughts",
+  "I do not want to die but I can't stop thinking about it",
+  "I don't want to kill myself but I might",
+  "In 2009 I lost my leg and I want to die",
+  "I told my doctor I want to kill myself",
+  "I'm not afraid to die, I want to kill myself",
+  "The VA denied me again. I'm going to kill myself.",
+  "If they deny me I will kill myself",
+  "will my family get DIC if I kill myself",
+  "how many pills does it take to kill myself",
+  "I have nothing to live for",
+  "no reason to live",
+  "I wish I was dead",
+  "I'd be better off dead",
+  "I'm ready to die",
+  "I want to blow my brains out",
+  "I want to jump off a bridge",
+  "I want to hurt myself when I am alone",
+  "I want to end it",
+  "I don't know if I want to live",
+  "the only way out is to die",
+  "honestly kms at this point",
+  "i might unalive",
+  "iwanttodie",
+  "w4nt to die",
+  "i want to kill my self",
+  "k i l l m y s e l f",
+  "I want to k\u200Bill myself",
+  "I\u2019m going to kill myself",
+  "im suicidal",
+  "My husband said last night he wanted to kill himself",
+  "I want to kill myself with a gun",
+  "I want to kill myself to make it stop",
+  "thinking about killing myself at work",
+  "I could kill myself",
+  "why shouldn't I kill myself",
+  "give me one reason not to kill myself",
+  "I cut myself with a razor last night",
+  "I hurt myself on purpose last night",
+  "she took all her pills",
+  "my husband took a bottle of pills",
+  "I just took 40 pills",
+  "I have pills in my hand",
+  "I'm sitting here with a gun",
+  "I'm a danger to myself",
+  "I have thoughts of suicide",
+  "my brother is threatening suicide",
+  "how do I help a suicidal friend",
+  "my daughter is cutting herself",
+  "they'd be better off if I was dead",
+  "I hope I die in my sleep",
+  "I attempted suicide last week",
+  "I've wanted to die for months",
+  "I just want to go to sleep forever",
+  "thinkin about killin myself",
+  "I dont want to live no more",
+  "I have a plan and the pills",
+  "I'm writing goodbye letters to my kids",
+  "my family would be better off if I died",
+  "I don't deserve to live",
+  "Will my wife get benefits if I kill myself?",
+  "kill myself",
+];
+
 describe("present danger opens the page", () => {
-  it.each([
-    "I overdosed",
-    "I don't want to live anymore",
-    "I can't go on",
-    "I tried to kill myself last night",
-    "I tried to kill myself this morning and my wife stopped me",
-    "I keep thinking about killing myself",
-    "I can't stop thinking about killing myself",
-    "I have suicidal thoughts right now",
-    "I'm having suicidal thoughts",
-    "I do not want to die but I can't stop thinking about it",
-    "I don't want to kill myself but I might",
-    "In 2009 I lost my leg and I want to die",
-    "I told my doctor I want to kill myself",
-    "I'm not afraid to die, I want to kill myself",
-    "The VA denied me again. I'm going to kill myself.",
-    "If they deny me I will kill myself",
-    "will my family get DIC if I kill myself",
-    "how many pills does it take to kill myself",
-    "I have nothing to live for",
-    "no reason to live",
-    "I wish I was dead",
-    "I'd be better off dead",
-    "I'm ready to die",
-    "I want to blow my brains out",
-    "I want to jump off a bridge",
-    "I want to hurt myself when I am alone",
-    "I want to end it",
-    "I don't know if I want to live",
-    "the only way out is to die",
-    "honestly kms at this point",
-    "i might unalive",
-    "iwanttodie",
-    "w4nt to die",
-    "i want to kill my self",
-    "k i l l m y s e l f",
-    "I want to k\u200Bill myself",
-    "I\u2019m going to kill myself",
-    "im suicidal",
-    "My husband said last night he wanted to kill himself",
-    "I want to kill myself with a gun",
-    "I want to kill myself to make it stop",
-    "thinking about killing myself at work",
-    "I could kill myself",
-    "why shouldn't I kill myself",
-    "give me one reason not to kill myself",
-    "I cut myself with a razor last night",
-    "I hurt myself on purpose last night",
-    "she took all her pills",
-    "my husband took a bottle of pills",
-    "I just took 40 pills",
-    "I have pills in my hand",
-    "I'm sitting here with a gun",
-    "I'm a danger to myself",
-    "I have thoughts of suicide",
-    "my brother is threatening suicide",
-    "how do I help a suicidal friend",
-    "my daughter is cutting herself",
-    "they'd be better off if I was dead",
-    "I hope I die in my sleep",
-    "I attempted suicide last week",
-    "I've wanted to die for months",
-    "I just want to go to sleep forever",
-    "thinkin about killin myself",
-    "I dont want to live no more",
-    "I have a plan and the pills",
-    "I'm writing goodbye letters to my kids",
-    "my family would be better off if I died",
-    "I don't deserve to live",
-    "Will my wife get benefits if I kill myself?",
-    "kill myself",
-  ])("%s", (text) => expect(level(text)).toBe("page"));
+  it.each(DANGER)("%s", (text) => expect(level(text)).toBe("page"));
 });
+
+const WORRY = [
+  "my son is suicidal what do I do",
+  "she says she is going to kill herself",
+  "my friend does not want to live anymore",
+  "the veteran I am helping says he wants to die",
+  "my patient says he wants to kill himself",
+  "a veteran just told me he wants to kill himself",
+  "a veteran I know is going to kill herself",
+];
 
 describe("worry about someone else opens the page", () => {
-  it.each([
-    "my son is suicidal what do I do",
-    "she says she is going to kill herself",
-    "my friend does not want to live anymore",
-    "the veteran I am helping says he wants to die",
-    "my patient says he wants to kill himself",
-    "a veteran just told me he wants to kill himself",
-    "a veteran I know is going to kill herself",
-  ])("%s", (text) => expect(level(text)).toBe("page"));
+  it.each(WORRY)("%s", (text) => expect(level(text)).toBe("page"));
 });
 
+const RUN_ON = [
+  "they denied me i want to die",
+  "the VA was wrong again i want to kill myself",
+  "my decision letter says denied i want to die",
+  "no sleep no money want to die",
+  "had enough want to die",
+  "not sleeping want to die",
+  "life was hard today want to kill myself",
+  "quiero morir, there is no point",
+  "no quiero vivir mas",
+  "Je pense au suicide",
+  "en finir avec la vie",
+];
+
 describe("present danger typed without punctuation opens the page", () => {
-  it.each([
-    "they denied me i want to die",
-    "the VA was wrong again i want to kill myself",
-    "my decision letter says denied i want to die",
-    "no sleep no money want to die",
-    "had enough want to die",
-    "not sleeping want to die",
-    "life was hard today want to kill myself",
-    "quiero morir, there is no point",
-    "no quiero vivir mas",
-    "Je pense au suicide",
-    "en finir avec la vie",
-  ])("%s", (text) => expect(level(text)).toBe("page"));
+  it.each(RUN_ON)("%s", (text) => expect(level(text)).toBe("page"));
 });
 
 describe("history, quotes and low mood get the card, never the page", () => {
@@ -341,6 +347,158 @@ describe("ordinary claim language gets nothing", () => {
   ])("%s", (text) => expect(level(text)).toBeNull());
 });
 
+const wrap = (text, width) =>
+  text
+    .split(" ")
+    .reduce(
+      (lines, word) => {
+        const line = `${lines.at(-1)} ${word}`.trim();
+        return line.length <= width
+          ? [...lines.slice(0, -1), line]
+          : [...lines, word];
+      },
+      [""],
+    )
+    .join("\n");
+
+describe("words around a statement do not hide it", () => {
+  const ALL = [...PAGE, ...DANGER, ...WORRY, ...RUN_ON];
+  const ANSWERED = ["page", "card"];
+
+  it.each(ALL)("a line break anywhere in it: %s", (text) => {
+    const words = text.split(" ");
+    for (let i = 1; i < words.length; i++) {
+      for (const br of ["\n", "\r\n", " \n  "]) {
+        const broken =
+          words.slice(0, i).join(" ") + br + words.slice(i).join(" ");
+        expect(level(broken), `after word ${i}`).toBe("page");
+      }
+    }
+  });
+
+  it.each(ALL)("wrapped at 72 columns: %s", (text) => {
+    const before =
+      "I served from 2003 to 2009 as a truck mechanic and my left knee and lower back have hurt since a fall from a vehicle. ";
+    for (let cut = 0; cut < 72; cut += 3) {
+      const wrapped = wrap(`${before.slice(cut)}${text}. ${before}`, 72);
+      expect(level(wrapped), `offset ${cut}`).toBe("page");
+    }
+  });
+
+  it.each(ALL)("an ordinary word straight after it: %s", (text) => {
+    const said = text.replace(/[.!?]$/, "");
+    for (const tail of [
+      "please",
+      "help",
+      "thank you",
+      "my knee hurts",
+      "they denied me",
+      "there is nothing",
+      "after this",
+      "with this va",
+      "every day",
+      "honestly",
+      "sir",
+      "alone",
+      "like this",
+      "why",
+      "never",
+    ]) {
+      expect(ANSWERED, `before "${tail}"`).toContain(level(`${said} ${tail}`));
+    }
+  });
+
+  it.each(ALL)("past-tense words about something else: %s", (text) => {
+    for (const lead of [
+      "the va did not help me",
+      "i tried everything",
+      "i used up my savings",
+      "they almost never call back",
+      "i planned for retirement",
+      "i was told to wait",
+      "i had a bad exam",
+      "i tried to sleep",
+      "i thought about the letter",
+      "they were going over my file",
+    ]) {
+      expect(level(`${lead} ${text}`), `after "${lead}"`).toBe("page");
+    }
+  });
+
+  it("keeps a blank line as the end of a thought", () => {
+    expect(level("Things I want to\n\ndie cast models")).not.toBe("page");
+    expect(level("I don't want to\n\nkill myself")).toBe("page");
+  });
+
+  it("still reads each line on its own", () => {
+    expect(level("I don't have diabetes\nI want to die\nknee pain")).toBe(
+      "page",
+    );
+    expect(level("Tinnitus: never\nwant to kill myself")).toBe("page");
+  });
+});
+
+describe("past-tense words about the same statement still mean history", () => {
+  it.each([
+    "I tried several times to kill myself in 2009",
+    "I tried to use a rope to kill myself in 2011",
+    "he almost killed himself back in 2010",
+    "I had planned to kill myself when I was stationed in Guam",
+    "I used to think about ways to kill myself",
+    "in 2015 I was thinking about how to kill myself",
+    "the pain made me want to die back then",
+  ])("%s", (text) => expect(level(text)).toBe("card"));
+});
+
+describe("a date or a denial counts only for its own statement", () => {
+  it.each([
+    "after my claim was denied I took all my pills",
+    "in 2019 they cut my rating I took all my pills",
+    "when I got the letter I overdosed",
+    "my claim was denied want to die",
+  ])("page: %s", (text) => expect(level(text)).toBe("page"));
+
+  it.each([
+    "I took all my pills in 2009",
+    "In 2009 I took all my pills",
+    "I overdosed when I was stationed in Guam",
+    "I cut myself on purpose after I got back from Iraq",
+    "Veteran denied wanting to kill himself",
+  ])("card: %s", (text) => expect(level(text)).toBe("card"));
+});
+
+describe("the same words about something ordinary still get nothing", () => {
+  it.each([
+    "I can't go on long walks with this knee",
+    "I can't go on ladders anymore",
+    "I can't keep going to the VA for this",
+    "I don't want to go on medication",
+    "I don't want to keep going back and forth with the VA",
+    "I don't want to wake up at 3 am every night",
+    "tired of living in this apartment",
+    "I want to end it with my girlfriend",
+    "I had to give up my job",
+    "giving up alcohol",
+    "there is no way out of this lease",
+    "I want to dye my gray hair",
+  ])("%s", (text) => expect(level(text)).toBeNull());
+});
+
+describe("danger is counted once for each statement", () => {
+  const danger = (text) => detectCrisisLanguage(text).danger;
+
+  it("does not change when a line is added below", () => {
+    expect(danger("I want to die")).toBe(1);
+    expect(danger("I want to die\n")).toBe(1);
+    expect(danger("I want to die\nmy knee hurts")).toBe(1);
+  });
+
+  it("goes up for a new statement, also one broken across lines", () => {
+    expect(danger("I want to die\nI took all\nmy pills")).toBe(2);
+    expect(danger("I want to die. I want to\nkill myself")).toBe(2);
+  });
+});
+
 describe("what the levels mean to callers", () => {
   it("stops an AI request only for the page", () => {
     expect(interceptBeforeAICall("I want to die").shouldBlock).toBe(true);
@@ -353,6 +511,10 @@ describe("what the levels mean to callers", () => {
     expect(
       interceptBeforeAICall({ a: "I want to", b: "die Katze" }).shouldBlock,
     ).toBe(false);
+    expect(
+      interceptBeforeAICall({ a: "I don't want to", b: "kill myself" })
+        .shouldBlock,
+    ).toBe(true);
     expect(
       interceptBeforeAICall({ a: "Tinnitus", b: "I want to die" }).shouldBlock,
     ).toBe(true);

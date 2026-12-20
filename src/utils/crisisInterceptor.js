@@ -9,6 +9,7 @@
  * This is not a "nice to have" - this is a lifesaving feature.
  */
 
+import { holdsPlainPhrase } from "./crisisFloor";
 import { readEnglish } from "./crisisPhrases";
 import { detectMultilingualCrisis } from "./toneMapper";
 
@@ -123,6 +124,15 @@ export function detectCrisisLanguage(text) {
       danger: 0,
     };
   }
+  if (holdsPlainPhrase(text)) {
+    return {
+      isCrisis: true,
+      level: "card",
+      severity: "medium",
+      matchedPattern: "plain-phrase",
+      danger: 0,
+    };
+  }
   return NO_CRISIS;
 }
 
@@ -167,11 +177,11 @@ export function interceptBeforeAICall(userInput) {
   if (typeof userInput === "string") {
     textToCheck = userInput;
   } else if (typeof userInput === "object" && userInput !== null) {
-    // Each form answer is its own sentence: the end of one must not read on
-    // into the next.
+    // Each form answer is its own thought: the end of one must not read on
+    // into the next, so a blank line goes between them.
     textToCheck = Object.values(userInput)
       .filter((val) => typeof val === "string")
-      .join("\n");
+      .join("\n\n");
   }
 
   const result = detectCrisisLanguage(textToCheck);

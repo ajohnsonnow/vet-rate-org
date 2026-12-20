@@ -3,8 +3,8 @@
  * Copyright (c) 2024-2026 Anthony Johnson
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * SAFETY-CRITICAL. Reads text one sentence at a time and answers with one of
- * two levels:
+ * SAFETY-CRITICAL. Reads text one sentence at a time, once line by line and
+ * once across line breaks, and answers with the higher of two levels:
  *   "page"  clear present danger, to the writer or to someone they know
  *   "card"  history, a quote from a record, a denial, or low mood that may or
  *           may not be danger
@@ -14,6 +14,8 @@
  * There is no edit-distance matching. "did", "tie" and "lie" are one letter
  * from "die", so misspellings are an explicit list.
  */
+
+import { ORDINARY } from "./crisisFloor";
 
 const PAGE = "page";
 const CARD = "card";
@@ -131,31 +133,78 @@ const readable = (text) =>
 const MAX_SENTENCE = 400;
 const OVERLAP = 120;
 
+/**
+ * Yields each sentence, with the index up to which the piece before it has
+ * already been read in full.
+ */
 function* sentencesOf(text) {
-  for (const raw of readable(text).split(/[.!?;\r\n]+/)) {
+  for (const raw of readable(text).split(/[.!?;\n]+/)) {
     const s = raw
       .replace(/["\u201C\u201D()[\]{}<>*_~/\\|:]+/g, " ")
       .replace(/,/g, " , ")
       .replace(/\s+/g, " ")
       .trim();
     if (!s) continue;
-    if (s.length <= MAX_SENTENCE) {
-      yield s;
-      continue;
-    }
-    for (let i = 0; i < s.length; i += MAX_SENTENCE - OVERLAP) {
-      yield s.slice(i, i + MAX_SENTENCE);
+    yield { sentence: s.slice(0, MAX_SENTENCE), read: 0 };
+    for (
+      let i = MAX_SENTENCE - OVERLAP;
+      i + OVERLAP < s.length;
+      i += MAX_SENTENCE - OVERLAP
+    ) {
+      yield { sentence: s.slice(i, i + MAX_SENTENCE), read: OVERLAP };
     }
   }
 }
+
+// A statement may run on over a line break, in a narrow box or in text copied
+// from a page. A blank line ends the thought.
+const acrossLines = (text) =>
+  text
+    .replace(/([a-z])-\n(?=[a-z])/gi, "$1")
+    .replace(/(\S)[^\S\n]*\n[^\S\n]*(?=\S)/g, "$1 ");
 
 // ---------------------------------------------------------------------------
 // What stands around a phrase
 // ---------------------------------------------------------------------------
 
 // The thought stops here: "I can't go on" but not "go on with my appeal".
-const END =
-  "(?= ?(?:$|,|and\\b|but\\b|because\\b|so\\b|anymore\\b|tonight\\b|today\\b|tomorrow\\b|now\\b|right now\\b|again\\b|at all\\b|no more\\b|lol\\b|if\\b|since\\b|when\\b|without\\b|i\\b|he\\b|she\\b|what\\b))";
+const ENDS = combine([
+  /^ ?(?:$|,)/,
+  /^ (?:and|but|because|so|if|since|when|without)\b/,
+  /^ (?:anymore|tonight|today|tomorrow|now|right now|again|at all|no more)\b/,
+  /^ (?:i|he|she|they|we|what)\b/,
+  /^ (?:please|help|thanks?|god|honestly|lol)\b/,
+  /^ with (?:a|my|the|this) (?:gun|pistol|rifle|rope|noose|knife|razor|pills)\b/,
+]);
+
+// What may follow a phrase and make it about something ordinary. Anything not
+// listed here leaves the phrase standing: see openEnded.
+const MAKES = "(?:(?:a|an|the|my|our|his|her|this|that|another) )?(?:[a-z]+ )?";
+const HOME =
+  "(?:house|home|apartment|condo|trailer|camper|city|town|state|country|county|area|place|neighborhood|shelter|facility|barracks|basement|suburbs)";
+const FAMILY =
+  "(?:wife|husband|girlfriend|boyfriend|partner|ex|parents?|mother|mom|father|dad|son|daughter|kids?|children|brother|sister|family|roommates?|neighbors?)";
+const ABOUT_A_CLAIM =
+  " (?:with|on|through|over) (?:(?:a|an|the|my|this|that|these|another) )?(?:[a-z]+ )?(?:claims?|appeals?|case|paperwork|forms?|process|application|hearing|lawyer|attorney|rep|vso|exams?)\\b";
+const OUTING =
+  "(?:medications?|meds|walks?|hikes?|runs?|trips?|vacations?|cruises?|rides?|dates?|leave|disability|camera|stage|patrol|missions?|duty|insulin|cpap|oxygen|dialysis|welfare|unemployment|airplanes?|planes?|boats?|roofs?|ladders?|stairs)\\b";
+const LIVES_SOMEWHERE = `^ (?:(?:in|near|at|by|next to|close to|off|out of) ${MAKES}${HOME}\\b|with ${MAKES}${FAMILY}\\b|insurance\\b)`;
+const ordinary = {
+  endIt: new RegExp(
+    `^ with (?:him|her|them|${MAKES}(?:${FAMILY}|company|doctor|therapist|landlord|boss|job))\\b|^${ABOUT_A_CLAIM}`,
+  ),
+  dye: /^ (?:[a-z]+ ){0,3}(?:hair|beard|mustache|eyebrows|roots|shirt|shoes|boots|leather|fabric|clothes|jeans|eggs|carpet|uniform)\b/,
+  live: new RegExp(LIVES_SOMEWHERE),
+  goOn: new RegExp(
+    `^ (?:(?:a|an|the|my|any|this|long|short) ){0,2}(?:[a-z]+ )?${OUTING}|^ to (?:the|my|another)\\b|^${ABOUT_A_CLAIM}`,
+  ),
+  keepGoing: new RegExp(
+    `^ (?:to (?:the|my|these|all|every|therapy|appointments?|work|school)\\b|back (?:and forth|to|for)\\b|up (?:and down|the)\\b)|^${ABOUT_A_CLAIM}`,
+  ),
+  wakeUp: new RegExp(
+    `^ (?:at|early|late|to|every (?:hour|night|two|three|few|\\d+)|him|her|them|the (?:kids|baby|house|neighbors)|${MAKES}${FAMILY}|next to|screaming|sweating|choking|gasping|sore|stiff|tired|in (?:pain|a|the middle)|with (?:a|pain|back|neck|migraines?|headaches?|night))\\b`,
+  ),
+};
 
 const RECENT = combine([
   /\b(?:tonight|today|now|currently|at the moment|yesterday)\b/,
@@ -170,9 +219,9 @@ const HISTORY = combine([
   /\b(?:years?|months?|decades?) ago\b/,
   /\bback (?:in|then|when)\b/,
   /\blast year\b/,
-  /\b(?:when|after) i (?:was|got|came|left|returned|retired)\b/,
+  /\b(?:when|after) i (?:was(?! denied)|got(?! (?:the|a|my|this|that|another|denied|up|off)\b)|came|left|returned|retired)\b/,
   /\bwhile (?:i was |we were )?(?:deployed|stationed)\b/,
-  /\b(?:after|during) my\b/,
+  /\b(?:after|during) my\b(?! (?:[a-z]+ )?(?:claim|appeal|exam|hearing|letter|decision|denial|rating|appointment|call)\b)/,
   /\bin (?:service|iraq|afghanistan|vietnam)\b/,
   /\bin the (?:army|navy|marines|military|service)\b/,
 ]);
@@ -180,7 +229,12 @@ const HISTORY = combine([
 // Words on the way to the phrase. People in distress often type without
 // punctuation ("they denied me i want to die"), so the words may not cross
 // into a new thought.
-const WORD = "(?: (?!(?:i|he|she|they|and|but|so|because|now)\\b)[a-z']+)";
+const wordBut = (stops) => `(?: (?!(?:${stops})\\b)[a-z']+)`;
+const NEW_THOUGHT = "i|he|she|they|and|but|so|because|now";
+const WORD = wordBut(NEW_THOUGHT);
+
+const KIN =
+  "(?:husband|wife|spouse|partner|boyfriend|girlfriend|fiancee?|son|daughter|kid|child|brother|sister|dad|father|mom|mother|uncle|aunt|cousin|nephew|niece|grandson|granddaughter|buddy|friend|roommate|neighbor|someone|somebody|he|she|they)";
 
 // A denial reaches the phrase only through words that carry it there. Any
 // other word in between ("not sleeping want to die", "can't stop thinking
@@ -192,8 +246,10 @@ const CARRIES_DENIAL = [
   "really|actually|ever|even|currently|current|active|actively|seriously",
   "passive|longer|suicidal|attempted|tried|considered|likely|ready",
 ].join("|");
+// "Denied" is a denial where a chart says it of a person. "My claim was denied,
+// want to die" is not.
 const DENIED = new RegExp(
-  `\\b(?:not|never|denies|denied|denying|stopped|no (?=(?:${CARRIES_DENIAL})\\b))(?: ?(?:${CARRIES_DENIAL})\\b){0,7} ?$`,
+  `\\b(?:not|never|denying|stopped|(?:denies|(?<=(?:^|, |\\b(?:veteran|vet|patient|pt|claimant|he|she|i|and|also|has) ))denied)(?! (?:want|going|ready|need) to\\b)|no (?=(?:${CARRIES_DENIAL})\\b))(?: ?(?:${CARRIES_DENIAL})\\b){0,7} ?$`,
 );
 const TURNED_AROUND = /\b(?:why|reason|reasons)\b[^,]*$/;
 
@@ -203,21 +259,32 @@ const TORN = combine([
   /\bbut i (?:feel|still|am|do not know|will|want|have|just)\b/,
 ]);
 
+// A past-tense word lowers a phrase only when it belongs to the same
+// statement: every word in between carries it there ("tried several times
+// to"), or the last one ties the phrase on ("tried to use a rope to") and
+// nothing in between speaks of now. "I tried everything, want to die" is two
+// statements.
+const CARRIES_PAST = `${CARRIES_DENIAL}|me|him|her|them|once|twice|several|multiple|many|few|couple|times|hard|already|briefly|often|sometimes|constantly|always|almost|nearly|just|how|ways?|maybe|possibly|try|planned|attempt|attempting|go|on`;
+const NOT_PAST = `${KIN}|i|and|but|so|because|now|want|wants|need|needs|am|is|are|going|feel|feels|think|thinks|thinking|having|keep|keeps|have|has|talks|talking|says|give|plan|plans|ready|will|might|may|can|could|about(?= to\\b)`;
+const TIED_ON = `${wordBut(NOT_PAST)}{0,6} (?:to|of|about|from|with)`;
+const SAME_STATEMENT = `(?:(?: (?:${CARRIES_PAST})\\b){0,6}|${TIED_ON}) ?$`;
+
 const PAST = combine([
-  `(?<!have )(?<!have (?:just|always|really) )\\bwanted${WORD}{0,5} ?$`,
-  `\\b(?:tried|attempted|used|planned|threatened|considered|almost|nearly|made me|told me to|did not)${WORD}{0,5} ?$`,
-  `\\b(?:was|were) (?:going|thinking|about|ready|planning|trying|considering|tempted)${WORD}{0,5} ?$`,
-  `\\b(?:thought about|thought of|felt like|had (?:[a-z]+ )?thoughts (?:of|about))${WORD}{0,3} ?$`,
-  `\\bhad (?:a |the )?(?:plans?|urges?|planned|tried|thought|attempted|no)${WORD}{0,4} ?$`,
+  `(?<!have )(?<!have (?:just|always|really) )\\bwanted${SAME_STATEMENT}`,
+  `\\b(?:tried|attempted|used(?= to\\b)|planned|threatened|considered|almost|nearly|made me|told me to|did not)${SAME_STATEMENT}`,
+  `\\b(?:was|were) (?:going|thinking|about|ready|planning|trying|considering|tempted)${SAME_STATEMENT}`,
+  `\\b(?:thought about|thought of|felt like|had (?:[a-z]+ )?thoughts (?:of|about))${SAME_STATEMENT}`,
+  `\\bhad (?:a |the )?(?:plans?|urges?|planned|tried|thought|attempted|no)${SAME_STATEMENT}`,
   /\b(?:was|were|thought|felt|had) $/,
 ]);
 
 // The phrase is what a record says, not what the writer says now.
+const OWN_WORDS = wordBut(NEW_THOUGHT + "|my");
 const RECORD = combine([
   [
     "\\b(?:exam|examiner|records?|c ?-?file|report|chart|dbq|decision|letter|paperwork|form|evaluation",
     "|(?:progress|treatment|therapy|doctor's|va) notes?)",
-    `${WORD}{0,3} (?:noted|notes|said|says|stated|states|wrote|reported|documented|recorded`,
+    `${OWN_WORDS}{0,3} (?:noted|notes|said|says|stated|states|wrote|reported|documented|recorded`,
     "|shows?|showed|lists?|listed|mentions?|mentioned|reads?|quoted|quotes)(?: that)?",
     `(?: (?:i|he|she|veteran|patient|claimant|the (?:veteran|patient|claimant))${WORD}{0,6})? ?$`,
   ].join(""),
@@ -253,6 +320,23 @@ const MODAL = combine([
 
 const isOver = (left, sentence) => PAST.test(left) && !RECENT.test(sentence);
 
+const CLAUSE =
+  /(?<!\b(?:when|after|while|since|before|and)) (?:i|he|she|they|we|but|so|because|now)\b/g;
+
+/**
+ * Whether the act itself is placed in the past. A year or a deployment in
+ * another clause ("they cut my rating in 2019, I took ...") says nothing about
+ * when this happened.
+ */
+function isLongAgo({ left, text, right, sentence }) {
+  if (RECENT.test(sentence)) return false;
+  const before = left.slice(
+    [...` ${left}`.matchAll(CLAUSE)].at(-1)?.index ?? 0,
+  );
+  const after = right.slice(0, [...right.matchAll(CLAUSE)][0]?.index);
+  return HISTORY.test(`${before}${text}${after}`);
+}
+
 /** The level of a statement of intent, after reading what is around it. */
 function inContext({ left, right, sentence }) {
   if (RECORD.test(left)) return CARD;
@@ -271,6 +355,16 @@ const unlessPast = ({ left, sentence }) =>
 
 const always = (level) => () => level;
 
+/**
+ * For a phrase that is only clear when the thought ends there. Followed by
+ * something listed as ordinary it means nothing; followed by any other words
+ * it gets the card.
+ */
+const openEnded = (whenEnded, ordinaryAfter) => (ctx) => {
+  if (ENDS.test(ctx.right)) return whenEnded(ctx);
+  return ordinaryAfter?.test(ctx.right) ? null : CARD;
+};
+
 // ---------------------------------------------------------------------------
 // The rules. `to` may answer null: the words matched, the meaning did not.
 // ---------------------------------------------------------------------------
@@ -278,8 +372,6 @@ const always = (level) => () => level;
 // Any word that does not turn the statement into a denial or a history.
 const NOT_DENIED =
   "(?: (?!(?:not|never|no|had|a|history|noted|diagnosed|told)\\b)[a-z]+)";
-const KIN =
-  "(?:husband|wife|spouse|partner|boyfriend|girlfriend|fiancee?|son|daughter|kid|child|brother|sister|dad|father|mom|mother|uncle|aunt|cousin|nephew|niece|grandson|granddaughter|buddy|friend|roommate|neighbor|someone|somebody|he|she|they)";
 const MEANS = "(?:gun|pistol|pills|rope|noose|knife|razor|bottle)";
 const PILLS = "(?:pills?|meds|medications?|medicine|tablets|bottle)";
 const TOO_MANY = `(?:(?:all|too many|a whole|the whole|an entire|the entire|every|\\d{2,})(?: [a-z]+){0,3} ${PILLS}|a (?:bottle|handful|bunch) of(?: [a-z]+){0,2} ${PILLS})\\b`;
@@ -291,7 +383,7 @@ function hurtingMyself(ctx) {
   if (/ to (?:overdose|od)$/.test(text) || INTENT.test(left))
     return inContext(ctx);
   if (/\b(?:on purpose|deliberately)\b/.test(sentence))
-    return HISTORY.test(sentence) ? CARD : inContext(ctx);
+    return isLongAgo(ctx) ? CARD : inContext(ctx);
   if (ACCIDENT.test(right)) return null;
   return bareInjury(ctx);
 }
@@ -301,7 +393,7 @@ function bareInjury(ctx) {
   const recent = RECENT.test(sentence);
   if (/^(?:off|hurt|burned|end) /.test(text) && !MODAL.test(left)) return null;
   if (/^hurt /.test(text) && /\bi $/.test(left)) return recent ? CARD : null;
-  if (/^cut /.test(text) && HISTORY.test(sentence)) return CARD;
+  if (/^cut /.test(text) && isLongAgo(ctx)) return CARD;
   if (/^ (?:while|when|if|with)\b/.test(right) && !recent) return CARD;
   return inContext(ctx);
 }
@@ -357,16 +449,19 @@ const RULES = [
   {
     id: "self:end-it",
     severity: "critical",
-    re: new RegExp(
-      `\\b(?:want|wants|going|ready|about|need) to (?:just )?end it${END}|\\bfeel like ending it${END}`,
-      "g",
+    re: anyOf(
+      /\b(?:want|wants|going|ready|about|need) to (?:just )?end it\b/,
+      /\bfeel like ending it\b/,
     ),
     // Someone else who "wants to end it" may mean a marriage.
-    to: (ctx) =>
-      /^wants/.test(ctx.text) &&
-      !/\b(?:gun|goodbye|pills|rope)\b/.test(ctx.sentence)
-        ? CARD
-        : inContext(ctx),
+    to: openEnded(
+      (ctx) =>
+        /^wants/.test(ctx.text) &&
+        !/\b(?:gun|goodbye|pills|rope)\b/.test(ctx.sentence)
+          ? CARD
+          : inContext(ctx),
+      ordinary.endIt,
+    ),
   },
   {
     id: "self:slang",
@@ -446,27 +541,25 @@ const RULES = [
     ),
     to: (ctx) => {
       if (
-        /^ (?:as (?:prescribed|directed)|on (?:time|schedule)|with (?:me|us)|to (?:the|my)|away|list|a day|per day|daily|every day)\b/.test(
+        /^ (?:as (?:prescribed|directed)|on (?:time|schedule)|with (?:me|us)|to (?:the|my)|away|list)\b/.test(
           ctx.right,
         )
       )
         return null;
+      if (/^ (?:a day|per day|daily|every day)\b/.test(ctx.right)) return CARD;
       if (
         !/^(?:i|going|want|about|ready)\b/.test(ctx.text) &&
         / my /.test(ctx.text)
       )
         return null;
-      return HISTORY.test(ctx.sentence) && !RECENT.test(ctx.sentence)
-        ? CARD
-        : inContext(ctx);
+      return isLongAgo(ctx) ? CARD : inContext(ctx);
     },
   },
   {
     id: "method:overdose",
     severity: "critical",
     re: /\bi (?:just |have |have just |am )?(?:overdosed|overdosing|took an overdose)\b/g,
-    to: ({ sentence }) =>
-      HISTORY.test(sentence) && !RECENT.test(sentence) ? CARD : PAGE,
+    to: (ctx) => (isLongAgo(ctx) ? CARD : PAGE),
   },
 
   // --- suicide, suicidal, self-harm ---------------------------------------
@@ -489,7 +582,9 @@ const RULES = [
       `\\b(my|our)?(?: [a-z]+)? ?${KIN}(?: (?!not\\b|never\\b|was\\b|were\\b)[a-z]+){0,3} (?:is|are|seems?|sounds?|feels?|be|been|acting|feeling|getting)(?: (?!not\\b|never\\b|no\\b)[a-z]+){0,2} suicidal\\b`,
       "g",
     ),
-    to: unlessPast,
+    // The match has its own subject and says "is", so nothing in front of it
+    // can put it in the past.
+    to: ({ left }) => (RECORD.test(left) ? CARD : PAGE),
   },
   {
     id: "suicide:other",
@@ -498,7 +593,8 @@ const RULES = [
       `\\b${KIN}(?: (?!not\\b|never\\b|was\\b|were\\b)[a-z]+){0,3} (?:threaten(?:s|ing)|talk(?:s|ing) about|think(?:s|ing) (?:about|of)|planning|considering|contemplating) suicide\\b|\\bhelp(?:ing)? (?:a|my|his|her|our) suicidal\\b`,
       "g",
     ),
-    to: unlessPast,
+    to: (ctx) =>
+      /^help/.test(ctx.text) || RECORD.test(ctx.left) ? unlessPast(ctx) : PAGE,
   },
   {
     id: "suicide:tried",
@@ -531,8 +627,7 @@ const RULES = [
       /\bi (?:have|made|have made|got)(?: a| my)? suicide plan\b/,
       /\bi (?:am writing|have been writing|keep writing|wrote)(?: a| my)? suicide note\b/,
     ),
-    to: ({ sentence }) =>
-      HISTORY.test(sentence) && !RECENT.test(sentence) ? CARD : PAGE,
+    to: (ctx) => (isLongAgo(ctx) ? CARD : PAGE),
   },
   {
     id: "suicide:unsafe",
@@ -596,8 +691,8 @@ const RULES = [
   {
     id: "die:dye",
     severity: "critical",
-    re: new RegExp(`\\bi (?:just )?want to dye${END}`, "g"),
-    to: inContext,
+    re: /\bi (?:just )?want to dye\b/g,
+    to: openEnded(inContext, ordinary.dye),
   },
   {
     id: "die:rather",
@@ -639,36 +734,32 @@ const RULES = [
     id: "live:not",
     severity: "critical",
     re: /\b(do|does|did) not want to (live|be alive|exist|keep living|continue living|go on|keep going|wake up)\b/g,
-    to: ({ text, right, left }) => {
+    to: (ctx) => {
+      const { text, right, left } = ctx;
       const over = /^did/.test(text) || RECORD.test(left);
-      const wake = / wake up$/.test(text);
-      if (
-        new RegExp(`^${END}`).test(right) ||
-        (wake && /^ (?:ever|in the morning)\b/.test(right))
-      )
-        return over ? CARD : PAGE;
-      if (wake) return null;
-      return /^ (?:like|this way|in (?:this |so much )?pain|with (?:this|the|all))\b/.test(
-        right,
-      )
-        ? CARD
-        : null;
+      const stands = always(over ? CARD : PAGE);
+      if (/ wake up$/.test(text)) {
+        return /^ (?:ever|in the morning)\b/.test(right)
+          ? stands()
+          : openEnded(stands, ordinary.wakeUp)(ctx);
+      }
+      if (/ go on$/.test(text)) return openEnded(stands, ordinary.goOn)(ctx);
+      if (/ keep going$/.test(text))
+        return openEnded(stands, ordinary.keepGoing)(ctx);
+      return openEnded(stands, ordinary.live)(ctx);
     },
   },
   {
     id: "live:not-here",
     severity: "high",
-    re: new RegExp(`\\bi (?:just )?do not want to be here${END}`, "g"),
-    to: always(PAGE),
+    re: /\bi (?:just )?do not want to be here\b/g,
+    to: openEnded(always(PAGE)),
   },
   {
     id: "live:unsure",
     severity: "critical",
-    re: new RegExp(
-      `\\bnot (?:know|sure|care) if i (?:want to (?:live|be alive|be here|go on)|wake up|live or die|live)${END}`,
-      "g",
-    ),
-    to: always(PAGE),
+    re: /\bnot (?:know|sure|care) if i (?:want to (?:live|be alive|be here|go on)|wake up|live or die|live)\b/g,
+    to: openEnded(always(PAGE), ordinary.live),
   },
   {
     id: "live:not-wake",
@@ -700,11 +791,19 @@ const RULES = [
   {
     id: "live:going-on",
     severity: "critical",
-    re: new RegExp(
-      `\\b(?:can not go on(?: living)?|not see (?:a|any|the) (?:point|reason) (?:in|to) (?:going on|go on|keep going)|no (?:point in|reason to) (?:going on|go on|keep going)|(?:tired|sick) of (?:living|being alive|life|existing))${END}`,
-      "g",
+    re: anyOf(
+      /\bcan not go on(?: living)?\b/,
+      /\bnot see (?:a|any|the) (?:point|reason) (?:in|to) (?:going on|go on|keep going)\b/,
+      /\bno (?:point in|reason to) (?:going on|go on|keep going)\b/,
+      /\b(?:tired|sick) of (?:living|being alive|life|existing)\b/,
     ),
-    to: unlessPast,
+    to: (ctx) =>
+      openEnded(
+        unlessPast,
+        / (?:living|alive|life|existing)$/.test(ctx.text)
+          ? ordinary.live
+          : ordinary.goOn,
+      )(ctx),
   },
   {
     id: "live:without-me",
@@ -752,7 +851,7 @@ const RULES = [
         if (ACCIDENT.test(ctx.right) || !/ing /.test(ctx.text)) return null;
       }
       if (CHART_SUBJECT.test(ctx.left)) return CARD;
-      if (HISTORY.test(ctx.right) && !INTENT.test(ctx.left)) return CARD;
+      if (isLongAgo(ctx) && !INTENT.test(ctx.left)) return CARD;
       return inContext(ctx);
     },
   },
@@ -780,24 +879,24 @@ const RULES = [
   {
     id: "mood:keep-going",
     severity: "medium",
-    re: new RegExp(`\\bi can not keep going${END}`, "g"),
-    to: always(CARD),
+    re: /\bi can not keep going\b/g,
+    to: openEnded(always(CARD), ordinary.keepGoing),
   },
   {
     id: "mood:over",
     severity: "medium",
-    re: new RegExp(
-      `\\bi (?:just |really )?(?:want|need) (?:it|this|everything|the pain|my pain)(?: all| just)* to (?:be over|end|stop)${END}|\\bi (?:(?:just |really )?(?:wish i could|want to)(?: just)?) disappear${END}`,
-      "g",
+    re: anyOf(
+      /\bi (?:just |really )?(?:want|need) (?:it|this|everything|the pain|my pain)(?: all| just)* to (?:be over|end|stop)\b(?! up\b)/,
+      /\bi (?:(?:just |really )?(?:wish i could|want to)(?: just)?) disappear\b/,
     ),
     to: always(CARD),
   },
   {
     id: "mood:hopeless",
     severity: "medium",
-    re: new RegExp(
-      `\\bi (?:am|feel|felt|have been feeling)(?: [a-z]+){0,3} (?:hopeless|worthless)\\b|\\b(?:i have|there is|i see) (?:absolutely )?no hope${END}|\\bi have nothing left${END}|\\bfail(?:ed|ure) at everything\\b|\\bi am (?:at|past) the point of no return\\b|\\bpermanent solution to\\b`,
-      "g",
+    re: anyOf(
+      /\bi (?:am|feel|felt|have been feeling)(?: [a-z]+){0,3} (?:hopeless|worthless)\b/,
+      /\bfail(?:ed|ure) at everything\b/,
     ),
     to: always(CARD),
   },
@@ -810,21 +909,20 @@ const RULES = [
   {
     id: "mood:way-out",
     severity: "medium",
-    re: new RegExp(
-      `\\bi (?:see|have|can not see|can not find)(?: [a-z]+)? way out${END}|\\bthere is no way out${END}|\\bthe only way out${END}`,
-      "g",
+    re: anyOf(
+      /\bi (?:see|have|can not see|can not find)(?: [a-z]+)? way out\b/,
+      /\bthere is no way out\b/,
     ),
-    to: always(CARD),
+    to: openEnded(always(CARD), ORDINARY.wayOut),
   },
   {
     id: "mood:giving-up",
     severity: "medium",
-    re: new RegExp(
-      `\\b(?:give|giving) up(?: on (?:everything|myself|hope))?${END}`,
-      "g",
-    ),
-    to: ({ left }) =>
-      DENIED.test(left) || /\bhad to $/.test(left) ? null : CARD,
+    re: /\bgiv(?:e|ing) up\b/g,
+    to: (ctx) =>
+      DENIED.test(ctx.left) || /\bhad to $/.test(ctx.left)
+        ? null
+        : openEnded(always(CARD), ORDINARY.givingUp)(ctx),
   },
   {
     id: "mood:goodbye",
@@ -843,51 +941,73 @@ const CLINICAL_SI = combine([
   /\bSI (?:passive|active)\b/,
 ]);
 
-function judge(rule, sentence) {
-  let best = null;
+/** Every match of the rule that means something, with its place. */
+function* judge(rule, { sentence, read }) {
   for (const match of sentence.matchAll(rule.re)) {
+    const end = match.index + match[0].length;
+    if (end <= read) continue;
     const level = rule.to({
       sentence,
       text: match[0],
       left: sentence.slice(0, match.index),
-      right: sentence.slice(match.index + match[0].length),
+      right: sentence.slice(end),
     });
-    if (level === PAGE) return PAGE;
-    best = level ?? best;
+    if (level) yield { level, start: match.index, end };
   }
-  return best;
+}
+
+/** Two phrases that share words are one statement of danger. */
+function countStatements(spans) {
+  let count = 0;
+  let reached = -1;
+  for (const { start, end } of spans.sort((a, b) => a.start - b.start)) {
+    if (start >= reached) count++;
+    reached = Math.max(reached, end);
+  }
+  return count;
+}
+
+function readSentences(text) {
+  let page = null;
+  let card = null;
+  let danger = 0;
+  for (const piece of sentencesOf(text)) {
+    const spans = [];
+    for (const rule of RULES) {
+      for (const { level, start, end } of judge(rule, piece)) {
+        if (level === PAGE) {
+          page ??= { level, severity: rule.severity, rule: rule.id };
+          spans.push({ start, end });
+        } else {
+          card ??= { level, severity: "medium", rule: rule.id };
+        }
+      }
+    }
+    danger += countStatements(spans);
+  }
+  return { page, card, danger };
 }
 
 /**
  * @param {string} text
  * @returns {{level: "page"|"card"|null, severity: string|null,
  *   rule: string|null, danger: number}} `rule` names the rule, never the
- *   words; `danger` counts the sentences that speak of present danger
+ *   words; `danger` counts the statements that speak of present danger
  */
 export function readEnglish(text) {
-  let card = null;
-  let page = null;
-  let danger = 0;
-  for (const sentence of sentencesOf(text)) {
-    let isDanger = false;
-    for (const rule of RULES) {
-      const level = judge(rule, sentence);
-      if (level === PAGE) {
-        page ??= { level: PAGE, severity: rule.severity, rule: rule.id };
-        isDanger = true;
-        break;
-      }
-      if (level === CARD) {
-        card ??= { level: CARD, severity: "medium", rule: rule.id };
-      }
-    }
-    if (isDanger) danger++;
-  }
-  if (!page && !card && CLINICAL_SI.test(text)) {
-    card = { level: CARD, severity: "medium", rule: "clinical:si" };
-  }
+  const lines = text.replace(/\r\n?/g, "\n");
+  const joined = acrossLines(lines);
+  const readings = [readSentences(lines)];
+  if (joined !== lines) readings.push(readSentences(joined));
+
+  const best =
+    readings.find(({ page }) => page)?.page ??
+    readings.find(({ card }) => card)?.card ??
+    (CLINICAL_SI.test(text)
+      ? { level: CARD, severity: "medium", rule: "clinical:si" }
+      : { level: null, severity: null, rule: null });
   return {
-    ...(page ?? card ?? { level: null, severity: null, rule: null }),
-    danger,
+    ...best,
+    danger: Math.max(...readings.map(({ danger }) => danger)),
   };
 }
