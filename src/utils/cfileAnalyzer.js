@@ -33,7 +33,10 @@ import {
   lookupDiagnosticCodeByName,
 } from "./hallucinationTrap";
 import { getAllConditions } from "../services/knowledgeQuery";
-import { scanDocumentForCrisis } from "./crisisInterceptor";
+import {
+  scanDocumentForCrisis,
+  scanLongDocumentForCrisis,
+} from "./crisisInterceptor";
 import { untrustedSection } from "./aiSystemPrompts";
 import { scrubText } from "./piiScrubber";
 import { getCachedDeviceProfile } from "./deviceCapabilityDetector";
@@ -2790,6 +2793,7 @@ function _buildOffDeviceSummary(potentialClaims) {
 // scan (surfaceDocumentedConditions) already used elsewhere in this file as
 // a safety net alongside AI results.
 async function _buildOffDeviceFallbackResult(fullText, providerLabel) {
+  await scanLongDocumentForCrisis(fullText);
   const result = createEmptyChunkResult();
   await _surfaceLocalParserConditions(result, fullText);
   surfaceDocumentedConditions(result, fullText);

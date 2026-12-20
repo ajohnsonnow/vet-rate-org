@@ -35,6 +35,8 @@ import {
   saveAnalysisResults,
   PACKET_DOC_TYPES,
 } from "../utils/veteranContextProvider";
+import { stopForDanger } from "../utils/crisisWatch";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 /**
  * Get score color based on credibility/alignment score
@@ -432,6 +434,12 @@ function _saveConsistencyResults(mode, referenceText, targetText, result) {
   }).catch((err) => console.warn("Failed to save consistency results:", err));
 }
 
+// The statement is the veteran's own words; the evidence beside it is a record.
+function isInDanger(mode, referenceText, targetText) {
+  if (mode === "compare") scanDocumentForCrisis(referenceText);
+  return stopForDanger(targetText, "consistency-check");
+}
+
 export async function performConsistencyCheck(
   mode,
   referenceText,
@@ -444,6 +452,11 @@ export async function performConsistencyCheck(
   }
   if (mode === "solo" && !targetText) {
     setError("Please provide a statement to analyze.");
+    return;
+  }
+
+  if (isInDanger(mode, referenceText, targetText)) {
+    setError(null);
     return;
   }
 

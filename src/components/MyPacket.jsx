@@ -122,6 +122,7 @@ import {
   deriveCombatService,
   COMBAT_PRESUMPTION_CITATION,
 } from "../utils/combatService";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 function getRatingBadgeClass(rating) {
   if (rating >= 70)
@@ -5554,6 +5555,8 @@ async function _processDD214Text(dd214Text, aiStatus, ctx) {
     alert("Please paste your DD214 text first");
     return;
   }
+
+  scanDocumentForCrisis(dd214Text);
 
   if (!aiStatus.anyAvailable) {
     await _processDD214TextWithoutAI(dd214Text, ctx);

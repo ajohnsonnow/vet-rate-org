@@ -11,6 +11,9 @@ import SmartAILoadButton from "./SmartAILoadButton";
 import { analyzePDF, OCR_STATES, formatFileSize } from "../utils/ocr";
 import VoiceInputButton from "./VoiceInput";
 import SmallModelCaveat from "./SmallModelCaveat";
+import CrisisCard from "./CrisisCard";
+import { checkTypedText } from "../utils/crisisWatch";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 /**
  * RedTeam Component - "The Statement Stress Test"
@@ -30,10 +33,29 @@ function useStressTest() {
   const [results, setResults] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [crisisLevel, setCrisisLevel] = useState(null);
+
+  // A dropped PDF is a record, so it gets the notice and the test goes on.
+  const isInDanger = (draftStatement, isDocument) => {
+    if (isDocument) {
+      scanDocumentForCrisis(draftStatement);
+      setCrisisLevel(null);
+      return false;
+    }
+    const level = checkTypedText(draftStatement, "red-team");
+    setCrisisLevel(level);
+    return level === "page";
+  };
 
   const runStressTest = async (draftStatement, draftStatementIsDocument) => {
     if (!draftStatement.trim()) {
       setError("Please paste your draft statement first.");
+      return;
+    }
+
+    if (isInDanger(draftStatement, draftStatementIsDocument)) {
+      setError(null);
+      setResults(null);
       return;
     }
 
@@ -75,7 +97,7 @@ function useStressTest() {
     }
   };
 
-  return { results, isLoading, error, runStressTest };
+  return { results, isLoading, error, crisisLevel, runStressTest };
 }
 
 // Split out of usePdfDropIn purely to keep it under the line-count limit -
@@ -958,7 +980,8 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
     handleDraftStatementChange,
     pdf,
   } = useDraftStatementInput();
-  const { results, isLoading, error, runStressTest } = useStressTest();
+  const { results, isLoading, error, crisisLevel, runStressTest } =
+    useStressTest();
   const [inputMethod, setInputMethod] = useState("paste"); // 'paste' or 'pdf'
   useAIStatusPolling();
 
@@ -1011,6 +1034,7 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
               disabled={isLoading || !draftStatement.trim()}
               onClick={handleStressTest}
             />
+            {crisisLevel && <CrisisCard />}
           </div>
 
           {/* Results Section */}

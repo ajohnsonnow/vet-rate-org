@@ -18,6 +18,8 @@ import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { AIStatusBadge } from "./AIModeSelector";
 import ReportBugLink from "./ReportBugLink";
 import { getVeteranAIContext } from "../utils/veteranContextProvider";
+import CrisisCard from "./CrisisCard";
+import { checkTypedText } from "../utils/crisisWatch";
 
 // BVA Judge personalities and response patterns
 const JUDGE_PERSONAS = {
@@ -479,6 +481,7 @@ export default function TheTribunal({
   // AI state
   const [useAI, setUseAI] = useState(true);
   const [isAIProcessing, setIsAIProcessing] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState(null);
   const [aiAvailable, setAIAvailable] = useState(false);
 
   // Speech control state
@@ -539,6 +542,7 @@ export default function TheTribunal({
       // allow-listed VKB context, never a document upload.
       const response = await generateAI(prompt, {
         dataClass: AI_DATA_CLASS.CONTEXT,
+        skipCrisisCheck: true, // isInDanger checked each answer
       });
       setIsAIProcessing(false);
       // generateAI returns { text, mode } object - extract the text content
@@ -570,6 +574,7 @@ export default function TheTribunal({
       // VKB context, never a document upload.
       const response = await generateAI(prompt, {
         dataClass: AI_DATA_CLASS.CONTEXT,
+        skipCrisisCheck: true, // isInDanger checked each answer
       });
       setIsAIProcessing(false);
       // generateAI returns { text, mode } object - extract the text content
@@ -609,7 +614,7 @@ export default function TheTribunal({
 
     recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
-      handleUserResponse(text);
+      if (!isInDanger(text)) handleUserResponse(text);
     };
 
     recognition.onerror = (event) => {
@@ -851,6 +856,13 @@ export default function TheTribunal({
     }
   };
 
+  // Checked before the answer joins the hearing: the judge never replies to it.
+  const isInDanger = (text) => {
+    const level = checkTypedText(text, "the-tribunal");
+    setCrisisLevel(level);
+    return level === "page";
+  };
+
   // Handle user response
   const handleUserResponse = async (text) => {
     setConversation((prev) => [
@@ -911,6 +923,7 @@ export default function TheTribunal({
     const input = e.target.elements.manualText.value.trim();
     if (input) {
       stopSpeaking();
+      if (isInDanger(input)) return;
       handleUserResponse(input);
       e.target.reset();
     }
@@ -934,6 +947,7 @@ export default function TheTribunal({
     setSessionScore({ correct: 0, total: 0 });
     setCurrentQuestion(null);
     setPendingSpeech(null);
+    setCrisisLevel(null);
   };
 
   const header = (
@@ -1001,6 +1015,7 @@ export default function TheTribunal({
           conversation={conversation}
           selectedPersona={selectedPersona}
           isAIProcessing={isAIProcessing}
+          crisisLevel={crisisLevel}
         />
       )}
     </ResponsiveModal>
@@ -1638,7 +1653,12 @@ function PreHearingInstructions({
  * Conversation transcript: judge/veteran message bubbles plus the AI
  * "thinking" indicator
  */
-function ConversationLog({ conversation, selectedPersona, isAIProcessing }) {
+function ConversationLog({
+  conversation,
+  selectedPersona,
+  isAIProcessing,
+  crisisLevel,
+}) {
   return (
     <div className="-m-4 space-y-4 bg-gray-50 p-4 dark:bg-gray-900 sm:p-6">
       {conversation.map((message) => (
@@ -1685,6 +1705,8 @@ function ConversationLog({ conversation, selectedPersona, isAIProcessing }) {
       {isAIProcessing && (
         <AIProcessingIndicator selectedPersona={selectedPersona} />
       )}
+
+      {crisisLevel && <CrisisCard keepInView={conversation.length} />}
     </div>
   );
 }

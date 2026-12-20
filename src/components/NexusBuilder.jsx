@@ -42,6 +42,7 @@ import {
   getStatementForCondition,
 } from "../utils/claimsStorage";
 import { normalizeConditionName } from "../utils/conditionName";
+import { stopForDanger } from "../utils/crisisWatch";
 
 // Pure doctor-note generator, split out of NexusBuilder purely to keep its
 // function body under the line-count/complexity limits. Same logic, same
@@ -1125,6 +1126,8 @@ function createFieldHelpHandler({
   setAiError,
 }) {
   return async (fieldName) => {
+    if (stopForDanger(answers[fieldName], "nexus-field-help")) return;
+
     if (!isAIAvailable()) {
       setAiError(
         "No API key configured. Load the Warrant Council AI or add your API key in Settings to use AI assistance.",

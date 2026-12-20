@@ -33,6 +33,7 @@ import {
   isImageFile,
   isPDFFile,
 } from "../utils/ocr";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 function getFileRowBorderClass(fileEntry) {
   if (fileEntry.error) {
@@ -363,6 +364,8 @@ export function useDecisionDecode() {
   const elapsedMs = useElapsedWhile(isLoading);
 
   const handleDecode = async (denialText) => {
+    scanDocumentForCrisis(denialText);
+
     if (!denialText.trim()) {
       setError("Please paste your denial letter or decision text first.");
       return;

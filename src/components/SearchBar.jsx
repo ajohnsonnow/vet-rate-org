@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { getConditionSuggestions } from "../services/knowledgeQuery";
 import { useLanguage } from "../contexts/LanguageContext";
+import CrisisWatch from "./CrisisWatch";
 
 function SearchIcon() {
   return (
@@ -250,6 +251,9 @@ function SearchBar({ searchTerm, setSearchTerm, onClear, isLoading }) {
             />
           )}
         </div>
+
+        {/* In this box, so the suggestions open below the card, not over it. */}
+        <CrisisWatch text={searchTerm} source="home-search" />
 
         {/* Suggestions dropdown - limited height with scroll */}
         {showSuggestions && suggestions.length > 0 && (
