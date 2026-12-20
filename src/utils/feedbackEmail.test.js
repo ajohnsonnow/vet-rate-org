@@ -112,3 +112,55 @@ describe("toPlainEmailText", () => {
     );
   });
 });
+
+describe("buildMailto with emoji and half characters", () => {
+  const FAMILY = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}";
+
+  it("never splits an emoji at the end of a long subject", () => {
+    const { href } = buildMailto(`${"a".repeat(119)}\u{1F600}tail`, "body");
+    expect(parse(href).subject).toBe(`${"a".repeat(119)}\u{1F600}`);
+  });
+
+  it("keeps a whole family emoji or drops it, wherever the cut falls", () => {
+    for (let lead = 1200; lead < 1700; lead += 1) {
+      const body = `${"x".repeat(lead)}${FAMILY}${"y".repeat(400)}`;
+      const { href } = buildMailto("S", body);
+      const kept = parse(href).body.split("\r\n\r\n[This message")[0];
+      expect(kept).toMatch(new RegExp(`^x*(?:${FAMILY}y*)?$`, "u"));
+    }
+  });
+
+  it("does not throw on a lone half of an emoji, in the subject or the body", () => {
+    const { href } = buildMailto(
+      "half \uD83D here",
+      "before \uD83D after \uDE00",
+    );
+    const parts = parse(href);
+    expect(parts.subject).toBe("half \uFFFD here");
+    expect(parts.body).toBe("before \uFFFD after \uFFFD");
+    expect(() => buildCopyText("half \uD83D", "x \uDE00")).not.toThrow();
+  });
+
+  it("also works where Intl.Segmenter does not exist", () => {
+    const segmenter = Intl.Segmenter;
+    Intl.Segmenter = undefined;
+    try {
+      const { href } = buildMailto(
+        `${"a".repeat(119)}\u{1F600}tail`,
+        `${"x".repeat(2500)}\uD83D`,
+      );
+      expect(parse(href).subject).toBe(`${"a".repeat(119)}\u{1F600}`);
+      expect(() => decodeURIComponent(href)).not.toThrow();
+    } finally {
+      Intl.Segmenter = segmenter;
+    }
+  });
+
+  it("keeps the link under the limit even for a subject of many wide emoji", () => {
+    const { href } = buildMailto(
+      "\u{1F468}\u200D\u{1F469}".repeat(200),
+      "short",
+    );
+    expect(href.length).toBeLessThanOrEqual(MAILTO_MAX_CHARS);
+  });
+});

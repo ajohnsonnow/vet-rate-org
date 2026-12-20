@@ -11,43 +11,89 @@ export const FEEDBACK_EMAIL = "Anth@StructuredForGrowth.com";
 export const MAILTO_MAX_CHARS = 1800;
 
 const SUBJECT_MAX_CHARS = 120;
+const SUBJECT_MAX_ENCODED = 400;
 
 const CUT_NOTICE =
   "\n\n[This message was cut short because it is too long for an email link. Paste the full message from the Copy button here.]";
 
 const normalizeNewlines = (text) => text.replace(/\r\n?/g, "\n");
 
-// RFC 6068 wants line breaks in a mailto body written as CRLF.
-const encodeBody = (text) => encodeURIComponent(text.replace(/\n/g, "\r\n"));
+// A half of an emoji (a lone surrogate) makes encodeURIComponent throw, and the
+// forms render this text, so it is replaced before anything is encoded.
+export function wellFormed(text) {
+  if (typeof text.toWellFormed === "function") return text.toWellFormed();
+  let out = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    const next = text.charCodeAt(i + 1);
+    if (code >= 0xd800 && code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) {
+      out += text[i] + text[i + 1];
+      i += 1;
+    } else if (code >= 0xd800 && code <= 0xdfff) {
+      out += "\uFFFD";
+    } else {
+      out += text[i];
+    }
+  }
+  return out;
+}
 
-export function buildMailto(subject, body) {
-  const head = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
-    subject.slice(0, SUBJECT_MAX_CHARS),
-  )}&body=`;
-  const text = normalizeNewlines(body);
-  const whole = head + encodeBody(text);
-  if (whole.length <= MAILTO_MAX_CHARS) return { href: whole, cut: false };
+// Whole characters as a person sees them (a family emoji is one), or whole
+// code points where Intl.Segmenter does not exist.
+function characters(text) {
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    return Array.from(
+      new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text),
+      (part) => part.segment,
+    );
+  }
+  return Array.from(text);
+}
 
-  const room = MAILTO_MAX_CHARS - head.length - encodeBody(CUT_NOTICE).length;
-  const chars = Array.from(text);
+// The most whole characters whose encoded form still fits `limit`.
+function longestFit(chars, limit, encode) {
   let low = 0;
   let high = chars.length;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (encodeBody(chars.slice(0, middle).join("")).length <= room) {
+    if (encode(chars.slice(0, middle).join("")).length <= limit) {
       low = middle;
     } else {
       high = middle - 1;
     }
   }
-  let kept = chars.slice(0, low).join("");
+  return low;
+}
+
+// RFC 6068 wants line breaks in a mailto body written as CRLF.
+const encodeBody = (text) => encodeURIComponent(text.replace(/\n/g, "\r\n"));
+
+export function emailSubject(subject) {
+  const chars = characters(wellFormed(subject)).slice(0, SUBJECT_MAX_CHARS);
+  const fit = longestFit(chars, SUBJECT_MAX_ENCODED, encodeURIComponent);
+  return chars.slice(0, fit).join("");
+}
+
+export function buildMailto(subject, body) {
+  const head = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
+    emailSubject(subject),
+  )}&body=`;
+  const text = wellFormed(normalizeNewlines(body));
+  const whole = head + encodeBody(text);
+  if (whole.length <= MAILTO_MAX_CHARS) return { href: whole, cut: false };
+
+  const room = MAILTO_MAX_CHARS - head.length - encodeBody(CUT_NOTICE).length;
+  const chars = characters(text);
+  let kept = chars.slice(0, longestFit(chars, room, encodeBody)).join("");
   const lastBreak = kept.lastIndexOf("\n");
   if (lastBreak > kept.length * 0.8) kept = kept.slice(0, lastBreak);
   return { href: head + encodeBody(kept + CUT_NOTICE), cut: true };
 }
 
 export const buildCopyText = (subject, body) =>
-  `To: ${FEEDBACK_EMAIL}\nSubject: ${subject}\n\n${normalizeNewlines(body)}`;
+  wellFormed(
+    `To: ${FEEDBACK_EMAIL}\nSubject: ${subject}\n\n${normalizeNewlines(body)}`,
+  );
 
 // The clipboard can be blocked (no permission, an insecure page, an old
 // browser); the caller shows the text for selecting by hand when this is false.
@@ -83,7 +129,7 @@ const unboxLine = (line) =>
 // Box-drawing rules and emoji turn into long percent-encoded runs in a link;
 // plain dashes keep the email short and readable in any email app.
 export const toPlainEmailText = (text) =>
-  text
+  wellFormed(text)
     .split("\n")
     .map(unboxLine)
     .join("\n")
