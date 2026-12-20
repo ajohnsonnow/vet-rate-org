@@ -389,6 +389,23 @@ function OrdinaryOverFirstRunHarness() {
   );
 }
 
+function UnderTourHarness() {
+  const ref = useRef(null);
+  useFocusTrap(ref);
+  return (
+    <div>
+      <div className="driver-popover" role="dialog" style={{ zIndex: 100001 }}>
+        <button data-testid="tour-next">next</button>
+      </div>
+      <div style={{ zIndex: 9999 }}>
+        <div ref={ref} role="alertdialog">
+          <button data-testid="crisis-call">call</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 describe("useFocusTrap reachSelector", () => {
   const open = () => {
     render(<ReachHarness />);
@@ -464,5 +481,10 @@ describe("useFocusTrap reachSelector", () => {
     expect(document.activeElement).toBe(screen.getByTestId("ordinary-first"));
     fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
+  });
+
+  it("a dialog opened while the tour's popover is still up still takes focus", () => {
+    render(<UnderTourHarness />);
+    expect(document.activeElement).toBe(screen.getByTestId("crisis-call"));
   });
 });

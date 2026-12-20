@@ -197,13 +197,16 @@ function isCoveredByDialog(node) {
 
 // A dialog strictly above this one keeps it from taking focus on mount or on
 // a later render. Ties do not count: two dialogs with no z-index of their own
-// are independent, and the one that opens takes focus as it always has.
+// are independent, and the one that opens takes focus as it always has. The
+// tour's popover does not count either: the crisis page opens while the tour
+// is still ending and must take focus from it.
 function hasDialogAbove(node) {
   const own = layerOf(node);
   return Array.from(document.querySelectorAll(ANY_DIALOG)).some(
     (el) =>
       el !== node &&
       !node.contains(el) &&
+      !el.matches(".driver-popover") &&
       isRendered(el, document.body) &&
       layerOf(el) > own,
   );
