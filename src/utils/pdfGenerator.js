@@ -242,18 +242,23 @@ function _drawConditionAndDisabilityInfo(ctx) {
     result,
   } = ctx;
   // Condition Information - Featured section
+  doc.setFontSize(18);
+  doc.setFont(undefined, "bold");
+  const nameLines = doc.splitTextToSize(
+    result.conditionName,
+    contentWidth - 10,
+  );
+  const extraHeight = (nameLines.length - 1) * 7.3;
   doc.setFillColor(255, 255, 255);
   doc.setDrawColor(...colors.vaBlue);
   doc.setLineWidth(0.5);
-  doc.roundedRect(margin, pos.y, contentWidth, 28, 2, 2, "FD");
+  doc.roundedRect(margin, pos.y, contentWidth, 28 + extraHeight, 2, 2, "FD");
 
   pos.y += 8;
-  doc.setFontSize(18);
-  doc.setFont(undefined, "bold");
   doc.setTextColor(...colors.vaBlue);
-  doc.text(result.conditionName, margin + 5, pos.y);
+  doc.text(nameLines, margin + 5, pos.y);
   doc.setTextColor(0, 0, 0);
-  pos.y += 8;
+  pos.y += 8 + extraHeight;
 
   doc.setFontSize(10);
   doc.setFont(undefined, "normal");
