@@ -5,7 +5,7 @@
  * The restore step shared by The Bunker and both cloud backup screens.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { olderCopyLabels, restoreBackup } from "../utils/dataBackup";
 import {
@@ -97,10 +97,16 @@ async function handleConfirmImport(
 }
 
 export function BackupStatus({ status }) {
+  const box = useRef(null);
+  // The button that led here is often a long scroll away, above all on a phone.
+  useEffect(() => {
+    if (status) box.current?.scrollIntoView?.({ block: "nearest" });
+  }, [status]);
   if (!status) return null;
 
   return (
     <div
+      ref={box}
       role={status.type === "error" ? "alert" : "status"}
       className={`p-4 rounded-lg ${STATUS_STYLES[status.type] || DEFAULT_STATUS_STYLE}`}
     >
@@ -255,7 +261,7 @@ export function RestoreBackupDialog({
         <div className="flex gap-4">
           <button
             onClick={() => setPendingImport(null)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Cancel
           </button>

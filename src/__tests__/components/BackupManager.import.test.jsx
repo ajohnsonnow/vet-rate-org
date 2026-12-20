@@ -65,6 +65,25 @@ describe("import", () => {
     expect(screen.getByRole("radio", { name: /^Replace/ })).not.toBeChecked();
   });
 
+  it("brings the result into view, since the import box is far below it", async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = function (...args) {
+      scrolled(this.textContent, ...args);
+    };
+    try {
+      openBunker();
+      chooseFile({ not: "a backup" });
+      await waitFor(() =>
+        expect(scrolled).toHaveBeenCalledWith(
+          expect.stringMatching(/missing version|Invalid backup/),
+          { block: "nearest" },
+        ),
+      );
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
+  });
+
   it("keeps the device's claims, adds the new one and lists what it skipped", async () => {
     localStorage.setItem(
       "vet_rate_saved_claims",
