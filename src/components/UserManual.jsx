@@ -4652,7 +4652,7 @@ function UserManualSidebar({ s }) {
 
   return (
     <div
-      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0 overflow-y-auto`}
+      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full min-h-0 flex-1 md:flex-none md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto`}
       dir="rtl"
     >
       {/* Wrapper to restore LTR for content */}
@@ -4746,6 +4746,7 @@ function UserManualContentNavButtons({ t, setCurrentSection, onClose }) {
 function UserManualContentArea({ s }) {
   const {
     t,
+    sidebarOpen,
     currentSection,
     currentContent,
     getNavTitle,
@@ -4753,7 +4754,9 @@ function UserManualContentArea({ s }) {
     onClose,
   } = s;
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div
+      className={`${sidebarOpen ? "hidden" : "block"} md:block min-h-0 flex-1 overflow-y-auto`}
+    >
       <div className="max-w-4xl mx-auto p-6 md:p-8">
         {/* Breadcrumb */}
         <UserManualBreadcrumb
@@ -4855,7 +4858,7 @@ const UserManual = ({ onClose, onReportBug }) => {
         // not the button - so the close-X can sit flush at the panel's own
         // top corner (see UserManualDesktopCloseButton) with nothing ever
         // rendering above it to overlap.
-        className="relative flex-1 flex flex-col md:flex-row bg-white dark:bg-gray-900 m-0 md:mx-4 md:mb-4 md:mt-16 pt-20 md:pt-0 rounded-none md:rounded-xl overflow-hidden"
+        className="relative flex-1 flex flex-col bg-white dark:bg-gray-900 m-0 md:mx-4 md:mb-4 md:mt-16 pt-20 md:pt-0 rounded-none md:rounded-xl overflow-hidden"
       >
         {/* Mobile header */}
         <UserManualMobileHeader
@@ -4871,37 +4874,42 @@ const UserManual = ({ onClose, onReportBug }) => {
             per decision (1)/HeaderCloseSlot's "last control" convention. */}
         <UserManualDesktopCloseButton onClose={onClose} />
 
-        {/* Sidebar - scrollbar on left using RTL */}
-        <UserManualSidebar
-          s={{
-            t,
-            sidebarOpen,
-            searchQuery,
-            setSearchQuery,
-            searchResults,
-            currentSection,
-            expandedSections,
-            getNavTitle,
-            getCategoryTitle,
-            toggleSection,
-            setCurrentSection,
-            setSidebarOpen,
-            onClose,
-            onReportBug,
-          }}
-        />
+        {/* The panel itself stays a column, so that the 988 notice added to its
+            end gets a row of its own under both panes. */}
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+          {/* Sidebar - scrollbar on left using RTL */}
+          <UserManualSidebar
+            s={{
+              t,
+              sidebarOpen,
+              searchQuery,
+              setSearchQuery,
+              searchResults,
+              currentSection,
+              expandedSections,
+              getNavTitle,
+              getCategoryTitle,
+              toggleSection,
+              setCurrentSection,
+              setSidebarOpen,
+              onClose,
+              onReportBug,
+            }}
+          />
 
-        {/* Content area */}
-        <UserManualContentArea
-          s={{
-            t,
-            currentSection,
-            currentContent,
-            getNavTitle,
-            setCurrentSection,
-            onClose,
-          }}
-        />
+          {/* Content area */}
+          <UserManualContentArea
+            s={{
+              t,
+              sidebarOpen,
+              currentSection,
+              currentContent,
+              getNavTitle,
+              setCurrentSection,
+              onClose,
+            }}
+          />
+        </div>
       </div>
     </div>
   );

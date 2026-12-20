@@ -2803,8 +2803,8 @@ body:has([role="dialog"], [role="alertdialog"], [aria-modal="true"])
   }
 }
 
-/* On a phone the bug tip would cover the Dial and Text links. */
-body:has([data-crisis-help]) .bug-tip {
+/* These float over the page and would cover the Dial and Text links. */
+body:has([data-crisis-help]) :is(.bug-tip, .luna-toast, .luna-treat-fund) {
   display: none;
 }
 

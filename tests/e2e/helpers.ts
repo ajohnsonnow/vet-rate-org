@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /**
  * Dismiss the DisclaimerSplash modal if it appears.
@@ -47,4 +47,38 @@ export async function dismissDisclaimer(page: Page): Promise<void> {
 
   // Wait for the dialog to disappear
   await dialog.waitFor({ state: "hidden", timeout: 8000 });
+}
+
+/** What lies over each link and button of the 988 notice, if anything does. */
+export async function blockedNoticeControls(page: Page): Promise<string[]> {
+  const notice = page.getByRole("region", { name: "Veterans Crisis Line" });
+  const controls = await notice.locator("a, button").evaluateAll((all) =>
+    all.map((el) => {
+      const box = el.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const onTop = document.elementFromPoint(x, y);
+      if (onTop && el.contains(onTop)) return "";
+      const place = `"${el.textContent}" at ${Math.round(x)},${Math.round(y)}`;
+      return onTop
+        ? `${place} is under ${onTop.outerHTML.slice(0, 160)}`
+        : `${place} is off the screen`;
+    }),
+  );
+  return controls.length === 4
+    ? controls.filter(Boolean)
+    : [`the notice has ${controls.length} of its 4 controls`];
+}
+
+/** Opens a tool by its `open*` event, however late its listener mounts. */
+export async function openTool(page: Page, event: string): Promise<void> {
+  await expect(async () => {
+    await page.evaluate(
+      (name) => window.dispatchEvent(new CustomEvent(name)),
+      event,
+    );
+    await expect(page.locator('[aria-modal="true"]').first()).toBeVisible({
+      timeout: 1_500,
+    });
+  }).toPass();
 }
