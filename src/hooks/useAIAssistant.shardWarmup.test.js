@@ -5,6 +5,7 @@ const { startShardWarmup } = vi.hoisted(() => ({ startShardWarmup: vi.fn() }));
 vi.mock("../services/dkbShardWarmup", () => ({ startShardWarmup }));
 
 import { useAIAssistant } from "./useAIAssistant";
+import { setFullDKBGroundingEnabled } from "../utils/dkbGroundingFlag";
 
 beforeEach(() => {
   localStorage.clear();
@@ -43,6 +44,45 @@ describe("useAIAssistant starts the shard warm-up on the veteran's own open", ()
     const { result } = renderHook(() => useAIAssistant());
 
     act(() => result.current.close());
+
+    expect(startShardWarmup).not.toHaveBeenCalled();
+  });
+});
+
+describe("useAIAssistant and the Settings switch", () => {
+  it("turning the switch on while the assistant is open starts the warm-up", () => {
+    const { result } = renderHook(() => useAIAssistant());
+    act(() => result.current.open("Home"));
+    startShardWarmup.mockClear();
+
+    act(() => {
+      setFullDKBGroundingEnabled(true);
+    });
+
+    expect(startShardWarmup).toHaveBeenCalledTimes(1);
+  });
+
+  it("turning the switch on while the assistant is closed starts nothing", () => {
+    renderHook(() => useAIAssistant());
+
+    act(() => {
+      setFullDKBGroundingEnabled(true);
+    });
+
+    expect(startShardWarmup).not.toHaveBeenCalled();
+  });
+
+  it("turning the switch off starts nothing", () => {
+    const { result } = renderHook(() => useAIAssistant());
+    act(() => result.current.open("Home"));
+    act(() => {
+      setFullDKBGroundingEnabled(true);
+    });
+    startShardWarmup.mockClear();
+
+    act(() => {
+      setFullDKBGroundingEnabled(false);
+    });
 
     expect(startShardWarmup).not.toHaveBeenCalled();
   });

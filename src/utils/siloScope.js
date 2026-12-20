@@ -17,6 +17,7 @@ const DEVICE_KEY_NAMES = new Set([
 
   "vet_rate_local_ai_model",
   "vet_rate_experimental_webgpu",
+  "vet_rate_experimental_full_dkb",
   "vet_rate_selected_gpu",
   "vet_rate_gpu_preference",
   "vetrate_token_limit_config",

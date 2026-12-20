@@ -23,6 +23,7 @@ vi.mock("../hooks/useColorSchemas", () => ({
 import KnowledgeBaseStatus from "./KnowledgeBaseStatus";
 import { DKB_SHARD_IDS } from "../utils/aiSystemPrompts";
 import { LanguageProvider } from "../contexts/LanguageContext";
+import { setFullDKBGroundingEnabled } from "../utils/dkbGroundingFlag";
 
 const renderStatus = (props) =>
   render(
@@ -31,17 +32,19 @@ const renderStatus = (props) =>
     </LanguageProvider>,
   );
 
-const announceLocalAI = async (detail) => {
+// The panel follows the Settings switch, not the Local AI event.
+const turnSwitchOn = async () => {
   await waitFor(() => expect(fetch).toHaveBeenCalled());
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
   await act(async () => {
-    window.dispatchEvent(new CustomEvent("local-ai-status-change", { detail }));
+    setFullDKBGroundingEnabled(true);
   });
 };
 
 beforeEach(() => {
+  localStorage.clear();
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => ({
@@ -69,11 +72,7 @@ describe("KnowledgeBaseStatus when full-corpus grounding is on", () => {
 
   it("compact view does not claim the complete corpus and names what is left out", async () => {
     const { container } = renderStatus({ compact: true });
-    await announceLocalAI({
-      ready: true,
-      modelId: "m",
-      fullDKBAvailable: true,
-    });
+    await turnSwitchOn();
 
     const badge = container.querySelector("button");
     expect(badge).not.toBeNull();
@@ -93,11 +92,7 @@ describe("KnowledgeBaseStatus when full-corpus grounding is on", () => {
 
   it("full view labels the entry count as cached and names the left-out sources", async () => {
     renderStatus({});
-    await announceLocalAI({
-      ready: true,
-      modelId: "m",
-      fullDKBAvailable: true,
-    });
+    await turnSwitchOn();
 
     expect(
       await screen.findByText(

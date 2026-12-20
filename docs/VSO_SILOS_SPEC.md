@@ -75,7 +75,7 @@ If there is no registry, VSO mode is off and every code path below does nothing.
 **3.2 Deciding what is shared.** One module (`src/utils/siloScope.js`, name up to Cole) exports `isDeviceKey(key)` and uses an **explicit** device list: exact names plus the keystore prefixes. The list covers:
 
 - display and accessibility: theme, colour-blind mode, reduced motion, font size, `vetrate_language` (Q7, device preference), helper mode and tooltips, focus mode, the tour-completed flag
-- AI and runtime settings: local AI model, experimental WebGPU, selected GPU, GPU preference, token limit config, AI mode, AI preset, swarm config, wllama config and cache, local server config
+- AI and runtime settings: local AI model, experimental WebGPU, selected GPU, GPU preference, token limit config, AI mode, AI preset, swarm config, wllama config and cache, local server config, the full-source-search switch (`vet_rate_experimental_full_dkb`)
 - `vet_rate_last_seen_version`, `pwa_install_dismissed`, `vetrate_system_status`, `vetrate-mobile-notice-dismissed`
 - the five `vetrate_vso_*` / `vetrate_silo_*` / `vetrate_active_silo` keys in §3.1
 - `vet_rate_kek_*`, `vet_rate_wrapped_key_*`, `vet_rate_rotating_key_*`, `vet_rate_backup_key_*`

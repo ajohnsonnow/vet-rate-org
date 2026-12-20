@@ -66,6 +66,7 @@ import { LanguageProvider, useLanguage } from "../../contexts/LanguageContext";
 import { HelperModeProvider } from "../../contexts/HelperModeContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import KnowledgeBaseStatus from "../../components/KnowledgeBaseStatus";
+import { setFullDKBGroundingEnabled } from "../../utils/dkbGroundingFlag";
 import HelperModeToggle from "../../components/HelperModeToggle";
 import VersionDropdown from "../../components/VersionDropdown";
 import AboutUs from "../../components/AboutUs";
@@ -164,11 +165,7 @@ describe("KnowledgeBaseStatus compact badge", () => {
     const badge = renderBadge();
     await waitFor(() => expect(badge.textContent).toContain("1,234"));
     await act(async () => {
-      window.dispatchEvent(
-        new CustomEvent("local-ai-status-change", {
-          detail: { ready: true, modelId: "m", fullDKBAvailable: true },
-        }),
-      );
+      setFullDKBGroundingEnabled(true);
     });
     expect(badge.textContent).toContain("EXPANDED DKB");
     expectVisibleTextInName(badge);

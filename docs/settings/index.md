@@ -14,7 +14,7 @@ Click the **"♿ Accessibility"** button in the header to access:
 - Color Vision Settings
 - Text Size
 - Reduced Motion
-- AI Features (Gemini API key) and your affiliation color palette
+- AI Features (Gemini API key, and the switch to search VA's full source library) and your affiliation color palette
 
 ![Accessibility Settings dropdown](../assets/images/screenshots/settings/accessibility-menu-light.png)
 _The Accessibility panel opens from the header on every page._
@@ -44,6 +44,12 @@ Various features have settings within their modals:
 </div>
 
 <div class="feature-card">
+<h3>📚 Full source library search</h3>
+<p>Let the AI assistant search the full VA source collections (off by default).</p>
+<a href="full-source-search/" class="doc-button">Learn More →</a>
+</div>
+
+<div class="feature-card">
 <h3>💾 Data Management</h3>
 <p>Control how your data is stored and managed.</p>
 <a href="data-management/" class="doc-button">Learn More →</a>
@@ -55,11 +61,12 @@ Various features have settings within their modals:
 
 ### Display
 
-| Setting            | Options                                        | Default           |
-| ------------------ | ---------------------------------------------- | ----------------- |
-| **Theme**          | Light / Dark / TBI Comfort / AAA High Contrast | System preference |
-| **Font Size**      | Small / Normal / Large / X-Large               | Normal            |
-| **Reduced Motion** | On / Off                                       | Off               |
+| Setting                             | Options                                        | Default           |
+| ----------------------------------- | ---------------------------------------------- | ----------------- |
+| **Theme**                           | Light / Dark / TBI Comfort / AAA High Contrast | System preference |
+| **Font Size**                       | Small / Normal / Large / X-Large               | Normal            |
+| **Reduced Motion**                  | On / Off                                       | Off               |
+| **Search VA's full source library** | On / Off                                       | Off               |
 
 ### Color Blind Modes
 

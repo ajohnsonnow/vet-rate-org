@@ -11,6 +11,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getAllConditions } from "../services/knowledgeQuery";
+import { useFullKnowledgeSearch } from "../hooks/useFullKnowledgeSearch";
 import { useColorSchemas } from "../hooks/useColorSchemas";
 import {
   isMobileDevice,
@@ -366,38 +367,14 @@ function useDkbDropdownDismiss({ dropdownRef, showDetails, setShowDetails }) {
   }, [dropdownRef, setShowDetails, showDetails]);
 }
 
-// Listen for Local AI (on-device model) status changes and switch between
-// web-optimized and full-DKB stats accordingly.
+// Listen for Local AI (on-device model) status changes. What the AI searches
+// is not decided here: it follows the Settings switch (useFullKnowledgeSearch),
+// so a count swapped in by this event would stay after the switch is turned off.
 function useDkbLocalAIListener({ setKbStatus }) {
   useEffect(() => {
     const handleLocalAIStatusChange = (event) => {
-      const { ready, fullDKBAvailable } = event.detail || {};
-      // eslint-disable-next-line no-console
-      console.log("[DKB Status] Local AI status changed:", {
-        ready,
-        fullDKBAvailable,
-      });
-
-      if (ready && fullDKBAvailable) {
-        // Local AI loaded - show full DKB stats
-        setKbStatus((prev) => ({
-          ...prev,
-          localAIReady: true,
-          isWebOptimized: false,
-          dkbEntries: prev.fullDatabaseCount,
-          totalEntries: prev.fullDatabaseCount,
-          // Use full source counts
-          dkbSources: prev.fullSources ?? prev.dkbSources,
-          sources: prev.fullSources ?? prev.sources,
-        }));
-      } else {
-        // Local AI unloaded - revert to web-optimized
-        setKbStatus((prev) => ({
-          ...prev,
-          localAIReady: false,
-          isWebOptimized: prev.totalEntries < prev.fullDatabaseCount,
-        }));
-      }
+      const { ready } = event.detail || {};
+      setKbStatus((prev) => ({ ...prev, localAIReady: Boolean(ready) }));
     };
 
     window.addEventListener(
@@ -614,6 +591,7 @@ function useKnowledgeBaseStatus() {
   });
   const { getStatusColor, getStatusIcon, formatDate } =
     useDkbStatusPresentation(kbStatus);
+  const { enabled: fullSearchOn, courts } = useFullKnowledgeSearch();
 
   return {
     showDetails,
@@ -622,7 +600,7 @@ function useKnowledgeBaseStatus() {
     downloadProgress,
     isMobile,
     isFullCached,
-    kbStatus,
+    kbStatus: { ...kbStatus, fullSearchOn, courts },
     dropdownRef,
     handleDownloadFullDKB,
     getStatusColor,
@@ -631,8 +609,28 @@ function useKnowledgeBaseStatus() {
   };
 }
 
+// Names the switch by its label in the language on screen.
+function switchPointer(t) {
+  return `To search more VA sources, turn on \u201c${t("fullSearch", "label")}\u201d in the Accessibility settings (AI Features).`;
+}
+
+// What the answers search while the Settings switch is on, by the kind of AI
+// backend that answers (fullSearchIncludesCourtDecisions): true is Cloud AI or
+// a local server, false an on-device backend, null none ready yet.
+function fullSearchScopeText(courts) {
+  if (courts === true) {
+    return "Answers can also draw passages from the eCFR, M21-1, M21-5, CAVC and Federal Circuit sources, and from some VA General Counsel precedent opinions. BVA decisions and the M21-4 manual are not searched.";
+  }
+  const onDevice =
+    "Answers can also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions. Court decisions, BVA decisions and the M21-4 manual are not searched.";
+  return courts === false
+    ? onDevice
+    : `${onDevice} With Cloud AI or a local server, CAVC and Federal Circuit decisions are searched too.`;
+}
+
 function CompactBadgeLabel({ kbStatus }) {
-  if (kbStatus.localAIReady && !kbStatus.isWebOptimized && !kbStatus.loading) {
+  const { t } = useLanguage();
+  if (kbStatus.fullSearchOn && !kbStatus.loading) {
     return (
       <>
         <span className="text-emerald-600 dark:text-emerald-400">
@@ -640,7 +638,7 @@ function CompactBadgeLabel({ kbStatus }) {
         </span>
         <span
           className="text-emerald-500 dark:text-emerald-400 ml-1"
-          aria-label="Expanded knowledge base active with Local AI"
+          aria-label="Expanded knowledge base active: Search VA's full source library is on"
         >
           🧠
         </span>
@@ -657,7 +655,7 @@ function CompactBadgeLabel({ kbStatus }) {
       {kbStatus.isWebOptimized && !kbStatus.loading && (
         <span
           className="text-amber-500 dark:text-amber-400 ml-1"
-          aria-label={`Web version (${kbStatus.dkbEntries.toLocaleString()} of ${kbStatus.fullDatabaseCount.toLocaleString()} entries). The larger database downloads to your device for future use, but AI answers currently use this same ${kbStatus.dkbEntries.toLocaleString()}-entry set regardless of AI mode.`}
+          aria-label={`Web version (${kbStatus.dkbEntries.toLocaleString()} of ${kbStatus.fullDatabaseCount.toLocaleString()} entries). The larger database downloads to your device for future use, but AI answers currently use this same ${kbStatus.dkbEntries.toLocaleString()}-entry set regardless of AI mode. ${switchPointer(t)}`}
         >
           *
         </span>
@@ -700,6 +698,7 @@ function CompactWebOptimizedNotice({
   downloadProgress,
   handleDownloadFullDKB,
 }) {
+  const { t } = useLanguage();
   if (!kbStatus.isWebOptimized || kbStatus.loading || isFullCached) {
     return null;
   }
@@ -747,12 +746,13 @@ function CompactWebOptimizedNotice({
           )}
 
           {/* Desktop notice */}
-          {!isMobile && !isDownloading && (
+          {!isMobile && !isDownloading && !kbStatus.fullSearchOn && (
             <div className="text-xs text-amber-600 dark:text-amber-500 mt-2 flex items-center gap-1">
               <span>🚧</span>
               <span>
                 The full database downloads for future use, but AI answers -
-                Local and Cloud alike - currently use this same curated set.
+                Local and Cloud alike - currently use this same curated set.{" "}
+                {switchPointer(t)}
               </span>
             </div>
           )}
@@ -786,7 +786,7 @@ function CompactFullDkbCachedNotice({ kbStatus, isFullCached }) {
 }
 
 function CompactFullDkbActiveNotice({ kbStatus }) {
-  if (!kbStatus.localAIReady || kbStatus.isWebOptimized || kbStatus.loading) {
+  if (!kbStatus.fullSearchOn || kbStatus.loading) {
     return null;
   }
 
@@ -799,9 +799,7 @@ function CompactFullDkbActiveNotice({ kbStatus }) {
             Expanded Knowledge Base Active
           </div>
           <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
-            Answers also draw passages from the eCFR, M21-1, M21-5, CAVC,
-            Federal Circuit and VA General Counsel precedent opinion sources.
-            BVA decisions and the M21-4 manual are not searched.
+            {fullSearchScopeText(kbStatus.courts)}
           </div>
         </div>
       </div>
@@ -972,7 +970,7 @@ function CompactKnowledgeBaseStatus({
     ? "Loading..."
     : kbStatus.dkbEntries.toLocaleString();
   const badgeText =
-    kbStatus.localAIReady && !kbStatus.isWebOptimized && !kbStatus.loading
+    kbStatus.fullSearchOn && !kbStatus.loading
       ? "EXPANDED DKB"
       : `DKB: ${dkbCount}`;
 
@@ -1029,9 +1027,7 @@ function FullKnowledgeBaseHeader({ kbStatus, entriesCaption }) {
       </div>
       <div className="text-right">
         <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-          {kbStatus.localAIReady &&
-          !kbStatus.isWebOptimized &&
-          !kbStatus.loading ? (
+          {kbStatus.fullSearchOn && !kbStatus.loading ? (
             <span className="flex items-center gap-1">
               <span>EXPANDED</span>
               <span className="text-lg">🧠</span>
@@ -1053,8 +1049,31 @@ function FullKnowledgeBaseHeader({ kbStatus, entriesCaption }) {
   );
 }
 
+function FullKnowledgeBaseActiveNotice({ kbStatus }) {
+  return (
+    <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4">
+      <div className="flex items-start gap-3">
+        <span className="text-emerald-500 text-2xl">🧠</span>
+        <div>
+          <div className="text-base font-semibold text-emerald-800 dark:text-emerald-300">
+            Expanded Knowledge Base Active
+          </div>
+          <div className="text-sm text-emerald-700 dark:text-emerald-400 mt-1">
+            {fullSearchScopeText(kbStatus.courts)}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FullKnowledgeBaseWebNotice({ kbStatus }) {
-  if (!kbStatus.isWebOptimized || kbStatus.loading) return null;
+  const { t } = useLanguage();
+  if (kbStatus.loading) return null;
+  if (kbStatus.fullSearchOn) {
+    return <FullKnowledgeBaseActiveNotice kbStatus={kbStatus} />;
+  }
+  if (!kbStatus.isWebOptimized) return null;
 
   return (
     <div className="bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
@@ -1098,7 +1117,7 @@ function FullKnowledgeBaseWebNotice({ kbStatus }) {
             💡 The full 130K+ entry corpus downloads to your device for future
             use, but AI answers - Local and Cloud alike - currently draw from
             this same curated {kbStatus.dkbEntries.toLocaleString()}-entry set.
-            Loading Local AI does not currently expand it.
+            Loading Local AI does not expand it. {switchPointer(t)}
           </div>
         </div>
       </div>
@@ -1245,7 +1264,7 @@ function FullKnowledgeBaseFooter({ kbStatus, formatDate }) {
 
 function FullKnowledgeBaseStatus({ kbStatus, formatDate }) {
   let entriesCaption;
-  if (kbStatus.localAIReady && !kbStatus.isWebOptimized) {
+  if (kbStatus.fullSearchOn) {
     entriesCaption = (
       <span className="text-emerald-500 dark:text-emerald-400 font-semibold">
         {kbStatus.fullDatabaseCount.toLocaleString()} cached entries (BVA and

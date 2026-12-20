@@ -5,6 +5,10 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { startShardWarmup } from "../services/dkbShardWarmup";
+import {
+  isFullDKBGroundingEnabled,
+  subscribeFullDKBGrounding,
+} from "../utils/dkbGroundingFlag";
 
 export const useAIAssistant = () => {
   const [isOpen, setIsOpen] = useState(() => {
@@ -24,6 +28,15 @@ export const useAIAssistant = () => {
     window.addEventListener("closeNavigator", handleClose);
     return () => window.removeEventListener("closeNavigator", handleClose);
   }, []);
+
+  // The switch in Settings turned on while the assistant is already open: that
+  // is the same moment as opening it with the switch on.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    return subscribeFullDKBGrounding(() => {
+      if (isFullDKBGroundingEnabled()) startShardWarmup();
+    });
+  }, [isOpen]);
 
   const [currentTool, setCurrentTool] = useState("Home");
 

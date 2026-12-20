@@ -1788,6 +1788,102 @@ export const APP_TRANSLATIONS = {
     },
   },
 
+  // Settings switch: search VA's full source library (FullKnowledgeSwitch.jsx).
+  // {size} is whole megabytes, from fullKnowledgeSearch.js.
+  fullSearch: {
+    label: {
+      en: "Search VA's full source library",
+      es: "Buscar en la biblioteca completa de fuentes de VA",
+      tl: "Maghanap sa buong aklatan ng mga source ng VA",
+      vi: "Tìm trong toàn bộ thư viện nguồn của VA",
+      ko: "VA 전체 자료 라이브러리 검색",
+    },
+    descriptionNoCourts: {
+      en: "When this is on, the AI assistant also looks through the full text of VA's regulations (38 CFR), VA's claims manuals and some VA General Counsel opinions when it answers. The first time you open the assistant or ask the AI a question, it downloads about {size} MB, so use Wi-Fi. Answers can take longer.",
+      es: "Cuando está activado, el asistente de IA también busca en el texto completo de los reglamentos de VA (38 CFR), los manuales de reclamaciones de VA y algunas opiniones del Asesor Jurídico General (General Counsel) de VA al responder. La primera vez que abra el asistente o le haga una pregunta a la IA, descarga unos {size} MB, así que use Wi-Fi. Las respuestas pueden tardar más.",
+      tl: "Kapag naka-on ito, hahanapin din ng AI assistant ang buong teksto ng mga regulasyon ng VA (38 CFR), mga claims manual ng VA, at ilang opinyon ng VA General Counsel kapag sumasagot. Sa unang beses na buksan mo ang assistant o magtanong ka sa AI, magda-download ito ng humigit-kumulang {size} MB, kaya gumamit ng Wi-Fi. Maaaring mas matagal ang mga sagot.",
+      vi: "Khi bật, trợ lý AI cũng sẽ tìm trong toàn văn các quy định của VA (38 CFR), các sổ tay xử lý hồ sơ yêu cầu của VA và một số ý kiến của Tổng Cố vấn Pháp lý VA (General Counsel) khi trả lời. Lần đầu bạn mở trợ lý hoặc hỏi AI một câu, nó tải xuống khoảng {size} MB, vì vậy hãy dùng Wi-Fi. Câu trả lời có thể lâu hơn.",
+      ko: "이 기능을 켜면 AI 도우미가 답변할 때 VA 규정 전문(38 CFR), VA 청구 매뉴얼, 일부 VA 법무실(General Counsel) 의견도 함께 검색합니다. 도우미를 처음 열거나 AI에게 처음 질문할 때 약 {size}MB를 내려받으므로 Wi-Fi를 사용하세요. 답변이 더 오래 걸릴 수 있습니다.",
+    },
+    descriptionCourts: {
+      en: "When this is on, the AI assistant also looks through the full text of VA's regulations (38 CFR), VA's claims manuals, some VA General Counsel opinions and federal court decisions when it answers. The first time you open the assistant or ask the AI a question, it downloads about {size} MB, so use Wi-Fi. Answers can take longer.",
+      es: "Cuando está activado, el asistente de IA también busca en el texto completo de los reglamentos de VA (38 CFR), los manuales de reclamaciones de VA, algunas opiniones del Asesor Jurídico General (General Counsel) de VA y las decisiones de tribunales federales al responder. La primera vez que abra el asistente o le haga una pregunta a la IA, descarga unos {size} MB, así que use Wi-Fi. Las respuestas pueden tardar más.",
+      tl: "Kapag naka-on ito, hahanapin din ng AI assistant ang buong teksto ng mga regulasyon ng VA (38 CFR), mga claims manual ng VA, ilang opinyon ng VA General Counsel at mga desisyon ng pederal na hukuman kapag sumasagot. Sa unang beses na buksan mo ang assistant o magtanong ka sa AI, magda-download ito ng humigit-kumulang {size} MB, kaya gumamit ng Wi-Fi. Maaaring mas matagal ang mga sagot.",
+      vi: "Khi bật, trợ lý AI cũng sẽ tìm trong toàn văn các quy định của VA (38 CFR), các sổ tay xử lý hồ sơ yêu cầu của VA, một số ý kiến của Tổng Cố vấn Pháp lý VA (General Counsel) và các phán quyết của tòa án liên bang khi trả lời. Lần đầu bạn mở trợ lý hoặc hỏi AI một câu, nó tải xuống khoảng {size} MB, vì vậy hãy dùng Wi-Fi. Câu trả lời có thể lâu hơn.",
+      ko: "이 기능을 켜면 AI 도우미가 답변할 때 VA 규정 전문(38 CFR), VA 청구 매뉴얼, 일부 VA 법무실(General Counsel) 의견, 연방 법원 판결도 함께 검색합니다. 도우미를 처음 열거나 AI에게 처음 질문할 때 약 {size}MB를 내려받으므로 Wi-Fi를 사용하세요. 답변이 더 오래 걸릴 수 있습니다.",
+    },
+    courtsLeftOut: {
+      en: "Federal court decisions are left out while the AI runs on this device.",
+      es: "Las decisiones de tribunales federales se omiten mientras la IA funciona en este dispositivo.",
+      tl: "Hindi isinasama ang mga desisyon ng pederal na hukuman habang tumatakbo ang AI sa device na ito.",
+      vi: "Các phán quyết của tòa án liên bang bị loại ra khi AI chạy trên thiết bị này.",
+      ko: "AI가 이 기기에서 실행되는 동안에는 연방 법원 판결이 제외됩니다.",
+    },
+    courtsLater: {
+      en: "With Cloud AI or a local server it also looks through federal court decisions, and the download is about {size} MB.",
+      es: "Con la IA en la nube o un servidor local, también busca en decisiones de tribunales federales, y la descarga es de unos {size} MB.",
+      tl: "Kung gagamit ka ng Cloud AI o local server, hahanapin din nito ang mga desisyon ng pederal na hukuman, at humigit-kumulang {size} MB ang download.",
+      vi: "Nếu dùng AI đám mây (Cloud AI) hoặc máy chủ cục bộ, nó cũng tìm trong các phán quyết của tòa án liên bang, và dung lượng tải xuống khoảng {size} MB.",
+      ko: "클라우드 AI나 로컬 서버를 사용하면 연방 법원 판결도 검색하며, 내려받는 용량은 약 {size}MB입니다.",
+    },
+    stateOn: {
+      en: "On",
+      es: "Activado",
+      tl: "Naka-on",
+      vi: "Bật",
+      ko: "켜짐",
+    },
+    stateOff: {
+      en: "Off",
+      es: "Desactivado",
+      tl: "Naka-off",
+      vi: "Tắt",
+      ko: "꺼짐",
+    },
+    announceOn: {
+      en: "Search of VA's full source library is on. The files download while the AI assistant is open or when you ask the AI a question.",
+      es: "La búsqueda en la biblioteca completa de fuentes de VA está activada. Los archivos se descargan mientras el asistente de IA está abierto o cuando le hace una pregunta a la IA.",
+      tl: "Naka-on ang paghahanap sa buong aklatan ng mga source ng VA. Magda-download ang mga file habang nakabukas ang AI assistant o kapag nagtanong ka sa AI.",
+      vi: "Đã bật tìm trong toàn bộ thư viện nguồn của VA. Các tệp sẽ tải xuống khi trợ lý AI đang mở hoặc khi bạn hỏi AI một câu.",
+      ko: "VA 전체 자료 라이브러리 검색이 켜졌습니다. AI 도우미가 열려 있는 동안 또는 AI에게 질문할 때 파일을 내려받습니다.",
+    },
+    announceOff: {
+      en: "Search of VA's full source library is off.",
+      es: "La búsqueda en la biblioteca completa de fuentes de VA está desactivada.",
+      tl: "Naka-off ang paghahanap sa buong aklatan ng mga source ng VA.",
+      vi: "Đã tắt tìm trong toàn bộ thư viện nguồn của VA.",
+      ko: "VA 전체 자료 라이브러리 검색이 꺼졌습니다.",
+    },
+    dataSaver: {
+      en: "Your browser is set to save data, so these files will not be downloaded ahead of time. A question may still start the download.",
+      es: "Su navegador está configurado para ahorrar datos, así que estos archivos no se descargarán por adelantado. Aun así, una pregunta puede iniciar la descarga.",
+      tl: "Naka-set ang browser mo na magtipid ng data, kaya hindi ida-download nang maaga ang mga file na ito. Maaari pa ring simulan ng isang tanong ang download.",
+      vi: "Trình duyệt của bạn đang ở chế độ tiết kiệm dữ liệu, nên các tệp này sẽ không được tải trước. Một câu hỏi vẫn có thể bắt đầu việc tải xuống.",
+      ko: "브라우저가 데이터 절약 모드로 설정되어 있어 이 파일들을 미리 내려받지 않습니다. 질문을 하면 내려받기가 시작될 수 있습니다.",
+    },
+    saveFailed: {
+      en: "Your browser would not save this setting, so it is still off. Check that this site is allowed to store data.",
+      es: "Su navegador no guardó este ajuste, así que sigue desactivado. Compruebe que este sitio puede almacenar datos.",
+      tl: "Hindi na-save ng browser mo ang setting na ito, kaya naka-off pa rin ito. Tiyaking pinapayagan ang site na ito na mag-store ng data.",
+      vi: "Trình duyệt của bạn không lưu cài đặt này, nên nó vẫn đang tắt. Hãy kiểm tra xem trang này có được phép lưu dữ liệu không.",
+      ko: "브라우저가 이 설정을 저장하지 않아 여전히 꺼져 있습니다. 이 사이트의 데이터 저장이 허용되어 있는지 확인하세요.",
+    },
+    moreSummary: {
+      en: "More about this",
+      es: "Más información",
+      tl: "Higit pang impormasyon",
+      vi: "Thông tin thêm",
+      ko: "자세히 보기",
+    },
+    moreBody: {
+      en: "Nothing downloads until the assistant is open or you ask the AI a question. Turning this off works right away: the AI stops using these sources and their downloads stop. The AI's search model, if it has started downloading, may still finish. Files already downloaded stay in your browser's cache until you clear this site's cached files in your browser settings. Clear All Data also turns this switch off.",
+      es: "No se descarga nada hasta que el asistente esté abierto o usted le haga una pregunta a la IA. Al desactivarlo, el cambio es inmediato: la IA deja de usar estas fuentes y sus descargas se detienen. El modelo de búsqueda de la IA, si ya empezó a descargarse, puede terminar. Los archivos ya descargados permanecen en la caché de su navegador hasta que borre los archivos en caché de este sitio en la configuración del navegador. Borrar todos los datos (Clear All Data) también desactiva este ajuste.",
+      tl: "Walang ida-download hangga't hindi nakabukas ang assistant o hindi ka nagtatanong sa AI. Agad na gumagana ang pag-off: titigil ang AI sa paggamit ng mga source na ito at hihinto ang pag-download ng mga ito. Maaari pa ring matapos ang search model ng AI kung nagsimula na itong ma-download. Mananatili sa cache ng browser mo ang mga file na na-download na hanggang i-clear mo ang mga naka-cache na file ng site na ito sa mga setting ng browser. Ino-off din ng Clear All Data ang switch na ito.",
+      vi: "Không có gì được tải xuống cho đến khi trợ lý đang mở hoặc bạn hỏi AI một câu. Tắt có hiệu lực ngay: AI ngừng dùng các nguồn này và việc tải chúng xuống dừng lại. Mô hình tìm kiếm của AI, nếu đã bắt đầu tải, có thể vẫn tải xong. Các tệp đã tải xuống vẫn nằm trong bộ nhớ đệm của trình duyệt cho đến khi bạn xóa các tệp đệm của trang này trong phần cài đặt trình duyệt. Clear All Data cũng tắt công tắc này.",
+      ko: "도우미가 열려 있거나 AI에게 질문하기 전에는 아무것도 내려받지 않습니다. 끄면 즉시 적용됩니다. AI가 이 자료를 더 이상 사용하지 않으며 자료 내려받기도 중단됩니다. AI 검색 모델은 이미 내려받기 시작했다면 끝까지 내려받을 수 있습니다. 이미 내려받은 파일은 브라우저 설정에서 이 사이트의 캐시 파일을 삭제할 때까지 브라우저 캐시에 남습니다. Clear All Data(모든 데이터 삭제)도 이 스위치를 끕니다.",
+    },
+  },
+
   // Accessibility Menu
   accessibility: {
     // Title & Headers
