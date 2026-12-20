@@ -10,6 +10,7 @@ import {
   evaluateTdiuThresholds,
   checkSMCSHousebound,
 } from "../../utils/smcDetector";
+import { calculateVARating } from "../../utils/vaCalculator";
 
 const SAMPLE_CONDITIONS = [
   { name: "Migraine Headaches", rating: 40 },
@@ -197,6 +198,29 @@ describe("checkSMCSHousebound - 38 U.S.C. § 1114(s)", () => {
   it("no 100% rating → not eligible even at combined 100", () => {
     const result = checkSMCSHousebound([{ rating: 90 }, { rating: 90 }]);
     expect(result.potentiallyEligible).toBe(false);
+  });
+
+  it("counts the bilateral factor when the remaining disabilities combine", () => {
+    const remaining = [
+      { name: "Left knee", bodyPart: "knee", side: "left", rating: 30 },
+      { name: "Right knee", bodyPart: "knee", side: "right", rating: 30 },
+    ];
+    const result = checkSMCSHousebound([{ rating: 100 }, ...remaining]);
+    expect(calculateVARating(remaining).combinedRating).toBe(60);
+    expect(result.potentiallyEligible).toBe(true);
+    expect(result.reason).toContain("combinable to 60%");
+  });
+
+  it("reports the same combined rating the calculator gives for the remaining disabilities", () => {
+    const remaining = [
+      { name: "Left knee", bodyPart: "knee", side: "left", rating: 20 },
+      { name: "Right knee", bodyPart: "knee", side: "right", rating: 20 },
+    ];
+    const result = checkSMCSHousebound([{ rating: 100 }, ...remaining]);
+    expect(result.potentiallyEligible).toBe(false);
+    expect(result.reason).toContain(
+      `combine to ${calculateVARating(remaining).combinedRating}%`,
+    );
   });
 
   it("tolerates empty/invalid input", () => {

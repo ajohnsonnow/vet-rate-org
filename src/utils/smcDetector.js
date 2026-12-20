@@ -8,15 +8,7 @@
  * to 60%+ (simplified check; real SMC-S has more pathways).
  */
 
-import { calculateCombinedRating } from "./ratingCalculator";
 import { calculateVARating, limbOfCondition } from "./vaCalculator";
-
-const toRatings = (conditions) => {
-  if (!Array.isArray(conditions)) return [];
-  return conditions
-    .map((c) => (typeof c === "number" ? c : c?.rating))
-    .filter((r) => typeof r === "number" && r >= 0 && r <= 100);
-};
 
 /**
  * The percentage test of 38 CFR § 4.16(a) on the rating of the highest
@@ -70,6 +62,15 @@ function disabilityRatings(conditions) {
   return [...separate, ...grouped];
 }
 
+/**
+ * The rating of the highest disability for the 60% and 40% tests: legs count
+ * as one disability and arms count as one. 0 when nothing is rated.
+ */
+export function highestTdiuDisability(conditions) {
+  const rated = toConditions(conditions);
+  return rated.length === 0 ? 0 : Math.max(...disabilityRatings(rated));
+}
+
 export function checkTDIUEligibility(conditions) {
   const rated = toConditions(conditions);
   if (rated.length === 0) {
@@ -94,8 +95,8 @@ export function checkTDIUEligibility(conditions) {
 }
 
 export function checkSMCSHousebound(conditions) {
-  const ratings = toRatings(conditions);
-  const hundredIndex = ratings.indexOf(100);
+  const rated = toConditions(conditions);
+  const hundredIndex = rated.findIndex((c) => c.rating === 100);
   if (hundredIndex === -1) {
     return {
       potentiallyEligible: false,
@@ -103,7 +104,7 @@ export function checkSMCSHousebound(conditions) {
     };
   }
 
-  const remaining = ratings.filter((_, i) => i !== hundredIndex);
+  const remaining = rated.filter((_, i) => i !== hundredIndex);
   if (remaining.length === 0) {
     return {
       potentiallyEligible: false,
@@ -111,7 +112,7 @@ export function checkSMCSHousebound(conditions) {
     };
   }
 
-  const separateCombined = calculateCombinedRating(remaining);
+  const separateCombined = calculateVARating(remaining).combinedRating;
   if (separateCombined >= 60) {
     return {
       potentiallyEligible: true,
