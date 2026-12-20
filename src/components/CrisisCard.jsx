@@ -25,6 +25,7 @@ export default function CrisisCard({ keepInView }) {
   return (
     <div
       ref={card}
+      data-crisis-help
       role="status"
       aria-label={t("crisis", "title")}
       className="my-3 rounded-lg border-2 border-blue-700 bg-blue-50 p-3 text-sm text-blue-950 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-50"

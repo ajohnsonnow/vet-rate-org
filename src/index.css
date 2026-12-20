@@ -2698,6 +2698,11 @@ body:has([role="dialog"], [role="alertdialog"], [aria-modal="true"])
   }
 }
 
+/* On a phone the bug tip would cover the Dial and Text links. */
+body:has([data-crisis-help]) .bug-tip {
+  display: none;
+}
+
 /* Print Styles */
 
 /* ═══════════════════════════════════════════════════════════════════════════

@@ -127,6 +127,45 @@ test.describe("Crisis detection with no AI set up", () => {
   });
 });
 
+// The tip opens three seconds after a first visit, over the same corner.
+test.describe("The bug report tip on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test.beforeEach(async ({ page }) => {
+    await asReturningVeteran(page);
+    await expect(page.getByText(/found a bug\?/i)).toBeVisible();
+  });
+
+  test("gives way to the 988 card", async ({ page }) => {
+    await page
+      .getByRole("combobox")
+      .first()
+      .fill("my exam noted suicidal ideation");
+    const card = page
+      .locator("#tour-search-section")
+      .getByRole("status", { name: "Veterans Crisis Line" });
+    await expect(card).toBeVisible();
+
+    expect(await page.getByText(/found a bug\?/i).isVisible()).toBe(false);
+    for (const link of await card.getByRole("link").all()) {
+      await link.click({ trial: true });
+    }
+  });
+
+  test("gives way to the 988 notice", async ({ page }) => {
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+    );
+    const notice = page.getByRole("region", { name: "Veterans Crisis Line" });
+    await expect(notice).toBeVisible();
+
+    expect(await page.getByText(/found a bug\?/i).isVisible()).toBe(false);
+    for (const link of await notice.getByRole("link").all()) {
+      await link.click({ trial: true });
+    }
+  });
+});
+
 // The Nexus Builder has no crisis card of its own, so it relies on the notice.
 test.describe("The 988 notice over an open tool", () => {
   for (const [width, height] of [

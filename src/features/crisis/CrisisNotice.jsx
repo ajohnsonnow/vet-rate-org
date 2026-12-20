@@ -60,6 +60,7 @@ function NoticeBar({ panel, onDismiss }) {
 
   return (
     <section /* eslint-disable-line jsx-a11y/no-noninteractive-element-interactions */
+      data-crisis-help
       aria-label={t("crisis", "title")}
       onFocus={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
