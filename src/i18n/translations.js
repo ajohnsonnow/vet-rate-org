@@ -5608,11 +5608,11 @@ export const APP_TRANSLATIONS = {
       ko: "위의 버튼을 사용하여 수동으로 텍스트를 붙여넣거나 고급 처리를 위해 전체 DD214 분석기를 여세요.",
     },
     dd214PasteInstructions: {
-      en: "Paste the text from your DD214 below. AI will extract key information automatically.",
-      es: "Pega el texto de tu DD214 abajo. La IA extraerá la información clave automáticamente.",
-      tl: "I-paste ang text mula sa iyong DD214 sa ibaba. Awtomatikong i-e-extract ng AI ang pangunahing impormasyon.",
-      vi: "Dán văn bản từ DD214 của bạn bên dưới. AI sẽ tự động trích xuất thông tin chính.",
-      ko: "아래에 DD214의 텍스트를 붙여넣으세요. AI가 주요 정보를 자동으로 추출합니다.",
+      en: "Paste the text from your DD214 below. The app reads the key information and shows you what it found. Nothing is saved until you tick what is correct and confirm.",
+      es: "Pega el texto de tu DD214 abajo. La aplicación lee la información clave y te muestra lo que encontró. No se guarda nada hasta que marques lo que es correcto y confirmes.",
+      tl: "I-paste ang text mula sa iyong DD214 sa ibaba. Binabasa ng app ang pangunahing impormasyon at ipinapakita sa iyo ang nakita nito. Walang mase-save hanggang i-tick mo ang tama at kumpirmahin.",
+      vi: "Dán văn bản từ DD214 của bạn bên dưới. Ứng dụng đọc thông tin chính và cho bạn xem những gì tìm thấy. Không có gì được lưu cho đến khi bạn đánh dấu những mục đúng và xác nhận.",
+      ko: "아래에 DD214의 텍스트를 붙여넣으세요. 앱이 주요 정보를 읽고 찾은 내용을 보여 드립니다. 올바른 항목을 선택하고 확인하기 전에는 아무것도 저장되지 않습니다.",
     },
     dd214TextareaPlaceholder: {
       en: "Paste your DD214 text here (copy from PDF or scanned document)...",

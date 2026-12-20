@@ -27,7 +27,10 @@ import { LLMRecommendationBadge } from "./LLMRecommendation";
  *   scripts/watchdog/fetch-federal-register.mjs via dkb-freshness.yml
  * - Federal Register API live (public, free, no key) when the snapshot is
  *   missing or older than 14 days
- * - Curated important updates when both are unavailable
+ *
+ * Every card comes from a Federal Register record. Whether a comment period
+ * is open is worked out from its deadline and today's date, not read from the
+ * stored status.
  */
 
 // Federal Register API endpoint
@@ -64,67 +67,16 @@ const WATCH_KEYWORDS = [
   "toxic exposure",
 ];
 
-// Curated important updates (fallback and supplemental)
-const CURATED_UPDATES = [
-  {
-    id: "pact-2024",
-    title: "PACT Act Expansion - New Presumptive Conditions",
-    type: "rule_expansion",
-    status: "active",
-    effectiveDate: "2024-01-01",
+// Rules VA has rescinded. The weekly snapshot is rebuilt from the Federal
+// Register's own list, which still carries the original notice, so this is
+// applied when the alerts are read, whatever the file says.
+const RESCINDED_RULES = {
+  "2026-03068": {
     summary:
-      "The PACT Act continues to expand presumptive conditions for toxic exposure. Veterans exposed to burn pits, Agent Orange, and other toxic substances may now file for conditions previously denied.",
-    affectedConditions: [
-      "Respiratory conditions",
-      "Various cancers",
-      "Hypertension (Agent Orange)",
-    ],
-    action:
-      "FILE NOW - If you have these conditions and were exposed, file immediately.",
-    link: "https://www.va.gov/resources/the-pact-act-and-your-va-benefits/",
-    urgency: "high",
+      "VA changed 38 CFR 4.10 (the effect of medication when a condition is rated) in a rule published February 17, 2026. VA rescinded that rule effective February 27, 2026 and restored the earlier text of 4.10. The February 17 change is not in force.",
+    link: "https://www.govinfo.gov/content/pkg/FR-2026-02-27/html/2026-03940.htm",
   },
-  {
-    id: "mental-health-2024",
-    title: "Mental Health Rating Criteria Modernization (Proposed)",
-    type: "proposed_rule",
-    status: "comment_period",
-    commentDeadline: "2026-03-15",
-    summary:
-      "VA is reviewing mental health rating criteria, potentially updating how PTSD, anxiety, and depression are evaluated. Changes could affect rating percentages.",
-    affectedConditions: ["PTSD", "Anxiety", "Depression", "Bipolar Disorder"],
-    action:
-      "MONITOR - Current claims not affected, but may want to file before changes.",
-    link: "https://www.federalregister.gov/",
-    urgency: "medium",
-  },
-  {
-    id: "tinnitus-2025",
-    title: "Tinnitus Rating Evaluation Under Review",
-    type: "under_review",
-    status: "monitoring",
-    summary:
-      "VA continues to evaluate tinnitus rating criteria. The 10% rating has been discussed for potential changes. Veterans with tinnitus should ensure claims are on file.",
-    affectedConditions: ["Tinnitus", "Hearing Loss"],
-    action:
-      "PROTECT YOUR RATING - If you have tinnitus, ensure your claim is filed.",
-    link: "https://www.va.gov/",
-    urgency: "medium",
-  },
-  {
-    id: "sleep-apnea-2025",
-    title: "Sleep Apnea Rating Criteria Discussion",
-    type: "under_review",
-    status: "monitoring",
-    summary:
-      "Sleep Apnea ratings, particularly the 50% CPAP rating, remain under discussion. No formal proposal yet, but veterans should be aware.",
-    affectedConditions: ["Sleep Apnea"],
-    action:
-      "FILE IF NEEDED - If you have Sleep Apnea and haven't filed, consider doing so.",
-    link: "https://www.va.gov/",
-    urgency: "medium",
-  },
-];
+};
 
 // Status badge colors
 const STATUS_COLORS = {
@@ -138,6 +90,11 @@ const STATUS_COLORS = {
     "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
   final_rule:
     "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
+  comment_closed:
+    "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200",
+  comment_deadline_unknown:
+    "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200",
+  rescinded: "bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-gray-100",
 };
 
 const URGENCY_COLORS = {
@@ -172,6 +129,75 @@ function determineUrgency(doc) {
   if (highUrgencyKeywords.some((k) => text.includes(k))) return "high";
   if (mediumUrgencyKeywords.some((k) => text.includes(k))) return "medium";
   return "low";
+}
+
+// Deadlines and publication dates are calendar days. Parsing "2027-01-19"
+// with new Date() reads it as UTC and shows the previous day west of UTC.
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function localDateString(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// A day such as 2027-02-30 matches the pattern but is not on the calendar, and
+// new Date() would quietly turn it into March 2.
+function readCalendarDate(value) {
+  const match = DATE_ONLY.exec(value);
+  if (!match) return null;
+  const [year, month, day] = [match[1], match[2], match[3]].map(Number);
+  const date = new Date(year, month - 1, day);
+  const real =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+  return real ? date : null;
+}
+
+function formatAlertDate(value) {
+  const date = DATE_ONLY.test(value)
+    ? readCalendarDate(value)
+    : new Date(value);
+  return !date || Number.isNaN(date.getTime())
+    ? "date unavailable"
+    : date.toLocaleDateString();
+}
+
+// Work out what an alert is today: a rescinded rule is never in force, and a
+// comment period is open only through the day of its deadline.
+function readAlert(alert, today) {
+  const rescinded = RESCINDED_RULES[alert.id];
+  if (rescinded) {
+    return {
+      ...alert,
+      title: `${alert.title} (rescinded)`,
+      type: "rescinded_rule",
+      status: "rescinded",
+      urgency: "low",
+      commentDeadline: null,
+      summary: rescinded.summary,
+      link: rescinded.link,
+    };
+  }
+  const deadlineKnown = readCalendarDate(alert.commentDeadline || "") !== null;
+  if (deadlineKnown && alert.commentDeadline < today) {
+    return {
+      ...alert,
+      status:
+        alert.status === "comment_period" ? "comment_closed" : alert.status,
+      urgency: "low",
+    };
+  }
+  if (alert.status === "comment_period" && !deadlineKnown) {
+    return {
+      ...alert,
+      status: "comment_deadline_unknown",
+      commentDeadline: null,
+      urgency: alert.urgency === "high" ? "medium" : alert.urgency,
+    };
+  }
+  return alert;
 }
 
 // Prompt for the AI Analysis handler
@@ -348,7 +374,7 @@ const UpdateCardBadges = ({ update }) => (
     <span
       className={`px-2 py-0.5 text-xs font-bold rounded-full ${STATUS_COLORS[update.status] || STATUS_COLORS.active}`}
     >
-      {update.status.replace("_", " ").toUpperCase()}
+      {update.status.replace(/_/g, " ").toUpperCase()}
     </span>
     {update.urgency === "high" && (
       <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full">
@@ -463,21 +489,20 @@ const UpdateCard = ({ update, analyzingDoc, aiAnalysis, handleAIAnalysis }) => (
         {/* Dates */}
         <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-500 dark:text-gray-400">
           {update.publicationDate && (
-            <span>
-              📅 Published:{" "}
-              {new Date(update.publicationDate).toLocaleDateString()}
-            </span>
+            <span>📅 Published: {formatAlertDate(update.publicationDate)}</span>
           )}
           {update.effectiveDate && (
-            <span>
-              ✅ Effective:{" "}
-              {new Date(update.effectiveDate).toLocaleDateString()}
-            </span>
+            <span>✅ Effective: {formatAlertDate(update.effectiveDate)}</span>
           )}
           {update.commentDeadline && (
             <span className="text-orange-600 dark:text-orange-400 font-medium">
-              💬 Comments Due:{" "}
-              {new Date(update.commentDeadline).toLocaleDateString()}
+              💬 Comments Due: {formatAlertDate(update.commentDeadline)}
+            </span>
+          )}
+          {update.status === "comment_deadline_unknown" && (
+            <span className="font-medium">
+              💬 The comment deadline is unknown. Read the notice for the
+              deadline.
             </span>
           )}
         </div>
@@ -609,11 +634,11 @@ const WhyTrackRuleChanges = () => (
           Why Track VA Rule Changes?
         </h3>
         <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-          When the VA <strong>proposes changes to rating criteria</strong> (like
-          Tinnitus or Sleep Apnea), veterans who file{" "}
-          <strong>BEFORE the change</strong> often keep their current rating.
-          Don&apos;t get caught off guard-{" "}
-          <strong>file early if you see changes coming</strong>.
+          VA publishes <strong>proposed and final rules</strong> in the Federal
+          Register. Each card below links to the notice itself. A proposed rule
+          has a comment deadline, and anyone can send a comment before it
+          passes. Rules can also be withdrawn or rescinded, so read the notice
+          before you decide anything.
         </p>
       </div>
     </div>
@@ -816,7 +841,7 @@ async function loadFederalRegisterAlerts({
   } catch (err) {
     console.error("Federal Register API error:", err);
     setError(
-      "Could not fetch live updates. Showing curated important updates.",
+      "Could not fetch live updates. Try again later, or read the Federal Register directly.",
     );
     setFederalRegisterDocs([]);
   }
@@ -869,8 +894,8 @@ function useLegislativeWatchdogState() {
   const handleAIAnalysis = (doc) =>
     runLegislativeAIAnalysis(doc, { setError, setAnalyzingDoc, setAIAnalysis });
 
-  // Combine Federal Register docs with curated updates
-  const allUpdates = [...CURATED_UPDATES, ...federalRegisterDocs];
+  const today = localDateString();
+  const allUpdates = federalRegisterDocs.map((doc) => readAlert(doc, today));
 
   // Filter updates
   const filteredUpdates = filterUpdates(allUpdates, activeFilter, searchTerm);

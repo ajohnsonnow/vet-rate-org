@@ -19350,14 +19350,13 @@
   {
     "id": "gulf_war_undiagnosed_illness",
     "title": "Gulf War Syndrome - Undiagnosed Illness",
-    "content": "Gulf War Veterans may be entitled to disability compensation for chronic undiagnosed illnesses.\n\nQUALIFYING CONDITIONS:\nChronic symptoms lasting 6+ months that cannot be attributed to a known diagnosis, including:\n- Fatigue\n- Skin conditions\n- Headaches\n- Muscle pain\n- Joint pain\n- Neurological symptoms\n- Neuropsychological symptoms\n- Respiratory symptoms\n- Sleep disturbances\n- Gastrointestinal symptoms\n- Cardiovascular symptoms\n- Abnormal weight loss\n- Menstrual disorders\n\nQUALIFYING SERVICE:\n- Served in Southwest Asia theater of operations (Gulf War)\n- Active duty on or after August 2, 1990\n- Symptoms manifest during active duty or by December 31, 2026\n\nLOCATIONS COVERED:\n- Iraq\n- Kuwait\n- Saudi Arabia\n- Bahrain\n- Qatar\n- United Arab Emirates\n- Oman\n- Gulf of Aden\n- Gulf of Oman\n- Persian Gulf\n- Red Sea\n- Airspace above these locations\n\nNO SPECIFIC DIAGNOSIS REQUIRED - This is specifically for symptoms that CANNOT be diagnosed.",
+    "content": "Gulf War Veterans may be entitled to disability compensation for chronic undiagnosed illnesses.\n\nQUALIFYING CONDITIONS:\nChronic symptoms lasting 6+ months that cannot be attributed to a known diagnosis, including:\n- Fatigue\n- Skin conditions\n- Headaches\n- Muscle pain\n- Joint pain\n- Neurological symptoms\n- Neuropsychological symptoms\n- Respiratory symptoms\n- Sleep disturbances\n- Gastrointestinal symptoms\n- Cardiovascular symptoms\n- Abnormal weight loss\n- Menstrual disorders\n\nQUALIFYING SERVICE:\n- Served in Southwest Asia theater of operations (Gulf War)\n- Active duty on or after August 2, 1990\n- Symptoms of any degree at any time: since the PACT Act, 38 U.S.C. 1117(a)(1) sets no deadline for symptoms to appear\n\nLOCATIONS COVERED:\n- Iraq\n- Kuwait\n- Saudi Arabia\n- Bahrain\n- Qatar\n- United Arab Emirates\n- Oman\n- Gulf of Aden\n- Gulf of Oman\n- Persian Gulf\n- Red Sea\n- Airspace above these locations\n\nNO SPECIFIC DIAGNOSIS REQUIRED - This is specifically for symptoms that CANNOT be diagnosed.",
     "metadata": {
       "source": "VA_OFFICIAL",
       "type": "presumptive_condition",
       "category": "Gulf War",
       "legal_reference": "38 CFR 3.317",
-      "url": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/gulf-war-illness-southwest-asia/",
-      "deadline": "2026-12-31"
+      "url": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/gulf-war-illness-southwest-asia/"
     }
   },
   {
