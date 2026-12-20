@@ -299,3 +299,61 @@ describe("PACT Act Navigator says which law added a condition", () => {
     expect(document.body.textContent).toContain("Emphysema");
   });
 });
+
+describe("PACT Act Navigator results banner", () => {
+  const banner = () =>
+    document.querySelector("h3.text-2xl").parentElement.textContent;
+
+  it("does not credit the PACT Act for type 2 diabetes", () => {
+    runNavigator({
+      exposure: "Agent Orange",
+      place: "Thailand",
+      dates: { start: "1970-01", end: "1970-12" },
+      conditions: ["Diabetes Mellitus Type 2"],
+    });
+    expect(banner()).toContain("1 Presumptive Condition Found!");
+    expect(banner()).not.toContain("PACT Act");
+  });
+
+  it("does not credit the PACT Act for Camp Lejeune kidney cancer or Gulf War fibromyalgia", () => {
+    runNavigator({
+      exposure: "Camp Lejeune",
+      place: "Camp Lejeune, NC",
+      dates: { start: "1970-01", end: "1970-12" },
+      conditions: ["Kidney Cancer"],
+    });
+    expect(banner()).toContain("Found!");
+    expect(banner()).not.toContain("PACT Act");
+    cleanup();
+    runNavigator({
+      exposure: "Gulf War",
+      place: "Iraq",
+      dates: { start: "1995-01", end: "1995-12" },
+      conditions: ["Fibromyalgia"],
+    });
+    expect(banner()).toContain("Found!");
+    expect(banner()).not.toContain("PACT Act");
+  });
+
+  it("credits the PACT Act when every result was added by it", () => {
+    runNavigator({
+      exposure: "Burn Pit",
+      place: "Iraq",
+      dates: { start: "2005-01", end: "2005-12" },
+      conditions: ["Emphysema"],
+    });
+    expect(banner()).toContain("under the PACT Act");
+  });
+
+  it("says the PACT Act added some when only some were", () => {
+    runNavigator({
+      exposure: "Agent Orange",
+      place: "Thailand",
+      dates: { start: "1970-01", end: "1970-12" },
+      conditions: ["Diabetes Mellitus Type 2", "High Blood Pressure"],
+    });
+    expect(banner()).toContain("2 Presumptive Conditions Found!");
+    expect(banner()).toContain("The PACT Act added some of these conditions");
+    expect(banner()).not.toContain("under the PACT Act");
+  });
+});

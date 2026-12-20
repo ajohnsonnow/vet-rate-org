@@ -550,12 +550,22 @@ function renderConditionSelection({
   );
 }
 
+// The PACT Act is named only when it added the conditions found.
+function pactCredit(pactAdded, found) {
+  if (pactAdded === 0) return "";
+  return pactAdded === found
+    ? " under the PACT Act"
+    : ". The PACT Act added some of these conditions";
+}
+
 /**
  * Headline, subtitle and colour for the results banner. A condition is only
  * called "found" when the veteran's dates were checked and overlap VA's.
  */
 function getBannerContent(results) {
   const { presumptiveCount, dateCheck } = results;
+  const presumptive = results.conditions.filter((c) => c.presumptive);
+  const pactAdded = presumptive.filter((c) => c.pactAdded).length;
   const suffix = presumptiveCount > 1 ? "s" : "";
   if (dateCheck.status === "outside") {
     return {
@@ -579,8 +589,7 @@ function getBannerContent(results) {
       tone: "green",
       icon: "✅",
       headline: `${presumptiveCount} Presumptive Condition${suffix} Found!`,
-      detail:
-        "Your service dates overlap VA's dates. You may qualify for expedited service connection under the PACT Act",
+      detail: `Your service dates overlap VA's dates. You may qualify for expedited service connection${pactCredit(pactAdded, presumptive.length)}`,
     };
   }
   return {
@@ -593,9 +602,9 @@ function getBannerContent(results) {
 }
 
 const BANNER_TONES = {
-  green: "bg-gradient-to-r from-green-500 to-emerald-600",
-  amber: "bg-gradient-to-r from-amber-500 to-orange-500",
-  blue: "bg-gradient-to-r from-blue-600 to-indigo-600",
+  green: "bg-gradient-to-r from-green-700 to-emerald-800",
+  amber: "bg-gradient-to-r from-amber-700 to-orange-700",
+  blue: "bg-gradient-to-r from-blue-700 to-indigo-700",
 };
 
 /**
@@ -614,7 +623,7 @@ function renderResultsBanner({ results }) {
         </div>
         <div>
           <h3 className="text-2xl font-bold">{banner.headline}</h3>
-          <p className="text-white/90">{banner.detail}</p>
+          <p className="text-white">{banner.detail}</p>
         </div>
       </div>
     </div>
