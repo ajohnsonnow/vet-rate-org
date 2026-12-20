@@ -443,6 +443,13 @@ test.describe("The 988 notice in tools that used to hide it", () => {
     await page.mouse.wheel(0, 20_000);
     await expect(last).toBeInViewport({ ratio: 1 });
     await last.click({ trial: true });
+
+    // The list and the text take turns on a phone.
+    const text = manual.locator(".prose");
+    await expect(text).toBeHidden();
+    await manual.getByRole("button", { name: "Your First Visit" }).click();
+    await expect(text).toBeVisible();
+    await expect(last).toBeHidden();
   });
 });
 
