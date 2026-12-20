@@ -4,14 +4,15 @@
  *
  * FeatureRequest Component
  * Modal to capture feature ideas and suggestions from veterans
- * Uses the same infrastructure as BugSquasher for reliable storage and notification
+ * The request leaves by email only: the person opens a ready email in their own
+ * email app, or copies the text. Nothing is sent from this component.
  *
  * Built by a fellow veteran. "Your ideas make us stronger."
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { getSystemInfo, copyToClipboard } from "../utils/bugReportUtils";
+import { getSystemInfo } from "../utils/bugReportUtils";
 import {
   saveFeatureRequest,
   generateFeatureId,
@@ -19,17 +20,8 @@ import {
 } from "../utils/featureRequestStorage";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import FeedbackEmailActions from "./common/FeedbackEmailActions";
 import { scrubText } from "../utils/piiScrubber";
-
-// Developer support contact, shown to the user only if a remote send fails.
-const DEVELOPER_EMAIL = "Anth@StructuredForGrowth.com";
-
-// RT1-2: optional remote feedback endpoint (e.g. a FormSubmit.co URL), configured
-// via VITE_FEATURE_REQUEST_ENDPOINT. Unset/empty = NO remote send — the request
-// saves locally only and no user content leaves the device. This previously
-// hardcoded a third-party broker URL + the developer's email and POSTed user
-// free-text + email on every submit, undisclosed.
-const FORMSUBMIT_URL = import.meta.env.VITE_FEATURE_REQUEST_ENDPOINT ?? "";
 
 // Feature request categories - keys for translation
 const FEATURE_CATEGORY_KEYS = [
@@ -118,127 +110,6 @@ async function _saveFeatureRequestLocally(featureId, formData) {
   }
 }
 
-async function _sendFeatureRequestRemote(
-  featureId,
-  formData,
-  generatedReport,
-  t,
-) {
-  // Note: This is best-effort. Local save is the primary success path.
-  try {
-    const priorityLabel = formData.priority
-      ? t("featureRequest", `priority${formData.priority}Label`)
-      : "Feature";
-
-    // Scrub PII from user-authored free-text before any remote send (RT1-2).
-    const formPayload = {
-      _subject: `[${featureId}] ${priorityLabel} - ${scrubText(formData.title || "")}`,
-      _template: "table",
-      request_id: featureId,
-      title: scrubText(formData.title || ""),
-      category: formData.category,
-      priority: priorityLabel,
-      module: formData.module,
-      description: scrubText(formData.description || ""),
-      problem_solved: scrubText(
-        formData.problemSolved || t("featureRequest", "notSpecified"),
-      ),
-      proposed_solution: scrubText(
-        formData.proposedSolution || t("featureRequest", "notSpecified"),
-      ),
-      alternatives: scrubText(
-        formData.alternativesConsidered || t("featureRequest", "noneMentioned"),
-      ),
-      additional_context: scrubText(
-        formData.additionalContext || t("common", "none"),
-      ),
-      veteran_email:
-        formData.veteranEmail || t("featureRequest", "anonymousNoReply"),
-      submitted_at: new Date().toISOString(),
-      full_report: scrubText(generatedReport || ""),
-    };
-
-    // Remote send only when the operator has configured an endpoint; otherwise
-    // the request is already saved locally and nothing leaves the device.
-    const response = FORMSUBMIT_URL
-      ? await fetch(FORMSUBMIT_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(formPayload),
-        })
-      : null;
-
-    if (response && !response.ok) {
-      console.warn(
-        `⚠️ FormSubmit returned ${response.status} - request saved locally`,
-      );
-    } else if (response) {
-      const result = await response.json();
-
-      if (result.success) {
-        // eslint-disable-next-line no-console
-        console.log(
-          `✅ Feature request ${featureId} sent via FormSubmit AND saved locally`,
-        );
-      } else {
-        console.warn(
-          `⚠️ FormSubmit submission failed: ${result.message || "Unknown error"} - request saved locally`,
-        );
-      }
-    }
-  } catch (emailError) {
-    // Log but don't fail - local save is what matters
-    console.warn(
-      `⚠️ Could not send email notification (${emailError.message}). Your request was saved locally in My Tickets.`,
-    );
-  }
-}
-
-// Submit feature request via FormSubmit.co API (no email client needed!) and optionally save locally
-async function _submitFeatureRequest(
-  featureId,
-  formData,
-  generatedReport,
-  t,
-  ctx,
-) {
-  const { setSubmitting, setSubmitError, setSubmitted, setCopied } = ctx;
-  setSubmitting(true);
-  setSubmitError("");
-
-  try {
-    if (formData.saveToMyTickets) {
-      await _saveFeatureRequestLocally(featureId, formData);
-    }
-
-    await copyToClipboard(generatedReport);
-
-    await _sendFeatureRequestRemote(featureId, formData, generatedReport, t);
-
-    setSubmitted(true);
-    setCopied(true);
-    setSubmitting(false);
-  } catch (error) {
-    console.error("Submit error:", error);
-    setSubmitError(
-      t("featureRequest", "submitErrorMessage") + " " + DEVELOPER_EMAIL,
-    );
-    setSubmitting(false);
-  }
-}
-
-async function _copyReport(generatedReport, ctx) {
-  const { setCopied } = ctx;
-  const result = await copyToClipboard(generatedReport);
-  if (result.success) {
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
-  }
-}
-
 function _isValidEmail(email) {
   if (!email || email.trim() === "") return true; // Empty is OK (optional field)
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -260,86 +131,70 @@ function _updateFormField(field, value, ctx) {
 }
 
 function _formatFeatureRequest(formData, featureId, t) {
-  const systemInfo = getSystemInfo();
-  const timestamp = new Date().toISOString();
   const priorityLabel = formData.priority
     ? t("featureRequest", `priority${formData.priority}Label`)
     : t("featureRequest", "notSpecified");
-  const priorityEmoji = formData.priority
-    ? PRIORITY_EMOJIS[formData.priority]
-    : "";
-  const moduleLabel = formData.module
-    ? t("featureRequest", `module${formData.module}`)
-    : "";
+  const moduleKey = `module${formData.module}`;
+  const translatedModule = t("featureRequest", moduleKey);
+  // The app can pass its own display name instead of one of the listed keys.
+  const moduleLabel =
+    translatedModule === moduleKey ? formData.module : translatedModule;
   const categoryLabel = formData.category
     ? t("featureRequest", `category${formData.category}`)
     : "";
-
-  return `
-╔══════════════════════════════════════════════════════════════╗
-║              💡 VET-RATE.ORG FEATURE REQUEST                 ║
-╠══════════════════════════════════════════════════════════════╣
-║  Request ID: ${featureId}
-║  Submitted: ${timestamp}
-╚══════════════════════════════════════════════════════════════╝
-
-📋 REQUEST DETAILS
-───────────────────────────────────────────────────────────────
-Title: ${formData.title}
-Category: ${categoryLabel}
-Priority: ${priorityLabel} ${priorityEmoji}
-Related Module: ${moduleLabel}
-
-📝 DESCRIPTION
-───────────────────────────────────────────────────────────────
-${formData.description}
-
-🎯 PROBLEM THIS WOULD SOLVE
-───────────────────────────────────────────────────────────────
-${formData.problemSolved || t("featureRequest", "notSpecified")}
-
-💭 PROPOSED SOLUTION
-───────────────────────────────────────────────────────────────
-${formData.proposedSolution || t("featureRequest", "notSpecified")}
-
-🔄 ALTERNATIVES CONSIDERED
-───────────────────────────────────────────────────────────────
-${formData.alternativesConsidered || t("featureRequest", "noneMentioned")}
-
-📎 ADDITIONAL CONTEXT
-───────────────────────────────────────────────────────────────
-${formData.additionalContext || t("common", "none")}
-
-🖥️ SYSTEM INFO
-───────────────────────────────────────────────────────────────
-Browser: ${systemInfo.browser}
-Screen: ${systemInfo.screenResolution}
-App Version: ${systemInfo.appVersion}
-
-📎 END OF FEATURE REQUEST
-───────────────────────────────────────────────────────────────
-${t("featureRequest", "thankYouMessage")}
-`.trim();
+  const notSpecified = t("featureRequest", "notSpecified");
+  const lines = [
+    "Vet-Rate.org feature request",
+    `Request ID: ${featureId}`,
+    `Prepared: ${new Date().toISOString().split("T")[0]}`,
+    "",
+    `Title: ${formData.title}`,
+    `Category: ${categoryLabel}`,
+    `Priority: ${priorityLabel}`,
+    `Related module: ${moduleLabel}`,
+    "",
+    "Description:",
+    formData.description,
+    "",
+    "Problem this would solve:",
+    formData.problemSolved || notSpecified,
+    "",
+    "Proposed solution:",
+    formData.proposedSolution || notSpecified,
+    "",
+    "Alternatives considered:",
+    formData.alternativesConsidered || t("featureRequest", "noneMentioned"),
+    "",
+    "Additional context:",
+    formData.additionalContext || t("common", "none"),
+  ];
+  const text = scrubText(lines.join("\n"));
+  // The reply address is typed on purpose so the developer can answer, so it
+  // is added after the scrub that would otherwise remove it.
+  const reply = formData.veteranEmail.trim();
+  return reply ? `${text}\n\nReply email: ${reply}` : text;
 }
 
-function _computeFeatureRequestDerivedState(
-  step,
-  formData,
-  emailError,
-  submitted,
-  t,
-) {
+function _requestSubject(formData, featureId, t) {
+  const parts = [`[${featureId}]`];
+  if (formData.priority) {
+    parts.push(t("featureRequest", `priority${formData.priority}Label`), "-");
+  }
+  parts.push(formData.title.trim());
+  return parts.join(" ");
+}
+
+function _computeFeatureRequestDerivedState(step, formData, emailError, t) {
   const canProceedStep1 = formData.category && formData.priority;
   const canProceedStep2 =
     formData.title.trim().length >= 5 &&
     formData.description.trim().length >= 20 &&
     _isValidEmail(formData.veteranEmail);
 
-  const backButtonUsesClose = step === 1 || submitted;
+  const backButtonUsesClose = step === 1;
 
-  let backButtonLabel = `← ${t("common", "back")}`;
-  if (step === 1) backButtonLabel = t("common", "cancel");
-  else if (submitted) backButtonLabel = t("common", "close");
+  const backButtonLabel =
+    step === 1 ? t("common", "cancel") : `← ${t("common", "back")}`;
 
   let step2ValidationMessage = "";
   const titleTooShort = formData.title.trim().length < 5;
@@ -468,7 +323,6 @@ function FeatureRequestHeader({ t, step, onClose }) {
 function FeatureRequestFooter({
   t,
   step,
-  submitting,
   backButtonHandler,
   backButtonLabel,
   canProceedStep2,
@@ -482,12 +336,7 @@ function FeatureRequestFooter({
     <div className="flex justify-between items-center">
       <button
         onClick={backButtonHandler}
-        disabled={submitting}
-        className={`px-4 py-2 font-medium transition-colors ${
-          submitting
-            ? "text-gray-400 cursor-not-allowed"
-            : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100"
-        }`}
+        className="min-h-[44px] px-4 py-2 font-medium text-gray-700 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100"
       >
         {backButtonLabel}
       </button>
@@ -504,7 +353,7 @@ function FeatureRequestFooter({
               step === 2 ? handleGenerateReport() : setStep(step + 1)
             }
             disabled={!canProceedCurrentStep}
-            className={`px-6 py-2 rounded-lg font-semibold transition-all ${
+            className={`min-h-[44px] px-6 py-2 rounded-lg font-semibold transition-all ${
               canProceedCurrentStep
                 ? "bg-purple-600 text-white hover:bg-purple-700"
                 : "bg-gray-300 text-gray-500 cursor-not-allowed"
@@ -518,7 +367,7 @@ function FeatureRequestFooter({
       ) : (
         <button
           onClick={onClose}
-          className="px-6 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors"
+          className="min-h-[44px] px-6 py-2 bg-green-700 text-white rounded-lg font-semibold hover:bg-green-800 transition-colors"
         >
           {t("featureRequest", "doneButton")}
         </button>
@@ -529,15 +378,20 @@ function FeatureRequestFooter({
 
 function FeatureRequestPriorityField({ t, formData, handleInputChange }) {
   return (
-    <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+    <div role="group" aria-labelledby="feature-request-priority-label">
+      <p
+        id="feature-request-priority-label"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "priorityLabel")}{" "}
         <span className="text-red-500">*</span>
-      </label>
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {PRIORITY_LEVEL_KEYS.map((key) => (
           <button
             key={key}
+            type="button"
+            aria-pressed={formData.priority === key}
             onClick={() => handleInputChange("priority", key)}
             className={`p-3 rounded-lg border-2 text-left transition-all ${
               formData.priority === key
@@ -574,11 +428,15 @@ function FeatureRequestStep1({ step, t, formData, handleInputChange }) {
 
       {/* Category Selection */}
       <div>
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="feature-request-category"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           {t("featureRequest", "categoryLabel")}{" "}
           <span className="text-red-500">*</span>
         </label>
         <select
+          id="feature-request-category"
           value={formData.category}
           onChange={(e) => handleInputChange("category", e.target.value)}
           className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -596,10 +454,14 @@ function FeatureRequestStep1({ step, t, formData, handleInputChange }) {
 
       {/* Related Module */}
       <div>
-        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="feature-request-module"
+          className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+        >
           {t("featureRequest", "relatedModuleLabel")}
         </label>
         <select
+          id="feature-request-module"
           value={formData.module}
           onChange={(e) => handleInputChange("module", e.target.value)}
           className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -625,11 +487,15 @@ function FeatureRequestStep1({ step, t, formData, handleInputChange }) {
 function FeatureRequestTitleField({ t, formData, handleInputChange }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-title-input"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "featureTitleLabel")}{" "}
         <span className="text-red-500">*</span>
       </label>
       <input
+        id="feature-request-title-input"
         type="text"
         value={formData.title}
         onChange={(e) => handleInputChange("title", e.target.value)}
@@ -655,11 +521,15 @@ function FeatureRequestTitleField({ t, formData, handleInputChange }) {
 function FeatureRequestDescriptionField({ t, formData, handleInputChange }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-description"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "describeIdeaLabel")}{" "}
         <span className="text-red-500">*</span>
       </label>
       <textarea
+        id="feature-request-description"
         value={formData.description}
         onChange={(e) => handleInputChange("description", e.target.value)}
         placeholder={t("featureRequest", "describeIdeaPlaceholder")}
@@ -685,10 +555,14 @@ function FeatureRequestDescriptionField({ t, formData, handleInputChange }) {
 function FeatureRequestProblemSolvedField({ t, formData, handleInputChange }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-problem"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "problemSolvedLabel")}
       </label>
       <textarea
+        id="feature-request-problem"
         value={formData.problemSolved}
         onChange={(e) => handleInputChange("problemSolved", e.target.value)}
         placeholder={t("featureRequest", "problemSolvedPlaceholder")}
@@ -706,10 +580,14 @@ function FeatureRequestProposedSolutionField({
 }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-solution"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "proposedSolutionLabel")}
       </label>
       <textarea
+        id="feature-request-solution"
         value={formData.proposedSolution}
         onChange={(e) => handleInputChange("proposedSolution", e.target.value)}
         placeholder={t("featureRequest", "proposedSolutionPlaceholder")}
@@ -723,10 +601,14 @@ function FeatureRequestProposedSolutionField({
 function FeatureRequestAlternativesField({ t, formData, handleInputChange }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-alternatives"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "alternativesLabel")}
       </label>
       <textarea
+        id="feature-request-alternatives"
         value={formData.alternativesConsidered}
         onChange={(e) =>
           handleInputChange("alternativesConsidered", e.target.value)
@@ -746,10 +628,14 @@ function FeatureRequestAdditionalContextField({
 }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="feature-request-context"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2"
+      >
         {t("featureRequest", "additionalContextLabel")}
       </label>
       <textarea
+        id="feature-request-context"
         value={formData.additionalContext}
         onChange={(e) => handleInputChange("additionalContext", e.target.value)}
         placeholder={t("featureRequest", "additionalContextPlaceholder")}
@@ -795,11 +681,16 @@ function FeatureRequestPrivacySection({
 
       {/* Optional Email */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label
+          htmlFor="feature-request-email"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+        >
           {t("featureRequest", "emailOptionalLabel")}
         </label>
         <input
+          id="feature-request-email"
           type="email"
+          autoComplete="email"
           value={formData.veteranEmail}
           onChange={(e) => handleInputChange("veteranEmail", e.target.value)}
           placeholder="email@example.com"
@@ -884,14 +775,14 @@ function FeatureRequestRoadmapCta({ onClose, onOpenRoadmap }) {
   return (
     <div className="mt-6 pt-4 border-t border-green-200 dark:border-green-700">
       <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-        🗺️ Your idea may appear here! See what&apos;s being built & vote:
+        🗺️ See what is being built and vote on features:
       </p>
       <button
         onClick={() => {
           onClose();
           onOpenRoadmap();
         }}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg font-medium transition-colors"
+        className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-medium transition-colors"
       >
         <svg
           className="w-4 h-4"
@@ -912,282 +803,67 @@ function FeatureRequestRoadmapCta({ onClose, onOpenRoadmap }) {
   );
 }
 
-function FeatureRequestSuccessView({
-  t,
-  formData,
-  featureId,
+function FeatureRequestReviewView({
+  generatedReport,
+  subject,
+  onOpenEmail,
   onClose,
   onOpenRoadmap,
 }) {
   return (
-    <div className="bg-green-50 dark:bg-green-900/30 border-2 border-green-300 dark:border-green-600 rounded-lg p-6 text-center">
-      <div className="flex justify-center mb-4">
-        <div className="w-16 h-16 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center">
-          <svg
-            className="w-10 h-10 text-green-600 dark:text-green-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        </div>
-      </div>
-      <h3 className="text-xl font-bold text-green-800 dark:text-green-200 mb-2">
-        {t("featureRequest", "successTitle")} 🎉
-      </h3>
-      <p className="text-green-700 dark:text-green-100 mb-4">
-        {t("featureRequest", "successMessage")}
+    <>
+      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+        Your request is ready. The text below is exactly what will go in the
+        email.
       </p>
-      <div className="bg-green-100 dark:bg-green-800/50 rounded-lg p-4 mb-4 text-left">
-        <h4 className="font-semibold text-green-800 dark:text-green-200 mb-2">
-          ✅ {t("featureRequest", "whatHappensNext")}
-        </h4>
-        <ul className="text-sm text-green-700 dark:text-green-100 space-y-1">
-          <li>• {t("featureRequest", "nextStepReview")}</li>
-          {formData.saveToMyTickets && (
-            <li>• {t("featureRequest", "nextStepCheckTickets")}</li>
-          )}
-          {formData.veteranEmail && (
-            <li>• {t("featureRequest", "nextStepEmailNotify")}</li>
-          )}
-        </ul>
-      </div>
-      <p className="text-sm text-green-600 dark:text-green-400">
-        {t("featureRequest", "requestIdLabel")}:{" "}
-        <span className="font-mono font-bold">{featureId}</span>
-      </p>
-      {formData.saveToMyTickets && (
-        <p className="text-xs text-green-600 dark:text-green-400 mt-2 italic">
-          {t("featureRequest", "savedToTicketsNote")}
-        </p>
-      )}
 
-      {/* Roadmap CTA */}
+      <div>
+        <label
+          htmlFor="feature-request-email-text"
+          className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
+        >
+          Full text of your email
+        </label>
+        <textarea
+          id="feature-request-email-text"
+          readOnly
+          value={generatedReport}
+          className="w-full h-72 px-4 py-3 border border-gray-400 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-mono text-xs resize-none"
+        />
+      </div>
+
+      <FeedbackEmailActions
+        subject={subject}
+        body={generatedReport}
+        onOpen={onOpenEmail}
+      />
+
       <FeatureRequestRoadmapCta
         onClose={onClose}
         onOpenRoadmap={onOpenRoadmap}
       />
-    </div>
-  );
-}
-
-function FeatureRequestReportPreview({
-  t,
-  generatedReport,
-  copied,
-  handleCopyReport,
-}) {
-  return (
-    <div className="relative">
-      <textarea
-        readOnly
-        value={generatedReport}
-        className="w-full h-72 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-mono text-xs resize-none"
-      />
-      <button
-        onClick={handleCopyReport}
-        className={`absolute top-3 right-3 px-3 py-1.5 rounded-lg font-medium text-sm flex items-center gap-2 transition-all ${
-          copied
-            ? "bg-green-600 text-white"
-            : "bg-gray-600 text-white hover:bg-gray-700"
-        }`}
-      >
-        {copied ? (
-          <>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            {t("featureRequest", "copied")}
-          </>
-        ) : (
-          <>
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
-              />
-            </svg>
-            {t("featureRequest", "copy")}
-          </>
-        )}
-      </button>
-    </div>
-  );
-}
-
-function FeatureRequestSubmitButton({ t, submitting, handleSubmitRequest }) {
-  return (
-    <button
-      onClick={handleSubmitRequest}
-      disabled={submitting}
-      className={`w-full py-4 rounded-lg font-bold text-lg flex items-center justify-center gap-3 transition-all ${
-        submitting
-          ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-          : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700 shadow-lg hover:shadow-xl"
-      }`}
-    >
-      {submitting ? (
-        <>
-          <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            ></circle>
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
-          </svg>
-          {t("featureRequest", "submittingRequest")}
-        </>
-      ) : (
-        <>
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-            />
-          </svg>
-          {t("featureRequest", "submitRequestButton")}
-        </>
-      )}
-    </button>
-  );
-}
-
-function FeatureRequestReviewView({
-  t,
-  generatedReport,
-  copied,
-  submitting,
-  submitError,
-  handleCopyReport,
-  handleSubmitRequest,
-}) {
-  return (
-    <>
-      <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4">
-        <div className="flex items-center gap-2">
-          <svg
-            className="w-5 h-5 text-green-600 dark:text-green-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-          <span className="text-sm font-medium text-green-800 dark:text-green-200">
-            {t("featureRequest", "requestReadyMessage")}
-          </span>
-        </div>
-      </div>
-
-      <FeatureRequestReportPreview
-        t={t}
-        generatedReport={generatedReport}
-        copied={copied}
-        handleCopyReport={handleCopyReport}
-      />
-
-      {/* Submit Error Message */}
-      {submitError && (
-        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-lg p-3">
-          <p className="text-sm text-red-700 dark:text-red-100">
-            {submitError}
-          </p>
-        </div>
-      )}
-
-      <FeatureRequestSubmitButton
-        t={t}
-        submitting={submitting}
-        handleSubmitRequest={handleSubmitRequest}
-      />
-
-      <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-        {t("featureRequest", "sendDirectlyNote")}
-      </p>
     </>
   );
 }
 
 function FeatureRequestStep3({
   step,
-  t,
-  submitted,
-  formData,
-  featureId,
+  generatedReport,
+  subject,
+  onOpenEmail,
   onClose,
   onOpenRoadmap,
-  generatedReport,
-  copied,
-  submitting,
-  submitError,
-  handleCopyReport,
-  handleSubmitRequest,
 }) {
   if (step !== 3) return null;
   return (
     <div className="space-y-4">
-      {submitted ? (
-        <FeatureRequestSuccessView
-          t={t}
-          formData={formData}
-          featureId={featureId}
-          onClose={onClose}
-          onOpenRoadmap={onOpenRoadmap}
-        />
-      ) : (
-        <FeatureRequestReviewView
-          t={t}
-          generatedReport={generatedReport}
-          copied={copied}
-          submitting={submitting}
-          submitError={submitError}
-          handleCopyReport={handleCopyReport}
-          handleSubmitRequest={handleSubmitRequest}
-        />
-      )}
+      <FeatureRequestReviewView
+        generatedReport={generatedReport}
+        subject={subject}
+        onOpenEmail={onOpenEmail}
+        onClose={onClose}
+        onOpenRoadmap={onOpenRoadmap}
+      />
     </div>
   );
 }
@@ -1200,17 +876,12 @@ function FeatureRequestModal({ s }) {
     setStep,
     formData,
     emailError,
-    submitted,
-    featureId,
     generatedReport,
-    copied,
-    submitting,
-    submitError,
+    subject,
     t,
     handleInputChange,
     handleGenerateReport,
-    handleCopyReport,
-    handleSubmitRequest,
+    handleOpenEmail,
     backButtonHandler,
     backButtonLabel,
     canProceedStep2,
@@ -1229,7 +900,6 @@ function FeatureRequestModal({ s }) {
         <FeatureRequestFooter
           t={t}
           step={step}
-          submitting={submitting}
           backButtonHandler={backButtonHandler}
           backButtonLabel={backButtonLabel}
           canProceedStep2={canProceedStep2}
@@ -1259,18 +929,11 @@ function FeatureRequestModal({ s }) {
 
       <FeatureRequestStep3
         step={step}
-        t={t}
-        submitted={submitted}
-        formData={formData}
-        featureId={featureId}
+        generatedReport={generatedReport}
+        subject={subject}
+        onOpenEmail={handleOpenEmail}
         onClose={onClose}
         onOpenRoadmap={onOpenRoadmap}
-        generatedReport={generatedReport}
-        copied={copied}
-        submitting={submitting}
-        submitError={submitError}
-        handleCopyReport={handleCopyReport}
-        handleSubmitRequest={handleSubmitRequest}
       />
     </ResponsiveModal>
   );
@@ -1280,10 +943,6 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
   const { t } = useLanguage();
 
   const [step, setStep] = useState(1);
-  const [copied, setCopied] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState("");
   const [generatedReport, setGeneratedReport] = useState("");
   const [featureId, setFeatureId] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -1316,21 +975,17 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
     setStep(3);
   };
 
-  const handleSubmitRequest = () =>
-    _submitFeatureRequest(featureId, formData, generatedReport, t, {
-      setSubmitting,
-      setSubmitError,
-      setSubmitted,
-      setCopied,
-    });
-
-  const handleCopyReport = () => _copyReport(generatedReport, { setCopied });
+  const savedLocally = useRef(false);
+  const handleOpenEmail = () => {
+    if (!formData.saveToMyTickets || savedLocally.current) return;
+    savedLocally.current = true;
+    _saveFeatureRequestLocally(featureId, formData);
+  };
 
   const derived = _computeFeatureRequestDerivedState(
     step,
     formData,
     emailError,
-    submitted,
     t,
   );
   const backButtonHandler = derived.backButtonUsesClose
@@ -1346,17 +1001,12 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
         setStep,
         formData,
         emailError,
-        submitted,
-        featureId,
         generatedReport,
-        copied,
-        submitting,
-        submitError,
+        subject: _requestSubject(formData, featureId, t),
         t,
         handleInputChange,
         handleGenerateReport,
-        handleCopyReport,
-        handleSubmitRequest,
+        handleOpenEmail,
         backButtonHandler,
         backButtonLabel: derived.backButtonLabel,
         canProceedStep2: derived.canProceedStep2,
