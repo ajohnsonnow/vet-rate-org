@@ -1,9 +1,8 @@
 /**
- * Decision (F): no identifier inside a file name leaves the report. The formatted
- * report was already cleaned; the copy stored in My Tickets and the fields posted
- * off-device took the veteran's own text and the app error straight from the
- * form. Both sinks are exercised with the real report builders; only storage and
- * the network are faked. Fixture names are synthetic.
+ * Decision (F): no identifier inside a file name leaves the report. The copy
+ * stored in My Tickets and the email text both take the veteran's own text and
+ * the app error from the form. Both are exercised with the real report
+ * builders; only storage is faked. Fixture names are synthetic.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -14,7 +13,7 @@ const storage = vi.hoisted(() => ({
 vi.mock("../utils/bugReportStorage", () => storage);
 vi.mock("../utils/veteranProfile", () => ({ getVeteranProfile: () => ({}) }));
 
-const { _saveBugReportLocally, _sendBugReportRemote } =
+const { _saveBugReportLocally, _buildBugReport } =
   await import("./BugSquasher.jsx");
 
 const NAME = "Faketon_John_6789.pdf";
@@ -45,10 +44,6 @@ const clean = (value) => {
 beforeEach(() => {
   vi.clearAllMocks();
   storage.saveBugReport.mockResolvedValue(undefined);
-  globalThis.fetch = vi.fn().mockResolvedValue({
-    ok: true,
-    json: async () => ({ success: true }),
-  });
 });
 
 describe("the copy stored in My Tickets", () => {
@@ -69,11 +64,11 @@ describe("the copy stored in My Tickets", () => {
   });
 });
 
-describe("the report posted off-device", () => {
-  it("has no file name in any field", async () => {
-    await _sendBugReportRemote("BUG-1", formData, "formatted report");
-    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body);
-    clean(body);
-    expect(body.description).toContain("would not upload");
+describe("the text of the email", () => {
+  it("has no file name in any part of the report", () => {
+    const report = _buildBugReport(formData, appState);
+    clean(report);
+    expect(report).toContain("would not upload");
+    expect(report).toContain("[file name]");
   });
 });
