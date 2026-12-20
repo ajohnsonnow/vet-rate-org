@@ -53,6 +53,26 @@ function ChoiceOption({ name, value, checked, onChange, label, children }) {
   );
 }
 
+// The details this review ticked that the saved tour has no value for.
+function detailsTheSavedTourLacks(plan) {
+  const saved = tourFacts(plan.same);
+  const lacking = [];
+  if (!saved.branch && plan.incoming.branch) lacking.push("branch");
+  if (!saved.characterOfService && plan.incoming.characterOfService) {
+    lacking.push("character of service");
+  }
+  return lacking;
+}
+
+function FillSentence({ plan }) {
+  const lacking = detailsTheSavedTourLacks(plan);
+  if (lacking.length === 0) return null;
+  const list = lacking.join(" and ");
+  return plan.same.userEdited
+    ? ` You edited it yourself, so its missing ${list} will not be filled in.`
+    : ` Its missing ${list} will be filled in from this review. A saved value is never changed.`;
+}
+
 export function TourAlreadySaved({ plan }) {
   return (
     <p
@@ -62,6 +82,7 @@ export function TourAlreadySaved({ plan }) {
     >
       This service period ({describeTour(tourFacts(plan.same))}) is already
       saved, so it will not be added again.
+      <FillSentence plan={plan} />
     </p>
   );
 }

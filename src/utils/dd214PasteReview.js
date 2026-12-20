@@ -9,7 +9,7 @@
  */
 
 import { VALUE_SOURCE, hasReadValue } from "./dd214ValueSources";
-import { parseExplicitDate } from "./dateUtils";
+import { checkTypedDates } from "./typedDateCheck";
 import { sanitizeModelOutput } from "./dd214ModelOutputGuards";
 import {
   addAward,
@@ -17,7 +17,11 @@ import {
   getVeteranProfile,
   saveDD214Data,
 } from "./veteranProfile";
-import { reviewTourChoice, saveReviewedTour } from "./servicePeriodImport";
+import {
+  reviewTourChoice,
+  saveReviewedTour,
+  withCurrentTourNotice,
+} from "./servicePeriodImport";
 import { PASTED_TEXT_SOURCE } from "./tourReview";
 
 const FIELD_TYPES = {
@@ -231,65 +235,8 @@ function buildPeriod(fields, review) {
 
 const DATE_ROWS = ["entryDate", "separationDate", "dateOfBirth"];
 
-export const UNREADABLE_DATE_MESSAGE =
-  "This is not a date the tool can read. Type it as month/day/year (for example 06/01/2004), or untick this row.";
-
 export const SAVE_FAILED_MESSAGE =
   "Some of this could not be saved. Your browser may be blocking or out of storage. This review is still open, so you can try again. Part of it may already be saved.";
-
-export const TWO_DIGIT_YEAR_MESSAGE =
-  "Please type the year with four digits (for example 06/01/2004). A two-digit year could be read as the wrong century.";
-
-export const FUTURE_DATE_MESSAGE =
-  "This date is in the future, which cannot be right for a DD-214. Check the year, or untick this row.";
-
-const TWO_DIGIT_YEAR = /^\d{1,2}[-/]\d{1,2}[-/]\d{2}$/;
-
-function localToday() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
-function readTypedDate(raw, today) {
-  if (TWO_DIGIT_YEAR.test(String(raw).trim())) {
-    return { problem: TWO_DIGIT_YEAR_MESSAGE };
-  }
-  const date = parseExplicitDate(raw);
-  if (!date) return { problem: UNREADABLE_DATE_MESSAGE };
-  if (date > today) return { problem: FUTURE_DATE_MESSAGE };
-  return { date };
-}
-
-// A date typed into the review is saved as the calendar day it means, in the
-// same form the document import uses, or refused. It is never saved as
-// typed, a two-digit year is never guessed into a century, and a date that
-// cannot be true (in the future, or an entry after the separation) is refused.
-function checkTypedDates(fields) {
-  const values = { ...fields };
-  const problems = {};
-  const today = localToday();
-  for (const key of DATE_ROWS) {
-    if (!hasReadValue(fields[key])) continue;
-    const { date, problem } = readTypedDate(fields[key], today);
-    if (date) values[key] = date;
-    else problems[key] = problem;
-  }
-  if (
-    !problems.entryDate &&
-    !problems.separationDate &&
-    values.entryDate &&
-    values.separationDate &&
-    values.entryDate > values.separationDate
-  ) {
-    problems.entryDate =
-      "The entry date is after the separation date. Check both dates.";
-    problems.separationDate =
-      "The separation date is before the entry date. Check both dates.";
-  }
-  return { values, problems };
-}
 
 function pasteTour(fields) {
   return {
@@ -303,14 +250,14 @@ function pasteTour(fields) {
 
 function writeRows(fields, awards, review, choice) {
   let failed = false;
-  let notice = null;
+  let tourResult = null;
   const period = buildPeriod(fields, review);
   if (period) {
     const saved = saveReviewedTour(pasteTour(fields), period, choice, {
       sourceDocument: PASTED_TEXT_SOURCE,
       confidence: 0.4,
     });
-    if (saved.ok) notice = saved.notice;
+    if (saved.ok) tourResult = saved;
     else failed = true;
   }
   const dd214Saved = saveDD214Data({
@@ -325,7 +272,7 @@ function writeRows(fields, awards, review, choice) {
       failed = true;
     }
   }
-  return { failed, notice };
+  return { failed, notice: withCurrentTourNotice(tourResult)?.notice ?? null };
 }
 
 /**
@@ -355,7 +302,7 @@ export function savePastedDD214Selection(ticked, review, choice = null) {
   if (Object.keys(typed).length === 0 && awards.length === 0) {
     return refused({});
   }
-  const { values: fields, problems } = checkTypedDates(typed);
+  const { values: fields, problems } = checkTypedDates(typed, DATE_ROWS);
   if (Object.keys(problems).length > 0) return refused({ problems });
   if (buildPeriod(fields, review)) {
     const { problem } = reviewTourChoice(pasteTour(fields), choice);

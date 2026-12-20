@@ -3032,6 +3032,34 @@ export const addImportedServicePeriod = (periodData, options = {}) => {
 };
 
 /**
+ * Fill details a saved period lacks from a re-imported document. Only fields
+ * that are empty on the saved period are written; a field with a value is
+ * never touched, and the period is not marked as edited by hand.
+ * @param {string} periodId
+ * @param {Object<string,string>} details field name -> value
+ * @returns {boolean} true when the details were stored
+ */
+export const fillEmptyServicePeriodFields = (periodId, details) => {
+  try {
+    const history = getServiceHistory();
+    const index = history.servicePeriods.findIndex((p) => p.id === periodId);
+    if (index === -1) return false;
+    const period = { ...history.servicePeriods[index] };
+    for (const [field, value] of Object.entries(details)) {
+      const current = period[field];
+      if (current === undefined || current === null || current === "") {
+        period[field] = value;
+      }
+    }
+    history.servicePeriods[index] = period;
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error filling service period details:", error);
+    return false;
+  }
+};
+
+/**
  * Ingest-side upsert: merge a document-derived period into the canonical
  * array by (serviceStartDate, serviceEndDate) identity. Never overwrites a
  * period the user has manually edited (userEdited: true). When the period
@@ -4832,6 +4860,7 @@ export default {
   getUnmatchedServiceRecords,
   upsertServicePeriod,
   addImportedServicePeriod,
+  fillEmptyServicePeriodFields,
   addServicePeriod,
   updateServicePeriod,
   removeServicePeriod,

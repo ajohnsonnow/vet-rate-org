@@ -58,7 +58,9 @@ import {
 import {
   reviewTourChoice,
   saveReviewedTour,
+  withCurrentTourNotice,
 } from "../utils/servicePeriodImport";
+import { checkTypedDates } from "../utils/typedDateCheck";
 import { readTourDate } from "../utils/tourReview";
 import {
   extractDD214Fields,
@@ -967,6 +969,9 @@ function _saveDd214Period(record, tour, choice, sourceFileName) {
   );
 }
 
+const MULTIPLE_DD214_NOTICE =
+  "No service period was added because this file holds more than one DD-214. Analyze each DD-214 by itself, or add the periods by hand in My Packet.";
+
 // Several DD-214s in one analysis never make a single tour.
 const _isSingleDd214 = (analysisResult) =>
   (analysisResult.dd214Count ?? 1) <= 1;
@@ -984,6 +989,26 @@ export function _dd214TourProblem(
   if (!_isSingleDd214(analysisResult)) return null;
   const tour = _dd214Tour(selectedFields, _dd214SourceFileName(extractedTexts));
   return reviewTourChoice(tour, choice ?? null).problem;
+}
+
+/**
+ * Typed dates that cannot be true (an end before the start, a date in the
+ * future, an unreadable date or a two-digit year), keyed by review row. The
+ * same check My Packet's paste review uses.
+ * @returns {Object<string,string>} empty when every ticked date is fine
+ */
+export function _dd214DateProblems(selectedFields) {
+  const startKey = importKeyFor("entryDate");
+  const endKey = importKeyFor("separationDate");
+  const { problems } = checkTypedDates(
+    {
+      [startKey]: selectedFields?.[startKey],
+      [endKey]: selectedFields?.[endKey],
+      dateOfBirth: selectedFields?.dateOfBirth,
+    },
+    [startKey, endKey, "dateOfBirth"],
+  );
+  return problems;
 }
 
 function _saveDd214EntryDate(
@@ -1014,7 +1039,7 @@ function _saveDd214EntryDate(
       "DD-214 analysis (multiple DD-214s)",
     );
   }
-  return { ok: true, id: null, notice: null };
+  return { ok: true, id: null, changed: false, notice: MULTIPLE_DD214_NOTICE };
 }
 
 function _saveDd214Awards(awards) {
@@ -1185,7 +1210,7 @@ export function _saveDd214ToProfile(
     meta.tourChoice ?? null,
   );
   if (!saved.ok) return saved;
-  const { id: periodId, notice } = saved;
+  const { id: periodId } = saved;
 
   const ticked = Object.entries(record).filter(
     ([, value]) => value !== undefined,
@@ -1223,7 +1248,13 @@ export function _saveDd214ToProfile(
     }
     updateVeteranProfile(fieldsToSave);
   }
-  return { ok: true, id: periodId, notice };
+  // The typed start date was applied above, so the message is built from the
+  // tour as it is stored now.
+  return {
+    ...withCurrentTourNotice(saved),
+    ok: true,
+    id: periodId,
+  };
 }
 
 // Owner decision (F): identifiers reach the Knowledge Base only when the
@@ -3321,6 +3352,7 @@ export async function _persistDeferredFormationResults(
   analysisResult = {},
   selectedFields = {},
 ) {
+  let filed = 0;
   for (const item of extractedTexts) {
     if (!item.deferredResult) continue;
     const result = _deferredResultForSave(
@@ -3334,7 +3366,9 @@ export async function _persistDeferredFormationResults(
       result,
       { writeServicePeriods: false },
     );
+    filed += 1;
   }
+  return filed;
 }
 
 /**
@@ -3349,6 +3383,12 @@ export async function _persistDeferredFormationResults(
 async function _runDd214Import(state, selectedFields, meta) {
   const { t, analysisResult, pastedText, extractedTexts, onSaveResults } =
     state;
+  const dateProblems = _dd214DateProblems(selectedFields);
+  if (Object.keys(dateProblems).length > 0) {
+    state.setImportProblems(dateProblems);
+    return;
+  }
+  state.setImportProblems(null);
   const choiceProblem = _dd214TourProblem(
     analysisResult,
     selectedFields,
@@ -3363,7 +3403,7 @@ async function _runDd214Import(state, selectedFields, meta) {
   state.setImportMessage(null);
   const combinedText = _getDd214CombinedText(pastedText, extractedTexts);
 
-  await _persistDeferredFormationResults(
+  const filedDocuments = await _persistDeferredFormationResults(
     extractedTexts,
     analysisResult,
     selectedFields,
@@ -3378,10 +3418,17 @@ async function _runDd214Import(state, selectedFields, meta) {
     extractedTexts,
   );
   if (saved && !saved.ok) {
-    state.setImportMessage(saved.notice);
+    state.setImportMessage(
+      filedDocuments > 0
+        ? `${saved.notice} A copy of this document was already saved in My Packet. If you cancel now, that copy stays there.`
+        : saved.notice,
+    );
     return;
   }
   const periodLine = saved?.notice ? `\n• ${saved.notice}` : "";
+  const historyLine = saved?.changed
+    ? `\n• ${t("dd214Analyzer", "serviceHistoryUpdated")}`
+    : "";
 
   // 2. Veteran Knowledge Base (VKB): makes the extracted DD214 data
   // available to every AI tool
@@ -3408,7 +3455,7 @@ async function _runDd214Import(state, selectedFields, meta) {
 
   const fieldCount = Object.keys(selectedFields).length;
   alert(
-    `✅ ${t("dd214Analyzer", "dd214DataSaved")}\n• ${t("dd214Analyzer", "serviceHistoryUpdated")}\n• ${analysisResult.awards?.length || 0} ${t("dd214Analyzer", "awardsRecorded")}\n• ${fieldCount} ${t("dd214Analyzer", "profileFieldsImported")}\n• Saved to Knowledge Base (AI-ready)\n• Archived in My Packet${periodLine}`,
+    `✅ ${t("dd214Analyzer", "dd214DataSaved")}${historyLine}\n• ${analysisResult.awards?.length || 0} ${t("dd214Analyzer", "awardsRecorded")}\n• ${fieldCount} ${t("dd214Analyzer", "profileFieldsImported")}\n• Saved to Knowledge Base (AI-ready)\n• Archived in My Packet${periodLine}`,
   );
 }
 
@@ -3421,6 +3468,8 @@ function _buildDd214SaveHandlers(state) {
     setError,
     setTourProblem,
     setImportMessage,
+    setImportProblems,
+    importingRef,
   } = state;
 
   /**
@@ -3430,6 +3479,7 @@ function _buildDd214SaveHandlers(state) {
     if (!analysisResult) return;
     setTourProblem(null);
     setImportMessage(null);
+    setImportProblems(null);
     _prepareManualProfileImport(
       analysisResult,
       setExtractedProfileData,
@@ -3439,13 +3489,19 @@ function _buildDd214SaveHandlers(state) {
     );
   };
 
+  // Set before the first await, so a second click while the first import is
+  // still running does nothing. Released when it finishes or fails.
   const handleConfirmProfileImport = async (selectedFields, meta = {}) => {
+    if (importingRef.current) return;
+    importingRef.current = true;
     try {
       await _runDd214Import(state, selectedFields, meta);
     } catch (err) {
       console.error("Save error:", err);
       setError(t("dd214Analyzer", "saveFailed"));
       setShowProfileImportModal(false);
+    } finally {
+      importingRef.current = false;
     }
   };
 
@@ -3457,6 +3513,7 @@ function _buildDd214SaveHandlers(state) {
     setExtractedProfileData(null);
     setTourProblem(null);
     setImportMessage(null);
+    setImportProblems(null);
   };
 
   return {
@@ -3579,6 +3636,7 @@ function DD214AnalyzerExtraModals({ state, handlers }) {
     extractedTexts,
     tourProblem,
     importMessage,
+    importProblems,
   } = state;
   const { handleConfirmProfileImport, handleCancelProfileImport } = handlers;
   const fieldSources = useMemo(
@@ -3632,6 +3690,7 @@ function DD214AnalyzerExtraModals({ state, handlers }) {
             tourSetup={tourSetup}
             savedTours={savedTours}
             tourProblem={tourProblem}
+            problems={importProblems}
             message={importMessage}
             onConfirm={handleConfirmProfileImport}
             onCancel={handleCancelProfileImport}
@@ -3791,8 +3850,13 @@ function useDD214ImportModalsState() {
   const [showFormBuilder, setShowFormBuilder] = useState(false);
   const [tourProblem, setTourProblem] = useState(null);
   const [importMessage, setImportMessage] = useState(null);
+  const [importProblems, setImportProblems] = useState(null);
+  const importingRef = useRef(false);
 
   return {
+    importProblems,
+    setImportProblems,
+    importingRef,
     tourProblem,
     setTourProblem,
     importMessage,
