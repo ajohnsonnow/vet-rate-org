@@ -24,3 +24,16 @@ export function checkTypedText(text, source) {
   if (level === "page") openCrisisPage(severity, source);
   return level;
 }
+
+/**
+ * checkTypedText for a tool with no place for the card: the 988 notice stands
+ * in for it.
+ * @returns {boolean} true when the tool must stop
+ */
+export function stopForDanger(text, source) {
+  const level = checkTypedText(text, source);
+  if (level === "card") {
+    window.dispatchEvent(new CustomEvent("vetrate:crisis-resources"));
+  }
+  return level === "page";
+}

@@ -22,6 +22,16 @@ import SearchBar from "../../components/SearchBar.jsx";
 import GlobalCommandSearch from "../../components/GlobalCommandSearch.jsx";
 import WitnessBench from "../../components/WitnessBench.jsx";
 import SymptomLogger from "../../components/SymptomLogger.jsx";
+import StateBenefitHunter from "../../components/StateBenefitHunter.jsx";
+import RedTeam from "../../components/RedTeam.jsx";
+
+// The PDF library needs DOMMatrix, which jsdom does not have.
+vi.mock("pdfjs-dist", () => ({
+  version: "0",
+  GlobalWorkerOptions: {},
+  getDocument: vi.fn(),
+}));
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
 
 vi.mock("../../services/legalAnswerer", () => ({
   answer: vi.fn(),
@@ -92,6 +102,22 @@ const TOOLS = {
     field: () => screen.getByLabelText("Your question"),
     send: () => fireEvent.click(screen.getByRole("button", { name: "Ask" })),
     unwanted: /search found no regulation text|could not run/,
+  },
+  "State benefits": {
+    open: () => open(<StateBenefitHunter onClose={noop} />),
+    field: () => screen.getByPlaceholderText(/What property tax exemptions/),
+    send: () =>
+      fireEvent.click(screen.getByRole("button", { name: /get ai advice/i })),
+    unwanted: /require an API key/,
+  },
+  "Red Team": {
+    open: () => open(<RedTeam onClose={noop} />),
+    field: () => screen.getByPlaceholderText(/Paste or speak your Statement/),
+    send: () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: /stress test my statement/i }),
+      ),
+    unwanted: /AI features are not available|seems too short/,
   },
   "Command search": {
     open: () => open(<GlobalCommandSearch isOpen onClose={noop} />),

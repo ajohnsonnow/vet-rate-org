@@ -19,6 +19,7 @@ import {
   AI_DATA_CLASS,
   buildDocumentOffDeviceNotice,
 } from "./aiDataClassPolicy";
+import { scanDocumentForCrisis } from "./crisisInterceptor";
 
 // The specialized system prompt for contract analysis
 const SHARK_RADAR_SYSTEM_PROMPT = `You are a VA Compliance Auditor and Legal Contract Analyst. Your job is to scan text (contracts, emails, or marketing copy) for predatory practices targeting veterans.
@@ -291,6 +292,8 @@ function patternMatchContract(text) {
  * @returns {Promise<Object>} - Analysis results
  */
 export async function analyzeContract(apiKey, textToAnalyze) {
+  scanDocumentForCrisis(textToAnalyze);
+
   if (!textToAnalyze || textToAnalyze.trim().length < 50) {
     throw new Error(
       "Please provide more text to analyze (at least 50 characters)",

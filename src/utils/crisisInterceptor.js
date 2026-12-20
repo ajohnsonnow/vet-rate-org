@@ -160,6 +160,23 @@ export function scanDocumentForCrisis(text) {
   return isCrisis;
 }
 
+const SCAN_SLICE = 50_000;
+
+/**
+ * scanDocumentForCrisis for a whole C-File. It stops at the first find, and
+ * lets the page respond between pieces.
+ */
+export async function scanLongDocumentForCrisis(text) {
+  for (let i = 0; i < text.length; i += SCAN_SLICE) {
+    // A little overlap, so that no statement is cut in two.
+    if (scanDocumentForCrisis(text.slice(i, i + SCAN_SLICE + 500))) return true;
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  }
+  return false;
+}
+
 /**
  * Pre-flight check before ANY AI API call
  * This MUST be called before sending text to external AI services

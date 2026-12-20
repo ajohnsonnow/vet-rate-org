@@ -14,7 +14,10 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import BuyMeCoffee from "./BuyMeCoffee";
-import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
+import {
+  scanDocumentForCrisis,
+  scanLongDocumentForCrisis,
+} from "../utils/crisisInterceptor";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfjsWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {
@@ -458,9 +461,9 @@ function _throwIfKnownTransientError(rawText) {
 // pattern has adjacent overlapping quantifiers ([:\s]* next to .+?) that
 // are vulnerable to super-linear backtracking (sonarjs/slow-regex).
 function _throwIfInitializingMessage(rawText) {
-  if (
-    !(rawText.includes("[Warrant Council") || rawText.includes("CW5 Auditor"))
-  ) {
+  if (!(
+    rawText.includes("[Warrant Council") || rawText.includes("CW5 Auditor")
+  )) {
     return;
   }
 
@@ -477,13 +480,11 @@ function _throwIfInitializingMessage(rawText) {
 // FALLBACK: try to extract conditions from a plain-text (non-JSON) AI
 // response. Returns null when the text doesn't look extractable.
 function _tryTextFallbackExtraction(rawText) {
-  if (
-    !(
-      rawText.length > 50 &&
-      !rawText.includes("error") &&
-      !rawText.includes("Error")
-    )
-  ) {
+  if (!(
+    rawText.length > 50 &&
+    !rawText.includes("error") &&
+    !rawText.includes("Error")
+  )) {
     return null;
   }
 
@@ -2071,6 +2072,7 @@ async function analyzeWithAI(text, setProcessingStage) {
   // per-chunk AI-failure fallback below.
   const routing = getDocumentAIRouting();
   if (!routing.onDeviceReady) {
+    await scanLongDocumentForCrisis(text);
     setProcessingStage?.(
       "On-device AI unavailable - using built-in document scan...",
     );
