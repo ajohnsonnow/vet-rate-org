@@ -100,14 +100,11 @@ describe("authority, lists and wording in the data file", () => {
   it("says which law added bladder cancer, parkinsonism and hypothyroidism", () => {
     const text = JSON.stringify(pactActData);
     expect(text).not.toMatch(/Blue Water Navy Act \(2019\)/);
-    const added = Object.values(pactActData.presumptiveConditions)
-      .flat()
-      .filter((c) => c.category === "agentOrange")
-      .filter((c) =>
-        ["Bladder Cancer", "Parkinsonism", "Hypothyroidism"].includes(
-          c.condition,
-        ),
-      );
+    const added = pactActData.presumptiveConditions.agentOrange.filter((c) =>
+      ["Bladder Cancer", "Parkinsonism", "Hypothyroidism"].includes(
+        c.condition,
+      ),
+    );
     expect(added).toHaveLength(3);
     for (const c of added) {
       expect(c.addedBy, c.condition).toBe(

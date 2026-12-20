@@ -32,6 +32,26 @@ export function getMinimumService(exposureKey) {
     .minimumService;
 }
 
+export function getOtherConditionsNote(exposureKey) {
+  return (
+    pactActData.exposureCategories[exposureKey].otherConditionsNote || null
+  );
+}
+
+// The one list of presumptive conditions for an exposure, in the shape the
+// Navigator shows. Only the conditions the PACT Act of 2022 itself added are
+// marked pactAdded; other additions keep their own source in addedBy.
+export function getExposureConditions(exposureKey) {
+  return pactActData.presumptiveConditions[exposureKey].map((entry) => ({
+    name: entry.condition,
+    presumptive: true,
+    pactAdded: entry.addedBy === "PACT Act",
+    addedBy: entry.addedBy,
+    ...(entry.note ? { notes: entry.note } : {}),
+    ...(entry.windowKey ? { windowKey: entry.windowKey } : {}),
+  }));
+}
+
 function longDay(iso) {
   const [, year, month, day] = ISO_DAY.exec(iso);
   return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;

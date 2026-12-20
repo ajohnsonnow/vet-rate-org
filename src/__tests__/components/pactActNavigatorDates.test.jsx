@@ -216,7 +216,9 @@ describe("PACT Act Navigator results", () => {
     });
     expect(text).toContain("2 Presumptive Conditions Found!");
     expect(
-      text.match(/Must manifest within 1 year of exposure/g) || [],
+      text.match(
+        /Must manifest within 1 year after the last date you were exposed/g,
+      ) || [],
     ).toHaveLength(2);
   });
 });
@@ -254,5 +256,46 @@ describe("PACT Act Navigator other results", () => {
       conditions: ["Bladder Cancer"],
     });
     expect(text).toContain("No Presumptive Conditions Found for Your Dates");
+  });
+});
+
+describe("PACT Act Navigator says which law added a condition", () => {
+  it("does not credit the PACT Act for bladder cancer, hypothyroidism or parkinsonism under Agent Orange", () => {
+    const text = runNavigator({
+      exposure: "Agent Orange",
+      place: "Thailand",
+      dates: { start: "1970-01", end: "1970-12" },
+      conditions: [
+        "Bladder Cancer",
+        "Hypothyroidism",
+        "Parkinsonism",
+        "High Blood Pressure",
+      ],
+    });
+    expect(text).toContain("4 Presumptive Conditions Found!");
+    expect(text.match(/Added by Public Law 116-283/g) || []).toHaveLength(3);
+    expect(text.match(/PACT Act Added/g) || []).toHaveLength(0);
+    expect(text).toContain(
+      "1 of your conditions were added as presumptive by the PACT Act in 2022",
+    );
+  });
+
+  it("lists the radiation diseases and says other cancers can still be claimed", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Radiation");
+    clickButton("Hiroshima");
+    const text = document.body.textContent.replace(/\s+/g, " ");
+    expect(text).not.toContain("All Cancers");
+    expect(text).toContain("Cancer of the Salivary Gland");
+    expect(text).toMatch(/38 CFR 3\.311/);
+    expect(text).toMatch(/can still claim/);
+  });
+
+  it("does not list bronchiectasis under burn pits", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Burn Pit");
+    clickButton("Iraq");
+    expect(document.body.textContent).not.toMatch(/Bronchiectasis/);
+    expect(document.body.textContent).toContain("Emphysema");
   });
 });

@@ -26,7 +26,9 @@ import { isConditionAlreadyRated } from "../utils/secondaryClaimsEngine";
 import {
   checkServiceDates,
   formatWindow,
+  getExposureConditions,
   getExposureLocations,
+  getOtherConditionsNote,
   getExposureStatute,
   getMinimumService,
   windowForCondition,
@@ -34,8 +36,8 @@ import {
 
 /**
  * PACT ACT DATA
- * Conditions are listed here; each exposure's locations and date windows
- * come from src/data/pactActData.json.
+ * Each exposure's conditions, locations and date windows all come from
+ * src/data/pactActData.json.
  */
 const PACT_ACT_DATA = {
   // AGENT ORANGE / HERBICIDE EXPOSURE
@@ -45,47 +47,7 @@ const PACT_ACT_DATA = {
     description:
       "Veterans exposed to Agent Orange or other tactical herbicides during military service",
     locations: getExposureLocations("agentOrange"),
-    conditions: [
-      { name: "AL Amyloidosis", presumptive: true },
-      { name: "Bladder Cancer", presumptive: true, pactAdded: true },
-      { name: "Chronic B-cell Leukemias", presumptive: true },
-      {
-        name: "Chloracne",
-        presumptive: true,
-        notes: "Must manifest within 1 year of exposure",
-      },
-      { name: "Diabetes Mellitus Type 2", presumptive: true },
-      {
-        name: "High Blood Pressure (Hypertension)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Hodgkin's Disease", presumptive: true },
-      { name: "Hypothyroidism", presumptive: true, pactAdded: true },
-      { name: "Ischemic Heart Disease", presumptive: true },
-      {
-        name: "Monoclonal Gammopathy of Undetermined Significance (MGUS)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Non-Hodgkin's Lymphoma", presumptive: true },
-      { name: "Parkinson's Disease", presumptive: true },
-      { name: "Parkinsonism", presumptive: true, pactAdded: true },
-      { name: "Peripheral Neuropathy (Early Onset)", presumptive: true },
-      {
-        name: "Porphyria Cutanea Tarda",
-        presumptive: true,
-        notes: "Must manifest within 1 year of exposure",
-      },
-      { name: "Prostate Cancer", presumptive: true },
-      {
-        name: "Respiratory Cancers",
-        presumptive: true,
-        notes: "Lung, bronchus, larynx, trachea",
-      },
-      { name: "Soft Tissue Sarcomas", presumptive: true },
-    ],
+    conditions: getExposureConditions("agentOrange"),
   },
 
   // GULF WAR PRESUMPTIVES
@@ -95,27 +57,7 @@ const PACT_ACT_DATA = {
     description:
       "Veterans who served in Southwest Asia during the Gulf War era",
     locations: getExposureLocations("gulfWar"),
-    conditions: [
-      { name: "Chronic Fatigue Syndrome", presumptive: true },
-      { name: "Fibromyalgia", presumptive: true },
-      {
-        name: "Functional Gastrointestinal Disorders",
-        presumptive: true,
-        notes: "IBS, functional dyspepsia, etc.",
-      },
-      {
-        name: "Undiagnosed Illnesses",
-        presumptive: true,
-        notes: "Medically unexplained chronic multi-symptom illness",
-      },
-      {
-        name: "Infectious Diseases",
-        presumptive: true,
-        windowKey: "infectiousDisease",
-        notes:
-          "Including brucellosis, malaria, leishmaniasis, tuberculosis, West Nile virus, and others acquired in Southwest Asia. In Afghanistan this applies only from September 19, 2001",
-      },
-    ],
+    conditions: getExposureConditions("gulfWar"),
   },
 
   // BURN PIT / POST-9/11 PRESUMPTIVES (PACT ACT MAIN FOCUS)
@@ -125,59 +67,7 @@ const PACT_ACT_DATA = {
     description:
       "Veterans exposed to burn pits or other toxic exposures post-9/11",
     locations: getExposureLocations("burnPit"),
-    conditions: [
-      // Respiratory Conditions - PACT Act Added
-      {
-        name: "Asthma (diagnosed during or after service)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Rhinitis", presumptive: true, pactAdded: true },
-      { name: "Sinusitis", presumptive: true, pactAdded: true },
-      {
-        name: "Constrictive Bronchiolitis",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Interstitial Lung Disease", presumptive: true, pactAdded: true },
-      { name: "Pleuritis", presumptive: true, pactAdded: true },
-      { name: "Pulmonary Fibrosis", presumptive: true, pactAdded: true },
-      { name: "Sarcoidosis", presumptive: true, pactAdded: true },
-      {
-        name: "Chronic Obstructive Pulmonary Disease (COPD)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Bronchiectasis", presumptive: true, pactAdded: true },
-      { name: "Chronic Rhinosinusitis", presumptive: true, pactAdded: true },
-      { name: "Granulomatous Disease", presumptive: true, pactAdded: true },
-
-      // Cancers - PACT Act Added
-      { name: "Head Cancer (of any type)", presumptive: true, pactAdded: true },
-      { name: "Neck Cancer (of any type)", presumptive: true, pactAdded: true },
-      { name: "Respiratory Cancer", presumptive: true, pactAdded: true },
-      {
-        name: "Gastrointestinal Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      {
-        name: "Reproductive Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Lymphoma (of any type)", presumptive: true, pactAdded: true },
-      {
-        name: "Lymphomatic Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Kidney Cancer", presumptive: true, pactAdded: true },
-      { name: "Brain Cancer", presumptive: true, pactAdded: true },
-      { name: "Melanoma", presumptive: true, pactAdded: true },
-      { name: "Pancreatic Cancer", presumptive: true, pactAdded: true },
-      { name: "Glioblastoma", presumptive: true, pactAdded: true },
-    ],
+    conditions: getExposureConditions("burnPit"),
   },
 
   // RADIATION EXPOSURE
@@ -187,20 +77,7 @@ const PACT_ACT_DATA = {
     description:
       "Veterans exposed to ionizing radiation during military service",
     locations: getExposureLocations("radiation"),
-    conditions: [
-      {
-        name: "All Cancers",
-        presumptive: true,
-        notes: "All forms of cancer for radiation-exposed veterans",
-      },
-      { name: "Leukemia", presumptive: true },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Lymphomas", presumptive: true },
-      { name: "Primary Liver Cancer", presumptive: true },
-      { name: "Thyroid Cancer", presumptive: true },
-      { name: "Bone Cancer", presumptive: true },
-      { name: "Breast Cancer", presumptive: true },
-    ],
+    conditions: getExposureConditions("radiation"),
   },
 
   // CAMP LEJEUNE WATER CONTAMINATION
@@ -210,19 +87,7 @@ const PACT_ACT_DATA = {
     description:
       "Veterans and family members exposed to contaminated water at Camp Lejeune",
     locations: getExposureLocations("campLejeune"),
-    conditions: [
-      { name: "Adult Leukemia", presumptive: true },
-      {
-        name: "Aplastic Anemia and Other Myelodysplastic Syndromes",
-        presumptive: true,
-      },
-      { name: "Bladder Cancer", presumptive: true },
-      { name: "Kidney Cancer", presumptive: true },
-      { name: "Liver Cancer", presumptive: true },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Non-Hodgkin's Lymphoma", presumptive: true },
-      { name: "Parkinson's Disease", presumptive: true },
-    ],
+    conditions: getExposureConditions("campLejeune"),
   },
 };
 
@@ -454,6 +319,29 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
 }
 
 /**
+ * Small badge naming the law that added a condition. Only the 2022 PACT Act
+ * additions say "PACT Act"; a condition another law added names that law.
+ */
+function lawBadge(cond, { prefix = "" } = {}) {
+  if (cond.pactAdded) {
+    return (
+      <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded font-medium">
+        {prefix}PACT Act
+      </span>
+    );
+  }
+  const publicLaw = /Public Law \d+-\d+/.exec(cond.addedBy || "")?.[0];
+  if (publicLaw) {
+    return (
+      <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded font-medium">
+        Added by {publicLaw}
+      </span>
+    );
+  }
+  return null;
+}
+
+/**
  * Render Step 3 section: Conditions list (search + selectable list)
  */
 function renderConditionsListSection({
@@ -462,6 +350,7 @@ function renderConditionsListSection({
   filteredConditions,
   selectedConditions,
   toggleCondition,
+  otherConditionsNote,
 }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
@@ -476,6 +365,11 @@ function renderConditionsListSection({
           placeholder="Search conditions..."
           className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
         />
+        {otherConditionsNote && (
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-3">
+            {otherConditionsNote}
+          </p>
+        )}
       </div>
 
       <div className="max-h-96 overflow-y-auto p-4 space-y-2">
@@ -512,11 +406,7 @@ function renderConditionsListSection({
                 >
                   {cond.presumptive ? "✓ Presumptive" : "Not Presumptive"}
                 </span>
-                {cond.pactAdded && (
-                  <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded">
-                    🆕 PACT Act
-                  </span>
-                )}
+                {lawBadge(cond, { prefix: "🆕 " })}
               </div>
             </div>
           </button>
@@ -621,6 +511,7 @@ function renderConditionSelection({
         filteredConditions,
         selectedConditions,
         toggleCondition,
+        otherConditionsNote: getOtherConditionsNote(selectedExposure),
       })}
 
       {/* Selected Summary */}
@@ -854,11 +745,7 @@ function renderPresumptiveConditionsSection({
                   </p>
                 )}
               </div>
-              {cond.pactAdded && (
-                <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded font-medium">
-                  🆕 PACT Act Added
-                </span>
-              )}
+              {lawBadge(cond, { prefix: "🆕 " })}
             </div>
           </div>
         ))}
@@ -1045,6 +932,11 @@ function renderResults({ results, onReset }) {
           alreadyRatedNames,
           outsideDates: results.dateCheck.status === "outside",
         })}
+      {results.otherConditionsNote && (
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          {results.otherConditionsNote}
+        </p>
+      )}
       {pactAddedConditions.length > 0 &&
         renderPactActInfoSection({ pactAddedConditions })}
       {renderNextStepsSection({ presumptiveConditions })}
@@ -1251,6 +1143,7 @@ function computeAnalysisResults({
       presumptive:
         check.status !== "outside" && (condData?.presumptive || false),
       pactAdded: condData?.pactAdded || false,
+      addedBy: condData?.addedBy || null,
       notes:
         [condData?.notes, note]
           .filter(Boolean)
@@ -1266,6 +1159,7 @@ function computeAnalysisResults({
     locationDescription: locationData?.description,
     minimumService: getMinimumService(selectedExposure),
     authority: getExposureStatute(selectedExposure),
+    otherConditionsNote: getOtherConditionsNote(selectedExposure),
     dateCheck,
     serviceDates,
     conditions: conditionResults,
