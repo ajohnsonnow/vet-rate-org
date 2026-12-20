@@ -65,7 +65,8 @@ import {
   setFullDKBGroundingEnabled,
 } from "../../utils/dkbGroundingFlag";
 
-const PASSAGE = "ZZ-SHARD-PASSAGE a General Counsel opinion says so";
+const PASSAGE = "ZZ-SHARD-PASSAGE the regulation says so";
+const OPINION = "ZZ-SHARD-OPINION a General Counsel opinion says so.";
 const FLAT_ANSWER = "ZZ-FLAT-ENTRY curated answer";
 
 const callOptions = () => ({
@@ -102,18 +103,31 @@ beforeEach(() => {
       metadata: { cfr_section: "38 CFR 4.97", source: "diamond-flat" },
     },
   ]);
-  queryCorpusMock.mockResolvedValue({
-    chunks: [
-      {
-        dkb_id: "ogc-1",
-        source: "ogc",
-        authority_tier: "policy",
-        citation: "VAOPGCPREC 1-2000",
-        title: "A General Counsel opinion",
-        text: PASSAGE,
-      },
-    ],
-  });
+  queryCorpusMock.mockImplementation(async (_query, { only }) => ({
+    chunks: only.includes("ogc")
+      ? [
+          {
+            dkb_id: "ogc-1",
+            source: "ogc",
+            authority_tier: "policy",
+            citation: "VAOPGCPREC 1-2000",
+            title: "A General Counsel opinion",
+            text: OPINION,
+            score: 0.9,
+          },
+        ]
+      : [
+          {
+            dkb_id: "ecfr-1",
+            source: "ecfr",
+            authority_tier: "regulation",
+            citation: "38 CFR 4.96",
+            title: "A regulation",
+            text: PASSAGE,
+            score: 0.9,
+          },
+        ],
+  }));
   registerSwarmEngine({}, true, false, "auditor");
   setAIMode(AI_MODES.SWARM);
   diamondSwarm.generateWithSwarm.mockResolvedValue({ text: "ok" });
@@ -144,8 +158,10 @@ describe("the prompt and the Settings switch", () => {
     const sent = await ask();
 
     expect(sent).toContain(PASSAGE);
+    expect(sent).toContain(OPINION);
     expect(sent).toContain("VAOPGCPREC 1-2000");
-    expect(queryCorpusMock).toHaveBeenCalledTimes(1);
+    // Once for the regulations and manuals, once for the opinions.
+    expect(queryCorpusMock).toHaveBeenCalledTimes(2);
   });
 
   it("turned off again: the very next question has no passage and queries no shard", async () => {

@@ -617,10 +617,10 @@ const SWITCH_POINTER =
 // a local server, false an on-device backend, null none ready yet.
 function fullSearchScopeText(courts) {
   if (courts === true) {
-    return "Answers also draw passages from the eCFR, M21-1, M21-5, CAVC, Federal Circuit and VA General Counsel precedent opinion sources. BVA decisions and the M21-4 manual are not searched.";
+    return "Answers also draw passages from the eCFR, M21-1, M21-5, CAVC and Federal Circuit sources, and from some VA General Counsel precedent opinions. BVA decisions and the M21-4 manual are not searched.";
   }
   const onDevice =
-    "Answers also draw passages from the eCFR, M21-1, M21-5 and VA General Counsel precedent opinion sources. Court decisions, BVA decisions and the M21-4 manual are not searched.";
+    "Answers also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions. Court decisions, BVA decisions and the M21-4 manual are not searched.";
   return courts === false
     ? onDevice
     : `${onDevice} With Cloud AI or a local server, CAVC and Federal Circuit decisions are searched too.`;

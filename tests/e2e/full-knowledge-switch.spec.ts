@@ -50,9 +50,13 @@ async function boot(page: Page, theme = "light") {
 }
 
 async function openSettings(page: Page) {
-  const settingsButton = page.getByRole("button", {
-    name: /Accessibility settings menu/i,
-  });
+  if (page.viewportSize()!.width < 768) {
+    await page.locator('[data-e2e-menu-trigger="mobile-drawer"]').click();
+  }
+  const settingsButton = page
+    .getByRole("button", { name: /Accessibility settings menu/i })
+    .filter({ visible: true });
+  await settingsButton.scrollIntoViewIfNeeded();
   await settingsButton.click();
   const toggle = page.getByRole("switch", { name: SWITCH_NAME });
   await toggle.scrollIntoViewIfNeeded();
@@ -133,9 +137,7 @@ test.describe("Search VA's full source library, in Settings", () => {
     expect(box!.height).toBeGreaterThanOrEqual(44);
   });
 
-  // Below 768px the header has no settings button until fix/access-phone puts
-  // it in the phone drawer; 320 and 390 were checked with that placement.
-  for (const width of [800, 1280, 3840]) {
+  for (const width of [320, 390, 1024, 1280, 3840]) {
     test(`no sideways scroll at ${width}px, at 200 percent text too`, async ({
       page,
     }) => {

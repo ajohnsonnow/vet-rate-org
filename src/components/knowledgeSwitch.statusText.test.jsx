@@ -118,13 +118,13 @@ describe("KnowledgeBaseStatus with the switch on", () => {
     const text = document.body.textContent.replace(/\s+/g, " ");
     expect(text).toContain("EXPANDED DKB");
     expect(text).toMatch(
-      /Answers also draw passages from the eCFR, M21-1, M21-5/,
+      /Answers also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions/,
     );
     expect(text).toMatch(/General Counsel precedent opinion/);
     expect(text).toMatch(
       /Court decisions, BVA decisions and the M21-4 manual are not searched/,
     );
-    expect(text).not.toMatch(/Federal Circuit and VA General Counsel/);
+    expect(text).not.toMatch(/CAVC and Federal Circuit sources/);
   });
 
   it("cloud or local server: names the court decisions too, without any Local AI event", async () => {
@@ -135,7 +135,7 @@ describe("KnowledgeBaseStatus with the switch on", () => {
     const text = document.body.textContent.replace(/\s+/g, " ");
     expect(text).toContain("EXPANDED DKB");
     expect(text).toMatch(
-      /CAVC, Federal Circuit and VA General Counsel precedent opinion/,
+      /CAVC and Federal Circuit sources, and from some VA General Counsel precedent opinions/,
     );
     expect(text).toMatch(/BVA decisions and the M21-4 manual are not searched/);
     expect(text).not.toMatch(/Court decisions, BVA/);
