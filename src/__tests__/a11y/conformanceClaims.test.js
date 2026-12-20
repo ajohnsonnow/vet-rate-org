@@ -18,6 +18,8 @@ const CLAIMS = [
   /508[^\n]{0,30}\bcompli(?:ant|ance)\b/i,
   /\bcompli(?:ant|ance)\b[^\n]{0,30}508/i,
   /WCAG[^\n]{0,20}AAA[^\n]{0,20}\bcompli/i,
+  // "meets WCAG AA standards" claims conformance too
+  /\bmeet(?:s|ing)?\s+(?:the\s+)?(?:WCAG|508)/i,
   // Translated forms of "compliant" next to the standards
   /(?:cumple|준수|tuân thủ)[^\n]{0,30}(?:508|WCAG)/i,
   /(?:508|WCAG)[^\n]{0,30}(?:cumple|준수|tuân thủ)/i,
