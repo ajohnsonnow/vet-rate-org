@@ -285,8 +285,12 @@ async function main() {
     smcCode,
   );
   writeFileSync(SMC_FILE, await format(SMC_FILE, smcSource));
-  console.log(`[generate-va-rates] wrote ${path.relative(ROOT, PAY_FILE)}`);
-  console.log(`[generate-va-rates] wrote ${path.relative(ROOT, SMC_FILE)}`);
+  process.stdout.write(
+    `[generate-va-rates] wrote ${path.relative(ROOT, PAY_FILE)}\n`,
+  );
+  process.stdout.write(
+    `[generate-va-rates] wrote ${path.relative(ROOT, SMC_FILE)}\n`,
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
