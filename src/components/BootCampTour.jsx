@@ -59,7 +59,7 @@ const tourStyles = `
     font-size: 1.25rem !important;
     font-weight: 700 !important;
     padding-bottom: 8px !important;
-    padding-right: 30px !important;
+    padding-right: 48px !important;
     border-bottom: 1px solid #374151 !important;
     margin-bottom: 12px !important;
   }
@@ -85,6 +85,8 @@ const tourStyles = `
     color: #ffffff !important;
     border: 1px solid #9ca3af !important;
     padding: 10px 18px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     border-radius: 6px !important;
     font-weight: 700 !important;
     font-size: 0.95rem !important;
@@ -104,6 +106,8 @@ const tourStyles = `
     color: #1a1a1a !important;
     border: none !important;
     padding: 10px 20px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     border-radius: 6px !important;
     font-weight: 800 !important;
     font-size: 0.95rem !important;
@@ -124,12 +128,14 @@ const tourStyles = `
     color: #9ca3af !important;
     border: none !important;
     padding: 4px 8px !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     font-size: 1.5rem !important;
     font-weight: 400 !important;
     line-height: 1 !important;
     position: absolute !important;
-    top: 12px !important;
-    right: 12px !important;
+    top: 6px !important;
+    right: 6px !important;
     border-radius: 4px !important;
     transition: all 0.2s !important;
   }
