@@ -64,7 +64,7 @@ export default function CrisisNotice({ onDismiss }) {
 function placementIn(panel) {
   if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
   if (panel.classList.contains("flex-col")) {
-    return "relative z-10 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0";
+    return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0";
   }
   return "fixed inset-x-0 bottom-0 z-[100002]";
 }

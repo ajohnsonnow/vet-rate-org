@@ -1009,7 +1009,7 @@ const LunaTreatFund = ({ animatedTotal, grandTotal }) => {
   if (animatedTotal <= 0) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[70] max-w-sm">
+    <div className="luna-treat-fund fixed bottom-4 right-4 z-[70] max-w-sm">
       <div className="bg-gradient-to-br from-purple-600 to-purple-800 rounded-xl shadow-2xl p-4 border-2 border-purple-400">
         <div className="flex items-start gap-3">
           <img
