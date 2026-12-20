@@ -122,3 +122,69 @@ test.describe("with a notch and side insets", () => {
     });
   }
 });
+
+// Five points on Quick Exit (near each corner, inside its rounded shape, and
+// the centre): each must hit Quick Exit itself, so nothing is painted over any
+// part of it.
+async function quickExitHits(page: Page): Promise<boolean[]> {
+  return page.evaluate(() => {
+    const el = document.querySelector('button[aria-label^="Quick exit"]');
+    if (!el) throw new Error("no Quick Exit button");
+    const r = el.getBoundingClientRect();
+    const points = [
+      [r.left + r.width * 0.15, r.top + r.height * 0.25],
+      [r.left + r.width * 0.85, r.top + r.height * 0.25],
+      [r.left + r.width * 0.15, r.top + r.height * 0.75],
+      [r.left + r.width * 0.85, r.top + r.height * 0.75],
+      [r.left + r.width / 2, r.top + r.height / 2],
+    ];
+    return points.map(([x, y]) => {
+      const hit = document.elementFromPoint(x, y);
+      return !!hit && (hit === el || el.contains(hit));
+    });
+  });
+}
+
+test.describe("on a tablet or laptop, nothing covers Quick Exit", () => {
+  for (const width of [640, 700, 768, 820, 900, 1280]) {
+    for (const textScale of [1, 1.5, 2, 3]) {
+      test(`${width}px wide at ${textScale * 100}% text`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openWhatsNew(page, textScale);
+
+        expect(await quickExitHits(page), "points on Quick Exit").toEqual([
+          true,
+          true,
+          true,
+          true,
+          true,
+        ]);
+        const exit = await boxOf(page, 'button[aria-label^="Quick exit"]');
+        const links = await page.evaluate(() =>
+          [...document.querySelectorAll(".first-run-dock a")]
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              return {
+                x: r.left,
+                y: r.top,
+                w: r.width,
+                h: r.height,
+                shown: style.display !== "none",
+              };
+            })
+            .filter((l) => l.shown),
+        );
+        expect(links.length, "the call link is shown").toBeGreaterThan(0);
+        for (const link of links) {
+          expect(
+            overlap({ ...link, tappable: true }, exit),
+            "a dock link over Quick Exit",
+          ).toBe(false);
+        }
+        const rows = new Set(links.map((l) => Math.round(l.y)));
+        expect(rows.size, "the dock is one row").toBe(1);
+      });
+    }
+  }
+});

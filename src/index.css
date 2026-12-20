@@ -59,37 +59,51 @@ input[type="submit"] {
   }
 }
 
-/* First-run 988 dock: one line high at any text size. Its label shortens as
-   the room beside Quick Exit shrinks; rem units, so larger text gets the
-   shorter label sooner. From 640px it has the whole row and shows in full. */
+/* First-run 988 dock: one line high, and it never reaches Quick Exit (its
+   right edge is held back from it in FirstRunCrisisLink.jsx). What shows is
+   decided by the dock's own width in rem, so larger text drops things sooner:
+   the call label shortens, then the chat link, then the text link, go.
+   The call link stays at every width. */
+.first-run-dock {
+  container-type: inline-size;
+}
 .first-run-dock-full,
 .first-run-dock-short,
-.first-run-dock-number {
+.first-run-dock-number,
+.first-run-dock-text,
+.first-run-dock-chat {
   display: none;
 }
-@media (width < 640px) {
-  .first-run-dock {
-    container-type: inline-size;
-  }
-  @container (min-width: 12rem) {
-    .first-run-dock-full {
-      display: inline;
-    }
-  }
-  @container (min-width: 7rem) and (max-width: 11.99rem) {
-    .first-run-dock-short {
-      display: inline;
-    }
-  }
-  @container (max-width: 6.99rem) {
-    .first-run-dock-number {
-      display: inline;
-    }
-  }
+.first-run-dock-call {
+  flex: 1 1 0;
+  min-width: 0;
 }
-@media (width >= 640px) {
+@container (min-width: 12rem) {
   .first-run-dock-full {
     display: inline;
+  }
+}
+@container (min-width: 7rem) and (max-width: 11.99rem) {
+  .first-run-dock-short {
+    display: inline;
+  }
+}
+@container (max-width: 6.99rem) {
+  .first-run-dock-number {
+    display: inline;
+  }
+}
+@container (min-width: 23rem) {
+  .first-run-dock-call {
+    flex: none;
+  }
+  .first-run-dock-text {
+    display: flex;
+  }
+}
+@container (min-width: 36rem) {
+  .first-run-dock-chat {
+    display: flex;
   }
 }
 
