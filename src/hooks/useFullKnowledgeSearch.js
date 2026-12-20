@@ -10,6 +10,15 @@ const BACKEND_POLL_MS = 1000;
 
 const readSaveData = () => Boolean(globalThis.navigator?.connection?.saveData);
 
+/** Only whether the switch is on, for screens that word a claim by it. */
+export function useFullKnowledgeSearchEnabled() {
+  return useSyncExternalStore(
+    subscribeFullDKBGrounding,
+    isFullDKBGroundingEnabled,
+    () => false,
+  );
+}
+
 /**
  * State of the "Search VA's full source library" switch for the screens that
  * show or describe it. `enabled` is read from storage on every change, in this
@@ -17,11 +26,7 @@ const readSaveData = () => Boolean(globalThis.navigator?.connection?.saveData);
  * AI backend that would answer now (see fullSearchIncludesCourtDecisions).
  */
 export function useFullKnowledgeSearch() {
-  const enabled = useSyncExternalStore(
-    subscribeFullDKBGrounding,
-    isFullDKBGroundingEnabled,
-    () => false,
-  );
+  const enabled = useFullKnowledgeSearchEnabled();
 
   const [courts, setCourts] = useState(fullSearchIncludesCourtDecisions);
   useEffect(() => {

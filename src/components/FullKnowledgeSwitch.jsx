@@ -44,10 +44,10 @@ function SwitchControl({ enabled, labelId, describedBy, onToggle, stateText }) {
           }`}
         >
           <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full transition-transform ${
+            className={`absolute top-0.5 h-4 w-4 rounded-full transition-[left] ${
               enabled
-                ? "translate-x-5 bg-white dark:bg-gray-900"
-                : "translate-x-0.5 bg-gray-600 dark:bg-gray-300"
+                ? "left-[1.375rem] bg-white dark:bg-gray-900"
+                : "left-0.5 bg-gray-600 dark:bg-gray-300"
             }`}
           />
         </span>
@@ -88,7 +88,7 @@ export default function FullKnowledgeSwitch() {
     : descriptionId;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-testid="full-knowledge-switch">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <span
