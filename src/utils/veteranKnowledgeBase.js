@@ -38,6 +38,7 @@ import { awardDisplayName } from "./combatService";
 import { redactVeteranIdentifiers } from "./piiScrubber";
 import { awardNumberOf } from "./dd214AwardRowText";
 import { getVeteranProfile } from "./veteranProfile";
+import { STALE_PAGE_MESSAGE, isPageStale } from "./restoreGuard";
 import { siloDbName } from "./siloDb";
 
 const VKB_STORAGE_KEY = "vetrate_knowledge_base";
@@ -474,7 +475,8 @@ export const loadVKB = async ({ strict = false, fresh = false } = {}) => {
   if (fresh) {
     return _applyServiceEntryProjection(await loadVKBFromStorage(strict));
   }
-  if (vkbCache) {
+  // After a restore the cache holds the records from before it.
+  if (vkbCache && !isPageStale()) {
     return _applyServiceEntryProjection(structuredClone(vkbCache));
   }
   const vkb = await loadVKBFromStorage(strict);
@@ -600,6 +602,7 @@ export const saveVKB = async (vkb) => {
 
     // Save to IndexedDB (unlimited storage)
     const db = await openVKBDatabase();
+    if (isPageStale()) return { success: false, error: STALE_PAGE_MESSAGE };
     const transaction = db.transaction([VKB_STORE_NAME], "readwrite");
     const store = transaction.objectStore(VKB_STORE_NAME);
     const request = store.put(vkb);
