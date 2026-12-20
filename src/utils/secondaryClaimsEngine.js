@@ -10,7 +10,11 @@
  */
 
 import secondaryConditionsDB from "../data/secondary_conditions_db.json";
-import { getHistoricalSmcRate } from "../data/vaSmcRatesHistorical.js";
+import {
+  getCurrentSmcYear,
+  getHistoricalSmcRate,
+} from "../data/vaSmcRatesHistorical.js";
+import { formatMoney } from "./rateFormat.js";
 import {
   normalizeCondition,
   requiresNSAIDuse,
@@ -18,8 +22,6 @@ import {
   getContralateralJoint,
   getDisplayName,
 } from "./secondaryConditionsMatcher.js";
-
-const SMC_K_CURRENT_YEAR = 2026;
 
 // SMC-K (38 U.S.C. § 1114(k)) pays a flat monthly amount ON TOP OF the
 // schedular rating for loss/loss of use of a creative organ - it applies
@@ -35,14 +37,17 @@ function getSmcKNote(conditionName) {
   );
   if (!qualifies) return null;
 
-  const { matches } = getHistoricalSmcRate(SMC_K_CURRENT_YEAR, "K");
+  const { matches, effectiveDate } = getHistoricalSmcRate(
+    getCurrentSmcYear(),
+    "K",
+  );
   const rate = matches[0]?.basicRate;
 
   return {
     code: "SMC-K",
     citation: "38 U.S.C. § 1114(k)",
     message: rate
-      ? `Loss of use of a creative organ also qualifies for SMC-K (+$${rate.toFixed(2)}/mo, ${SMC_K_CURRENT_YEAR}) ON TOP OF your schedular rating - no separate rating percentage is required to receive it.`
+      ? `Loss of use of a creative organ also qualifies for SMC-K (+${formatMoney(rate)}/mo, effective ${effectiveDate}) ON TOP OF your schedular rating - no separate rating percentage is required to receive it.`
       : "Loss of use of a creative organ also qualifies for SMC-K, a flat monthly amount on top of your schedular rating - no separate rating percentage is required to receive it.",
   };
 }

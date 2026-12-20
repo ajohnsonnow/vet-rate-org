@@ -15,6 +15,7 @@
  */
 import { logger } from "./logger";
 import { getTotalToolCount } from "../data/toolkitData";
+import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
 import { getConditionCount as getDisabilityCount } from "../services/knowledgeQuery";
 import { getFormsCount } from "./formsCount";
 import {
@@ -82,7 +83,7 @@ Official eCFR Sources Used:
 Tools available in Vet-Rate.org (${getTotalToolCount()} tools organized by category):
 
 📊 Tools for calculating a rating:
-- Tactical Calculator: VA Math with bilateral factors, 2026 pay rates
+- Tactical Calculator: VA Math with bilateral factors, ${getCurrentYearRates().year} pay rates
 - Million Dollar Dashboard: Lifetime benefit projections
 - What-If Sandbox: Drag-and-drop scenario planning
 - Retro Pay Hunter: Backpay calculations for CUE claims

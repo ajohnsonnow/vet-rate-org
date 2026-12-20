@@ -15,10 +15,10 @@ import {
   calculateExactCombinedRating,
   checkBilateralFactor,
 } from "../../utils/ratingCalculator";
-import {
-  combineMultipleRatings,
-  VA_PAY_RATES_2026,
-} from "../../utils/vaCalculator";
+import { combineMultipleRatings } from "../../utils/vaCalculator";
+import { VA_PAY_RATES_HISTORICAL } from "../../data/vaPayRatesHistorical";
+
+const SOLO_2026 = VA_PAY_RATES_HISTORICAL[2026].rates.solo;
 
 // Rated conditions of the 9-condition set (two are 0%); sorted descending as VA requires
 const SAMPLE_RATINGS = [40, 20, 10, 10, 10, 10, 10];
@@ -110,26 +110,22 @@ describe("Synthetic bilateral detection - checkBilateralFactor (38 CFR § 4.26)"
 
 describe("2026 VA pay rates - spot-check (38 CFR § 3.460, 2.8% COLA)", () => {
   it("solo[100] = $3938.58", () => {
-    expect(Math.round(VA_PAY_RATES_2026.solo[100] * 100)).toBe(393858);
+    expect(Math.round(SOLO_2026[100] * 100)).toBe(393858);
   });
 
   it("solo[50] = $1132.90", () => {
-    expect(Math.round(VA_PAY_RATES_2026.solo[50] * 100)).toBe(113290);
+    expect(Math.round(SOLO_2026[50] * 100)).toBe(113290);
   });
 
   it("solo rates are monotonically increasing", () => {
     const steps = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     for (let i = 1; i < steps.length; i++) {
-      expect(VA_PAY_RATES_2026.solo[steps[i]]).toBeGreaterThan(
-        VA_PAY_RATES_2026.solo[steps[i - 1]],
-      );
+      expect(SOLO_2026[steps[i]]).toBeGreaterThan(SOLO_2026[steps[i - 1]]);
     }
   });
 
   it("solo[80] rate is between solo[70] and solo[90]", () => {
-    expect(VA_PAY_RATES_2026.solo[80]).toBeGreaterThan(
-      VA_PAY_RATES_2026.solo[70],
-    );
-    expect(VA_PAY_RATES_2026.solo[80]).toBeLessThan(VA_PAY_RATES_2026.solo[90]);
+    expect(SOLO_2026[80]).toBeGreaterThan(SOLO_2026[70]);
+    expect(SOLO_2026[80]).toBeLessThan(SOLO_2026[90]);
   });
 });
