@@ -22,6 +22,11 @@ import {
   getLocalKey,
   isEncryptedBackup,
 } from "./cloudEncryption";
+import {
+  confirmDeletion,
+  damagedFile,
+  keyOnOtherDevice,
+} from "./cloudMessages";
 import { generateState } from "./pkce";
 
 // Provider configurations
@@ -284,6 +289,36 @@ const exchangeDropboxCode = async (code) => {
   return { connected: true, user: connectionState.dropbox.user };
 };
 
+const hasAllParts = (file) =>
+  [file.salt, file.iv, file.data].every((part) => typeof part === "string");
+
+/**
+ * Open a downloaded backup. Throws the bare message PASSPHRASE_REQUIRED when it
+ * was locked with a passphrase and none was given.
+ * @param {() => Promise<string|null>} findDeviceKey - For a backup without one
+ */
+async function openDownloaded(response, passphrase, findDeviceKey) {
+  const file = await response.json().catch(() => {
+    throw damagedFile();
+  });
+  // Older backups were not encrypted.
+  if (!isEncryptedBackup(file)) return file;
+  if (!hasAllParts(file)) throw damagedFile();
+
+  const key = file.hasPassphrase === false ? await findDeviceKey() : passphrase;
+  if (!key) {
+    throw file.hasPassphrase === false
+      ? keyOnOtherDevice()
+      : new Error("PASSPHRASE_REQUIRED");
+  }
+  try {
+    return await decryptFromCloud(file, key, file.hasPassphrase);
+  } catch (error) {
+    // atob refuses text that is not base64.
+    throw error?.name === "InvalidCharacterError" ? damagedFile() : error;
+  }
+}
+
 async function checkStoredCopy(download, sent) {
   let stored;
   try {
@@ -373,6 +408,14 @@ export const saveToDropbox = async (data, filename, passphrase = null) => {
   return result;
 };
 
+const isMissingOnDropbox = (response, error) =>
+  response.status === 409 && String(error?.error_summary).includes("not_found");
+
+const listUnreadable = (provider, response) =>
+  new Error(
+    `${provider} did not send the list of backups (error ${response.status}). Your files are not affected. Disconnect, connect again and retry.`,
+  );
+
 /**
  * List backups from Dropbox
  */
@@ -398,8 +441,9 @@ export const listDropboxBackups = async () => {
   );
 
   if (!response.ok) {
-    // Folder might not exist yet
-    return [];
+    const error = await response.json().catch(() => ({}));
+    if (isMissingOnDropbox(response, error)) return []; // no folder yet
+    throw listUnreadable("Dropbox", response);
   }
 
   const data = await response.json();
@@ -417,39 +461,40 @@ export const listDropboxBackups = async () => {
 /**
  * Restore backup from Dropbox
  */
-export const restoreFromDropbox = async (filePath, passphraseOrKey = null) => {
+export const restoreFromDropbox = async (filePath, passphrase = null) => {
   const state = connectionState.dropbox;
   if (!state.connected || !state.token) {
     throw new Error("Not connected to Dropbox");
   }
 
-  const response = await downloadFromDropbox(filePath);
-  const encryptedPackage = await response.json();
-
-  // Check if it's encrypted
-  if (isEncryptedBackup(encryptedPackage)) {
-    // Try local key first if no passphrase provided
-    let key = passphraseOrKey;
-    const filename = filePath.split("/").pop();
-
-    if (!key) {
-      key = await getLocalKey(`dropbox_${filename}`);
-    }
-
-    if (!key) {
-      throw new Error("PASSPHRASE_REQUIRED");
-    }
-
-    return await decryptFromCloud(
-      encryptedPackage,
-      key,
-      encryptedPackage.hasPassphrase,
-    );
-  }
-
-  // Return unencrypted data (legacy backups)
-  return encryptedPackage;
+  return openDownloaded(await downloadFromDropbox(filePath), passphrase, () =>
+    getLocalKey(`dropbox_${filePath.split("/").pop()}`),
+  );
 };
+
+/**
+ * Delete a backup from Dropbox
+ */
+const deleteFromDropbox = (path) =>
+  confirmDeletion("Dropbox", async () => {
+    const response = await fetch(
+      "https://api.dropboxapi.com/2/files/delete_v2",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${connectionState.dropbox.token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ path }),
+      },
+    );
+    const error = response.ok ? null : await response.json().catch(() => null);
+    return {
+      ok: response.ok,
+      status: response.status,
+      isGone: isMissingOnDropbox(response, error),
+    };
+  });
 
 /**
  * Disconnect from Dropbox
@@ -702,9 +747,8 @@ export const listOneDriveBackups = async () => {
     },
   );
 
-  if (!response.ok) {
-    return [];
-  }
+  if (response.status === 404) return []; // no folder yet
+  if (!response.ok) throw listUnreadable("OneDrive", response);
 
   const data = await response.json();
   return (data.value || [])
@@ -721,40 +765,37 @@ export const listOneDriveBackups = async () => {
 /**
  * Restore backup from OneDrive
  */
-export const restoreFromOneDrive = async (fileId, passphraseOrKey = null) => {
+export const restoreFromOneDrive = async (fileId, passphrase = null) => {
   const state = connectionState.onedrive;
   if (!state.connected || !state.token) {
     throw new Error("Not connected to OneDrive");
   }
 
-  const response = await downloadFromOneDrive(fileId);
-  const encryptedPackage = await response.json();
-
-  if (isEncryptedBackup(encryptedPackage)) {
-    let key = passphraseOrKey;
-
-    if (!key) {
-      // Try to find local key by listing and matching
+  return openDownloaded(
+    await downloadFromOneDrive(fileId),
+    passphrase,
+    async () => {
       const backups = await listOneDriveBackups();
       const backup = backups.find((b) => b.id === fileId);
-      if (backup) {
-        key = await getLocalKey(`onedrive_${backup.name}`);
-      }
-    }
-
-    if (!key) {
-      throw new Error("PASSPHRASE_REQUIRED");
-    }
-
-    return await decryptFromCloud(
-      encryptedPackage,
-      key,
-      encryptedPackage.hasPassphrase,
-    );
-  }
-
-  return encryptedPackage;
+      return backup ? getLocalKey(`onedrive_${backup.name}`) : null;
+    },
+  );
 };
+
+/**
+ * Delete a backup from OneDrive
+ */
+const deleteFromOneDrive = (fileId) =>
+  confirmDeletion("OneDrive", async () => {
+    const { ok, status } = await fetch(
+      `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(fileId)}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${connectionState.onedrive.token}` },
+      },
+    );
+    return { ok, status, isGone: status === 404 };
+  });
 
 /**
  * Disconnect from OneDrive
@@ -841,13 +882,29 @@ export const listBackups = async (providerId) => {
 export const restoreBackup = async (
   providerId,
   fileIdOrPath,
-  passphraseOrKey = null,
+  passphrase = null,
 ) => {
   switch (providerId) {
     case "dropbox":
-      return await restoreFromDropbox(fileIdOrPath, passphraseOrKey);
+      return await restoreFromDropbox(fileIdOrPath, passphrase);
     case "onedrive":
-      return await restoreFromOneDrive(fileIdOrPath, passphraseOrKey);
+      return await restoreFromOneDrive(fileIdOrPath, passphrase);
+    case "google_drive":
+      throw new Error("Use existing CloudSyncManager for Google Drive");
+    default:
+      throw new Error(`Unknown provider: ${providerId}`);
+  }
+};
+
+/**
+ * Delete a backup at the provider. Resolves only once the provider confirms it.
+ */
+export const deleteBackup = async (providerId, fileIdOrPath) => {
+  switch (providerId) {
+    case "dropbox":
+      return await deleteFromDropbox(fileIdOrPath);
+    case "onedrive":
+      return await deleteFromOneDrive(fileIdOrPath);
     case "google_drive":
       throw new Error("Use existing CloudSyncManager for Google Drive");
     default:

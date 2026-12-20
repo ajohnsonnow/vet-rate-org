@@ -16,6 +16,7 @@ import {
   saveBackup,
   listBackups,
   restoreBackup,
+  deleteBackup,
   PROVIDERS,
 } from "../utils/multiCloudStorage";
 import {
@@ -39,6 +40,7 @@ import {
   validateBackup,
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
+import { AFTER_DELETION } from "../utils/cloudMessages";
 
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
@@ -84,6 +86,11 @@ const downloadBackup = async (providerId, backup, passphrase) =>
           passphrase,
         ),
       };
+
+const deleteAtProvider = (providerId, backup) =>
+  providerId === "google_drive"
+    ? deleteBackupFromGoogleDrive(backup.id)
+    : deleteBackup(providerId, backup.path || backup.id);
 
 // Initialize Google Drive on mount.
 const useGoogleDriveInit = (setProviderStates) => {
@@ -375,22 +382,16 @@ function createDeleteHandler({
   loadBackups,
 }) {
   return async (backup) => {
-    if (!confirm(`Delete backup "${backup.name}"? This cannot be undone.`)) {
-      return;
-    }
+    const from = getProvider(selectedProvider)?.name;
+    if (!confirm(`Delete the backup "${backup.name}" from ${from}?`)) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      if (selectedProvider === "google_drive") {
-        await deleteBackupFromGoogleDrive(backup.id);
-      }
-      // eslint-disable-next-line sonarjs/todo-tag -- tracked follow-up, not a lint-pass-sized change; only google_drive delete is implemented today
-      // TODO: Add delete for other providers
-
-      setStatus("Backup deleted");
-      loadBackups();
+      await deleteAtProvider(selectedProvider, backup);
+      await loadBackups();
+      setStatus(`✅ ${AFTER_DELETION[selectedProvider]}`);
     } catch (err) {
       setError(`Delete failed: ${err.message}`);
     } finally {

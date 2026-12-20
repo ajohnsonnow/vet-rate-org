@@ -208,3 +208,49 @@ describe.each(Object.entries(SCREENS))(
     }, 40_000);
   },
 );
+
+describe.each([
+  ["Dropbox", "dropbox", "VITE_DROPBOX_APP_KEY"],
+  ["OneDrive", "onedrive", "VITE_ONEDRIVE_CLIENT_ID"],
+])("deleting a %s backup", (label, provider, setting) => {
+  const deleteTheBackup = async () => {
+    vi.stubEnv(setting, "fake-client");
+    sessionStorage.setItem(`${provider}_token`, "fake-token");
+    vi.spyOn(window, "open").mockReturnValue({ closed: true, location: {} });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    cloud.files.set("f1", { name: "one.enc.json", text: "{}" });
+    await open("MultiCloudManager");
+    const card = { Dropbox: 1, OneDrive: 2 }[label];
+    fireEvent.click(screen.getAllByRole("radio")[card]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^connect$/i })[1]);
+    await screen.findByText(/found 1 backup/i);
+    fireEvent.click(screen.getByRole("button", { name: /backups/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /delete/i }));
+    return confirm;
+  };
+
+  it("deletes the file there and says where a copy can remain", async () => {
+    const confirm = await deleteTheBackup();
+    expect(
+      await screen.findByText(new RegExp(`Deleted from ${label}`)),
+    ).toBeVisible();
+    expect(cloud.files.size).toBe(0);
+    expect(screen.queryByText("one.enc.json")).toBeNull();
+    expect(confirm.mock.calls[0][0]).toContain(label);
+  });
+
+  it("says the file is still there when the cloud refuses", async () => {
+    const refuse = { ...cloud };
+    vi.stubGlobal("fetch", (url, options = {}) => {
+      cloud.failWith =
+        options.method === "DELETE" || url.endsWith("delete_v2") ? 500 : null;
+      return refuse.fetch(url, options);
+    });
+    await deleteTheBackup();
+    expect(
+      await screen.findByText(new RegExp(`still in ${label}`)),
+    ).toBeVisible();
+    expect(screen.queryByText(/Deleted from/)).toBeNull();
+    expect(screen.getByText("one.enc.json")).toBeVisible();
+  });
+});

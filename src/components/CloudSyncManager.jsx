@@ -355,6 +355,7 @@ const createDeleteHandler =
 
     try {
       setIsLoading(true);
+      setError(null);
       await deleteBackupFromGoogleDrive(fileId);
       setStatus(`✅ Deleted: ${fileName}`);
       await loadBackups();

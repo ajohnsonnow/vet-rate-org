@@ -30,7 +30,7 @@ _Cloud Sync Manager's sign-in screen - nothing is backed up until you explicitly
 <strong>Save a backup</strong> - Your data is encrypted with that passphrase, goes directly from your browser to your Google Drive, and is read back to check it arrived intact
 </div>
 <div class="step">
-<strong>Restore from any device</strong> - Sign in again on a different device or after a fresh browser install, pick a backup and enter its passphrase. Backups made before passphrases were required still open; if asked, enter the email address of that Google account
+<strong>Restore from any device</strong> - Sign in again on a different device or after a fresh browser install, pick a backup and enter its passphrase. Backups made before passphrases were required still open; if asked, enter the email address of that Google account. A few older ones were locked with a key the app kept only on the device that made them, or did not keep at all; the app says so when you try one
 </div>
 </div>
 

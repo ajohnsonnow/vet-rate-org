@@ -217,3 +217,168 @@ describe("older Google Drive backups still open", () => {
     expect(await openFromDrive("old")).toEqual(OLD);
   });
 });
+
+describe.each(["dropbox", "onedrive"])("%s, deleting a backup", (provider) => {
+  beforeEach(async () => {
+    await connectOther(provider);
+    cloud.files.set("f1", { name: "one.enc.json", text: "{}" });
+  });
+
+  it("removes the file from the cloud", async () => {
+    await others.deleteBackup(provider, "f1");
+    expect(cloud.deletes).toEqual(["f1"]);
+    expect(cloud.files.size).toBe(0);
+  });
+
+  it.each([401, 500])(
+    "says the file is still there after error %i",
+    async (status) => {
+      cloud.failWith = status;
+      await expect(others.deleteBackup(provider, "f1")).rejects.toThrow(
+        /still in (Dropbox|OneDrive)/,
+      );
+      expect(cloud.files.size).toBe(1);
+    },
+  );
+
+  it("says the file may still be there when there is no answer", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(others.deleteBackup(provider, "f1")).rejects.toThrow(
+      /did not answer.*still be there/,
+    );
+  });
+
+  it("counts a file that is already gone as deleted", async () => {
+    await others.deleteBackup(provider, "gone");
+    expect(cloud.files.size).toBe(1);
+  });
+
+  it("does not show an empty list when the list could not be read", async () => {
+    expect(await others.listBackups(provider)).toHaveLength(1);
+    cloud.failWith = 401;
+    await expect(others.listBackups(provider)).rejects.toThrow(/list/);
+  });
+});
+
+describe("Google Drive, deleting a backup", () => {
+  beforeEach(() => cloud.files.set("f1", { name: "one.json", text: "x" }));
+
+  it("removes the file", async () => {
+    await drive.deleteBackupFromGoogleDrive("f1");
+    expect(cloud.files.size).toBe(0);
+  });
+
+  it("says the file is still there when Google refuses", async () => {
+    cloud.failWith = 403;
+    await expect(drive.deleteBackupFromGoogleDrive("f1")).rejects.toThrow(
+      /still in Google Drive/,
+    );
+  });
+});
+
+describe.each(["dropbox", "onedrive"])("%s, opening a backup", (provider) => {
+  beforeEach(() => connectOther(provider));
+
+  const onlyFile = () => [...cloud.files.keys()][0];
+
+  it("opens with the key on this device when no passphrase was set", async () => {
+    await others.saveBackup(provider, { a: 1 });
+    const [[id, file]] = cloud.files;
+    // The app finds the key by the name of the file.
+    cloud.files.set(file.name, file);
+    if (provider === "dropbox") cloud.files.delete(id);
+    const opened = await others.restoreBackup(
+      provider,
+      provider === "dropbox" ? file.name : id,
+    );
+    expect(opened).toEqual({ a: 1 });
+  });
+
+  it.each([null, "a guess"])(
+    "says the key is on another device, with passphrase %j",
+    async (typed) => {
+      await others.saveBackup(provider, { a: 1 });
+      localStorage.clear();
+      await expect(
+        others.restoreBackup(provider, onlyFile(), typed),
+      ).rejects.toThrow(/key is only on the device that made it/);
+    },
+  );
+
+  it.each([
+    ["cut off", (text) => text.slice(0, text.length / 2)],
+    [
+      "missing its data",
+      (text) => JSON.stringify({ ...JSON.parse(text), data: 7 }),
+    ],
+    [
+      "not base64 inside",
+      (text) => JSON.stringify({ ...JSON.parse(text), data: "%%" }),
+    ],
+  ])("says so when the file is %s", async (_name, damage) => {
+    await others.saveBackup(provider, { a: 1 }, PASSPHRASE);
+    const file = cloud.files.get(onlyFile());
+    file.text = damage(file.text);
+    await expect(
+      others.restoreBackup(provider, onlyFile(), PASSPHRASE),
+    ).rejects.toThrow(/cut off or damaged/);
+  });
+
+  it("still asks for a passphrase that was set, and names a wrong one", async () => {
+    await others.saveBackup(provider, { a: 1 }, PASSPHRASE);
+    await expect(others.restoreBackup(provider, onlyFile())).rejects.toThrow(
+      "PASSPHRASE_REQUIRED",
+    );
+    await expect(
+      others.restoreBackup(provider, onlyFile(), "not the passphrase"),
+    ).rejects.toThrow(/wrong passphrase/i);
+  });
+});
+
+describe("Google Drive backups that cannot be opened", () => {
+  // The live multi-cloud screen locked the file a second time, with a name it
+  // made up and did not keep when a passphrase was used.
+  const lockTheOldWay = async (passphrase) => {
+    const { encryptedPackage, keyExport } = await encryption.encryptForCloud(
+      { a: 1 },
+      passphrase,
+    );
+    cloud.files.set("old", {
+      name: "vetrate_backup_old.json",
+      text: await drive.encryptData(
+        JSON.stringify(encryptedPackage),
+        encryption.generateSecureBackupName(),
+      ),
+      description: "Vet-Rate.org encrypted backup",
+    });
+    return keyExport;
+  };
+
+  it("do not blame the right passphrase when an older version lost the name", async () => {
+    await lockTheOldWay(PASSPHRASE);
+    const opening = drive.restoreBackupFromGoogleDrive("old", PASSPHRASE);
+    await expect(opening).rejects.toThrow(/may be right/);
+    await expect(opening).rejects.toThrow(/older version of this app/);
+    await expect(opening).rejects.not.toThrow(/Check it and try again/);
+  });
+
+  it("do name a wrong passphrase for a backup this version made", async () => {
+    await drive.saveBackupToGoogleDrive({ a: 1 }, PASSPHRASE);
+    const [id] = cloud.files.keys();
+    const opening = drive.restoreBackupFromGoogleDrive(id, "not it at all");
+    await expect(opening).rejects.toThrow(/That passphrase does not open/);
+    await expect(opening).rejects.not.toThrow(/older version/);
+  });
+
+  it.each(["", "abc", '{"half": tr', "QUJD"])(
+    "are called damaged, without asking for a passphrase, when they hold %j",
+    async (text) => {
+      cloud.files.set("bad", { name: "bad.json", text });
+      await expect(drive.restoreBackupFromGoogleDrive("bad")).rejects.toThrow(
+        /cut off or damaged/,
+      );
+    },
+  );
+});

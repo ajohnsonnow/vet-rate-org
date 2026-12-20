@@ -21,6 +21,11 @@ import {
   isEncryptedBackup,
   listBackupKeyIds,
 } from "./cloudEncryption";
+import {
+  confirmDeletion,
+  damagedFile,
+  lockedByOlderVersion,
+} from "./cloudMessages";
 
 /**
  * Google Drive API Configuration
@@ -587,6 +592,33 @@ export function restoreKeyCandidates(passphrase, user) {
   return [user?.email, LEGACY_DEFAULT_KEY, ...fileNames].filter(Boolean);
 }
 
+// Written on every file that is locked with the passphrase and nothing else.
+// Older versions wrote "Vet-Rate.org encrypted backup" whatever they did.
+const PASSPHRASE_ONLY = "Vet-Rate.org backup, locked with your passphrase";
+
+async function isLockedWithPassphraseOnly(fileId) {
+  try {
+    const response = await window.gapi.client.drive.files.get({
+      fileId,
+      fields: "description",
+    });
+    return response.result?.description === PASSPHRASE_ONLY;
+  } catch {
+    return false;
+  }
+}
+
+// The shortest envelope: 12 bytes of IV and a 16-byte tag around one character.
+const MIN_ENVELOPE_BYTES = 29;
+
+function isWholeEnvelope(text) {
+  try {
+    return atob(text).length >= MIN_ENVELOPE_BYTES;
+  } catch {
+    return false;
+  }
+}
+
 async function downloadFromDrive(fileId) {
   const response = await window.gapi.client.drive.files.get({
     fileId,
@@ -622,7 +654,7 @@ export async function saveBackupToGoogleDrive(data, passphrase) {
     const fileMetadata = {
       name: fileName,
       parents: [folderId],
-      description: "Vet-Rate.org encrypted backup",
+      description: PASSPHRASE_ONLY,
     };
 
     const fileContent = new Blob([encryptedData], { type: "application/json" });
@@ -717,16 +749,19 @@ async function currentUserForRestore() {
  */
 export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
   const encryptedData = await downloadFromDrive(fileId);
+  if (!isWholeEnvelope(encryptedData)) throw damagedFile();
   const user = passphrase ? null : await currentUserForRestore();
   const opened = await decryptWithAny(
     encryptedData,
     restoreKeyCandidates(passphrase, user),
   );
   if (!opened) {
+    if (!passphrase) throw new Error("PASSPHRASE_REQUIRED");
+    if (!(await isLockedWithPassphraseOnly(fileId))) {
+      throw lockedByOlderVersion();
+    }
     throw new Error(
-      passphrase
-        ? "That passphrase does not open this backup. Check it and try again."
-        : "PASSPHRASE_REQUIRED",
+      "That passphrase does not open this backup. Check it and try again. If you are sure of it, the file may be damaged: try another backup.",
     );
   }
 
@@ -751,18 +786,20 @@ export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
 }
 
 /**
- * Delete a backup from Google Drive
+ * Delete a backup from Google Drive. Resolves only once Google confirms it.
  */
-export async function deleteBackupFromGoogleDrive(fileId) {
-  try {
-    await window.gapi.client.drive.files.delete({ fileId });
-    // eslint-disable-next-line no-console
-    console.log(`✅ Backup deleted from Google Drive`);
-  } catch (error) {
-    console.error("Error deleting backup:", error);
-    throw error;
-  }
-}
+export const deleteBackupFromGoogleDrive = (fileId) =>
+  confirmDeletion("Google Drive", async () => {
+    try {
+      await window.gapi.client.drive.files.delete({ fileId });
+      return { ok: true };
+    } catch (error) {
+      // Google's client rejects with its response; anything else got no answer.
+      if (!error?.status) throw error;
+      const { status } = error;
+      return { ok: false, status, isGone: status === 404 };
+    }
+  });
 
 export default {
   initializeGoogleDrive,
