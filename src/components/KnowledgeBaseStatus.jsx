@@ -807,9 +807,9 @@ function CompactFullDkbActiveNotice({ kbStatus }) {
             Expanded Knowledge Base Active
           </div>
           <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
-            Answers also draw passages from the eCFR, M21-1, M21-5, CAVC,
-            Federal Circuit and VA General Counsel sources. BVA decisions and
-            the M21-4 manual are not searched.
+            Answers also draw passages from the eCFR, M21-1, M21-5, CAVC and
+            Federal Circuit sources. BVA decisions and the M21-4 manual are not
+            searched.
           </div>
         </div>
       </div>

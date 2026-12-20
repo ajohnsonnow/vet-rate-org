@@ -1,6 +1,6 @@
 /**
  * With full-corpus grounding on, answers draw from the eCFR, M21-1, M21-5,
- * CAVC, Federal Circuit and OGC shards but never the BVA or M21-4 shards
+ * CAVC and Federal Circuit shards but never the BVA, M21-4 or OGC shards
  * (DKB_SHARD_IDS). The status panel must say that, not claim the complete
  * corpus is in use.
  */
@@ -52,18 +52,12 @@ beforeEach(() => {
 });
 
 describe("KnowledgeBaseStatus when full-corpus grounding is on", () => {
-  it("the shards it names are the ones the grounding path queries, without bva or m21_4", () => {
+  it("the shards it names are the ones the grounding path queries, without bva, m21_4 or ogc", () => {
     expect(DKB_SHARD_IDS).not.toContain("bva");
     expect(DKB_SHARD_IDS).not.toContain("m21_4");
+    expect(DKB_SHARD_IDS).not.toContain("ogc");
     expect(DKB_SHARD_IDS).toEqual(
-      expect.arrayContaining([
-        "ecfr",
-        "m21_1",
-        "m21_5",
-        "cavc",
-        "fedcir",
-        "ogc",
-      ]),
+      expect.arrayContaining(["ecfr", "m21_1", "m21_5", "cavc", "fedcir"]),
     );
   });
 
@@ -85,6 +79,7 @@ describe("KnowledgeBaseStatus when full-corpus grounding is on", () => {
     expect(text).not.toMatch(/complete/i);
     expect(text).not.toMatch(/all official sources/i);
     expect(text).not.toContain("FULL DKB");
+    expect(text).not.toMatch(/General Counsel/);
     expect(text).toMatch(
       /BVA decisions and\s+the M21-4 manual are not searched/,
     );

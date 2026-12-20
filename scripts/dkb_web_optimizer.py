@@ -82,6 +82,11 @@ def optimize_for_web():
         # Skip entries with poor titles
         if not title or 'unknown' in title.lower() or len(title) < 10:
             continue
+
+        # No OGC entry in the corpus carries VA's own opinion text: they are
+        # placeholders or generated holdings. See scripts/legal-ingestion/ogc-official-titles.json.
+        if 'ogc' in source.lower():
+            continue
             
         # Skip entries with poor content
         if not content or len(content) < 100:
@@ -92,8 +97,6 @@ def optimize_for_web():
             instruction = f"What was the BVA decision in: {title}?"
         elif 'cavc' in source.lower():
             instruction = f"What did the Court decide in: {title}?"
-        elif 'ogc' in source.lower():
-            instruction = f"What is the VA's official position on: {title}?"
         elif 'cfr' in source.lower() or 'ecfr' in source.lower():
             instruction = f"What are the VA regulations for: {title}?"
         elif 'm21' in source.lower():
