@@ -1,0 +1,32 @@
+{
+  "_about": "Fixture only. Made-up cases for the rewrite script test. Checked 2026-12-20.",
+  "cases": [
+    {
+      "name": "Fixture v. Example",
+      "citation": "1 Vet. App. 100",
+      "year": 1990,
+      "court": "CAVC",
+      "holding": "A made-up holding for the fixture.",
+      "limits": "A made-up limit.",
+      "source_url": "https://example.test/fixture"
+    },
+    {
+      "name": "Other v. Sample",
+      "citation": "2 F.3d 200",
+      "year": 1995,
+      "court": "Federal Circuit",
+      "holding": "A second made-up holding.",
+      "limits": null,
+      "source_url": "https://example.test/other"
+    },
+    {
+      "name": "Third v. Party",
+      "citation": "3 U.S. 300",
+      "year": 2001,
+      "court": "U.S. Supreme Court",
+      "holding": "A third made-up holding.",
+      "limits": null,
+      "source_url": "https://example.test/third"
+    }
+  ]
+}

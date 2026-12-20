@@ -1506,11 +1506,15 @@ export async function searchDKB(query, topK = 10) {
 export const isBoardDecisionEntry = (entry) =>
   entry?.metadata?.source === "BVA";
 
-// Court decisions in the curated file carry metadata.source "CAVC" or
-// "FEDERAL_CIRCUIT". Keyword search returns them for unrelated questions (a
-// case named Johnson for a buddy statement about a John), and a small
-// on-device model then answers about the case.
-const COURT_DECISION_SOURCES = new Set(["CAVC", "FEDERAL_CIRCUIT"]);
+// Court decisions in the curated file carry metadata.source "CAVC",
+// "FEDERAL_CIRCUIT" or "SUPREME_COURT". Keyword search returns them for
+// unrelated questions (a case named Johnson for a buddy statement about a
+// John), and a small on-device model then answers about the case.
+const COURT_DECISION_SOURCES = new Set([
+  "CAVC",
+  "FEDERAL_CIRCUIT",
+  "SUPREME_COURT",
+]);
 export const isCourtDecisionEntry = (entry) =>
   COURT_DECISION_SOURCES.has(entry?.metadata?.source);
 

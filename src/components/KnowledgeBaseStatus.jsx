@@ -127,6 +127,14 @@ const SOURCE_METADATA = {
     icon: "🏛️",
     color: "green",
   },
+  SUPREME_COURT: {
+    displayName: "Supreme Court",
+    description: "Supreme Court of the United States - Binding on all courts",
+    lastUpdated: "2026-12-20",
+    authorityLevel: 2,
+    icon: "🏛️",
+    color: "green",
+  },
   // Level 4 - Policy Guidance
   FEDERAL_REGISTER_OFFICIAL: {
     displayName: "Federal Register",
