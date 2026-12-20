@@ -1952,25 +1952,38 @@ async function resetToolGridPage(page: Page): Promise<void> {
 
 /**
  * `language` (LanguageContext.jsx's `vetrate_language` key) is optional and
- * defaults to unset (English/LTR) - passing an RTL code (`ar`/`fa`/`prs`/
- * `ps`) is what N13's RTL regression test below uses to actually exercise
- * `closeTopRightViolations`' `isRtl` branch, which no committed test
- * previously set up a document `dir="rtl"` to run.
+ * defaults to unset (English/LTR). `forceRtl` is what N13's RTL regression
+ * test below uses to actually exercise `closeTopRightViolations`' `isRtl`
+ * branch: the RTL languages are no longer offered (the app has no translation
+ * for them, so a saved one now shows English, left to right), so the page is
+ * put into `dir="rtl"` directly and held there against LanguageProvider.
  */
 async function seedReturningUserAndGoHome(
   page: Page,
   language?: string,
+  forceRtl = false,
 ): Promise<void> {
   await page.addInitScript(
-    ({ appVersion, language }) => {
+    ({ appVersion, language, forceRtl }) => {
       localStorage.setItem("vet-rate-tos-accepted", "true");
       localStorage.setItem("vet_rate_last_seen_version", appVersion);
       localStorage.setItem("vetrate-tour-completed", "true");
       localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
       localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
       if (language) localStorage.setItem("vetrate_language", language);
+      if (forceRtl) {
+        const hold = () => {
+          const root = document.documentElement;
+          if (root.dir !== "rtl") root.dir = "rtl";
+        };
+        new MutationObserver(hold).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["dir"],
+        });
+        hold();
+      }
     },
-    { appVersion: APP_VERSION, language },
+    { appVersion: APP_VERSION, language, forceRtl },
   );
   await resetToolGridPage(page);
 }
@@ -2347,8 +2360,7 @@ function findProbeBundle(): ProbeBundle {
     )
       break;
     const next = Array.from(paddedSource.children).find(isRendered) as
-      | HTMLElement
-      | undefined;
+      HTMLElement | undefined;
     if (!next) break;
     paddedSource = next;
   }
@@ -2443,8 +2455,7 @@ async function extractProbeData(bundle: ProbeBundle, deadline: number) {
     dialogId,
     hasHeaderLandmark,
     direction: getComputedStyle(document.documentElement).direction as
-      | "ltr"
-      | "rtl",
+      "ltr" | "rtl",
     titleClipped: titleEl.scrollWidth > titleEl.clientWidth + 1,
     titleTextRects,
     badgeRect: rectOf(parts.badgeEl),
@@ -2931,16 +2942,17 @@ for (const vp of TOOLTIP_VIEWPORT_CASES) {
 // RTL regression coverage: `closeTopRightViolations`' `isRtl` branch
 // (decision (1): the close-X flips to the header's top-LEFT corner under
 // RTL) had no committed test that ever set `document.dir` to `rtl` to run
-// it. `ar` (LanguageContext.jsx) is one of four RTL languages the app
-// supports (ar/fa/prs/ps) - any one exercises the same `isRtl` branch.
-test.describe("Tool dialog close-X stays top-END in RTL (Arabic) @ 1440px", () => {
+// it. The page is forced into `dir="rtl"` (see seedReturningUserAndGoHome):
+// the layout must stay right for a right-to-left page even though no RTL
+// language is offered in the menu now.
+test.describe("Tool dialog close-X stays top-END in RTL @ 1440px", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("every launcher's close × stays pinned to the header's top-left corner", async ({
     page,
   }) => {
     test.setTimeout(600_000);
-    await seedReturningUserAndGoHome(page, "ar");
+    await seedReturningUserAndGoHome(page, undefined, true);
     const violations = await runToolGridSweep(page, closeTopRightCallback);
     expect(violations).toEqual([]);
   });
@@ -3188,8 +3200,7 @@ function findProbeBundleById(dialogId: string): ProbeBundle {
     )
       break;
     const next = Array.from(paddedSource.children).find(isRendered) as
-      | HTMLElement
-      | undefined;
+      HTMLElement | undefined;
     if (!next) break;
     paddedSource = next;
   }

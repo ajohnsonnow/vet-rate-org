@@ -2,14 +2,9 @@
  * Vet-Rate.org - Language Selector Component
  * Allows veterans to switch the entire app to their native language
  *
- * Supports 40+ languages including:
- * - Pacific Islander (Chamorro, Samoan - highest military service rates!)
- * - African languages (Amharic, Somali, Swahili, Hausa, Yoruba, Igbo, Zulu, Xhosa)
- * - Asian languages (Chinese, Japanese, Korean, Vietnamese, Tagalog, Hmong, Thai, Khmer, Lao, Hindi, Punjabi)
- * - Middle Eastern (Arabic, Farsi, Dari, Pashto)
- * - Native American (Navajo, Cherokee, Lakota - honoring Code Talker heritage)
- * - Caribbean (Haitian Creole)
- * - European (German, French, Portuguese, Russian, Polish, Italian, Ukrainian)
+ * Lists the languages the app is translated into (LanguageContext builds the
+ * list from the translation data); each except English is marked as partly
+ * translated.
  *
  * Note: VA forms are still generated in English (VA requirement)
  */
@@ -43,6 +38,13 @@ const LANGUAGE_REGIONS = [
   { id: "european", name: "European", icon: "🌐" },
 ];
 
+// The small line under a language's name: its note and, when it is only partly
+// translated, that fact in its own language (English where no string exists).
+const languageDetail = (lang) =>
+  [lang.note, lang.partlyTranslated && lang.partlyTranslatedLabel]
+    .filter(Boolean)
+    .join(" - ");
+
 // Compact variant - just flag and code
 const CompactGroupedLanguageList = ({
   getLanguagesByRegion,
@@ -73,7 +75,7 @@ const CompactGroupedLanguageList = ({
             aria-label={[
               lang.nativeName,
               lang.name !== lang.nativeName && `(${lang.name})`,
-              lang.note && `- ${lang.note}`,
+              languageDetail(lang) && `- ${languageDetail(lang)}`,
               `- Switch to ${lang.name}`,
             ]
               .filter(Boolean)
@@ -93,9 +95,9 @@ const CompactGroupedLanguageList = ({
                   <span className="text-xs text-gray-500">({lang.name})</span>
                 )}
               </div>{" "}
-              {lang.note && (
+              {languageDetail(lang) && (
                 <span className="text-[10px] text-cyan-400 truncate block">
-                  {lang.note}
+                  {languageDetail(lang)}
                 </span>
               )}
             </div>
@@ -134,6 +136,7 @@ const CompactFlatLanguageList = ({
       aria-label={[
         lang.nativeName,
         lang.name !== lang.nativeName && `(${lang.name})`,
+        languageDetail(lang) && `- ${languageDetail(lang)}`,
         `- Switch to ${lang.name}`,
       ]
         .filter(Boolean)
@@ -144,6 +147,14 @@ const CompactFlatLanguageList = ({
         <span className="text-sm font-medium">{lang.nativeName}</span>{" "}
         {lang.name !== lang.nativeName && (
           <span className="text-xs text-gray-500">({lang.name})</span>
+        )}
+        {languageDetail(lang) && (
+          <>
+            {" "}
+            <span className="text-[10px] text-cyan-400">
+              {languageDetail(lang)}
+            </span>
+          </>
         )}
       </div>
       {language === lang.code && (
@@ -201,6 +212,7 @@ const CompactDropdownFooter = ({
   setIsOpen,
   setShowSuggestionModal,
   availableLanguages,
+  t,
 }) => (
   <div className="px-3 py-2 border-t border-gray-800 bg-gray-900/50 space-y-2">
     <div className="grid grid-cols-2 gap-2">
@@ -239,8 +251,7 @@ const CompactDropdownFooter = ({
       <span>Suggest a Language</span>
     </button>
     <p className="text-[10px] text-gray-500 text-center">
-      🌍 {availableLanguages.length}+ languages supported • NATO & Coalition
-      Forces included • VA forms remain in English
+      {t("language", "footerNote", { count: availableLanguages.length })}
     </p>
   </div>
 );
@@ -365,7 +376,7 @@ const CompactVariant = ({
       {isOpen && (
         <div
           className="absolute top-full right-0 mt-1 py-1 bg-gray-900 border border-gray-700
-                          rounded-lg shadow-xl z-50 min-w-[280px] max-h-[400px] overflow-hidden flex flex-col"
+                          rounded-lg shadow-xl z-50 min-w-[280px] max-h-[min(36rem,calc(100dvh-6rem))] overflow-hidden flex flex-col"
         >
           {/* Search input */}
           <CompactSearchInput
@@ -390,6 +401,7 @@ const CompactVariant = ({
             setIsOpen={setIsOpen}
             setShowSuggestionModal={setShowSuggestionModal}
             availableLanguages={availableLanguages}
+            t={t}
           />
         </div>
       )}
@@ -408,57 +420,37 @@ const CompactVariant = ({
   );
 };
 
-// Inline variant - horizontal button group (shows top 8)
+// Inline variant - horizontal button group
 const InlineVariant = ({
   className,
-  SUPPORTED_LANGUAGES,
+  availableLanguages,
   language,
   handleLanguageChange,
   showFlag,
   showNativeName,
-  isOpen,
-  setIsOpen,
-}) => {
-  const topLanguages = ["en", "es", "ch", "sm", "tl", "vi", "ar", "am"]
-    .map((code) => SUPPORTED_LANGUAGES[code])
-    .filter(Boolean);
-
-  return (
-    <div className={`flex flex-wrap gap-2 ${className}`}>
-      {topLanguages.map((lang) => (
-        <button
-          key={lang.code}
-          onClick={() => handleLanguageChange(lang.code)}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all
+}) => (
+  <div className={`flex flex-wrap gap-2 ${className}`}>
+    {availableLanguages.map((lang) => (
+      <button
+        key={lang.code}
+        onClick={() => handleLanguageChange(lang.code)}
+        className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all
                        ${
                          language === lang.code
                            ? "bg-cyan-900/30 border-cyan-500 text-cyan-300"
                            : "bg-gray-800/50 border-gray-700 text-gray-400 hover:border-gray-600 hover:text-gray-300"
                        }`}
-        >
-          {showFlag && (
-            <FlagIcon
-              langCode={lang.code}
-              size="sm"
-              fallbackEmoji={lang.flag}
-            />
-          )}
-          <span className="text-sm font-medium">
-            {showNativeName ? lang.nativeName : lang.name}
-          </span>
-        </button>
-      ))}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-700 text-gray-400
-                     hover:border-gray-600 hover:text-gray-300 transition-all"
       >
-        <span className="text-sm">More...</span>
-        <span className="text-xs bg-gray-700 px-1.5 py-0.5 rounded">40+</span>
+        {showFlag && (
+          <FlagIcon langCode={lang.code} size="sm" fallbackEmoji={lang.flag} />
+        )}
+        <span className="text-sm font-medium">
+          {showNativeName ? lang.nativeName : lang.name}
+        </span>
       </button>
-    </div>
-  );
-};
+    ))}
+  </div>
+);
 
 // Default dropdown variant (full-featured)
 const DefaultToggleButton = ({
@@ -517,7 +509,7 @@ const DefaultSearchHeader = ({ searchTerm, setSearchTerm, t }) => (
   <div className="p-3 border-b border-gray-800">
     <input
       type="text"
-      placeholder="Search 40+ languages..."
+      placeholder="Search languages..."
       value={searchTerm}
       onChange={(e) => setSearchTerm(e.target.value)}
       className="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white
@@ -547,8 +539,10 @@ const DefaultLanguageButton = ({ lang, language, handleLanguageChange }) => (
       {lang.name !== lang.nativeName && (
         <div className="text-xs text-gray-500">{lang.name}</div>
       )}
-      {lang.note && (
-        <div className="text-xs text-amber-400/70 mt-0.5">💡 {lang.note}</div>
+      {languageDetail(lang) && (
+        <div className="text-xs text-amber-400/70 mt-0.5">
+          {languageDetail(lang)}
+        </div>
       )}
     </div>
     {language === lang.code && (
@@ -621,6 +615,7 @@ const DefaultDropdownFooter = ({
   setShowSuggestionModal,
   setIsOpen,
   availableLanguages,
+  t,
 }) => (
   <div className="px-4 py-3 border-t border-gray-800 bg-gray-900/80 space-y-3">
     <div className="grid grid-cols-3 gap-2">
@@ -656,8 +651,7 @@ const DefaultDropdownFooter = ({
       </button>
     </div>
     <p className="text-xs text-gray-500 text-center">
-      🎖️ Supporting {availableLanguages.length}+ languages for ALL service
-      members • NATO & Coalition Forces • Built by veterans, for veterans
+      {t("language", "footerNote", { count: availableLanguages.length })}
     </p>
   </div>
 );
@@ -758,6 +752,7 @@ const DefaultDropdownVariant = ({
             setShowSuggestionModal={setShowSuggestionModal}
             setIsOpen={setIsOpen}
             availableLanguages={availableLanguages}
+            t={t}
           />
         </div>
       )}
@@ -814,7 +809,6 @@ function useLanguageSelectorState({ className, showFlag, onReportBug }) {
     getCurrentLanguage,
     getAvailableLanguages,
     t,
-    SUPPORTED_LANGUAGES,
   } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -847,9 +841,6 @@ function useLanguageSelectorState({ className, showFlag, onReportBug }) {
   };
 
   return {
-    SUPPORTED_LANGUAGES,
-    isOpen,
-    setIsOpen,
     sharedVariantProps: {
       dropdownRef,
       className,
@@ -886,14 +877,9 @@ const LanguageSelector = ({
   className = "",
   onReportBug,
 }) => {
-  const {
-    SUPPORTED_LANGUAGES,
-    isOpen,
-    setIsOpen,
-    sharedVariantProps,
-    language,
-    handleLanguageChange,
-  } = useLanguageSelectorState({ className, showFlag, onReportBug });
+  const { sharedVariantProps, language, handleLanguageChange } =
+    useLanguageSelectorState({ className, showFlag, onReportBug });
+  const { availableLanguages } = sharedVariantProps;
 
   if (variant === "compact") {
     return (
@@ -905,13 +891,11 @@ const LanguageSelector = ({
     return (
       <InlineVariant
         className={className}
-        SUPPORTED_LANGUAGES={SUPPORTED_LANGUAGES}
+        availableLanguages={availableLanguages}
         language={language}
         handleLanguageChange={handleLanguageChange}
         showFlag={showFlag}
         showNativeName={showNativeName}
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
       />
     );
   }

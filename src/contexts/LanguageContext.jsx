@@ -2,10 +2,12 @@
  * Vet-Rate.org - Language Context
  * Full app-wide language switching with native language UI + English form submission
  *
- * Supports: English (en), Spanish (es), Tagalog (tl), Vietnamese (vi), Korean (ko)
+ * Offers: English (en), Spanish (es), Tagalog (tl), Vietnamese (vi), Korean (ko).
+ * The menu is built from the translation data: a language appears only if
+ * APP_TRANSLATIONS carries it. SUPPORTED_LANGUAGES lists more, because crisis
+ * messages and keywords (multilingualTone.json) exist for each of those.
  *
- * Veterans see the entire app in their native language, but all VA forms
- * are still generated and submitted in English (VA requirement).
+ * All VA forms are still generated and submitted in English (VA requirement).
  */
 
 import {
@@ -19,6 +21,10 @@ import {
 
 // Storage key for language preference
 const LANGUAGE_STORAGE_KEY = "vetrate_language";
+
+// A language "has a translation" when it supplies at least this share of the
+// translation leaves in APP_TRANSLATIONS.
+const MIN_TRANSLATION_COVERAGE = 0.5;
 
 // Supported languages with metadata
 // Organized by veteran population significance and military service rates
@@ -631,7 +637,63 @@ export const SUPPORTED_LANGUAGES = {
 // ReferenceError under Vite/esbuild dev), then re-export so existing importers
 // (tests, tools) don't need path changes.
 import { APP_TRANSLATIONS } from "../i18n/translations";
+import multilingualTone from "../config/multilingualTone.json";
 export { APP_TRANSLATIONS };
+
+// Share of translation leaves (objects with a string `en`) that each language
+// has a non-empty value for. English is the source, so it is always 1.
+let coverageByLanguage = null;
+export function getLanguageCoverage() {
+  if (coverageByLanguage) return coverageByLanguage;
+  const counts = {};
+  let total = 0;
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (typeof node.en === "string") {
+      total += 1;
+      for (const [code, value] of Object.entries(node)) {
+        if (typeof value === "string" && value.trim() !== "") {
+          counts[code] = (counts[code] || 0) + 1;
+        }
+      }
+      return;
+    }
+    Object.values(node).forEach(visit);
+  };
+  visit(APP_TRANSLATIONS);
+  coverageByLanguage = Object.fromEntries(
+    Object.entries(counts).map(([code, count]) => [code, count / total]),
+  );
+  coverageByLanguage.en = 1;
+  return coverageByLanguage;
+}
+
+// The label for a language that is only partly translated, in that language
+// where the data has a string for it, otherwise in English.
+function partlyTranslatedLabel(code) {
+  const leaf = APP_TRANSLATIONS.language?.partlyTranslated;
+  return leaf?.[code] || leaf?.en || "";
+}
+
+let offeredLanguages = null;
+export function getOfferedLanguages() {
+  if (offeredLanguages) return offeredLanguages;
+  const coverage = getLanguageCoverage();
+  offeredLanguages = Object.values(SUPPORTED_LANGUAGES)
+    .filter((lang) => (coverage[lang.code] ?? 0) >= MIN_TRANSLATION_COVERAGE)
+    .map((lang) => {
+      const partly = coverage[lang.code] < 1;
+      return {
+        ...lang,
+        partlyTranslated: partly,
+        partlyTranslatedLabel: partly ? partlyTranslatedLabel(lang.code) : "",
+      };
+    });
+  return offeredLanguages;
+}
+
+const isOfferedLanguage = (code) =>
+  getOfferedLanguages().some((lang) => lang.code === code);
 
 // Resolve dot-notation format: t('section.key') or t('section.key', { params })
 // into { section, actualKey, interpolationParams }.
@@ -659,7 +721,32 @@ function resolveSectionAndKey(sectionOrPath, keyOrParams, params) {
 // Resolve a section/key lookup (with dot-notation support and interpolation)
 // against APP_TRANSLATIONS for the given language. Pure/hook-free so it can
 // be extracted out of the t() useCallback body.
-function resolveTranslation(language, sectionOrPath, keyOrParams, params) {
+const CRISIS_BODY_KEYS = new Set([
+  "severityCritical",
+  "severityHigh",
+  "severityMedium",
+]);
+
+// The crisis modal follows the language the person saved even when that
+// language is not offered (it then shows English), so the crisis message is
+// never lost by hiding a language. Its body falls back to the crisis message
+// in multilingualTone.json for that language.
+function resolveCrisisText(keyData, key, language, crisisLanguage) {
+  const own = keyData[crisisLanguage];
+  if (own) return own;
+  const message = CRISIS_BODY_KEYS.has(key)
+    ? multilingualTone.languages[crisisLanguage]?.crisis_message
+    : undefined;
+  return message || keyData[language] || keyData.en || key;
+}
+
+function resolveTranslation(
+  language,
+  crisisLanguage,
+  sectionOrPath,
+  keyOrParams,
+  params,
+) {
   const { section, actualKey, interpolationParams } = resolveSectionAndKey(
     sectionOrPath,
     keyOrParams,
@@ -686,7 +773,10 @@ function resolveTranslation(language, sectionOrPath, keyOrParams, params) {
     return typeof actualKey === "string" ? actualKey : sectionOrPath;
   }
   // Get translation for current language, fallback to English
-  const result = keyData[language] || keyData.en || actualKey;
+  const result =
+    section === "crisisModal"
+      ? resolveCrisisText(keyData, actualKey, language, crisisLanguage)
+      : keyData[language] || keyData.en || actualKey;
 
   return interpolateParams(result, interpolationParams);
 }
@@ -704,15 +794,21 @@ function interpolateParams(text, params) {
   return result;
 }
 
-function getInitialLanguage() {
-  // Try to get saved language, default to English
+// The saved choice, offered or not: a language hidden since it was saved still
+// decides the crisis message.
+function getSavedLanguage() {
   const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  if (saved && SUPPORTED_LANGUAGES[saved]) {
+  return saved && SUPPORTED_LANGUAGES[saved] ? saved : null;
+}
+
+function getInitialLanguage() {
+  // A saved or browser language only counts when the app is translated into it
+  const saved = getSavedLanguage();
+  if (saved && isOfferedLanguage(saved)) {
     return saved;
   }
-  // Try to detect browser language
   const browserLang = navigator.language?.split("-")[0];
-  if (browserLang && SUPPORTED_LANGUAGES[browserLang]) {
+  if (browserLang && isOfferedLanguage(browserLang)) {
     return browserLang;
   }
   return "en";
@@ -740,11 +836,15 @@ export const useLanguage = () => {
  */
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguageState] = useState(getInitialLanguage);
+  const [crisisLanguage, setCrisisLanguage] = useState(
+    () => getSavedLanguage() || getInitialLanguage(),
+  );
 
   // Update language and save to storage
   const setLanguage = useCallback((newLang) => {
-    if (SUPPORTED_LANGUAGES[newLang]) {
+    if (isOfferedLanguage(newLang)) {
       setLanguageState(newLang);
+      setCrisisLanguage(newLang);
       localStorage.setItem(LANGUAGE_STORAGE_KEY, newLang);
       // Update document lang attribute for accessibility
       document.documentElement.lang = newLang;
@@ -761,8 +861,14 @@ export const LanguageProvider = ({ children }) => {
   // Also supports interpolation: t('section.key', { param: value })
   const t = useCallback(
     (sectionOrPath, keyOrParams, params) =>
-      resolveTranslation(language, sectionOrPath, keyOrParams, params),
-    [language],
+      resolveTranslation(
+        language,
+        crisisLanguage,
+        sectionOrPath,
+        keyOrParams,
+        params,
+      ),
+    [language, crisisLanguage],
   );
 
   // Get all translations for a section
@@ -786,10 +892,8 @@ export const LanguageProvider = ({ children }) => {
     return SUPPORTED_LANGUAGES[language];
   }, [language]);
 
-  // Get all available languages
-  const getAvailableLanguages = useCallback(() => {
-    return Object.values(SUPPORTED_LANGUAGES);
-  }, []);
+  // Languages the app is translated into (what the menu offers)
+  const getAvailableLanguages = useCallback(() => getOfferedLanguages(), []);
 
   // Check if current language is English
   const isEnglish = language === "en";
@@ -803,6 +907,7 @@ export const LanguageProvider = ({ children }) => {
   const value = useMemo(
     () => ({
       language,
+      crisisLanguage,
       setLanguage,
       t,
       getSection,
@@ -813,6 +918,7 @@ export const LanguageProvider = ({ children }) => {
     }),
     [
       language,
+      crisisLanguage,
       setLanguage,
       t,
       getSection,
