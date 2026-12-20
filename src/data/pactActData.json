@@ -231,7 +231,8 @@
             "description": "Air Force or Air Force Reserve service in which you regularly and repeatedly operated, maintained, or served onboard C-123 aircraft known to have been used to spray an herbicide agent, in the specific units VA lists (https://www.benefits.va.gov/compensation/agentorange-c123.asp)",
             "start": null,
             "end": null,
-            "windowText": "1969 through 1986, in the specific Air Force and Air Force Reserve units VA lists"
+            "windowText": "1969 through 1986, in the specific Air Force and Air Force Reserve units VA lists",
+            "datesDependOn": "the unit you served in"
           }
         ],
         "minimumService": "Any length of time in a qualifying location"
@@ -270,22 +271,167 @@
           },
           {
             "name": "Enewetak Atoll",
-            "description": "Cleanup of Enewetak Atoll; 38 CFR 3.309(d)(3)(ii)(F)",
-            "start": "1977-01-01",
-            "end": "1980-12-31"
+            "description": "Atmospheric nuclear tests, garrison or maintenance service on Eniwetok, and the 1977-1980 cleanup; 38 CFR 3.309(d)(3)(ii)(F), (iv) and (v)",
+            "start": null,
+            "end": null,
+            "windowText": "Cleanup from January 1, 1977 to December 31, 1980; garrison or maintenance service on Eniwetok (three periods, 1951 to 1959); atmospheric nuclear tests (the operational periods VA lists, plus six months after)",
+            "datesDependOn": "your duties and where you were",
+            "windows": [
+              {
+                "label": "Cleanup of Enewetak Atoll",
+                "start": "1977-01-01",
+                "end": "1980-12-31",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1951-06-21",
+                "end": "1952-07-01",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1956-08-07",
+                "end": "1957-08-07",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1958-11-01",
+                "end": "1959-04-30",
+                "kind": "place"
+              },
+              {
+                "label": "Operation TRINITY, operational period and the six months after",
+                "start": "1945-07-16",
+                "end": "1946-02-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation CROSSROADS, operational period and the six months after",
+                "start": "1946-07-01",
+                "end": "1947-02-28",
+                "kind": "test"
+              },
+              {
+                "label": "Operation SANDSTONE, operational period and the six months after",
+                "start": "1948-04-15",
+                "end": "1948-11-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation RANGER, operational period and the six months after",
+                "start": "1951-01-27",
+                "end": "1951-08-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation GREENHOUSE, operational period and the six months after",
+                "start": "1951-04-08",
+                "end": "1951-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation BUSTER-JANGLE, operational period and the six months after",
+                "start": "1951-10-22",
+                "end": "1952-06-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation TUMBLER-SNAPPER, operational period and the six months after",
+                "start": "1952-04-01",
+                "end": "1952-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation IVY, operational period and the six months after",
+                "start": "1952-11-01",
+                "end": "1953-06-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation UPSHOT-KNOTHOLE, operational period and the six months after",
+                "start": "1953-03-17",
+                "end": "1953-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation CASTLE, operational period and the six months after",
+                "start": "1954-03-01",
+                "end": "1954-11-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation TEAPOT, operational period and the six months after",
+                "start": "1955-02-18",
+                "end": "1955-12-10",
+                "kind": "test"
+              },
+              {
+                "label": "Operation WIGWAM, operational period and the six months after",
+                "start": "1955-05-14",
+                "end": "1955-11-15",
+                "kind": "test"
+              },
+              {
+                "label": "Operation REDWING, operational period and the six months after",
+                "start": "1956-05-05",
+                "end": "1957-02-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation PLUMBBOB, operational period and the six months after",
+                "start": "1957-05-28",
+                "end": "1958-04-22",
+                "kind": "test"
+              },
+              {
+                "label": "Operation HARDTACK I, operational period and the six months after",
+                "start": "1958-04-28",
+                "end": "1959-04-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation ARGUS, operational period and the six months after",
+                "start": "1958-08-27",
+                "end": "1959-03-10",
+                "kind": "test"
+              },
+              {
+                "label": "Operation HARDTACK II, operational period and the six months after",
+                "start": "1958-09-19",
+                "end": "1959-04-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation DOMINIC I, operational period and the six months after",
+                "start": "1962-04-25",
+                "end": "1963-06-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation DOMINIC II/PLOWSHARE, operational period and the six months after",
+                "start": "1962-07-06",
+                "end": "1963-02-15",
+                "kind": "test"
+              }
+            ]
           },
           {
-            "name": "Various Nuclear Facilities",
-            "description": "Certain DOE facilities, longshore workers loading nuclear materials",
+            "name": "Gaseous diffusion plants (Paducah, Portsmouth, Oak Ridge K25)",
+            "description": "Paducah, Kentucky; Portsmouth, Ohio; or the K25 area at Oak Ridge, Tennessee; or service that would qualify for the Special Exposure Cohort; 38 CFR 3.309(d)(3)(ii)(D)(1) and (E)",
             "start": null,
-            "end": null
+            "end": null,
+            "windowText": "At least 250 days before February 1, 1992 on the grounds of the plant (any part of a day counts), in a job monitored with dosimetry badges or comparable to one; or service that would qualify for the Special Exposure Cohort",
+            "datesDependOn": "the number of days you were on the grounds and your job"
           },
           {
             "name": "Amchitka Island, Alaska",
             "description": "Underground nuclear tests (Long Shot, Milrow, Cannikin); 38 CFR 3.309(d)(3)(ii)(D)(2)",
             "start": null,
             "end": null,
-            "windowText": "Before January 1, 1974, if you were exposed to ionizing radiation in your duties related to the Long Shot, Milrow or Cannikin underground tests"
+            "windowText": "Before January 1, 1974, if you were exposed to ionizing radiation in your duties related to the Long Shot, Milrow or Cannikin underground tests",
+            "datesDependOn": "your duties and your exposure to radiation"
           },
           {
             "name": "Palomares, Spain",
@@ -788,8 +934,8 @@
         "condition": "Soft Tissue Sarcomas",
         "sourceText": "soft-tissue sarcoma",
         "addedBy": "Original list (38 CFR 3.309(e))",
-        "diagnosticCodes": ["5329"],
-        "note": "Other than osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma"
+        "diagnosticCodes": ["5329", "7123", "8540"],
+        "note": "Other than osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma. For sarcomas of vascular or neurogenic origin (codes 7123 and 8540), only the types named in Note 1 of 38 CFR 3.309(e) count"
       }
     ],
     "campLejeune": [
@@ -1157,13 +1303,13 @@
       "pactAct": true,
       "exposures": ["burnPit"],
       "conditions": ["Interstitial Lung Disease"],
-      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists pneumoconiosis (silicosis, anthracosis, etc.) under that heading."
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists pneumoconiosis (silicosis, anthracosis, etc.) under that heading. VA can deny the presumption when evidence shows another cause."
     },
     "6833": {
       "pactAct": true,
       "exposures": ["burnPit"],
       "conditions": ["Interstitial Lung Disease"],
-      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists asbestosis under that heading."
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists asbestosis under that heading. VA can deny the presumption when evidence shows another cause."
     },
     "6846": {
       "pactAct": true,
@@ -1336,6 +1482,18 @@
       "exposures": ["agentOrange", "campLejeune"],
       "conditions": ["Parkinson's Disease"],
       "claimTip": "Parkinson's disease is presumptive for Agent Orange exposure and for Camp Lejeune water contamination. Parkinsonism is presumptive for Agent Orange exposure only (Public Law 116-283); Camp Lejeune covers Parkinson's disease only."
+    },
+    "7123": {
+      "pactAct": true,
+      "exposures": ["agentOrange"],
+      "conditions": ["Soft Tissue Sarcomas"],
+      "claimTip": "Soft tissue sarcoma of vascular origin is presumptive for Agent Orange exposure (38 CFR 3.309(e)) only for the types Note 1 of 38 CFR 3.309(e) names, such as angiosarcoma (hemangiosarcoma and lymphangiosarcoma) and malignant hemangiopericytoma. A vascular sarcoma of another type is not on that list, but you can still claim it with medical evidence linking it to service."
+    },
+    "8540": {
+      "pactAct": true,
+      "exposures": ["agentOrange"],
+      "conditions": ["Soft Tissue Sarcomas"],
+      "claimTip": "Soft tissue sarcoma of neurogenic origin is presumptive for Agent Orange exposure (38 CFR 3.309(e)) only for the types Note 1 of 38 CFR 3.309(e) names, such as malignant schwannoma (including malignant Triton tumor) and malignant ganglioneuroma. A neurogenic sarcoma of another type is not on that list, but you can still claim it with medical evidence linking it to service."
     }
   }
 }

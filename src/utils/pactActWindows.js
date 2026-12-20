@@ -107,6 +107,53 @@ function describeService(start, end) {
     : `${longMonth(start)} to the present`;
 }
 
+function windowDates(window) {
+  return window.end
+    ? `${longDay(window.start)} to ${longDay(window.end)}`
+    : `on or after ${longDay(window.start)}`;
+}
+
+function overlaps(window, serviceFirstDay, serviceLastDay) {
+  const startsInTime = !serviceLastDay || serviceLastDay >= window.start;
+  const endsInTime = !window.end || serviceFirstDay <= window.end;
+  return startsInTime && endsInTime;
+}
+
+function notComparedMessage(location) {
+  const dependsOn = location.datesDependOn || "your duties and exposure";
+  return `VA's period for ${location.name} is ${location.windowText}. It depends on ${dependsOn}, not only on dates, so your dates were not compared. VA decides this from your records.`;
+}
+
+// A place with several periods (windows). Any overlap with one of them
+// counts. Periods tied to the place itself make the dates "inside". Test
+// periods are listed by VA without saying where each test was held, so an
+// overlap with only those is "possible". No overlap is "unmatched": the
+// dates do not match a listed activity, which is for VA to decide.
+function checkAgainstWindows(location, served, firstDay, lastDay) {
+  const hits = location.windows.filter((w) => overlaps(w, firstDay, lastDay));
+  const placeHits = hits.filter((w) => w.kind === "place");
+  if (placeHits.length > 0) {
+    const named = placeHits
+      .map((w) => `${w.label} (${windowDates(w)})`)
+      .join("; ");
+    return {
+      status: "inside",
+      message: `Your service dates (${served}) overlap a period VA lists for ${location.name}: ${named}. Only your service inside the listed periods counts, and VA checks the exact days in your records.`,
+    };
+  }
+  if (hits.length > 0) {
+    const named = hits.map((w) => `${w.label} (${windowDates(w)})`).join("; ");
+    return {
+      status: "possible",
+      message: `Your service dates (${served}) overlap a test period VA lists: ${named}. VA counts onsite participation in an atmospheric nuclear test, and this tool cannot tell from dates which tests were held at ${location.name}, so VA decides this from your records.`,
+    };
+  }
+  return {
+    status: "unmatched",
+    message: `Your service dates (${served}) do not match the activities VA lists for ${location.name}. VA's periods: ${location.windowText}. That does not settle your claim. Ask VA or an accredited representative, and you can still claim with medical evidence linking your condition to service.`,
+  };
+}
+
 // Compares the veteran's service months with a location's window. Any
 // overlap counts, because VA presumes exposure for service during the
 // period. Month inputs are coarse, so the result never claims more than the
@@ -116,14 +163,11 @@ export function checkServiceDates(location, serviceDates) {
   const end = serviceDates?.end || "";
   const window = formatWindow(location);
 
-  if (!location.start && location.windowText) {
-    return {
-      status: "notCompared",
-      message: `VA's period for ${location.name} is ${location.windowText}. It depends on the unit you served in, not only on dates, so your dates were not compared. VA decides this from your records.`,
-    };
+  if (!location.start && !location.windows && location.windowText) {
+    return { status: "notCompared", message: notComparedMessage(location) };
   }
 
-  if (!location.start) {
+  if (!location.start && !location.windows) {
     return {
       status: "notCompared",
       message: `VA does not set a simple date window for ${location.name} in this tool, so your dates were not compared. VA decides this from your records.`,
@@ -153,11 +197,18 @@ export function checkServiceDates(location, serviceDates) {
 
   const serviceFirstDay = `${start}-01`;
   const serviceLastDay = end ? lastDayOfMonth(end) : null;
-  const startsInTime = !serviceLastDay || serviceLastDay >= location.start;
-  const endsInTime = !location.end || serviceFirstDay <= location.end;
   const served = describeService(start, end);
 
-  if (startsInTime && endsInTime) {
+  if (location.windows) {
+    return checkAgainstWindows(
+      location,
+      served,
+      serviceFirstDay,
+      serviceLastDay,
+    );
+  }
+
+  if (overlaps(location, serviceFirstDay, serviceLastDay)) {
     return {
       status: "inside",
       message: `Your service dates (${served}) overlap VA's dates for ${location.name}: ${window}. Only your service inside those dates counts, and VA checks the exact days in your records.`,

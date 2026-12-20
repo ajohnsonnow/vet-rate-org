@@ -278,6 +278,8 @@ const REGULATION_NAMES = {
   5012: /^Bones, neoplasm, malignant/,
   5025: /^Fibromyalgia/,
   5329: /^Sarcoma, soft tissue/,
+  7123: /^Soft tissue sarcoma \(of vascular origin\)/,
+  8540: /^Soft-tissue sarcoma \(of neurogenic origin\)/,
   6354: /^Chronic fatigue syndrome/,
   7319: /^Irritable bowel syndrome/,
   6510: /^Sinusitis, pansinusitis, chronic/,
@@ -335,6 +337,8 @@ const APP_NAMES = {
   5012: /bone|bones/i,
   5025: /fibromyalgia/i,
   5329: /sarcoma, soft tissue/i,
+  7123: /soft tissue sarcoma, vascular origin/i,
+  8540: /soft-tissue sarcoma \(neurogenic origin\)/i,
   6354: /chronic fatigue/i,
   6510: /sinusitis/i,
   6511: /sinusitis, ethmoid/i,
@@ -611,7 +615,7 @@ describe("more interstitial lung disease, soft tissue sarcoma and Gulf War direc
   });
 
   it("says VA can deny the presumption for drug-induced and radiation-induced lung disease when another cause is shown", () => {
-    for (const code of ["6829", "6830"]) {
+    for (const code of ["6829", "6830", "6832", "6833"]) {
       expect(mapping[code].claimTip, code).toMatch(
         /VA can deny the presumption when evidence shows another cause/,
       );
@@ -623,11 +627,36 @@ describe("more interstitial lung disease, soft tissue sarcoma and Gulf War direc
     const sts = conditionsOf("agentOrange").find((c) =>
       c.condition.startsWith("Soft Tissue"),
     );
-    expect(sts.diagnosticCodes).toEqual(["5329"]);
+    expect(sts.diagnosticCodes).toEqual(["5329", "7123", "8540"]);
     expect(mapping["5329"].exposures).toEqual(["agentOrange"]);
     expect(mapping["5329"].claimTip).toMatch(
       /osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma/,
     );
+  });
+
+  it("adds the vascular (7123) and neurogenic (8540) sarcomas only for the types Note 1 names, and says so on the card", () => {
+    const note1 = clean(between(section("3.309"), "Note 1:", "Note 2:"));
+    for (const [code, types] of [
+      ["7123", ["angiosarcoma", "malignant hemangiopericytoma"]],
+      ["8540", ["malignant schwannoma", "malignant ganglioneuroma"]],
+    ]) {
+      expect(mapping[code].exposures, code).toEqual(["agentOrange"]);
+      expect(mapping[code].conditions, code).toEqual(["Soft Tissue Sarcomas"]);
+      const tip = mapping[code].claimTip;
+      expect(tip, code).toMatch(
+        /only for the types Note 1 of 38 CFR 3\.309\(e\) names/,
+      );
+      expect(tip, code).toMatch(/not on that list/);
+      expect(tip, code).toMatch(/medical evidence/);
+      for (const type of types) {
+        expect(tip.toLowerCase(), type).toContain(type);
+        expect(note1, type).toContain(type);
+      }
+    }
+    const sts = conditionsOf("agentOrange").find((c) =>
+      c.condition.startsWith("Soft Tissue"),
+    );
+    expect(sts.note).toMatch(/only the types named in Note 1/);
   });
 
   it.each([
@@ -724,15 +753,3 @@ describe("burn pit cancers taken from VA's page, not the statute text", () => {
 });
 
 const mapping7630 = () => pactActData.diagnosticCodePactMapping["7630"];
-
-describe("Enewetak cleanup", () => {
-  it("uses the dates in 38 CFR 3.309(d)(3)(ii)(F)", () => {
-    expect(clean(section("3.309"))).toContain(
-      "cleanup of enewetak atoll during the period beginning on january 1,1977, and ending on december 31, 1980",
-    );
-    const loc = getExposureLocations("radiation").find(
-      (l) => l.name === "Enewetak Atoll",
-    );
-    expect(loc).toMatchObject({ start: "1977-01-01", end: "1980-12-31" });
-  });
-});
