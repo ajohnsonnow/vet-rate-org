@@ -17,7 +17,12 @@ import {
   calculateBackpayMonths,
   calculateVARating,
 } from "../utils/vaCalculator";
-import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
+import {
+  getCurrentYearRates,
+  getRateForMonth,
+} from "../data/vaPayRatesHistorical";
+import { formatMoney } from "../utils/rateFormat";
+import RateTableNotice from "./RateTableNotice";
 import { getMyRatings } from "../utils/veteranProfile";
 import ReportBugLink from "./ReportBugLink";
 import BilateralIssuesSummary from "./BilateralIssuesSummary";
@@ -28,9 +33,6 @@ import { formatLocalDate } from "../utils/dateUtils";
 const ITF_STORAGE_KEY = "vet_rate_itf_date";
 const ESTIMATED_RATING_KEY = "vet_rate_estimated_rating";
 
-// Current-year solo compensation rates from the single source of truth
-// (vaPayRatesHistorical.js). 0% is excluded — it pays nothing and would
-// add a useless option to the rating dropdown.
 function _urgencyTier(countdown) {
   if (countdown?.isExpired) return "expired";
   if (countdown?.isCritical) return "critical";
@@ -42,11 +44,15 @@ function _urgencyClass(countdown, classesByTier) {
   return classesByTier[_urgencyTier(countdown)];
 }
 
-const VA_MONTHLY_RATES = Object.fromEntries(
-  Object.entries(getCurrentYearRates().rates.solo).filter(
-    ([rating]) => Number(rating) >= 10,
-  ),
-);
+// Solo compensation rates in force today, from the single source of truth
+// (vaPayRatesHistorical.js). 0% is excluded: it pays nothing and would add a
+// useless option to the rating dropdown.
+const currentMonthlyRates = () =>
+  Object.fromEntries(
+    Object.entries(getCurrentYearRates().rates.solo).filter(
+      ([rating]) => Number(rating) >= 10,
+    ),
+  );
 
 function TimeMachineWidget({ countdown, onExpand }) {
   return (
@@ -70,11 +76,7 @@ function TimeMachineWidget({ countdown, onExpand }) {
                 {countdown.daysRemaining} Days
               </p>
               <p className="text-xs opacity-90">
-                $
-                {countdown.potentialBackpay.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                })}{" "}
-                potential backpay
+                {formatMoney(countdown.potentialBackpay)} potential backpay
               </p>
             </>
           )}
@@ -193,9 +195,9 @@ function TimeMachineInputSection({
             }
             className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-lg focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:bg-gray-700 dark:text-white text-lg"
           >
-            {Object.keys(VA_MONTHLY_RATES).map((rating) => (
+            {Object.entries(currentMonthlyRates()).map(([rating, rate]) => (
               <option key={rating} value={rating}>
-                {rating}% - ${VA_MONTHLY_RATES[rating]}/month
+                {rating}% - {formatMoney(rate)}/month
               </option>
             ))}
           </select>
@@ -293,21 +295,22 @@ function TimeMachineFinancialImpact({ countdown, estimatedRating }) {
   if (countdown.isExpired) return null;
   return (
     <div className="grid md:grid-cols-2 gap-6">
+      <div className="md:col-span-2">
+        <RateTableNotice />
+      </div>
       {/* Potential Backpay */}
       <div className="bg-green-50 dark:bg-green-900/20 border-2 border-green-500 rounded-lg p-6">
         <h4 className="text-lg font-bold text-gray-800 dark:text-white mb-2">
           💰 Potential Backpay
         </h4>
         <p className="text-4xl font-bold text-green-700 dark:text-green-400 mb-2">
-          $
-          {countdown.potentialBackpay.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-          })}
+          {formatMoney(countdown.potentialBackpay)}
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-300">
           Based on {countdown.monthsSinceITF} months since ITF
           <br />
-          at {estimatedRating}% rating (${countdown.monthlyRate}/mo)
+          at {estimatedRating}% rating ({formatMoney(countdown.monthlyRate)}/mo
+          now)
         </p>
         <div className="mt-3 pt-3 border-t border-green-300 dark:border-green-700">
           <p className="text-xs text-gray-600 dark:text-gray-400">
@@ -329,10 +332,7 @@ function TimeMachineFinancialImpact({ countdown, estimatedRating }) {
             ⚠️ Backpay At Risk
           </h4>
           <p className="text-4xl font-bold text-red-700 dark:text-red-400 mb-2">
-            $
-            {countdown.atRiskBackpay.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })}
+            {formatMoney(countdown.atRiskBackpay)}
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-300">
             You could lose this if ITF expires
@@ -561,8 +561,28 @@ function _clearITF(ctx) {
   ctx.setIsEditing(false);
 }
 
-function _computeCountdown(itfDate, estimatedRating) {
-  const itf = new Date(itfDate);
+// Each month is paid at the table in force that month, so back pay adds the
+// months up one at a time instead of multiplying today's rate.
+function _payForMonths(rating, firstMonth, fromIndex, toIndex) {
+  let cents = 0;
+  for (let i = fromIndex; i < toIndex; i++) {
+    const month = new Date(
+      firstMonth.getFullYear(),
+      firstMonth.getMonth() + i,
+      1,
+    );
+    const { monthly } = getRateForMonth(
+      month.getFullYear(),
+      month.getMonth(),
+      rating,
+    );
+    cents += Math.round(monthly * 100);
+  }
+  return cents / 100;
+}
+
+export function _computeCountdown(itfDate, estimatedRating) {
+  const itf = formatLocalDate(itfDate);
   const now = new Date();
   const expirationDate = new Date(itf);
   expirationDate.setDate(expirationDate.getDate() + 365);
@@ -577,8 +597,17 @@ function _computeCountdown(itfDate, estimatedRating) {
   const paymentStartDate = calculatePaymentEffectiveDate(itf);
   const actualBackpayMonths = calculateBackpayMonths(itf, now).totalMonths;
 
-  const monthlyRate = VA_MONTHLY_RATES[estimatedRating] || 0;
-  const potentialBackpay = monthlyRate * actualBackpayMonths;
+  const monthlyRate = getRateForMonth(
+    now.getFullYear(),
+    now.getMonth(),
+    estimatedRating,
+  ).monthly;
+  const potentialBackpay = _payForMonths(
+    estimatedRating,
+    paymentStartDate,
+    0,
+    actualBackpayMonths,
+  );
 
   // Calculate months remaining until 1 year from ITF
   const maxBackpayDate = new Date(itf);
@@ -587,8 +616,12 @@ function _computeCountdown(itfDate, estimatedRating) {
     itf,
     maxBackpayDate,
   ).totalMonths;
-  const atRiskBackpay =
-    monthlyRate * Math.max(0, maxBackpayMonths - actualBackpayMonths);
+  const atRiskBackpay = _payForMonths(
+    estimatedRating,
+    paymentStartDate,
+    actualBackpayMonths,
+    Math.max(actualBackpayMonths, maxBackpayMonths),
+  );
 
   return {
     daysRemaining: diffDays,
