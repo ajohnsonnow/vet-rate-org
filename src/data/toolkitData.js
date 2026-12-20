@@ -25,7 +25,7 @@ export const TOOLKIT_CATEGORIES = [
       {
         name: "Tactical Calculator",
         description:
-          "Advanced combined rating calculator with bilateral factors, dependents, and 2026 pay rates",
+          "Advanced combined rating calculator with bilateral factors, dependents, and current pay rates",
       },
       {
         name: "Million Dollar Dashboard",

@@ -19,8 +19,13 @@ import {
   calculateNeededRating,
   detectPyramiding,
   BODY_PARTS,
-  VA_PAY_RATES_2026,
 } from "../utils/vaCalculator";
+import {
+  getCurrentYearRates,
+  getDependentAmounts,
+} from "../data/vaPayRatesHistorical";
+import { formatMoney, formatRateDate } from "../utils/rateFormat";
+import RateTableNotice from "./RateTableNotice";
 import { checkTDIUEligibility } from "../utils/smcDetector";
 import {
   getMyRatings,
@@ -51,6 +56,13 @@ const getInitialActiveTab = (capResults) => {
   if (hasMyRatings()) return "myratings";
   return "calculator";
 };
+
+// Every rate shown on this screen comes from the table in force today.
+const soloRate = (rating) => getCurrentYearRates().rates.solo[rating] ?? 0;
+const dependentAmounts = (rating) =>
+  getDependentAmounts(getCurrentYearRates().year, rating);
+const monthlyIncrease = ({ newRating, currentRating }) =>
+  Math.round((soloRate(newRating) - soloRate(currentRating)) * 100) / 100;
 
 const getRatingBadgeColor = (rating) => {
   if (rating >= 70) return "bg-red-500";
@@ -642,8 +654,7 @@ function SpouseFields({ t, dependents, setDependents, results }) {
             💑 {t("tacticalCalc", "married")}
           </span>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            +$
-            {VA_PAY_RATES_2026.spouse[results.combinedRating] || 0}
+            +{formatMoney(dependentAmounts(results.combinedRating).spouse)}
             /mo {t("tacticalCalc", "atYourRating")}
           </p>
         </div>
@@ -669,9 +680,10 @@ function SpouseFields({ t, dependents, setDependents, results }) {
               🏥 {t("tacticalCalc", "spouseAidAttendance")}
             </span>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t("common", "additional") || "Additional"} +$
-              {VA_PAY_RATES_2026.spouseAidAttendance[results.combinedRating] ||
-                0}
+              {t("common", "additional") || "Additional"} +
+              {formatMoney(
+                dependentAmounts(results.combinedRating).spouseAidAttendance,
+              )}
               /mo
             </p>
           </div>
@@ -690,8 +702,12 @@ function ChildrenUnder18Field({ t, dependents, setDependents, results }) {
             👶 {t("tacticalCalc", "childrenUnder18")}
           </span>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            +${VA_PAY_RATES_2026.childUnder18[results.combinedRating] || 0}
-            /mo each
+            +{formatMoney(dependentAmounts(results.combinedRating).firstChild)}
+            /mo first child, +
+            {formatMoney(
+              dependentAmounts(results.combinedRating).additionalChildUnder18,
+            )}
+            /mo each additional
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -737,7 +753,7 @@ function ChildrenInSchoolField({ t, dependents, setDependents, results }) {
             🎓 {t("tacticalCalc", "childrenInSchool")}
           </span>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            +${VA_PAY_RATES_2026.childSchool[results.combinedRating] || 0}
+            +{formatMoney(dependentAmounts(results.combinedRating).childSchool)}
             /mo each
           </p>
         </div>
@@ -803,9 +819,10 @@ function ParentsField({ t, dependents, setDependents, results }) {
             👴 {t("tacticalCalc", "dependentParents")}
           </span>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            1: +${VA_PAY_RATES_2026.parentOne[results.combinedRating] || 0}
-            /mo | 2: +$
-            {VA_PAY_RATES_2026.parentTwo[results.combinedRating] || 0}
+            1: +
+            {formatMoney(dependentAmounts(results.combinedRating).parentOne)}
+            /mo | 2: +
+            {formatMoney(dependentAmounts(results.combinedRating).parentTwo)}
             /mo
           </p>
         </div>
@@ -886,10 +903,7 @@ function BreakdownAdditionLine({ amount, label }) {
     return (
       <div className="flex justify-between text-green-600 dark:text-green-400">
         <span>+ {label}</span>
-        <span>
-          +$
-          {amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-        </span>
+        <span>+{formatMoney(amount)}</span>
       </div>
     );
   }
@@ -908,12 +922,7 @@ function PayResultsBreakdown({ t, results, compensation }) {
           <span className="text-gray-600 dark:text-gray-400">
             {t("tacticalCalc", "baseRate")} ({results.combinedRating}%)
           </span>
-          <span className="font-medium">
-            $
-            {breakdown.baseRate.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })}
-          </span>
+          <span className="font-medium">{formatMoney(breakdown.baseRate)}</span>
         </div>
         <BreakdownAdditionLine
           amount={breakdown.spouseAddition}
@@ -941,12 +950,7 @@ function PayResultsBreakdown({ t, results, compensation }) {
         />
         <div className="border-t dark:border-gray-700 pt-2 flex justify-between font-bold">
           <span>{t("tacticalCalc", "total")}</span>
-          <span>
-            $
-            {compensation.monthlyTotal.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-            })}
-          </span>
+          <span>{formatMoney(compensation.monthlyTotal)}</span>
         </div>
       </div>
     </div>
@@ -957,7 +961,10 @@ function PayResults({ t, results, compensation }) {
   return (
     <div className="space-y-4">
       <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-        <span>💰</span> {t("tacticalCalc", "yourEstimatedPay")}
+        <span>💰</span>{" "}
+        {t("tacticalCalc", "yourEstimatedPay", {
+          year: getCurrentYearRates().year,
+        })}
       </h3>
 
       {/* Big Pay Display */}
@@ -966,17 +973,11 @@ function PayResults({ t, results, compensation }) {
           {t("tacticalCalc", "monthlyCompensation")}
         </p>
         <p className="text-5xl font-bold my-2">
-          $
-          {compensation.monthlyTotal.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-          })}
+          {formatMoney(compensation.monthlyTotal)}
         </p>
         <p className="text-green-100">
-          $
-          {compensation.annualTotal.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-          })}
-          /{t("tacticalCalc", "yearlyPay").toLowerCase()}
+          {formatMoney(compensation.annualTotal)}/
+          {t("tacticalCalc", "yearlyPay").toLowerCase()}
         </p>
       </div>
 
@@ -985,6 +986,8 @@ function PayResults({ t, results, compensation }) {
         results={results}
         compensation={compensation}
       />
+
+      <RateTableNotice />
 
       {/* SMC Note */}
       {results.combinedRating === 100 && (
@@ -1094,46 +1097,23 @@ function WhatIfPayComparison({ t, whatIfResults }) {
             {t("tacticalCalc", "current")} ({whatIfResults.currentRating}
             %)
           </span>
-          <span>
-            $
-            {VA_PAY_RATES_2026.solo[
-              whatIfResults.currentRating
-            ]?.toLocaleString() || 0}
-            /mo
-          </span>
+          <span>{formatMoney(soloRate(whatIfResults.currentRating))}/mo</span>
         </div>
         <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
           <span>
             {t("tacticalCalc", "projected")} ({whatIfResults.newRating}%)
           </span>
-          <span>
-            $
-            {VA_PAY_RATES_2026.solo[
-              whatIfResults.newRating
-            ]?.toLocaleString() || 0}
-            /mo
-          </span>
+          <span>{formatMoney(soloRate(whatIfResults.newRating))}/mo</span>
         </div>
         <div className="border-t dark:border-gray-700 pt-2 flex justify-between font-bold">
           <span>{t("tacticalCalc", "monthlyIncrease")}</span>
           <span className="text-green-600 dark:text-green-400">
-            +$
-            {(
-              (VA_PAY_RATES_2026.solo[whatIfResults.newRating] || 0) -
-              (VA_PAY_RATES_2026.solo[whatIfResults.currentRating] || 0)
-            ).toLocaleString()}
+            +{formatMoney(monthlyIncrease(whatIfResults))}
           </span>
         </div>
         <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
           <span>{t("tacticalCalc", "annualIncrease")}</span>
-          <span>
-            +$
-            {(
-              ((VA_PAY_RATES_2026.solo[whatIfResults.newRating] || 0) -
-                (VA_PAY_RATES_2026.solo[whatIfResults.currentRating] || 0)) *
-              12
-            ).toLocaleString()}
-          </span>
+          <span>+{formatMoney(monthlyIncrease(whatIfResults) * 12)}</span>
         </div>
       </div>
     </div>
@@ -1772,8 +1752,8 @@ function TdiuAdvisorySection({ tdiu }) {
       </h4>
       <p className="text-sm text-indigo-700 dark:text-indigo-300">
         {tdiu.basis === "single60"
-          ? "One of these conditions is rated 60% or higher, meeting the schedular TDIU threshold under 38 CFR § 4.16(a)."
-          : "These ratings combine to 70% or higher with at least one condition rated 40% or higher, meeting the schedular TDIU threshold under 38 CFR § 4.16(a)."}{" "}
+          ? "One disability is rated 60% or higher (disabilities of one or both legs, or of one or both arms, count as one), meeting the schedular TDIU threshold under 38 CFR § 4.16(a)."
+          : "These ratings combine to 70% or higher with at least one disability rated 40% or higher (disabilities of one or both legs, or of one or both arms, count as one), meeting the schedular TDIU threshold under 38 CFR § 4.16(a)."}{" "}
         If your service-connected conditions prevent you from maintaining
         substantially gainful employment, TDIU pays at the 100% rate even below
         a 100% schedular rating. The TDIU Work Impact Builder tool can help you
@@ -1861,9 +1841,7 @@ function QuickPayPreview({ t, results, setActiveTab }) {
             {t("tacticalCalc", "monthlyPaySolo")}
           </p>
           <p className="text-2xl font-bold text-green-700 dark:text-green-300">
-            $
-            {VA_PAY_RATES_2026.solo[results.combinedRating]?.toLocaleString() ||
-              "0"}
+            {formatMoney(soloRate(results.combinedRating))}
           </p>
         </div>
         <button
@@ -2352,17 +2330,11 @@ function MyRatingsSummaryFilled({
           {t("tacticalCalc", "estimatedMonthlyPaySolo")}
         </p>
         <div className="text-4xl font-bold">
-          $
-          {VA_PAY_RATES_2026.solo[
-            myRatingsResults.combinedRating
-          ]?.toLocaleString() || "0"}
+          {formatMoney(soloRate(myRatingsResults.combinedRating))}
         </div>
         <p className="text-green-200 text-sm mt-2">
-          $
-          {(
-            (VA_PAY_RATES_2026.solo[myRatingsResults.combinedRating] || 0) * 12
-          ).toLocaleString()}
-          /{t("tacticalCalc", "yearlyPay").toLowerCase()}
+          {formatMoney(soloRate(myRatingsResults.combinedRating) * 12)}/
+          {t("tacticalCalc", "yearlyPay").toLowerCase()}
         </p>
       </div>
 
@@ -2815,6 +2787,8 @@ function CapResultsTab({
 }
 
 function RatesHeaderInfo({ t }) {
+  const { year, effectiveDate } = getCurrentYearRates();
+  const { language } = useLanguage();
   return (
     <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl p-4 border border-green-200 dark:border-green-700">
       <div className="flex items-start gap-3">
@@ -2823,11 +2797,13 @@ function RatesHeaderInfo({ t }) {
         </div>
         <div>
           <h3 className="font-bold text-green-800 dark:text-green-200">
-            {t("tacticalCalc", "vaDisabilityRates2026")}
+            {t("tacticalCalc", "vaDisabilityRatesYear", { year })}
           </h3>
           <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-            {t("tacticalCalc", "effectiveDate")} • {t("tacticalCalc", "source")}
-            :{" "}
+            {t("tacticalCalc", "effectiveDate", {
+              date: formatRateDate(effectiveDate, language),
+            })}{" "}
+            • {t("tacticalCalc", "source")}:{" "}
             <a
               href="https://www.va.gov/disability/compensation-rates/veteran-rates/"
               target="_blank"
@@ -2858,7 +2834,7 @@ function BasicRatesCards({ t }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-gray-900 dark:text-white">
-            ${VA_PAY_RATES_2026.solo[10].toFixed(2)}
+            {formatMoney(soloRate(10))}
           </div>
           <div className="text-sm text-gray-500 dark:text-gray-400">
             10% Rating
@@ -2866,7 +2842,7 @@ function BasicRatesCards({ t }) {
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
           <div className="text-2xl font-bold text-gray-900 dark:text-white">
-            ${VA_PAY_RATES_2026.solo[20].toFixed(2)}
+            {formatMoney(soloRate(20))}
           </div>
           <div className="text-sm text-gray-500 dark:text-gray-400">
             20% Rating
@@ -2911,19 +2887,10 @@ function VeteranAloneRatesTable({ t }) {
                   {rating}%
                 </td>
                 <td className="py-2 px-3 text-right font-semibold text-gray-900 dark:text-white">
-                  $
-                  {VA_PAY_RATES_2026.solo[rating]?.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                  })}
+                  {formatMoney(soloRate(rating))}
                 </td>
                 <td className="py-2 px-3 text-right text-gray-600 dark:text-gray-400">
-                  $
-                  {(VA_PAY_RATES_2026.solo[rating] * 12)?.toLocaleString(
-                    "en-US",
-                    {
-                      minimumFractionDigits: 2,
-                    },
-                  )}
+                  {formatMoney(soloRate(rating) * 12)}
                 </td>
               </tr>
             ))}
@@ -2965,19 +2932,10 @@ function WithSpouseRatesTable({ t }) {
                   {rating}%
                 </td>
                 <td className="py-2 px-3 text-right font-semibold text-gray-900 dark:text-white">
-                  $
-                  {(
-                    VA_PAY_RATES_2026.solo[rating] +
-                    VA_PAY_RATES_2026.spouse[rating]
-                  )?.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                  })}
+                  {formatMoney(getCurrentYearRates().rates.spouse[rating])}
                 </td>
                 <td className="py-2 px-3 text-right text-green-600 dark:text-green-400">
-                  +$
-                  {VA_PAY_RATES_2026.spouse[rating]?.toLocaleString("en-US", {
-                    minimumFractionDigits: 2,
-                  })}
+                  +{formatMoney(dependentAmounts(rating).spouse)}
                 </td>
               </tr>
             ))}
@@ -2992,7 +2950,7 @@ const ADDED_AMOUNT_ROWS = [
   { labelKey: "spouse", rateKey: "spouse" },
   { labelKey: "spouseAA", rateKey: "spouseAidAttendance" },
   { labelKey: "firstChild", rateKey: "firstChild" },
-  { labelKey: "addlChildUnder18", rateKey: "childUnder18" },
+  { labelKey: "addlChildUnder18", rateKey: "additionalChildUnder18" },
   { labelKey: "childSchool", rateKey: "childSchool" },
   { labelKey: "oneParent", rateKey: "parentOne" },
   { labelKey: "twoParents", rateKey: "parentTwo" },
@@ -3011,7 +2969,7 @@ function AddedAmountRow({ t, labelKey, rateKey }) {
           key={tier}
           className="py-2 px-3 text-right text-green-600 dark:text-green-400"
         >
-          +${VA_PAY_RATES_2026[rateKey][tier]}
+          +{formatMoney(dependentAmounts(tier)[rateKey])}
         </td>
       ))}
     </tr>
@@ -3063,36 +3021,47 @@ function AddedAmountsTable({ t }) {
   );
 }
 
+const QUICK_REFERENCE_CARDS = [
+  {
+    row: "solo",
+    translationId: "veteranAlone100",
+    classes: "from-green-500 to-emerald-600",
+    softText: "text-green-100",
+  },
+  {
+    row: "spouse",
+    translationId: "withSpouse100",
+    classes: "from-blue-500 to-indigo-600",
+    softText: "text-blue-100",
+  },
+  {
+    row: "child_spouse",
+    translationId: "withSpouseChild100",
+    classes: "from-purple-500 to-pink-600",
+    softText: "text-purple-100",
+  },
+];
+
 function RatesQuickReferenceCards({ t }) {
+  const { rates } = getCurrentYearRates();
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-xl p-4">
-        <div className="text-3xl font-bold">$3,938.58</div>
-        <div className="text-green-100 text-sm">
-          {t("tacticalCalc", "veteranAlone100")}
+      {QUICK_REFERENCE_CARDS.map((card) => (
+        <div
+          key={card.row}
+          className={`bg-gradient-to-br ${card.classes} text-white rounded-xl p-4`}
+        >
+          <div className="text-3xl font-bold">
+            {formatMoney(rates[card.row][100])}
+          </div>
+          <div className={`${card.softText} text-sm`}>
+            {t("tacticalCalc", card.translationId)}
+          </div>
+          <div className={`${card.softText} text-xs mt-1`}>
+            {formatMoney(rates[card.row][100] * 12)}/{t("tacticalCalc", "year")}
+          </div>
         </div>
-        <div className="text-green-100 text-xs mt-1">
-          $47,262.96/{t("tacticalCalc", "year")}
-        </div>
-      </div>
-      <div className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl p-4">
-        <div className="text-3xl font-bold">$4,158.17</div>
-        <div className="text-blue-100 text-sm">
-          {t("tacticalCalc", "withSpouse100")}
-        </div>
-        <div className="text-blue-100 text-xs mt-1">
-          $49,898.04/{t("tacticalCalc", "year")}
-        </div>
-      </div>
-      <div className="bg-gradient-to-br from-purple-500 to-pink-600 text-white rounded-xl p-4">
-        <div className="text-3xl font-bold">$4,318.99</div>
-        <div className="text-purple-100 text-sm">
-          {t("tacticalCalc", "withSpouseChild100")}
-        </div>
-        <div className="text-purple-100 text-xs mt-1">
-          $51,827.88/{t("tacticalCalc", "year")}
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
@@ -3125,6 +3094,8 @@ function RatesTab({ t }) {
   return (
     <div className="space-y-6">
       <RatesHeaderInfo t={t} />
+
+      <RateTableNotice />
 
       {/* Basic Rates - 10% to 20% */}
       <BasicRatesCards t={t} />
@@ -3259,8 +3230,12 @@ function getTacticalCalculatorTabs(t, capResults) {
     },
     {
       id: "rates",
-      label: t("tacticalCalc", "ratesTab"),
-      shortLabel: "📊 " + t("tacticalCalc", "rates2026"),
+      label: t("tacticalCalc", "ratesTab", {
+        year: getCurrentYearRates().year,
+      }),
+      shortLabel:
+        "📊 " +
+        t("tacticalCalc", "ratesYear", { year: getCurrentYearRates().year }),
       icon: "📊",
     },
   ];
@@ -3340,18 +3315,28 @@ function TacticalCalculatorContent({
       {/* What-If Tab */}
       {activeTab === "whatif" && <WhatIfTab {...state} />}
 
-      {/* Rates Tab - 2026 VA Compensation Rates */}
+      {/* Rates Tab - VA compensation rates in force today */}
       {activeTab === "rates" && <RatesTab {...state} />}
     </div>
   );
 }
 
 function TacticalCalculatorFooter({ t, conditions, onClose }) {
+  const { language } = useLanguage();
   return (
     <div className="border-t dark:border-gray-700 px-6 py-4 bg-gray-50 dark:bg-gray-900 rounded-b-lg">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-xs text-gray-500 dark:text-gray-400">
-          <p>📋 {t("tacticalCalc", "footerCFR")}</p>
+          <p>
+            📋{" "}
+            {t("tacticalCalc", "footerCFR", {
+              year: getCurrentYearRates().year,
+              date: formatRateDate(
+                getCurrentYearRates().effectiveDate,
+                language,
+              ),
+            })}
+          </p>
           <p>{t("tacticalCalc", "footerDisclaimer")}</p>
         </div>
         <div className="flex items-center gap-3">

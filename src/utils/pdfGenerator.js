@@ -242,18 +242,23 @@ function _drawConditionAndDisabilityInfo(ctx) {
     result,
   } = ctx;
   // Condition Information - Featured section
+  doc.setFontSize(18);
+  doc.setFont(undefined, "bold");
+  const nameLines = doc.splitTextToSize(
+    result.conditionName,
+    contentWidth - 10,
+  );
+  const extraHeight = (nameLines.length - 1) * 7.3;
   doc.setFillColor(255, 255, 255);
   doc.setDrawColor(...colors.vaBlue);
   doc.setLineWidth(0.5);
-  doc.roundedRect(margin, pos.y, contentWidth, 28, 2, 2, "FD");
+  doc.roundedRect(margin, pos.y, contentWidth, 28 + extraHeight, 2, 2, "FD");
 
   pos.y += 8;
-  doc.setFontSize(18);
-  doc.setFont(undefined, "bold");
   doc.setTextColor(...colors.vaBlue);
-  doc.text(result.conditionName, margin + 5, pos.y);
+  doc.text(nameLines, margin + 5, pos.y);
   doc.setTextColor(0, 0, 0);
-  pos.y += 8;
+  pos.y += 8 + extraHeight;
 
   doc.setFontSize(10);
   doc.setFont(undefined, "normal");
@@ -290,8 +295,31 @@ function _drawTitleAndConditionSections(ctx) {
   _drawConditionAndDisabilityInfo(ctx);
 }
 
+// jsPDF's built-in fonts have no "at least" sign and would garble the line.
+function _pdfText(text) {
+  return text.replaceAll("\u2265", ">=");
+}
+
+function _drawRatingBox(ctx, label, text, fill, color) {
+  const { doc, pos, margin, contentWidth, checkPageBreak } = ctx;
+  doc.setFontSize(9);
+  const lines = doc.splitTextToSize(_pdfText(text), contentWidth - 12);
+  const boxHeight = lines.length * 4 + 13;
+  checkPageBreak(boxHeight);
+  doc.setFillColor(...fill);
+  doc.roundedRect(margin, pos.y - 3, contentWidth, boxHeight, 1, 1, "F");
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(...color);
+  doc.text(label, margin + 3, pos.y);
+  doc.setFont(undefined, "normal");
+  pos.y += 5;
+  doc.text(lines, margin + 3, pos.y);
+  pos.y += lines.length * 4 + 8;
+  doc.setTextColor(0, 0, 0);
+}
+
 function _drawRatingTypeAndInstructions(ctx) {
-  const { doc, pos, margin, contentWidth, checkPageBreak, result } = ctx;
+  const { doc, pos, margin, result } = ctx;
   // Type badge
   doc.setFontSize(8);
   doc.setFont(undefined, "bold");
@@ -305,79 +333,30 @@ function _drawRatingTypeAndInstructions(ctx) {
   doc.setFont(undefined, "normal");
   doc.setTextColor(0, 0, 0);
 
-  // Rated-As Instructions
   if (result.ratingCriteria.ratedUnder) {
-    checkPageBreak(25);
-    const instructionsLines = doc.splitTextToSize(
+    _drawRatingBox(
+      ctx,
+      "RATING INSTRUCTIONS:",
       result.ratingCriteria.ratedUnder,
-      contentWidth - 12,
+      [254, 243, 199],
+      [146, 64, 14],
     );
-    const boxHeight = instructionsLines.length * 4 + 13;
-    doc.setFillColor(254, 243, 199);
-    doc.roundedRect(margin, pos.y - 3, contentWidth, boxHeight, 1, 1, "F");
-    doc.setFontSize(9);
-    doc.setFont(undefined, "bold");
-    doc.setTextColor(146, 64, 14);
-    doc.text("RATING INSTRUCTIONS:", margin + 3, pos.y);
-    doc.setFont(undefined, "normal");
-    pos.y += 5;
-    doc.text(instructionsLines, margin + 3, pos.y, {
-      maxWidth: contentWidth - 12,
-    });
-    pos.y += instructionsLines.length * 4 + 5;
-    doc.setTextColor(0, 0, 0);
-    pos.y += 3;
   }
 }
 
 function _drawRatingFormulaAndSpecial(ctx) {
-  const { doc, pos, margin, contentWidth, checkPageBreak, result } = ctx;
-  // Formula
-  if (result.ratingCriteria.formula) {
-    checkPageBreak(20);
-    const formulaLines = doc.splitTextToSize(
-      result.ratingCriteria.formula,
-      contentWidth - 12,
-    );
-    const boxHeight = formulaLines.length * 4 + 13;
-    doc.setFillColor(219, 234, 254);
-    doc.roundedRect(margin, pos.y - 3, contentWidth, boxHeight, 1, 1, "F");
-    doc.setFontSize(9);
-    doc.setFont(undefined, "bold");
-    doc.setTextColor(30, 64, 175);
-    doc.text("FORMULA:", margin + 3, pos.y);
-    doc.setFont(undefined, "normal");
-    pos.y += 5;
-    doc.text(formulaLines, margin + 3, pos.y, {
-      maxWidth: contentWidth - 12,
-    });
-    pos.y += formulaLines.length * 4 + 5;
-    doc.setTextColor(0, 0, 0);
-    pos.y += 3;
+  const { formula, specialInstructions } = ctx.result.ratingCriteria;
+  if (formula) {
+    _drawRatingBox(ctx, "FORMULA:", formula, [219, 234, 254], [30, 64, 175]);
   }
-
-  // Special Instructions
-  if (result.ratingCriteria.specialInstructions) {
-    checkPageBreak(20);
-    const specialLines = doc.splitTextToSize(
-      result.ratingCriteria.specialInstructions,
-      contentWidth - 12,
+  if (specialInstructions) {
+    _drawRatingBox(
+      ctx,
+      "SPECIAL INSTRUCTIONS:",
+      specialInstructions,
+      [243, 232, 255],
+      [109, 40, 217],
     );
-    const boxHeight = specialLines.length * 4 + 13;
-    doc.setFillColor(243, 232, 255);
-    doc.roundedRect(margin, pos.y - 3, contentWidth, boxHeight, 1, 1, "F");
-    doc.setFontSize(9);
-    doc.setFont(undefined, "bold");
-    doc.setTextColor(109, 40, 217);
-    doc.text("SPECIAL INSTRUCTIONS:", margin + 3, pos.y);
-    doc.setFont(undefined, "normal");
-    pos.y += 5;
-    doc.text(specialLines, margin + 3, pos.y, {
-      maxWidth: contentWidth - 12,
-    });
-    pos.y += specialLines.length * 4 + 5;
-    doc.setTextColor(0, 0, 0);
-    pos.y += 3;
   }
 }
 
@@ -409,11 +388,13 @@ function _drawPercentageTable(ctx) {
     );
 
     sortedRatings.forEach(([percentage, criteria], index) => {
-      checkPageBreak(20);
-
-      // Calculate row height first
-      const criteriaLines = doc.splitTextToSize(criteria, contentWidth - 38);
+      doc.setFontSize(9);
+      const criteriaLines = doc.splitTextToSize(
+        _pdfText(criteria),
+        contentWidth - 38,
+      );
       const rowHeight = Math.max(criteriaLines.length * 4 + 4, 12);
+      checkPageBreak(rowHeight);
 
       // Alternating row background
       if (index % 2 === 0) {
@@ -454,37 +435,31 @@ function _drawRatingNotes(ctx) {
       ? result.ratingCriteria.notes
       : [result.ratingCriteria.notes];
 
-    // Calculate total height for all notes
-    let totalNotesHeight = 9;
-    const allNoteLines = [];
-    notesArray.forEach((note) => {
-      const noteLines = doc.splitTextToSize(`• ${note}`, contentWidth - 6);
-      allNoteLines.push(noteLines);
-      totalNotesHeight += noteLines.length * 4 + 3;
-    });
+    // Each note gets its own background, so a long list can run over pages.
+    const drawBackground = (height) => {
+      doc.setFillColor(236, 253, 245);
+      doc.rect(margin, pos.y - 4, contentWidth, height, "F");
+    };
 
-    doc.setFillColor(236, 253, 245);
-    doc.roundedRect(
-      margin,
-      pos.y - 3,
-      contentWidth,
-      totalNotesHeight,
-      1,
-      1,
-      "F",
-    );
     doc.setFontSize(9);
+    drawBackground(6);
     doc.setFont(undefined, "bold");
     doc.setTextColor(5, 122, 85);
     doc.text("IMPORTANT NOTES:", margin + 3, pos.y);
     doc.setFont(undefined, "normal");
     pos.y += 6;
 
-    allNoteLines.forEach((noteLines) => {
-      checkPageBreak(15);
+    notesArray.forEach((note) => {
+      const noteLines = doc.splitTextToSize(
+        _pdfText(`• ${note}`),
+        contentWidth - 6,
+      );
+      const noteHeight = noteLines.length * 4 + 3;
+      checkPageBreak(noteHeight);
+      drawBackground(noteHeight);
       doc.setTextColor(75, 85, 99);
       doc.text(noteLines, margin + 3, pos.y);
-      pos.y += noteLines.length * 4 + 3;
+      pos.y += noteHeight;
     });
 
     doc.setTextColor(0, 0, 0);

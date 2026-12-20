@@ -15,6 +15,7 @@
  */
 import { logger } from "./logger";
 import { getTotalToolCount } from "../data/toolkitData";
+import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
 import { getConditionCount as getDisabilityCount } from "../services/knowledgeQuery";
 import { getFormsCount } from "./formsCount";
 import {
@@ -67,9 +68,9 @@ About Vet-Rate.org:
 
 eCFR integration:
 Vet-Rate.org is FULLY INTEGRATED with the official eCFR (Electronic Code of Federal Regulations). This means:
-- All ${getDisabilityCount()} VA disabilities are validated against official eCFR diagnostic codes
+- Its ${getDisabilityCount()} VA disability entries use the official eCFR diagnostic codes
 - Direct links to eCFR sections are provided throughout the application
-- Rating criteria comes directly from 38 CFR Part 4 (validated January 2026)
+- Rating criteria comes from 38 CFR Part 4 (last compared with it December 19, 2026)
 - Eligibility rules come from 38 CFR Part 3
 - Every condition includes its official eCFR URL for verification
 - The Legislative Watchdog monitors Federal Register for 38 CFR changes in real-time
@@ -82,7 +83,7 @@ Official eCFR Sources Used:
 Tools available in Vet-Rate.org (${getTotalToolCount()} tools organized by category):
 
 📊 Tools for calculating a rating:
-- Tactical Calculator: VA Math with bilateral factors, 2026 pay rates
+- Tactical Calculator: VA Math with bilateral factors, ${getCurrentYearRates().year} pay rates
 - Million Dollar Dashboard: Lifetime benefit projections
 - What-If Sandbox: Drag-and-drop scenario planning
 - Retro Pay Hunter: Backpay calculations for CUE claims
@@ -148,8 +149,7 @@ export const VET_RATE_APP_CONTEXT = getVetRateAppContext();
 export const KEY_REGULATIONS_SUMMARY = `=== KEY 38 CFR REGULATIONS ===
 
 DATA SOURCE: All regulations are sourced from the official eCFR (Electronic Code of Federal Regulations).
-Vet-Rate.org validates all ${getDisabilityCount()} disabilities against eCFR Title 38, Parts 3 & 4.
-Last validated: January 2026.
+Criteria for ${getDisabilityCount()} entries compared with Part 4 (July 2026 text) on December 19, 2026. Part 3 was not compared.
 
 SERVICE CONNECTION (38 CFR Part 3):
 - 38 CFR § 3.303: Principles relating to service connection (direct)

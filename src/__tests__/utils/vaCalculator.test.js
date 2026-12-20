@@ -3,8 +3,8 @@ import {
   calculatePaymentEffectiveDate,
   calculateBackpayMonths,
   calculateVARating,
-  VA_PAY_RATES_2026,
 } from "../../utils/vaCalculator";
+import { getCurrentYearRates } from "../../data/vaPayRatesHistorical";
 
 describe("calculatePaymentEffectiveDate", () => {
   it("moves to first of next month", () => {
@@ -44,15 +44,17 @@ describe("calculateBackpayMonths", () => {
   });
 });
 
-describe("VA_PAY_RATES_2026", () => {
+describe("the current solo rates", () => {
+  const solo = getCurrentYearRates().rates.solo;
+
   it("has solo rates for 0-100", () => {
-    expect(VA_PAY_RATES_2026.solo[0]).toBe(0);
-    expect(VA_PAY_RATES_2026.solo[100]).toBeGreaterThan(0);
-    expect(VA_PAY_RATES_2026.solo[50]).toBeGreaterThan(0);
+    expect(solo[0]).toBe(0);
+    expect(solo[100]).toBeGreaterThan(0);
+    expect(solo[50]).toBeGreaterThan(0);
   });
 
   it("100% rate is highest", () => {
-    const rates = VA_PAY_RATES_2026.solo;
+    const rates = solo;
     expect(rates[100]).toBeGreaterThan(rates[90]);
     expect(rates[90]).toBeGreaterThan(rates[80]);
   });
