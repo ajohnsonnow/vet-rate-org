@@ -376,11 +376,6 @@ describe("restore point", () => {
     expect(localStorage.getItem("vet_rate_saved_claims")).toBeNull();
   });
 
-  it("says so when the save is refused, instead of reporting it as made", async () => {
-    idb.control.quotaFull = true;
-    expect(await backupApi.createRestorePoint()).toBe(false);
-  });
-
   it("puts everything back when the device fills up part way", async () => {
     localStorage.setItem("vet_rate_saved_claims", '[{"id":"mine"}]');
     await seedStores(idb, { ...STORES, documents: [], document_index: [] });
@@ -400,7 +395,7 @@ describe("restore point", () => {
     setItem.mockRestore();
 
     expect(result.success).toBe(false);
-    expect(result.message).toMatch(/left as it was/);
+    expect(result.message).toMatch(/put back the way it was/);
     expect(localStorage.getItem("vet_rate_saved_claims")).toBe(
       '[{"id":"mine"}]',
     );

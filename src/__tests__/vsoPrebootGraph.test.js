@@ -33,6 +33,9 @@ const PREBOOT_GRAPH = [
   "utils/dataWipeChannel.js",
   "utils/importProgressMarker.js",
   "utils/nativeStorage.js",
+  // Drops a save from a page that loaded before a restore. Reads one number,
+  // and only once the app has started watching for restores.
+  "utils/restoreGuard.js",
   "utils/safetyRedirect.js",
   "utils/serviceWorkerRegistration.js",
   // The takeover rules: a closure over three flags, no storage, no imports.

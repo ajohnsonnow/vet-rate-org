@@ -15,6 +15,7 @@ import {
   NOT_BACKED_UP_REASONS,
   excludedReason,
   findBackupEntry,
+  isChangeToWork,
 } from "./backupRegistry";
 import { checkShape, isRecord, mergeText, parseJson } from "./backupItems";
 import {
@@ -25,10 +26,16 @@ import {
   readBackupStores,
   writeBackupStores,
 } from "./backupStores";
+import { writeRestoredItems } from "./restoreGuard";
+import {
+  dropRestorePoint,
+  finishRestore,
+  markUnfinished,
+  readRestorePoint,
+  runOneRestore,
+  saveRestorePoint,
+} from "./restorePoint";
 import { storage } from "./storage";
-
-// IndexedDB key for the pre-import restore point (one slot, overwritten each import)
-const RESTORE_POINT_KEY = "vetrate_import_restore_point";
 
 const MIGRATION_TIMESTAMP_KEY = "vet_rate_migration_timestamp";
 const PACKET_KEY = "vetrate_complete_packet";
@@ -351,28 +358,26 @@ function planLocalItems(data, merge) {
   return plan;
 }
 
-// All or nothing: a full device must not leave half a backup behind.
-function writeLocalItems(writes) {
-  const before = new Map();
-  try {
-    for (const [key, text] of writes) {
-      before.set(key, localStorage.getItem(key));
-      localStorage.setItem(key, text);
-    }
-    for (const [key, text] of writes) {
-      if (localStorage.getItem(key) !== text) {
-        throw new Error("An item did not read back the way it was written.");
-      }
-    }
-  } catch (error) {
-    for (const [key, text] of before) {
-      if (text === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, text);
-    }
-    console.error("Import stopped and undone:", error?.name);
-    throw new Error(
-      "This device could not save the backup, probably because it is out of space. Your data was left as it was.",
-    );
+/**
+ * Write items to localStorage and check that they arrived. Everything that
+ * changes is removed before anything is written: near the size limit there is
+ * no room for the old and the new value together. Only call this with a
+ * restore point saved and marked.
+ */
+function setLocalItems(writes, removed = []) {
+  const changed = [...writes].filter(
+    ([key, text]) => localStorage.getItem(key) !== text,
+  );
+  writeRestoredItems(() => {
+    for (const key of removed) localStorage.removeItem(key);
+    for (const [key] of changed) localStorage.removeItem(key);
+    for (const [key, text] of changed) localStorage.setItem(key, text);
+  });
+  const isDone =
+    removed.every((key) => localStorage.getItem(key) === null) &&
+    [...writes].every(([key, text]) => localStorage.getItem(key) === text);
+  if (!isDone) {
+    throw new Error("An item did not read back the way it was written.");
   }
 }
 
@@ -407,129 +412,145 @@ function describeResult(plan, exportDate, totalKeys) {
 }
 
 /**
- * Import the localStorage part of a backup. Screens use restoreBackup(), which
- * also makes a restore point and brings the documents back.
- * @param {Object} rawBackup - The backup object to import
- * @param {boolean} merge - Keep what is on the device and add what is missing
- *   (the default), or overwrite the items the backup holds
- * @returns {Object} Import result with success flag and stats
- */
-export const importData = (rawBackup, merge = true) => {
-  try {
-    const validation = validateBackup(rawBackup);
-    if (!validation.success) throw new Error(validation.message);
-    const backup = normalizeBackup(rawBackup);
-    const plan = planLocalItems(backup.data, merge);
-    writeLocalItems(plan.writes);
-    return describeResult(
-      plan,
-      backup.exportDate,
-      Object.keys(backup.data).length,
-    );
-  } catch (error) {
-    console.error("Error importing data:", error?.name);
-    return {
-      success: false,
-      message: error.message || "Failed to import backup data.",
-    };
-  }
-};
-
-/**
- * Save the current data to IndexedDB before a restore changes it. One slot:
- * each call overwrites the previous restore point.
- * @param {{withStores?: boolean}} [options] - Include the documents, for a
- *   restore that touches them
- * @returns {Promise<boolean>} True only once it has been read back
- */
-export const createRestorePoint = async ({ withStores = true } = {}) => {
-  try {
-    const backup = exportData();
-    if (withStores) backup.stores = await readBackupStores();
-    const record = JSON.stringify({
-      savedAt: new Date().toISOString(),
-      backup,
-    });
-    const saved = await storage.setItem(RESTORE_POINT_KEY, record);
-    return saved && (await storage.getItem(RESTORE_POINT_KEY)) === record;
-  } catch (error) {
-    console.error("Failed to create restore point:", error?.name);
-    return false;
-  }
-};
-
-/**
- * Read the stored restore point, if any
+ * What Undo goes back to, if anything
  * @returns {Promise<{savedAt: string, backup: Object}|null>}
  */
 export const getRestorePoint = async () => {
   try {
-    const raw = await storage.getItem(RESTORE_POINT_KEY);
-    return raw ? JSON.parse(raw) : null;
+    return await readRestorePoint();
   } catch (error) {
-    console.error("Failed to read restore point:", error);
+    console.error("Failed to read restore point:", error?.name);
     return null;
   }
 };
 
 /**
- * Put back exactly what a restore point holds, including removing items an
- * import added. The values came from this device, so they go back as they
- * were, even one the app itself cannot read.
+ * Make the device hold exactly what a copy of it holds, including removing
+ * items that came later. The values came from this device, so they go back as
+ * they were, even one the app itself cannot read. A failure in one place does
+ * not stop the other from being put back.
  */
-async function writeExactly(backup) {
+async function putBackExactly(backup, { withStores = true } = {}) {
   const writes = new Map(
     Object.entries(textValues(backup.data)).filter(([key]) =>
       findBackupEntry(key),
     ),
   );
-  const { stores } = checkStores(backup.stores);
-  const storesBefore = await readBackupStores();
-  await writeBackupStores(stores);
   // Only a 1.1.0 restore point knew about every listed key.
-  const isComplete = backup.schemaVersion !== "1.0.0";
-  const removed = new Map();
+  const removed =
+    backup.schemaVersion === "1.0.0"
+      ? []
+      : listedKeysOnDevice().filter((key) => !writes.has(key));
+  let failure = null;
   try {
-    if (isComplete) {
-      for (const key of listedKeysOnDevice()) {
-        if (writes.has(key)) continue;
-        removed.set(key, localStorage.getItem(key));
-        localStorage.removeItem(key);
-      }
-    }
-    writeLocalItems(writes);
+    setLocalItems(writes, removed);
   } catch (error) {
-    for (const [key, text] of removed) localStorage.setItem(key, text);
-    await writeBackupStores(
-      Object.fromEntries(
-        Object.keys(stores).map((id) => [id, storesBefore[id]]),
-      ),
-    );
-    throw error;
+    failure = error;
   }
+  if (withStores) {
+    try {
+      await writeBackupStores(checkStores(backup.stores).stores);
+    } catch (error) {
+      failure ??= error;
+    }
+  }
+  if (failure) throw failure;
 }
 
-/**
- * Roll the device back to the pre-import restore point
- * @returns {Promise<Object>} Import result
- */
-export const restoreFromRestorePoint = async () => {
-  const point = await getRestorePoint();
+async function readWholeDevice() {
+  const backup = exportData();
+  backup.stores = await readBackupStores();
+  return backup;
+}
+
+const whyItFailed = (error, what) =>
+  error?.name === "QuotaExceededError"
+    ? `${what} needs more room than the browser gives this site.`
+    : `${what} could not be written to this device.`;
+
+const COPY_IS_SAFE =
+  "Your data could not be put back completely either, but a full copy of it is saved on this device. Press Undo to put it back.";
+
+async function undo() {
+  const point = await readRestorePoint();
   if (!point?.backup) {
     return { success: false, message: "No restore point found." };
   }
   const validation = validateBackup(point.backup);
-  if (!validation.success) {
-    return { success: false, message: validation.message };
+  if (!validation.success) return validation;
+
+  // An interrupted restore must be undoable even when the documents as they
+  // are now cannot be read.
+  const now = await readWholeDevice().catch(() => null);
+  if (!now && !point.unfinished) {
+    return {
+      success: false,
+      message:
+        "Your documents could not be read, so nothing was changed. Close other Vet-Rate tabs and try again.",
+    };
   }
+  await markUnfinished(point.slot);
   try {
-    await writeExactly(point.backup);
-    return { success: true, message: "Previous data restored." };
+    await putBackExactly(point.backup);
+    await dropRestorePoint(point.slot);
+    return {
+      success: true,
+      changed: true,
+      message: "Your previous data is back.",
+    };
   } catch (error) {
-    console.error("Rollback failed:", error?.name);
-    return { success: false, message: error.message };
+    console.error("Undo failed:", error?.name);
+    const reason = whyItFailed(error, "Your previous data");
+    if (point.unfinished || !now) {
+      return {
+        success: false,
+        changed: true,
+        canUndo: true,
+        message: `${reason} The copy of it is still saved on this device.`,
+      };
+    }
+    try {
+      await putBackExactly(now);
+      await dropRestorePoint(point.slot);
+    } catch (rollbackError) {
+      console.error("Undo could not be reversed:", rollbackError?.name);
+    }
+    return {
+      success: false,
+      changed: true,
+      canUndo: true,
+      message: `${reason} The copy of it is still saved on this device, so you can try again.`,
+    };
+  }
+}
+
+/**
+ * Put back the data from before the last restore, or from before one that was
+ * cut off
+ * @returns {Promise<Object>} Import result
+ */
+export const restoreFromRestorePoint = async () => {
+  try {
+    return await runOneRestore(undo);
+  } catch (error) {
+    console.error("Undo did not start:", error?.name);
+    return {
+      success: false,
+      message:
+        "The saved copy of your data could not be opened, so nothing was changed. Reload the page and try again.",
+    };
   }
 };
+
+/**
+ * After a restore that was cut off, the veteran chose what is on the device
+ * now. The data from before stays available as the restore point.
+ */
+export const keepInterruptedRestore = () =>
+  runOneRestore(async () => {
+    const point = await readRestorePoint();
+    if (point?.unfinished) await finishRestore(point.slot);
+  });
 
 // The older copies only fill gaps, and only after the backup itself.
 function addOlderCopies(plan, olderCopies) {
@@ -553,9 +574,153 @@ function addOlderCopies(plan, olderCopies) {
   }
 }
 
+const notStarted = (message) => ({ success: false, message });
+
+const NOT_SAVED =
+  "A restore point of your current data could not be saved, so nothing was changed. Download a backup of your current data first, free up some space, then try again.";
+const KEPT_CHANGING =
+  "Your data kept changing while it was being saved, so nothing was changed. Close other Vet-Rate tabs and try again.";
+const EARLIER_UNFINISHED =
+  "An earlier restore did not finish. Reload the page to choose which data to keep, then try again.";
+
+const versions = (stores) =>
+  JSON.stringify([
+    stores.document_index.map((row) => [row.id, row.lastUpdated]),
+    stores.knowledge_base.map((row) => row.metadata?.lastUpdated ?? null),
+  ]);
+
+const sameWork = (data) => {
+  const now = readListedKeys();
+  return [...new Set([...Object.keys(data), ...Object.keys(now)])]
+    .filter(isChangeToWork)
+    .every((key) => data[key] === now[key]);
+};
+
+// Another tab may save while a large copy is being written. A change the copy
+// does not hold could not be brought back, so the copy is made again.
+async function makeRestorePoint() {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const before = await readWholeDevice();
+    const slot = await saveRestorePoint(before);
+    if (!slot) return { message: NOT_SAVED };
+    const now = await readBackupStores(["document_index", "knowledge_base"]);
+    if (versions(now) === versions(before.stores)) {
+      await markUnfinished(slot);
+      if (sameWork(before.data)) return { before, slot };
+      await dropRestorePoint(slot);
+    }
+  }
+  return { message: KEPT_CHANGING };
+}
+
+function planRestore(backup, checked, before, { merge, withOlderCopies }) {
+  const hasStores = Object.keys(checked.stores).length > 0;
+  const storePlan = hasStores
+    ? planStores(before.stores, checked.stores, merge)
+    : { contents: {}, added: [], kept: [] };
+  const plan = planLocalItems(backup.data, merge);
+  if (withOlderCopies) addOlderCopies(plan, backup.olderCopies ?? {});
+  else {
+    plan.skipped.push(
+      ...olderCopyLabels(backup).map(
+        (label) => `${label} (an older copy, still in the backup)`,
+      ),
+    );
+  }
+  // The document count has to match the documents now on this device, not the
+  // ones on the device the backup came from.
+  plan.writes.delete(PACKET_META_KEY);
+  if (storePlan.contents.document_index) {
+    plan.writes.set(
+      PACKET_META_KEY,
+      JSON.stringify(packetSummary(storePlan.contents.document_index)),
+    );
+  }
+  plan.added.push(...storePlan.added);
+  plan.kept.push(...storePlan.kept);
+  if (checked.dropped > 0) {
+    plan.skipped.push(`${checked.dropped} damaged documents`);
+  }
+  plan.skipped.push(...checked.unknown.map(skippedText));
+  return { ...plan, contents: storePlan.contents };
+}
+
+const changesNothing = (plan) =>
+  Object.keys(plan.contents).length === 0 &&
+  [...plan.writes].every(([key, text]) => localStorage.getItem(key) === text);
+
+async function rollBack({ before, slot }, reason, withStores) {
+  try {
+    await putBackExactly(before, { withStores });
+  } catch (error) {
+    console.error("Rollback failed:", error?.name);
+    return {
+      success: false,
+      changed: true,
+      canUndo: true,
+      message: `${reason} ${COPY_IS_SAFE}`,
+    };
+  }
+  // If the mark cannot be cleared, the next start offers this same data.
+  await dropRestorePoint(slot).catch(() => {});
+  return {
+    success: false,
+    changed: true,
+    message: `${reason} Nothing was restored: your data was put back the way it was.`,
+  };
+}
+
+async function restore(backup, options) {
+  const checked = checkStores(backup.stores);
+  let point;
+  try {
+    if ((await readRestorePoint())?.unfinished) {
+      return notStarted(EARLIER_UNFINISHED);
+    }
+    if (Object.keys(checked.stores).length > 0) {
+      await prepareBackupStores(checked.stores);
+    }
+    point = await makeRestorePoint();
+  } catch (error) {
+    console.error("Restore did not start:", error?.name);
+    return notStarted(NOT_SAVED);
+  }
+  if (point.message) return notStarted(point.message);
+
+  let storesTouched = false;
+  try {
+    const plan = planRestore(backup, checked, point.before, options);
+    const result = describeResult(
+      plan,
+      backup.exportDate,
+      Object.keys(backup.data).length,
+    );
+    if (changesNothing(plan)) {
+      await dropRestorePoint(point.slot);
+      return { ...result, changed: false };
+    }
+    // localStorage first: it changes in one step, and from then on no other
+    // tab can save what it still holds from before.
+    setLocalItems(plan.writes);
+    storesTouched = true;
+    await writeBackupStores(plan.contents);
+    await finishRestore(point.slot);
+    return { ...result, changed: true, canUndo: true };
+  } catch (error) {
+    console.error("Restore stopped:", error?.name);
+    const reason = whyItFailed(error, "This backup");
+    const advice =
+      !options.merge && error?.name === "QuotaExceededError"
+        ? " Items on this device that the backup does not hold take up room too."
+        : "";
+    return rollBack(point, reason + advice, storesTouched);
+  }
+}
+
 /**
  * Restore a backup from a file, a snapshot or the cloud: restore point first,
- * then the documents and the listed keys, then read everything back.
+ * then the listed keys and the documents, then read everything back. The page
+ * has to be reloaded whenever `changed` is true, even after a failure.
  * @param {Object} rawBackup - Any backup format the app has written
  * @param {{merge?: boolean, withOlderCopies?: boolean}} [options]
  * @returns {Promise<Object>} Import result; success is only true once what was
@@ -568,70 +733,13 @@ export const restoreBackup = async (
   const validation = validateBackup(rawBackup);
   if (!validation.success) return validation;
   const backup = normalizeBackup(rawBackup);
-
   try {
-    const { stores, dropped, unknown } = checkStores(backup.stores);
-    const hasStores = Object.keys(stores).length > 0;
-
-    if (hasStores) await prepareBackupStores(stores);
-    if (!(await createRestorePoint({ withStores: hasStores }))) {
-      return {
-        success: false,
-        message:
-          "A restore point of your current data could not be saved, so nothing was changed. Download a backup of your current data first, free up some space, then try again.",
-      };
-    }
-
-    const before = hasStores ? await readBackupStores() : null;
-    const storePlan = hasStores
-      ? planStores(before, stores, merge)
-      : { contents: {}, added: [], kept: [] };
-    await writeBackupStores(storePlan.contents);
-
-    const plan = planLocalItems(backup.data, merge);
-    if (withOlderCopies) addOlderCopies(plan, backup.olderCopies ?? {});
-    else {
-      plan.skipped.push(
-        ...olderCopyLabels(backup).map(
-          (label) => `${label} (an older copy, still in the backup)`,
-        ),
-      );
-    }
-    // The document count has to match the documents now on this device, not
-    // the ones on the device the backup came from.
-    plan.writes.delete(PACKET_META_KEY);
-    if (storePlan.contents.document_index) {
-      plan.writes.set(
-        PACKET_META_KEY,
-        JSON.stringify(packetSummary(storePlan.contents.document_index)),
-      );
-    }
-    try {
-      writeLocalItems(plan.writes);
-    } catch (error) {
-      await writeBackupStores(
-        Object.fromEntries(
-          Object.keys(storePlan.contents).map((id) => [id, before[id]]),
-        ),
-      );
-      throw error;
-    }
-
-    plan.added.push(...storePlan.added);
-    plan.kept.push(...storePlan.kept);
-    if (dropped > 0) plan.skipped.push(`${dropped} damaged documents`);
-    plan.skipped.push(...unknown.map(skippedText));
-    return describeResult(
-      plan,
-      backup.exportDate,
-      Object.keys(backup.data).length,
+    return await runOneRestore(() =>
+      restore(backup, { merge, withOlderCopies }),
     );
   } catch (error) {
     console.error("Restore failed:", error?.name);
-    return {
-      success: false,
-      message: error.message || "Failed to import backup data.",
-    };
+    return notStarted(error.message || "Failed to import backup data.");
   }
 };
 

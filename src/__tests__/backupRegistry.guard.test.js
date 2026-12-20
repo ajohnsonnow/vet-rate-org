@@ -28,6 +28,7 @@ const NOT_STORAGE_KEYS = new Set([
   "vetrate_backup_", // file name start in cloudSync.js
   "vetrate_salt_2024", // admin password salt
   "vet_rate_keystore_rotation", // Web Lock name
+  "vetrate_restore", // Web Lock name
   "vet_rate_theme", // read by bugReportUtils.js, never written
   "vet_rate_itf_filed", // alternate names useClaimProgress.js reads
   "vet_rate_nexus",

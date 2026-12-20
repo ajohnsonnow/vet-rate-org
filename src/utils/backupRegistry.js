@@ -462,6 +462,9 @@ export const NOT_BACKED_UP = Object.freeze({
   vetrate_storage_persist_asked: BOOKKEEPING,
   vetrate_external_backup_created: BOOKKEEPING,
   vetrate_import_restore_point: BOOKKEEPING,
+  vetrate_import_restore_point_b: BOOKKEEPING,
+  vetrate_import_restore_state: BOOKKEEPING,
+  vetrate_restore_count: BOOKKEEPING,
   // Built from the listed keys after each save; nothing reads it back.
   vetrate_complete_packet: BOOKKEEPING,
   vetrate_unsaved_changes: BOOKKEEPING,
