@@ -11,7 +11,10 @@
  * Reference: 38 CFR § 4.26 - Bilateral factor
  */
 
-import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
+import {
+  getCurrentYearRates,
+  getHistoricalRate,
+} from "../data/vaPayRatesHistorical";
 
 /**
  * Calculate combined VA disability rating using official VA formula
@@ -84,40 +87,21 @@ export function calculateCombinedRating(ratings, hasBilateral = false) {
 }
 
 /**
- * Calculate monthly compensation for a given rating
- * Based on 2025 VA compensation rates
+ * Calculate monthly compensation for a given rating, from the table in force
+ * today (the same one every other tool reads)
  *
  * @param {number} rating - Combined disability rating (0-100, must be multiple of 10)
  * @param {Object} options - Additional options
  * @param {boolean} options.hasSpouse - Has dependent spouse
- * @param {number} options.children - Number of dependent children
- * @param {boolean} options.hasParents - Has dependent parents
+ * @param {number} options.children - Number of dependent children under 18
  * @returns {number} Monthly compensation amount
  */
 export function calculateMonthlyCompensation(rating, options = {}) {
-  // Get current year's rates dynamically from data file
-  const { rates } = getCurrentYearRates();
-  const baseRates = rates.solo;
-
-  const roundedRating = Math.round(rating / 10) * 10;
-  const baseRate = baseRates[roundedRating] || 0;
-
-  // Add dependent compensation if applicable
-  let totalCompensation = baseRate;
-
-  // Spouse adds additional compensation (30% or higher)
-  if (options.hasSpouse && roundedRating >= 30) {
-    const spouseRates = rates.spouse;
-    totalCompensation += spouseRates[roundedRating] || 0;
-  }
-
-  // Children add additional compensation
-  if (options.children && options.children > 0 && roundedRating >= 30) {
-    const childRate = rates.childUnder18[roundedRating] || 0;
-    totalCompensation += childRate * options.children;
-  }
-
-  return Math.round(totalCompensation * 100) / 100;
+  const { year } = getCurrentYearRates();
+  return getHistoricalRate(year, Math.round(rating / 10) * 10, {
+    married: options.hasSpouse,
+    childrenUnder18: options.children,
+  }).monthly;
 }
 
 /**

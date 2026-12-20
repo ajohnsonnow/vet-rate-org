@@ -22,6 +22,7 @@ import { getMyRatings } from "../utils/veteranProfile";
 import ReportBugLink from "./ReportBugLink";
 import { useRiskAssessment } from "../hooks/useRiskAssessment";
 import { useAIRiskAnalysis } from "../hooks/useAIRiskAnalysis";
+import { formatMoney } from "../utils/rateFormat";
 
 /**
  * Risk meter visualization — needle position derived from the risk level.
@@ -341,7 +342,7 @@ function RiskOverviewSection({ riskLevel, financialGain }) {
           </div>
           <div className="text-right">
             <p className="text-sm opacity-80">Potential Monthly Gain</p>
-            <p className="text-2xl font-bold">${financialGain}</p>
+            <p className="text-2xl font-bold">{formatMoney(financialGain)}</p>
             <p className="text-xs opacity-70">
               if rated 10% higher, no dependents
             </p>
@@ -525,7 +526,7 @@ function SummaryCard({ rating, yearsRated, isPermanentTotal, financialGain }) {
             Potential Gain
           </p>
           <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-            ${financialGain}/mo
+            {formatMoney(financialGain)}/mo
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-500">
             next 10% tier, no dependents

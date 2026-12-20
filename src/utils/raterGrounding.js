@@ -6,7 +6,7 @@
  * or reads a model.
  */
 
-import { evaluateTdiuThresholds } from "./smcDetector";
+import { evaluateTdiuThresholds, highestTdiuDisability } from "./smcDetector";
 
 const pairNames = (calc) => calc.bilateralConditions.map((c) => c.name);
 
@@ -219,8 +219,16 @@ export const TDIU_REGULATION_QUOTES = {
 export const mentionsUnemployability = (prompt) =>
   /\btdiu\b|unemployab/i.test(String(prompt ?? ""));
 
+const LIMB_GROUPING_PHRASE =
+  "counting disabilities of one or both legs, or of one or both arms, as one disability";
+
 function describeTdiuResult(calc, conditions) {
-  const highest = Math.max(...conditions.map((c) => c.rating));
+  const single = Math.max(...conditions.map((c) => c.rating));
+  const highest = highestTdiuDisability(conditions);
+  const viaLimbs = highest > single;
+  const highestPhrase = viaLimbs
+    ? `${highest} percent, ${LIMB_GROUPING_PHRASE}`
+    : `${highest} percent`;
   const top = conditions.find((c) => c.rating === highest);
   const combined = calc.combinedRating;
   const { basis } = evaluateTdiuThresholds(highest, combined);
@@ -231,15 +239,17 @@ function describeTdiuResult(calc, conditions) {
       : `The threshold for two or more disabilities is not met on these ratings: it needs a combined rating of 70 percent or more together with one condition at 40 percent or more, and your combined rating is ${combined} percent.`;
 
   if (basis === "single60") {
-    const lead = `${top.name} is rated ${highest} percent, which meets the threshold for a single disability`;
+    const lead = viaLimbs
+      ? `Your highest disability is rated ${highestPhrase}, which meets the threshold for a single disability`
+      : `${top.name} is rated ${highest} percent, which meets the threshold for a single disability`;
     return several
       ? `${lead}, if that is the only disability you rely on for unemployability. ${second}`
       : `${lead}.`;
   }
   if (basis === "combined70") {
-    return `No condition is rated 60 percent or more (the highest is ${highest} percent), so the threshold for a single disability is not met. At least one condition is rated 40 percent or more and your combined rating is ${combined} percent, so the threshold for two or more disabilities is met.`;
+    return `No condition is rated 60 percent or more (the highest is ${highestPhrase}), so the threshold for a single disability is not met. At least one condition is rated 40 percent or more and your combined rating is ${combined} percent, so the threshold for two or more disabilities is met.`;
   }
-  return `On the ratings you entered neither threshold is met: no condition is rated 60 percent or more (the highest is ${highest} percent), and ${
+  return `On the ratings you entered neither threshold is met: no condition is rated 60 percent or more (the highest is ${highestPhrase}), and ${
     highest >= 40
       ? `your combined rating, ${combined} percent, is below the 70 percent figure`
       : "no condition is rated 40 percent or more"
@@ -265,7 +275,7 @@ const ratedConditions = (calc) => [
  * do not settle entitlement either way.
  */
 function describeTdiuOutcome(calc) {
-  const highest = Math.max(...ratedConditions(calc).map((c) => c.rating));
+  const highest = highestTdiuDisability(ratedConditions(calc));
   const { eligible } = evaluateTdiuThresholds(highest, calc.combinedRating);
   return eligible
     ? "On these ratings, the percentage thresholds for TDIU in 38 CFR § 4.16(a) are met. Meeting them is not by itself entitlement to TDIU: VA must also find that you are unable to secure or follow a substantially gainful occupation because of your service-connected disabilities."
@@ -279,7 +289,7 @@ export function buildTdiuThresholdParagraph(calc) {
     TDIU_PARAGRAPH_LEAD,
     `38 CFR § 4.16(a) sets these percentage thresholds: "${q.thresholds}".`,
     describeTdiuResult(calc, conditions),
-    `For the one 60 percent or one 40 percent disability, 38 CFR § 4.16(a) says "${q.asOne}": disabilities of one or both upper extremities or of one or both lower extremities (including the bilateral factor, if applicable), "${q.commonOrigin}", "${q.singleSystem}", multiple injuries incurred in action, and multiple disabilities incurred as a prisoner of war. Vet-Rate does not evaluate these groupings, so the result above treats each condition separately.`,
+    `For the one 60 percent or one 40 percent disability, 38 CFR § 4.16(a) says "${q.asOne}": disabilities of one or both upper extremities or of one or both lower extremities (including the bilateral factor, if applicable), "${q.commonOrigin}", "${q.singleSystem}", multiple injuries incurred in action, and multiple disabilities incurred as a prisoner of war. Vet-Rate applies the first of these: disabilities of one or both legs, or of one or both arms, are counted as one disability above. Vet-Rate does not evaluate the other groupings, so the result above treats those conditions separately.`,
     `The percentage is only one part. 38 CFR § 4.16(a) also requires that the person be "${q.unable}", "${q.judgment}". Vet-Rate cannot determine that.`,
   ].join("\n\n");
 }
