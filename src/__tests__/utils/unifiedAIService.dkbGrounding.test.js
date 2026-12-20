@@ -66,12 +66,16 @@ import {
   resetAICircuitBreaker,
   checkLocalServer,
   initializeWllama,
+  fullSearchIncludesCourtDecisions,
 } from "../../utils/unifiedAIService";
 import * as diamondSwarm from "../../utils/diamondSwarm";
 import * as wllamaService from "../../utils/wllamaService";
 import * as localServerClient from "../../utils/localServerClient";
 import { AI_DATA_CLASS } from "../../utils/aiDataClassPolicy";
-import { FULL_DKB_GROUNDING_KEY } from "../../utils/dkbGroundingFlag";
+import {
+  FULL_DKB_GROUNDING_KEY,
+  setFullDKBGroundingEnabled,
+} from "../../utils/dkbGroundingFlag";
 
 const callOptions = (overrides = {}) => ({
   dataClass: AI_DATA_CLASS.CONTEXT,
@@ -269,5 +273,67 @@ describe("fullDKBAvailable status event", () => {
   it("reports true only when the flag is on", () => {
     localStorage.setItem(FULL_DKB_GROUNDING_KEY, "true");
     expect(captureStatusDetail().fullDKBAvailable).toBe(true);
+  });
+});
+
+describe("fullDKBAvailable follows the Settings switch while Local AI stays loaded", () => {
+  const collectStatusDetails = () => {
+    const details = [];
+    const listener = (event) => details.push(event.detail);
+    window.addEventListener("local-ai-status-change", listener);
+    return {
+      details,
+      stop: () =>
+        window.removeEventListener("local-ai-status-change", listener),
+    };
+  };
+
+  it("announces the new value when the switch is turned on and off after Local AI registered", () => {
+    registerLocalAIEngine({}, true, false, "test-model", false);
+    const { details, stop } = collectStatusDetails();
+
+    setFullDKBGroundingEnabled(true);
+    setFullDKBGroundingEnabled(false);
+    stop();
+
+    expect(details.map((d) => d.fullDKBAvailable)).toEqual([true, false]);
+    expect(details.every((d) => d.ready === true)).toBe(true);
+  });
+
+  it("says nothing when Local AI is not loaded", () => {
+    registerLocalAIEngine(null, false, false, null, false);
+    const { details, stop } = collectStatusDetails();
+
+    setFullDKBGroundingEnabled(true);
+    stop();
+
+    expect(details).toEqual([]);
+  });
+});
+
+describe("fullSearchIncludesCourtDecisions", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each(Object.entries(MODES))(
+    "%s backend: court decisions searched is the opposite of left out",
+    async (_name, mode) => {
+      await mode.setup();
+      expect(fullSearchIncludesCourtDecisions()).toBe(!mode.excluded);
+    },
+  );
+});
+
+describe("turning the switch off takes effect on the next question", () => {
+  it("asks for shard passages while on, and not at all after it is turned off", async () => {
+    setFullDKBGroundingEnabled(true);
+    await generateAI("How do I claim sleep apnea?", callOptions());
+    setFullDKBGroundingEnabled(false);
+    await generateAI("How do I claim sleep apnea?", callOptions());
+
+    const [first, second] = buildDKBContextSpy.mock.calls.map(([, o]) => o);
+    expect(first.includeShards).toBe(true);
+    expect(Object.keys(second)).not.toContain("includeShards");
   });
 });

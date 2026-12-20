@@ -31,7 +31,10 @@ import { validateAIResponse as validateHallucinations } from "./hallucinationTra
 import { logModelCallWithDigests } from "./aiAuditLog";
 import { interpretGeminiResponse } from "./geminiResponse";
 import { isFeatureEnabled } from "./featureFlags";
-import { isFullDKBGroundingEnabled } from "./dkbGroundingFlag";
+import {
+  isFullDKBGroundingEnabled,
+  subscribeFullDKBGrounding,
+} from "./dkbGroundingFlag";
 import {
   SWARM_AGENTS,
   TOOL_AGENT_MAP,
@@ -375,6 +378,30 @@ const mapModelIdToAgent = (modelId) => {
   return "auditor";
 };
 
+// True only while the opt-in full-corpus grounding flag is on
+// (dkbGroundingFlag.js); then buildDKBContext adds passages from the
+// authoritative shards (queryCorpus) to every call's context. With the flag
+// off, the AI's context comes solely from the static ~8K-entry
+// diamond_knowledge.json, so the KB status UI must not claim "complete 130K+
+// entry access". The Settings switch re-sends this event when it changes.
+const announceLocalAIReady = (modelId) => {
+  window.dispatchEvent(
+    new CustomEvent("local-ai-status-change", {
+      detail: {
+        ready: true,
+        modelId,
+        fullDKBAvailable: isFullDKBGroundingEnabled(),
+      },
+    }),
+  );
+};
+
+if (typeof window !== "undefined") {
+  subscribeFullDKBGrounding(() => {
+    if (localAIReady && localAIModelId) announceLocalAIReady(localAIModelId);
+  });
+}
+
 export const registerLocalAIEngine = (
   engine,
   ready,
@@ -394,21 +421,7 @@ export const registerLocalAIEngine = (
 
   // Dispatch event for DKB status update when Local AI is ready
   if (ready && modelId) {
-    window.dispatchEvent(
-      new CustomEvent("local-ai-status-change", {
-        detail: {
-          ready: true,
-          modelId,
-          // True only while the opt-in full-corpus grounding flag is on
-          // (dkbGroundingFlag.js); then buildDKBContext adds passages from
-          // the authoritative shards (queryCorpus) to every call's context.
-          // With the flag off, the AI's context comes solely from the static
-          // ~8K-entry diamond_knowledge.json, so the KB status UI must not
-          // claim "complete 130K+ entry access".
-          fullDKBAvailable: isFullDKBGroundingEnabled(),
-        },
-      }),
-    );
+    announceLocalAIReady(modelId);
 
     // Map legacy model to closest Diamond Swarm agent
     const agentId = mapModelIdToAgent(modelId);
