@@ -284,7 +284,7 @@ const SignedInPanel = ({
   <div className="space-y-6">
     {userInfo && <UserInfoCard userInfo={userInfo} onSignOut={onSignOut} />}
 
-    <div className="dark bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-3">
+    <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-3 text-gray-200">
       <LastBackupLine />
       <NewPassphraseFields {...newPassphrase} />
     </div>

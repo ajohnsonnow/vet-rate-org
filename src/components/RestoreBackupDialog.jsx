@@ -49,12 +49,9 @@ export function reloadWithRestoredData() {
   window.location.reload();
 }
 
+/** The screen around it sets the text colour. */
 export function LastBackupLine() {
-  return (
-    <p className="text-sm text-gray-700 dark:text-gray-300">
-      🗓️ {describeLastBackup()}
-    </p>
-  );
+  return <p className="text-sm">🗓️ {describeLastBackup()}</p>;
 }
 
 // Run the import after the user confirms. restoreBackup saves a restore point

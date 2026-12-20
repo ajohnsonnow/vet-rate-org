@@ -11,13 +11,14 @@ import { MIN_PASSPHRASE_LENGTH } from "../utils/cloudSync";
 const FIELD_CLASS =
   "mt-1 w-full rounded border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white";
 
+// No text colour of its own: one of its screens is dark in the light theme too.
 export const NewPassphraseFields = ({
   passphrase,
   setPassphrase,
   confirmPassphrase,
   setConfirmPassphrase,
 }) => (
-  <div className="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+  <div className="space-y-3 text-sm">
     <label className="block">
       Backup passphrase (at least {MIN_PASSPHRASE_LENGTH} characters)
       <input

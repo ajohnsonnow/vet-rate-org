@@ -793,7 +793,7 @@ function BunkerModalBody({
   setShowConfirmClear,
 }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-gray-700 dark:text-gray-300">
       <BackupStatus status={status} />
       <LastBackupLine />
 

@@ -1118,7 +1118,7 @@ const CreateBackupCard = ({
   isLoading,
   handleCreateBackup,
 }) => (
-  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
     <h3 className="mb-3 font-semibold text-gray-900 dark:text-white">
       Create New Backup
     </h3>
