@@ -844,7 +844,7 @@ async function restore(backup, options) {
     setLocalItems(plan.writes);
     storesTouched = true;
     await writeBackupStores(plan.contents);
-    await finishRestore(point.slot);
+    await finishRestore(point.slot, [...plan.writes.keys()]);
     return { ...result, changed: true, canUndo: true };
   } catch (error) {
     console.error("Restore stopped:", error?.name);

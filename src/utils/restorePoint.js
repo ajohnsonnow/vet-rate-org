@@ -9,8 +9,17 @@
  * only then makes that slot the current one. A mark that is still there when
  * the app starts means the restore was cut off, and the copy it names holds
  * the data from before.
+ *
+ * The browser writes localStorage to disk a few seconds after the app does. If
+ * it dies in between, localStorage comes back as it was before the restore,
+ * next to the restored documents. So a finished restore that changed work in
+ * localStorage also leaves the restore count here. When the count is another
+ * one at the next start, and all work is exactly what the copy holds, the
+ * restore is taken for unfinished after all.
  */
 
+import { findBackupEntry, isChangeToWork } from "./backupRegistry";
+import { readCount } from "./restoreGuard";
 import { del, get, set } from "./siloKeyval";
 
 const SLOTS = [
@@ -27,6 +36,7 @@ async function readState() {
   return {
     current: SLOTS.includes(state?.current) ? state.current : SLOTS[0],
     unfinished: SLOTS.includes(state?.unfinished) ? state.unfinished : null,
+    count: typeof state?.count === "string" ? state.count : null,
   };
 }
 
@@ -66,9 +76,17 @@ export async function markUnfinished(slot) {
   await writeState({ ...(await readState()), unfinished: slot });
 }
 
-/** The data was changed and checked: `slot` is what Undo goes back to. */
-export async function finishRestore(slot) {
-  await writeState({ current: slot, unfinished: null });
+// Without the summaries the app works out from the documents.
+const isOwnWork = (key) => isChangeToWork(key) && !findBackupEntry(key).summary;
+
+/**
+ * The data was changed and checked: `slot` is what Undo goes back to.
+ * @param {string} slot
+ * @param {string[]} [changedKeys] - What the restore changed in localStorage
+ */
+export async function finishRestore(slot, changedKeys = []) {
+  const count = changedKeys.some(isOwnWork) ? readCount() : null;
+  await writeState({ current: slot, unfinished: null, count });
   await del(otherSlot(slot)).catch(() => {});
 }
 
@@ -114,6 +132,22 @@ export async function runOneRestore(run) {
   }
 }
 
+function readWork(read, keys) {
+  return keys
+    .filter(isOwnWork)
+    .sort((a, b) => (a < b ? -1 : 1))
+    .map((key) => [key, read(key)]);
+}
+
+async function cameBackOld({ count }) {
+  if (count === null || readCount() === count) return false;
+  const { data = {} } = (await readRestorePoint())?.backup ?? {};
+  const before = readWork((key) => data[key], Object.keys(data));
+  const keys = Array.from(localStorage, (_, i) => localStorage.key(i));
+  const now = readWork((key) => localStorage.getItem(key), keys);
+  return before.length > 0 && JSON.stringify(before) === JSON.stringify(now);
+}
+
 /**
  * For the start of the app: the copy from a restore that was cut off, or null.
  * Waits for a restore that another tab is still running, but not for other tabs
@@ -122,8 +156,12 @@ export async function runOneRestore(run) {
  */
 export async function findUnfinishedRestore(onWait) {
   const read = async () => {
-    const { current, unfinished } = await readState();
-    if (!unfinished) return null;
+    const state = await readState();
+    const { current } = state;
+    if (!state.unfinished) {
+      if (!(await cameBackOld(state))) return null;
+      await markUnfinished(current);
+    }
     const point = await readRestorePoint();
     if (point) return { savedAt: point.savedAt };
     await writeState({ current, unfinished: null });

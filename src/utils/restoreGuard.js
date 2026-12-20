@@ -28,7 +28,8 @@ let restoreIsWriting = false;
 // A reload begun after the panic redirect would cancel it.
 let leaving = false;
 
-const readCount = () => {
+/** Raised by every restore; null where there was none, or storage is closed. */
+export const readCount = () => {
   try {
     return localStorage.getItem(COUNT_KEY);
   } catch {
