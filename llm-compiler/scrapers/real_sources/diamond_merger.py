@@ -10,7 +10,7 @@ Sources:
 3. Federal Register - Recent VA rules/regulations
 4. Additional Sources (EAJA, BVA Reports, Wait Times, eCFR Gaps)
 5. M21-1 Manual - VA procedures guidance
-6. OGC Opinions - General Counsel precedents
+6. OGC Opinions - refused: not merged (see REFUSAL)
 7. BVA Knowledge - Board decisions (placeholder until API token)
 
 Each source maintains clear tagging for transparency.
@@ -24,6 +24,16 @@ import hashlib
 
 # Workspace root
 WORKSPACE_ROOT = Path("E:/VS_Studio/vet-rate-org-official")
+
+REFUSAL = (
+    "Refusing General Counsel entries: the ones in the old files are not VA's own text. "
+    "The OGC shard is built only from VA's published opinions: run "
+    "scripts/legal-ingestion/ogc-ingest.mjs, then scripts/dkb-sharding/build-ogc-shard.mjs."
+)
+
+def is_ogc_entry(entry):
+    source = str(entry.get('metadata', {}).get('source', ''))
+    return 'OGC' in source.upper() or str(entry.get('id', '')).startswith('ogc_')
 
 def load_json(filepath):
     """Load a JSON file, return empty structure if not found."""
@@ -115,24 +125,6 @@ def transform_m21_entry(entry):
             "hierarchy_level": entry.get('hierarchy_level', 2),
             "color_code": "BLUE",
             "source_disclaimer": "VA M21-1 Adjudication Procedures Manual - Internal VA guidance",
-            "scraped_at": datetime.now().isoformat()
-        }
-    }
-
-def transform_ogc_entry(entry):
-    """Transform OGC opinion entry to standard format."""
-    return {
-        "id": generate_id("ogc", entry.get('citation', '')),
-        "title": entry.get('title', 'Unknown'),
-        "content": entry.get('content', ''),
-        "metadata": {
-            "source": "OGC_PRECEDENT_OPINION",
-            "type": "legal_opinion",
-            "citation": entry.get('citation', ''),
-            "url": entry.get('url', ''),
-            "hierarchy_level": entry.get('hierarchy_level', 4),
-            "color_code": "PURPLE",
-            "source_disclaimer": "VA Office of General Counsel Precedent Opinion - Binding interpretation",
             "scraped_at": datetime.now().isoformat()
         }
     }
@@ -246,19 +238,8 @@ def main():
         source_stats['M21-1_OFFICIAL'] = len(m21_entries)
         print(f"   ✅ M21-1 Manual: {len(m21_entries)} entries (filtered {len(m21_data) - len(valid_m21)} 404s)")
     
-    # 5. Load OGC Precedent Opinions (comprehensive)
-    print("\n📥 Loading OGC Precedent Opinions...")
-    ogc_path = WORKSPACE_ROOT / "llm-compiler" / "knowledge-base" / "ogc" / "ogc_comprehensive.json"
-    ogc_data = load_json(ogc_path)
-    if ogc_data and 'entries' in ogc_data:
-        all_entries.extend(ogc_data['entries'])
-        source_stats['OGC_PRECEDENT_OPINION'] = len(ogc_data['entries'])
-        print(f"   ✅ OGC Opinions: {len(ogc_data['entries'])} entries")
-    elif isinstance(ogc_data, list):
-        ogc_entries = [transform_ogc_entry(e) for e in ogc_data]
-        all_entries.extend(ogc_entries)
-        source_stats['OGC_PRECEDENT_OPINION'] = len(ogc_entries)
-        print(f"   ✅ OGC Opinions: {len(ogc_entries)} entries")
+    # 5. General Counsel opinions are not merged from here (see REFUSAL)
+    print("\n⛔ OGC Precedent Opinions: not loaded. " + REFUSAL)
     
     # 5a. Load Presumptive Conditions Database
     print("\n📥 Loading Presumptive Conditions Database...")
@@ -292,6 +273,13 @@ def main():
         all_entries.extend(bva_entries)
         source_stats['BVA_DECISIONS'] = len(bva_entries)
         print(f"   ✅ BVA Knowledge: {len(bva_entries)} entries (pending full scrape)")
+    
+    # The file being merged into may still hold General Counsel entries written
+    # by the earlier generators; none of them is VA's own text.
+    ogc_entries = [e for e in all_entries if is_ogc_entry(e)]
+    if ogc_entries:
+        all_entries = [e for e in all_entries if not is_ogc_entry(e)]
+        print(f"\n⛔ {len(ogc_entries)} General Counsel entries left out. {REFUSAL}")
     
     # Deduplicate
     print("\n🔄 Deduplicating entries...")

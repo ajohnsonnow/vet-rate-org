@@ -5,6 +5,7 @@ Combines all OGC opinion files, converts to DKB format, and integrates into prod
 """
 
 import json
+import sys
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Any
@@ -19,6 +20,14 @@ INPUT_FILES = [
     OGC_DIR / "ogc_all_opinions.json",  # 2019-2005 collection
     OGC_DIR / "ogc_opinions_2004_1987.json",  # 2004-1987 collection
 ]
+
+REFUSAL = (
+    "Refusing to write OGC precedent opinions into public/data. The opinion files this "
+    "script reads hold summaries and holdings VA never wrote (47 invented holdings and "
+    "840 placeholders were found in the shard built from them). The OGC shard is built "
+    "only from VA's own published text: run scripts/legal-ingestion/ogc-ingest.mjs on a "
+    "folder of downloaded opinions, then scripts/dkb-sharding/build-ogc-shard.mjs."
+)
 
 # Output files
 COMBINED_RAW = OGC_DIR / "ogc_all_combined_raw.json"
@@ -143,6 +152,7 @@ def extract_keywords(text: str) -> List[str]:
 
 def integrate_into_production(dkb_entries: List[Dict]) -> None:
     """Integrate OGC entries into production KB."""
+    raise SystemExit(REFUSAL)
     # Load production KB
     with open(PRODUCTION_KB, 'r', encoding='utf-8') as f:
         kb_data = json.load(f)
@@ -191,6 +201,7 @@ def integrate_into_production(dkb_entries: List[Dict]) -> None:
 
 
 def main():
+    sys.exit(REFUSAL)
     print("💎 OGC Opinion Converter & Integrator")
     print("=" * 70)
     

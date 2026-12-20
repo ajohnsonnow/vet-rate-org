@@ -210,6 +210,20 @@ async function poolAcrossShards(shards, scoring, skipUnavailable) {
   return { pool, skipped };
 }
 
+// The prompt asks for the opinion shard on its own, at the same time as the
+// others, so two lookups embed the same question; the second reuses the first.
+let lastEmbedding = { text: null, promise: null };
+function embedQueryOnce(text) {
+  if (lastEmbedding.text === text) return lastEmbedding.promise;
+  const promise = embedQuery(text);
+  lastEmbedding = { text, promise };
+  promise.catch(() => {
+    if (lastEmbedding.promise === promise)
+      lastEmbedding = { text: null, promise: null };
+  });
+  return promise;
+}
+
 /**
  * Fan a query out across selected shards and return top-K cited chunks.
  *
@@ -249,7 +263,7 @@ export async function queryShards(text, opts = {}) {
   if (shards.length === 0)
     return { query: text, shards: [], chunks: [], skipped: [] };
 
-  const queryVec = await embedQuery(text);
+  const queryVec = await embedQueryOnce(text);
   const queryTokens = tokenize(text);
   const poolSize = mmr ? Math.max(topK, MMR_POOL_SIZE) : topK;
 
@@ -301,6 +315,7 @@ export async function queryShards(text, opts = {}) {
       text: chunk.text,
       source_url: chunk.source_url,
       fetched_at: chunk.fetched_at,
+      ...opinionFields(chunk),
       score: c.cosine,
       fusedScore: c.fusedScore,
       bm25: c.bm25,
@@ -310,6 +325,17 @@ export async function queryShards(text, opts = {}) {
   });
 
   return { query: text, shards: shards.map((s) => s.id), chunks, skipped };
+}
+
+// Fields only OGC opinion chunks carry (date, VA's status words, a note on the
+// text); passed through when present so other shards' chunks keep their shape.
+const OPINION_FIELDS = ["opinion_date", "status", "status_note", "text_note"];
+function opinionFields(chunk) {
+  const out = {};
+  for (const name of OPINION_FIELDS) {
+    if (typeof chunk[name] === "string" && chunk[name]) out[name] = chunk[name];
+  }
+  return out;
 }
 
 /** Test/diagnostic - no persistent cache today (parts stream); present for API parity. */

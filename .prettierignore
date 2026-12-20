@@ -7,3 +7,7 @@ src/data/geo/world-countries-50m.topo.json
 # Not valid UTF-8 (mis-encoded diagram arrows): prettier would rewrite those bytes
 # as U+FFFD. Edit this file byte-safe only.
 docs/LIVE_OPS_ARCHITECTURE.md
+
+# Source text of the VA General Counsel opinions, written by scripts/legal-ingestion/ogc-ingest.mjs
+# exactly as extracted; reformatting it would change what the tests compare against.
+scripts/legal-ingestion/ogc-source/

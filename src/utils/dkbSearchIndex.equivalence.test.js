@@ -43,7 +43,6 @@ function referenceScoreTermMatches(entry, queryTerms, query, isDCQuery) {
 function referenceApplySourceBoost(score, source) {
   let boosted = score;
   if (source === "eCFR_OFFICIAL") boosted *= 1.3;
-  if (source === "OGC_PRECEDENT_OPINION") boosted *= 1.4;
   if (source === "BVA_DECISIONS" || source === "BVA_REPORTS_OFFICIAL") {
     boosted *= 1.2;
   }
@@ -57,7 +56,7 @@ function referenceApplyIntentBoost(score, source, type, intent) {
   }
   if (intent.isPACTQuery && source === "PACT_ACT_OFFICIAL") boosted *= 2.5;
   if (intent.isRatingQuery && type === "rating_criteria") boosted *= 2;
-  if (intent.isBVAQuery && (source.includes("BVA") || source.includes("OGC"))) {
+  if (intent.isBVAQuery && source.includes("BVA")) {
     boosted *= 2;
   }
   return boosted;
@@ -139,9 +138,9 @@ function addCoreFixtureEntries(add) {
     { source: "BVA_DECISIONS", dc: "5257", condition_name: "knee instability" },
   );
   add(
-    "OGC precedent opinion on bilateral factor",
-    "OGC precedent opinion 4-2020 addresses the bilateral factor calculation.",
-    { source: "OGC_PRECEDENT_OPINION", condition_name: "bilateral factor" },
+    "VA guidance on the bilateral factor",
+    "The bilateral factor calculation combines ratings for paired extremities.",
+    { source: "VA_OFFICIAL", condition_name: "bilateral factor" },
   );
   add(
     "VA medical center progress note - chronic back pain",
@@ -274,7 +273,7 @@ const REPRESENTATIVE_QUERIES = [
   "PACT act burn pit exposure presumptive conditions",
   "BVA decision nexus opinion for knee instability",
   "secondary service connection under 3.310",
-  "bilateral factor OGC precedent",
+  "bilateral factor calculation",
   "",
   "a an of to",
   "6260",

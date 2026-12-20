@@ -1,0 +1,13 @@
+{
+  "source": "Passages the PDF text extraction scrambled, put back in the order VA prints them. A repair may only move words and drop the page marker; scripts/legal-ingestion/ogc-ingest.mjs applies it to the extracted text and fails if it does not match exactly once.",
+  "repairs": [
+    {
+      "key": "20-1997",
+      "file": "1997_Prc20-97.pdf",
+      "page": 13,
+      "from": "The\n\n<Page 12>                                of the community”\nregulatory reference to “social customs  assessment of an\nin which an individual resides requires  contemporary values\nindividual’s conduct with regard to the\nand customs of the community at large.",
+      "to": "The\nregulatory reference to “social customs of the community”\nin which an individual resides requires assessment of an\nindividual’s conduct with regard to the contemporary values\nand customs of the community at large.",
+      "reason": "The last paragraph of the opinion (the end of conclusion c.(5)) runs across a page break; the text extraction put the right-hand words of its lines after the page marker, so the sentence read in the wrong order. A second reading of the PDF (pdftohtml -xml, which keeps each printed line whole) gives the lines as \"regulatory reference to “social customs of the community”\", \"in which an individual resides requires assessment of an\", \"individual’s conduct with regard to the contemporary values\" and \"and customs of the community at large.\". The repair keeps those lines in that order and drops the page marker; it adds and removes no word."
+    }
+  ]
+}

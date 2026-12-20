@@ -1620,14 +1620,15 @@ ${dkbUseInstruction(withVerifiedReference)}
 
 // Shards queried when full-corpus grounding is on. bva is left out (about
 // 190 MB of non-precedential decisions) and m21_4 (reference tier, internal
-// VA operations content). ogc is gone: its entries were placeholders and
-// holdings VA never wrote, and the shard was removed.
+// VA operations content). ogc holds VA's own precedent-opinion text, rebuilt
+// from VA's published documents (scripts/dkb-sharding/build-ogc-shard.mjs).
 export const DKB_SHARD_IDS = Object.freeze([
   "ecfr",
   "m21_1",
   "m21_5",
   "cavc",
   "fedcir",
+  "ogc",
 ]);
 export const dkbShardIdsFor = ({ excludeCourtDecisions = false } = {}) =>
   excludeCourtDecisions
@@ -1637,6 +1638,27 @@ export const DKB_SHARD_TIMEOUT_MS = 4000;
 const DKB_SHARD_BUDGET_SHARE = 0.5;
 const DKB_SHARD_QUERY_MAX_CHARS = 1500;
 const DKB_SHARD_MIN_TRUNCATED_CHARS = 200;
+// The one precedent-opinion passage a prompt may carry is used only when it
+// matches the question strongly. The floor is a cosine against the passage
+// itself (not a rank), measured on 42 questions against the 55 opinions in the
+// shard: the best opinion passage for 14 questions an opinion answers scored
+// 0.6086 to 0.8286, nine of them at or above the floor, and for 28 everyday
+// questions 0.4621 to 0.7144, one of them at the floor (the evidence for a
+// PTSD stressor, which is not what that opinion decides). A cosine cannot tell
+// the two apart, so the floor only keeps out the weak matches; the notice
+// tells the model to read the whole document before relying on a passage.
+export const DKB_OPINION_SLOT_MIN_SCORE = 0.71;
+const DKB_OPINION_SLOT_SHARE = 0.35;
+const DKB_OPINION_SHARD_ID = "ogc";
+const DKB_OPINION_TOP_K = 5;
+const DKB_OPINION_EXCERPT_NOTE =
+  "[Excerpt: cut at a sentence end; VA's document continues.]";
+const LEGAL_ABBREVIATIONS =
+  "U\\.S\\.C|C\\.F\\.R|Vet|App|No|Nos|Op|Pub|L|Stat|Fed|Cir|Sec|Secs|para|Dep|Gen|Cong|Ct|Cl|Supp|Inc|v";
+const SENTENCE_END_AT = new RegExp(
+  `(?<!\\b(?:${LEGAL_ABBREVIATIONS})\\.)(?<=[.?!][\\u201d")]?)(?=\\s+[A-Z\\u201c("\\[])`,
+  "g",
+);
 const DKB_CURATED_LABEL = "Vet-Rate.org curated entries";
 // Header and footer labels come from this fixed table, never from chunk
 // fields, so nothing retrieved is interpolated outside the spotlight fence.
@@ -1648,38 +1670,56 @@ const DKB_TIER_LABELS = Object.freeze({
   policy: "VA OGC precedent opinions",
 });
 const DKB_UNKNOWN_TIER_LABEL = "other official sources";
+// Fixed text, shown whenever OGC opinions are among the passages. The years are
+// those of the opinions in the shard (1989 to 2019); a test keeps them equal
+// to the allow list's opinions.
+export const DKB_OGC_NOTICE =
+  "VA OGC precedent opinions date from 1989 to 2019. Later law, regulations or court decisions may have changed the answer an opinion gave. A passage may be background, a quotation or a question put to VA, not the holding: read the whole document before relying on it. When you rely on one, cite its opinion number and year (for example VAOPGCPREC 2-2003) and say that it may since have changed.";
 
-let shardRetrievalInFlight = false;
+const shardRetrievalsInFlight = new Set();
+let knowledgeQueryImport = null;
+
+// One import shared by the lookups that run at the same time.
+function loadKnowledgeQuery() {
+  if (!knowledgeQueryImport) {
+    knowledgeQueryImport = import("../services/knowledgeQuery");
+    knowledgeQueryImport.catch(() => {
+      knowledgeQueryImport = null;
+    });
+  }
+  return knowledgeQueryImport;
+}
 
 /**
  * Query the authoritative shards, time-boxed. Never rejects: any failure,
- * timeout or overlap with a still-running earlier retrieval yields [] so the
- * caller carries on with flat-file context. The query stays local (static
- * file fetches from this origin plus the in-browser embedder).
+ * timeout or overlap with a still-running earlier retrieval of the same shards
+ * yields [] so the caller carries on with flat-file context. The query stays
+ * local (static file fetches from this origin plus the in-browser embedder).
  */
 async function retrieveShardPassages(query, topK, shardIds = DKB_SHARD_IDS) {
   const text = String(query ?? "")
     .slice(0, DKB_SHARD_QUERY_MAX_CHARS)
     .trim();
   if (!text) return [];
-  if (shardRetrievalInFlight) {
+  const lookup = [...shardIds].join(",");
+  if (shardRetrievalsInFlight.has(lookup)) {
     console.warn(
       "[DKB] shard retrieval still running from an earlier call, using flat-file context only",
     );
     return [];
   }
-  shardRetrievalInFlight = true;
+  shardRetrievalsInFlight.add(lookup);
   let work = null;
   let timer;
   try {
-    const { queryCorpus } = await import("../services/knowledgeQuery");
+    const { queryCorpus } = await loadKnowledgeQuery();
     work = queryCorpus(text, {
       only: [...shardIds],
       topK,
       skipUnavailable: true,
     });
     const release = () => {
-      shardRetrievalInFlight = false;
+      shardRetrievalsInFlight.delete(lookup);
     };
     work.then(release, release);
     const timeout = new Promise((_, reject) => {
@@ -1704,7 +1744,7 @@ async function retrieveShardPassages(query, topK, shardIds = DKB_SHARD_IDS) {
     return [];
   } finally {
     clearTimeout(timer);
-    if (!work) shardRetrievalInFlight = false;
+    if (!work) shardRetrievalsInFlight.delete(lookup);
   }
 }
 
@@ -1723,6 +1763,24 @@ function tierLabelFor(tier) {
 }
 
 /**
+ * What an OGC opinion chunk says about itself besides its text: VA's title for
+ * the opinion, its date, any status VA gave it and a note on the text. Other
+ * shards carry none of these fields.
+ */
+function opinionLines(chunk) {
+  const lines = [];
+  const title = collapseWhitespace(chunk.title);
+  if (chunk.authority_tier === "policy" && title) lines.push(`Title: ${title}`);
+  const date = collapseWhitespace(chunk.opinion_date);
+  if (date) lines.push(`Date: ${date}`);
+  const status = collapseWhitespace(chunk.status_note);
+  if (status) lines.push(`Status: ${status}`);
+  const note = collapseWhitespace(chunk.text_note);
+  if (note) lines.push(`Text note: ${note}`);
+  return lines;
+}
+
+/**
  * Format one shard passage. Citation, authority and URL travel inside the
  * spotlight fence with the passage text: all of it is corpus data.
  */
@@ -1730,6 +1788,7 @@ function formatShardPassage(chunk, text, includeSourceUrl) {
   const lines = [];
   const citation = collapseWhitespace(chunk.citation || chunk.title);
   if (citation) lines.push(`Citation: ${citation}`);
+  lines.push(...opinionLines(chunk));
   lines.push(`Authority: ${tierLabelFor(chunk.authority_tier)}`);
   const url = collapseWhitespace(chunk.source_url);
   if (includeSourceUrl && url) lines.push(`Reference: ${url}`);
@@ -1738,9 +1797,12 @@ function formatShardPassage(chunk, text, includeSourceUrl) {
 }
 
 function shardContextHeader(labels, withVerifiedReference = false) {
+  const ogcNotice = labels.includes(DKB_TIER_LABELS.policy)
+    ? `\n${DKB_OGC_NOTICE}`
+    : "";
   return `\n\n=== REFERENCE MATERIAL ===
 ${DKB_REFERENCE_NOTICE}
-Sources retrieved: ${labels.join("; ")}.
+Sources retrieved: ${labels.join("; ")}.${ogcNotice}
 ${dkbUseInstruction(withVerifiedReference)}
 
 `;
@@ -1789,13 +1851,74 @@ function fitShardPassage(chunk, remaining, isFirst, includeSourceUrl) {
   return null;
 }
 
+const isOpinionPassage = (chunk) => chunk?.authority_tier === "policy";
+
+function clearsOpinionFloor(chunk) {
+  if (typeof chunk.score !== "number") return false;
+  return chunk.score >= DKB_OPINION_SLOT_MIN_SCORE;
+}
+
+/**
+ * The best precedent-opinion passage whose cosine reaches the slot floor, or
+ * null. Passages from other tiers never qualify.
+ */
+function opinionSlotCandidate(passages) {
+  let best = null;
+  for (const chunk of passages) {
+    if (!isOpinionPassage(chunk) || !clearsOpinionFloor(chunk)) continue;
+    if (!best || chunk.score > best.score) best = chunk;
+  }
+  return best;
+}
+
+/**
+ * Format an opinion passage for `remaining` chars: whole when it fits, else cut
+ * at a sentence end and marked as an excerpt. Citation, date, status and link
+ * stay on the passage either way. Null when not even a short excerpt fits.
+ */
+function fitOpinionPassage(chunk, remaining, includeSourceUrl) {
+  const full = chunk.text.trim();
+  const whole = formatShardPassage(chunk, full, includeSourceUrl);
+  if (whole.length <= remaining) return whole;
+  const room =
+    remaining -
+    formatShardPassage(chunk, ` ${DKB_OPINION_EXCERPT_NOTE}`, includeSourceUrl)
+      .length;
+  if (room < DKB_SHARD_MIN_TRUNCATED_CHARS) return null;
+  const ends = [...full.slice(0, room + 1).matchAll(SENTENCE_END_AT)]
+    .map((m) => m.index)
+    .filter((at) => at >= DKB_SHARD_MIN_TRUNCATED_CHARS && at <= room);
+  if (ends.length === 0) return null;
+  const excerpt = `${full.slice(0, ends[ends.length - 1])} ${DKB_OPINION_EXCERPT_NOTE}`;
+  return formatShardPassage(chunk, excerpt, includeSourceUrl);
+}
+
+/**
+ * The one precedent-opinion passage that may be added after everything else is
+ * packed: the best-matching opinion whose cosine reaches the floor, formatted
+ * for the room that is left. Returns "" when there is no such opinion, no entry
+ * left or no room. It never pushes out a regulation, manual or curated entry
+ * because those are packed first, from a query that does not include opinions.
+ */
+function opinionSlotText(
+  opinionChunks,
+  { entriesLeft, roomLeft, budget, includeSourceUrl },
+) {
+  if (entriesLeft < 1) return "";
+  const chunk = opinionSlotCandidate(opinionChunks);
+  if (!chunk) return "";
+  const room = Math.min(roomLeft, Math.floor(budget * DKB_OPINION_SLOT_SHARE));
+  return fitOpinionPassage(chunk, room, includeSourceUrl) ?? "";
+}
+
 function packShardPassages(passages, { entryCap, charCap, includeSourceUrl }) {
   const packed = { body: "", count: 0, labels: [], citations: new Set() };
   for (const chunk of passages) {
     if (packed.count >= entryCap) break;
+    const remaining = charCap - packed.body.length;
     const entryText = fitShardPassage(
       chunk,
-      charCap - packed.body.length,
+      remaining,
       packed.count === 0,
       includeSourceUrl,
     );
@@ -1832,6 +1955,11 @@ function packFlatEntries(
  * Flag-on variant of buildDKBContext. About half the budget is reserved for
  * shard passages when any come back; the flat file fills the rest, and the
  * per-backend maxEntries/maxChars are never exceeded.
+ *
+ * Regulations, manuals and court decisions are retrieved and packed exactly as
+ * they would be without the opinion shard. The opinion shard is queried at the
+ * same time but on its own, and at most one opinion is added last, in the room
+ * that is left after the curated entries.
  */
 async function buildDKBContextWithShards(query, options) {
   const {
@@ -1844,16 +1972,25 @@ async function buildDKBContextWithShards(query, options) {
   } = options;
 
   const shardIds = dkbShardIdsFor({ excludeCourtDecisions });
-  const [flatEntries, retrieved] = await Promise.all([
+  const regularIds = shardIds.filter((id) => id !== DKB_OPINION_SHARD_ID);
+  const withOpinions = regularIds.length < shardIds.length;
+  const [flatEntries, retrieved, opinionChunks] = await Promise.all([
     searchCuratedEntries(query, maxEntries, {
       excludeBoardDecisions,
       excludeCourtDecisions,
     }),
-    retrieveShardPassages(query, maxEntries, shardIds),
+    regularIds.length > 0
+      ? retrieveShardPassages(query, maxEntries, regularIds)
+      : [],
+    withOpinions
+      ? retrieveShardPassages(query, DKB_OPINION_TOP_K, [DKB_OPINION_SHARD_ID])
+      : [],
   ]);
-  const shardChunks = excludeCourtDecisions
-    ? retrieved.filter((c) => !COURT_AUTHORITY_TIERS.has(c?.authority_tier))
-    : retrieved;
+  const shardChunks = retrieved.filter(
+    (c) =>
+      !isOpinionPassage(c) &&
+      !(excludeCourtDecisions && COURT_AUTHORITY_TIERS.has(c?.authority_tier)),
+  );
 
   const allLabels = [...Object.values(DKB_TIER_LABELS), DKB_CURATED_LABEL];
   const budget =
@@ -1875,16 +2012,28 @@ async function buildDKBContextWithShards(query, options) {
     skipCitations: shards.citations,
     includeSourceUrl: includeSourceUrls,
   });
+  const opinion = opinionSlotText(
+    dedupeShardChunks(opinionChunks.filter(isOpinionPassage)),
+    {
+      entriesLeft: maxEntries - shards.count - flat.count,
+      roomLeft: budget - shards.body.length - flat.body.length,
+      budget,
+      includeSourceUrl: includeSourceUrls,
+    },
+  );
+  const opinionCount = opinion ? 1 : 0;
 
-  if (shards.count + flat.count === 0) return "";
+  if (shards.count + flat.count + opinionCount === 0) return "";
 
   const labels = [...shards.labels];
   if (flat.count > 0) labels.push(DKB_CURATED_LABEL);
+  if (opinion) labels.push(DKB_TIER_LABELS.policy);
   return (
     shardContextHeader(labels, withVerifiedReference) +
     shards.body +
     flat.body +
-    shardContextFooter(shards.count, flat.count)
+    opinion +
+    shardContextFooter(shards.count + opinionCount, flat.count)
   );
 }
 

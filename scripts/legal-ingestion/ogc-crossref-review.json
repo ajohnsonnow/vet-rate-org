@@ -1,0 +1,217 @@
+{
+  "source": "Rulings on the opinions in the shard (the ones named in ogc-keep-list.json), each found by a script in ogc-checks.mjs and checked by src/__tests__/ogcReliance.test.js and ogcSources.test.js. pairs: a shown opinion cites an earlier one next to a word like rejected, overruled, superseded, invalidated, clarified or modified (findNegativeCrossReferences); ruling status_table means the earlier opinion has a row in ogc-status-table.json, left_out_already that it is not in the shard (left out or not on the allow list), not_negative that the sentence does not say the earlier opinion no longer holds. relies_on: a shown opinion cites one that is not in the shard (findReliances); answer_stands means its own answer does not depend on the cited opinion, with the reason, and doc_is_the_later_opinion that it is the opinion that says something about the cited one. court_decisions: a later opinion mentions a court decision next to a word like overruled, vacated, withdrawn or superseded, and a shown opinion cites a decision of that name (findCourtDecisionReports). topics: shown opinions on the subject of a rule a later opinion reports changed (findPhraseDocs). The opinions on the allow list were read against current law in December 2026 with AI help; opinions found outdated or doubtful were left out, some may have been missed, and no lawyer has reviewed the list.",
+  "pairs": [
+    {
+      "doc": "5-1995",
+      "ref": "31-1990",
+      "ruling": "status_table",
+      "note": "'The CVA rejected this conclusion in Salgado'; 31-1990 has a row"
+    },
+    {
+      "doc": "7-1996",
+      "ref": "21-1995",
+      "ruling": "not_negative",
+      "note": "restates the holding"
+    },
+    {
+      "doc": "4-2004",
+      "ref": "12-2001",
+      "ruling": "left_out_already",
+      "note": "12-2001 is superseded and left out"
+    }
+  ],
+  "relies_on": [
+    {
+      "doc": "8-1993",
+      "ref": "16-1989",
+      "ruling": "answer_stands",
+      "note": "cites 16-89 as one example (e.g.) of a general rule; its own holding on section 1159 does not turn on it"
+    },
+    {
+      "doc": "14-1994",
+      "ref": "18-1990",
+      "ruling": "answer_stands",
+      "note": "cites 18-90 as a see-also; its own holding rests on 38 CFR 3.9 and the statute"
+    },
+    {
+      "doc": "18-1994",
+      "ref": "25-1990",
+      "ruling": "answer_stands",
+      "note": "cites 25-90 as an example that a DD 214 does not settle the kind of service; its own holding rests on the statutes it quotes"
+    },
+    {
+      "doc": "5-1995",
+      "ref": "31-1990",
+      "ruling": "doc_is_the_later_opinion",
+      "note": "is the opinion that reports the court rejected 31-90; 31-90 is left out with VA's words in the status table"
+    },
+    {
+      "doc": "30-1997",
+      "ref": "93-1990",
+      "ruling": "answer_stands",
+      "note": "cites 93-90 together with 5-89, which is on the allow list, for the plain-language reading of the statute; the part of 93-90 that depends on another left-out opinion is the effective date, which this opinion does not use"
+    },
+    {
+      "doc": "6-2003",
+      "ref": "8-1997",
+      "ruling": "answer_stands",
+      "note": "cites 8-97 in a see for the statutory authority behind 38 CFR 3.310; the statute and regulation are what the holding rests on"
+    },
+    {
+      "doc": "4-2004",
+      "ref": "12-2001",
+      "ruling": "doc_is_the_later_opinion",
+      "note": "is the opinion that supersedes 12-2001; 12-2001 is left out"
+    },
+    {
+      "doc": "3-2005",
+      "ref": "16-1997",
+      "ruling": "answer_stands",
+      "note": "cites 16-97 for the clothing allowance reduction in a background footnote"
+    },
+    {
+      "doc": "5-2005",
+      "ref": "6-1999",
+      "ruling": "answer_stands",
+      "note": "lists 6-99 among earlier opinions on the TDIU standards; it applies none of them"
+    },
+    {
+      "doc": "5-2005",
+      "ref": "6-1996",
+      "ruling": "answer_stands",
+      "note": "lists 6-96 among earlier opinions on the TDIU standards; it applies none of them"
+    },
+    {
+      "doc": "7-1996",
+      "ref": "21-1995",
+      "ruling": "answer_stands",
+      "note": "restates the holding of 21-95 in its own words and gives its own examples; its answer does not turn on 21-95"
+    },
+    {
+      "doc": "10-2001",
+      "ref": "6-1997",
+      "ruling": "answer_stands",
+      "note": "cites 6-97 for the sixty-day rule, which the opinion takes from the statute's own words; its holdings on a foreign conviction do not turn on it"
+    },
+    {
+      "doc": "10-2001",
+      "ref": "2-1996",
+      "ruling": "answer_stands",
+      "note": "cites 2-96 in a footnote beside the statute and other opinions for parole not being incarceration; the holdings do not turn on it"
+    },
+    {
+      "doc": "9-2004",
+      "ref": "9-1998",
+      "ruling": "answer_stands",
+      "note": "cites 9-98 once as a see-also for a different reading of the rule on planes of motion, which the opinion then sets aside; its holding on separate ratings rests on its own reading of the rating schedule"
+    },
+    {
+      "doc": "3-2005",
+      "ref": "2-1996",
+      "ruling": "answer_stands",
+      "note": "cites 2-96 as one example of a requirement of the statute; the holding follows from the four statutory requirements the opinion sets out itself"
+    },
+    {
+      "doc": "5-2005",
+      "ref": "13-1997",
+      "ruling": "answer_stands",
+      "note": "lists 13-97 among earlier opinions on unemployability and says none addressed its question; the answer comes from the plain words of the regulations"
+    },
+    {
+      "doc": "2-2014",
+      "ref": "2-2004",
+      "ruling": "answer_stands",
+      "note": "reports 2-2004 as an earlier example; the holding rests on the current text of section 5103, the statute's words and the court's decision it quotes"
+    },
+    {
+      "doc": "2-2014",
+      "ref": "5-2004",
+      "ruling": "answer_stands",
+      "note": "reports 5-2004 as an earlier example and a caution; the holding rests on the current text of section 5103, the statute's words and the court's decision it quotes"
+    }
+  ],
+  "court_decisions": [
+    {
+      "case": "Comm'n",
+      "later": "11-1994",
+      "docs": ["3-1990"],
+      "ruling": "not_reported_as_changed",
+      "note": "'disapprove' is about Congress's silence; the earlier opinion cites Comm'n v. GTE Sylvania, another case"
+    },
+    {
+      "case": "Isaacs",
+      "later": "11-1994",
+      "docs": ["75-1991"],
+      "ruling": "not_reported_as_changed",
+      "note": "'Congress amended' is about section 210; Isaacs v. Bowen is quoted for a rule and is not reported changed"
+    },
+    {
+      "case": "Jensen",
+      "later": "38-1997",
+      "docs": ["15-1994"],
+      "ruling": "not_reported_as_changed",
+      "note": "reports Jensen v. Brown reversed; the earlier opinion cites Jensen v. Turnage, another case"
+    },
+    {
+      "case": "Smith",
+      "later": "10-2000",
+      "docs": ["15-1994"],
+      "ruling": "not_reported_as_changed",
+      "note": "the words 'withdraw' and the like are about education allowances; Smith is cited as authority"
+    },
+    {
+      "case": "Smith",
+      "later": "14-1995",
+      "docs": ["15-1994"],
+      "ruling": "not_reported_as_changed",
+      "note": "'overturn' is about what a regional office could do to Board decisions; Smith v. Brown is cited as authority"
+    }
+  ],
+  "topics": [
+    {
+      "later": "3-2019",
+      "phrase": "served in the Republic of Vietnam|territorial sea|deep.water|offshore|off the shore|Blue Water|foot.on.land|Procopio",
+      "report": {
+        "file": "2019_VAOPGCPREC3-2019.pdf",
+        "text": "Earlier this year, in Procopio v. Wilkie, the U.S. Court of Appeals for the Federal Circuit (Federal Circuit) reversed its precedent from over a decade earlier to hold that a veteran had \"served in the Republic of Vietnam\" if the veteran's only service was in the territorial sea of that country, instead of having set foot on land or navigated the inland waterways."
+      },
+      "docs": [
+        {
+          "doc": "8-2000",
+          "ruling": "not_relied_on",
+          "note": "mentions service in the Republic of Vietnam in passing, on a different question"
+        }
+      ]
+    },
+    {
+      "later": "5-1995",
+      "phrase": "(?:section|§)\\s?110\\b",
+      "report": {
+        "file": "1995_PRC05-95.pdf",
+        "text": "In O.G.C. Prec. 31-90, the General Counsel concluded that section 110 “protects against reduction only those ratings for compensation purposes which have been the foundation for the payment of awards for a period of at least 20 years.” The CVA rejected this conclusion in Salgado."
+      },
+      "docs": [
+        {
+          "doc": "8-1993",
+          "ruling": "not_relied_on",
+          "note": "is about protection of service connection under section 1159, not of ratings"
+        }
+      ]
+    },
+    {
+      "later": "4-2010",
+      "phrase": "clothing allowance",
+      "report": {
+        "file": "2010_Prec4_2010.pdf",
+        "text": "While Congress clearly sought to change the result of VAOPGCPREC 20-92 for policy reasons, the legislative history of Public Law 104-275 contains nothing to suggest that Congress disagreed with the General Counsel's conclusion in VAOPGCPREC 20-92 that the clothing allowance is not \"compensation\" for title 38 purposes."
+      },
+      "docs": [
+        {
+          "doc": "3-2005",
+          "ruling": "not_relied_on",
+          "note": "applies section 5313A and cites 16-97 for the reduction rule"
+        }
+      ]
+    }
+  ]
+}

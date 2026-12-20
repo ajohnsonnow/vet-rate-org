@@ -308,7 +308,7 @@ sources:
     refresh_cadence: quarterly
     fetcher: scripts/legal-ingestion/fetch-ogc.mjs
     shard_builder: scripts/dkb-sharding/build-ogc-shard.mjs
-    shard: null
+    shard: public/dkb-index/ogc/
     authority_tier: policy
     verified_status: content-verified
     last_verified: 2026-07-18
@@ -340,6 +340,38 @@ sources:
       (scripts/legal-ingestion/ogc-official-titles.json) and a fetched record
       only with PDF text (fetch-ogc.mjs --with-pdf-text). Rebuilding the shard
       needs that full-text crawl first.
+      2026-12-20: the shard was rebuilt from VA's own text. The index pages and
+      opinions downloaded on 2026-12-19 are read offline by
+      scripts/legal-ingestion/ogc-ingest.mjs into scripts/legal-ingestion/
+      ogc-source/ (437 opinions with full text, 5 with citation, title and link
+      only, 20 left out: 19 listed with quotes in ogc-status-table.json - 16
+      that VA's own notices mark withdrawn, overruled or superseded and 3 that a
+      later VA opinion says the court rejected or Congress meant to overturn -
+      and 11-1993, whose document cites a different opinion). The shard holds
+      only the 55 opinions named in ogc-keep-list.json (1989 to 2019); the
+      builder includes an opinion only if it is named there, so a new or
+      forgotten opinion is out by default. Read against current law in December
+      2026 with AI help; opinions found outdated or doubtful were left out,
+      some may have been missed, and no lawyer has reviewed the list.
+      build-ogc-shard.mjs builds 470 chunks from that data. It checks them
+      against our saved copy of VA's documents (ogc-source/text.jsonl,
+      downloaded 2026-12-19), not against VA's site, and refuses anything that
+      is not a run of VA's document text (its letterhead, routing, page-marker, page-header
+      and form-footer lines aside), a changed title or date, empty text, a
+      status or status code VA's words do not give, a note on the text that is
+      not ours, a changed vector text, a second chunk with the same id or a
+      fragment of a few words. Chunks that hold part of a table, or a page break
+      that mixed two columns, are withheld and the other chunks of that opinion
+      say so (tables are found from word positions in the PDF,
+      ogc-source/tables.json). One opinion on the list, 5-2014, carries VA's
+      words that VA amended it (the status table also holds 1-1999, which is not
+      on the list). ogc-crossref-review.json holds the
+      ruling on every listed opinion that cites an opinion left out or given a
+      status, on every court decision a later opinion reports changed and on the
+      subject of every rule a later opinion reports changed. The one scrambled
+      passage put back in VA's order is recorded with its reason in
+      ogc-hand-repairs.json (the opinion it belongs to is not on the list). The
+      fetcher above is unchanged and is not used by the rebuild.
 
   - id: bva
     name: Board of Veterans' Appeals — decisions (non-precedential)
