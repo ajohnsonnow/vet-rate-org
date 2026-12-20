@@ -733,11 +733,22 @@ const CRISIS_BODY_KEYS = new Set([
 // in multilingualTone.json for that language.
 function resolveCrisisText(keyData, key, language, crisisLanguage) {
   const own = keyData[crisisLanguage];
-  if (own) return own;
+  if (own) return { text: own, lang: crisisLanguage };
   const message = CRISIS_BODY_KEYS.has(key)
     ? multilingualTone.languages[crisisLanguage]?.crisis_message
     : undefined;
-  return message || keyData[language] || keyData.en || key;
+  if (message) return { text: message, lang: crisisLanguage };
+  if (keyData[language]) return { text: keyData[language], lang: language };
+  return { text: keyData.en || key, lang: "en" };
+}
+
+// The language code a crisisModal text is written in: the saved language when
+// the text exists in it, otherwise the one it falls back to. Marks the text so
+// a screen reader pronounces it in that language, not the page's.
+function crisisTextLanguage(key, language, crisisLanguage) {
+  const keyData = APP_TRANSLATIONS.crisisModal?.[key];
+  if (!keyData) return language;
+  return resolveCrisisText(keyData, key, language, crisisLanguage).lang;
 }
 
 function resolveTranslation(
@@ -775,7 +786,7 @@ function resolveTranslation(
   // Get translation for current language, fallback to English
   const result =
     section === "crisisModal"
-      ? resolveCrisisText(keyData, actualKey, language, crisisLanguage)
+      ? resolveCrisisText(keyData, actualKey, language, crisisLanguage).text
       : keyData[language] || keyData.en || actualKey;
 
   return interpolateParams(result, interpolationParams);
@@ -830,6 +841,28 @@ export const useLanguage = () => {
   return context;
 };
 
+// Get translation for a key
+// Supports both t('section', 'key') and t('section.key') formats
+// Also supports interpolation: t('section.key', { param: value })
+function useTranslators(language, crisisLanguage) {
+  const t = useCallback(
+    (sectionOrPath, keyOrParams, params) =>
+      resolveTranslation(
+        language,
+        crisisLanguage,
+        sectionOrPath,
+        keyOrParams,
+        params,
+      ),
+    [language, crisisLanguage],
+  );
+  const crisisTextLang = useCallback(
+    (key) => crisisTextLanguage(key, language, crisisLanguage),
+    [language, crisisLanguage],
+  );
+  return { t, crisisTextLang };
+}
+
 /**
  * LanguageProvider Component
  * Provides app-wide language switching
@@ -856,20 +889,7 @@ export const LanguageProvider = ({ children }) => {
     }
   }, []);
 
-  // Get translation for a key
-  // Supports both t('section', 'key') and t('section.key') formats
-  // Also supports interpolation: t('section.key', { param: value })
-  const t = useCallback(
-    (sectionOrPath, keyOrParams, params) =>
-      resolveTranslation(
-        language,
-        crisisLanguage,
-        sectionOrPath,
-        keyOrParams,
-        params,
-      ),
-    [language, crisisLanguage],
-  );
+  const { t, crisisTextLang } = useTranslators(language, crisisLanguage);
 
   // Get all translations for a section
   const getSection = useCallback(
@@ -910,6 +930,7 @@ export const LanguageProvider = ({ children }) => {
       crisisLanguage,
       setLanguage,
       t,
+      crisisTextLang,
       getSection,
       getCurrentLanguage,
       getAvailableLanguages,
@@ -921,6 +942,7 @@ export const LanguageProvider = ({ children }) => {
       crisisLanguage,
       setLanguage,
       t,
+      crisisTextLang,
       getSection,
       getCurrentLanguage,
       getAvailableLanguages,
