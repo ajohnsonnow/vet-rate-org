@@ -168,8 +168,8 @@ async function main() {
         official,
       ) === null,
   );
-  console.log(
-    `[ogc-shard] refused ${ogc.length - sourced.length} of ${ogc.length} corpus entries that are not VA's own text`,
+  process.stdout.write(
+    `[ogc-shard] refused ${ogc.length - sourced.length} of ${ogc.length} corpus entries that are not VA's own text\n`,
   );
   const backfillCount = sourced.filter((e) => !String(e.url || "").trim()).length;
   const corpusEntries = sourced.map((e) => corpusEntryToShardEntry(e, official));
@@ -210,10 +210,10 @@ async function main() {
   }
   const embed = args.embed === "stub" ? async (t) => stubEmbed(t) : await realEmbedder();
 
-  console.log(
+  process.stdout.write(
     `[ogc-shard] corpus: ${sourced.length} entries kept (${backfillCount} url-backfilled); ` +
       `fetched: ${fetchedRecordCount} records (${fetchedKeptCount} kept after de-dup) → ` +
-      `${path.relative(ROOT, outDir)}`,
+      `${path.relative(ROOT, outDir)}\n`,
   );
   const meta = await buildShard({
     source: SHARD_SOURCE,
