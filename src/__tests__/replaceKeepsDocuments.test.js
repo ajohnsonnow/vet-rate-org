@@ -229,3 +229,36 @@ describe("knowledge base entries that are only on this device", () => {
     expect(localStorage.getItem("vetrate_knowledge_base")).toBe(whole);
   });
 });
+
+describe("two conditions denied in one letter", () => {
+  it("both stay when the backup holds only one", async () => {
+    const denied = (...names) =>
+      base({
+        vaClaimsHistory: {
+          claims: names.map((name) => ({
+            claimNumber: null,
+            filedDate: null,
+            status: "denied",
+            decision: "denied",
+            decisionDate: "2021-03-04",
+            conditions: [name],
+            source: "letter.pdf",
+          })),
+        },
+      });
+    await seedStores(idb, {
+      ...STORES,
+      knowledge_base: [denied("Knee", "Back")],
+    });
+    const backup = file({ ...EMPTY, knowledge_base: [denied("Knee")] });
+    for (let time = 0; time < 2; time += 1) {
+      vi.resetModules();
+      api = await import("../utils/dataBackup");
+      const result = await replace(backup);
+      expect(
+        knowledge().vaClaimsHistory.claims.map((row) => row.conditions[0]),
+      ).toEqual(["Knee", "Back"]);
+      expect(result.stayed).toContain("Knowledge base entries (1)");
+    }
+  });
+});

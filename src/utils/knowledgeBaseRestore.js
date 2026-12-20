@@ -8,73 +8,101 @@
 
 import { fingerprint, isBlank, isRecord, isSameValue } from "./backupItems";
 
-// What makes an entry without an id the same one in both places. Details that
-// change over time (a rating, a status, a dose) are left out on purpose.
-const IDENTITY_FIELDS = [
-  "name",
-  "condition",
-  "conditionName",
-  "primaryCondition",
-  "secondaryCondition",
-  "code",
-  "title",
-  "fact",
-  "weakness",
-  "evidenceType",
-  "type",
-  "hazard",
-  "incident",
-  "claimNumber",
-  "eventType",
-  "description",
-  "reason",
-  "location",
-  "facility",
-  "provider",
-  "examiner",
-  "statedBy",
-  "date",
-  "startDate",
-  "serviceStartDate",
-  "admitDate",
-  "filedDate",
-  "appealDate",
-  "decisionDate",
-  "effectiveDate",
-];
+// The lists whose rows the app updates in place, and the fields that name one
+// row there: the app never keeps two rows with the same ones. `filled` must not
+// be empty. `settled` fields never change once they are known, so two rows that
+// disagree on one are two entries. In every other list a row never changes, so
+// only an equal row is the same entry.
+const UPDATED_ROWS = {
+  "medicalConditions.current": {
+    filled: ["name"],
+    settled: ["diagnosticCode", "icdCode"],
+  },
+  "serviceHistory.awards": { filled: ["name"], equal: ["date"] },
+  "serviceHistory.deployments": {
+    filled: ["location", "startDate"],
+    equal: ["operation"],
+    settled: ["endDate"],
+  },
+  "serviceHistory.servicePeriods": {
+    filled: ["serviceStartDate", "serviceEndDate"],
+    settled: ["branch", "component"],
+  },
+};
+
+// Only documents carry an id the app gave them. Elsewhere an id comes from a
+// model's answer, where every answer starts counting at 1.
+const HAS_APP_IDS = /^documentation\./;
 
 const plainText = (value) =>
-  String(value).trim().toLowerCase().replace(/\s+/g, " ");
+  String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
 
-const isFilled = (value) =>
-  typeof value === "number" || (typeof value === "string" && value !== "");
+// When a row was fetched does not make it another entry.
+const contents = (row) =>
+  fingerprint(isRecord(row) ? { ...row, importedAt: undefined } : row);
 
-function identity(row) {
-  if (!isRecord(row)) return fingerprint(row);
-  if (isFilled(row.id)) return `id ${row.id}`;
-  const parts = IDENTITY_FIELDS.filter((field) => isFilled(row[field])).map(
-    (field) => [field, plainText(row[field])],
+function nameOf(row, path) {
+  if (!isRecord(row)) return null;
+  if (HAS_APP_IDS.test(path)) return row.id ? String(row.id) : null;
+  const rule = UPDATED_ROWS[path];
+  if (!rule?.filled.every((field) => plainText(row[field]) !== "")) return null;
+  return JSON.stringify(
+    [...rule.filled, ...(rule.equal ?? [])].map((field) =>
+      plainText(row[field]),
+    ),
   );
-  return parts.length > 0 ? JSON.stringify(parts) : fingerprint(row);
 }
 
+// Rows by name, without the names a list uses more than once: those do not say
+// which row is meant.
+function rowsByName(rows, path) {
+  const byName = new Map();
+  const repeated = new Set();
+  for (const row of rows) {
+    const name = nameOf(row, path);
+    if (name === null) continue;
+    if (byName.has(name)) repeated.add(name);
+    byName.set(name, row);
+  }
+  for (const name of repeated) byName.delete(name);
+  return byName;
+}
+
+const disagree = (a, b, path) =>
+  (UPDATED_ROWS[path]?.settled ?? []).some((field) => {
+    const [mine, theirs] = [plainText(a[field]), plainText(b[field])];
+    return mine !== "" && theirs !== "" && mine !== theirs;
+  });
+
 // `count.stayed` collects how many of the device's entries the backup lacks.
-function combineLists(mine, theirs, count) {
-  const inBackup = new Set(theirs.map(identity));
-  const staying = mine.filter((row) => !inBackup.has(identity(row)));
+// Two rows that are not certainly the same entry both stay.
+function combineLists(mine, theirs, count, path) {
+  const inBackup = new Set(theirs.map(contents));
+  const theirsByName = rowsByName(theirs, path);
+  const mineByName = rowsByName(mine, path);
+  const isInBackup = (row) => {
+    if (inBackup.has(contents(row))) return true;
+    const name = nameOf(row, path);
+    const other = mineByName.has(name) ? theirsByName.get(name) : undefined;
+    return other !== undefined && !disagree(row, other, path);
+  };
+  const staying = mine.filter((row) => !isInBackup(row));
   count.stayed += staying.length;
   return [...theirs, ...staying];
 }
 
-function combine(mine, theirs, count) {
+function combine(mine, theirs, count, path = []) {
   if (Array.isArray(mine) && Array.isArray(theirs)) {
-    return combineLists(mine, theirs, count);
+    return combineLists(mine, theirs, count, path.join("."));
   }
   if (isRecord(mine) && isRecord(theirs)) {
     const value = { ...mine };
     for (const [key, theirValue] of Object.entries(theirs)) {
       value[key] = Object.hasOwn(mine, key)
-        ? combine(mine[key], theirValue, count)
+        ? combine(mine[key], theirValue, count, [...path, key])
         : theirValue;
     }
     return value;
@@ -82,6 +110,18 @@ function combine(mine, theirs, count) {
   const isOtherKind = typeof mine === "object" || typeof theirs === "object";
   if (isBlank(theirs) || (isOtherKind && !isBlank(mine))) return mine;
   return theirs;
+}
+
+// The app brings old entries up to date once and then sets a "migrated..."
+// mark. With old entries from either side the mark must not stand, or they
+// would never be brought up to date.
+function openMigrations(value, mine, theirs) {
+  const metadata = { ...value.metadata };
+  for (const key of Object.keys(metadata)) {
+    const isDone = mine.metadata?.[key] && theirs.metadata?.[key];
+    if (key.startsWith("migrated") && !isDone) delete metadata[key];
+  }
+  return { ...value, metadata };
 }
 
 // The app numbers the documents of each kind in upload order and marks the
@@ -131,8 +171,9 @@ export function combineKnowledgeBases(mine, theirs) {
     const other = theirById.get(String(row.id));
     theirById.delete(String(row.id));
     if (!other) return row;
-    const combined = isBlank(row) ? other : combine(row, other, count);
-    return matchDocumentList(combined, other);
+    if (isBlank(row)) return matchDocumentList(other, other);
+    const combined = combine(row, other, count);
+    return matchDocumentList(openMigrations(combined, row, other), other);
   });
   value.push(...theirById.values());
   return { value, changed: !isSameValue(mine, value), stayed: count.stayed };
