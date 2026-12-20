@@ -15,6 +15,7 @@ import { getTotalToolCount } from "../data/toolkitData";
 import { PROJECT_STATS } from "../data/projectStats";
 import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
 import { getReachable, handleReachTab, topDialog } from "../hooks/useFocusTrap";
+import { keepTourPopoverClear } from "../utils/tourPlacement";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
 
@@ -52,7 +53,7 @@ const tourStyles = `
     max-width: 400px !important;
     z-index: 100001 !important;
     padding: 20px !important;
-    max-height: calc(100dvh - 8rem - 2 * env(safe-area-inset-top, 0px)) !important;
+    max-height: calc(100dvh - 6rem - 2 * env(safe-area-inset-top, 0px)) !important;
     display: flex !important;
     flex-direction: column !important;
   }
@@ -576,7 +577,9 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
     window.addEventListener("keydown", ignoreEscape, true);
     window.addEventListener("keydown", tabThroughSafetyControls, true);
     window.addEventListener("keyup", ignoreEscape, true);
+    const stopKeepingClear = keepTourPopoverClear();
     return () => {
+      stopKeepingClear();
       window.removeEventListener("keydown", ignoreEscape, true);
       window.removeEventListener("keydown", tabThroughSafetyControls, true);
       window.removeEventListener("keyup", ignoreEscape, true);
