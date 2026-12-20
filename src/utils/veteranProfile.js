@@ -2958,6 +2958,79 @@ function _initialFieldSourceDocument(incoming) {
   return fieldSourceDocument;
 }
 
+function _buildIncomingServicePeriod(periodData, options) {
+  const incoming = {
+    ...periodData,
+    sourceDocument: options.sourceDocument || periodData.sourceDocument || "",
+    confidence:
+      typeof options.confidence === "number"
+        ? options.confidence
+        : (periodData.confidence ?? null),
+    incomplete: !(periodData.serviceStartDate && periodData.serviceEndDate),
+  };
+  // ADR-007 §2.2: ingest can never claim provenance 'veteran', and never
+  // arrives with a corrections layer of its own - only
+  // setServiceEntryDate/updateServicePeriod/addServicePeriod/the
+  // migration ever write those.
+  delete incoming.startDateCorrection;
+  if (incoming.serviceStartDateSource === "veteran") {
+    delete incoming.serviceStartDateSource;
+  }
+  return incoming;
+}
+
+function _appendNewServicePeriod(history, incoming, options) {
+  const newPeriod = {
+    id: `period_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+    userEdited: false,
+    ...incoming,
+    serviceStartDateSource: incoming.serviceStartDate
+      ? _incomingStartSource(incoming, options)
+      : null,
+    startDateCorrection: null,
+    sources: incoming.sourceDocument
+      ? [
+          {
+            sourceDocument: incoming.sourceDocument,
+            formType: incoming.formType || "",
+          },
+        ]
+      : [],
+    fieldSourceDocument: _initialFieldSourceDocument(incoming),
+  };
+  history.servicePeriods.push(newPeriod);
+  // N9b: this document just produced a genuinely NEW period - persist
+  // that count now, at save time, rather than ever recomputing it from
+  // current state (see _hasProvenLink).
+  if (incoming.sourceDocument) {
+    history.documentPeriodCounts = {
+      ...history.documentPeriodCounts,
+      [incoming.sourceDocument]:
+        (history.documentPeriodCounts?.[incoming.sourceDocument] || 0) + 1,
+    };
+  }
+  _absorbUnmatchedRecords(history);
+  saveServiceHistory(history);
+  return newPeriod.id;
+}
+
+/**
+ * Add an imported period as a new period, without looking for a saved period
+ * it might merge into. The caller (the import review) has already asked the
+ * veteran what to do about any saved period that resembles it.
+ * @returns {string|null} The new period's id, or null on error.
+ */
+export const addImportedServicePeriod = (periodData, options = {}) => {
+  try {
+    const history = getServiceHistory();
+    const incoming = _buildIncomingServicePeriod(periodData, options);
+    return _appendNewServicePeriod(history, incoming, options);
+  } catch (error) {
+    console.error("Error adding imported service period:", error);
+    return null;
+  }
+};
+
 /**
  * Ingest-side upsert: merge a document-derived period into the canonical
  * array by (serviceStartDate, serviceEndDate) identity. Never overwrites a
@@ -2974,24 +3047,7 @@ export const upsertServicePeriod = (periodData, options = {}) => {
   try {
     const history = getServiceHistory();
     const periods = history.servicePeriods;
-
-    const incoming = {
-      ...periodData,
-      sourceDocument: options.sourceDocument || periodData.sourceDocument || "",
-      confidence:
-        typeof options.confidence === "number"
-          ? options.confidence
-          : (periodData.confidence ?? null),
-      incomplete: !(periodData.serviceStartDate && periodData.serviceEndDate),
-    };
-    // ADR-007 §2.2: ingest can never claim provenance 'veteran', and never
-    // arrives with a corrections layer of its own - only
-    // setServiceEntryDate/updateServicePeriod/addServicePeriod/the
-    // migration ever write those.
-    delete incoming.startDateCorrection;
-    if (incoming.serviceStartDateSource === "veteran") {
-      delete incoming.serviceStartDateSource;
-    }
+    const incoming = _buildIncomingServicePeriod(periodData, options);
 
     const {
       index: existingIndex,
@@ -3007,39 +3063,7 @@ export const upsertServicePeriod = (periodData, options = {}) => {
     if (unmatched) return _upsertUnmatchedRecord(history, incoming);
 
     if (existingIndex === -1) {
-      const newPeriod = {
-        id: `period_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        userEdited: false,
-        ...incoming,
-        serviceStartDateSource: incoming.serviceStartDate
-          ? _incomingStartSource(incoming, options)
-          : null,
-        startDateCorrection: null,
-        sources: incoming.sourceDocument
-          ? [
-              {
-                sourceDocument: incoming.sourceDocument,
-                formType: incoming.formType || "",
-              },
-            ]
-          : [],
-        fieldSourceDocument: _initialFieldSourceDocument(incoming),
-      };
-      periods.push(newPeriod);
-      history.servicePeriods = periods;
-      // N9b: this document just produced a genuinely NEW period - persist
-      // that count now, at save time, rather than ever recomputing it from
-      // current state (see _hasProvenLink).
-      if (incoming.sourceDocument) {
-        history.documentPeriodCounts = {
-          ...history.documentPeriodCounts,
-          [incoming.sourceDocument]:
-            (history.documentPeriodCounts?.[incoming.sourceDocument] || 0) + 1,
-        };
-      }
-      _absorbUnmatchedRecords(history);
-      saveServiceHistory(history);
-      return newPeriod.id;
+      return _appendNewServicePeriod(history, incoming, options);
     }
 
     const existing = periods[existingIndex];
@@ -3139,27 +3163,6 @@ export const updateServicePeriod = (periodId, updates) => {
     return saveServiceHistory(history, { supersededValue });
   } catch (error) {
     console.error("Error updating service period:", error);
-    return false;
-  }
-};
-
-/**
- * Set only the end date of a saved period, for a date the veteran ticked in
- * a review and so confirmed. An import's own merge never moves an end date
- * (only the code sheet's authoritative option does), and this leaves the
- * period's other fields and its userEdited flag alone.
- * @returns {boolean} Success status
- */
-export const setServicePeriodEndDate = (periodId, endDate) => {
-  try {
-    const history = getServiceHistory();
-    const period = history.servicePeriods.find((p) => p.id === periodId);
-    if (!period) return false;
-    period.serviceEndDate = endDate;
-    period.incomplete = !(period.serviceStartDate && period.serviceEndDate);
-    return saveServiceHistory(history);
-  } catch (error) {
-    console.error("Error setting service period end date:", error);
     return false;
   }
 };
@@ -4828,6 +4831,7 @@ export default {
   getServicePeriods,
   getUnmatchedServiceRecords,
   upsertServicePeriod,
+  addImportedServicePeriod,
   addServicePeriod,
   updateServicePeriod,
   removeServicePeriod,

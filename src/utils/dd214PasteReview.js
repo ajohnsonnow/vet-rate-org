@@ -17,7 +17,8 @@ import {
   getVeteranProfile,
   saveDD214Data,
 } from "./veteranProfile";
-import { upsertConfirmedServicePeriod } from "./servicePeriodImport";
+import { reviewTourChoice, saveReviewedTour } from "./servicePeriodImport";
+import { PASTED_TEXT_SOURCE } from "./tourReview";
 
 const FIELD_TYPES = {
   branch: "string",
@@ -290,22 +291,27 @@ function checkTypedDates(fields) {
   return { values, problems };
 }
 
-function writeRows(fields, awards, review) {
+function pasteTour(fields) {
+  return {
+    start: fields.entryDate,
+    end: fields.separationDate,
+    branch: fields.branch,
+    characterOfService: fields.characterOfService,
+    sourceDocument: PASTED_TEXT_SOURCE,
+  };
+}
+
+function writeRows(fields, awards, review, choice) {
   let failed = false;
   let notice = null;
   const period = buildPeriod(fields, review);
   if (period) {
-    const { id, notice: mergeNotice } = upsertConfirmedServicePeriod(period, {
-      sourceDocument: "Pasted DD214 Text",
+    const saved = saveReviewedTour(pasteTour(fields), period, choice, {
+      sourceDocument: PASTED_TEXT_SOURCE,
       confidence: 0.4,
     });
-    const history = getServiceHistory();
-    const stored = [
-      ...history.servicePeriods,
-      ...(history.unmatchedServiceRecords || []),
-    ];
-    if (!id || !stored.some((p) => p.id === id)) failed = true;
-    else notice = mergeNotice;
+    if (saved.ok) notice = saved.notice;
+    else failed = true;
   }
   const dd214Saved = saveDD214Data({
     ...fields,
@@ -324,30 +330,38 @@ function writeRows(fields, awards, review) {
 
 /**
  * Save only the rows the veteran ticked. Nothing is written when no row was
- * ticked or when a ticked date cannot be read: the result then names the row
- * (problems) so the review can show it beside the field. A write that did
- * not take is read back and reported in message, never as a success. The
- * pasted text itself is never stored: it can hold an identifier the veteran
- * chose not to save.
- * @returns {{ok: boolean, problems: Object<string,string>, message: string|null, notice: string|null}}
+ * ticked, when a ticked date cannot be read (the result then names the row in
+ * problems, so the review can show it beside the field), or when a saved tour
+ * resembles the pasted one and the veteran has not yet chosen what to do
+ * (tourProblem). A saved tour is changed only by the choice "update", and a
+ * write that did not take is read back and reported in message, never as a
+ * success. The pasted text itself is never stored: it can hold an identifier
+ * the veteran chose not to save.
+ * @param {Object} ticked
+ * @param {Object} review
+ * @param {{action: "update"|"add", periodId?: string}|null} [choice]
+ * @returns {{ok: boolean, problems: Object<string,string>, message: string|null, tourProblem: string|null, notice: string|null}}
  */
-export function savePastedDD214Selection(ticked, review) {
+export function savePastedDD214Selection(ticked, review, choice = null) {
+  const refused = (extra) => ({
+    ok: false,
+    problems: {},
+    message: null,
+    tourProblem: null,
+    notice: null,
+    ...extra,
+  });
   const { awards = [], ...typed } = onlyReadValues(ticked);
   if (Object.keys(typed).length === 0 && awards.length === 0) {
-    return { ok: false, problems: {}, message: null, notice: null };
+    return refused({});
   }
   const { values: fields, problems } = checkTypedDates(typed);
-  if (Object.keys(problems).length > 0) {
-    return { ok: false, problems, message: null, notice: null };
+  if (Object.keys(problems).length > 0) return refused({ problems });
+  if (buildPeriod(fields, review)) {
+    const { problem } = reviewTourChoice(pasteTour(fields), choice);
+    if (problem) return refused({ tourProblem: problem });
   }
-  const { failed, notice } = writeRows(fields, awards, review);
-  if (failed) {
-    return {
-      ok: false,
-      problems: {},
-      message: SAVE_FAILED_MESSAGE,
-      notice: null,
-    };
-  }
-  return { ok: true, problems: {}, message: null, notice };
+  const { failed, notice } = writeRows(fields, awards, review, choice);
+  if (failed) return refused({ message: SAVE_FAILED_MESSAGE });
+  return { ...refused({}), ok: true, notice };
 }

@@ -7,8 +7,16 @@
  * Prevents accidental overwriting of existing information
  */
 
-import { createContext, useContext, useState, useEffect, useId } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import TourChoicePanel, { TourAlreadySaved } from "./TourChoicePanel";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import { useOptionalLanguage } from "../contexts/LanguageContext";
 import { isSameCalendarDay } from "../utils/serviceEntryDate";
@@ -22,6 +30,11 @@ import {
   MODEL_LIST_FIELDS,
   MODEL_TEXT_FIELDS,
 } from "../utils/dd214ModelOutputGuards";
+import {
+  planIncomingTour,
+  problemWithChoice,
+  readTourDate,
+} from "../utils/tourReview";
 
 // Field labels for display
 const fieldLabels = {
@@ -622,6 +635,8 @@ const FieldRow = ({
           {problem && (
             <p
               role="alert"
+              tabIndex={-1}
+              data-import-problem="true"
               className="mt-2 text-sm font-medium text-red-700 dark:text-red-300"
               data-testid="import-row-problem"
             >
@@ -933,6 +948,183 @@ function useRowProblems(problems) {
   };
 }
 
+const TourReviewSection = ({ tourReview }) => {
+  const { plan } = tourReview;
+  if (plan?.kind === "skip") return <TourAlreadySaved plan={plan} />;
+  if (plan?.kind !== "ask") return null;
+  return (
+    <TourChoicePanel
+      plan={plan}
+      choice={tourReview.choice}
+      onChoose={tourReview.choose}
+      problem={tourReview.problem}
+    />
+  );
+};
+
+// The service period the ticked rows would save, as the tour review reads it.
+function incomingTourFrom(setup, editableData, selectedFields) {
+  const picked = (key) =>
+    selectedFields[key] && _hasImportableValue(editableData[key])
+      ? editableData[key]
+      : undefined;
+  return {
+    start: readTourDate(picked(setup.startKey)) || undefined,
+    end: readTourDate(picked(setup.endKey)) || undefined,
+    branch: picked("branch"),
+    characterOfService: picked("characterOfService"),
+    sourceDocument: setup.sourceDocument,
+  };
+}
+
+// What the veteran decided about a saved tour that resembles the incoming
+// one. The choice belongs to the exact set of saved tours it was made for;
+// when the ticks change which tours resemble, it starts over, unchosen.
+function useTourReview({
+  tourSetup,
+  savedTours,
+  editableData,
+  selectedFields,
+  tourProblem,
+}) {
+  const [decision, setDecision] = useState({ signature: "", choice: null });
+  const [localProblem, setLocalProblem] = useState(null);
+  if (!tourSetup) return { plan: null };
+  const tour = incomingTourFrom(tourSetup, editableData, selectedFields);
+  const plan = planIncomingTour(tour, savedTours || []);
+  const signature = `${plan.kind}:${(plan.candidates || []).map((p) => p.id).join(",")}`;
+  const choice = decision.signature === signature ? decision.choice : null;
+  return {
+    plan,
+    tour,
+    choice,
+    choose: (next) => {
+      setLocalProblem(null);
+      setDecision({ signature, choice: next });
+    },
+    problem: localProblem || tourProblem || null,
+    check: () => {
+      const problem = problemWithChoice(plan, choice, tour, savedTours || []);
+      setLocalProblem(problem);
+      return problem;
+    },
+  };
+}
+
+// A message about a value that was refused is moved into view and given
+// focus, so it is seen on a phone as well as on a wide screen.
+function useShowFirstProblem(contentRef, key) {
+  useEffect(() => {
+    const first = contentRef.current?.querySelector("[data-import-problem]");
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    first.scrollIntoView?.({ block: "center" });
+  }, [contentRef, key]);
+}
+
+// Confirming sends what is ticked. When a saved tour resembles the one being
+// imported, it also needs the veteran's choice, and a missing or impossible
+// choice stops here with its message beside the choice.
+function useConfirmHandler({
+  extractedData,
+  editableData,
+  selectedFields,
+  tourReview,
+  resetEdited,
+  onConfirm,
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const handleConfirm = () => {
+    resetEdited();
+    const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
+      selectedFields,
+      editableData,
+      extractedData,
+    );
+    if (Object.keys(fieldsToImport).length === 0) return;
+    setAttempt((n) => n + 1);
+    const asking = tourReview.plan?.kind === "ask";
+    if (asking && tourReview.check()) return;
+    onConfirm(fieldsToImport, {
+      ...meta,
+      tourChoice: asking ? tourReview.choice : null,
+    });
+  };
+  return { attempt, handleConfirm };
+}
+
+function useImportRows(extractedData, currentProfile, fieldSources, problems) {
+  const { editableData, setEditableData, selectedFields, setSelectedFields } =
+    useEditableProfileData(extractedData, currentProfile, fieldSources);
+  const {
+    handleFieldChange,
+    handleFieldToggle,
+    handleSelectAll,
+    handleSelectNone,
+  } = fieldHandlers(editableData, setEditableData, setSelectedFields);
+  const { shownProblems, markEdited, resetEdited } = useRowProblems(problems);
+  const handleEdit = (field, value) => {
+    markEdited(field);
+    handleFieldChange(field, value);
+  };
+  return {
+    editableData,
+    selectedFields,
+    shownProblems,
+    resetEdited,
+    handleEdit,
+    handleFieldToggle,
+    handleSelectAll,
+    handleSelectNone,
+  };
+}
+
+function useReviewConfirm({
+  tourSetup,
+  savedTours,
+  tourProblem,
+  extractedData,
+  editableData,
+  selectedFields,
+  shownProblems,
+  resetEdited,
+  onConfirm,
+}) {
+  const tourReview = useTourReview({
+    tourSetup,
+    savedTours,
+    editableData,
+    selectedFields,
+    tourProblem,
+  });
+  const contentRef = useRef(null);
+  const { attempt, handleConfirm } = useConfirmHandler({
+    extractedData,
+    editableData,
+    selectedFields,
+    tourReview,
+    resetEdited,
+    onConfirm,
+  });
+  useShowFirstProblem(
+    contentRef,
+    `${attempt}|${JSON.stringify(shownProblems)}|${tourReview.problem || ""}`,
+  );
+  return { tourReview, contentRef, handleConfirm };
+}
+
+const ImportBody = ({
+  contentRef,
+  tourReview,
+  categories,
+  ...sectionProps
+}) => (
+  <div ref={contentRef}>
+    <TourReviewSection tourReview={tourReview} />
+    <CategorySections categories={categories} {...sectionProps} />
+  </div>
+);
+
 /**
  * Profile Import Confirmation Modal
  * Shows extracted data with side-by-side comparison and selective import
@@ -945,35 +1137,27 @@ const ProfileImportConfirmModal = ({
   wording = "file",
   problems,
   message,
+  tourSetup,
+  savedTours,
+  tourProblem,
   onConfirm,
   onCancel,
 }) => {
-  const { editableData, setEditableData, selectedFields, setSelectedFields } =
-    useEditableProfileData(extractedData, currentProfile, fieldSources);
-
-  const {
-    handleFieldChange,
-    handleFieldToggle,
-    handleSelectAll,
-    handleSelectNone,
-  } = fieldHandlers(editableData, setEditableData, setSelectedFields);
-
-  const { shownProblems, markEdited, resetEdited } = useRowProblems(problems);
-  const handleEdit = (field, value) => {
-    markEdited(field);
-    handleFieldChange(field, value);
-  };
-
-  const handleConfirm = () => {
-    resetEdited();
-    const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
-      selectedFields,
-      editableData,
-      extractedData,
-    );
-    if (Object.keys(fieldsToImport).length === 0) return;
-    onConfirm(fieldsToImport, meta);
-  };
+  const rows = useImportRows(
+    extractedData,
+    currentProfile,
+    fieldSources,
+    problems,
+  );
+  const { editableData, selectedFields, shownProblems } = rows;
+  const { tourReview, contentRef, handleConfirm } = useReviewConfirm({
+    tourSetup,
+    savedTours,
+    tourProblem,
+    extractedData,
+    onConfirm,
+    ...rows,
+  });
 
   const categories = categorizeFields(editableData);
   const selectedCount = Object.values(selectedFields).filter(Boolean).length;
@@ -1002,12 +1186,14 @@ const ProfileImportConfirmModal = ({
             selectedCount={selectedCount}
             totalCount={totalCount}
             sourceCounts={sourceCounts}
-            onSelectAll={handleSelectAll}
-            onSelectNone={handleSelectNone}
+            onSelectAll={rows.handleSelectAll}
+            onSelectNone={rows.handleSelectNone}
           />
         }
       >
-        <CategorySections
+        <ImportBody
+          contentRef={contentRef}
+          tourReview={tourReview}
           categories={categories}
           currentProfile={currentProfile}
           editableData={editableData}
@@ -1015,8 +1201,8 @@ const ProfileImportConfirmModal = ({
           fieldSources={fieldSources}
           fullLists={fullLists}
           problems={shownProblems}
-          onToggle={handleFieldToggle}
-          onChange={handleEdit}
+          onToggle={rows.handleFieldToggle}
+          onChange={rows.handleEdit}
         />
       </ResponsiveModal>
     </ImportWordingContext.Provider>

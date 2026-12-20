@@ -130,6 +130,7 @@ import {
   savePastedDD214Selection,
   NOTHING_READ_MESSAGE,
 } from "../utils/dd214PasteReview";
+import { PASTED_TEXT_SOURCE } from "../utils/tourReview";
 import { getDocumentTypeLabel } from "../utils/documentClassifier";
 import {
   deriveCombatService,
@@ -3124,7 +3125,58 @@ function _withCurrentValues(review) {
       ...getVeteranProfile(),
       ...(getServiceHistory().dd214Data || {}),
     },
+    savedTours: getServiceHistory().servicePeriods,
   };
+}
+
+const PASTE_TOUR_SETUP = {
+  startKey: "entryDate",
+  endKey: "separationDate",
+  sourceDocument: PASTED_TEXT_SOURCE,
+};
+
+function PasteOutcomeNotice({ outcome, onDismiss }) {
+  if (!outcome) return null;
+  return (
+    <div
+      role="status"
+      data-testid="dd214-paste-outcome"
+      className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-green-700 dark:bg-green-900/30 dark:text-green-100"
+    >
+      <p className="min-w-0">
+        {outcome.notice
+          ? `Saved. ${outcome.notice}`
+          : "Saved. The service details you ticked were saved."}
+      </p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="min-h-[44px] shrink-0 px-3 font-medium underline"
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
+function DD214PasteReviewModal({ pasteReview, onConfirm, onCancel }) {
+  if (!pasteReview) return null;
+  return (
+    <ProfileImportConfirmModal
+      extractedData={pasteReview.extractedData}
+      fieldSources={pasteReview.fieldSources}
+      fullLists={{}}
+      currentProfile={pasteReview.currentValues}
+      problems={pasteReview.problems}
+      message={pasteReview.message}
+      tourSetup={PASTE_TOUR_SETUP}
+      savedTours={pasteReview.savedTours}
+      tourProblem={pasteReview.tourProblem}
+      wording="paste"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
 }
 
 function DD214Section({
@@ -3142,6 +3194,8 @@ function DD214Section({
   setDD214Text,
   handleProcessDD214,
   pasteReview,
+  pasteOutcome,
+  setPasteOutcome,
   handleConfirmPasteReview,
   handleCancelPasteReview,
   isProcessingDD214,
@@ -3151,19 +3205,15 @@ function DD214Section({
 }) {
   return (
     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
-      {pasteReview && (
-        <ProfileImportConfirmModal
-          extractedData={pasteReview.extractedData}
-          fieldSources={pasteReview.fieldSources}
-          fullLists={{}}
-          currentProfile={pasteReview.currentValues}
-          problems={pasteReview.problems}
-          message={pasteReview.message}
-          wording="paste"
-          onConfirm={handleConfirmPasteReview}
-          onCancel={handleCancelPasteReview}
-        />
-      )}
+      <DD214PasteReviewModal
+        pasteReview={pasteReview}
+        onConfirm={handleConfirmPasteReview}
+        onCancel={handleCancelPasteReview}
+      />
+      <PasteOutcomeNotice
+        outcome={pasteOutcome}
+        onDismiss={() => setPasteOutcome(null)}
+      />
       <DD214SectionHeader
         aiStatus={aiStatus}
         showDD214Processor={showDD214Processor}
@@ -6360,6 +6410,7 @@ function useMyPacketServiceHistoryState() {
   });
   const [dd214Text, setDD214Text] = useState("");
   const [pasteReview, setPasteReview] = useState(null);
+  const [pasteOutcome, setPasteOutcome] = useState(null);
   const [isProcessingDD214, setIsProcessingDD214] = useState(false);
   const [aiStatus, setAIStatus] = useState({ anyAvailable: false });
   const [isDraggingDD214, setIsDraggingDD214] = useState(false);
@@ -6384,6 +6435,8 @@ function useMyPacketServiceHistoryState() {
     setDD214Text,
     pasteReview,
     setPasteReview,
+    pasteOutcome,
+    setPasteOutcome,
     isProcessingDD214,
     setIsProcessingDD214,
     aiStatus,
@@ -6551,6 +6604,7 @@ function _buildPacketServiceHistoryHandlers(ctx) {
     aiStatus,
     pasteReview,
     setPasteReview,
+    setPasteOutcome,
     setIsProcessingDD214,
     setDD214Text,
     setShowDD214Processor,
@@ -6578,16 +6632,20 @@ function _buildPacketServiceHistoryHandlers(ctx) {
       setPasteReview,
     });
   };
-  const handleConfirmPasteReview = (ticked) => {
-    const { ok, problems, message } = savePastedDD214Selection(
-      ticked,
-      pasteReview,
-    );
+  const handleConfirmPasteReview = (ticked, meta = {}) => {
+    const { ok, problems, message, tourProblem, notice } =
+      savePastedDD214Selection(ticked, pasteReview, meta.tourChoice);
     if (!ok) {
-      setPasteReview((review) => ({ ...review, problems, message }));
+      setPasteReview((review) => ({
+        ...review,
+        problems,
+        message,
+        tourProblem,
+      }));
       return;
     }
     setPasteReview(null);
+    setPasteOutcome({ notice });
     loadServiceHistory();
     setDD214Text("");
     setShowDD214Processor(false);

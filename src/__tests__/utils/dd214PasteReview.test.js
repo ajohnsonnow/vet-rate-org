@@ -360,52 +360,73 @@ describe("pasting again with a corrected date", () => {
       { entryDate: "2004-06-01", separationDate: "2010-05-28" },
       review(),
     );
+  const again = (end, choice) =>
+    savePastedDD214Selection(
+      { entryDate: "2004-06-01", separationDate: end },
+      review(),
+      choice,
+    );
 
-  it("says nothing the first time or when nothing changed", () => {
-    expect(first().notice).toBeNull();
-    expect(
-      savePastedDD214Selection(
-        { entryDate: "2004-06-01", separationDate: "2010-05-28" },
-        review(),
-      ).notice,
-    ).toBeNull();
+  it("says nothing the first time", () => {
+    const result = first();
+    expect(result.ok).toBe(true);
+    expect(result.notice).toBeNull();
+  });
+
+  it("skips an identical tour and says it was not added again", () => {
+    first();
+    const result = again("2010-05-28");
+    expect(result.ok).toBe(true);
+    expect(result.notice).toMatch(/already saved, so it was not added again/i);
     expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
   });
 
-  it("updates the saved end date and says so", () => {
+  it("changes nothing and asks when the end date differs and no choice was made", () => {
     first();
-    const result = savePastedDD214Selection(
-      { entryDate: "2004-06-01", separationDate: "2010-05-31" },
-      review(),
-    );
+    const result = again("2010-05-31");
+    expect(result.ok).toBe(false);
+    expect(result.tourProblem).toMatch(/choose what to do/i);
+    expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
+  });
+
+  it("updates the saved tour only when the veteran chose to, and says so", () => {
+    first();
+    const [period] = getServiceHistory().servicePeriods;
+    const result = again("2010-05-31", {
+      action: "update",
+      periodId: period.id,
+    });
     expect(result.ok).toBe(true);
     expect(periods()).toEqual([["2004-06-01", "2010-05-31"]]);
     expect(saved().separationDate).toBe("2010-05-31");
-    expect(result.notice).toMatch(/end date.*May 28, 2010.*May 31, 2010/);
+    expect(result.notice).toMatch(/was updated.*May 28, 2010.*May 31, 2010/);
   });
 
-  it("does not change a period the veteran edited by hand, and says that", () => {
+  it("asks before touching a tour the veteran edited by hand", () => {
     first();
     const [period] = getServiceHistory().servicePeriods;
     updateServicePeriod(period.id, { notes: "edited by me" });
-    const result = savePastedDD214Selection(
-      { entryDate: "2004-06-01", separationDate: "2010-05-31" },
-      review(),
-    );
+    expect(again("2010-05-31").tourProblem).toMatch(/choose what to do/i);
     expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
-    expect(result.notice).toMatch(/you edited.*not changed/i);
   });
 
-  it("adds a second period when the start date differs, and says a new one was added", () => {
+  it("adds a second tour, and says so, when the veteran chose to add one", () => {
     first();
-    const result = savePastedDD214Selection(
-      { entryDate: "2004-08-01", separationDate: "2010-05-28" },
-      review(),
-    );
+    const result = again("2010-05-31", { action: "add" });
     expect(periods()).toHaveLength(2);
     expect(result.notice).toMatch(/new service period was added/i);
-    expect(result.notice).toMatch(/August 1, 2004/);
-    expect(result.notice).toMatch(/remove the old one/i);
+    expect(result.notice).toMatch(/May 31, 2010/);
+  });
+
+  it("adds a second tour without asking when nothing saved resembles it", () => {
+    first();
+    const result = savePastedDD214Selection(
+      { entryDate: "2014-08-01", separationDate: "2018-05-28" },
+      review(),
+    );
+    expect(result.ok).toBe(true);
+    expect(periods()).toHaveLength(2);
+    expect(result.notice).toMatch(/new service period was added/i);
   });
 });
 
