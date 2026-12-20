@@ -191,6 +191,7 @@ nav:
       - settings/index.md
       - Display Mode: settings/display-mode.md
       - Accessibility Options: settings/accessibility-options.md
+      - Full Source Library Search: settings/full-source-search.md
       - Data Management: settings/data-management.md
   - Privacy & Security:
       - privacy/index.md
