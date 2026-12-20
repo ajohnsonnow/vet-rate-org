@@ -18,7 +18,7 @@ The easiest way to reach us:
 _The form opens your email app with your message ready, addressed to the team. Nothing is sent until you press Send there._
 
 !!! info "It Opens Your Email Client"
-"Open email" doesn't submit to a server - it opens a `mailto:` link in your default email app with your name, email, and message already filled in, and you press **Send** there from your own inbox. If you don't have a default email app configured, use **Copy message** and paste it into an email to Anth@StructuredForGrowth.com.
+"Open email" doesn't submit to a server - it opens a `mailto:` link in your default email app with your name, email, and message already filled in, and you press **Send** there from your own inbox. If you don't have a default email app configured, use **Copy message** and paste it into an email to <Anth@StructuredForGrowth.com>.
 
 ### Bug Squasher
 

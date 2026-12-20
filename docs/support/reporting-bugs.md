@@ -78,7 +78,7 @@ Describe what happened in your own words (minimum 10 characters). Browser, devic
 
 ### Step 3: Review & Email
 
-Review the subject line and the full text of the report, then click **"Open email"**. Your email app opens with the report ready - press **Send** there to finish. If no email app opens, click **Copy message** and paste it into an email to Anth@StructuredForGrowth.com.
+Review the subject line and the full text of the report, then click **"Open email"**. Your email app opens with the report ready - press **Send** there to finish. If no email app opens, click **Copy message** and paste it into an email to <Anth@StructuredForGrowth.com>.
 
 ### Example Description
 
