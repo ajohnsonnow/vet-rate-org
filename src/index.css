@@ -64,8 +64,18 @@ input[type="submit"] {
    decided by the dock's own width in rem, so larger text drops things sooner:
    the call label shortens, then the chat link, then the text link, go.
    The call link stays at every width. */
+.first-run-dock-frame {
+  container: dockframe / inline-size;
+}
 .first-run-dock {
   container-type: inline-size;
+}
+@container dockframe (max-width: 9.99rem) {
+  .first-run-dock {
+    left: max(0.75rem, env(safe-area-inset-left)) !important;
+    right: max(0.75rem, env(safe-area-inset-right)) !important;
+    top: calc(max(0.75rem, env(safe-area-inset-top)) + 2.25rem) !important;
+  }
 }
 .first-run-dock-full,
 .first-run-dock-short,

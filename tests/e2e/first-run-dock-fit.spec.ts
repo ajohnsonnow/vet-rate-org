@@ -10,14 +10,30 @@ const APP_VERSION: string = JSON.parse(
   readFileSync("package.json", "utf-8"),
 ).version;
 
-async function openWhatsNew(page: Page, textScale: number): Promise<void> {
-  await page.addInitScript(() => {
+async function openWhatsNew(
+  page: Page,
+  textScale: number,
+  rtl = false,
+): Promise<void> {
+  await page.addInitScript((forceRtl) => {
     localStorage.setItem("vet-rate-tos-accepted", "true");
     localStorage.setItem("vetrate-tour-completed", "true");
     localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
     localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
     localStorage.setItem("vet_rate_last_seen_version", "0.0.1");
-  });
+    if (!forceRtl) return;
+    const hold = () => {
+      const root = document.documentElement;
+      if (root && root.dir !== "rtl") root.dir = "rtl";
+    };
+    new MutationObserver(hold).observe(document, {
+      attributes: true,
+      attributeFilter: ["dir"],
+      childList: true,
+      subtree: true,
+    });
+    hold();
+  }, rtl);
   await page.goto("/");
   await page
     .locator('[aria-labelledby="whats-new-title"]')
@@ -126,10 +142,10 @@ test.describe("with a notch and side insets", () => {
 // Five points on Quick Exit (near each corner, inside its rounded shape, and
 // the centre): each must hit Quick Exit itself, so nothing is painted over any
 // part of it.
-async function quickExitHits(page: Page): Promise<boolean[]> {
-  return page.evaluate(() => {
-    const el = document.querySelector('button[aria-label^="Quick exit"]');
-    if (!el) throw new Error("no Quick Exit button");
+async function hitsOn(page: Page, selector: string): Promise<boolean[]> {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) throw new Error(`no element for ${sel}`);
     const r = el.getBoundingClientRect();
     const points = [
       [r.left + r.width * 0.15, r.top + r.height * 0.25],
@@ -142,8 +158,11 @@ async function quickExitHits(page: Page): Promise<boolean[]> {
       const hit = document.elementFromPoint(x, y);
       return !!hit && (hit === el || el.contains(hit));
     });
-  });
+  }, selector);
 }
+
+const quickExitHits = (page: Page) =>
+  hitsOn(page, 'button[aria-label^="Quick exit"]');
 
 test.describe("on a tablet or laptop, nothing covers Quick Exit", () => {
   for (const width of [640, 700, 768, 820, 900, 1280]) {
@@ -184,6 +203,42 @@ test.describe("on a tablet or laptop, nothing covers Quick Exit", () => {
         }
         const rows = new Set(links.map((l) => Math.round(l.y)));
         expect(rows.size, "the dock is one row").toBe(1);
+      });
+    }
+  }
+});
+
+test.describe("at 300% text on a small phone the 988 link stays on screen and tappable", () => {
+  for (const width of [320, 360, 390]) {
+    for (const rtl of [false, true]) {
+      test(`${width}px wide, ${rtl ? "right-to-left" : "left-to-right"}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await openWhatsNew(page, 3, rtl);
+
+        const exit = await boxOf(page, 'button[aria-label^="Quick exit"]');
+        const call = await boxOf(page, '[data-testid="first-run-crisis-link"]');
+        expect(
+          call.x,
+          "988 link inside the screen, left",
+        ).toBeGreaterThanOrEqual(0);
+        expect(
+          call.x + call.w,
+          "988 link inside the screen, right",
+        ).toBeLessThanOrEqual(width);
+        expect(overlap(exit, call), "Quick Exit over 988 link").toBe(false);
+        expect(
+          await hitsOn(page, '[data-testid="first-run-crisis-link"]'),
+          "points on the 988 link",
+        ).toEqual([true, true, true, true, true]);
+        expect(await quickExitHits(page), "points on Quick Exit").toEqual([
+          true,
+          true,
+          true,
+          true,
+          true,
+        ]);
       });
     }
   }
