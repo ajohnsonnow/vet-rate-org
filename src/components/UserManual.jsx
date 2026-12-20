@@ -7,6 +7,11 @@ import { getTotalToolCount } from "../data/toolkitData";
 import { getDisabilityCount } from "../utils/disabilityCount";
 import { sanitizeUrl, escapeHtml } from "../utils/sanitize";
 import ScrollRegion from "./common/ScrollRegion";
+import {
+  getCurrentYearRates,
+  getDependentAmounts,
+} from "../data/vaPayRatesHistorical";
+import { formatMoney, formatRateDate } from "../utils/rateFormat";
 
 // Navigation structure matching the docs - organized by category
 const navigationStructure = [
@@ -476,6 +481,10 @@ const navigationStructure = [
 ];
 
 // Documentation content - organized by section ID
+const CURRENT_RATES = getCurrentYearRates();
+const CURRENT_RATES_DATE = formatRateDate(CURRENT_RATES.effectiveDate, "en");
+const DEPENDENT_100 = getDependentAmounts(CURRENT_RATES.year, 100);
+
 const documentationContent = {
   home: {
     title: "Vet-Rate.org Field Manual",
@@ -513,7 +522,7 @@ This manual covers every feature and function of the Vet-Rate.org platform, desi
 ### Rating & Benefits Calculators
 | Tool | What It Does |
 |------|--------------|
-| **Tactical Calculator** | Combined ratings with bilateral factors & 2026 pay rates |
+| **Tactical Calculator** | Combined ratings with bilateral factors & current pay rates |
 | **Million Dollar Dashboard** | Lifetime benefit value & retirement projections |
 | **TDIU Builder** | Total Disability Individual Unemployability evaluation |
 | **State Benefit Hunter** | Discover state-level veteran benefits |
@@ -1698,7 +1707,7 @@ Calculate your combined VA disability rating with precision.
 
 - Calculates combined ratings using official VA math (38 CFR § 4.25)
 - Applies the Bilateral Factor for paired extremities
-- Shows 2026 compensation rates with dependents
+- Shows the current VA compensation rates with dependents
 - Projects "What If" scenarios
 
 ## Why VA Math Matters
@@ -1794,19 +1803,20 @@ Veterans rated 30% or higher can receive additional compensation for:
 - Children 18-23 in school
 - Dependent parents
 
-## 2026 Rates Example (100%)
+## ${CURRENT_RATES.year} Rates Example (100%, effective ${CURRENT_RATES_DATE})
 
 | Dependent | Additional |
 |-----------|------------|
-| Spouse | +$219.59/mo |
-| Child <18 | +$109.11/mo |
-| Child 18+ in school | +$352.45/mo |
-| 1 Parent | +$176.24/mo |
-| 2 Parents | +$352.48/mo |
+| Spouse | +${formatMoney(DEPENDENT_100.spouse)}/mo |
+| First child <18 | +${formatMoney(DEPENDENT_100.firstChild)}/mo |
+| Each additional child <18 | +${formatMoney(DEPENDENT_100.additionalChildUnder18)}/mo |
+| Each child 18+ in school | +${formatMoney(DEPENDENT_100.childSchool)}/mo |
+| 1 Parent | +${formatMoney(DEPENDENT_100.parentOne)}/mo |
+| 2 Parents | +${formatMoney(DEPENDENT_100.parentTwo)}/mo |
 
 ## Spouse Aid & Attendance
 
-Extra amount if your spouse requires A&A care.
+Extra amount if your spouse requires A&A care: +${formatMoney(DEPENDENT_100.spouseAidAttendance)}/mo at 100%.
     `,
   },
 

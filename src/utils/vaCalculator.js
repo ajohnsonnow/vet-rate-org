@@ -9,13 +9,17 @@
  * - 38 CFR § 4.14: Pyramiding prohibited (same manifestation cannot be rated twice)
  * - 38 CFR § 4.26: Bilateral factor for paired extremities (10% boost)
  * - 38 CFR § 4.66: Amputation special rules (minimum guaranteed ratings)
- * - 38 CFR § 3.400: Payment effective date is first of month following effective date
+ * - 38 CFR § 3.31: Payment starts the first of the month following the effective date
  */
 
-import { VA_PAY_RATES_HISTORICAL } from "../data/vaPayRatesHistorical";
+import {
+  getCurrentYearRates,
+  getHistoricalRate,
+  paymentStartDate,
+} from "../data/vaPayRatesHistorical";
 
 /**
- * Calculate Payment Effective Date per 38 CFR § 3.400
+ * Calculate Payment Effective Date per 38 CFR § 3.31
  * Payment begins the first day of the month following the effective date
  *
  * @param {Date|string} effectiveDate - The effective date of the claim
@@ -26,18 +30,11 @@ import { VA_PAY_RATES_HISTORICAL } from "../data/vaPayRatesHistorical";
  * - Effective 6/30/2024 → Payment starts 7/1/2024
  * - Effective 3/15/2023 → Payment starts 4/1/2023
  */
-export const calculatePaymentEffectiveDate = (effectiveDate) => {
-  const date = new Date(effectiveDate);
-  // Move to first day of next month
-  date.setMonth(date.getMonth() + 1);
-  date.setDate(1);
-  date.setHours(0, 0, 0, 0);
-  return date;
-};
+export const calculatePaymentEffectiveDate = paymentStartDate;
 
 /**
  * Calculate months of backpay between two dates
- * Uses payment effective dates (first of month) per 38 CFR § 3.400
+ * Uses payment effective dates (first of month) per 38 CFR § 3.31
  *
  * @param {Date|string} effectiveDate - Original effective date
  * @param {Date|string} currentDate - Current date (defaults to today)
@@ -60,52 +57,8 @@ export const calculateBackpayMonths = (
     paymentEffectiveDate,
     currentDate: current,
     totalMonths,
-    explanation: `Payment starts first of month following effective date (38 CFR § 3.400)`,
+    explanation: `Payment starts first of month following effective date (38 CFR § 3.31)`,
   };
-};
-
-// 2026 VA Disability Compensation Rates (Effective Dec 1, 2025)
-// Base tables come from the single source of truth in vaPayRatesHistorical.js.
-// Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
-const HISTORICAL_2026 = VA_PAY_RATES_HISTORICAL[2026];
-
-export const VA_PAY_RATES_2026 = {
-  // Base rates for veteran alone (no dependents)
-  solo: HISTORICAL_2026.solo,
-  // Additional amounts for spouse (added to base for 30%+) — ADDITIONS, not totals
-  spouse: HISTORICAL_2026.spouse,
-  // Each additional child under 18
-  childUnder18: HISTORICAL_2026.childUnder18,
-  // Each additional child 18+ in qualifying school program
-  childSchool: HISTORICAL_2026.childSchool,
-  // Additional amount for 1 dependent parent
-  parentOne: HISTORICAL_2026.parentOne,
-  // Additional amount for 2 dependent parents
-  parentTwo: HISTORICAL_2026.parentTwo,
-  // Added amount for spouse receiving Aid and Attendance
-  // (not in the historical table; SMC-adjacent addition specific to 2026)
-  spouseAidAttendance: {
-    30: 61.0,
-    40: 81.0,
-    50: 101.0,
-    60: 121.0,
-    70: 141.0,
-    80: 161.0,
-    90: 181.0,
-    100: 201.41,
-  },
-  // First child addition (added to solo rate when veteran has 1+ child)
-  // Calculated from "Veteran with 1 child only" minus "Veteran alone"
-  firstChild: {
-    30: 44.0, // 596.47 - 552.47
-    40: 58.0, // 853.84 - 795.84
-    50: 73.0, // 1205.90 - 1132.90
-    60: 88.0, // 1523.02 - 1435.02
-    70: 102.0, // 1910.45 - 1808.45
-    80: 117.0, // 2219.15 - 2102.15
-    90: 132.0, // 2494.30 - 2362.30
-    100: 146.85, // 4085.43 - 3938.58
-  },
 };
 
 // Body part categories for bilateral detection
@@ -508,6 +461,9 @@ function _limbOf(condition) {
   // radiculopathy" filed under back) is a conflict, not a non-limb entry.
   return LIMBS.includes(fromName) ? "unknown" : "none";
 }
+
+/** Which extremity a condition affects: "upper", "lower", "none" or "unknown". */
+export const limbOfCondition = _limbOf;
 
 const RECOGNISED_SIDES = ["none", "left", "right", "bilateral"];
 
@@ -1183,135 +1139,30 @@ export const checkBilateralFactorCompliance = (conditions) => {
   };
 };
 
-// Spouse base addition, plus Aid & Attendance if applicable. Mutates
-// `breakdown` in place and returns the total amount added.
-function _applySpouseAdditions(
-  breakdown,
-  rating,
-  married,
-  spouseAidAttendance,
-) {
-  if (!married) return 0;
-
-  breakdown.spouseAddition = VA_PAY_RATES_2026.spouse[rating] || 0;
-  let added = breakdown.spouseAddition;
-
-  if (spouseAidAttendance) {
-    breakdown.spouseAidAttendanceAddition =
-      VA_PAY_RATES_2026.spouseAidAttendance[rating] || 0;
-    added += breakdown.spouseAidAttendanceAddition;
-  }
-
-  return added;
-}
-
-// The VA's "veteran with child" base-rate rows already pay for 1 child
-// (see va.gov compensation-rates page). Only the 2nd+ child gets the
-// "each additional child" rate — applying that rate to the first child
-// undercounts every veteran with dependents. Mutates `breakdown` in place
-// and returns the total amount added.
-function _applyChildAdditions(
-  breakdown,
-  rating,
-  childrenUnder18,
-  childrenSchool,
-) {
-  let remainingUnder18 = childrenUnder18;
-  let remainingSchool = childrenSchool;
-  let added = 0;
-
-  if (remainingUnder18 + remainingSchool > 0) {
-    breakdown.firstChildAddition = VA_PAY_RATES_2026.firstChild[rating] || 0;
-    added += breakdown.firstChildAddition;
-    if (remainingUnder18 > 0) {
-      remainingUnder18 -= 1;
-    } else {
-      remainingSchool -= 1;
-    }
-  }
-
-  // Children under 18 (2nd and beyond)
-  if (remainingUnder18 > 0) {
-    const perChild = VA_PAY_RATES_2026.childUnder18[rating] || 0;
-    breakdown.childrenUnder18Addition = perChild * remainingUnder18;
-    added += breakdown.childrenUnder18Addition;
-  }
-
-  // Children 18-23 in school (2nd and beyond, or 1st if no under-18 child)
-  if (remainingSchool > 0) {
-    const perChild = VA_PAY_RATES_2026.childSchool[rating] || 0;
-    breakdown.childrenSchoolAddition = perChild * remainingSchool;
-    added += breakdown.childrenSchoolAddition;
-  }
-
-  return added;
-}
-
-// Dependent-parent addition. Mutates `breakdown` in place and returns the
-// amount added.
-function _applyParentAdditions(breakdown, rating, dependentParents) {
-  if (dependentParents === 1) {
-    breakdown.parentsAddition = VA_PAY_RATES_2026.parentOne[rating] || 0;
-  } else if (dependentParents >= 2) {
-    breakdown.parentsAddition = VA_PAY_RATES_2026.parentTwo[rating] || 0;
-  }
-  return breakdown.parentsAddition;
-}
-
 /**
- * Calculate monthly compensation based on rating and dependents
+ * Calculate monthly compensation based on rating and dependents.
+ *
+ * The figures come from getHistoricalRate (vaPayRatesHistorical.js), the one
+ * place VA's tables are read, so every tool shows the same amount.
  *
  * @param {number} rating - Combined VA rating (0-100, multiples of 10)
- * @param {Object} dependents - Dependent information
+ * @param {Object} dependents - married, spouseAidAttendance, childrenUnder18,
+ *   childrenSchool, dependentParents
+ * @param {number} year - Table year (default: the table in force today)
  * @returns {Object} - Compensation breakdown
  */
-export const calculateCompensation = (rating, dependents = {}) => {
-  const {
-    married = false,
-    spouseAidAttendance = false,
-    childrenUnder18 = 0,
-    childrenSchool = 0,
-    dependentParents = 0,
-  } = dependents;
-
-  // Must be at least 30% for dependent benefits
-  const qualifiesForDependents = rating >= 30;
-
-  // Get base rate
-  const baseRate = VA_PAY_RATES_2026.solo[rating] || 0;
-
-  let total = baseRate;
-  const breakdown = {
-    baseRate,
-    spouseAddition: 0,
-    spouseAidAttendanceAddition: 0,
-    firstChildAddition: 0,
-    childrenUnder18Addition: 0,
-    childrenSchoolAddition: 0,
-    parentsAddition: 0,
-  };
-
-  if (qualifiesForDependents) {
-    total += _applySpouseAdditions(
-      breakdown,
-      rating,
-      married,
-      spouseAidAttendance,
-    );
-    total += _applyChildAdditions(
-      breakdown,
-      rating,
-      childrenUnder18,
-      childrenSchool,
-    );
-    total += _applyParentAdditions(breakdown, rating, dependentParents);
-  }
-
+export const calculateCompensation = (
+  rating,
+  dependents = {},
+  year = getCurrentYearRates().year,
+) => {
+  const result = getHistoricalRate(year, rating, dependents);
+  if (result.error) throw new RangeError(result.error);
   return {
-    monthlyTotal: Math.round(total * 100) / 100,
-    annualTotal: Math.round(total * 12 * 100) / 100,
-    breakdown,
-    qualifiesForDependents,
+    monthlyTotal: result.monthly,
+    annualTotal: result.annual,
+    breakdown: result.breakdown,
+    qualifiesForDependents: result.qualifiesForDependents,
   };
 };
 
@@ -1660,6 +1511,5 @@ export default {
   sideFromName,
   checkBilateralFactorCompliance,
   getAmputationMinimumRating,
-  VA_PAY_RATES_2026,
   BODY_PARTS,
 };
