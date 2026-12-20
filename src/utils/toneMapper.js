@@ -295,27 +295,96 @@ export const getSpeechRecognitionLang = (langCode = "en") => {
   return multilingualTone.speech_recognition_lang_codes[langCode] || "en-US";
 };
 
+const LETTER = String.raw`[\p{L}\p{M}]`;
+// Languages whose phrases are matched as whole words, and typed without
+// accents as often as with them ("no puedo mas").
+const WHOLE_WORD_LANGUAGES = new Set(["es", "fr", "pt", "it", "de"]);
+const ACCENT_FREE_LANGUAGES = new Set(["es", "fr", "pt", "it"]);
+
+const withoutAccents = (s) => s.normalize("NFD").replace(/\p{M}/gu, "");
+
+// One spelling for letters that Arabic, Persian, Dari and Pashto keyboards
+// type differently, without vowel marks.
+const plainLetters = (s) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[\u064A\u0649]/g, "\u06CC")
+    .replace(/\u0643/g, "\u06A9")
+    .replace(/[\u0622\u0623\u0625]/g, "\u0627");
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
 /**
- * Check if text contains crisis keywords in any supported language
- * @param {string} text - Text to check
- * @returns {Object} - { detected: boolean, language: string|null }
+ * A short word is matched whole, so Hausa "mutu" is not found in "mutual".
+ * A zero-width joiner may be typed as such, as a space, or left out.
  */
-export const detectMultilingualCrisis = (text) => {
-  if (!text) return { detected: false, language: null };
+function keywordPattern(langCode, keyword) {
+  const fold = ACCENT_FREE_LANGUAGES.has(langCode) ? withoutAccents : String;
+  const spell = (s) =>
+    escapeRegExp(fold(plainLetters(s)))
+      .replaceAll("\u200C", String.raw`[\s\u200C]?`)
+      .replaceAll(" ", String.raw`[\s\u200C]+`);
+  const whole =
+    /^\p{Script=Latin}/u.test(keyword) &&
+    (keyword.length <= 5 ||
+      (keyword.includes(" ") && WHOLE_WORD_LANGUAGES.has(langCode)));
+  const harmless = multilingualTone.crisis_keywords_harmless_before[keyword];
+  const body = whole
+    ? `(?<!${LETTER})${spell(keyword)}(?!${LETTER})`
+    : spell(keyword);
+  return new RegExp(
+    harmless
+      ? `${body}(?!\\s+(?:${harmless.map(spell).join("|")})(?!${LETTER}))`
+      : body,
+    "u",
+  );
+}
 
-  const normalizedText = text.toLowerCase();
+const CRISIS_KEYWORDS = Object.entries(multilingualTone.crisis_keywords).map(
+  ([language, keywords]) => {
+    const ambiguous = new Set(
+      multilingualTone.crisis_keywords_ambiguous[language],
+    );
+    return {
+      language,
+      keywords: keywords.map((keyword) => ({
+        pattern: keywordPattern(language, keyword),
+        level: ambiguous.has(keyword) ? "card" : "page",
+      })),
+    };
+  },
+);
 
-  for (const [langCode, keywords] of Object.entries(
-    multilingualTone.crisis_keywords,
-  )) {
-    for (const keyword of keywords) {
-      if (normalizedText.includes(keyword.toLowerCase())) {
-        return { detected: true, language: langCode };
-      }
-    }
-  }
+/**
+ * Check if text contains crisis keywords in any supported language.
+ * @param {string} text - Text to check
+ * @param {{includeUniversal?: boolean}} [options] - the "universal" list is
+ *   broad English ("no point"). A caller with its own English rules leaves it
+ *   out, so an English phrase cannot hide one in another language.
+ * @returns {{detected: boolean, language: string|null,
+ *   level: "page"|"card"|null}} the most serious match
+ */
+export const detectMultilingualCrisis = (
+  text,
+  { includeUniversal = true } = {},
+) => {
+  const none = { detected: false, language: null, level: null };
+  if (!text) return none;
 
-  return { detected: false, language: null };
+  const plain = plainLetters(text);
+  const accentFree = withoutAccents(plain);
+  const matches = CRISIS_KEYWORDS.filter(
+    ({ language }) => includeUniversal || language !== "universal",
+  ).flatMap(({ language, keywords }) => {
+    const typed = ACCENT_FREE_LANGUAGES.has(language) ? accentFree : plain;
+    return keywords
+      .filter(({ pattern }) => pattern.test(typed))
+      .map(({ level }) => ({ detected: true, language, level }));
+  });
+
+  return matches.find(({ level }) => level === "page") ?? matches[0] ?? none;
 };
 
 /**
