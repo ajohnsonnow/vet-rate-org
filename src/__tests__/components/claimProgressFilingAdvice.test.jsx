@@ -27,8 +27,14 @@ describe("ClaimProgress filing advice", () => {
     expect(text()).toMatch(/filing sooner can protect your effective date/i);
   });
 
-  it("says an Intent to File holds the date for one year", () => {
-    expect(text()).toMatch(/Intent to File holds that date for one year/);
+  it("says an Intent to File holds the date for one year from the day VA receives it", () => {
+    expect(text()).toMatch(
+      /Intent to File holds your date for one year from the day VA receives it/,
+    );
+  });
+
+  it("says VA must receive a complete claim within that year", () => {
+    expect(text()).toMatch(/VA must receive a complete claim within that year/);
   });
 
   it("says evidence can be added later and a VSO can help", () => {

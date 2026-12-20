@@ -329,9 +329,10 @@ const ClaimProgressHelpText = () => (
       <p className="text-xs text-blue-800 mt-3">
         All three are required for a successful claim, but you do not have to
         finish all three before you file. Filing sooner can protect your
-        effective date, and an Intent to File holds that date for one year while
-        you collect the rest. You can add evidence after you file. A Veterans
-        Service Organization (VSO) can help you decide when to file.
+        effective date. An Intent to File holds your date for one year from the
+        day VA receives it, and VA must receive a complete claim within that
+        year. You can add evidence after you file. A Veterans Service
+        Organization (VSO) can help you decide when to file.
       </p>
     </div>
   </div>
