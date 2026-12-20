@@ -344,6 +344,77 @@ describe("dates the veteran retyped in the review", () => {
   });
 });
 
+describe("dates that cannot be true", () => {
+  const review = () => buildParserPasteReview({ branch: "Army" });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-19T12:00:00"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each(["3/4/48", "03-04-48", "6/1/04"])(
+    "refuses the two-digit year in %s and asks for four digits",
+    (value) => {
+      const result = savePastedDD214Selection({ dateOfBirth: value }, review());
+      expect(result.ok).toBe(false);
+      expect(result.problems.dateOfBirth).toMatch(/four digits/i);
+      expect(saved()).toBeNull();
+    },
+  );
+
+  it("never saves 3/4/48 as the year 2048", () => {
+    savePastedDD214Selection({ dateOfBirth: "3/4/48" }, review());
+    expect(JSON.stringify(localStorage)).not.toContain("2048");
+  });
+
+  it("still saves a four-digit year typed the same way", () => {
+    const result = savePastedDD214Selection(
+      { dateOfBirth: "3/4/1948" },
+      review(),
+    );
+    expect(result.ok).toBe(true);
+    expect(saved().dateOfBirth).toBe("1948-03-04");
+  });
+
+  it.each([
+    ["dateOfBirth", "2027-01-01"],
+    ["entryDate", "2027-01-01"],
+    ["separationDate", "2026-12-20"],
+  ])("refuses a %s in the future (%s)", (key, value) => {
+    const result = savePastedDD214Selection({ [key]: value }, review());
+    expect(result.ok).toBe(false);
+    expect(result.problems[key]).toMatch(/in the future/i);
+    expect(saved()).toBeNull();
+  });
+
+  it("accepts today's date", () => {
+    expect(
+      savePastedDD214Selection({ separationDate: "2026-12-19" }, review()).ok,
+    ).toBe(true);
+  });
+
+  it("refuses an entry date after the separation date, on both rows", () => {
+    const result = savePastedDD214Selection(
+      { entryDate: "2010-06-01", separationDate: "2004-05-31" },
+      review(),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.problems.entryDate).toMatch(/after the separation date/i);
+    expect(result.problems.separationDate).toMatch(/before the entry date/i);
+    expect(getServiceHistory().servicePeriods).toHaveLength(0);
+  });
+
+  it("accepts the same day for entry and separation", () => {
+    expect(
+      savePastedDD214Selection(
+        { entryDate: "2004-06-01", separationDate: "2004-06-01" },
+        review(),
+      ).ok,
+    ).toBe(true);
+  });
+});
+
 describe("when saving fails", () => {
   afterEach(() => vi.restoreAllMocks());
 

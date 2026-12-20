@@ -70,6 +70,16 @@ describe("ProfileImportConfirmModal date row", () => {
   });
 });
 
+describe("ProfileImportConfirmModal two-digit years", () => {
+  it("does not preview 3/4/48 as a date", () => {
+    render(<ProfileImportConfirmModal {...props} wording="paste" />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Entry Date/ }), {
+      target: { value: "3/4/48" },
+    });
+    expect(screen.queryByTestId("import-readable-date")).toBeNull();
+  });
+});
+
 describe("ProfileImportConfirmModal problems", () => {
   it("shows a problem on its row until that row is edited, and a footer message", () => {
     render(

@@ -497,6 +497,10 @@ const MONTH_NAMES = [
 ];
 
 function readableDate(value) {
+  // A two-digit year is refused on confirm, so it is not previewed as a date.
+  if (/^\s*\d{1,2}[-/]\d{1,2}[-/]\d{2}\s*$/.test(String(value ?? ""))) {
+    return null;
+  }
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(
     parseExplicitDate(value) ?? "",
   );
