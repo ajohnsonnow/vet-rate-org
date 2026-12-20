@@ -20,11 +20,16 @@
  * the site) while the X, buttons and backdrop still close; `crisisLink` shows
  * the crisis line above the dialog, for dialogs that appear on their own.
  *
+ * A custom `header` stays pinned above the body until it (plus the footer)
+ * would take more than 40% of the dialog - a wrapped tool header on a 320px
+ * phone or at 200% text. It then moves into the scrolling body so the content
+ * keeps most of the dialog, and goes back once there is room again.
+ *
  * Migration target for the legacy `max-w-* + max-h-[90vh]` modals
  * (docs/SPRINT_PLAN_S9-S17.md, Layer 3).
  */
 
-import { useEffect, useRef, useState, useId } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useId } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
@@ -61,12 +66,51 @@ function useBodyScrollable(bodyRef, isOpen, children) {
   return bodyScrollable;
 }
 
+// Header plus footer may take this share of the dialog before the header
+// scrolls with the content; it returns to its pinned place below the lower
+// share, so a size that sits on the line does not flip back and forth.
+const COMPACT_ENTER = 0.4;
+const COMPACT_LEAVE = 0.32;
+
+function useScrollingHeader(panelRef, isOpen, hasCustomHeader) {
+  const [scrolling, setScrolling] = useState(false);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!isOpen || !hasCustomHeader || !panel) return undefined;
+    const measure = () => {
+      const header = panel.querySelector("[data-modal-header]");
+      const limit = parseFloat(getComputedStyle(panel).maxHeight);
+      if (!header || !limit) return;
+      const footer = panel.querySelector(".modal-footer");
+      const used = header.offsetHeight + (footer ? footer.offsetHeight : 0);
+      setScrolling((was) =>
+        was ? used / limit > COMPACT_LEAVE : used / limit > COMPACT_ENTER,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    panel
+      .querySelectorAll("[data-modal-header], .modal-footer")
+      .forEach((el) => observer.observe(el));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [isOpen, hasCustomHeader, scrolling, panelRef]);
+
+  return scrolling;
+}
+
 function ModalHeader({ header, title, titleId, showClose, onClose }) {
   if (header) {
     // Custom full-bleed bar. `.modal-header` exempts it from the <768px
     // `.modal-content > div` body-padding rule in index.css; `!p-0` clears
     // the mobile `.modal-header` padding so the bar reaches every edge.
-    return <div className="modal-header sticky top-0 z-10 !p-0">{header}</div>;
+    return (
+      <div data-modal-header className="modal-header sticky top-0 z-10 !p-0">
+        {header}
+      </div>
+    );
   }
 
   if (!title) return null;
@@ -90,6 +134,18 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
         </button>
       )}
     </header>
+  );
+}
+
+// Cancels the body padding so the bar still reaches every edge.
+function ScrollingHeader({ header }) {
+  return (
+    <div
+      data-modal-header
+      className="modal-header !static -mx-4 -mt-4 mb-4 !p-0"
+    >
+      {header}
+    </div>
   );
 }
 
@@ -139,6 +195,7 @@ export default function ResponsiveModal({
   const generatedId = useId();
   const titleId = labelledBy || `responsive-modal-${generatedId}`;
   const bodyScrollable = useBodyScrollable(bodyRef, isOpen, children);
+  const headerScrolls = useScrollingHeader(panelRef, isOpen, Boolean(header));
   const surface = surfaceFor(className);
 
   useBodyScrollLock(isOpen);
@@ -204,8 +261,8 @@ export default function ResponsiveModal({
         } ${className}`}
       >
         <ModalHeader
-          header={header}
-          title={title}
+          header={headerScrolls ? null : header}
+          title={headerScrolls ? undefined : title}
           titleId={titleId}
           showClose={showClose}
           onClose={onClose}
@@ -221,6 +278,7 @@ export default function ResponsiveModal({
           tabIndex={bodyScrollable ? 0 : undefined}
           className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
         >
+          {headerScrolls && <ScrollingHeader header={header} />}
           {children}
         </div>
 

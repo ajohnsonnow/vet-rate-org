@@ -1683,6 +1683,12 @@ const MENU_SURFACES: MenuSurface[] = [
 
 const MENU_ITEM_INDEX_ATTR = "data-e2e-menu-item-index";
 
+// The drawer's settings rows (theme, accessibility, language, helper mode) are
+// not tool launchers: they open no dialog by design and are covered in
+// phone-settings.spec.ts, so the launcher sweeps leave them out.
+const menuLauncherButtons = (surface: MenuSurface): string =>
+  `${surface.panelSelector} button:not([data-testid="mobile-menu-settings"] button)`;
+
 /**
  * Opens `surface`'s panel and (re-)stamps every real `<button>` inside it
  * with `MENU_ITEM_INDEX_ATTR`, in DOM order - same restamp-before-every-use
@@ -1714,7 +1720,7 @@ async function openMenuSurface(
       Array.from(document.querySelectorAll(sel)).forEach((b, i) =>
         b.setAttribute(attr, String(i)),
       ),
-    { sel: `${surface.panelSelector} button`, attr: MENU_ITEM_INDEX_ATTR },
+    { sel: menuLauncherButtons(surface), attr: MENU_ITEM_INDEX_ATTR },
   );
   return true;
 }
@@ -1805,7 +1811,7 @@ async function enumerateMenuSurfaceLaunchers(
           .trim()
           .replace(/\s+/g, " "),
       ),
-    `${surface.panelSelector} button`,
+    menuLauncherButtons(surface),
   );
   await closeMenuSurface(page, surface);
   return labels.map((label, index) => ({
@@ -1972,13 +1978,17 @@ async function seedReturningUserAndGoHome(
       localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
       if (language) localStorage.setItem("vetrate_language", language);
       if (forceRtl) {
+        // The root element does not exist yet when this script runs, so
+        // watch the document itself.
         const hold = () => {
           const root = document.documentElement;
-          if (root.dir !== "rtl") root.dir = "rtl";
+          if (root && root.dir !== "rtl") root.dir = "rtl";
         };
-        new MutationObserver(hold).observe(document.documentElement, {
+        new MutationObserver(hold).observe(document, {
           attributes: true,
           attributeFilter: ["dir"],
+          childList: true,
+          subtree: true,
         });
         hold();
       }
