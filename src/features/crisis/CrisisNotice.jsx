@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { CRISIS_RESOURCES } from "../../utils/crisisInterceptor";
+import { useLanguage } from "../../contexts/LanguageContext";
+
+const LINK = "inline-flex min-h-[44px] items-center font-semibold underline";
+
+/** The panel the veteran is working in: the top dialog, or the docked chat. */
+function panelInFront() {
+  const dialogs = document.querySelectorAll('[aria-modal="true"]');
+  return (
+    dialogs[dialogs.length - 1] ||
+    document.querySelector("[data-docked-assistant]") ||
+    document.body
+  );
+}
+
+function usePanelInFront() {
+  const [panel, setPanel] = useState(panelInFront);
+  useEffect(() => {
+    const update = () => setPanel(panelInFront());
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+  return panel;
+}
+
+/**
+ * The passive 988 notice. It is rendered inside the panel in front, not over
+ * it: an open dialog keeps Tab inside itself and hides the rest of the page
+ * from screen readers, so a notice outside it could be seen but not used.
+ */
+export default function CrisisNotice({ onDismiss }) {
+  const panel = usePanelInFront();
+  return createPortal(<NoticeBar panel={panel} onDismiss={onDismiss} />, panel);
+}
+
+function NoticeBar({ panel, onDismiss }) {
+  const { t } = useLanguage();
+  const { phone, text, chat } = CRISIS_RESOURCES;
+  const cameFrom = useRef(null);
+
+  // A column panel makes room for the notice, so it covers none of the tool's
+  // own buttons. On a very short screen there is no room to make, so it lies
+  // over the foot of the panel. Anywhere else it is fixed to the bottom of the
+  // screen, above the assistant button (z-index 100001), which sits there too.
+  const placement = panel.classList.contains("flex-col")
+    ? "relative z-10 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0"
+    : "fixed inset-x-0 bottom-0 z-[100002]";
+
+  const handleDismiss = () => {
+    const back = document.contains(cameFrom.current)
+      ? cameFrom.current
+      : panel.querySelector("button:not([disabled])");
+    onDismiss();
+    if (panel !== document.body || cameFrom.current) back?.focus();
+  };
+
+  return (
+    <section /* eslint-disable-line jsx-a11y/no-noninteractive-element-interactions */
+      aria-label={t("crisis", "title")}
+      onFocus={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          cameFrom.current = e.relatedTarget;
+        }
+      }}
+      className={`${placement} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
+    >
+      <Announcement
+        words={`${t("crisis", "youAreNotAlone")} ${t("crisis", "message")}`}
+      />
+      <div className="mx-auto flex max-w-3xl items-start">
+        <div className="min-w-0 flex-1">
+          <p className="pt-1">
+            <strong>{t("crisis", "youAreNotAlone")}</strong>{" "}
+            {t("crisis", "message")}
+          </p>
+          <div className="flex flex-wrap gap-x-5">
+            <a href={phone.tel} className={LINK}>
+              {phone.display}
+            </a>
+            <a href={`sms:${text.number}`} className={LINK}>
+              {text.display}
+            </a>
+            <a
+              href={chat.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK}
+            >
+              {chat.display}
+            </a>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleDismiss}
+          aria-label="Dismiss crisis resources"
+          className="ml-2 shrink-0 rounded px-2 hover:bg-white/20 min-h-touch min-w-touch"
+        >
+          ✕
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// Screen readers announce a change inside a live region, not a region that
+// arrives with its words already in it.
+function Announcement({ words }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 200);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <span role="status" className="sr-only">
+      {ready ? words : ""}
+    </span>
+  );
+}

@@ -8,7 +8,7 @@
  * veteran says they are safe, then hands the screen back exactly as it was.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { CRISIS_RESOURCES } from "../utils/crisisInterceptor";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import useFocusTrap from "../hooks/useFocusTrap";
@@ -23,25 +23,7 @@ const SEVERITY_MESSAGE_KEYS = {
   medium: "severityMedium",
 };
 
-/**
- * CrisisListener keeps this mounted once it has opened, so it also listens for
- * the event itself: a later detection has to bring the page back after the
- * veteran has closed it.
- */
-const CrisisModal = ({ severity = "high" }) => {
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    const reopen = () => setDismissed(false);
-    window.addEventListener("vetrate:crisis", reopen);
-    return () => window.removeEventListener("vetrate:crisis", reopen);
-  }, []);
-
-  if (dismissed) return null;
-  return <CrisisPage severity={severity} onGoBack={() => setDismissed(true)} />;
-};
-
-const CrisisPage = ({ severity, onGoBack }) => {
+const CrisisModal = ({ severity = "high", onGoBack }) => {
   const { t } = useLanguage();
   const containerRef = useRef(null);
 
