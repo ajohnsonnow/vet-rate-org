@@ -3,6 +3,7 @@
  * and history or low mood with the 988 card, with no AI set up. Neither gets an
  * error message or a claim question. All answers are invented.
  */
+import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   act,
@@ -17,6 +18,7 @@ import CrisisListener from "../../features/crisis/CrisisListener";
 import TheTribunal from "../../components/TheTribunal.jsx";
 import VSOFinder from "../../components/VSOFinder.jsx";
 import AskTheRegs from "../../components/AskTheRegs.jsx";
+import SearchBar from "../../components/SearchBar.jsx";
 import GlobalCommandSearch from "../../components/GlobalCommandSearch.jsx";
 import WitnessBench from "../../components/WitnessBench.jsx";
 import SymptomLogger from "../../components/SymptomLogger.jsx";
@@ -49,7 +51,23 @@ function open(tool) {
   );
 }
 
+function HomeSearch() {
+  const [term, setTerm] = useState("");
+  return (
+    <SearchBar
+      searchTerm={term}
+      setSearchTerm={setTerm}
+      onClear={() => setTerm("")}
+      isLoading={false}
+    />
+  );
+}
+
 const TOOLS = {
+  "Home search": {
+    open: () => open(<HomeSearch />),
+    field: () => screen.getByRole("combobox"),
+  },
   "The Tribunal": {
     open: () => {
       open(<TheTribunal onClose={noop} />);
