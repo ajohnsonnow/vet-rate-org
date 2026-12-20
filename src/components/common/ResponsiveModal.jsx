@@ -18,7 +18,8 @@
  * `backdropClassName` overrides the default scrim (e.g. a branded gradient).
  * `closeOnEscape={false}` keeps Escape for the panic key (three presses leave
  * the site) while the X, buttons and backdrop still close; `crisisLink` shows
- * the crisis line above the dialog, for dialogs that appear on their own.
+ * the crisis line above the dialog, for dialogs that appear on their own, and
+ * puts that link and Quick Exit into the dialog's Tab order.
  *
  * A custom `header` stays pinned above the body until it (plus the footer)
  * would take more than 40% of the dialog - a wrapped tool header on a 320px
@@ -99,6 +100,75 @@ function useScrollingHeader(panelRef, isOpen, hasCustomHeader) {
   }, [isOpen, hasCustomHeader, scrolling, panelRef]);
 
   return scrolling;
+}
+
+// Page scroll is locked while open; first-run dialogs also raise the safety bar.
+function useModalLocks(isOpen, crisisLink) {
+  useBodyScrollLock(isOpen);
+  useFirstRunSafetyBar(isOpen && crisisLink);
+}
+
+function useHeaderPlacement({ panelRef, bodyRef }, hasHeader, closable) {
+  const headerScrolls = useScrollingHeader(panelRef, hasHeader, hasHeader);
+  const floatingClose = useNeedsFloatingClose(
+    bodyRef,
+    panelRef,
+    hasHeader && headerScrolls && closable,
+  );
+  return { headerScrolls, floatingClose };
+}
+
+// True once the scrolled-away header has left the top of the body and the
+// dialog's own footer, if any, has no Close button of its own: the cases where
+// a floating close button keeps the dialog dismissable without scrolling back.
+const FOOTER_CLOSE = /\b(close|done|cancel|back)\b/i;
+
+function useNeedsFloatingClose(bodyRef, panelRef, active) {
+  const [needed, setNeeded] = useState(false);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!active || !body) {
+      setNeeded(false);
+      return undefined;
+    }
+    const update = () => {
+      const header = body.querySelector("[data-modal-header]");
+      const footer = panelRef.current?.querySelector(".modal-footer");
+      const footerCloses = [...(footer?.querySelectorAll("button") || [])].some(
+        (b) =>
+          FOOTER_CLOSE.test(
+            `${b.getAttribute("aria-label") || ""} ${b.textContent}`,
+          ),
+      );
+      setNeeded(
+        Boolean(header) &&
+          !footerCloses &&
+          body.scrollTop > header.offsetHeight,
+      );
+    };
+    update();
+    body.addEventListener("scroll", update, { passive: true });
+    return () => body.removeEventListener("scroll", update);
+  }, [active, bodyRef, panelRef]);
+
+  return needed;
+}
+
+// `!z-30`: `.modal-content .sticky` in index.css fixes sticky z-index at 10.
+function FloatingClose({ onClose }) {
+  return (
+    <div className="sticky top-0 !z-30 h-0">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close dialog"
+        className="absolute right-0 top-1 grid h-11 w-11 place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg backdrop-blur hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </div>
+  );
 }
 
 function ModalHeader({ header, title, titleId, showClose, onClose }) {
@@ -195,14 +265,18 @@ export default function ResponsiveModal({
   const generatedId = useId();
   const titleId = labelledBy || `responsive-modal-${generatedId}`;
   const bodyScrollable = useBodyScrollable(bodyRef, isOpen, children);
-  const headerScrolls = useScrollingHeader(panelRef, isOpen, Boolean(header));
+  const { headerScrolls, floatingClose } = useHeaderPlacement(
+    { panelRef, bodyRef },
+    isOpen && Boolean(header),
+    showClose && dismissable,
+  );
   const surface = surfaceFor(className);
 
-  useBodyScrollLock(isOpen);
-  useFirstRunSafetyBar(isOpen && crisisLink);
+  useModalLocks(isOpen, crisisLink);
   useFocusTrap(panelRef, {
     active: isOpen,
     onEscape: dismissable && closeOnEscape ? onClose : undefined,
+    reachSelector: crisisLink ? "[data-safety-control]" : undefined,
   });
 
   if (!isOpen) return null;
@@ -279,6 +353,7 @@ export default function ResponsiveModal({
           className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
         >
           {headerScrolls && <ScrollingHeader header={header} />}
+          {floatingClose && <FloatingClose onClose={onClose} />}
           {children}
         </div>
 

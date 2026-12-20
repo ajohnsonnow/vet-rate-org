@@ -180,3 +180,77 @@ test.describe("My Packet tabs never overlap", () => {
     });
   }
 });
+
+// A header that has scrolled away takes its close X with it. A tool whose
+// footer has no Close button gets a floating one; a tool with a footer Close
+// does not need it.
+const CLOSE_DIALOG = /^close dialog$/i;
+
+async function scrollBodyToEnd(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+    const dialog = dialogs[dialogs.length - 1] as HTMLElement;
+    const body = [...dialog.children].find((child) =>
+      /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+    ) as HTMLElement;
+    body.scrollTop = body.scrollHeight;
+  });
+}
+
+test.describe("close button after the header scrolls away", () => {
+  test.use({
+    viewport: { width: 1280, height: 720 },
+    isMobile: false,
+    hasTouch: false,
+  });
+
+  test("a tool with no footer Close keeps one in reach and it closes the tool", async ({
+    page,
+  }) => {
+    await openTool(page, TOOLS["Tactical Calculator"], true);
+    const floating = page.getByRole("button", { name: CLOSE_DIALOG });
+    await expect(floating).toHaveCount(0);
+    await scrollBodyToEnd(page);
+    await expect(floating).toBeVisible();
+    const box = await floating.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await floating.click();
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+  });
+
+  test("a tool with a footer Close does not get a second one", async ({
+    page,
+  }) => {
+    await openTool(page, TOOLS["Symptom Logger"], true);
+    await scrollBodyToEnd(page);
+    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
+      0,
+    );
+    await expect(
+      page
+        .locator('[role="dialog"] footer')
+        .getByRole("button", { name: /close/i }),
+    ).toBeVisible();
+  });
+
+  test("the floating Close goes away when the header is back in view", async ({
+    page,
+  }) => {
+    await openTool(page, TOOLS["Tactical Calculator"], true);
+    await scrollBodyToEnd(page);
+    await expect(
+      page.getByRole("button", { name: CLOSE_DIALOG }),
+    ).toBeVisible();
+    await page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
+      const body = [...dialog.children].find((child) =>
+        /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+      ) as HTMLElement;
+      body.scrollTop = 0;
+    });
+    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
+      0,
+    );
+  });
+});

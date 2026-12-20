@@ -14,6 +14,7 @@ import "driver.js/dist/driver.css";
 import { getTotalToolCount } from "../data/toolkitData";
 import { PROJECT_STATS } from "../data/projectStats";
 import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
+import { getReachable, handleReachTab } from "../hooks/useFocusTrap";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
 
@@ -23,6 +24,18 @@ const TOUR_SEEN_KEY = "vetrate-tour-completed";
 // tour's own Close button and X still end it.
 const ignoreEscape = (event) => {
   if (event.key === "Escape") event.stopImmediatePropagation();
+};
+
+// driver.js keeps Tab inside its popover. Quick Exit and the 988 link join
+// the popover's Tab order, so a keyboard user can reach them during the tour;
+// driver.js does not see a Tab that was moved here.
+const SAFETY_CONTROLS = "[data-safety-control]";
+const tabThroughSafetyControls = (event) => {
+  if (event.key !== "Tab") return;
+  const popover = document.querySelector(".driver-popover");
+  if (!popover) return;
+  handleReachTab(event, popover, getReachable(SAFETY_CONTROLS));
+  if (event.defaultPrevented) event.stopImmediatePropagation();
 };
 
 /**
@@ -538,9 +551,11 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
   useEffect(() => {
     if (!tourActive) return undefined;
     window.addEventListener("keydown", ignoreEscape, true);
+    window.addEventListener("keydown", tabThroughSafetyControls, true);
     window.addEventListener("keyup", ignoreEscape, true);
     return () => {
       window.removeEventListener("keydown", ignoreEscape, true);
+      window.removeEventListener("keydown", tabThroughSafetyControls, true);
       window.removeEventListener("keyup", ignoreEscape, true);
     };
   }, [tourActive]);

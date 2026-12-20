@@ -306,3 +306,127 @@ describe("useFocusTrap", () => {
     });
   });
 });
+
+// Quick Exit and the 988 link sit outside every first-run dialog but have to
+// stay in its Tab order.
+function ReachHarness() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useFocusTrap(ref, {
+    active: open,
+    reachSelector: "[data-safety-control]",
+    onEscape: () => setOpen(false),
+  });
+  return (
+    <div>
+      <button data-testid="opener" onClick={() => setOpen(true)}>
+        open
+      </button>
+      <button data-safety-control data-testid="exit">
+        exit
+      </button>
+      <a href="#988" data-safety-control data-testid="link">
+        988
+      </a>
+      {open && (
+        <div ref={ref}>
+          <button data-testid="first">first</button>
+          <button data-testid="last" onClick={() => setOpen(false)}>
+            last
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StackHarness() {
+  const lower = useRef(null);
+  const upper = useRef(null);
+  useFocusTrap(upper, { reachSelector: "[data-safety-control]" });
+  useFocusTrap(lower, { reachSelector: "[data-safety-control]" });
+  return (
+    <div>
+      <button data-safety-control data-testid="exit">
+        exit
+      </button>
+      <div style={{ zIndex: 80 }}>
+        <div ref={upper}>
+          <button data-testid="upper-button">upper</button>
+        </div>
+      </div>
+      <div style={{ zIndex: 50 }}>
+        <div ref={lower}>
+          <button data-testid="lower-button">lower</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+describe("useFocusTrap reachSelector", () => {
+  const open = () => {
+    render(<ReachHarness />);
+    const opener = screen.getByTestId("opener");
+    opener.focus();
+    fireEvent.click(opener);
+    return opener;
+  };
+
+  it("Tab from the last control goes to the reachable controls, then wraps", () => {
+    open();
+    const last = screen.getByTestId("last");
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("exit"));
+    fireEvent.keyDown(document.activeElement, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("link"));
+    fireEvent.keyDown(document.activeElement, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("first"));
+  });
+
+  it("Shift+Tab from the first control goes to the last reachable one, then back in", () => {
+    open();
+    const first = screen.getByTestId("first");
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByTestId("link"));
+    fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByTestId("exit"));
+    fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByTestId("last"));
+  });
+
+  it("leaves Tab between controls inside the dialog to the browser", () => {
+    open();
+    const first = screen.getByTestId("first");
+    first.focus();
+    const proceeded = fireEvent.keyDown(first, { key: "Tab" });
+    expect(proceeded).toBe(true);
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("returns focus to the opener after the dialog closes from a reachable control", () => {
+    const opener = open();
+    screen.getByTestId("exit").focus();
+    fireEvent.keyDown(document.activeElement, { key: "Escape" });
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("does not add reachable controls to a trap that has no reachSelector", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("opener"));
+    const last = screen.getByTestId("last");
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("first"));
+  });
+
+  it("a dialog painted underneath does not take focus from the one on top", () => {
+    render(<StackHarness />);
+    expect(document.activeElement).toBe(screen.getByTestId("upper-button"));
+    screen.getByTestId("exit").focus();
+    fireEvent.keyDown(document.activeElement, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("upper-button"));
+  });
+});
