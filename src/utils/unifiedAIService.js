@@ -2369,6 +2369,15 @@ export async function getDKBShardIdsByNeed() {
   return { always, possible };
 }
 
+// Whether a question asked right now would search federal court decisions:
+// true for Cloud AI and a local server, false for the on-device backends, and
+// null while no backend is ready. Settings words its text from this.
+export function fullSearchIncludesCourtDecisions() {
+  const effectiveMode = getEffectiveAIMode();
+  if (!effectiveMode) return null;
+  return !_referenceBudget({}, effectiveMode).excludeCourtDecisions;
+}
+
 /**
  * The === VERIFIED REFERENCE === block for this request: regulation and
  * manual text quoted from the bundled data, chosen by the question and tool.

@@ -7,6 +7,7 @@ import {
 } from "../contexts/ThemeContext";
 import AffiliationPicker from "./AffiliationPicker";
 import ResponsiveModal from "./common/ResponsiveModal";
+import FullKnowledgeSwitch from "./FullKnowledgeSwitch";
 
 // LocalStorage key for Gemini API key (BYOK)
 const GEMINI_KEY_STORAGE = "vetrate_gemini_key";
@@ -669,6 +670,8 @@ function AiSettingsSection({
           onClear={onClearApiKey}
         />
       </div>
+      <hr className="border-gray-200 dark:border-gray-600" />
+      <FullKnowledgeSwitch />
     </div>
   );
 }
