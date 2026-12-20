@@ -73,16 +73,16 @@ export function getDataAgeDescription(disability) {
   }
 
   if (ageDays < 30) {
-    return `Verified ${ageDays} days ago`;
+    return `Compared with 38 CFR Part 4 ${ageDays} days ago`;
   }
 
   const ageMonths = Math.floor(ageDays / 30);
   if (ageMonths < 12) {
-    return `Verified ${ageMonths} month${ageMonths > 1 ? "s" : ""} ago`;
+    return `Compared with 38 CFR Part 4 ${ageMonths} month${ageMonths > 1 ? "s" : ""} ago`;
   }
 
   const ageYears = Math.floor(ageDays / 365);
-  return `Verified ${ageYears} year${ageYears > 1 ? "s" : ""} ago`;
+  return `Compared with 38 CFR Part 4 ${ageYears} year${ageYears > 1 ? "s" : ""} ago`;
 }
 
 /**
@@ -98,7 +98,7 @@ export function generateReportOutdatedLink(disability) {
     `I'd like to report that the rating criteria for the following condition may be outdated:\n\n` +
       `Condition: ${disability.conditionName}\n` +
       `Diagnostic Code: ${disability.diagnosticCode}\n` +
-      `Last Verified: ${disability.lastVerifiedDate || "Never"}\n\n` +
+      `Last compared with 38 CFR Part 4: ${disability.lastVerifiedDate || "Never"}\n\n` +
       `Details/Changes I've observed:\n` +
       `[Please describe what you believe has changed or why this needs updating]\n\n` +
       `Source (if any):\n` +
