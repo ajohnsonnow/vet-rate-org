@@ -5,12 +5,12 @@
  * live. Every consumer (vaCalculator, TacticalCalculator, MillionDollarDashboard,
  * TimeMachine, WhatIfSandbox, the Python LLM tool) must derive from it.
  * These tests fail if anyone re-hardcodes a rate table — the bug class that
- * shipped three different rate vintages (2024/2025/2026) at once.
+ * shipped three different rate vintages at once.
  */
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
-import { VA_PAY_RATES_2026 } from "../../utils/vaCalculator";
+import { calculateCompensation } from "../../utils/vaCalculator";
 import {
   VA_PAY_RATES_HISTORICAL,
   getCurrentYearRates,
@@ -18,19 +18,17 @@ import {
   analyzeRetroactivePay,
 } from "../../data/vaPayRatesHistorical";
 
-const HISTORICAL_2026 = VA_PAY_RATES_HISTORICAL[2026];
+const CURRENT = getCurrentYearRates();
 
-describe("vaCalculator derives its 2026 tables from the SSOT", () => {
-  it.each([
-    "solo",
-    "spouse",
-    "childUnder18",
-    "childSchool",
-    "parentOne",
-    "parentTwo",
-  ])("VA_PAY_RATES_2026.%s matches VA_PAY_RATES_HISTORICAL[2026]", (table) => {
-    expect(VA_PAY_RATES_2026[table]).toEqual(HISTORICAL_2026[table]);
-  });
+describe("vaCalculator derives its figures from the SSOT", () => {
+  it.each([10, 30, 50, 70, 100])(
+    "calculateCompensation(%i%%) with no dependents equals the current solo row",
+    (rating) => {
+      expect(calculateCompensation(rating, {}).monthlyTotal).toBe(
+        CURRENT.rates.solo[rating],
+      );
+    },
+  );
 });
 
 describe("no component re-hardcodes a solo rate table", () => {
@@ -38,7 +36,7 @@ describe("no component re-hardcodes a solo rate table", () => {
   // A `<rating>: <value>` pair in a component/util source file means someone
   // pasted a rate table again instead of importing the SSOT.
   const soloValues = Object.values(VA_PAY_RATES_HISTORICAL)
-    .flatMap((year) => Object.values(year.solo))
+    .flatMap((year) => Object.values(year.rates.solo))
     .filter((v) => v > 0);
 
   const tableEntryPattern = new RegExp(
@@ -69,7 +67,7 @@ describe("no component re-hardcodes a solo rate table", () => {
 });
 
 describe("Python LLM tool stays in sync with the SSOT", () => {
-  it("vaCalculatorTool.py VA_COMPENSATION_RATES matches historical 2026 solo", () => {
+  it("vaCalculatorTool.py VA_COMPENSATION_RATES matches the current solo row", () => {
     const source = fs.readFileSync(
       path.join(process.cwd(), "src/utils/vaCalculatorTool.py"),
       "utf-8",
@@ -79,9 +77,9 @@ describe("Python LLM tool stays in sync with the SSOT", () => {
     const entries = [...block[1].matchAll(/(\d{1,3}):\s{0,10}([\d.]{1,20})/g)];
     expect(entries).toHaveLength(10);
     for (const [, rating, value] of entries) {
-      expect(Number(value)).toBe(HISTORICAL_2026.solo[Number(rating)]);
+      expect(Number(value)).toBe(CURRENT.rates.solo[Number(rating)]);
     }
-    expect(source).toMatch(/RATES_YEAR = 2026/);
+    expect(source).toMatch(new RegExp(`RATES_YEAR = ${CURRENT.year}\\b`));
   });
 });
 
@@ -90,20 +88,25 @@ describe("getCurrentYearRates", () => {
     const { year, rates, isLatest } = getCurrentYearRates();
     expect(VA_PAY_RATES_HISTORICAL[year]).toBeDefined();
     expect(rates.solo[100]).toBeGreaterThan(3000);
+    expect(rates.child_spouse).toBeDefined();
     expect(typeof isLatest).toBe("boolean");
   });
 });
 
 describe("getHistoricalRate input clamping", () => {
   it("clamps absurd dependent counts to 20", () => {
-    const sane = getHistoricalRate(2026, 70, { childrenUnder18: 20 });
-    const absurd = getHistoricalRate(2026, 70, { childrenUnder18: 200 });
+    const sane = getHistoricalRate(CURRENT.year, 70, { childrenUnder18: 20 });
+    const absurd = getHistoricalRate(CURRENT.year, 70, {
+      childrenUnder18: 200,
+    });
     expect(absurd.monthly).toBe(sane.monthly);
   });
 
   it("treats non-numeric dependent counts as zero", () => {
-    const solo = getHistoricalRate(2026, 70, {});
-    const garbage = getHistoricalRate(2026, 70, { childrenUnder18: "lots" });
+    const solo = getHistoricalRate(CURRENT.year, 70, {});
+    const garbage = getHistoricalRate(CURRENT.year, 70, {
+      childrenUnder18: "lots",
+    });
     expect(garbage.monthly).toBe(solo.monthly);
   });
 });
