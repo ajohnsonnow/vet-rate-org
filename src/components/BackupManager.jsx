@@ -464,27 +464,31 @@ function ImportDropZone({
   fileInputRef,
 }) {
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-    <div
-      onDragOver={(e) => handleDragOver(e, setIsDragging)}
-      onDragLeave={(e) => handleDragLeave(e, setIsDragging)}
-      onDrop={(e) => handleDrop(e, setIsDragging, onFileSelect, setStatus)}
-      onClick={() => fileInputRef.current?.click()}
-      className={`border-4 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
-        isDragging
-          ? "border-blue-600 bg-blue-100 dark:bg-blue-900/40"
-          : "border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500"
-      }`}
-    >
-      <div className="text-5xl mb-3">📂</div>
-      <p className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-        {isDragging
-          ? "Drop your backup file here!"
-          : "Drag & Drop backup file here"}
-      </p>
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        or click to browse (.json files only)
-      </p>
+    <div>
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        onDragOver={(e) => handleDragOver(e, setIsDragging)}
+        onDragLeave={(e) => handleDragLeave(e, setIsDragging)}
+        onDrop={(e) => handleDrop(e, setIsDragging, onFileSelect, setStatus)}
+        className={`w-full border-4 border-dashed rounded-lg p-8 text-center transition-all ${
+          isDragging
+            ? "border-blue-600 bg-blue-100 dark:bg-blue-900/40"
+            : "border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500"
+        }`}
+      >
+        <span aria-hidden="true" className="block text-5xl mb-3">
+          📂
+        </span>
+        <span className="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          {isDragging
+            ? "Drop your backup file here!"
+            : "Drag & Drop backup file here"}
+        </span>
+        <span className="block text-sm text-gray-600 dark:text-gray-300">
+          or press to choose one (.json files only)
+        </span>
+      </button>
       <input
         ref={fileInputRef}
         type="file"

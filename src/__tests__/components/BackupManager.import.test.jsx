@@ -60,6 +60,7 @@ beforeEach(() => {
   });
   idb = createFakeIndexedDB();
   window.indexedDB = idb.indexedDB;
+  globalThis.IDBKeyRange = idb.IDBKeyRange;
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -67,6 +68,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
   delete window.indexedDB;
+  delete globalThis.IDBKeyRange;
   delete window.matchMedia;
 });
 
@@ -285,5 +287,31 @@ describe("export", () => {
     });
     expect(JSON.parse(text).stores.documents).toHaveLength(2);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the import box by keyboard", () => {
+  it("is a button that opens the file chooser", async () => {
+    openBunker();
+    const input = document.querySelector('input[type="file"]');
+    const opened = vi.spyOn(input, "click").mockImplementation(() => {});
+    const box = screen.getByRole("button", { name: /backup file/i });
+    box.focus();
+    expect(box).toHaveFocus();
+    expect(box.tagName).toBe("BUTTON");
+    fireEvent.click(box);
+    await waitFor(() => expect(opened).toHaveBeenCalledTimes(1));
+  });
+
+  it("still takes a dropped file", async () => {
+    openBunker();
+    const file = new File(["{}"], "backup.json", { type: "application/json" });
+    file.text = async () => JSON.stringify(FILE);
+    fireEvent.drop(screen.getByRole("button", { name: /backup file/i }), {
+      dataTransfer: { files: [file] },
+    });
+    expect(
+      await screen.findByRole("dialog", { name: /confirm import/i }),
+    ).toBeInTheDocument();
   });
 });
