@@ -12,13 +12,14 @@
 import { useState, useRef, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import {
-  exportData,
+  createFullBackup,
   downloadBackup,
-  importData,
+  normalizeBackup,
+  olderCopyLabels,
   parseBackupFile,
+  restoreBackup,
   validateBackup,
   getStorageStats,
-  createRestorePoint,
   getRestorePoint,
   restoreFromRestorePoint,
 } from "../utils/dataBackup";
@@ -67,7 +68,7 @@ async function handleExport(setStatus) {
   try {
     setStatus({ type: "info", message: "Preparing backup..." });
 
-    const backup = exportData();
+    const backup = await createFullBackup();
     downloadBackup(backup);
 
     // Mark that a backup was created to stop pulse animation
@@ -75,11 +76,19 @@ async function handleExport(setStatus) {
 
     setStatus({
       type: "success",
-      message: "✅ Backup downloaded successfully!",
+      message:
+        "✅ Backup downloaded. The file stays on this device and is not encrypted, so keep it somewhere private.",
       details: {
-        keys: backup.metadata.totalKeys,
+        items: backup.metadata.totalKeys,
+        documents: backup.metadata.documents,
         date: new Date().toLocaleDateString(),
       },
+      lists: [
+        {
+          title: "Also in the file, from an older copy on this device",
+          items: olderCopyLabels(backup),
+        },
+      ],
     });
   } catch (error) {
     setStatus({
@@ -106,7 +115,7 @@ async function handleFileSelect(file, setStatus, setPendingImport) {
     }
 
     setStatus(null);
-    setPendingImport(backup);
+    setPendingImport(normalizeBackup(backup));
   } catch (error) {
     setStatus({
       type: "error",
@@ -115,62 +124,43 @@ async function handleFileSelect(file, setStatus, setPendingImport) {
   }
 }
 
-// Run the import after the user confirms (restore point first, so the
-// previous data can always be brought back)
+// Run the import after the user confirms. restoreBackup saves a restore point
+// first, so the previous data can always be brought back.
 async function handleConfirmImport(
   pendingImport,
-  importMode,
+  options,
   setStatus,
   setPendingImport,
 ) {
-  const backup = pendingImport;
   setPendingImport(null);
-
-  try {
-    setStatus({
-      type: "info",
-      message: "Saving a restore point of your current data...",
-    });
-    const restorePointSaved = await createRestorePoint();
-    if (!restorePointSaved) {
-      setStatus({
-        type: "error",
-        message:
-          "❌ Could not save a restore point, so the import was canceled. Download a backup of your current data first, then try again.",
-      });
-      return;
-    }
-
-    setStatus({ type: "info", message: "Importing data..." });
-    const result = importData(backup, importMode === "merge");
-
-    if (result.success) {
-      setStatus({
-        type: "success",
-        message: "✅ " + result.message,
-        details: {
-          imported: result.importedKeys,
-          skipped: result.skippedKeys,
-          exportDate: new Date(result.exportDate).toLocaleDateString(),
-        },
-      });
-
-      // Reload after 2 seconds to apply changes
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-    } else {
-      setStatus({
-        type: "error",
-        message: "❌ " + result.message,
-      });
-    }
-  } catch (error) {
-    setStatus({
-      type: "error",
-      message: "❌ Import failed: " + error.message,
-    });
+  setStatus({
+    type: "info",
+    message: "Saving a restore point, then importing...",
+  });
+  const result = await restoreBackup(pendingImport, options);
+  if (!result.success) {
+    setStatus({ type: "error", message: "❌ " + result.message });
+    return;
   }
+
+  // Nothing to read means nothing to wait for.
+  const needsReading = result.kept.length > 0 || result.skipped.length > 0;
+  setStatus({
+    type: "success",
+    message: "✅ Backup imported and checked.",
+    details: {
+      "made on": result.exportDate
+        ? new Date(result.exportDate).toLocaleDateString()
+        : "unknown date",
+    },
+    lists: [
+      { title: "Added or updated", items: result.added },
+      { title: "Your own version was kept", items: result.kept },
+      { title: "Skipped", items: result.skipped },
+    ],
+    reload: needsReading,
+  });
+  if (!needsReading) setTimeout(() => window.location.reload(), 2000);
 }
 
 // Roll back to the data saved before the last import
@@ -286,6 +276,7 @@ function StatusMessage({ status }) {
 
   return (
     <div
+      role={status.type === "error" ? "alert" : "status"}
       className={`p-4 rounded-lg ${STATUS_STYLES[status.type] || DEFAULT_STATUS_STYLE}`}
     >
       <p className="font-semibold">{status.message}</p>
@@ -297,6 +288,26 @@ function StatusMessage({ status }) {
             </p>
           ))}
         </div>
+      )}
+      {(status.lists ?? [])
+        .filter(({ items }) => items.length > 0)
+        .map(({ title, items }) => (
+          <div key={title} className="mt-2 text-sm">
+            <p className="font-medium">{title}:</p>
+            <ul className="ml-5 list-disc space-y-1 break-words">
+              {items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      {status.reload && (
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-3 min-h-11 rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800"
+        >
+          Reload Now
+        </button>
       )}
     </div>
   );
@@ -363,7 +374,12 @@ function ExportSection({ onExport }) {
             📦 Export Your Data
           </h3>
           <p className="text-gray-600 dark:text-gray-300">
-            Download a complete backup of all your claims, forms, and settings.
+            Download a backup of your claims, documents, and settings.
+          </p>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            The file stays on your device until you delete it, even after you
+            clear your data here, and it is not encrypted. Anyone who can open
+            it can read it.
           </p>
         </div>
         <button
@@ -382,7 +398,14 @@ function ExportSection({ onExport }) {
           <li>✓ All saved claims and statements</li>
           <li>✓ Veteran profile and form data</li>
           <li>✓ Ratings and secondary conditions</li>
-          <li>✓ App settings and preferences</li>
+          <li>✓ Symptom log, pain maps, timeline and claim progress</li>
+          <li>
+            ✓ Documents in My Packet (the text and details read from them)
+          </li>
+          <li>✓ Display settings</li>
+          <li>
+            Not included: API keys, cloud sign-ins, and agreement to the Terms
+          </li>
         </ul>
       </div>
     </div>
@@ -423,8 +446,8 @@ function DossierExportSection({ setStatus }) {
             📋 Download Full Dossier (HTML)
           </h3>
           <p className="text-gray-600 dark:text-gray-300">
-            Export everything as a readable report you can open anywhere,
-            forever.
+            Export your main records as a readable report you can open anywhere,
+            forever. The file stays on your device and is not encrypted.
           </p>
         </div>
         <div className="flex gap-2">
@@ -787,7 +810,7 @@ function BunkerInfoBox() {
         <li>• You can transfer backups between computers and browsers</li>
         <li>
           • Your backup file is plain JSON - you can inspect it in any text
-          editor
+          editor, and so can anyone else who gets the file
         </li>
       </ul>
     </div>
@@ -806,6 +829,11 @@ function ImportComparisonGrid({ pendingImport }) {
             {label}: {count}
           </p>
         ))}
+        {Array.isArray(pendingImport.stores?.documents) && (
+          <p className="text-gray-600 dark:text-gray-300">
+            Documents: {pendingImport.stores.documents.length}
+          </p>
+        )}
         <p className="text-gray-600 dark:text-gray-300">
           Total items: {Object.keys(pendingImport.data).length}
         </p>
@@ -830,7 +858,10 @@ function ConfirmImportDialog({
   setPendingImport,
   setStatus,
 }) {
+  const [withOlderCopies, setWithOlderCopies] = useState(false);
+  useEffect(() => setWithOlderCopies(false), [pendingImport]);
   if (!pendingImport) return null;
+  const olderLabels = olderCopyLabels(pendingImport);
 
   return (
     <ResponsiveModal
@@ -851,7 +882,7 @@ function ConfirmImportDialog({
             onClick={() =>
               handleConfirmImport(
                 pendingImport,
-                importMode,
+                { merge: importMode === "merge", withOlderCopies },
                 setStatus,
                 setPendingImport,
               )
@@ -873,10 +904,24 @@ function ConfirmImportDialog({
       <p className="text-gray-700 dark:text-gray-300">
         {importMode === "merge"
           ? "Merge keeps your current data and only adds items that don't exist yet."
-          : "Replace All overwrites your current data with the backup."}{" "}
+          : "Replace All overwrites your current data with the backup. Anything the backup does not hold stays as it is."}{" "}
         A restore point of your current data is saved first, so you can undo
         this from the Utilities section.
       </p>
+      {olderLabels.length > 0 && (
+        <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <input
+            type="checkbox"
+            checked={withOlderCopies}
+            onChange={(e) => setWithOlderCopies(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            Also add missing items from older copies in this backup (
+            {olderLabels.join(", ")}). These can include things you deleted.
+          </span>
+        </label>
+      )}
     </ResponsiveModal>
   );
 }
@@ -1133,7 +1178,7 @@ export default function BackupManager({ onClose }) {
     getRestorePoint().then(setRestorePoint);
   }, []);
   const [showCloudSync, setShowCloudSync] = useState(false);
-  const [importMode, setImportMode] = useState("replace"); // 'replace' or 'merge'
+  const [importMode, setImportMode] = useState("merge"); // 'replace' or 'merge'
   const fileInputRef = useRef(null);
 
   const onFileSelect = (file) =>
