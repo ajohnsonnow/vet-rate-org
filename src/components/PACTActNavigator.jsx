@@ -721,7 +721,7 @@ function renderExposureProfileSummary({ results }) {
 function renderPresumptiveConditionsSection({
   presumptiveConditions,
   alreadyRatedNames,
-  datesCheckedInside,
+  presumeNote,
 }) {
   return (
     <div className="bg-green-50 dark:bg-green-900/30 rounded-xl shadow-lg overflow-hidden">
@@ -730,9 +730,7 @@ function renderPresumptiveConditionsSection({
           ✅ Presumptive Conditions ({presumptiveConditions.length})
         </h4>
         <p className="text-sm text-green-600 dark:text-green-400">
-          {datesCheckedInside
-            ? "VA will presume these are related to your service - no nexus letter required!"
-            : "VA will presume these are related to your service if your dates fall inside VA's dates - no nexus letter required."}
+          {presumeNote}
         </p>
       </div>
       <div className="divide-y divide-green-200 dark:divide-green-700">
@@ -933,7 +931,7 @@ function renderResults({ results, onReset }) {
         renderPresumptiveConditionsSection({
           presumptiveConditions,
           alreadyRatedNames,
-          datesCheckedInside: results.dateCheck.status === "inside",
+          presumeNote: results.dateCheck.presumeNote,
         })}
       {nonPresumptiveConditions.length > 0 &&
         renderNonPresumptiveConditionsSection({

@@ -159,6 +159,38 @@ function checkAgainstWindows(location, served, firstDay, lastDay) {
 // period. Month inputs are coarse, so the result never claims more than the
 // months can show.
 export function checkServiceDates(location, serviceDates) {
+  const result = compareServiceDates(location, serviceDates);
+  return { ...result, presumeNote: presumeNote(result.status, location) };
+}
+
+// The sentence under "Presumptive Conditions". It must agree with the
+// conditions VA sets for the place, so it never says that dates alone are
+// enough when VA's text also depends on duties, units, days on the grounds
+// or onsite participation.
+function presumeNote(status, location) {
+  const dependsOn = location.datesDependOn;
+  const notOnlyDates = dependsOn
+    ? ` It depends on ${dependsOn}, not only on your dates.`
+    : "";
+  const decides = "VA decides this from your records";
+  if (status === "inside") {
+    return dependsOn
+      ? `VA will presume these are related to your service if you also meet the rest of VA's conditions above.${notOnlyDates} No nexus letter is required if you do.`
+      : "VA will presume these are related to your service - no nexus letter required!";
+  }
+  if (status === "possible") {
+    return `VA will presume these only if you took part onsite in an atmospheric nuclear test, which the test periods above describe. ${decides}. No nexus letter is required if you did.`;
+  }
+  if (status === "unmatched") {
+    return "These conditions are on VA's list for this place, but your dates do not match the activities VA lists above. Ask VA or an accredited representative, and you can still claim them with medical evidence linking them to service.";
+  }
+  if (status === "notCompared") {
+    return `VA will presume these only if you meet the conditions VA lists above for ${location.name}.${notOnlyDates} Your dates were not compared, so ${decides}. No nexus letter is required if you meet them.`;
+  }
+  return `VA will presume these only if your service there falls inside VA's dates above.${notOnlyDates} No nexus letter is required if it does.`;
+}
+
+function compareServiceDates(location, serviceDates) {
   const start = serviceDates?.start || "";
   const end = serviceDates?.end || "";
   const window = formatWindow(location);
