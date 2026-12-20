@@ -241,3 +241,39 @@ test.describe("phone menu at large text", () => {
     });
   }
 });
+
+test.describe("language list on a short phone", () => {
+  test.use({ isMobile: true, hasTouch: true });
+
+  test("scrolls into view when it opens at 320x568", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openApp(page);
+    await page.locator('[data-e2e-menu-trigger="mobile-drawer"]').tap();
+    const drawer = page.locator('[data-e2e-menu-panel="mobile-drawer"]');
+    const toggle = drawer.getByRole("button", { name: /select language/i });
+    await toggle.tap();
+    const search = page.getByPlaceholder(/Search languages/);
+    await expect(search).toBeVisible();
+    await page.waitForTimeout(600);
+    const m = await search.evaluate((el) => {
+      const list = el.closest("div.shadow-xl") as HTMLElement;
+      const r = list.getBoundingClientRect();
+      const first = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        first.left + first.width / 2,
+        first.top + first.height / 2,
+      );
+      return {
+        top: r.top,
+        bottom: r.bottom,
+        innerHeight: window.innerHeight,
+        firstTappable: !!hit && (hit === el || el.contains(hit)),
+      };
+    });
+    expect(m.top, "list top on screen").toBeGreaterThanOrEqual(0);
+    expect(m.bottom, "list bottom on screen").toBeLessThanOrEqual(
+      m.innerHeight,
+    );
+    expect(m.firstTappable, "search box can be tapped").toBe(true);
+  });
+});

@@ -338,6 +338,10 @@ const CompactSearchInput = ({ searchTerm, setSearchTerm }) => (
   </div>
 );
 
+// The list opens below its button; on a short phone that is below the visible
+// area, so bring all of it into view as it opens.
+const showWholeList = (el) => el?.scrollIntoView?.({ block: "nearest" });
+
 const compactListClass = (fillRow) =>
   `absolute top-full mt-1 py-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 max-h-[min(36rem,calc(100dvh-6rem))] overflow-hidden flex flex-col ${
     fillRow ? "left-0 right-0" : "right-0 min-w-[280px]"
@@ -383,7 +387,7 @@ const CompactVariant = ({
       />
 
       {isOpen && (
-        <div className={compactListClass(fillRow)}>
+        <div ref={showWholeList} className={compactListClass(fillRow)}>
           {/* Search input */}
           <CompactSearchInput
             searchTerm={searchTerm}
