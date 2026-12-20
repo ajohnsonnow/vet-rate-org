@@ -137,7 +137,9 @@ export const saveFeatureRequest = async (requestData) => {
       const requestsStore = transaction.objectStore(REQUESTS_STORE);
       const auditStore = transaction.objectStore(AUDIT_STORE);
 
-      const addRequest = requestsStore.add(request);
+      // put, not add: saving the same ID again after an edit replaces the
+      // earlier version instead of failing.
+      const addRequest = requestsStore.put(request);
 
       addRequest.onsuccess = () => {
         // Log the creation in audit
@@ -509,7 +511,9 @@ const LOCALSTORAGE_KEY = "vetrate_feature_requests_backup";
  */
 export const saveFeatureToLocalStorage = (requestData) => {
   try {
-    const existing = JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY) || "[]");
+    const existing = JSON.parse(
+      localStorage.getItem(LOCALSTORAGE_KEY) || "[]",
+    ).filter((saved) => saved.request_id !== requestData.request_id);
     existing.push({
       ...requestData,
       created_at: requestData.created_at || new Date().toISOString(),
