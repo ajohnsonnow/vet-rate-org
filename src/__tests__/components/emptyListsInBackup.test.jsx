@@ -101,6 +101,16 @@ describe("Replace with an empty list in the backup", () => {
     expect(warning()).toBeNull();
   });
 
+  it("comes before the longer text, so a phone shows it first", async () => {
+    show({ vet_rate_saved_claims: "[]" });
+    await ready();
+    const explanation = screen.getByText(/^Replace All uses the backup/);
+    expect(
+      warning().compareDocumentPosition(explanation) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("says nothing with Merge, which removes nothing", () => {
     show({ vet_rate_saved_claims: "[]" }, "merge");
     expect(warning()).toBeNull();
@@ -111,4 +121,11 @@ describe("Replace with an empty list in the backup", () => {
     await ready();
     expect(contrastOf(warning(), theme)).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+it("Merge says that a service history already here gets nothing added", () => {
+  show({ vet_rate_service_history: '{"branch":"Navy"}' }, "merge");
+  expect(
+    screen.getByText(/service history.*nothing from the backup is added/),
+  ).toBeInTheDocument();
 });

@@ -41,6 +41,12 @@ describe("UnfinishedRestoreScreen", () => {
     ).toBeInTheDocument();
   });
 
+  it("warns that putting the earlier data back removes later work", () => {
+    expect(
+      screen.getByText(/removes anything you added after the restore/i),
+    ).toBeInTheDocument();
+  });
+
   it("puts the earlier data back, then reloads", async () => {
     tools.restoreFromRestorePoint.mockResolvedValue({ success: true });
     press(/put my earlier data back/i);

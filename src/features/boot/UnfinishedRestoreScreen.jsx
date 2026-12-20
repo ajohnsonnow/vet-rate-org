@@ -69,7 +69,8 @@ export default function UnfinishedRestoreScreen({ savedAt }) {
         <p>
           A full copy of your earlier data was saved on{" "}
           {new Date(savedAt).toLocaleString()}, right before the restore
-          started.
+          started. Putting it back also removes anything you added after the
+          restore.
         </p>
         {error && (
           <p role="alert" className="rounded bg-red-900 p-3 text-red-100">

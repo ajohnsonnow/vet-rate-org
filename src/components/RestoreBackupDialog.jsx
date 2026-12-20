@@ -349,13 +349,13 @@ function WhatReplaceEmpties({ emptied }) {
 function WhatReplaceDoes({ pendingImport, documentsThatStay }) {
   return (
     <>
+      <WhatReplaceEmpties emptied={listEmptiedByReplace(pendingImport)} />
       <p>
         Replace All uses the backup&apos;s version of each kind of item it
         holds, such as claims, statements, forms, ratings and display settings.
         Items of those kinds that are only on this device are removed. Kinds the
         backup does not hold stay as they are.
       </p>
-      <WhatReplaceEmpties emptied={listEmptiedByReplace(pendingImport)} />
       <p className="font-semibold">{whatStays(documentsThatStay)}</p>
     </>
   );
@@ -367,8 +367,10 @@ function WhatImportDoes({ pendingImport, importMode, documentsThatStay }) {
       {importMode === "merge" ? (
         <p>
           Merge keeps your current data and only adds items that don&apos;t
-          exist yet. Display settings you already have here, such as theme and
-          text size, stay as they are.
+          exist yet. Your profile, service history and knowledge base each count
+          as one item: if this device already has one, nothing from the backup
+          is added to it. Display settings you already have here, such as theme
+          and text size, stay as they are.
         </p>
       ) : (
         <WhatReplaceDoes
