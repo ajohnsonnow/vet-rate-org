@@ -1,3 +1,9 @@
+/**
+ * Scans the app's own src .js, .jsx and .json files and the knowledge file for
+ * "Name v. Name" forms. A reporter citation is checked only when it follows the
+ * name within 60 characters. Not scanned: docs/ and short-form references
+ * ("Layno", "the Sharp decision").
+ */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
