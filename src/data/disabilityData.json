@@ -18086,50 +18086,47 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With mild cerebellar or other brain involvement",
-          "60": "With moderate cerebellar or other brain involvement",
-          "100": "With severe cerebellar or other brain involvement"
-        }
+          "10": "Rate residuals, minimum",
+          "100": "As active febrile disease"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 580,
       "diagnosticCode": "8002",
-      "conditionName": "Paralysis of Facial Nerve (Bell's Palsy)",
-      "aliases": ["Bell's palsy", "facial paralysis", "facial nerve palsy"],
+      "conditionName": "Brain, new growth of, malignant",
+      "aliases": [
+        "brain cancer",
+        "malignant brain tumor",
+        "malignant new growth of the brain"
+      ],
       "searchTerms": [
-        "Bell's palsy",
-        "facial paralysis",
-        "facial nerve",
-        "facial weakness"
+        "brain cancer",
+        "brain tumor",
+        "malignant",
+        "8002",
+        "neurological nerve brain"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a",
       "ratingSchedule": "38 CFR § 4.124a",
-      "documentationRequirements": "Documentation must include: neurological examination, degree of facial weakness (House-Brackmann scale), eye closure ability, residual symptoms, and functional impact on eating/speaking.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Eye Exposure Keratopathy",
-          "diagnosticCode": "6066"
-        },
-        {
-          "name": "Speech Difficulties",
-          "diagnosticCode": "6205"
-        },
-        {
-          "name": "Cosmetic Disfigurement",
-          "diagnosticCode": "7800"
-        }
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild incomplete paralysis",
-          "20": "Paralysis of lower face only",
-          "30": "Paralysis of all facial muscles on one side"
-        }
+          "30": "Minimum rating",
+          "100": "Brain, new growth of: Malignant"
+        },
+        "notes": [
+          "The rating in code 8002 will be continued for 2 years following cessation of surgical, chemotherapeutic or other treatment modality. At this point, if the residuals have stabilized, the rating will be made on neurological residuals according to symptomatology.",
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 581,
@@ -18155,11 +18152,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Severe disability",
-          "100": "Total disability"
-        }
+          "10": "Rate residuals, minimum",
+          "60": "Brain, new growth of: Benign, minimum"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 582,
@@ -18180,12 +18180,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With mild tremor, rigidity, or involuntary movements",
-          "60": "With moderate tremor, rigidity, or involuntary movements",
-          "100": "Pronounced; with marked tremor, rigidity, and involuntary movements"
-        }
+          "30": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 583,
@@ -18206,10 +18207,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Complete paralysis"
-        }
+          "100": "Bulbar palsy"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 584,
@@ -18233,11 +18237,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Brain vessel embolism is rated on residuals under diagnostic code 8045 (TBI residuals) or other appropriate codes"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, thereafter, minimum",
+          "100": "Rate the vascular conditions under Codes 8007 through 8009, for 6 months"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 585,
@@ -18261,11 +18270,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Brain vessel thrombosis is rated on residuals under diagnostic code 8045 (TBI residuals) or other appropriate codes"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, thereafter, minimum",
+          "100": "Rate the vascular conditions under Codes 8007 through 8009, for 6 months"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 586,
@@ -18290,11 +18304,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Brain hemorrhage is rated on residuals under diagnostic code 8045 (TBI residuals) or other appropriate codes"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, thereafter, minimum",
+          "100": "Rate the vascular conditions under Codes 8007 through 8009, for 6 months"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 587,
@@ -18309,14 +18328,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Mild motor and sensory loss",
-          "40": "Moderate motor and sensory loss",
-          "60": "Moderately severe motor and sensory loss",
-          "80": "Severe motor and sensory loss",
-          "100": "Complete paralysis"
-        }
+          "10": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 588,
@@ -18337,14 +18355,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild",
-          "20": "Moderate",
-          "40": "Moderately severe",
-          "60": "Severe, with marked muscle atrophy",
-          "100": "Complete paralysis of affected parts"
-        }
+          "10": "Rate residuals, minimum",
+          "100": "As active febrile disease"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 589,
@@ -18357,11 +18375,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8010",
-        "notes": "Hematomyelia is rated as myelitis under diagnostic code 8010"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, minimum",
+          "100": "For 6 months"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 590,
@@ -18380,15 +18403,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "Mild impairment",
-          "60": "Moderate mental or physical impairment",
-          "80": "Cerebrospinal syphilis with marked mental or physical impairment",
-          "100": "Tabes dorsalis, general paresis"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate upon the severity of convulsions, paralysis, visual impairment or psychotic involvement, etc. It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 591,
@@ -18408,10 +18426,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Meningovascular syphilis is rated on residuals"
+        "ratedUnder": "Rate upon the severity of convulsions, paralysis, visual impairment or psychotic involvement, etc. It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 592,
@@ -18430,14 +18447,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "Mild sensory involvement and ataxia",
-          "60": "Moderate, with sensory involvement and ataxia",
-          "100": "Pronounced, with marked incoordination and sensory involvement"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate upon the severity of convulsions, paralysis, visual impairment or psychotic involvement, etc. It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 593,
@@ -18459,10 +18472,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "With pronounced paralysis and muscle atrophy"
-        }
+          "100": "Amyotrophic lateral sclerosis"
+        },
+        "notes": [
+          "Consider the need for special monthly compensation.",
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 594,
@@ -18482,15 +18499,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With slight cerebellar, motor, or mental symptoms",
-          "30": "With minimum cerebellar, motor, or mental symptoms",
-          "40": "With mild cerebellar, motor, or mental symptoms",
-          "60": "With moderate cerebellar, motor, or mental symptoms",
-          "80": "With marked cerebellar, motor, or mental symptoms",
-          "100": "With severe cerebellar, motor, or mental symptoms"
-        }
+          "30": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 595,
@@ -18514,11 +18529,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Epidemic meningitis is rated on residuals"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, minimum",
+          "100": "As active febrile disease"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 596,
@@ -18537,11 +18557,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8045",
-        "notes": "Brain abscess is rated on residuals"
+        "type": "direct",
+        "ratings": {
+          "10": "Rate residuals, minimum",
+          "100": "As active disease"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 597,
@@ -18568,10 +18593,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant neoplasm of spinal cord"
-        }
+          "30": "Minimum rating",
+          "100": "Spinal cord, new growths of: Malignant"
+        },
+        "notes": [
+          "The rating in code 8021 will be continued for 2 years following cessation of surgical, chemotherapeutic or other treatment modality. At this point, if the residuals have stabilized, the rating will be made on neurological residuals according to symptomatology.",
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 598,
@@ -18598,10 +18628,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Benign neoplasm of spinal cord causing marked disability"
-        }
+          "10": "Rate residuals, minimum",
+          "60": "Spinal cord, new growths of: Benign, minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 599,
@@ -18623,10 +18657,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "With pronounced paralysis and muscle atrophy"
-        }
+          "30": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 600,
@@ -18641,12 +18678,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "With moderate paralysis and sensory loss",
-          "80": "With marked paralysis and sensory loss",
-          "100": "With severe paralysis and sensory loss"
-        }
+          "30": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 601,
@@ -18670,14 +18708,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Mild; with persistent limited muscle atrophy and weakness",
-          "40": "Moderate; with persistent limited muscle atrophy and weakness",
-          "60": "Moderately severe; with moderate generalized muscle atrophy and weakness",
-          "80": "Severe; with marked generalized muscle atrophy and weakness",
-          "100": "Pronounced; with severe generalized muscle atrophy and respiratory involvement"
-        }
+          "30": "Minimum rating"
+        },
+        "notes": [
+          "It is required for the minimum ratings for residuals under diagnostic codes 8000-8025, that there be ascertainable residuals. Determinations as to the presence of residuals not capable of objective verification, i.e., headaches, dizziness, fatigability, must be approached on the basis of the diagnosis recorded; subjective residuals will be accepted when consistent with the disease and not more likely attributable to other disease or no disease. It is of exceptional importance that when ratings in excess of the prescribed minimum ratings are assigned, the diagnostic codes utilized as bases of evaluation be cited, in addition to the codes identifying the diagnoses."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 602,
@@ -18719,15 +18756,22 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "A non-compensable rating of 0 percent applies if symptoms from TBI do not interfere with work",
-          "10": "With the following signs and symptoms due to traumatic brain injury: occupational and social impairment due to mild or occasional symptoms",
-          "30": "With the following signs and symptoms due to traumatic brain injury: occupational and social impairment with occasional decrease in work efficiency and intermittent periods of inability to perform occupational tasks",
-          "50": "With the following signs and symptoms due to traumatic brain injury: occupational and social impairment with reduced reliability and productivity",
-          "70": "With the following signs and symptoms due to traumatic brain injury: occupational and social impairment, with deficiencies in most areas",
-          "100": "With the following signs and symptoms due to traumatic brain injury: total occupation and social impairment"
-        }
+          "0": "Memory, attention, concentration, executive functions: No complaints of impairment of memory, attention, concentration, or executive functions. / Judgment: Normal. / Social interaction: Social interaction is routinely appropriate. / Orientation: Always oriented to person, time, place, and situation. / Motor activity (with intact motor and sensory system): Motor activity normal. / Visual spatial orientation: Normal. / Subjective symptoms: Subjective symptoms that do not interfere with work; instrumental activities of daily living; or work, family, or other close relationships. Examples are: mild or occasional headaches, mild anxiety. / Neurobehavioral effects: One or more neurobehavioral effects that do not interfere with workplace interaction or social interaction. Examples of neurobehavioral effects are: Irritability, impulsivity, unpredictability, lack of motivation, verbal aggression, physical aggression, belligerence, apathy, lack of empathy, moodiness, lack of cooperation, inflexibility, and impaired awareness of disability. Any of these effects may range from slight to severe, although verbal and physical aggression are likely to have a more serious impact on workplace interaction and social interaction than some of the other effects. / Communication: Able to communicate by spoken and written language (expressive communication), and to comprehend spoken and written language.",
+          "10": "Memory, attention, concentration, executive functions: A complaint of mild loss of memory (such as having difficulty following a conversation, recalling recent conversations, remembering names of new acquaintances, or finding words, or often misplacing items), attention, concentration, or executive functions, but without objective evidence on testing. / Judgment: Mildly impaired judgment. For complex or unfamiliar decisions, occasionally unable to identify, understand, and weigh the alternatives, understand the consequences of choices, and make a reasonable decision. / Social interaction: Social interaction is occasionally inappropriate. / Orientation: Occasionally disoriented to one of the four aspects (person, time, place, situation) of orientation. / Motor activity (with intact motor and sensory system): Motor activity normal most of the time, but mildly slowed at times due to apraxia (inability to perform previously learned motor activities, despite normal motor function). / Visual spatial orientation: Mildly impaired. Occasionally gets lost in unfamiliar surroundings, has difficulty reading maps or following directions. Is able to use assistive devices such as GPS (global positioning system). / Subjective symptoms: Three or more subjective symptoms that mildly interfere with work; instrumental activities of daily living; or work, family, or other close relationships. Examples of findings that might be seen at this level of impairment are: intermittent dizziness, daily mild to moderate headaches, tinnitus, frequent insomnia, hypersensitivity to sound, hypersensitivity to light. / Neurobehavioral effects: One or more neurobehavioral effects that occasionally interfere with workplace interaction, social interaction, or both but do not preclude them. / Communication: Comprehension or expression, or both, of either spoken language or written language is only occasionally impaired. Can communicate complex ideas.",
+          "40": "Memory, attention, concentration, executive functions: Objective evidence on testing of mild impairment of memory, attention, concentration, or executive functions resulting in mild functional impairment. / Judgment: Moderately impaired judgment. For complex or unfamiliar decisions, usually unable to identify, understand, and weigh the alternatives, understand the consequences of choices, and make a reasonable decision, although has little difficulty with simple decisions. / Social interaction: Social interaction is frequently inappropriate. / Orientation: Occasionally disoriented to two of the four aspects (person, time, place, situation) of orientation or often disoriented to one aspect of orientation. / Motor activity (with intact motor and sensory system): Motor activity mildly decreased or with moderate slowing due to apraxia. / Visual spatial orientation: Moderately impaired. Usually gets lost in unfamiliar surroundings, has difficulty reading maps, following directions, and judging distance. Has difficulty using assistive devices such as GPS (global positioning system). / Subjective symptoms: Three or more subjective symptoms that moderately interfere with work; instrumental activities of daily living; or work, family, or other close relationships. Examples of findings that might be seen at this level of impairment are: marked fatigability, blurred or double vision, headaches requiring rest periods during most days. / Neurobehavioral effects: One or more neurobehavioral effects that frequently interfere with workplace interaction, social interaction, or both but do not preclude them. / Communication: Inability to communicate either by spoken language, written language, or both, more than occasionally but less than half of the time, or to comprehend spoken language, written language, or both, more than occasionally but less than half of the time. Can generally communicate complex ideas.",
+          "70": "Memory, attention, concentration, executive functions: Objective evidence on testing of moderate impairment of memory, attention, concentration, or executive functions resulting in moderate functional impairment. / Judgment: Moderately severely impaired judgment. For even routine and familiar decisions, occasionally unable to identify, understand, and weigh the alternatives, understand the consequences of choices, and make a reasonable decision. / Social interaction: Social interaction is inappropriate most or all of the time. / Orientation: Often disoriented to two or more of the four aspects (person, time, place, situation) of orientation. / Motor activity (with intact motor and sensory system): Motor activity moderately decreased due to apraxia. / Visual spatial orientation: Moderately severely impaired. Gets lost even in familiar surroundings, unable to use assistive devices such as GPS (global positioning system). / Neurobehavioral effects: One or more neurobehavioral effects that interfere with or preclude workplace interaction, social interaction, or both on most days or that occasionally require supervision for safety of self or others. / Communication: Inability to communicate either by spoken language, written language, or both, at least half of the time but not all of the time, or to comprehend spoken language, written language, or both, at least half of the time but not all of the time. May rely on gestures or other alternative modes of communication. Able to communicate basic needs.",
+          "100": "Memory, attention, concentration, executive functions: Objective evidence on testing of severe impairment of memory, attention, concentration, or executive functions resulting in severe functional impairment. / Judgment: Severely impaired judgment. For even routine and familiar decisions, usually unable to identify, understand, and weigh the alternatives, understand the consequences of choices, and make a reasonable decision. For example, unable to determine appropriate clothing for current weather conditions or judge when to avoid dangerous situations or activities. / Orientation: Consistently disoriented to two or more of the four aspects (person, time, place, situation) of orientation. / Motor activity (with intact motor and sensory system): Motor activity severely decreased due to apraxia. / Visual spatial orientation: Severely impaired. May be unable to touch or name own body parts when asked by the examiner, identify the relative position in space of two different objects, or find the way from one room to another in a familiar environment. / Communication: Complete inability to communicate either by spoken language, written language, or both, or to comprehend spoken language, written language, or both. Unable to communicate basic needs. / Consciousness: Persistently altered state of consciousness, such as vegetative state, minimally responsive state, coma."
+        },
+        "specialInstructions": "There are three main areas of dysfunction that may result from TBI and have profound effects on functioning: cognitive (which is common in varying degrees after TBI), emotional/behavioral, and physical. Each of these areas of dysfunction may require evaluation. Cognitive impairment is defined as decreased memory, concentration, attention, and executive functions of the brain. Executive functions are goal setting, speed of information processing, planning, organizing, prioritizing, self-monitoring, problem solving, judgment, decision making, spontaneity, and flexibility in changing actions when they are not productive. Not all of these brain functions may be affected in a given individual with cognitive impairment, and some functions may be affected more severely than others. In a given individual, symptoms may fluctuate in severity from day to day. Evaluate cognitive impairment under the table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified.”. Subjective symptoms may be the only residual of TBI or may be associated with cognitive impairment or other areas of dysfunction. Evaluate subjective symptoms that are residuals of TBI, whether or not they are part of cognitive impairment, under the subjective symptoms facet in the table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified.” However, separately evaluate any residual with a distinct diagnosis that may be evaluated under another diagnostic code, such as migraine headache or Meniere's disease, even if that diagnosis is based on subjective symptoms, rather than under the “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified” table. Evaluate emotional/behavioral dysfunction under § 4.130 (Schedule of ratings - mental disorders) when there is a diagnosis of a mental disorder. When there is no diagnosis of a mental disorder, evaluate emotional/behavioral symptoms under the criteria in the table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified.”. Evaluate physical (including neurological) dysfunction based on the following list, under an appropriate diagnostic code: Motor and sensory dysfunction, including pain, of the extremities and face; visual impairment; hearing loss and tinnitus; loss of sense of smell and taste; seizures; gait, coordination, and balance problems; speech and other communication difficulties, including aphasia and related disorders, and dysarthria; neurogenic bladder; neurogenic bowel; cranial nerve dysfunctions; autonomic nerve dysfunctions; and endocrine dysfunctions. The preceding list of types of physical dysfunction does not encompass all possible residuals of TBI. For residuals not listed here that are reported on an examination, evaluate under the most appropriate diagnostic code. Evaluate each condition separately, as long as the same signs and symptoms are not used to support more than one evaluation, and combine under § 4.25 the evaluations for each separately rated condition. The evaluation assigned based on the “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified” table will be considered the evaluation for a single condition for purposes of combining with other disability evaluations. Consider the need for special monthly compensation for such problems as loss of use of an extremity, certain sensory impairments, erectile dysfunction, the need for aid and attendance (including for protection from hazards or dangers incident to the daily environment due to cognitive impairment), being housebound, etc. Evaluation of Cognitive Impairment and Subjective Symptoms. The table titled “Evaluation of Cognitive Impairment and Other Residuals of TBI Not Otherwise Classified” contains 10 important facets of TBI related to cognitive impairment and subjective symptoms. It provides criteria for levels of impairment for each facet, as appropriate, ranging from 0 to 3, and a 5th level, the highest level of impairment, labeled “total.” However, not every facet has every level of severity. The Consciousness facet, for example, does not provide for an impairment level other than “total,” since any level of impaired consciousness would be totally disabling. Assign a 100-percent evaluation if “total” is the level of evaluation for one or more facets. If no facet is evaluated as “total,” assign the overall percentage evaluation based on the level of the highest facet as follows: 0 = 0 percent; 1 = 10 percent; 2 = 40 percent; and 3 = 70 percent. For example, assign a 70 percent evaluation if 3 is the highest level of evaluation for any facet.",
+        "notes": [
+          "There may be an overlap of manifestations of conditions evaluated under the table titled “Evaluation Of Cognitive Impairment And Other Residuals Of TBI Not Otherwise Classified” with manifestations of a comorbid mental or neurologic or other physical disorder that can be separately evaluated under another diagnostic code. In such cases, do not assign more than one evaluation based on the same manifestations. If the manifestations of two or more conditions cannot be clearly separated, assign a single evaluation under whichever set of diagnostic criteria allows the better assessment of overall impaired functioning due to both conditions. However, if the manifestations are clearly separable, assign a separate evaluation for each condition.",
+          "Symptoms listed as examples at certain evaluation levels in the table are only examples and are not symptoms that must be present in order to assign a particular evaluation.",
+          "“Instrumental activities of daily living” refers to activities other than self-care that are needed for independent living, such as meal preparation, doing housework and other chores, shopping, traveling, doing laundry, being responsible for one's own medications, and using a telephone. These activities are distinguished from “Activities of daily living,” which refers to basic self-care and includes bathing or showering, dressing, eating, getting in or out of bed or a chair, and using the toilet.",
+          "The terms “mild,” “moderate,” and “severe” TBI, which may appear in medical records, refer to a classification of TBI made at, or close to, the time of injury rather than to the current level of functioning. This classification does not affect the rating assigned under diagnostic code 8045.",
+          "A veteran whose residuals of TBI are rated under a version of § 4.124a, diagnostic code 8045, in effect before October 23, 2008 may request review under diagnostic code 8045, irrespective of whether his or her disability has worsened since the last review. VA will review that veteran's disability rating to determine whether the veteran may be entitled to a higher disability rating under diagnostic code 8045. A request for review pursuant to this note will be treated as a claim for an increased rating for purposes of determining the effective date of an increased rating awarded as a result of such review; however, in no case will the award be effective before October 23, 2008. For the purposes of determining the effective date of an increased rating awarded as a result of such review, VA will apply 38 CFR 3.114, if applicable."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 603,
@@ -18746,15 +18790,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "Mild intellectual impairment",
-          "50": "Moderate intellectual impairment",
-          "70": "Pronounced intellectual impairment",
-          "100": "Complete disability with marked intellectual impairment"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Purely neurological disabilities, such as hemiplegia, cranial nerve paralysis, etc., due to cerebral arteriosclerosis will be rated under the diagnostic codes dealing with such specific disabilities, with citation of a hyphenated diagnostic code (e.g., 8046-8207). Purely subjective complaints such as headache, dizziness, tinnitus, insomnia and irritability, recognized as symptomatic of a properly diagnosed cerebral arteriosclerosis, will be rated 10 percent and no more under diagnostic code 9305. This 10 percent rating will not be combined with any other rating for a disability due to cerebral or generalized arteriosclerosis. Ratings in excess of 10 percent for cerebral arteriosclerosis under diagnostic code 9305 are not assignable in the absence of a diagnosis of multi-infarct dementia with cerebral arteriosclerosis.",
+        "notes": [
+          "The ratings under code 8046 apply only when the diagnosis of cerebral arteriosclerosis is substantiated by the entire clinical picture and not solely on findings of retinal arteriosclerosis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 604,
@@ -18798,7 +18840,7 @@
           "50": "With very frequent completely prostrating and prolonged attacks productive of severe economic inadaptability"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 605,
@@ -18821,9 +18863,10 @@
           "0": "Mild",
           "10": "Moderate",
           "30": "Severe"
-        }
+        },
+        "notes": ["Depending upon frequency, severity, muscle groups involved."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 606,
@@ -18844,11 +18887,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate",
-          "30": "Severe"
+          "60": "Rate as tic; convulsive; severe cases"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 607,
@@ -18869,11 +18911,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate",
-          "30": "Severe"
-        }
+          "10": "Mild",
+          "30": "Moderate",
+          "50": "Moderately severe",
+          "80": "Severe",
+          "100": "Pronounced, progressive grave types"
+        },
+        "notes": ["Consider rheumatic etiology and complications."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 608,
@@ -18892,12 +18938,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "100": "With marked intellectual impairment and severe choreiform movements"
-        }
+          "10": "Mild",
+          "30": "Moderate",
+          "50": "Moderately severe",
+          "80": "Severe",
+          "100": "Pronounced, progressive grave types"
+        },
+        "ratedUnder": "Rate as Sydenham's chorea. This, though a familial disease, has its onset in late adult life, and is considered a ratable disability.",
+        "notes": ["Consider rheumatic etiology and complications."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 609,
@@ -18916,14 +18968,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
           "10": "Mild",
           "30": "Moderate",
-          "50": "Severe"
-        }
+          "50": "Moderately severe",
+          "80": "Severe",
+          "100": "Pronounced, progressive grave types"
+        },
+        "ratedUnder": "Rate as chorea.",
+        "notes": ["Consider rheumatic etiology and complications."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 610,
@@ -18936,16 +18992,24 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
-          "10": "Mild; with narcoleptic attacks and/or cataplexy occurring less than three times a year",
-          "20": "Moderate; with narcoleptic attacks and/or cataplexy occurring on an average of at least three times a year but less than once a month",
-          "40": "Moderately severe; with narcoleptic attacks and/or cataplexy occurring on an average of at least once a month but less than once a week",
-          "60": "Severe; with narcoleptic attacks and/or cataplexy occurring on an average of at least once a week but less than once a day",
-          "80": "Pronounced; with narcoleptic attacks and/or cataplexy occurring on an average of once a day or more and resulting in nearly continuous sleep"
-        }
+          "10": "A confirmed diagnosis of epilepsy with a history of seizures",
+          "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
+          "40": "At least 1 major seizure in the last 6 months or 2 in the last year; or averaging at least 5 to 8 minor seizures weekly",
+          "60": "Averaging at least 1 major seizure in 4 months over the last year; or 9-10 minor seizures per week",
+          "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
+          "100": "Averaging at least 1 major seizure per month over the last year"
+        },
+        "ratedUnder": "Rate as for epilepsy, petit mal.",
+        "notes": [
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 611,
@@ -18972,12 +19036,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate",
-          "30": "Severe, with marked impairment of mastication",
-          "50": "Complete paralysis"
-        }
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe",
+          "50": "Complete"
+        },
+        "notes": [
+          "Dependent upon relative degree of sensory manifestation or motor loss."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 612,
@@ -18986,7 +19053,10 @@
       "aliases": [
         "S(NP",
         "seventh (facial) nerve",
-        "seventh (facial) nerve, paralysis of"
+        "seventh (facial) nerve, paralysis of",
+        "Bell's palsy",
+        "facial paralysis",
+        "facial nerve palsy"
       ],
       "searchTerms": [
         "facial",
@@ -18995,18 +19065,41 @@
         "seventh",
         "neurological nerve brain",
         "paralysis",
-        "nerve"
+        "nerve",
+        "Bell's palsy",
+        "facial paralysis",
+        "facial nerve",
+        "facial weakness"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "documentationRequirements": "Documentation must include: neurological examination, degree of facial weakness (House-Brackmann scale), eye closure ability, residual symptoms, and functional impact on eating/speaking.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Eye Exposure Keratopathy",
+          "diagnosticCode": "6066"
+        },
+        {
+          "name": "Speech Difficulties",
+          "diagnosticCode": "6205"
+        },
+        {
+          "name": "Cosmetic Disfigurement",
+          "diagnosticCode": "7800"
+        }
+      ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "8002",
-        "notes": "Seventh cranial nerve paralysis is rated under diagnostic code 8002"
+        "type": "direct",
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe",
+          "30": "Complete"
+        },
+        "notes": [
+          "Dependent upon relative loss of innervation of facial muscles."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 613,
@@ -19033,11 +19126,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Partial unilateral paralysis",
-          "30": "Complete unilateral paralysis"
-        }
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe",
+          "30": "Complete"
+        },
+        "notes": [
+          "Dependent upon relative loss of ordinary sensation in mucous membrane of the pharynx, fauces, and tonsils."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 614,
@@ -19065,13 +19162,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild bilateral paralysis or; moderate unilateral paralysis",
-          "30": "Moderate bilateral paralysis or; severe unilateral paralysis",
-          "50": "Complete unilateral paralysis or; severe bilateral paralysis",
-          "60": "Complete bilateral paralysis"
-        }
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe",
+          "50": "Complete"
+        },
+        "notes": [
+          "Dependent upon extent of sensory and motor loss to organs of voice, respiration, pharynx, stomach and heart."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 615,
@@ -19099,11 +19198,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Partial paralysis",
-          "40": "Complete paralysis"
-        }
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe",
+          "30": "Complete"
+        },
+        "notes": [
+          "Dependent upon loss of motor function of sternomastoid and trapezius muscles."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 616,
@@ -19130,11 +19233,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Partial paralysis",
-          "50": "Complete paralysis"
-        }
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe",
+          "50": "Complete"
+        },
+        "notes": ["Dependent upon loss of motor function of tongue."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 617,
@@ -19160,10 +19265,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8405",
-        "notes": "Fifth cranial nerve neuritis is rated as neuralgia under diagnostic code 8405 if pain is present, or as paralysis under 8205 if paralysis is present"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 618,
@@ -19189,10 +19297,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8002",
-        "notes": "Seventh cranial nerve neuritis is rated as facial nerve paralysis under diagnostic code 8002"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 619,
@@ -19218,10 +19329,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8209",
-        "notes": "Ninth cranial nerve neuritis is rated as paralysis under diagnostic code 8209 if paralysis is present"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 620,
@@ -19247,10 +19361,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8210",
-        "notes": "Tenth cranial nerve neuritis is rated as paralysis under diagnostic code 8210 if paralysis is present"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 621,
@@ -19276,10 +19393,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8211",
-        "notes": "Eleventh cranial nerve neuritis is rated as paralysis under diagnostic code 8211 if paralysis is present"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "20": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 622,
@@ -19305,10 +19425,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "8212",
-        "notes": "Twelfth cranial nerve neuritis is rated as paralysis under diagnostic code 8212 if paralysis is present"
+        "ratings": {
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 623,
@@ -19333,14 +19456,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Mild; characteristic paroxysms of pain occurring from 1 to 4 times a month",
-          "30": "Moderately severe; characteristic paroxysms of pain occurring from 1 to 3 times daily",
-          "50": "Severe; characterized by excruciating paroxysms of pain occurring on an average of 4 or more attacks a day"
-        }
+          "10": "Incomplete, moderate",
+          "30": "Incomplete, severe",
+          "50": "Complete"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve.",
+        "notes": [
+          "Tic douloureux may be rated in accordance with severity, up to complete paralysis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 624,
@@ -19365,12 +19492,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Neuralgia of seventh cranial nerve"
-        }
+          "10": "Incomplete, moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 625,
@@ -19395,12 +19523,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Neuralgia of ninth cranial nerve"
-        }
+          "10": "Incomplete, moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 626,
@@ -19425,12 +19554,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Neuralgia of tenth cranial nerve"
-        }
+          "10": "Incomplete, moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 627,
@@ -19455,12 +19585,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Neuralgia of eleventh cranial nerve"
-        }
+          "10": "Incomplete, moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 628,
@@ -19485,12 +19616,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Neuralgia of twelfth cranial nerve"
-        }
+          "10": "Incomplete, moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 629,
@@ -19517,14 +19649,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete mild paralysis",
-          "20": "Mild paralysis",
-          "40": "Moderate paralysis",
-          "60": "Moderately severe paralysis",
-          "80": "Severe paralysis"
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)",
+          "60": "Complete; all shoulder and elbow movements lost or severely affected, hand and wrist movements not affected (non-dominant)",
+          "70": "Complete; all shoulder and elbow movements lost or severely affected, hand and wrist movements not affected (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 630,
@@ -19551,14 +19684,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete mild paralysis",
-          "20": "Mild paralysis",
-          "40": "Moderate paralysis",
-          "60": "Moderately severe paralysis",
-          "80": "Severe paralysis"
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)",
+          "60": "Complete; adduction, abduction and rotation of arm, flexion of elbow, and extension of wrist lost or severely affected (non-dominant)",
+          "70": "Complete; adduction, abduction and rotation of arm, flexion of elbow, and extension of wrist lost or severely affected (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 631,
@@ -19585,14 +19719,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete mild paralysis",
-          "20": "Mild paralysis",
-          "40": "Moderate paralysis",
-          "60": "Moderately severe paralysis",
-          "80": "Severe paralysis"
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)",
+          "60": "Complete; all intrinsic muscles of hand, and some or all of flexors of wrist and fingers, paralyzed (substantial loss of use of hand) (non-dominant)",
+          "70": "Complete; all intrinsic muscles of hand, and some or all of flexors of wrist and fingers, paralyzed (substantial loss of use of hand) (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 632,
@@ -19618,12 +19753,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "80": "Moderately severe paralysis of all groups",
-          "90": "Severe paralysis of all groups",
-          "100": "Paralysis of all radicular groups"
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)",
+          "60": "Incomplete: Severe (non-dominant)",
+          "70": "Incomplete: Severe (dominant)",
+          "80": "Complete (non-dominant)",
+          "90": "Complete (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 633,
@@ -19650,16 +19789,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete; slight",
-          "20": "Incomplete; mild",
-          "30": "Mild",
-          "40": "Moderate",
-          "60": "Moderately severe",
-          "70": "Severe",
-          "80": "Severe; with marked muscular atrophy"
-        }
+          "20": "Incomplete: Moderate (non-dominant) / Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (non-dominant)",
+          "50": "Incomplete: Severe (dominant)",
+          "60": "Complete; drop of hand and fingers, wrist and fingers perpetually flexed, the thumb adducted falling within the line of the outer border of the index finger; can not extend hand at wrist, extend proximal phalanges of fingers, extend thumb, or make lateral movement of wrist; supination of hand, extension and flexion of elbow weakened, the loss of synergic motion of extensors impairs the hand grip seriously; total paralysis of the triceps occurs only as the greatest rarity (non-dominant)",
+          "70": "Complete; drop of hand and fingers, wrist and fingers perpetually flexed, the thumb adducted falling within the line of the outer border of the index finger; can not extend hand at wrist, extend proximal phalanges of fingers, extend thumb, or make lateral movement of wrist; supination of hand, extension and flexion of elbow weakened, the loss of synergic motion of extensors impairs the hand grip seriously; total paralysis of the triceps occurs only as the greatest rarity (dominant)"
+        },
+        "notes": [
+          "Lesions involving only “dissociation of extensor communis digitorum” and “paralysis below the extensor communis digitorum,” will not exceed the moderate rating under code 8514."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 634,
@@ -19700,21 +19841,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild incomplete paralysis (dominant or non-dominant)",
-          "20": "Moderate incomplete paralysis (non-dominant hand)",
-          "30": "Moderate incomplete paralysis (dominant hand)",
-          "40": "Severe incomplete paralysis (non-dominant hand)",
-          "50": "Severe incomplete paralysis (dominant hand): Motor loss affecting most of flexor surface of forearm, thenar eminence, and first two fingers with severe sensory loss",
-          "60": "Complete paralysis (non-dominant hand)",
-          "70": "Complete paralysis: The hand inclined to the ulnar side, the index and middle fingers more extended than normally, considerable atrophy of the muscles of the thenar eminence, the thumb in the plane of the hand (ape hand); pronation incomplete and defective, absence of flexion of index finger and feeble flexion of middle finger, cannot make a fist, index and middle fingers remain extended; cannot flex distal phalanx of thumb, defective opposition and abduction of the thumb, at right angles to palm; flexion of wrist weakened; pain with trophic disturbances (dominant hand)"
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (non-dominant)",
+          "50": "Incomplete: Severe (dominant)",
+          "60": "Complete; the hand inclined to the ulnar side, the index and middle fingers more extended than normally, considerable atrophy of the muscles of the thenar eminence, the thumb in the plane of the hand (ape hand); pronation incomplete and defective, absence of flexion of index finger and feeble flexion of middle finger, cannot make a fist, index and middle fingers remain extended; cannot flex distal phalanx of thumb, defective opposition and abduction of the thumb, at right angles to palm; flexion of wrist weakened; pain with trophic disturbances (non-dominant)",
+          "70": "Complete; the hand inclined to the ulnar side, the index and middle fingers more extended than normally, considerable atrophy of the muscles of the thenar eminence, the thumb in the plane of the hand (ape hand); pronation incomplete and defective, absence of flexion of index finger and feeble flexion of middle finger, cannot make a fist, index and middle fingers remain extended; cannot flex distal phalanx of thumb, defective opposition and abduction of the thumb, at right angles to palm; flexion of wrist weakened; pain with trophic disturbances (dominant)"
         },
         "notes": [
-          "Carpal Tunnel Syndrome is an entrapment neuropathy of the median nerve at the wrist and is rated under this code.",
-          "The term 'incomplete paralysis' indicates a degree of lost or impaired function substantially less than complete paralysis.",
-          "When involvement is wholly sensory, the rating should be for mild, or at most, moderate incomplete paralysis."
+          "Carpal tunnel syndrome is an entrapment of the median nerve at the wrist and is rated under this code."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 635,
@@ -19736,16 +19875,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete; slight",
-          "20": "Incomplete; mild",
-          "30": "Mild",
-          "40": "Moderate",
-          "50": "Moderately severe",
-          "60": "Severe; with complete loss of pinch grip with marked intrinsic muscle atrophy",
-          "70": "Complete paralysis"
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (dominant)",
+          "50": "Complete; the “griffin claw” deformity, due to flexor contraction of ring and little fingers, atrophy very marked in dorsal interspace and thenar and hypothenar eminences; loss of extension of ring and little fingers cannot spread the fingers (or reverse), cannot adduct the thumb; flexion of wrist weakened (non-dominant)",
+          "60": "Complete; the “griffin claw” deformity, due to flexor contraction of ring and little fingers, atrophy very marked in dorsal interspace and thenar and hypothenar eminences; loss of extension of ring and little fingers cannot spread the fingers (or reverse), cannot adduct the thumb; flexion of wrist weakened (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 636,
@@ -19771,12 +19909,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild",
-          "30": "Moderate",
-          "50": "Severe"
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Complete; weakness but not loss of flexion of elbow and supination of forearm (non-dominant) / Incomplete: Severe (dominant/non-dominant)",
+          "30": "Complete; weakness but not loss of flexion of elbow and supination of forearm (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 637,
@@ -19802,12 +19941,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Mild",
-          "30": "Moderate",
-          "40": "Severe"
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Incomplete: Severe (non-dominant)",
+          "30": "Incomplete: Severe (dominant)",
+          "40": "Complete; abduction of arm is impossible, outward rotation is weakened; muscles supplied are deltoid and teres minor (non-dominant)",
+          "50": "Complete; abduction of arm is impossible, outward rotation is weakened; muscles supplied are deltoid and teres minor (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 638,
@@ -19834,17 +19976,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate",
-          "20": "Severe",
-          "30": "Complete; with marked winging of scapula"
-        }
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Complete; inability to raise arm above shoulder level, winged scapula deformity (non-dominant) / Incomplete: Severe (dominant/non-dominant)",
+          "30": "Complete; inability to raise arm above shoulder level, winged scapula deformity (dominant)"
+        },
+        "notes": ["Not to be combined with lost motion above shoulder level."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 639,
       "diagnosticCode": "8520",
-      "conditionName": "Radiculopathy (Sciatic Nerve)",
+      "conditionName": "Sciatic nerve, paralysis of (Sciatica, Radiculopathy)",
       "aliases": ["sciatica", "sciatic nerve pain", "radiculopathy"],
       "searchTerms": [
         "sciatica",
@@ -19873,14 +20017,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete; mild",
-          "20": "Mild",
-          "40": "Moderate",
-          "60": "Moderately severe",
-          "80": "Severe; with marked paralysis and atrophy"
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "40": "Incomplete: Moderately severe",
+          "60": "Incomplete: Severe, with marked muscular atrophy",
+          "80": "Complete; the foot dangles and drops, no active movement possible of muscles below the knee, flexion of knee weakened or (very rarely) lost"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 640,
@@ -19907,15 +20051,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete; slight",
-          "20": "Mild",
-          "30": "Moderate",
-          "40": "Moderately severe",
-          "60": "Severe",
-          "80": "Complete; foot drop and sensory loss"
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe",
+          "40": "Complete; foot drop and slight droop of first phalanges of all toes, cannot dorsiflex the foot, extension (dorsal flexion) of proximal phalanges of toes lost; abduction of foot lost, adduction weakened; anesthesia covers entire dorsum of foot and toes"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 641,
@@ -19943,12 +20085,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate or mild",
-          "20": "Severe",
-          "30": "Complete"
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate",
+          "20": "Incomplete: Severe",
+          "30": "Complete; eversion of foot weakened"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 642,
@@ -19975,12 +20118,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate or mild",
-          "20": "Severe",
-          "30": "Complete"
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate",
+          "20": "Incomplete: Severe",
+          "30": "Complete; dorsal flexion of foot lost"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 643,
@@ -20007,15 +20151,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete; mild",
-          "20": "Mild",
-          "30": "Moderate",
-          "40": "Moderately severe",
-          "50": "Severe",
-          "60": "Complete; with marked paralysis and atrophy"
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe",
+          "40": "Complete; plantar flexion lost, frank adduction of foot impossible, flexion and separation of toes abolished; no muscle in sole can move; in lesions of the nerve high in popliteal fossa, plantar flexion of foot is lost"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 644,
@@ -20042,13 +20184,12 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild",
-          "20": "Moderate",
-          "30": "Severe",
-          "40": "Complete"
+          "10": "Incomplete: Moderate / Incomplete: Mild",
+          "20": "Incomplete: Severe",
+          "30": "Complete; paralysis of all muscles of sole of foot, frequently with painful paralysis of a causalgic nature; toes cannot be flexed; adduction is weakened; plantar flexion is impaired"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 645,
@@ -20075,13 +20216,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild",
-          "20": "Moderate",
-          "30": "Severe",
-          "40": "Complete"
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe",
+          "40": "Complete; paralysis of quadriceps extensor muscles"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 646,
@@ -20108,11 +20249,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete",
-          "20": "Complete"
+          "0": "Mild to moderate",
+          "10": "Severe to complete"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 647,
@@ -20138,12 +20279,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate or mild",
-          "20": "Severe",
-          "30": "Complete"
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 648,
@@ -20171,11 +20311,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Incomplete",
-          "20": "Complete"
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 649,
@@ -20201,10 +20341,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Paralysis"
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 650,
@@ -20231,10 +20372,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant soft tissue sarcoma of neurogenic origin"
-        }
+          "100": "Soft-tissue sarcoma (of neurogenic origin)"
+        },
+        "notes": [
+          "The 100 percent rating will be continued for 6 months following the cessation of surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. At this point, if there has been no local recurrence or metastases, the rating will be made on residuals."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 651,
@@ -20260,9 +20404,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8510). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 652,
@@ -20288,9 +20438,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8511). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 653,
@@ -20316,9 +20472,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8512). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "50": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 654,
@@ -20343,9 +20505,16 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8513). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)",
+          "60": "Incomplete: Severe (non-dominant)",
+          "70": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 655,
@@ -20370,9 +20539,18 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8514). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "20": "Incomplete: Moderate (non-dominant) / Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (non-dominant)",
+          "50": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis.",
+        "notes": [
+          "Lesions involving only “dissociation of extensor communis digitorum” and “paralysis below the extensor communis digitorum,” will not exceed the moderate rating under code 8514."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 656,
@@ -20393,9 +20571,16 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8515). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (non-dominant)",
+          "50": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 657,
@@ -20416,9 +20601,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8516). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Severe (non-dominant) / Incomplete: Moderate (dominant)",
+          "40": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 658,
@@ -20443,9 +20634,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8517). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Incomplete: Severe (dominant/non-dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 659,
@@ -20470,9 +20666,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8518). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Incomplete: Severe (non-dominant)",
+          "30": "Incomplete: Severe (dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 660,
@@ -20498,9 +20700,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8519). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)",
+          "20": "Incomplete: Severe (dominant/non-dominant)"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 661,
@@ -20520,16 +20727,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Mild incomplete paralysis",
-          "20": "Moderate incomplete paralysis",
-          "40": "Moderately severe incomplete paralysis",
-          "60": "Severe incomplete paralysis, with marked muscular atrophy",
-          "80": "Complete paralysis; the foot dangles and drops, no active movement possible of muscles below the knee, flexion of knee weakened or (very rarely) lost"
-        }
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "40": "Incomplete: Moderately severe",
+          "60": "Incomplete: Severe, with marked muscular atrophy"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-06-09"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 662,
@@ -20555,9 +20762,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8521). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 663,
@@ -20584,9 +20796,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8522). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate",
+          "20": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 664,
@@ -20612,9 +20829,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8523). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate",
+          "20": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 665,
@@ -20640,9 +20862,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8524). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 666,
@@ -20668,9 +20895,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8525). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Moderate / Incomplete: Mild",
+          "20": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 667,
@@ -20696,9 +20927,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8526). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate",
+          "30": "Incomplete: Severe"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 668,
@@ -20724,9 +20960,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8527). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Mild to moderate",
+          "10": "Severe to complete"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 669,
@@ -20751,9 +20991,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8528). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 670,
@@ -20780,9 +21024,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8529). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 671,
@@ -20807,9 +21055,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuritis of this nerve is rated on the scale for paralysis of the nerve (diagnostic code 8530). Per 38 CFR § 4.123, the maximum rating for neuritis not characterized by organic changes (loss of reflexes, muscle atrophy, sensory disturbances, constant pain) is that for moderate incomplete paralysis — or moderately severe incomplete paralysis with sciatic nerve involvement."
+        "ratings": {
+          "0": "Mild or moderate",
+          "10": "Severe to complete"
+        },
+        "ratedUnder": "Neuritis, cranial or peripheral, characterized by loss of reflexes, muscle atrophy, sensory disturbances, and constant pain, at times excruciating, is to be rated on the scale provided for injury of the nerve involved, with a maximum equal to severe, incomplete, paralysis. See nerve involved for diagnostic code number and rating. The maximum rating which may be assigned for neuritis not characterized by organic changes referred to in this section will be that for moderate, or with sciatic nerve involvement, for moderately severe, incomplete paralysis."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 672,
@@ -20835,9 +21087,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8510). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 673,
@@ -20863,9 +21120,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8511). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 674,
@@ -20891,9 +21153,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8512). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 675,
@@ -20918,9 +21185,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8513). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "20": "Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (non-dominant)",
+          "40": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 676,
@@ -20945,9 +21217,16 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8514). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "20": "Incomplete: Moderate (non-dominant) / Incomplete: Mild (dominant/non-dominant)",
+          "30": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve.",
+        "notes": [
+          "Lesions involving only “dissociation of extensor communis digitorum” and “paralysis below the extensor communis digitorum,” will not exceed the moderate rating under code 8514."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 677,
@@ -20968,9 +21247,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8515). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 678,
@@ -20991,9 +21275,14 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8516). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild (dominant/non-dominant)",
+          "20": "Incomplete: Moderate (non-dominant)",
+          "30": "Incomplete: Moderate (dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 679,
@@ -21018,9 +21307,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8517). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 680,
@@ -21045,9 +21338,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8518). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 681,
@@ -21073,9 +21370,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8519). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Incomplete: Mild (dominant/non-dominant)",
+          "10": "Incomplete: Moderate (dominant/non-dominant)"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 682,
@@ -21096,9 +21397,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8520). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 683,
@@ -21124,9 +21429,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8521). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 684,
@@ -21153,9 +21462,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8522). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 685,
@@ -21181,9 +21494,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8523). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Incomplete: Mild",
+          "10": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 686,
@@ -21209,9 +21526,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8524). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 687,
@@ -21237,9 +21558,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8525). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Moderate / Incomplete: Mild"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 688,
@@ -21265,9 +21589,13 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8526). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "10": "Incomplete: Mild",
+          "20": "Incomplete: Moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 689,
@@ -21293,9 +21621,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8527). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Mild to moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 690,
@@ -21320,9 +21651,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8528). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Mild or moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 691,
@@ -21349,9 +21683,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8529). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Mild or moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 692,
@@ -21376,9 +21713,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Neuralgia of this nerve is rated on the same scale as paralysis of the nerve (diagnostic code 8530). Per 38 CFR § 4.124, the maximum rating for neuralgia is that for moderate incomplete paralysis."
+        "ratings": {
+          "0": "Mild or moderate"
+        },
+        "ratedUnder": "Neuralgia, cranial or peripheral, characterized usually by a dull and intermittent pain, of typical distribution so as to identify the nerve, is to be rated on the same scale, with a maximum equal to moderate incomplete paralysis. See nerve involved for diagnostic code number and rating. Tic douloureux, or trifacial neuralgia, may be rated up to complete paralysis of the affected nerve."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 693,
@@ -21411,6 +21751,7 @@
       ],
       "ratingCriteria": {
         "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
           "10": "A confirmed diagnosis of epilepsy with a history of seizures",
           "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
@@ -21419,12 +21760,16 @@
           "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
           "100": "Averaging at least 1 major seizure per month over the last year"
         },
-        "formula": "General Rating Formula for Major and Minor Epileptic Seizures (38 CFR § 4.124a). A major seizure is a generalized tonic-clonic convulsion with unconsciousness; a minor seizure is a brief interruption in consciousness (pure petit mal), myoclonic, or akinetic type. When continuous medication is shown necessary for control, the minimum evaluation is 10 percent.",
+        "ratedUnder": "Rate under the general rating formula for major seizures.",
         "notes": [
-          "Grand mal epilepsy — rate under the general rating formula for major seizures."
+          "A major seizure is characterized by the generalized tonic-clonic convulsion with unconsciousness.",
+          "A minor seizure consists of a brief interruption in consciousness or conscious control associated with staring or rhythmic blinking of the eyes or nodding of the head (“pure” petit mal), or sudden jerking movements of the arms, trunk, or head (myoclonic type) or sudden loss of postural control (akinetic type).",
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 694,
@@ -21443,17 +21788,26 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
-          "10": "General Rating Formula for Major and Minor Epileptic Seizures — A confirmed diagnosis of epilepsy with a history of seizures",
-          "20": "General Rating Formula for Major and Minor Epileptic Seizures — At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
-          "40": "General Rating Formula for Major and Minor Epileptic Seizures — At least 1 major seizure in the last 6 months or 2 in the last year; or averaging at least 5 to 8 minor seizures weekly",
-          "60": "General Rating Formula for Major and Minor Epileptic Seizures — Averaging at least 1 major seizure in 4 months over the last year; or 9-10 minor seizures per week",
-          "80": "General Rating Formula for Major and Minor Epileptic Seizures — Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
-          "100": "General Rating Formula for Major and Minor Epileptic Seizures — Averaging at least 1 major seizure per month over the last year"
-        }
+          "10": "A confirmed diagnosis of epilepsy with a history of seizures",
+          "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
+          "40": "At least 1 major seizure in the last 6 months or 2 in the last year; or averaging at least 5 to 8 minor seizures weekly",
+          "60": "Averaging at least 1 major seizure in 4 months over the last year; or 9-10 minor seizures per week",
+          "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
+          "100": "Averaging at least 1 major seizure per month over the last year"
+        },
+        "ratedUnder": "Rate under the general rating formula for minor seizures.",
+        "notes": [
+          "A major seizure is characterized by the generalized tonic-clonic convulsion with unconsciousness.",
+          "A minor seizure consists of a brief interruption in consciousness or conscious control associated with staring or rhythmic blinking of the eyes or nodding of the head (“pure” petit mal), or sudden jerking movements of the arms, trunk, or head (myoclonic type) or sudden loss of postural control (akinetic type).",
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 695,
@@ -21480,6 +21834,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
           "10": "A confirmed diagnosis of epilepsy with a history of seizures",
           "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
@@ -21488,12 +21843,16 @@
           "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
           "100": "Averaging at least 1 major seizure per month over the last year"
         },
-        "formula": "General Rating Formula for Major and Minor Epileptic Seizures (38 CFR § 4.124a). A major seizure is a generalized tonic-clonic convulsion with unconsciousness; a minor seizure is a brief interruption in consciousness (pure petit mal), myoclonic, or akinetic type. When continuous medication is shown necessary for control, the minimum evaluation is 10 percent.",
+        "ratedUnder": "Rate as minor seizures, except in the presence of major and minor seizures, rate the predominating type.",
         "notes": [
-          "Jacksonian and focal motor or sensory epilepsy — rate under the general rating formula, as major or minor seizures per the manifestations."
+          "A major seizure is characterized by the generalized tonic-clonic convulsion with unconsciousness.",
+          "A minor seizure consists of a brief interruption in consciousness or conscious control associated with staring or rhythmic blinking of the eyes or nodding of the head (“pure” petit mal), or sudden jerking movements of the arms, trunk, or head (myoclonic type) or sudden loss of postural control (akinetic type).",
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 696,
@@ -21513,6 +21872,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
           "10": "A confirmed diagnosis of epilepsy with a history of seizures",
           "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
@@ -21521,12 +21881,16 @@
           "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
           "100": "Averaging at least 1 major seizure per month over the last year"
         },
-        "formula": "General Rating Formula for Major and Minor Epileptic Seizures (38 CFR § 4.124a). A major seizure is a generalized tonic-clonic convulsion with unconsciousness; a minor seizure is a brief interruption in consciousness (pure petit mal), myoclonic, or akinetic type. When continuous medication is shown necessary for control, the minimum evaluation is 10 percent.",
+        "ratedUnder": "Rate as minor seizures, except in the presence of major and minor seizures, rate the predominating type.",
         "notes": [
-          "Diencephalic epilepsy — rate as minor seizures, except in the presence of major and minor seizures rate the predominating type."
+          "A major seizure is characterized by the generalized tonic-clonic convulsion with unconsciousness.",
+          "A minor seizure consists of a brief interruption in consciousness or conscious control associated with staring or rhythmic blinking of the eyes or nodding of the head (“pure” petit mal), or sudden jerking movements of the arms, trunk, or head (myoclonic type) or sudden loss of postural control (akinetic type).",
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 697,
@@ -21546,6 +21910,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
+        "formula": "General Rating Formula for Major and Minor Epileptic Seizures",
         "ratings": {
           "10": "A confirmed diagnosis of epilepsy with a history of seizures",
           "20": "At least 1 major seizure in the last 2 years; or at least 2 minor seizures in the last 6 months",
@@ -21554,12 +21919,16 @@
           "80": "Averaging at least 1 major seizure in 3 months over the last year; or more than 10 minor seizures weekly",
           "100": "Averaging at least 1 major seizure per month over the last year"
         },
-        "formula": "General Rating Formula for Major and Minor Epileptic Seizures (38 CFR § 4.124a). A major seizure is a generalized tonic-clonic convulsion with unconsciousness; a minor seizure is a brief interruption in consciousness (pure petit mal), myoclonic, or akinetic type. When continuous medication is shown necessary for control, the minimum evaluation is 10 percent.",
+        "ratedUnder": "Major seizures: Psychomotor seizures will be rated as major seizures under the general rating formula when characterized by automatic states and/or generalized convulsions with unconsciousness. Minor seizures: Psychomotor seizures will be rated as minor seizures under the general rating formula when characterized by brief transient episodes of random motor movements, hallucinations, perceptual illusions, abnormalities of thinking, memory or mood, or autonomic disturbances.",
         "notes": [
-          "Psychomotor epilepsy — rated as major seizures when characterized by automatic states and/or generalized convulsions with unconsciousness; otherwise rated as minor seizures."
+          "A major seizure is characterized by the generalized tonic-clonic convulsion with unconsciousness.",
+          "A minor seizure consists of a brief interruption in consciousness or conscious control associated with staring or rhythmic blinking of the eyes or nodding of the head (“pure” petit mal), or sudden jerking movements of the arms, trunk, or head (myoclonic type) or sudden loss of postural control (akinetic type).",
+          "When continuous medication is shown necessary for the control of epilepsy, the minimum evaluation will be 10 percent. This rating will not be combined with any other rating for epilepsy.",
+          "In the presence of major and minor seizures, rate the predominating type.",
+          "There will be no distinction between diurnal and nocturnal major seizures."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 698,
