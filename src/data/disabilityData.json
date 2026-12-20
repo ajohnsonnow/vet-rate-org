@@ -5991,38 +5991,46 @@
     {
       "id": 191,
       "diagnosticCode": "6000",
-      "conditionName": "Visual Acuity Impairment",
+      "conditionName": "Choroidopathy (Uveitis, Iritis, Cyclitis, or Choroiditis)",
       "aliases": [
-        "vision loss",
-        "poor vision",
-        "decreased visual acuity",
-        "low vision"
+        "choroidopathy",
+        "uveitis",
+        "iritis",
+        "cyclitis",
+        "choroiditis"
       ],
       "searchTerms": [
-        "vision loss",
-        "poor vision",
-        "visual acuity",
-        "low vision",
-        "decreased vision"
+        "choroidopathy",
+        "uveitis",
+        "iritis",
+        "cyclitis",
+        "choroiditis",
+        "6000",
+        "6003",
+        "6004",
+        "6005",
+        "eye vision"
       ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.75-4.84",
-      "ratingSchedule": "38 CFR § 4.75-4.84",
-      "documentationRequirements": "Documentation must include: comprehensive eye examination with best corrected visual acuity measurements (Snellen chart), visual field testing, underlying pathology (cataracts, macular degeneration, etc.), and functional impact on daily activities.",
-      "relatedSecondaryConditions": [
-        "Safety concerns",
-        "Reduced independence",
-        "Depression"
-      ],
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.79",
+      "ratingSchedule": "38 CFR § 4.79",
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate visual acuity impairment under the appropriate code from 6061 through 6079, based on the corrected distance visual acuity in each eye.",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
+        "ratings": {
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
         "notes": [
-          "Use the visual acuity table in §4.79 to determine the appropriate diagnostic code",
-          "Ratings are based on corrected distance vision",
-          "Consider bilateral factor when both eyes are affected"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 192,
@@ -6035,106 +6043,48 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented evidence of corneal involvement"
-        }
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 193,
       "diagnosticCode": "6002",
-      "conditionName": "Diabetes Mellitus",
-      "aliases": ["diabetes", "DM", "type 1 diabetes", "type 2 diabetes"],
-      "searchTerms": [
-        "diabetes",
-        "diabetes mellitus",
-        "type 1 diabetes",
-        "type 2 diabetes",
-        "blood sugar",
-        "hyperglycemia"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.119#p-4.119(DiabetesMellitus)",
-      "ratingSchedule": "38 CFR § 4.119",
-      "documentationRequirements": "Documentation must include: fasting glucose or HbA1c levels, current medication regimen (insulin, oral agents), frequency and severity of hypoglycemic episodes, complications (neuropathy, nephropathy, retinopathy), functional impairment from complications, and treatment adherence.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Diabetic Neuropathy",
-          "diagnosticCode": "8520"
-        },
-        {
-          "name": "Diabetic Retinopathy",
-          "diagnosticCode": "6006"
-        },
-        {
-          "name": "Chronic Kidney Disease",
-          "diagnosticCode": "7502"
-        },
-        {
-          "name": "Coronary Artery Disease",
-          "diagnosticCode": "7005"
-        }
-      ],
-      "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate diabetes mellitus under diagnostic code 7913."
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 194,
-      "diagnosticCode": "6003",
-      "conditionName": "Iritis",
-      "aliases": ["iritis"],
-      "searchTerms": ["eye vision", "6003", "iritis"],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
+      "conditionName": "Scleritis",
+      "aliases": ["scleritis"],
+      "searchTerms": ["scleritis", "6002", "eye vision"],
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.79",
       "ratingSchedule": "38 CFR § 4.79",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented evidence of iris involvement"
-        }
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 195,
-      "diagnosticCode": "6004",
-      "conditionName": "Cyclitis",
-      "aliases": ["cyclitis"],
-      "searchTerms": ["6004", "eye vision", "cyclitis"],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented evidence of ciliary body involvement"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 196,
-      "diagnosticCode": "6005",
-      "conditionName": "Choroiditis",
-      "aliases": ["choroiditis"],
-      "searchTerms": ["eye vision", "6005", "choroiditis"],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented evidence of choroid involvement"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 197,
@@ -6159,16 +6109,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented retinal or macular involvement not otherwise specified"
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079",
-          "Do not combine ratings for the same eye"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 198,
@@ -6187,12 +6142,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented evidence of intraocular hemorrhage"
-        }
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 199,
@@ -6211,16 +6175,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "30": "With detachment of retina in one eye",
-          "100": "With complete retinal detachment in both eyes"
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 200,
@@ -6239,12 +6208,22 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "100": "Unhealed or incompletely healed eye injury"
-        }
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "This code includes orbital trauma, as well as penetrating or non-penetrating eye injury",
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 201,
@@ -6262,10 +6241,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate tuberculous eye conditions as active or inactive tuberculosis under the appropriate respiratory system code."
+        "type": "direct",
+        "ratings": {
+          "100": "Active"
+        },
+        "ratedUnder": "Inactive: Evaluate under § 4.88c or § 4.89 of this part, whichever is appropriate"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 202,
@@ -6292,62 +6274,109 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented retinal scarring, atrophy, or irregularities not producing visual field defects"
+          "10": "Localized scars, atrophy, or irregularities of the retina, unilateral or bilateral, that are centrally located and that result in an irregular, duplicated, enlarged, or diminished image"
         },
-        "notes": [
-          "Rate visual field defects separately under diagnostic code 6080",
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
-        ]
+        "ratedUnder": "Alternatively, evaluate based on the General Rating Formula for Diseases of the Eye, if this would result in a higher evaluation"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 203,
       "diagnosticCode": "6012",
       "conditionName": "Angle-closure glaucoma",
-      "aliases": ["angle-closure glaucoma"],
+      "aliases": [
+        "angle-closure glaucoma",
+        "glaucoma",
+        "increased eye pressure"
+      ],
       "searchTerms": [
         "angle-closure glaucoma",
         "6012",
         "angle-closure",
         "eye vision",
-        "glaucoma"
+        "glaucoma",
+        "eye pressure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented angle-closure glaucoma"
+      "documentationRequirements": "Documentation must include: tonometry readings (intraocular pressure), visual field testing, optic nerve assessment (OCT imaging), type of glaucoma, current medications, and visual acuity measurements.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Vision Loss",
+          "diagnosticCode": "6061"
+        },
+        {
+          "name": "Visual Field Defects",
+          "diagnosticCode": "6080"
+        },
+        {
+          "name": "Optic Neuropathy",
+          "diagnosticCode": "6004"
         }
+      ],
+      "ratingCriteria": {
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
+        "ratings": {
+          "10": "Evaluate under the General Rating Formula for Diseases of the Eye. Minimum evaluation if continuous medication is required / With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 204,
       "diagnosticCode": "6013",
       "conditionName": "Open-angle glaucoma",
-      "aliases": ["open-angle glaucoma"],
+      "aliases": ["open-angle glaucoma", "glaucoma", "increased eye pressure"],
       "searchTerms": [
         "6013",
         "eye vision",
         "glaucoma",
         "open-angle",
-        "open-angle glaucoma"
+        "open-angle glaucoma",
+        "eye pressure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented open-angle glaucoma"
+      "documentationRequirements": "Documentation must include: tonometry readings (intraocular pressure), visual field testing, optic nerve assessment (OCT imaging), type of glaucoma, current medications, and visual acuity measurements.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Vision Loss",
+          "diagnosticCode": "6061"
+        },
+        {
+          "name": "Visual Field Defects",
+          "diagnosticCode": "6080"
+        },
+        {
+          "name": "Optic Neuropathy",
+          "diagnosticCode": "6004"
         }
+      ],
+      "ratingCriteria": {
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
+        "ratings": {
+          "10": "Evaluate under the General Rating Formula for Diseases of the Eye. Minimum evaluation if continuous medication is required / With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 205,
@@ -6374,14 +6403,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "With malignant neoplasm of eye, orbit, or adnexa"
+          "100": "Malignant neoplasms of the eye, orbit, and adnexa (excluding skin) that require therapy that is comparable to those used for systemic malignancies, i.e., systemic chemotherapy, X-ray therapy more extensive than to the area of the eye, or surgery more extensive than enucleation"
         },
+        "ratedUnder": "Malignant neoplasms of the eye, orbit, and adnexa (excluding skin) that do not require therapy comparable to that for systemic malignancies: Separately evaluate visual and nonvisual impairment, e.g., disfigurement (diagnostic code 7800), and combine the evaluations",
         "notes": [
-          "Following treatment, rate residual impairment under the appropriate diagnostic code",
-          "Consider visual acuity and field of vision impairment"
+          "Continue the 100 percent rating beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy, or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating will be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination will be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, evaluate based on residuals"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 206,
@@ -6406,12 +6435,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented benign neoplasm of eye, orbit, or adnexa producing impairment"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Separately evaluate visual and nonvisual impairment, e.g., disfigurement (diagnostic code 7800), and combine the evaluations"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 207,
@@ -6432,10 +6459,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented central nystagmus"
+          "10": "Nystagmus, central"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 208,
@@ -6459,12 +6486,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With chronic trachomatous conjunctivitis"
-        }
+          "30": "Active: Evaluate under the General Rating Formula for Diseases of the Eye, minimum rating",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "ratedUnder": "Inactive: Evaluate based on residuals, such as visual impairment and disfigurement (diagnostic code 7800)",
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 209,
@@ -6484,12 +6520,22 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented chronic conjunctivitis not due to trachoma"
-        }
+          "10": "Active: Evaluate under the General Rating Formula for Diseases of the Eye, minimum rating / With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "ratedUnder": "Inactive: Evaluate based on residuals, such as visual impairment and disfigurement (diagnostic code 7800)",
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 210,
@@ -6513,13 +6559,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Unilateral or bilateral ptosis without visual field defect",
-          "20": "Bilateral ptosis (drooping of upper eyelids), with visual field defect"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate based on visual impairment or, in the absence of visual impairment, on disfigurement (diagnostic code 7800)."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 211,
@@ -6534,10 +6577,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented ectropion"
+          "10": "Unilateral",
+          "20": "Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 212,
@@ -6552,10 +6596,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented entropion"
+          "10": "Unilateral",
+          "20": "Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 213,
@@ -6570,10 +6615,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented lagophthalmos"
+          "10": "Unilateral",
+          "20": "Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 214,
@@ -6594,10 +6640,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With loss of eyebrows, bilateral"
+          "10": "Loss of eyebrows, complete, unilateral or bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 215,
@@ -6618,10 +6664,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With loss of eyelashes, bilateral"
+          "10": "Loss of eyelashes, complete, unilateral or bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 216,
@@ -6630,7 +6676,8 @@
       "aliases": [
         "disorders of lacrimal apparatus (epiphora, dacryocystitis)",
         "disorders lacrimal apparatus",
-        "DLA(D"
+        "DLA(D",
+        "dacryocystitis"
       ],
       "searchTerms": [
         "disorders of lacrimal apparatus (epiphora, dacryocystitis)",
@@ -6640,7 +6687,8 @@
         "apparatus",
         "eye vision",
         "epiphora",
-        "disorders"
+        "disorders",
+        "6031"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
@@ -6649,58 +6697,65 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented disorder of lacrimal apparatus (epiphora, dacryocystitis)"
+          "10": "Unilateral",
+          "20": "Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 217,
       "diagnosticCode": "6026",
-      "conditionName": "Glaucoma",
-      "aliases": ["glaucoma", "increased eye pressure", "optic nerve glaucoma"],
+      "conditionName": "Optic neuropathy",
+      "aliases": ["optic neuropathy", "optic nerve damage"],
       "searchTerms": [
-        "glaucoma",
-        "eye pressure",
+        "optic neuropathy",
+        "optic nerve",
         "optic nerve damage",
-        "vision loss glaucoma"
+        "6026",
+        "eye vision"
       ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.75-4.84",
-      "ratingSchedule": "38 CFR § 4.75-4.84",
-      "documentationRequirements": "Documentation must include: tonometry readings (intraocular pressure), visual field testing, optic nerve assessment (OCT imaging), type of glaucoma, current medications, and visual acuity measurements.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Vision Loss",
-          "diagnosticCode": "6061"
-        },
-        {
-          "name": "Visual Field Defects",
-          "diagnosticCode": "6080"
-        },
-        {
-          "name": "Optic Neuropathy",
-          "diagnosticCode": "6004"
-        }
-      ],
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.79",
+      "ratingSchedule": "38 CFR § 4.79",
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under diagnostic code 6012 for angle-closure glaucoma or 6013 for open-angle glaucoma."
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
+        "ratings": {
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 218,
       "diagnosticCode": "6027",
       "conditionName": "Cataract",
-      "aliases": ["cataract", "lens clouding", "cloudy lens"],
+      "aliases": [
+        "cataract",
+        "lens clouding",
+        "cloudy lens",
+        "senile cataract"
+      ],
       "searchTerms": [
         "cataract",
         "lens clouding",
         "cloudy vision",
-        "blurry vision cataract"
+        "blurry vision cataract",
+        "senile cataract",
+        "6028"
       ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.75-4.84",
-      "ratingSchedule": "38 CFR § 4.75-4.84",
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.79",
+      "ratingSchedule": "38 CFR § 4.79",
       "documentationRequirements": "Documentation must include: slit lamp examination findings, visual acuity before and after surgery (if applicable), type and severity of cataract, surgical records, and any complications.",
       "relatedSecondaryConditions": [
         {
@@ -6713,44 +6768,36 @@
         }
       ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate cataracts based on resulting visual impairment under diagnostic codes 6061-6079. If surgically corrected, rate based on residual impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
+        "ratings": {
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "ratedUnder": "Preoperative: Evaluate under the General Rating Formula for Diseases of the Eye. Postoperative: If a replacement lens is present (pseudophakia), evaluate under the General Rating Formula for Diseases of the Eye. If there is no replacement lens, evaluate based on aphakia (diagnostic code 6029)",
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 219,
-      "diagnosticCode": "6028",
-      "conditionName": "Cataract, senile, and others",
-      "aliases": [
-        "cataract senile others",
-        "cataract, senile, and others",
-        "CSAO"
-      ],
-      "searchTerms": [
-        "others",
-        "cataract, senile, and others",
-        "senile",
-        "6028",
-        "cataract",
-        "eye vision"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate based on resulting visual impairment under diagnostic codes 6061-6079."
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 220,
       "diagnosticCode": "6029",
-      "conditionName": "Aphakia",
-      "aliases": ["aphakia"],
-      "searchTerms": ["aphakia", "6029", "eye vision"],
+      "conditionName": "Aphakia or dislocation of crystalline lens",
+      "aliases": ["aphakia", "dislocation of lens", "dislocated lens"],
+      "searchTerms": [
+        "aphakia",
+        "6029",
+        "eye vision",
+        "dislocation of crystalline lens",
+        "dislocated lens",
+        "6033"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -6758,13 +6805,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With aphakia in one eye"
+          "30": "Minimum (unilateral or bilateral)"
         },
-        "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
-        ]
+        "ratedUnder": "Evaluate based on visual impairment, and elevate the resulting level of visual impairment one step."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 221,
@@ -6789,28 +6834,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented paralysis of accommodation"
+          "20": "Paralysis of accommodation (due to neuropathy of the Oculomotor Nerve (cranial nerve III))"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 222,
-      "diagnosticCode": "6031",
-      "conditionName": "Dacryocystitis",
-      "aliases": ["dacryocystitis"],
-      "searchTerms": ["eye vision", "6031", "dacryocystitis"],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented dacryocystitis"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 223,
@@ -6830,44 +6857,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With loss of portion of one or both eyelids"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Separately evaluate both visual impairment due to eyelid loss and nonvisual impairment, e.g., disfigurement (diagnostic code 7800), and combine the evaluations."
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 224,
-      "diagnosticCode": "6033",
-      "conditionName": "Lens, crystalline, dislocation of",
-      "aliases": [
-        "lens crystalline dislocation",
-        "LCD",
-        "lens, crystalline, dislocation of"
-      ],
-      "searchTerms": [
-        "lens, crystalline, dislocation of",
-        "6033",
-        "dislocation",
-        "lens",
-        "eye vision",
-        "crystalline"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented dislocation of crystalline lens"
-        },
-        "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
-        ]
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 225,
@@ -6880,12 +6873,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented pterygium producing impairment"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate under the General Rating Formula for Diseases of the Eye, disfigurement (diagnostic code 7800), conjunctivitis (diagnostic code 6018), etc., depending on the particular findings, and combine in accordance with § 4.25"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 226,
@@ -6898,12 +6889,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented keratoconus"
-        }
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
+        },
+        "notes": [
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 227,
@@ -6928,15 +6928,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "Following corneal transplant"
+          "10": "Evaluate under the General Rating Formula for Diseases of the Eye. Minimum, if there is pain, photophobia, and glare sensitivity / With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 228,
@@ -6955,16 +6961,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented diabetic retinopathy"
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079",
-          "Rate diabetes mellitus separately under diagnostic code 7913"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 229,
@@ -6983,15 +6994,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented retinal dystrophy"
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual impairment separately under diagnostic codes 6061-6079"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 230,
@@ -7010,15 +7027,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Diseases of the Eye: Evaluate on the basis of either visual impairment due to the particular condition or on incapacitating episodes, whichever results in a higher evaluation",
         "ratings": {
-          "10": "With documented post-chiasmal disorder"
+          "10": "With documented incapacitating episodes requiring at least 1 but less than 3 treatment visits for an eye condition during the past 12 months",
+          "20": "With documented incapacitating episodes requiring at least 3 but less than 5 treatment visits for an eye condition during the past 12 months",
+          "40": "With documented incapacitating episodes requiring at least 5 but less than 7 treatment visits for an eye condition during the past 12 months",
+          "60": "With documented incapacitating episodes requiring 7 or more treatment visits for an eye condition during the past 12 months"
         },
         "notes": [
-          "Rate visual field defects separately under diagnostic code 6080"
+          "For the purposes of evaluation under 38 CFR 4.79, an incapacitating episode is an eye condition severe enough to require a clinic visit to a provider specifically for treatment purposes",
+          "Examples of treatment may include but are not limited to: Systemic immunosuppressants or biologic agents; intravitreal or periocular injections; laser treatments; or other surgical interventions",
+          "For the purposes of evaluating visual impairment due to the particular condition, refer to 38 CFR 4.75-4.78 and to § 4.79, diagnostic codes 6061-6091"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 231,
@@ -7042,9 +7065,12 @@
         "type": "direct",
         "ratings": {
           "100": "Anatomical loss of both eyes"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 232,
@@ -7073,28 +7099,24 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Blindness in both eyes, having only light perception"
-        }
+          "100": "No more than light perception in both eyes"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 233,
       "diagnosticCode": "6063",
-      "conditionName": "Anatomical loss one eye, other 5/200",
-      "aliases": [
-        "anatomical loss 5/200",
-        "ALOEO",
-        "anatomical loss one eye, other 5/200"
-      ],
+      "conditionName": "Anatomical loss of one eye",
+      "aliases": ["anatomical loss of one eye", "loss of one eye"],
       "searchTerms": [
+        "anatomical loss of one eye",
+        "loss of one eye",
         "6063",
-        "loss",
-        "other",
-        "anatomical loss one eye, other 5/200",
-        "eye vision",
-        "anatomical",
-        "5/200"
+        "eye vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
@@ -7103,28 +7125,38 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Anatomical loss of one eye with 5/200 visual acuity in the other eye"
-        }
+          "40": "In the other eye 20/40 (6/12)",
+          "50": "In the other eye 20/50 (6/15)",
+          "60": "In the other eye 20/100 (6/30) / In the other eye 20/70 (6/21)",
+          "70": "In the other eye 20/200 (6/60)",
+          "80": "In the other eye 15/200 (4.5/60)",
+          "90": "In the other eye 10/200 (3/60)",
+          "100": "In the other eye 5/200 (1.5/60)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 234,
       "diagnosticCode": "6064",
-      "conditionName": "Anatomical loss one eye, other 10/200-20/200",
+      "conditionName": "No more than light perception in one eye",
       "aliases": [
-        "anatomical loss one eye, other 10/200-20/200",
-        "ALOEO",
-        "anatomical loss 10/200-20/200"
+        "no more than light perception in one eye",
+        "blindness in one eye"
       ],
       "searchTerms": [
-        "loss",
-        "10/200-20/200",
-        "other",
+        "light perception",
+        "blindness one eye",
+        "blind in one eye",
         "6064",
-        "eye vision",
-        "anatomical",
-        "anatomical loss one eye, other 10/200-20/200"
+        "6067",
+        "6068",
+        "6069",
+        "6070",
+        "eye vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
@@ -7133,28 +7165,35 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "90": "Anatomical loss of one eye with visual acuity of 10/200 to 20/200 in the other eye"
-        }
+          "30": "In the other eye 20/40 (6/12)",
+          "40": "In the other eye 20/50 (6/15)",
+          "50": "In the other eye 20/70 (6/21)",
+          "60": "In the other eye 20/100 (6/30)",
+          "70": "In the other eye 20/200 (6/60)",
+          "80": "In the other eye 15/200 (4.5/60)",
+          "90": "In the other eye 10/200 (3/60)",
+          "100": "In the other eye 5/200 (1.5/60)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 235,
       "diagnosticCode": "6065",
-      "conditionName": "Anatomical loss one eye, other 20/100-20/50",
-      "aliases": [
-        "anatomical loss 20/100-20/50",
-        "ALOEO",
-        "anatomical loss one eye, other 20/100-20/50"
-      ],
+      "conditionName": "Vision in one eye 5/200 (1.5/60)",
+      "aliases": ["vision in one eye 5/200"],
       "searchTerms": [
-        "loss",
-        "anatomical loss one eye, other 20/100-20/50",
-        "other",
+        "vision 5/200",
+        "visual acuity 5/200",
         "6065",
-        "20/100-20/50",
-        "eye vision",
-        "anatomical"
+        "6071",
+        "6072",
+        "6073",
+        "6074",
+        "eye vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
@@ -7163,434 +7202,85 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "70": "Anatomical loss of one eye with visual acuity of 20/100 to 20/50 in the other eye"
-        }
+          "30": "In the other eye 20/40 (6/12)",
+          "40": "In the other eye 20/50 (6/15)",
+          "50": "In the other eye 20/70 (6/21)",
+          "60": "In the other eye 20/100 (6/30)",
+          "70": "In the other eye 20/200 (6/60)",
+          "80": "In the other eye 15/200 (4.5/60)",
+          "90": "In the other eye 10/200 (3/60)",
+          "100": "In the other eye 5/200 (1.5/60)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 236,
       "diagnosticCode": "6066",
-      "conditionName": "Anatomical loss one eye, other 20/40",
+      "conditionName": "Visual acuity in one eye 10/200 (3/60) or better",
       "aliases": [
-        "anatomical loss one eye, other 20/40",
-        "ALOEO",
-        "anatomical loss 20/40"
+        "visual acuity impairment",
+        "vision loss",
+        "poor vision",
+        "decreased visual acuity",
+        "low vision"
       ],
       "searchTerms": [
-        "anatomical loss one eye, other 20/40",
-        "loss",
-        "20/40",
-        "other",
+        "vision loss",
+        "poor vision",
+        "visual acuity",
+        "low vision",
+        "decreased vision",
         "6066",
-        "eye vision",
-        "anatomical"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "60": "Anatomical loss of one eye with visual acuity of 20/40 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 237,
-      "diagnosticCode": "6067",
-      "conditionName": "Blindness one eye, other 5/200",
-      "aliases": ["BOEO5", "blindness one eye, other 5/200", "blindness 5/200"],
-      "searchTerms": [
-        "6067",
-        "other",
-        "blindness one eye, other 5/200",
-        "eye vision",
-        "blindness",
-        "5/200"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "90": "Blindness in one eye with 5/200 visual acuity in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 238,
-      "diagnosticCode": "6068",
-      "conditionName": "Blindness one eye, other 10/200-20/200",
-      "aliases": [
-        "BOEO1",
-        "blindness 10/200-20/200",
-        "blindness one eye, other 10/200-20/200"
-      ],
-      "searchTerms": [
-        "10/200-20/200",
-        "other",
-        "blindness one eye, other 10/200-20/200",
-        "eye vision",
-        "6068",
-        "blindness"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "80": "Blindness in one eye with visual acuity of 10/200 to 20/200 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 239,
-      "diagnosticCode": "6069",
-      "conditionName": "Blindness one eye, other 20/100-20/50",
-      "aliases": [
-        "blindness one eye, other 20/100-20/50",
-        "BOEO2",
-        "blindness 20/100-20/50"
-      ],
-      "searchTerms": [
-        "6069",
-        "other",
-        "blindness one eye, other 20/100-20/50",
-        "20/100-20/50",
-        "eye vision",
-        "blindness"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "60": "Blindness in one eye with visual acuity of 20/100 to 20/50 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 240,
-      "diagnosticCode": "6070",
-      "conditionName": "Blindness one eye, other 20/40",
-      "aliases": ["blindness one eye, other 20/40", "BOEO2", "blindness 20/40"],
-      "searchTerms": [
-        "20/40",
-        "other",
-        "blindness one eye, other 20/40",
-        "eye vision",
-        "blindness",
-        "6070"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "50": "Blindness in one eye with visual acuity of 20/40 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 241,
-      "diagnosticCode": "6071",
-      "conditionName": "Vision 5/200 one eye, other 5/200",
-      "aliases": [
-        "vision 5/200 5/200",
-        "vision 5/200 one eye, other 5/200",
-        "V5OEO"
-      ],
-      "searchTerms": [
-        "6071",
-        "other",
-        "vision 5/200 one eye, other 5/200",
-        "vision",
-        "eye vision",
-        "5/200"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "80": "Visual acuity of 5/200 in both eyes"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 242,
-      "diagnosticCode": "6072",
-      "conditionName": "Vision 5/200 one eye, other 10/200-20/200",
-      "aliases": [
-        "vision 5/200 10/200-20/200",
-        "V5OEO",
-        "vision 5/200 one eye, other 10/200-20/200"
-      ],
-      "searchTerms": [
-        "6072",
-        "10/200-20/200",
-        "other",
-        "vision",
-        "eye vision",
-        "5/200",
-        "vision 5/200 one eye, other 10/200-20/200"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "70": "Visual acuity of 5/200 in one eye with 10/200 to 20/200 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 243,
-      "diagnosticCode": "6073",
-      "conditionName": "Vision 5/200 one eye, other 20/100-20/50",
-      "aliases": [
-        "vision 5/200 one eye, other 20/100-20/50",
-        "vision 5/200 20/100-20/50",
-        "V5OEO"
-      ],
-      "searchTerms": [
-        "other",
-        "vision",
-        "6073",
-        "vision 5/200 one eye, other 20/100-20/50",
-        "20/100-20/50",
-        "eye vision",
-        "5/200"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "50": "Visual acuity of 5/200 in one eye with 20/100 to 20/50 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 244,
-      "diagnosticCode": "6074",
-      "conditionName": "Vision 5/200 one eye, other 20/40",
-      "aliases": [
-        "vision 5/200 one eye, other 20/40",
-        "vision 5/200 20/40",
-        "V5OEO"
-      ],
-      "searchTerms": [
-        "6074",
-        "20/40",
-        "other",
-        "vision 5/200 one eye, other 20/40",
-        "vision",
-        "eye vision",
-        "5/200"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "40": "Visual acuity of 5/200 in one eye with 20/40 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 245,
-      "diagnosticCode": "6075",
-      "conditionName": "Vision 10/200-20/200, both eyes or one eye",
-      "aliases": [
-        "vision 10/200-20/200, both eyes or one eye",
-        "V1BEO",
-        "vision 10/200-20/200 both"
-      ],
-      "searchTerms": [
-        "both",
-        "10/200-20/200",
-        "vision",
-        "vision 10/200-20/200, both eyes or one eye",
-        "eye vision",
         "6075",
-        "eyes"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "60": "Visual acuity of 10/200 to 20/200 in both eyes"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 246,
-      "diagnosticCode": "6076",
-      "conditionName": "Vision 10/200-20/200 one eye, other 20/100-20/50",
-      "aliases": [
-        "vision 10/200-20/200 20/100-20/50",
-        "vision 10/200-20/200 one eye, other 20/100-20/50",
-        "V1OEO"
-      ],
-      "searchTerms": [
-        "10/200-20/200",
-        "other",
-        "vision 10/200-20/200 one eye, other 20/100-20/50",
-        "vision",
         "6076",
-        "20/100-20/50",
+        "6077",
+        "6078",
+        "6079",
         "eye vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "documentationRequirements": "Documentation must include: comprehensive eye examination with best corrected visual acuity measurements (Snellen chart), visual field testing, underlying pathology (cataracts, macular degeneration, etc.), and functional impact on daily activities.",
+      "relatedSecondaryConditions": [
+        "Safety concerns",
+        "Reduced independence",
+        "Depression"
+      ],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Visual acuity of 10/200 to 20/200 in one eye with 20/100 to 20/50 in the other eye"
+          "0": "Vision in one eye 20/40 (6/12): In the other eye 20/40 (6/12)",
+          "10": "Vision in one eye 20/100 (6/30): In the other eye 20/40 (6/12) / Vision in one eye 20/70 (6/21): In the other eye 20/40 (6/12) / Vision in one eye 20/50 (6/15): In the other eye 20/50 (6/15) / Vision in one eye 20/50 (6/15): In the other eye 20/40 (6/12)",
+          "20": "Vision in one eye 15/200 (4.5/60): In the other eye 20/40 (6/12) / Vision in one eye 20/200 (6/60): In the other eye 20/40 (6/12) / Vision in one eye 20/100 (6/30): In the other eye 20/50 (6/15) / Vision in one eye 20/70 (6/21): In the other eye 20/50 (6/15)",
+          "30": "Vision in one eye 10/200 (3/60): In the other eye 20/40 (6/12) / Vision in one eye 15/200 (4.5/60): In the other eye 20/50 (6/15) / Vision in one eye 20/200 (6/60): In the other eye 20/50 (6/15) / Vision in one eye 20/100 (6/30): In the other eye 20/70 (6/21) / Vision in one eye 20/70 (6/21): In the other eye 20/70 (6/21)",
+          "40": "Vision in one eye 10/200 (3/60): In the other eye 20/50 (6/15) / Vision in one eye 15/200 (4.5/60): In the other eye 20/70 (6/21) / Vision in one eye 20/200 (6/60): In the other eye 20/70 (6/21)",
+          "50": "Vision in one eye 10/200 (3/60): In the other eye 20/70 (6/21) / Vision in one eye 20/100 (6/30): In the other eye 20/100 (6/30)",
+          "60": "Vision in one eye 10/200 (3/60): In the other eye 20/100 (6/30) / Vision in one eye 15/200 (4.5/60): In the other eye 20/100 (6/30) / Vision in one eye 20/200 (6/60): In the other eye 20/100 (6/30)",
+          "70": "Vision in one eye 10/200 (3/60): In the other eye 20/200 (6/60) / Vision in one eye 15/200 (4.5/60): In the other eye 20/200 (6/60) / Vision in one eye 20/200 (6/60): In the other eye 20/200 (6/60)",
+          "80": "Vision in one eye 10/200 (3/60): In the other eye 15/200 (4.5/60) / Vision in one eye 15/200 (4.5/60): In the other eye 15/200 (4.5/60)",
+          "90": "Vision in one eye 10/200 (3/60): In the other eye 10/200 (3/60)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 247,
-      "diagnosticCode": "6077",
-      "conditionName": "Vision 10/200-20/200 one eye, other 20/40",
-      "aliases": [
-        "V1OEO",
-        "vision 10/200-20/200 20/40",
-        "vision 10/200-20/200 one eye, other 20/40"
-      ],
-      "searchTerms": [
-        "10/200-20/200",
-        "20/40",
-        "other",
-        "vision",
-        "6077",
-        "eye vision",
-        "vision 10/200-20/200 one eye, other 20/40"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "Visual acuity of 10/200 to 20/200 in one eye with 20/40 in the other eye"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 248,
-      "diagnosticCode": "6078",
-      "conditionName": "Vision 20/100-20/50, both eyes or one eye",
-      "aliases": [
-        "V2BEO",
-        "vision 20/100-20/50, both eyes or one eye",
-        "vision 20/100-20/50 both"
-      ],
-      "searchTerms": [
-        "both",
-        "vision 20/100-20/50, both eyes or one eye",
-        "vision",
-        "20/100-20/50",
-        "eye vision",
-        "eyes",
-        "6078"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "Visual acuity of 20/100 to 20/50 in both eyes or in one eye with the other eye having worse acuity"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 249,
-      "diagnosticCode": "6079",
-      "conditionName": "Vision 20/40 or better, specified combinations",
-      "aliases": [
-        "vision 20/40 better",
-        "V2BSC",
-        "vision 20/40 or better, specified combinations"
-      ],
-      "searchTerms": [
-        "combinations",
-        "specified",
-        "20/40",
-        "6079",
-        "vision",
-        "eye vision",
-        "better",
-        "vision 20/40 or better, specified combinations"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Visual acuity of 20/40 or better in both eyes, or specified favorable acuity combinations"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 250,
       "diagnosticCode": "6080",
-      "conditionName": "Field vision, impairment of",
+      "conditionName": "Visual field defects",
       "aliases": [
-        "field vision, impairment of",
-        "FVI",
-        "field vision impairment"
+        "visual field defects",
+        "field vision impairment",
+        "loss of peripheral vision"
       ],
       "searchTerms": [
-        "field vision, impairment of",
-        "field",
-        "impairment",
+        "visual field defects",
+        "field vision",
+        "peripheral vision",
         "6080",
-        "vision",
         "eye vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
@@ -7600,15 +7290,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With visual field defect in one or both eyes producing functional impairment",
-          "30": "With concentric contraction of visual field in one eye to 15 degrees or less"
+          "10": "Loss of temporal half of visual field: Unilateral / Loss of nasal half of visual field: Bilateral / Loss of nasal half of visual field: Unilateral / Loss of inferior half of visual field: Unilateral / Loss of superior half of visual field: Bilateral / Loss of superior half of visual field: Unilateral / Concentric contraction of visual field: With remaining field of 16 to 30 degrees: Unilateral / Concentric contraction of visual field: With remaining field of 31 to 45 degrees: Unilateral / Concentric contraction of visual field: With remaining field of 46 to 60 degrees: Bilateral / Concentric contraction of visual field: With remaining field of 46 to 60 degrees: Unilateral",
+          "20": "Concentric contraction of visual field: With remaining field of 6 to 15 degrees: Unilateral",
+          "30": "Homonymous hemianopsia / Loss of temporal half of visual field: Bilateral / Loss of inferior half of visual field: Bilateral / Concentric contraction of visual field: With remaining field of 5 degrees: Unilateral / Concentric contraction of visual field: With remaining field of 31 to 45 degrees: Bilateral",
+          "50": "Concentric contraction of visual field: With remaining field of 16 to 30 degrees: Bilateral",
+          "70": "Concentric contraction of visual field: With remaining field of 6 to 15 degrees: Bilateral",
+          "100": "Concentric contraction of visual field: With remaining field of 5 degrees: Bilateral"
         },
+        "ratedUnder": "Loss of temporal half of visual field: Or evaluate each affected eye as 20/70 (6/21). Loss of nasal half of visual field: Or evaluate each affected eye as 20/50 (6/15). Loss of inferior half of visual field: Or evaluate each affected eye as 20/70 (6/21). Loss of superior half of visual field: Or evaluate each affected eye as 20/50 (6/15). Concentric contraction of visual field: With remaining field of 5 degrees: Or evaluate each affected eye as 5/200 (1.5/60). Concentric contraction of visual field: With remaining field of 6 to 15 degrees: Or evaluate each affected eye as 20/200 (6/60). Concentric contraction of visual field: With remaining field of 16 to 30 degrees: Or evaluate each affected eye as 20/100 (6/30). Concentric contraction of visual field: With remaining field of 31 to 45 degrees: Or evaluate each affected eye as 20/70 (6/21). Concentric contraction of visual field: With remaining field of 46 to 60 degrees: Or evaluate each affected eye as 20/50 (6/15)",
         "notes": [
-          "Use perimetry testing to document visual field defects",
-          "Rate bilateral field defects under the most disabling eye"
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 251,
@@ -7623,29 +7317,36 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented scotoma producing functional impairment"
-        }
+          "10": "Minimum, with scotoma affecting at least one-quarter of the visual field (quadrantanopsia) or with centrally located scotoma of any size"
+        },
+        "ratedUnder": "Alternatively, evaluate based on visual impairment due to scotoma, if that would result in a higher evaluation"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 252,
       "diagnosticCode": "6090",
       "conditionName": "Diplopia",
-      "aliases": ["diplopia"],
-      "searchTerms": ["6090", "eye vision", "diplopia"],
+      "aliases": ["diplopia", "double vision"],
+      "searchTerms": [
+        "6090",
+        "eye vision",
+        "diplopia",
+        "double vision",
+        "6092"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With intermittent or correctable diplopia",
-          "30": "With uncorrectable diplopia in central 20 degrees of visual field"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Degree of diplopia and equivalent visual acuity: (a) Central 20 degrees: 5/200 (1.5/60); (b) 21 degrees to 30 degrees: Down 15/200 (4.5/60), Lateral 20/100 (6/30), Up 20/70 (6/21); (c) 31 degrees to 40 degrees: Down 20/200 (6/60), Lateral 20/70 (6/21), Up 20/40 (6/12)",
+        "notes": [
+          "In accordance with 38 CFR 4.31, diplopia that is occasional or that is correctable with spectacles is evaluated at 0 percent."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 253,
@@ -7658,60 +7359,32 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented symblepharon producing impairment"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate under the General Rating Formula for Diseases of the Eye, lagophthalmos (diagnostic code 6022), disfigurement (diagnostic code 7800), etc., depending on the particular findings, and combine in accordance with § 4.25"
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 254,
-      "diagnosticCode": "6092",
-      "conditionName": "Diplopia, limited muscle function",
-      "aliases": [
-        "diplopia, limited muscle function",
-        "diplopia limited muscle",
-        "DLMF"
-      ],
-      "searchTerms": [
-        "6092",
-        "limited",
-        "function",
-        "diplopia, limited muscle function",
-        "muscle",
-        "eye vision",
-        "diplopia"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.79",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With limited extraocular muscle function without diplopia",
-          "20": "With diplopia due to limited extraocular muscle function"
-        }
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 255,
       "diagnosticCode": "6100",
-      "conditionName": "Hearing Loss (Sensorineural)",
+      "conditionName": "Hearing Loss",
       "aliases": [
         "hearing loss",
         "deafness",
         "hearing impairment",
-        "sensorineural hearing loss"
+        "sensorineural hearing loss",
+        "decreased hearing",
+        "hard of hearing"
       ],
       "searchTerms": [
         "hearing loss",
         "deafness",
         "hearing impairment",
         "sensorineural",
-        "hard of hearing"
+        "hard of hearing",
+        "decreased hearing",
+        "6100",
+        "6262"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.85",
       "ratingSchedule": "38 CFR § 4.85",
@@ -7732,29 +7405,18 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate hearing impairment using Table VI - Numeric Designation of Hearing Impairment Based on Puretone Threshold and Speech Discrimination, combined with consideration of bilateral or unilateral loss.",
-        "ratings": {
-          "0": "Hearing thresholds not meeting minimum criteria for compensable rating",
-          "10": "Bilateral hearing loss with puretone thresholds of less severity, or unilateral hearing loss, as shown in Table VI",
-          "20": "Bilateral hearing loss with certain threshold combinations as shown in Table VI",
-          "30": "Bilateral hearing loss with certain threshold combinations as shown in Table VI",
-          "40": "Bilateral hearing loss with puretone thresholds of 40-46 decibels in both ears, or combinations as shown in Table VI",
-          "50": "Bilateral hearing loss with puretone thresholds of 48-56 decibels in both ears, or combinations as shown in Table VI",
-          "60": "Bilateral hearing loss with puretone thresholds of 58-70 decibels in both ears, or combinations as shown in Table VI",
-          "70": "Bilateral hearing loss with puretone thresholds of 72-80 decibels in both ears",
-          "90": "Bilateral hearing loss with puretone thresholds of 82-90 decibels in both ears",
-          "100": "Bilateral hearing loss with puretone thresholds of 92 decibels or greater in both ears"
-        },
-        "specialInstructions": "Use Table VI in 38 CFR 4.85 to determine the exact rating based on audiometric testing results. Both puretone average and speech discrimination scores must be considered.",
+        "formula": "Tables VI, VIa and VII (§ 4.85)",
+        "ratedUnder": "Table VII, “Percentage Evaluations for Hearing Impairment,” is used to determine the percentage evaluation by combining the Roman numeral designations for hearing impairment of each ear. The horizontal rows represent the ear having the better hearing and the vertical columns the ear having the poorer hearing. The percentage evaluation is located at the point where the row and column intersect.",
         "notes": [
-          "Ratings are based on average hearing threshold at 1000, 2000, 3000, and 4000 Hertz",
-          "Speech discrimination is also factored into the rating",
-          "Separate ratings for each ear are combined using Table VI",
-          "A 'numeric designation' is calculated for each ear and then combined",
-          "Unilateral hearing loss typically receives lower ratings than bilateral loss"
+          "An examination for hearing impairment for VA purposes must be conducted by a state-licensed audiologist and must include a controlled speech discrimination test (Maryland CNC) and a puretone audiometry test. Examinations will be conducted without the use of hearing aids.",
+          "Table VI, “Numeric Designation of Hearing Impairment Based on Puretone Threshold Average and Speech Discrimination,” is used to determine a Roman numeral designation (I through XI) for hearing impairment based on a combination of the percent of speech discrimination (horizontal rows) and the puretone threshold average (vertical columns). The Roman numeral designation is located at the point where the percentage of speech discrimination and puretone threshold average intersect.",
+          "Table VIa, “Numeric Designation of Hearing Impairment Based Only on Puretone Threshold Average,” is used to determine a Roman numeral designation (I through XI) for hearing impairment based only on the puretone threshold average. Table VIa will be used when the examiner certifies that use of the speech discrimination test is not appropriate because of language difficulties, inconsistent speech discrimination scores, etc., or when indicated under the provisions of § 4.86.",
+          "“Puretone threshold average,” as used in Tables VI and VIa, is the sum of the puretone thresholds at 1000, 2000, 3000 and 4000 Hertz, divided by four. This average is used in all cases (including those in § 4.86) to determine the Roman numeral designation for hearing impairment from Table VI or VIa.",
+          "If impaired hearing is service-connected in only one ear, in order to determine the percentage evaluation from Table VII, the non-service-connected ear will be assigned a Roman Numeral designation for hearing impairment of I, subject to the provisions of § 3.383 of this chapter.",
+          "When evaluating any claim for impaired hearing, refer to § 3.350 of this chapter to determine whether the veteran may be entitled to special monthly compensation due either to deafness, or to deafness in combination with other specified disabilities."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 256,
@@ -7775,20 +7437,19 @@
         "ear hearing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With persistent otorrhea (drainage) or an aural polyp requiring frequent specialized treatment"
+          "10": "During suppuration, or with aural polyps"
         },
         "notes": [
-          "Rate hearing loss separately under diagnostic code 6100",
-          "Do not combine ratings for the same ear"
+          "Evaluate hearing impairment, and complications such as labyrinthitis, tinnitus, facial nerve paralysis, or bone loss of skull, separately."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 257,
@@ -7809,17 +7470,14 @@
         "chronic nonsuppurative otitis media"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With retraction of tympanic membrane or adhesions in the middle ear"
-        },
-        "notes": ["Rate hearing loss separately under diagnostic code 6100"]
+        "type": "rated-as",
+        "ratedUnder": "Rate hearing impairment"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 258,
@@ -7828,78 +7486,131 @@
       "aliases": ["otosclerosis"],
       "searchTerms": ["ear hearing", "otosclerosis", "6202"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate otosclerosis based on the resulting hearing impairment under diagnostic code 6100.",
-        "notes": [
-          "If surgical correction (stapedectomy) is performed, rate based on post-operative hearing levels"
-        ]
+        "ratedUnder": "Rate hearing impairment"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 259,
       "diagnosticCode": "6204",
       "conditionName": "Peripheral vestibular disorders",
-      "aliases": ["peripheral vestibular disorders", "PVD"],
+      "aliases": [
+        "peripheral vestibular disorders",
+        "PVD",
+        "vertigo",
+        "peripheral vertigo",
+        "dizziness",
+        "balance problems",
+        "spinning sensation"
+      ],
       "searchTerms": [
         "vestibular",
         "peripheral vestibular disorders",
         "ear hearing",
         "peripheral",
         "6204",
-        "disorders"
+        "disorders",
+        "vertigo",
+        "dizziness",
+        "balance problems",
+        "spinning",
+        "BPPV",
+        "6266"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "ratingSchedule": "38 CFR § 4.87",
+      "documentationRequirements": "Documentation must include: ENT or neurology evaluation, vestibular testing (VNG, ENG), frequency and duration of episodes, triggers, functional limitations, fall risk, and treatment response.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Fall Risk",
+          "diagnosticCode": "5270"
+        },
+        {
+          "name": "Anxiety Disorder",
+          "diagnosticCode": "9400"
+        },
+        {
+          "name": "Nausea",
+          "diagnosticCode": "7319"
+        },
+        {
+          "name": "Functional Limitations",
+          "diagnosticCode": "5270"
+        }
+      ],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With occasional episodes of vertigo occurring monthly, with hearing impairment",
-          "30": "With frequent and disabling episodes of vertigo occurring at least once weekly with hearing impairment"
+          "10": "Occasional dizziness",
+          "30": "Dizziness and occasional staggering"
         },
         "notes": [
-          "Rate hearing loss separately under diagnostic code 6100",
-          "Episodes must be documented and objectively verified"
+          "Objective findings supporting the diagnosis of vestibular disequilibrium are required before a compensable evaluation can be assigned under this code. Hearing impairment or suppuration shall be separately rated and combined."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 260,
       "diagnosticCode": "6205",
       "conditionName": "Meniere's syndrome",
-      "aliases": ["meniere's syndrome"],
+      "aliases": [
+        "meniere's syndrome",
+        "Meniere's disease",
+        "Meniere syndrome",
+        "episodic vertigo",
+        "endolymphatic hydrops"
+      ],
       "searchTerms": [
         "meniere's",
         "6205",
         "ear hearing",
         "meniere's syndrome",
-        "syndrome"
+        "syndrome",
+        "Meniere disease",
+        "Meniere syndrome",
+        "vertigo",
+        "ear fullness",
+        "6268"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "ratingSchedule": "38 CFR § 4.87",
+      "documentationRequirements": "Documentation must include: ENT diagnosis, characteristic symptoms (episodic vertigo, fluctuating hearing loss, tinnitus, aural fullness), audiological testing, frequency and duration of attacks, functional impact, and treatment history.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Hearing Loss",
+          "diagnosticCode": "6100"
+        },
+        {
+          "name": "Tinnitus",
+          "diagnosticCode": "6260"
+        },
+        {
+          "name": "Anxiety Disorder",
+          "diagnosticCode": "9400"
+        },
+        {
+          "name": "Nausea",
+          "diagnosticCode": "7319"
+        }
+      ],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With frequent attacks of vertigo and hearing loss requiring bed rest",
-          "60": "With very frequent attacks of vertigo and hearing loss causing definite handicap in following usual occupation",
-          "100": "With attacks of vertigo, tinnitus, nausea, vomiting, and hearing loss so frequent and severe as to be totally incapacitating"
+          "30": "Hearing impairment with vertigo less than once a month, with or without tinnitus",
+          "60": "Hearing impairment with attacks of vertigo and cerebellar gait occurring from one to four times a month, with or without tinnitus",
+          "100": "Hearing impairment with attacks of vertigo and cerebellar gait occurring more than once weekly, with or without tinnitus"
         },
         "notes": [
-          "Rate hearing loss separately under diagnostic code 6100",
-          "Rate tinnitus separately under diagnostic code 6260",
-          "Do not combine ratings for the same ear"
+          "Evaluate Meniere's syndrome either under these criteria or by separately evaluating vertigo (as a peripheral vestibular disorder), hearing impairment, and tinnitus, whichever method results in a higher overall evaluation. But do not combine an evaluation for hearing impairment, tinnitus, or vertigo with an evaluation under diagnostic code 6205."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 261,
@@ -7914,18 +7625,18 @@
         "loss of auricle"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Loss of one auricle",
-          "30": "Complete loss of both auricles (external ears)"
-        },
-        "notes": ["Rate hearing loss separately under diagnostic code 6100"]
+          "10": "Deformity of one, with loss of one-third or more of the substance",
+          "30": "Complete loss of one",
+          "50": "Complete loss of both"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 262,
@@ -7940,20 +7651,19 @@
         "neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "With malignant neoplasm of the ear (during active treatment or within 6 months following cessation of treatment)"
+          "100": "Malignant neoplasm of the ear (other than skin only)"
         },
         "notes": [
-          "Following treatment, rate residual impairment under appropriate diagnostic codes",
-          "Consider hearing loss, facial nerve paralysis, and disfigurement separately"
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, radiation treatment, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based on that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 263,
@@ -7968,17 +7678,14 @@
         "neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With documented benign neoplasm of ear producing functional impairment"
-        },
-        "notes": ["Rate hearing loss separately under diagnostic code 6100"]
+        "type": "rated-as",
+        "ratedUnder": "Rate on impairment of function."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 264,
@@ -7994,16 +7701,16 @@
         "chronic otitis externa"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With persistent inflammation and discharge requiring frequent treatment"
+          "10": "Swelling, dry and scaly or serous discharge, and itching requiring frequent and prolonged treatment"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 265,
@@ -8023,17 +7730,16 @@
         "ear hearing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With persistent perforation of tympanic membrane"
-        },
-        "notes": ["Rate hearing loss separately under diagnostic code 6100"]
+          "0": "Tympanic membrane, perforation of"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 266,
@@ -8076,159 +7782,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With recurrent tinnitus documented by audiometric testing"
+          "10": "Tinnitus, recurrent"
         },
         "notes": [
-          "Tinnitus must be diagnosed and documented",
-          "May be rated separately from hearing loss",
-          "Maximum combined evaluation for tinnitus and hearing loss is the higher of the two ratings plus 10%"
+          "A separate evaluation for tinnitus may be combined with an evaluation under diagnostic codes 6100, 6200, 6204, or other diagnostic code, except when tinnitus supports an evaluation under one of those diagnostic codes.",
+          "Assign only a single evaluation for recurrent tinnitus, whether the sound is perceived in one ear, both ears, or in the head.",
+          "Do not evaluate objective tinnitus (in which the sound is audible to other people and has a definable cause that may or may not be pathologic) under this diagnostic code, but evaluate it as part of any underlying condition causing it."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 267,
-      "diagnosticCode": "6262",
-      "conditionName": "Hearing Loss",
-      "aliases": [
-        "hearing loss",
-        "deafness",
-        "decreased hearing",
-        "hard of hearing"
-      ],
-      "searchTerms": [
-        "hearing loss",
-        "deafness",
-        "decreased hearing",
-        "hard of hearing",
-        "hearing impairment"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.85",
-      "ratingSchedule": "38 CFR § 4.85",
-      "documentationRequirements": "Documentation must include: comprehensive audiological evaluation with pure tone audiometry (500-4000 Hz), speech discrimination testing (Maryland CNC test), type of hearing loss (conductive/sensorineural), use of hearing aids, and functional impact.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Tinnitus",
-          "diagnosticCode": "6260"
-        },
-        {
-          "name": "Social Isolation",
-          "diagnosticCode": "9440"
-        },
-        {
-          "name": "Communication Difficulties",
-          "diagnosticCode": "6200"
-        },
-        {
-          "name": "Balance Issues",
-          "diagnosticCode": "6266"
-        }
-      ],
-      "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate hearing loss under diagnostic code 6100 using Table VI based on audiometric testing.",
-        "notes": ["Use the same criteria and tables as diagnostic code 6100"]
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 268,
-      "diagnosticCode": "6266",
-      "conditionName": "Peripheral Vertigo",
-      "aliases": [
-        "vertigo",
-        "dizziness",
-        "balance problems",
-        "spinning sensation"
-      ],
-      "searchTerms": [
-        "vertigo",
-        "dizziness",
-        "balance problems",
-        "spinning",
-        "BPPV"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.87",
-      "ratingSchedule": "38 CFR § 4.87",
-      "documentationRequirements": "Documentation must include: ENT or neurology evaluation, vestibular testing (VNG, ENG), frequency and duration of episodes, triggers, functional limitations, fall risk, and treatment response.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Fall Risk",
-          "diagnosticCode": "5270"
-        },
-        {
-          "name": "Anxiety Disorder",
-          "diagnosticCode": "9400"
-        },
-        {
-          "name": "Nausea",
-          "diagnosticCode": "7319"
-        },
-        {
-          "name": "Functional Limitations",
-          "diagnosticCode": "5270"
-        }
-      ],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With occasional episodes of vertigo occurring monthly",
-          "30": "With frequent and disabling episodes of vertigo occurring at least once weekly"
-        },
-        "notes": [
-          "Episodes must be documented by medical evidence",
-          "Consider frequency, duration, and severity of episodes"
-        ]
-      },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 269,
-      "diagnosticCode": "6268",
-      "conditionName": "Meniere's Syndrome",
-      "aliases": ["Meniere's disease", "Meniere syndrome", "episodic vertigo"],
-      "searchTerms": [
-        "Meniere's",
-        "Meniere disease",
-        "vertigo",
-        "hearing loss",
-        "ear fullness"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.87",
-      "ratingSchedule": "38 CFR § 4.87",
-      "documentationRequirements": "Documentation must include: ENT diagnosis, characteristic symptoms (episodic vertigo, fluctuating hearing loss, tinnitus, aural fullness), audiological testing, frequency and duration of attacks, functional impact, and treatment history.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Hearing Loss",
-          "diagnosticCode": "6100"
-        },
-        {
-          "name": "Tinnitus",
-          "diagnosticCode": "6260"
-        },
-        {
-          "name": "Anxiety Disorder",
-          "diagnosticCode": "9400"
-        },
-        {
-          "name": "Nausea",
-          "diagnosticCode": "7319"
-        }
-      ],
-      "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "With frequent attacks requiring bed rest during episodes",
-          "60": "With very frequent attacks causing definite handicap in following usual occupation",
-          "100": "With attacks so frequent and severe as to be totally incapacitating"
-        },
-        "notes": [
-          "Rate hearing loss separately under diagnostic code 6100",
-          "Rate tinnitus separately under diagnostic code 6260",
-          "Classic Meniere's includes vertigo, tinnitus, and fluctuating hearing loss"
-        ]
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 270,
@@ -8249,16 +7811,19 @@
         "ear hearing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87a",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With complete loss of sense of smell (anosmia)"
-        }
+          "10": "Sense of smell, complete loss"
+        },
+        "notes": [
+          "Evaluation will be assigned under diagnostic codes 6275 or 6276 only if there is an anatomical or pathological basis for the condition."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 271,
@@ -8279,16 +7844,19 @@
         "6276"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.87 or § 4.87a",
+      "ratingSchedule": "38 CFR § 4.87a",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With complete loss of sense of taste (ageusia)"
-        }
+          "10": "Sense of taste, complete loss"
+        },
+        "notes": [
+          "Evaluation will be assigned under diagnostic codes 6275 or 6276 only if there is an anatomical or pathological basis for the condition."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 272,
