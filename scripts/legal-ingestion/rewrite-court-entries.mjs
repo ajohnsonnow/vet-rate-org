@@ -4,11 +4,12 @@
  * curated knowledge file with one plain entry per case in the checked list.
  *
  * Reads public/data/diamond_knowledge.json and src/data/verifiedCaseLaw.json,
- * drops every entry whose metadata.source is CAVC or FEDERAL_CIRCUIT (the same
- * test aiSystemPrompts.js uses to keep court decisions off the on-device
- * path), appends one entry per listed case and keeps
+ * drops every entry whose metadata.source is CAVC, FEDERAL_CIRCUIT or
+ * SUPREME_COURT (the same test aiSystemPrompts.js uses to keep court decisions
+ * off the on-device path), appends one entry per listed case and keeps
  * public/data/dkb_search_index.json in step. Other entries pass through byte
- * for byte. No network access; running it twice gives the same entries.
+ * for byte. No network access. When the rebuilt entries equal the current ones
+ * it prints "no change" and writes nothing, version and date included.
  *
  * Usage:
  *   node scripts/legal-ingestion/rewrite-court-entries.mjs [--dry-run]
@@ -24,7 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..");
 
 export const CHECKED_ON = "2026-12-20";
-export const NOT_REVIEWED_LINE = `Checked against a public copy of the decision on ${CHECKED_ON}; not reviewed by a lawyer.`;
+export const NOT_REVIEWED_LINE = `Checked by an AI source checker against a public copy of the decision on ${CHECKED_ON}; not reviewed by a lawyer.`;
 
 // metadata.source values that mark a court decision. Must stay equal to
 // COURT_DECISION_SOURCES in src/utils/aiSystemPrompts.js (a test pins both).
@@ -48,8 +49,6 @@ const COURTS = {
   },
 };
 
-// Categories the old scrape wrote as placeholders, not as a topic.
-const PLACEHOLDER_CATEGORY = /^(?:Year \d{4}|cavc)$/;
 const DEFAULT_CATEGORY = "Case law";
 
 export const isCourtEntry = (entry) =>
@@ -109,55 +108,7 @@ export function validateCaseList(list) {
   }
 }
 
-const norm = (s) =>
-  String(s ?? "")
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-
-function nameAndYear(entry) {
-  const text = norm(entry.metadata?.condition_name);
-  const m = /\((\d{4})\)$/.exec(text);
-  return m
-    ? { name: text.slice(0, m.index).trim(), year: Number(m[1]) }
-    : { name: text, year: null };
-}
-
-const oldName = (entry) => nameAndYear(entry).name;
-
-function oldYear(entry) {
-  const output = entry.output ?? "";
-  const fromOutput =
-    /^YEAR: (\d{4})/m.exec(output) ??
-    /\((?:Fed\. Cir\. )?(\d{4})\)/.exec(/^CASE: .*$/m.exec(output)?.[0] ?? "");
-  return fromOutput ? Number(fromOutput[1]) : nameAndYear(entry).year;
-}
-
-export function carriedCategory(c, oldEntries) {
-  const name = norm(c.name);
-  const sameCase = oldEntries.filter((e) => {
-    if (oldName(e) !== name) return false;
-    const year = oldYear(e);
-    return year === null || year === c.year;
-  });
-  const exact = sameCase.filter((e) =>
-    norm(e.metadata?.citation).includes(norm(c.citation)),
-  );
-  for (const e of [...exact, ...sameCase]) {
-    const category = e.metadata?.category;
-    if (
-      typeof category === "string" &&
-      category &&
-      !PLACEHOLDER_CATEGORY.test(category)
-    ) {
-      return category;
-    }
-  }
-  return DEFAULT_CATEGORY;
-}
-
-export function buildEntry(c, oldEntries) {
+export function buildEntry(c) {
   const court = COURTS[c.court];
   const cite = fullCitation(c);
   const lines = [
@@ -175,7 +126,7 @@ export function buildEntry(c, oldEntries) {
       source: court.source,
       citation: cite,
       url: c.source_url,
-      category: carriedCategory(c, oldEntries),
+      category: DEFAULT_CATEGORY,
       type: "case_law",
       condition_name: `${c.name} (${c.year})`,
     },
@@ -189,8 +140,10 @@ export function bumpMinor(version) {
 }
 
 /**
- * @returns {{dkb: object, index: object, counts: object}} new objects; the
- * inputs are not modified.
+ * @returns {{dkb: object, index: object, counts: object, changed: boolean}}
+ * The inputs are not modified. When the rebuilt entries and index records equal
+ * the current ones, changed is false and dkb and index come back as given, with
+ * their version and date.
  */
 export function rewriteCourtEntries(
   dkb,
@@ -206,31 +159,30 @@ export function rewriteCourtEntries(
     );
   }
   const kept = dkb.entries.filter((e) => !isCourtEntry(e));
-  const added = caseList.cases.map((c) => buildEntry(c, removed));
+  const added = caseList.cases.map(buildEntry);
   const keptIds = new Set(kept.map((e) => e.id));
   const clash = added.find((e) => keptIds.has(e.id));
   if (clash) throw new Error(`new id ${clash.id} collides with a kept entry`);
 
   const entries = [...kept, ...added];
-  const version = bumpMinor(dkb.version);
   const indexById = new Map(index.entries.map((r) => [r.id, r]));
-  const newIndex = {
-    ...index,
-    v: version,
-    entries: entries.map(
-      (e) => indexById.get(e.id) ?? { id: e.id, t: "", cat: "", s: "", dc: [] },
-    ),
-  };
-  const newDkb = {
-    ...dkb,
-    version,
-    generated,
-    total_entries: entries.length,
-    entries,
-  };
+  const indexEntries = entries.map(
+    (e) => indexById.get(e.id) ?? { id: e.id, t: "", cat: "", s: "", dc: [] },
+  );
+  const changed =
+    JSON.stringify(entries) !== JSON.stringify(dkb.entries) ||
+    JSON.stringify(indexEntries) !== JSON.stringify(index.entries);
+  const version = changed ? bumpMinor(dkb.version) : dkb.version;
+  const newIndex = changed
+    ? { ...index, v: version, entries: indexEntries }
+    : index;
+  const newDkb = changed
+    ? { ...dkb, version, generated, total_entries: entries.length, entries }
+    : dkb;
   return {
     dkb: newDkb,
     index: newIndex,
+    changed,
     counts: {
       before: dkb.entries.length,
       removed: removed.length,
@@ -280,7 +232,7 @@ function parseArgs(argv) {
 export function main(argv) {
   const opts = parseArgs(argv);
   const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
-  const { dkb, index, counts } = rewriteCourtEntries(
+  const { dkb, index, counts, changed } = rewriteCourtEntries(
     readJson(opts.dkb),
     readJson(opts.index),
     readJson(opts.cases),
@@ -297,6 +249,10 @@ export function main(argv) {
   console.log(`other kept:      ${counts.kept}`);
   console.log(`entries after:   ${counts.after}`);
   console.log(`version:         ${dkb.version}  generated: ${dkb.generated}`);
+  if (!changed) {
+    console.log("no change: nothing written");
+    return counts;
+  }
   if (opts.dryRun) {
     console.log("dry run: nothing written");
     return counts;

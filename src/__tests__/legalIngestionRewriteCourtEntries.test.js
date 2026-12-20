@@ -19,7 +19,10 @@ import {
   rewriteCourtEntries,
   validateCaseList,
 } from "../../scripts/legal-ingestion/rewrite-court-entries.mjs";
-import { isCourtDecisionEntry } from "../utils/aiSystemPrompts";
+import {
+  COURT_DECISION_SOURCES,
+  isCourtDecisionEntry,
+} from "../utils/aiSystemPrompts";
 import { buildDKBIndex, searchIndexedDKB } from "../utils/dkbSearchIndex";
 
 const FIXTURES = join(import.meta.dirname, "fixtures", "courtRewrite");
@@ -49,6 +52,9 @@ describe("selection rule", () => {
   });
 
   it("uses the same sources the on-device exclusion uses", () => {
+    expect([...COURT_DECISION_SOURCES].sort()).toEqual(
+      [...COURT_SOURCES].sort(),
+    );
     for (const source of COURT_SOURCES) {
       expect(isCourtDecisionEntry({ metadata: { source } })).toBe(true);
       expect(isCourtEntry({ metadata: { source } })).toBe(true);
@@ -143,13 +149,30 @@ describe("new entries", () => {
       expect(entry.metadata.url).toMatch(/^https:\/\//);
     }
   });
+});
 
-  it("carries a real category over from the old entry and drops scrape placeholders", () => {
+describe("category, caveat and re-runs", () => {
+  it("gives every case the default category and none of the old entry's", () => {
+    const before = readFixture("dkb.json");
+    expect(before.entries.find((e) => e.id === "F-002").metadata.category).toBe(
+      "Duty to Assist",
+    );
     const { dkb } = run();
-    const [first, second, third] = dkb.entries.slice(2);
-    expect(first.metadata.category).toBe("Duty to Assist");
-    expect(second.metadata.category).toBe("Case law");
-    expect(third.metadata.category).toBe("Case law");
+    expect(dkb.entries.slice(2).map((e) => e.metadata.category)).toEqual([
+      "Case law",
+      "Case law",
+      "Case law",
+    ]);
+  });
+
+  it("says on every entry that an AI checker read a public copy and no lawyer reviewed it", () => {
+    expect(NOT_REVIEWED_LINE).toBe(
+      "Checked by an AI source checker against a public copy of the decision on 2026-12-20; not reviewed by a lawyer.",
+    );
+    expect(readFixture("cases.json")._about).toContain("2026-12-20");
+    for (const entry of run().dkb.entries.slice(2)) {
+      expect(entry.output.split("\n").at(-1)).toBe(NOT_REVIEWED_LINE);
+    }
   });
 
   it("names a case that appears twice in the list by its own citation", () => {
@@ -168,16 +191,34 @@ describe("new entries", () => {
     expect(dkb.entries.at(-1).metadata.category).toBe("Case law");
   });
 
-  it("gives the same entries when run on its own output", () => {
+  it("changes nothing when run on its own output: same version, same date", () => {
     const first = run();
     const second = rewriteCourtEntries(
       first.dkb,
       first.index,
       readFixture("cases.json"),
-      { generated: GENERATED },
+      { generated: "2027-01-01T00:00:00.000Z" },
     );
-    expect(second.dkb.entries).toEqual(first.dkb.entries);
+    expect(first.changed).toBe(true);
+    expect(second.changed).toBe(false);
+    expect(second.dkb).toEqual(first.dkb);
+    expect(second.index).toEqual(first.index);
+    expect(second.dkb.version).toBe("2.1.0");
+    expect(second.dkb.generated).toBe(GENERATED);
     expect(second.counts.removed).toBe(3);
+  });
+
+  it("bumps again as soon as one listed holding changes", () => {
+    const first = run();
+    const list = readFixture("cases.json");
+    list.cases[1].holding = "A different made-up holding.";
+    const second = rewriteCourtEntries(first.dkb, first.index, list, {
+      generated: "2027-01-01T00:00:00.000Z",
+    });
+    expect(second.changed).toBe(true);
+    expect(second.dkb.version).toBe("2.2.0");
+    expect(second.index.v).toBe("2.2.0");
+    expect(second.dkb.generated).toBe("2027-01-01T00:00:00.000Z");
   });
 });
 
@@ -245,38 +286,38 @@ describe("case list checks", () => {
   });
 });
 
-describe("command line", () => {
-  const withTempCopies = (fn) => {
-    const dir = mkdtempSync(join(tmpdir(), "court-rewrite-"));
-    try {
-      const paths = {
-        dkb: join(dir, "dkb.json"),
-        index: join(dir, "index.json"),
-        cases: join(FIXTURES, "cases.json"),
-      };
-      for (const name of ["dkb", "index"]) {
-        writeFileSync(
-          paths[name],
-          readFileSync(join(FIXTURES, `${name}.json`), "utf8"),
-        );
-      }
-      return fn(paths);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
+const withTempCopies = (fn) => {
+  const dir = mkdtempSync(join(tmpdir(), "court-rewrite-"));
+  try {
+    const paths = {
+      dkb: join(dir, "dkb.json"),
+      index: join(dir, "index.json"),
+      cases: join(FIXTURES, "cases.json"),
+    };
+    for (const name of ["dkb", "index"]) {
+      writeFileSync(
+        paths[name],
+        readFileSync(join(FIXTURES, `${name}.json`), "utf8"),
+      );
     }
-  };
-  const args = (p, extra = []) => [
-    "--dkb",
-    p.dkb,
-    "--index",
-    p.index,
-    "--cases",
-    p.cases,
-    "--generated",
-    GENERATED,
-    ...extra,
-  ];
+    return fn(paths);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+const args = (p, extra = []) => [
+  "--dkb",
+  p.dkb,
+  "--index",
+  p.index,
+  "--cases",
+  p.cases,
+  "--generated",
+  GENERATED,
+  ...extra,
+];
 
+describe("command line", () => {
   it("writes compact JSON, and nothing on a dry run", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
@@ -293,6 +334,35 @@ describe("command line", () => {
         expect(JSON.parse(readFileSync(p.index, "utf8")).entries).toHaveLength(
           5,
         );
+      });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("a second run prints no change and leaves both files as they are", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      withTempCopies((p) => {
+        main(args(p));
+        const dkbAfterFirst = readFileSync(p.dkb, "utf8");
+        const indexAfterFirst = readFileSync(p.index, "utf8");
+        log.mockClear();
+
+        main([
+          ...args(p).slice(0, -2),
+          "--generated",
+          "2027-01-01T00:00:00.000Z",
+        ]);
+
+        const printed = log.mock.calls.map((c) => c[0]);
+        expect(printed).toContain("no change: nothing written");
+        expect(printed.some((line) => String(line).startsWith("wrote "))).toBe(
+          false,
+        );
+        expect(readFileSync(p.dkb, "utf8")).toBe(dkbAfterFirst);
+        expect(readFileSync(p.index, "utf8")).toBe(indexAfterFirst);
+        expect(JSON.parse(dkbAfterFirst).version).toBe("2.1.0");
       });
     } finally {
       log.mockRestore();

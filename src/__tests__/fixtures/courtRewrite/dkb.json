@@ -1,1 +1,73 @@
-{"version":"2.0.0","generated":"2026-01-27T08:26:19.830103","total_entries":5,"full_database_count":130508,"entries":[{"id":"F-001","instruction":"What are the VA regulations for: fixture?","output":"Regulation text with Ünicode – and \"quotes\".","metadata":{"source":"ECFR","citation":"c","url":"https://example.test/","category":"cat","type":"regulation"}},{"id":"F-002","instruction":"What did the Court decide in: Fixture v. Example (1990)?","output":"CASE: Fixture v. Example\nYEAR: 1990\nThis CAVC decision establishes binding precedent.","metadata":{"source":"CAVC","citation":"Fixture v. Example, CAVC No. 90-1 (1990)","url":"https://example.test/","category":"Duty to Assist","type":"case_law","condition_name":"Fixture v. Example (1990)"}},{"id":"F-003","instruction":"What is Other v. Sample (1995)?","output":"CASE: Other v. Sample\nYEAR: 1995\nBinding on VA adjudicators nationwide.","metadata":{"source":"FEDERAL_CIRCUIT","citation":"1 Vet. App. 1","url":"https://example.test/","category":"Year 1995","type":"manual","condition_name":"Other v. Sample (1995)"}},{"id":"F-004","instruction":"What did the Court decide in: Gone v. Away?","output":"Not a case in the checked list.","metadata":{"source":"CAVC","citation":"c","url":"https://example.test/","category":"Appeals","type":"case_law","condition_name":"Gone v. Away"}},{"id":"F-005","instruction":"What was the BVA decision in: fixture?","output":"Board excerpt.","metadata":{"source":"BVA","citation":"c","url":"https://example.test/","category":"cat","type":"case_law","condition_name":"fixture","dc":"5237"}}]}
+{
+  "version": "2.0.0",
+  "generated": "2026-01-27T08:26:19.830103",
+  "total_entries": 5,
+  "full_database_count": 130508,
+  "entries": [
+    {
+      "id": "F-001",
+      "instruction": "What are the VA regulations for: fixture?",
+      "output": "Regulation text with Ünicode – and \"quotes\".",
+      "metadata": {
+        "source": "ECFR",
+        "citation": "c",
+        "url": "https://example.test/",
+        "category": "cat",
+        "type": "regulation"
+      }
+    },
+    {
+      "id": "F-002",
+      "instruction": "What did the Court decide in: Fixture v. Example (1990)?",
+      "output": "CASE: Fixture v. Example\nYEAR: 1990\nThis CAVC decision establishes binding precedent.",
+      "metadata": {
+        "source": "CAVC",
+        "citation": "Fixture v. Example, CAVC No. 90-1 (1990)",
+        "url": "https://example.test/",
+        "category": "Duty to Assist",
+        "type": "case_law",
+        "condition_name": "Fixture v. Example (1990)"
+      }
+    },
+    {
+      "id": "F-003",
+      "instruction": "What is Other v. Sample (1995)?",
+      "output": "CASE: Other v. Sample\nYEAR: 1995\nBinding on VA adjudicators nationwide.",
+      "metadata": {
+        "source": "FEDERAL_CIRCUIT",
+        "citation": "1 Vet. App. 1",
+        "url": "https://example.test/",
+        "category": "Year 1995",
+        "type": "manual",
+        "condition_name": "Other v. Sample (1995)"
+      }
+    },
+    {
+      "id": "F-004",
+      "instruction": "What did the Court decide in: Gone v. Away?",
+      "output": "Not a case in the checked list.",
+      "metadata": {
+        "source": "CAVC",
+        "citation": "c",
+        "url": "https://example.test/",
+        "category": "Appeals",
+        "type": "case_law",
+        "condition_name": "Gone v. Away"
+      }
+    },
+    {
+      "id": "F-005",
+      "instruction": "What was the BVA decision in: fixture?",
+      "output": "Board excerpt.",
+      "metadata": {
+        "source": "BVA",
+        "citation": "c",
+        "url": "https://example.test/",
+        "category": "cat",
+        "type": "case_law",
+        "condition_name": "fixture",
+        "dc": "5237"
+      }
+    }
+  ]
+}
