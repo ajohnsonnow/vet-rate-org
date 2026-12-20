@@ -64,14 +64,14 @@ describe.skipIf(!available)(
       vi.restoreAllMocks();
     });
 
-    it("tags the 144 checked cases: 106 CAVC, 37 Federal Circuit, 1 Supreme Court", () => {
+    it("tags the 146 checked cases: 106 CAVC, 38 Federal Circuit, 2 Supreme Court", () => {
       const court = entries.filter(isCourtDecisionEntry);
       const count = (source) =>
         court.filter((e) => e.metadata.source === source).length;
-      expect(court).toHaveLength(144);
+      expect(court).toHaveLength(146);
       expect(count("CAVC")).toBe(106);
-      expect(count("FEDERAL_CIRCUIT")).toBe(37);
-      expect(count("SUPREME_COURT")).toBe(1);
+      expect(count("FEDERAL_CIRCUIT")).toBe(38);
+      expect(count("SUPREME_COURT")).toBe(2);
     });
 
     it.each(["a23", "a25"])(
