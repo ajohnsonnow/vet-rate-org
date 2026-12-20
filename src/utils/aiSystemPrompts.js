@@ -1510,7 +1510,7 @@ export const isBoardDecisionEntry = (entry) =>
 // "FEDERAL_CIRCUIT" or "SUPREME_COURT". Keyword search returns them for
 // unrelated questions (a case named Johnson for a buddy statement about a
 // John), and a small on-device model then answers about the case.
-const COURT_DECISION_SOURCES = new Set([
+export const COURT_DECISION_SOURCES = new Set([
   "CAVC",
   "FEDERAL_CIRCUIT",
   "SUPREME_COURT",

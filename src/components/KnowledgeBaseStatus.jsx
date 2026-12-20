@@ -121,7 +121,7 @@ const SOURCE_METADATA = {
   FEDERAL_CIRCUIT: {
     displayName: "Federal Circuit",
     description:
-      "U.S. Court of Appeals for the Federal Circuit - Highest VA precedent",
+      "U.S. Court of Appeals for the Federal Circuit - Appeals from the Veterans Court",
     lastUpdated: "2026-01-26",
     authorityLevel: 2,
     icon: "🏛️",
@@ -633,7 +633,7 @@ function fullSearchScopeText(courts) {
     "Answers can also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions. Court decisions, BVA decisions and the M21-4 manual are not searched.";
   return courts === false
     ? onDevice
-    : `${onDevice} With Cloud AI or a local server, CAVC and Federal Circuit decisions are searched too.`;
+    : `${onDevice} With Cloud AI or a local server, CAVC, Federal Circuit and Supreme Court decisions are searched too.`;
 }
 
 function CompactBadgeLabel({ kbStatus }) {
