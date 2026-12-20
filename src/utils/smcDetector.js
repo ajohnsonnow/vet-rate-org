@@ -9,6 +9,7 @@
  */
 
 import { calculateCombinedRating } from "./ratingCalculator";
+import { calculateVARating, limbOfCondition } from "./vaCalculator";
 
 const toRatings = (conditions) => {
   if (!Array.isArray(conditions)) return [];
@@ -18,8 +19,9 @@ const toRatings = (conditions) => {
 };
 
 /**
- * The percentage test of 38 CFR § 4.16(a) on a highest single rating and a
- * combined rating. Groupings the regulation treats as one disability (common
+ * The percentage test of 38 CFR § 4.16(a) on the rating of the highest
+ * disability and the combined rating. checkTDIUEligibility joins the limb
+ * disabilities the regulation treats as one; other groupings (common
  * etiology, a single body system and so on) are not evaluated.
  */
 export function evaluateTdiuThresholds(highest, combined) {
@@ -30,15 +32,65 @@ export function evaluateTdiuThresholds(highest, combined) {
   return { eligible: false, basis: null };
 }
 
+const toConditions = (conditions) => {
+  if (!Array.isArray(conditions)) return [];
+  return conditions
+    .map((c) => (typeof c === "number" ? { rating: c } : c))
+    .filter(
+      (c) =>
+        c !== null &&
+        typeof c === "object" &&
+        typeof c.rating === "number" &&
+        c.rating >= 0 &&
+        c.rating <= 100,
+    );
+};
+
+/**
+ * 38 CFR § 4.16(a): disabilities of one or both lower extremities, or of one
+ * or both upper extremities, count as one disability. Arms and legs are never
+ * joined to each other. An entry whose limb is not known stays on its own.
+ * Returns the rating of each disability the 60% and 40% tests look at.
+ */
+function disabilityRatings(conditions) {
+  const groups = { upper: [], lower: [] };
+  const separate = [];
+  for (const c of conditions) {
+    const limb = limbOfCondition(c);
+    if (limb === "upper" || limb === "lower") groups[limb].push(c);
+    else separate.push(c.rating);
+  }
+  const grouped = Object.values(groups)
+    .filter((group) => group.length > 0)
+    .map((group) =>
+      group.length === 1
+        ? group[0].rating
+        : calculateVARating(group).combinedRating,
+    );
+  return [...separate, ...grouped];
+}
+
 export function checkTDIUEligibility(conditions) {
-  const ratings = toRatings(conditions);
-  if (ratings.length === 0) {
-    return { eligible: false, basis: null, combined: 0, highest: 0 };
+  const rated = toConditions(conditions);
+  if (rated.length === 0) {
+    return {
+      eligible: false,
+      basis: null,
+      combined: 0,
+      highest: 0,
+      highestDisability: 0,
+    };
   }
 
-  const highest = Math.max(...ratings);
-  const combined = calculateCombinedRating(ratings);
-  return { ...evaluateTdiuThresholds(highest, combined), combined, highest };
+  const highest = Math.max(...rated.map((c) => c.rating));
+  const highestDisability = Math.max(...disabilityRatings(rated));
+  const combined = calculateVARating(rated).combinedRating;
+  return {
+    ...evaluateTdiuThresholds(highestDisability, combined),
+    combined,
+    highest,
+    highestDisability,
+  };
 }
 
 export function checkSMCSHousebound(conditions) {

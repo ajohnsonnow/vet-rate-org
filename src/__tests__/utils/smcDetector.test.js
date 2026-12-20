@@ -91,6 +91,7 @@ describe("checkTDIUEligibility - 38 CFR § 4.16(a)", () => {
       basis: null,
       combined: 0,
       highest: 0,
+      highestDisability: 0,
     });
   });
 
@@ -101,6 +102,75 @@ describe("checkTDIUEligibility - 38 CFR § 4.16(a)", () => {
       checkTDIUEligibility([{ rating: 200 }, null, "junk", { rating: "50" }])
         .eligible,
     ).toBe(false);
+  });
+});
+
+describe("checkTDIUEligibility - limbs count as one disability (38 CFR § 4.16(a))", () => {
+  const knee = (side, rating) => ({
+    name: `Knee Limitation of Motion ${side}`,
+    bodyPart: "knee",
+    side: side.toLowerCase(),
+    rating,
+  });
+  const shoulder = (side, rating) => ({
+    name: `Shoulder Limitation of Motion ${side}`,
+    bodyPart: "shoulder",
+    side: side.toLowerCase(),
+    rating,
+  });
+
+  it("knees 40 left and 40 right give 70% combined and meet the threshold", () => {
+    const result = checkTDIUEligibility([knee("Left", 40), knee("Right", 40)]);
+    expect(result.combined).toBe(70);
+    expect(result.eligible).toBe(true);
+    expect(result.highest).toBe(40);
+    expect(result.highestDisability).toBe(70);
+    expect(result.basis).toBe("single60");
+  });
+
+  it("two lower-limb entries of 40 and 30 count as one 60% disability", () => {
+    const result = checkTDIUEligibility([
+      { name: "Left knee", bodyPart: "knee", side: "left", rating: 40 },
+      { name: "Left ankle", bodyPart: "ankle", side: "left", rating: 30 },
+    ]);
+    expect(result.highest).toBe(40);
+    expect(result.highestDisability).toBe(60);
+    expect(result.eligible).toBe(true);
+    expect(result.basis).toBe("single60");
+  });
+
+  it("an arm and a leg of 40 are not joined to each other", () => {
+    const result = checkTDIUEligibility([
+      { name: "Left knee", bodyPart: "knee", side: "left", rating: 40 },
+      {
+        name: "Right shoulder",
+        bodyPart: "shoulder",
+        side: "right",
+        rating: 40,
+      },
+    ]);
+    expect(result.highestDisability).toBe(40);
+    expect(result.combined).toBe(60);
+    expect(result.eligible).toBe(false);
+  });
+
+  it("shoulders 40 and 40 and a knee of 30: arms group, leg stays apart", () => {
+    const result = checkTDIUEligibility([
+      shoulder("Left", 40),
+      shoulder("Right", 40),
+      knee("Left", 30),
+    ]);
+    expect(result.highestDisability).toBe(70);
+    expect(result.eligible).toBe(true);
+  });
+
+  it("entries that are not limbs stay separate", () => {
+    const result = checkTDIUEligibility([
+      { name: "Migraines", rating: 30 },
+      { name: "Back strain", bodyPart: "back", rating: 30 },
+    ]);
+    expect(result.highestDisability).toBe(30);
+    expect(result.eligible).toBe(false);
   });
 });
 

@@ -944,6 +944,9 @@ function TDIUExplanation() {
   );
 }
 
+const LIMB_GROUPING_NOTE =
+  "Disabilities of one or both legs, or of one or both arms, count as one disability for this test; arms and legs are not combined with each other.";
+
 function SchedularEligibilityBanner({ savedRatingsTdiu }) {
   if (!savedRatingsTdiu.hasRatings) return null;
   if (savedRatingsTdiu.eligible) {
@@ -954,10 +957,11 @@ function SchedularEligibilityBanner({ savedRatingsTdiu }) {
         </h3>
         <p className="text-blue-700 dark:text-blue-300 text-sm mt-1">
           Your saved VA ratings ({savedRatingsTdiu.combined}% combined, highest
-          single {savedRatingsTdiu.highest}%) meet the schedular requirement of
-          38 CFR § 4.16(a). If your service-connected conditions prevent you
-          from maintaining substantially gainful employment, you may qualify for
-          TDIU - speak with a VSO before filing.
+          disability {savedRatingsTdiu.highestDisability}%) meet the schedular
+          requirement of 38 CFR § 4.16(a). {LIMB_GROUPING_NOTE} If your
+          service-connected conditions prevent you from maintaining
+          substantially gainful employment, you may qualify for TDIU - speak
+          with a VSO before filing.
         </p>
       </div>
     );
@@ -969,10 +973,11 @@ function SchedularEligibilityBanner({ savedRatingsTdiu }) {
       </h3>
       <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
         Your saved VA ratings ({savedRatingsTdiu.combined}% combined, highest
-        single {savedRatingsTdiu.highest}%) do not meet the schedular
-        requirement of 38 CFR § 4.16(a) (one rating of 60%+, or 70%+ combined
-        with one rating of 40%+). You may still qualify for extraschedular TDIU
-        under § 4.16(b) if you cannot work - speak with a VSO.
+        disability {savedRatingsTdiu.highestDisability}%) do not meet the
+        schedular requirement of 38 CFR § 4.16(a) (one disability rated 60%+, or
+        70%+ combined with one disability rated 40%+). {LIMB_GROUPING_NOTE} You
+        may still qualify for extraschedular TDIU under § 4.16(b) if you cannot
+        work - speak with a VSO.
       </p>
     </div>
   );
