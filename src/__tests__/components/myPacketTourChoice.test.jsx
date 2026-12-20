@@ -85,7 +85,10 @@ async function openReview(pasted) {
   });
   fireEvent.click(screen.getByRole("button", { name: /Extract \(no AI\)/ }));
   const heading = await screen.findByText(/Review Imported Profile Data/);
-  return within(heading.closest('[role="dialog"]'));
+  const dialog = within(heading.closest('[role="dialog"]'));
+  // The rows are drawn after the heading.
+  await dialog.findAllByRole("checkbox");
+  return dialog;
 }
 
 const tick = (review, ...names) =>
