@@ -1416,14 +1416,7 @@ function _computePredictedRating(
     return hasTinnitus ? 10 : 0;
   }
 
-  if (ratingKeys.length === 0) {
-    // No ratings defined - fall back to generic scale
-    if (avgWeight >= 3.5) return 100;
-    if (avgWeight >= 2.5) return 50;
-    if (avgWeight >= 1.5) return 30;
-    if (avgWeight >= 0.5) return 10;
-    return 0;
-  }
+  if (ratingKeys.length === 0) return null;
 
   if (ratingKeys.length === 1) {
     // Only one rating level available
@@ -1623,7 +1616,10 @@ const calculateGenericRating = (answers, condition) => {
     conditionNameLower,
   );
   const ratingText = ratings[predictedRating] || "Condition present";
-  const gaps = _buildRatingGaps(predictedRating, ratingKeys, ratings);
+  const gaps =
+    predictedRating === null
+      ? []
+      : _buildRatingGaps(predictedRating, ratingKeys, ratings);
   const actionItems = _buildExamActionItems(conditionNameLower);
 
   const diagnosticCode = condition.diagnosticCode || "";
@@ -1639,7 +1635,10 @@ const calculateGenericRating = (answers, condition) => {
 
   return {
     predictedRating,
-    ratingRationale: `Based on your responses, your symptoms align with a ${predictedRating}% rating under ${ratingSchedule}, DC ${diagnosticCode}. Rating criteria: ${ratingText}`,
+    ratingRationale:
+      predictedRating === null
+        ? `VA's schedule lists no percentages of its own under DC ${diagnosticCode}, so this tool can't estimate a rating. How VA rates it: ${condition.ratingCriteria?.ratedUnder}`
+        : `Based on your responses, your symptoms align with a ${predictedRating}% rating under ${ratingSchedule}, DC ${diagnosticCode}. Rating criteria: ${ratingText}`,
     gaps,
     actionItems,
     warnings,

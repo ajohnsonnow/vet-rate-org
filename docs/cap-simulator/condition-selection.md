@@ -3,7 +3,7 @@
 Choose a condition to practice for your C&P exam preparation.
 
 ![Condition selection screen listing conditions like Osteomyelitis and Rheumatoid Arthritis with diagnostic codes](../assets/images/screenshots/cap-simulator/condition-selection.png)
-_The "Select a Condition to Simulate" screen, with a search box and 748 conditions to browse._
+_The "Select a Condition to Simulate" screen, with a search box and 725 conditions to browse._
 
 ---
 
@@ -40,7 +40,7 @@ If you have conditions saved in My Packet, they appear at the top:
 
 ## Search All Conditions
 
-Search the full database of 748 conditions:
+Search the full database of 725 conditions:
 
 ### Using the Search Box
 

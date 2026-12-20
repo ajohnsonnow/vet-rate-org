@@ -116,11 +116,13 @@ function pdfAddPredictedRatingBox(
 
   doc.setFontSize(36);
   doc.setFont("helvetica", "bold");
-  doc.text(
-    `${predictedRating}%`,
-    layout.margin + layout.contentWidth - 35,
-    pos.y + 20,
-  );
+  if (predictedRating !== null) {
+    doc.text(
+      `${predictedRating}%`,
+      layout.margin + layout.contentWidth - 35,
+      pos.y + 20,
+    );
+  }
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
@@ -422,9 +424,13 @@ const PredictedRatingCard = ({
         <TrendingUp className="h-6 w-6 text-amber-600" />
         Predicted Rating
       </h3>
-      <div className={`text-4xl font-bold px-6 py-2 rounded-lg ${ratingColor}`}>
-        {predictedRating}%
-      </div>
+      {predictedRating !== null && (
+        <div
+          className={`text-4xl font-bold px-6 py-2 rounded-lg ${ratingColor}`}
+        >
+          {predictedRating}%
+        </div>
+      )}
     </div>
 
     <div className="prose max-w-none">
@@ -670,7 +676,9 @@ const SimulatorFeedback = ({
       <EducationalNote />
       <ActionButtons
         feedbackContentRef={feedbackContentRef}
-        onSendToCalculator={onSendToCalculator}
+        onSendToCalculator={
+          predictedRating === null ? null : onSendToCalculator
+        }
         onRestart={onRestart}
         downloadPDF={downloadPDF}
         onClose={onClose}
