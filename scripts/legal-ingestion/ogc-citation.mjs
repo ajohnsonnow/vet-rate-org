@@ -20,6 +20,10 @@
  * lists that year's opinions. Honest, verifiable citation over a fabricated one.
  */
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const CITATION_RE = /VAOPGCPREC\s*(\d{1,3})\s*[-–]\s*(\d{2,4})/i;
 const OGC_BASE = "https://www.va.gov";
 
@@ -104,4 +108,81 @@ export function ogcCanonicalUrl(entry) {
     ogcYearIndexUrl(ogcCitationText(entry)) ||
     `${OGC_BASE}/ogc/precedentopinions.asp`
   );
+}
+
+const OFFICIAL_TITLES_PATH = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "ogc-official-titles.json",
+);
+
+/**
+ * "<number>-<year>" for a citation, e.g. "VAOPGCPREC 3-97" -> "3-1997".
+ * @param {string} citation
+ * @returns {string|null}
+ */
+export function ogcKey(citation) {
+  const parsed = parseOgcCitation(citation);
+  return parsed ? `${parsed.number}-${parsed.year}` : null;
+}
+
+/**
+ * The checked-in list of official VA titles (ogc-official-titles.json), as a
+ * Map keyed by ogcKey. Each row was read from VA's own yearly index page.
+ * @param {string} [location]
+ * @returns {Map<string, {number:number, year:number, title:string, url:string, retrieved:string}>}
+ */
+export function loadOgcOfficialTitles(location = OFFICIAL_TITLES_PATH) {
+  const { opinions } = JSON.parse(readFileSync(location, "utf8"));
+  return new Map(opinions.map((o) => [`${o.number}-${o.year}`, o]));
+}
+
+// Text the earlier generators wrote in place of VA's words: a placeholder for
+// an opinion nobody fetched, and a made-up holding in a fixed template.
+const UNSOURCED_TEXT_RE =
+  /could not be retrieved|BINDING INTERPRETATION|LEGAL WEIGHT:|PRACTICAL APPLICATION:|MUST follow this interpretation/i;
+
+const plain = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/**
+ * Why an entry that carries no fetched opinion text cannot be shown as VA's
+ * own words, or null when it can. Such an entry may say only what VA's index
+ * says: its citation and its official title, nothing more.
+ * @param {{citation?:string, text?:string}} entry
+ * @param {Map<string, {title:string}>} official - loadOgcOfficialTitles()
+ * @returns {string|null}
+ */
+export function ogcUnsupportedReason(entry, official) {
+  const text = String(entry?.text || "");
+  if (UNSOURCED_TEXT_RE.test(text)) return "placeholder or invented holding";
+  const key = ogcKey(entry?.citation);
+  if (!key) return "no parseable citation";
+  const row = official.get(key);
+  if (!row) return "not in the official list of VA titles";
+  const claim = plain(
+    text
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/(?:OGC Opinion:\s*)?VAOPGCPREC\s*\d{1,3}\s*[-\u2013]\s*\d{2,4}/gi, " "),
+  );
+  return claim === plain(row.title)
+    ? null
+    : "text says more than the official title";
+}
+
+/**
+ * Why a freshly fetched opinion body is not VA's text, or null when it is.
+ * The body is a one-line synopsis (citation and PDF link) followed, with
+ * --with-pdf-text, by the text extracted from the PDF; without that text
+ * there is nothing of VA's to search.
+ * @param {string} body
+ * @returns {string|null}
+ */
+export function ogcFetchedBodyReason(body) {
+  const text = String(body || "");
+  if (UNSOURCED_TEXT_RE.test(text)) return "placeholder or invented holding";
+  const pdfText = text.split("\n\n").slice(1).join("\n\n").trim();
+  return pdfText.length >= 200 ? null : "no text extracted from the opinion PDF";
 }

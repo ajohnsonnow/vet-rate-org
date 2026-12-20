@@ -26,7 +26,7 @@ const WEB_DKB_URL = "/data/diamond_knowledge.json";
 // genuine full cache an earlier build may have left in a returning user's
 // IndexedDB - isFullDKBCached() below still honors that if it's there.
 export const FULL_DATABASE_COUNT = 130508;
-export const WEB_DATABASE_COUNT = 7988;
+export const WEB_DATABASE_COUNT = 7986;
 
 /**
  * Check if device is mobile

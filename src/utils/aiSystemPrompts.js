@@ -1594,7 +1594,7 @@ export async function buildDKBContext(query, options = {}) {
 
   let context = `\n\n=== REFERENCE MATERIAL ===
 ${DKB_REFERENCE_NOTICE}
-Sources: 38 CFR, ${excludeBoardDecisions ? "" : "BVA decisions, "}OGC precedent opinions, PACT Act, M21-1.
+Sources: 38 CFR, ${excludeBoardDecisions ? "" : "BVA decisions, "}PACT Act, M21-1.
 ${dkbUseInstruction(withVerifiedReference)}
 
 `;
@@ -1620,14 +1620,14 @@ ${dkbUseInstruction(withVerifiedReference)}
 
 // Shards queried when full-corpus grounding is on. bva is left out (about
 // 190 MB of non-precedential decisions) and m21_4 (reference tier, internal
-// VA operations content).
+// VA operations content). ogc is gone: its entries were placeholders and
+// holdings VA never wrote, and the shard was removed.
 export const DKB_SHARD_IDS = Object.freeze([
   "ecfr",
   "m21_1",
   "m21_5",
   "cavc",
   "fedcir",
-  "ogc",
 ]);
 export const dkbShardIdsFor = ({ excludeCourtDecisions = false } = {}) =>
   excludeCourtDecisions
