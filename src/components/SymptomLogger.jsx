@@ -42,26 +42,45 @@ const STORAGE_KEY = "vetrate_symptom_logs";
 // goes with everything else.
 export const UNREADABLE_BACKUP_KEY = "vetrate_symptom_logs_unreadable_backup";
 
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// The date input and the saved entries hold the veteran's own calendar day,
+// so build and read them in local time. toISOString() gives the UTC day, which
+// is already tomorrow for an evening entry in the US.
+function localDateString(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function parseLogDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  if (!match) return new Date(value);
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
 // Symptom type configurations
 const SYMPTOM_TYPES = {
   migraine: {
     label: "Migraine",
     emoji: "🤕",
     color: "purple",
+    diagnosticCode: "8100",
     ratingCriteria: [
       {
         rating: 50,
-        description: "Prostrating attacks occurring on average once a month",
+        description:
+          "With very frequent completely prostrating and prolonged attacks productive of severe economic inadaptability",
       },
       {
         rating: 30,
-        description: "Prostrating attacks averaging once every 2 months",
+        description:
+          "With characteristic prostrating attacks occurring on an average once a month over last several months",
       },
       {
         rating: 10,
-        description: "Prostrating attacks averaging one in 2 months",
+        description:
+          "With characteristic prostrating attacks averaging one in 2 months over last several months",
       },
-      { rating: 0, description: "Less frequent attacks" },
+      { rating: 0, description: "With less frequent attacks" },
     ],
     durationOptions: [
       "< 1 hour",
@@ -81,23 +100,6 @@ const SYMPTOM_TYPES = {
     label: "IBS Episode",
     emoji: "🚽",
     color: "blue",
-    ratingCriteria: [
-      {
-        rating: 30,
-        description:
-          "Severe; diarrhea or alternating with constipation, with more or less constant abdominal distress",
-      },
-      {
-        rating: 10,
-        description:
-          "Moderate; frequent episodes of bowel disturbance with abdominal distress",
-      },
-      {
-        rating: 0,
-        description:
-          "Mild; disturbances of bowel function with occasional episodes of abdominal distress",
-      },
-    ],
     durationOptions: [
       "< 1 hour",
       "1-4 hours",
@@ -115,25 +117,6 @@ const SYMPTOM_TYPES = {
     label: "Pain Flare-Up",
     emoji: "⚡",
     color: "red",
-    ratingCriteria: [
-      {
-        rating: 40,
-        description:
-          "Constant or near-constant pain with severe functional impairment",
-      },
-      {
-        rating: 20,
-        description: "Frequent episodes with moderate functional impairment",
-      },
-      {
-        rating: 10,
-        description: "Intermittent pain with mild functional impairment",
-      },
-      {
-        rating: 0,
-        description: "Occasional pain not requiring frequent treatment",
-      },
-    ],
     durationOptions: [
       "< 1 hour",
       "1-4 hours",
@@ -153,19 +136,6 @@ const SYMPTOM_TYPES = {
     label: "Fatigue Episode",
     emoji: "😴",
     color: "orange",
-    ratingCriteria: [
-      {
-        rating: 100,
-        description: "Bed/couch-bound, unable to perform basic self-care",
-      },
-      {
-        rating: 60,
-        description:
-          "Severely limited activity, frequent rest periods required",
-      },
-      { rating: 40, description: "Moderate limitation, reduced work capacity" },
-      { rating: 10, description: "Mild fatigue with minimal impact" },
-    ],
     durationOptions: [
       "Few hours",
       "Half day",
@@ -183,23 +153,6 @@ const SYMPTOM_TYPES = {
     label: "Sleep Disorder",
     emoji: "😵",
     color: "indigo",
-    ratingCriteria: [
-      {
-        rating: 50,
-        description:
-          "Chronic sleep impairment with total occupational and social impairment",
-      },
-      {
-        rating: 30,
-        description:
-          "Persistent difficulty falling or staying asleep affecting daily function",
-      },
-      {
-        rating: 10,
-        description: "Occasional sleep disturbance with mild impairment",
-      },
-      { rating: 0, description: "Rare sleep issues" },
-    ],
     durationOptions: [
       "One night",
       "Few nights",
@@ -217,18 +170,6 @@ const SYMPTOM_TYPES = {
     label: "Digestive Issue",
     emoji: "🫃",
     color: "amber",
-    ratingCriteria: [
-      {
-        rating: 30,
-        description:
-          "Severe/constant distress requiring frequent medical management",
-      },
-      {
-        rating: 10,
-        description: "Frequent episodes requiring dietary restrictions",
-      },
-      { rating: 0, description: "Occasional episodes with mild symptoms" },
-    ],
     durationOptions: [
       "< 1 hour",
       "1-4 hours",
@@ -246,18 +187,6 @@ const SYMPTOM_TYPES = {
     label: "Mental Health Episode",
     emoji: "🧠",
     color: "teal",
-    ratingCriteria: [
-      { rating: 70, description: "Severe impairment in most areas of life" },
-      {
-        rating: 50,
-        description: "Significant impairment in work and social functioning",
-      },
-      {
-        rating: 30,
-        description: "Moderate symptoms with occasional impairment",
-      },
-      { rating: 10, description: "Mild symptoms with minimal impairment" },
-    ],
     durationOptions: [
       "Few hours",
       "Half day",
@@ -275,13 +204,6 @@ const SYMPTOM_TYPES = {
     label: "Body Issue/Symptom",
     emoji: "📍",
     color: "slate",
-    ratingCriteria: [
-      {
-        rating: "varies",
-        description:
-          "Track any symptoms to document frequency and severity patterns",
-      },
-    ],
     durationOptions: [
       "Brief (< 1 hour)",
       "Few hours",
@@ -463,7 +385,7 @@ const addPDFStatsSummary = (doc, stats, pageWidth, margin, startY) => {
   // Statistics Box
   doc.setDrawColor(66, 66, 66);
   doc.setFillColor(245, 245, 245);
-  doc.roundedRect(margin, y, pageWidth - margin * 2, 45, 3, 3, "FD");
+  doc.roundedRect(margin, y, pageWidth - margin * 2, 40, 3, 3, "FD");
   y += 8;
 
   doc.setFontSize(12);
@@ -493,10 +415,6 @@ const addPDFStatsSummary = (doc, stats, pageWidth, margin, startY) => {
   );
   y += 6;
   doc.text(`• Average severity: ${stats.avgSeverity}/10`, margin + 5, y);
-  y += 6;
-
-  doc.setFont(undefined, "bold");
-  doc.text(`• Suggested VA Rating: ${stats.suggestedRating}%`, margin + 5, y);
   y += 15;
 
   return y;
@@ -505,17 +423,22 @@ const addPDFStatsSummary = (doc, stats, pageWidth, margin, startY) => {
 const addPDFRatingCriteriaSection = (doc, config, margin, startY) => {
   let y = startY;
 
-  // Rating criteria reference
-  doc.setFontSize(9);
-  doc.setFont(undefined, "italic");
-  doc.setTextColor(100);
-  doc.text(`${config.label} Rating Criteria Reference:`, margin, y);
-  y += 5;
-  config.ratingCriteria.forEach((criteria) => {
-    doc.text(`${criteria.rating}%: ${criteria.description}`, margin + 5, y);
-    y += 4;
-  });
-  y += 10;
+  if (config.ratingCriteria) {
+    doc.setFontSize(9);
+    doc.setFont(undefined, "italic");
+    doc.setTextColor(100);
+    doc.text(
+      `${config.label} Rating Criteria Reference (38 CFR 4.124a, DC ${config.diagnosticCode}):`,
+      margin,
+      y,
+    );
+    y += 5;
+    config.ratingCriteria.forEach((criteria) => {
+      doc.text(`${criteria.rating}%: ${criteria.description}`, margin + 5, y);
+      y += 4;
+    });
+    y += 10;
+  }
 
   // Log entries header
   doc.setFontSize(12);
@@ -715,7 +638,7 @@ const SymptomLoggerHeader = ({
             </span>
           </h2>
           <p className="text-white/80 text-sm sm:text-base mt-1">
-            The 50% Maker • Track Frequency for VA Ratings
+            Track how often it happens and how it affects you
           </p>
         </div>
       </div>
@@ -828,10 +751,19 @@ const TrackFrequencyBanner = ({ config, colors }) => (
       <div>
         <h3 className={`font-bold ${colors.text}`}>Why Track Frequency?</h3>
         <p className={`text-sm ${colors.text} mt-1`}>
-          The VA rates {config.label.toLowerCase()}s on{" "}
-          <strong>frequency</strong>, not just severity. Having a documented log
-          showing &quot;X prostrating attacks per month&quot; is powerful
-          evidence.
+          {config.diagnosticCode ? (
+            <>
+              The VA rates {config.label.toLowerCase()}s on{" "}
+              <strong>frequency</strong>, not just severity. Having a documented
+              log showing &quot;X prostrating attacks per month&quot; is
+              powerful evidence.
+            </>
+          ) : (
+            <>
+              A dated log of how often this happens and how it affects you gives
+              an examiner something specific to read.
+            </>
+          )}
         </p>
       </div>
     </div>
@@ -1103,8 +1035,8 @@ const StressProstratingMedicationFields = ({ newLog, setNewLog, config }) => (
             🛑 {config.questions.prostrating}
           </span>
           <p className="text-xs text-red-600 dark:text-red-400 mt-1">
-            &quot;Prostrating&quot; = had to stop activities. This is KEY for
-            higher ratings!
+            &quot;Prostrating&quot; = had to stop activities. Describe it as
+            accurately as you can.
           </p>
         </div>
       </label>
@@ -1369,7 +1301,7 @@ const LogEntryDetails = ({ log, colors }) => (
   <div className="flex-1">
     <div className="flex items-center gap-3">
       <span className="text-lg font-bold text-gray-800 dark:text-gray-200">
-        {new Date(log.date).toLocaleDateString("en-US", {
+        {parseLogDate(log.date).toLocaleDateString("en-US", {
           weekday: "short",
           month: "short",
           day: "numeric",
@@ -1533,7 +1465,7 @@ const HistoryTab = ({
 );
 
 const StatsGrid = ({ stats }) => (
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+  <div className="grid grid-cols-3 gap-4">
     <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 text-center">
       <div className="text-3xl font-bold text-gray-800 dark:text-gray-200">
         {stats.prostratingLast30}
@@ -1564,41 +1496,22 @@ const StatsGrid = ({ stats }) => (
         /10
       </div>
     </div>
-    <div
-      className={`rounded-xl p-4 text-center ${stats.suggestedRating >= 30 ? "bg-green-100 dark:bg-green-900/50" : "bg-gray-50 dark:bg-gray-900"}`}
-    >
-      <div
-        className={`text-3xl font-bold ${stats.suggestedRating >= 30 ? "text-green-700 dark:text-green-300" : "text-gray-800 dark:text-gray-200"}`}
-      >
-        {stats.suggestedRating}%
-      </div>
-      <div
-        className={`text-xs mt-1 ${stats.suggestedRating >= 30 ? "text-green-600 dark:text-green-400" : "text-gray-500 dark:text-gray-400"}`}
-      >
-        Suggested
-        <br />
-        VA Rating
-      </div>
-    </div>
   </div>
 );
 
-const RatingCriteriaSection = ({ stats, colors, config }) => (
+const RatingCriteriaSection = ({ colors, config }) => (
   <>
     {/* Rating Criteria Reference */}
     <div className={`p-4 ${colors.bgLight} ${colors.border} border rounded-xl`}>
       <h4 className={`font-semibold ${colors.text} mb-3`}>
-        📋 VA Rating Criteria for {config.label}
+        📋 VA Rating Criteria for {config.label} (38 CFR 4.124a, DC{" "}
+        {config.diagnosticCode})
       </h4>
       <div className="space-y-2">
         {config.ratingCriteria.map((criteria) => (
           <div
             key={criteria.rating}
-            className={`flex items-center gap-3 p-2 rounded-lg ${
-              stats.suggestedRating === criteria.rating
-                ? "bg-white dark:bg-gray-800 border-2 border-green-500"
-                : ""
-            }`}
+            className="flex items-center gap-3 p-2 rounded-lg"
           >
             <span className="w-12 h-12 flex items-center justify-center bg-white dark:bg-gray-800 rounded-lg font-bold text-lg">
               {criteria.rating}%
@@ -1606,11 +1519,6 @@ const RatingCriteriaSection = ({ stats, colors, config }) => (
             <span className={`text-sm ${colors.text}`}>
               {criteria.description}
             </span>
-            {stats.suggestedRating === criteria.rating && (
-              <span className="ml-auto text-green-600 dark:text-green-400 text-sm font-medium">
-                ← Your Data
-              </span>
-            )}
           </div>
         ))}
       </div>
@@ -1646,7 +1554,15 @@ const ExportTab = ({
 }) => (
   <div className="space-y-6">
     <StatsGrid stats={stats} />
-    <RatingCriteriaSection stats={stats} colors={colors} config={config} />
+    {config.ratingCriteria ? (
+      <RatingCriteriaSection colors={colors} config={config} />
+    ) : (
+      <p className={`text-sm ${colors.text}`}>
+        VA rates this under different diagnostic codes depending on the
+        diagnosis. Keep logging to document how often it happens and how it
+        affects you.
+      </p>
+    )}
     <ExportPDFButtonSection
       logs={logs}
       symptomType={symptomType}
@@ -1708,7 +1624,7 @@ const SYMPTOM_COLOR_CLASSES = {
 
 function _newSymptomLogFormState() {
   return {
-    date: new Date().toISOString().split("T")[0],
+    date: localDateString(new Date()),
     time: new Date().toTimeString().slice(0, 5),
     severity: 5,
     duration: "",
@@ -1730,12 +1646,12 @@ function _computeSymptomStats(logs, symptomType) {
 
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
   const last30Days = filteredLogs.filter(
-    (log) => new Date(log.date) >= thirtyDaysAgo,
+    (log) => parseLogDate(log.date) >= thirtyDaysAgo,
   );
 
   const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
   const last90Days = filteredLogs.filter(
-    (log) => new Date(log.date) >= ninetyDaysAgo,
+    (log) => parseLogDate(log.date) >= ninetyDaysAgo,
   );
 
   const prostratingLast30 = last30Days.filter((log) => log.prostrating).length;
@@ -1749,17 +1665,7 @@ function _computeSymptomStats(logs, symptomType) {
         ).toFixed(1)
       : 0;
 
-  let suggestedRating = 0;
   const avgPerMonth = prostratingLast90 / 3;
-
-  if (symptomType === "migraine") {
-    if (avgPerMonth >= 1) suggestedRating = 50;
-    else if (avgPerMonth >= 0.5) suggestedRating = 30;
-    else if (avgPerMonth > 0) suggestedRating = 10;
-  } else if (symptomType === "ibs") {
-    if (prostratingLast30 >= 10) suggestedRating = 30;
-    else if (prostratingLast30 >= 4) suggestedRating = 10;
-  }
 
   return {
     total: filteredLogs.length,
@@ -1769,7 +1675,6 @@ function _computeSymptomStats(logs, symptomType) {
     prostratingLast90,
     avgSeverity,
     avgPerMonth: avgPerMonth.toFixed(1),
-    suggestedRating,
   };
 }
 
@@ -1961,7 +1866,7 @@ function _exportSymptomLogPDF({ symptomType, logs, stats }) {
 
   addPDFFooter(doc, margin);
 
-  doc.save(`${symptomType}_log_${new Date().toISOString().split("T")[0]}.pdf`);
+  doc.save(`${symptomType}_log_${localDateString(new Date())}.pdf`);
 }
 
 function useSymptomLoggerHandlers({
