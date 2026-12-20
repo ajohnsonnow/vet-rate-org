@@ -38,6 +38,8 @@ import {
 } from "../data/vaPayRatesHistorical";
 import { checkBilateralFactorCompliance } from "../utils/vaCalculator";
 import { formatLocalDate } from "../utils/dateUtils";
+import { formatMoney, formatRateDate } from "../utils/rateFormat";
+import RateTableNotice from "./RateTableNotice";
 
 const STORAGE_KEY = "vet_rate_retro_pay_history";
 
@@ -66,8 +68,26 @@ export const bilateralSaveFields = (bilateralCheck) => ({
 export const RETRO_PAY_ACTION_STEPS =
   "2. **Action Steps**: What should the veteran do NEXT? (Request a payment review, ask a Veterans Service Officer to check the decision, etc.)";
 
+const monthsLabel = (n) => `${n} month${n === 1 ? "" : "s"}`;
+
+// The first table starts December 1 of the year before its name.
+const firstTableDate = (analysis) =>
+  `${analysis.earliestAvailableYear - 1}-12-01`;
+
+export const describeCoverageGapForPrompt = (analysis) =>
+  [
+    analysis.uncoveredBefore > 0
+      ? `- NOTE: ${monthsLabel(analysis.uncoveredBefore)} before ${formatRateDate(firstTableDate(analysis))} are NOT included above (no rate table data that far back) - the real total may be higher.`
+      : "",
+    analysis.uncoveredAfter > 0
+      ? `- NOTE: ${monthsLabel(analysis.uncoveredAfter)} after the newest VA rate table (effective ${formatRateDate(analysis.latestTableEffectiveDate)}) are NOT included above because the newest VA table is not loaded yet - the real total may be higher.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
 export const formatRetroPayFindings = (totalMonths, total) =>
-  `Analyzed ${totalMonths || 0} months, est. $${total.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  `Analyzed ${totalMonths || 0} months, est. ${formatMoney(total)}`;
 
 const getRatingDotClasses = (rating) => {
   if (rating >= 70) return "bg-green-500 border-green-400";
@@ -299,9 +319,9 @@ ${contextBlock}
 
 **Analysis Summary:**
 - Total Months Analyzed: ${analysis.totalMonths}
-- Total Should Have Been Paid: $${computeTotals(analysis).total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+- Total Should Have Been Paid: ${formatMoney(computeTotals(analysis).total)}
 - Number of Rating Periods: ${ratingHistory.length}
-${analysis.hasCoverageGap ? `- NOTE: ${analysis.uncoveredMonths} month(s) before ${analysis.earliestAvailableYear} are NOT included above (no rate table data that far back) - the real total may be higher.` : ""}
+${describeCoverageGapForPrompt(analysis)}
 
 **Rating History:**
 ${ratingHistory.map(formatRatingHistoryLine).join("\n")}
@@ -859,10 +879,7 @@ function FoundMoneyBanner({ analysis, totals }) {
                 : "Total Should Have Received"}
             </p>
             <p className="text-3xl font-bold text-green-400">
-              $
-              {totals.total.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-              })}
+              {formatMoney(totals.total)}
             </p>
           </div>
         </div>
@@ -872,10 +889,7 @@ function FoundMoneyBanner({ analysis, totals }) {
             <div className="bg-gray-900/50 rounded-lg p-4">
               <p className="text-gray-400 text-sm">Total Actually Received</p>
               <p className="text-2xl font-bold text-white">
-                $
-                {totals.totalActuallyReceived.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(totals.totalActuallyReceived)}
               </p>
             </div>
             <div className="bg-gray-900/50 rounded-lg p-4">
@@ -887,10 +901,7 @@ function FoundMoneyBanner({ analysis, totals }) {
               <p
                 className={`text-2xl font-bold ${totals.totalDelta > 0 ? "text-amber-400" : "text-gray-300"}`}
               >
-                $
-                {totals.totalDelta.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(totals.totalDelta)}
               </p>
             </div>
           </div>
@@ -925,17 +936,14 @@ function YearlyBreakdown({ totals }) {
             </div>
             <div className="text-right">
               <span className="text-green-400 font-bold">
-                $
-                {year.totalShouldPaid.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(year.totalShouldPaid)}
               </span>
               {year.totalDelta !== null && (
                 <p
                   className={`text-xs ${year.totalDelta > 0 ? "text-amber-400" : "text-gray-500"}`}
                 >
                   {year.totalDelta > 0
-                    ? `Missing ~$${year.totalDelta.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                    ? `Missing ~${formatMoney(year.totalDelta)}`
                     : "No shortfall vs. entered actual pay"}
                 </p>
               )}
@@ -947,21 +955,32 @@ function YearlyBreakdown({ totals }) {
   );
 }
 
-function CoverageGapNotice({ analysis }) {
+export function CoverageGapNotice({ analysis }) {
   if (!analysis?.hasCoverageGap) return null;
 
   return (
-    <div className="bg-blue-900/20 border border-blue-500/40 rounded-xl p-4">
-      <p className="text-blue-300 text-sm">
-        ℹ️ <strong>Analysis window is limited:</strong> we only have official VA
-        rate tables from {analysis.earliestAvailableYear} forward. Your earliest
-        entered effective date ({analysis.earliestRequestedDate}) is before
-        that, so {analysis.uncoveredMonths} month
-        {analysis.uncoveredMonths !== 1 ? "s" : ""} before{" "}
-        {analysis.earliestAvailableYear} are <strong>NOT included</strong> in
-        the totals below. The real total (if any underpayment exists) is likely
-        higher than shown.
-      </p>
+    <div className="bg-blue-900/20 border border-blue-500/40 rounded-xl p-4 space-y-2">
+      {analysis.uncoveredBefore > 0 && (
+        <p className="text-blue-300 text-sm">
+          ℹ️ <strong>Analysis window is limited:</strong> we only have official
+          VA rate tables from {formatRateDate(firstTableDate(analysis))}{" "}
+          forward. Your earliest entered effective date (
+          {analysis.earliestRequestedDate}) is before that, so{" "}
+          {monthsLabel(analysis.uncoveredBefore)} before that date are{" "}
+          <strong>NOT included</strong> in the totals below. The real total (if
+          any underpayment exists) is likely higher than shown.
+        </p>
+      )}
+      {analysis.uncoveredAfter > 0 && (
+        <p className="text-blue-300 text-sm">
+          ℹ️ <strong>The newest VA rate table is not loaded yet:</strong> the
+          newest table here took effect{" "}
+          {formatRateDate(analysis.latestTableEffectiveDate)}.{" "}
+          {monthsLabel(analysis.uncoveredAfter)} after the months that table
+          covers are <strong>NOT included</strong> in the totals below. The real
+          total is likely higher than shown.
+        </p>
+      )}
     </div>
   );
 }
@@ -1014,6 +1033,7 @@ function AnalysisResults({ analysis, totals, bilateralCheck }) {
     <div className="space-y-6">
       <FoundMoneyBanner analysis={analysis} totals={totals} />
       <CoverageGapNotice analysis={analysis} />
+      <RateTableNotice />
       <YearlyBreakdown totals={totals} />
       <EffectiveDateInfoNote />
       <BilateralCheckCard bilateralCheck={bilateralCheck} />
