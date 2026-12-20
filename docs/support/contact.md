@@ -53,13 +53,9 @@ For technical issues:
 
 ## Response Time
 
-We're a small team, so please allow:
+We're a small team and can't promise a reply time.
 
-- **Bug reports:** 1-7 days
-- **General inquiries:** 3-10 days
-- **Feature requests:** Reviewed periodically
-
-We prioritize by:
+We look at things in this order:
 
 1. Security issues
 2. Critical bugs

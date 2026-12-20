@@ -145,3 +145,68 @@ describe("tracked documents and public pages", () => {
     },
   );
 });
+
+describe("what the forms claim", () => {
+  const ANONYMOUS = /anonym|anón|ẩn danh|익명/i;
+
+  it("no language says the optional reply email keeps the sender anonymous", () => {
+    for (const lang of LANGUAGES) {
+      expect(
+        APP_TRANSLATIONS.featureRequest.emailPrivacyNote[lang],
+      ).not.toMatch(ANONYMOUS);
+    }
+  });
+
+  it("no feedback form source claims anonymity", () => {
+    for (const file of [
+      "src/components/BugSquasher.jsx",
+      "src/components/FeatureRequest.jsx",
+      "src/components/CommunityRoadmap.jsx",
+      "src/components/ContactUs.jsx",
+    ]) {
+      expect(readFileSync(join(root, file), "utf8"), file).not.toMatch(
+        ANONYMOUS,
+      );
+    }
+  });
+
+  it("says the page sends nothing itself, in all five languages", () => {
+    const after = APP_TRANSLATIONS.feedbackEmail.addressAfter;
+    expect(after.en).toContain("This page sends nothing itself");
+    expect(after.en).toContain("you press Send there");
+    expect(after.en).not.toMatch(/nothing leaves this page/i);
+    for (const lang of LANGUAGES) expect(after[lang]).toBeTruthy();
+  });
+
+  it("has an intro for a message that fits and one for a message that is cut", () => {
+    for (const kind of ["request", "report", "message"]) {
+      const fits = APP_TRANSLATIONS.feedbackEmail[`${kind}Intro`];
+      const cut = APP_TRANSLATIONS.feedbackEmail[`${kind}IntroCut`];
+      expect(fits.en).toMatch(/exactly what will go in the email/i);
+      expect(cut.en).toMatch(/as much of the text below as fits/i);
+      expect(cut.en).not.toMatch(/exactly/i);
+      for (const lang of LANGUAGES) {
+        expect(fits[lang], `${kind}Intro.${lang}`).toBeTruthy();
+        expect(cut[lang], `${kind}IntroCut.${lang}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("no longer offers to keep a copy in My Packet or My Tickets", () => {
+    for (const key of ["saveToMyTicketsLabel", "saveToMyTicketsDesc"]) {
+      expect(APP_TRANSLATIONS.featureRequest).not.toHaveProperty(key);
+    }
+  });
+});
+
+describe("no promised reply time", () => {
+  const TIME = /business days?|\b\d+\s*[-\u2013]\s*\d+\s+days?\b/i;
+
+  it.each([
+    "public/support.html",
+    "public/faq.html",
+    "docs/support/contact.md",
+  ])("%s gives no number of days", (file) => {
+    expect(readFileSync(join(root, file), "utf8")).not.toMatch(TIME);
+  });
+});
