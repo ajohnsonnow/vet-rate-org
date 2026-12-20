@@ -1594,7 +1594,7 @@ export async function buildDKBContext(query, options = {}) {
 
   let context = `\n\n=== REFERENCE MATERIAL ===
 ${DKB_REFERENCE_NOTICE}
-Sources: 38 CFR, ${excludeBoardDecisions ? "" : "BVA decisions, "}OGC precedent opinions, PACT Act, M21-1.
+Sources: 38 CFR, ${excludeBoardDecisions ? "" : "BVA decisions, "}PACT Act, M21-1.
 ${dkbUseInstruction(withVerifiedReference)}
 
 `;

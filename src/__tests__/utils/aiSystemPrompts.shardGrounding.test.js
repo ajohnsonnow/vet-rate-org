@@ -48,7 +48,7 @@ const shardChunk = (overrides = {}) => ({
 
 const LEGACY_HEADER = `\n\n=== REFERENCE MATERIAL ===
 General legal reference material from Vet-Rate.org. It is not this veteran's records and the user did not provide it. Never describe it as their documents; refer to it as "VA regulations and guidance".
-Sources: 38 CFR, BVA decisions, OGC precedent opinions, PACT Act, M21-1.
+Sources: 38 CFR, BVA decisions, PACT Act, M21-1.
 Use this data to provide accurate, regulation-based answers. If none of the
 entries below address the question, say so explicitly instead of answering
 from memory - do not cite a regulation that isn't backed by an entry here.
@@ -583,9 +583,10 @@ describe("excludeBoardDecisions in the block text", () => {
       maxChars: 8000,
       excludeBoardDecisions: true,
     });
-    expect(withBoard).toContain("Sources: 38 CFR, BVA decisions, OGC");
-    expect(without).toContain("Sources: 38 CFR, OGC precedent opinions");
+    expect(withBoard).toContain("Sources: 38 CFR, BVA decisions, PACT Act");
+    expect(without).toContain("Sources: 38 CFR, PACT Act, M21-1.");
     expect(without).not.toContain("BVA decisions");
+    expect(withBoard).not.toContain("OGC");
   });
 
   it("returns an empty block when every candidate is a Board decision", async () => {
