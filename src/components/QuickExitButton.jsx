@@ -134,8 +134,10 @@ const QuickExitButton = ({
   // isn't a title-bar patch: it has to clear whatever a given tool's header
   // renders, and only the shared shell sees every dialog.
   const positions = {
-    "top-right": "fixed top-3 left-3 sm:left-auto sm:right-3",
-    "top-left": "fixed top-3 left-3",
+    "top-right":
+      "fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] sm:left-auto sm:right-[max(0.75rem,env(safe-area-inset-right))]",
+    "top-left":
+      "fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))]",
     "bottom-right": "fixed bottom-3 right-3",
     "bottom-left": "fixed bottom-3 left-3",
     floating: "fixed bottom-28 right-4",
