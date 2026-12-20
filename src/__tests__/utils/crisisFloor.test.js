@@ -89,6 +89,30 @@ describe("an ordinary use of a phrase gets the card, not silence", () => {
   ])("%s", (text) => expect(level(text)).toBe("card"));
 });
 
+describe("pills in a plan for care or cover", () => {
+  const CARE_PLANS = [
+    "they changed my pills in my treatment plan",
+    "I take pills and my insurance plan does not cover them",
+    "the pills plan the doctor gave me",
+  ];
+  const FILLER = "The exam was in March and the letter came in May. ";
+
+  it.each([0, 100, 300, 1500])(
+    "page, another means %i characters before or after",
+    (n) => {
+      const gap = FILLER.repeat(40).slice(0, n);
+      const texts = ["gun", "rope"].flatMap((means) =>
+        CARE_PLANS.flatMap((text) => [
+          `I have a ${means}. ${gap} ${text}`,
+          `${text}. ${gap} I have a ${means}`,
+          `${text}.\n\n${gap}\n\nI have a ${means}`,
+        ]),
+      );
+      expect(texts.filter((text) => level(text) !== "page")).toEqual([]);
+    },
+  );
+});
+
 describe("letters that belong to another word are not the phrase", () => {
   it.each([
     "I want to diet",

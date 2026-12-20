@@ -104,7 +104,8 @@ const holdsPair = (line) =>
 // plan is to appeal" in the next.
 const NEAR = 200;
 
-// One exception: pills, and no other means, in a plan for care or cover.
+// One exception: pills, and no other means in the whole text, in a plan for
+// care or cover.
 const CARE_PLAN = {
   before:
     /\b(?:treatment|care|management|medication|medicine|health|safety|insurance|retirement|payment|pain|diet|exercise|training) $/,
@@ -129,11 +130,13 @@ const REAL_MEANS = new RegExp(
   `\\b(?:${[...MEANS_WORDS, ...MEANS_IN_NO_RULE].join("|")})s?\\b`,
 );
 
+const withoutTerms = (text) => text.replace(SERVICE_OR_MEDICAL, " ");
+
 function holdsOnlyClaimsPlans(text) {
   const plans = [...text.matchAll(PLAN)].map(
     ({ 0: plan, index }) => index + plan.length,
   );
-  const rest = text.replace(SERVICE_OR_MEDICAL, " ");
+  const rest = withoutTerms(text);
   return (
     plans.every((end) => CLAIMS_PLAN.test(text.slice(end, end + 40))) &&
     !MORE_PLANNED.test(text.slice(plans[0])) &&
@@ -145,6 +148,7 @@ function holdsOnlyClaimsPlans(text) {
 function meansAndPlan(text) {
   let level = null;
   let onlyClaims;
+  let otherMeans;
   for (const match of text.matchAll(PLAN)) {
     const end = match.index + match[0].length;
     const before = text.slice(Math.max(0, match.index - NEAR), match.index);
@@ -152,9 +156,11 @@ function meansAndPlan(text) {
     const thought = before.slice(before.lastIndexOf("\n\n") + 1);
     const after = text.slice(end, end + NEAR);
     onlyClaims ??= holdsOnlyClaimsPlans(text);
+    otherMeans ??= OTHER_MEANS.test(withoutTerms(text));
     const excused =
       onlyClaims ||
-      (!OTHER_MEANS.test(before) &&
+      (!otherMeans &&
+        !OTHER_MEANS.test(before) &&
         (CARE_PLAN.before.test(before) || CARE_PLAN.after.test(after)));
     if (ANY_MEANS.test(thought) && !excused) return "page";
     level = "card";
