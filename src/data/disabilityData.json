@@ -7861,37 +7861,26 @@
     {
       "id": 272,
       "diagnosticCode": "6300",
-      "conditionName": "Tuberculosis",
-      "aliases": ["TB", "tuberculous", "tuberculosis"],
-      "searchTerms": ["tuberculosis", "TB", "tuberculous disease"],
+      "conditionName": "Vibriosis (Cholera, Non-cholera)",
+      "aliases": ["vibriosis", "cholera"],
+      "searchTerms": ["vibriosis", "cholera", "6300", "infectious disease"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.88b",
       "ratingSchedule": "38 CFR § 4.88b",
-      "documentationRequirements": "Documentation must include: chest X-ray findings, sputum cultures, PPD or Quantiferon test results, treatment history, active vs inactive status, and any residual complications.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Chronic Bronchitis",
-          "diagnosticCode": "6600"
-        },
-        {
-          "name": "Restrictive Lung Disease",
-          "diagnosticCode": "6604"
-        }
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Inactive tuberculosis with no reactivations after initial treatment",
-          "30": "Inactive tuberculosis with one or more reactivations after initial treatment",
-          "50": "Inactive tuberculosis, following active disease, requiring continuous medication for control",
-          "100": "Active tuberculosis"
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
         },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
         "notes": [
-          "Active TB requires 100% during treatment period",
-          "Following inactivation, rate residual impairment under appropriate respiratory or other system codes",
-          "Consider pulmonary function, renal involvement, or other organ system damage"
+          "Rate residuals of cholera and non-cholera vibrio infections, such as renal failure, skin, and musculoskeletal conditions, within the appropriate body system."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 273,
@@ -7912,13 +7901,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Following cure without residual manifestations",
-          "20": "Following cure with mild residuals",
-          "40": "Following cure with definite liver or spleen enlargement or other significant residuals",
-          "100": "Active visceral leishmaniasis (Kala-azar)"
-        }
+          "100": "As active disease"
+        },
+        "notes": [
+          "Continue a 100 percent evaluation beyond the cessation of treatment for active disease. Six months after discontinuance of such treatment, determine the appropriate disability rating by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Thereafter, rate under the appropriate body system any residual disability of infection, which includes, but is not limited to liver damage and bone marrow disease.",
+          "Confirm the recurrence of active infection by culture, histopathology, or other diagnostic laboratory testing."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 274,
@@ -7940,12 +7930,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With skin lesions or peripheral nerve involvement",
-          "100": "Active, progressive leprosy with systemic involvement"
+          "100": "As active disease"
         },
-        "notes": ["Rate complications such as neuropathy separately"]
+        "notes": [
+          "Continue a 100 percent evaluation beyond the cessation of treatment for active disease. Six months after discontinuance of such treatment, determine the appropriate disability rating by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Thereafter, rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, skin lesions, peripheral neuropathy, or amputations."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 275,
@@ -7958,13 +7949,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following cessation of relapses without residuals",
-          "100": "Acutemalaria with relapses"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "The diagnosis of malaria, both initially and during relapse, depends on the identification of the malarial parasites in blood smears or other specific diagnostic laboratory tests such as antigen detection, immunologic (immunochromatographic) tests, and molecular testing such as polymerase chain reaction tests.",
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, liver or splenic damage, and central nervous system conditions."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 276,
@@ -7989,13 +7986,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "10": "With established diagnosis and documented recurring episodes",
-          "30": "With definite elephantiasis or other severe manifestations"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, epididymitis, lymphangitis, lymphatic obstruction, or lymphedema affecting extremities, genitals, and/or breasts."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 277,
@@ -8008,15 +8010,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following cure without residuals",
-          "20": "With mild residuals",
-          "40": "With chronic sequelae requiring continuous medication",
-          "100": "Active disease"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, endocarditis or skin lesions."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 278,
@@ -8029,14 +8034,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following cure without residuals",
-          "20": "With residual sequelae",
-          "100": "Active disease"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 279,
@@ -8055,13 +8064,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following cessation without residuals",
-          "100": "During active disease with relapses"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, liver or spleen damage, iritis, uveitis, or central nervous system involvement."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 280,
@@ -8080,10 +8094,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate rheumatic fever based on cardiac damage under cardiovascular system codes (7000-7123) or joint manifestations under musculoskeletal codes."
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
+        "ratings": {
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, heart damage."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 281,
@@ -8097,9 +8119,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate syphilis based on the affected organ system. Cardiovascular syphilis under cardiovascular codes, neurosyphilis under neurological codes, etc."
+        "ratedUnder": "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, diseases of the nervous system, vascular system, eyes, or ears (see DC 7004, DC 8013, DC 8014, DC 8015, and DC 9301)."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 282,
@@ -8120,14 +8142,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Following inactivation, with significant residual involvement",
-          "100": "During active disease and for six months following inactivation"
+          "100": "As active disease"
         },
+        "ratedUnder": "Inactive disease: See §§ 4.88c and 4.89.",
         "notes": [
-          "Rate residual organ damage under appropriate system codes after stabilization"
+          "Confirm the recurrence of active infection by culture, histopathology, or other diagnostic laboratory testing.",
+          "Rate under the appropriate body system any residual disability of infection which includes, but is not limited to, skin conditions and conditions of the respiratory, central nervous, musculoskeletal, ocular, gastrointestinal, and genitourinary systems and those residuals listed in § 4.88c."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 283,
@@ -8149,13 +8172,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Following successful treatment without residuals",
-          "20": "With mild residual symptoms or findings",
-          "50": "With intermittent symptoms requiring intermittent medication",
-          "100": "Chronic active pulmonary infection with persistent symptoms requiring continuous medication"
-        }
+          "100": "As active disease"
+        },
+        "notes": [
+          "Continue the rating of 100 percent for the duration of treatment for active disease followed by a mandatory VA exam. If there is no relapse, rate on residuals. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter.",
+          "Confirm the recurrence of active infection by culture, histopathology, or other diagnostic laboratory testing.",
+          "Rate under the appropriate body system any residual disability of infection which includes, but is not limited to, skin conditions and conditions of the respiratory, central nervous, musculoskeletal, ocular, gastrointestinal, and genitourinary systems and those residuals listed in § 4.88c."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 284,
@@ -8168,10 +8193,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate vitamin deficiency diseases based on the affected organ system manifestations."
+        "type": "direct",
+        "ratings": {
+          "10": "Confirmed diagnosis with nonspecific symptoms such as: decreased appetite, weight loss, abdominal discomfort, weakness, inability to concentrate and irritability",
+          "20": "With stomatitis, or achlorhydria, or diarrhea",
+          "40": "With stomatitis, diarrhea, and symmetrical dermatitis",
+          "60": "With all of the symptoms listed below, plus mental symptoms and impaired bodily vigor",
+          "100": "Marked mental changes, moist dermatitis, inability to retain adequate nourishment, exhaustion, and cachexia"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 285,
@@ -8186,13 +8217,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With mild residual manifestations",
-          "40": "With moderate peripheral neuropathy",
-          "60": "With severe peripheral neuropathy",
-          "100": "With cardiac involvement and edema"
-        }
+          "30": "As active disease: With peripheral neuropathy with absent knee or ankle jerks and loss of sensation, or; with symptoms such as weakness, fatigue, anorexia, dizziness, heaviness and stiffness of legs, headache or sleep disturbance",
+          "60": "As active disease: With cardiomegaly, or; with peripheral neuropathy with footdrop or atrophy of thigh or calf muscles",
+          "100": "As active disease: With congestive heart failure, anasarca, or Wernicke-Korsakoff syndrome"
+        },
+        "ratedUnder": "Thereafter rate residuals under the appropriate body system."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 286,
@@ -8207,12 +8238,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With mild residual manifestations",
-          "60": "With significant neurological and dermatological manifestations",
-          "100": "With severe manifestations including dementia"
+          "10": "Confirmed diagnosis with nonspecific symptoms such as: decreased appetite, weight loss, abdominal discomfort, weakness, inability to concentrate and irritability",
+          "20": "With stomatitis, or achlorhydria, or diarrhea",
+          "40": "With stomatitis, diarrhea, and symmetrical dermatitis",
+          "60": "With all of the symptoms listed below, plus mental symptoms and impaired bodily vigor",
+          "100": "Marked mental changes, moist dermatitis, inability to retain adequate nourishment, exhaustion, and cachexia"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 287,
@@ -8225,16 +8258,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following resolution without residuals",
-          "20": "With mild residuals",
-          "40": "With definite residuals and occasional exacerbations",
-          "60": "Chronic stage with severe symptoms requiring continuous medication",
-          "100": "Acute phase with systemic symptoms"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Culture, serologic testing, or both must confirm the initial diagnosis and recurrence of active infection.",
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, meningitis, liver, spleen and musculoskeletal conditions."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 288,
@@ -8259,15 +8295,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following cure without residuals",
-          "20": "With mild residual manifestations",
-          "60": "With chronic manifestations requiring continuous treatment",
-          "100": "During acute disease"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, bone marrow, spleen, central nervous system, and skin conditions.",
+          "This diagnostic code includes, but is not limited to, scrub typhus, Rickettsial pox, African tick-borne fever, Rocky Mountain spotted fever, ehrlichiosis, or anaplasmosis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 289,
@@ -8280,15 +8320,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following successful treatment without residuals",
-          "20": "With mild residuals",
-          "40": "With inactive disease and significant residuals",
-          "100": "Acute or chronic active disease"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Confirm by culture or other specific diagnostic laboratory tests the initial diagnosis and any relapse or chronic activity of infection.",
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, arthritis, lung lesions, or meningitis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 290,
@@ -8307,16 +8351,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following successful treatment without residuals",
-          "20": "With mild residual manifestations",
-          "40": "With chronic manifestations requiring intermittent treatment",
-          "60": "With definite manifestations and exacerbations requiring treatment",
-          "100": "With severe cardiac, neurological, or joint manifestations"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, arthritis, Bell's palsy, radiculopathy, ocular, or cognitive dysfunction."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 291,
@@ -8335,10 +8381,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate parasitic diseases based on the affected organ system or under specific parasitic disease codes when applicable."
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
+        "ratings": {
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 292,
@@ -8365,14 +8419,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Following successful treatment without residuals",
-          "20": "With mild residuals",
-          "40": "With chronic manifestations requiring continuous preventive medication",
-          "60": "Following treatment with significant residual organ damage",
-          "100": "With active infection and systemic involvement"
-        }
+          "100": "As active disease"
+        },
+        "notes": [
+          "Continue the rating of 100 percent through active disease followed by a mandatory VA exam. If there is no relapse, rate on residual disability. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 293,
@@ -8387,13 +8440,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With mild manifestations or following treatment with minor residuals",
-          "30": "With moderate manifestations",
-          "60": "With definite liver or urinary system involvement",
-          "100": "With severe liver involvement (cirrhosis) or severe bladder/kidney involvement"
-        }
+          "0": "As acute or asymptomatic chronic disease"
+        },
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, conditions of the liver, intestinal system, female genital tract, genitourinary tract, or central nervous system."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 294,
@@ -8420,16 +8473,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following recovery without residuals",
-          "20": "With mild residuals",
-          "40": "With definite residual manifestations",
-          "60": "With chronic complications requiring continuous treatment",
-          "100": "During acute phase"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, conditions of the central nervous system, liver, or kidney."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 295,
@@ -8449,18 +8504,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following resolution without residuals",
-          "20": "With intermittent symptoms",
-          "60": "With chronic manifestations such as reactive arthritis or Guillain-Barré syndrome"
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
         },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
         "notes": [
-          "Rate neurological complications under neurological codes",
-          "Rate joint complications under musculoskeletal codes"
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, Guillain-Barre syndrome, reactive arthritis, or uveitis."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 296,
@@ -8485,16 +8540,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following resolution without residuals",
-          "20": "With mild residual symptoms",
-          "40": "With post-Q fever fatigue syndrome",
-          "60": "With chronic Q fever requiring continuous treatment",
-          "100": "With acute infection or chronic Q fever with endocarditis"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, chronic hepatitis, endocarditis, osteomyelitis, post Q-fever chronic fatigue syndrome, or vascular infections."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 297,
@@ -8514,15 +8571,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following resolution without residuals",
-          "20": "With intermittent symptoms",
-          "40": "With reactive arthritis or other chronic sequelae",
-          "60": "With chronic carrier state requiring continuous treatment or monitoring"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, reactive arthritis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 298,
@@ -8541,14 +8601,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following resolution without residuals",
-          "20": "With intermittent symptoms or mild residuals",
-          "60": "With chronic complications such as reactive arthritis or hemolytic uremic syndrome"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, hemolytic-uremic syndrome or reactive arthritis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 299,
@@ -8569,16 +8633,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Infectious Diseases",
         "ratings": {
-          "0": "Following recovery without residuals",
-          "20": "With mild residual symptoms",
-          "40": "With significant residual weakness or cognitive impairment",
-          "60": "With persistent neurological symptoms requiring continuous treatment",
-          "100": "With severe neurological involvement (encephalitis, meningitis)"
-        }
+          "0": "After active disease has resolved, rate at 0 percent for infection. Rate any residual disability of infection within the appropriate body system.",
+          "100": "For active disease"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula.",
+        "notes": [
+          "Rate under the appropriate body system any residual disability of infection, which includes, but is not limited to, variable physical, functional, or cognitive disabilities."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 300,
@@ -8603,19 +8669,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented SLE with minimal manifestations",
-          "20": "With symptoms requiring continuous medication but with minimal functional impairment",
-          "40": "With mild symptoms and occasional flares",
-          "60": "With definite symptoms and flares requiring intermittent immunosuppressive therapy",
-          "100": "With severe symptoms requiring continuous immunosuppressive therapy and affecting multiple organ systems"
+          "10": "Exacerbations once or twice a year or symptomatic during the past 2 years",
+          "60": "Exacerbations lasting a week or more, 2 or 3 times per year",
+          "100": "Acute, with frequent exacerbations, producing severe impairment of health"
         },
+        "ratedUnder": "Not to be combined with ratings under DC 7809.",
         "notes": [
-          "Rate specific organ system involvement separately (renal, cardiac, pulmonary, etc.)",
-          "Consider frequency and severity of flares",
-          "Do not combine ratings for the same organ system manifestations"
+          "Evaluate this condition either by combining the evaluations for residuals under the appropriate system, or by evaluating DC 6350, whichever method results in a higher evaluation."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 301,
@@ -8636,17 +8699,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Asymptomatic HIV infection with CD4 count greater than 500",
-          "60": "With CD4 count of 200-499 requiring antiretroviral therapy with significant medication side effects or complications",
-          "100": "With chronic opportunistic infections requiring continuous treatment or with CD4 count less than 200"
+          "0": "Asymptomatic, following initial diagnosis of HIV infection, with or without lymphadenopathy or decreased T4 cell count",
+          "10": "Following development of HIV-related constitutional symptoms; T4 cell count between 200 and 500; use of approved medication(s); or with evidence of depression or memory loss with employment limitations",
+          "30": "Recurrent constitutional symptoms, intermittent diarrhea, and use of approved medication(s); or minimum rating with T4 cell count less than 200",
+          "60": "Refractory constitutional symptoms, diarrhea, and pathological weight loss; or minimum rating following development of AIDS-related opportunistic infection or neoplasm",
+          "100": "AIDS with recurrent opportunistic infections (see Note 3) or with secondary diseases afflicting multiple body systems; HIV-related illness with debility and progressive weight loss"
         },
         "notes": [
-          "Rate opportunistic infections and organ system involvement separately",
-          "Consider medication side effects and overall functional impairment",
-          "Minimum compensable rating is 10% for documented HIV infection"
+          "In addition to standard therapies and regimens, the term “approved medication(s)” includes treatment regimens and medications prescribed as part of a research protocol at an accredited medical institution.",
+          "Diagnosed psychiatric illness, central nervous system manifestations, opportunistic infections, and neoplasms may be rated separately under the appropriate diagnostic codes if a higher overall evaluation results, provided the disability symptoms do not overlap with evaluations otherwise assignable above.",
+          "The following list of opportunistic infections are considered AIDS-defining conditions, that is, a diagnosis of AIDS follows if a person has HIV and one more of these infections, regardless of the CD4 count - candidiasis of the bronchi, trachea, esophagus, or lungs; invasive cervical cancer; coccidioidomycosis; cryptococcosis; cryptosporidiosis; cytomegalovirus (particularly CMV retinitis); HIV-related encephalopathy; herpes simplex-chronic ulcers for greater than one month, or bronchitis, pneumonia, or esophagitis; histoplasmosis; isosporiasis (chronic intestinal); Kaposi's sarcoma; lymphoma; mycobacterium avium complex; tuberculosis; pneumocystis jirovecii (carinii) pneumonia; pneumonia, recurrent; progressive multifocal leukoencephalopathy; salmonella septicemia, recurrent; toxoplasmosis of the brain; and wasting syndrome due to HIV."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 302,
@@ -8689,19 +8754,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented chronic fatigue syndrome with intermittent symptoms that decrease daily activity by less than 25%",
-          "20": "With symptoms that require substantial reduction in daily activities",
-          "40": "With symptoms that are nearly constant and restrict routine daily activities from 50% to 75%",
-          "60": "With symptoms that are nearly constant and restrict routine daily activities to less than 50%",
-          "100": "With symptoms so severe as to be totally incapacitating"
+          "10": "Debilitating fatigue, cognitive impairments (such as inability to concentrate, forgetfulness, or confusion), or a combination of other signs and symptoms: Which wax and wane but result in periods of incapacitation of at least one but less than two weeks total duration per year; or symptoms controlled by continuous medication",
+          "20": "Debilitating fatigue, cognitive impairments (such as inability to concentrate, forgetfulness, or confusion), or a combination of other signs and symptoms: Which are nearly constant and restrict routine daily activities by less than 25 percent of the pre-illness level; or which wax and wane, resulting in periods of incapacitation of at least two but less than four weeks total duration per year",
+          "40": "Debilitating fatigue, cognitive impairments (such as inability to concentrate, forgetfulness, or confusion), or a combination of other signs and symptoms: Which are nearly constant and restrict routine daily activities from 50 to 75 percent of the pre-illness level; or which wax and wane, resulting in periods of incapacitation of at least four but less than six weeks total duration per year",
+          "60": "Debilitating fatigue, cognitive impairments (such as inability to concentrate, forgetfulness, or confusion), or a combination of other signs and symptoms: Which are nearly constant and restrict routine daily activities to less than 50 percent of the pre-illness level; or which wax and wane, resulting in periods of incapacitation of at least six weeks total duration per year",
+          "100": "Debilitating fatigue, cognitive impairments (such as inability to concentrate, forgetfulness, or confusion), or a combination of other signs and symptoms: Which are nearly constant and so severe as to restrict routine daily activities almost completely and which may occasionally preclude self-care"
         },
         "notes": [
-          "Requires documented diagnosis with characteristic symptoms: profound fatigue, cognitive difficulties, unrefreshing sleep, post-exertional malaise",
-          "Symptoms must be present for at least 6 months",
-          "Consider impact on occupational and social functioning"
+          "For the purpose of evaluating this disability, incapacitation exists only when a licensed physician prescribes bed rest and treatment."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 303,
