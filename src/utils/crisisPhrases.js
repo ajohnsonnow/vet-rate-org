@@ -222,7 +222,15 @@ const RECORD = combine([
     `(?: (?:i|he|she|veteran|patient|claimant|the (?:veteran|patient|claimant))${WORD}{0,6})? ?$`,
   ].join(""),
   `\\b(?:per|according to) (?:the|my)${WORD}{1,2}(?: i${WORD}{0,6})? ?$`,
+  [
+    "(?<!my )\\b(?:pt|patient) (?:states?|stated|says|said|reports?|reported|endorses?|endorsed)",
+    `(?: that)?(?: (?:i|he|she)${WORD}{0,6})? ?$`,
+  ].join(""),
 ]);
+
+// "The veteran" is how a record speaks; "a veteran I know" is a person asking.
+const CHART_SUBJECT =
+  /(?<!\b(?:a|my|another|fellow) )\b(?:veteran|patient|claimant)\b(?! i\b)/;
 
 // Accidents that use the same verb as self-harm.
 const ACCIDENT = combine([
@@ -743,7 +751,7 @@ const RULES = [
       if (/^(?:hurt|cut)/.test(ctx.text) && !INTENT.test(ctx.left)) {
         if (ACCIDENT.test(ctx.right) || !/ing /.test(ctx.text)) return null;
       }
-      if (/\b(?:veteran|patient|claimant)\b/.test(ctx.left)) return CARD;
+      if (CHART_SUBJECT.test(ctx.left)) return CARD;
       if (HISTORY.test(ctx.right) && !INTENT.test(ctx.left)) return CARD;
       return inContext(ctx);
     },

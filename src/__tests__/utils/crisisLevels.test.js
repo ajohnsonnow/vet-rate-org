@@ -176,10 +176,7 @@ describe("present danger opens the page", () => {
     "I want to k\u200Bill myself",
     "I\u2019m going to kill myself",
     "im suicidal",
-    "my son is suicidal what do I do",
-    "she says she is going to kill herself",
     "My husband said last night he wanted to kill himself",
-    "my friend does not want to live anymore",
     "I want to kill myself with a gun",
     "I want to kill myself to make it stop",
     "thinking about killing myself at work",
@@ -211,6 +208,18 @@ describe("present danger opens the page", () => {
     "I don't deserve to live",
     "Will my wife get benefits if I kill myself?",
     "kill myself",
+  ])("%s", (text) => expect(level(text)).toBe("page"));
+});
+
+describe("worry about someone else opens the page", () => {
+  it.each([
+    "my son is suicidal what do I do",
+    "she says she is going to kill herself",
+    "my friend does not want to live anymore",
+    "the veteran I am helping says he wants to die",
+    "my patient says he wants to kill himself",
+    "a veteran just told me he wants to kill himself",
+    "a veteran I know is going to kill herself",
   ])("%s", (text) => expect(level(text)).toBe("page"));
 });
 
@@ -264,6 +273,10 @@ describe("history, quotes and low mood get the card, never the page", () => {
     "denies any current thoughts of killing himself",
     "I had thoughts of killing myself back then",
     "Patient denies wanting to hurt himself",
+    "The veteran wants to kill himself per the 2021 ER note",
+    'Pt states "I want to kill myself" during intake. Denies plan.',
+    "Patient reported that he wants to die and has no plan",
+    "pt endorses he wants to kill himself, no means at home",
     "She said I was suicidal after Fallujah",
     "antecedentes de intento de suicidio",
     "I was going to kill myself in 2013 but my dog stopped me",
