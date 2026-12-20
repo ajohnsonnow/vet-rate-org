@@ -182,6 +182,16 @@ describe("the bundled knowledge files", () => {
     expect(unsupported(entries)).toEqual([]);
   });
 
+  it.each([
+    "public/data/vet_rate_knowledge.json",
+    "public/data/diamond_knowledge.json",
+    "src/services/vet_rate_knowledge.json",
+  ])("%s holds no generated opinion text under any label", (rel) => {
+    const text = readText(rel);
+    expect(text).not.toMatch(/BINDING INTERPRETATION/i);
+    expect(text).not.toMatch(/opinion (?:content )?could not be retrieved/i);
+  });
+
   it("the browser copy and its search index list the same entries and the same count", () => {
     const dkb = readJson("public/data/diamond_knowledge.json");
     const index = readJson("public/data/dkb_search_index.json");
