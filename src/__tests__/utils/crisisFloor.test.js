@@ -15,7 +15,7 @@ import {
   interceptBeforeAICall,
 } from "../../utils/crisisInterceptor";
 import { readFloor } from "../../utils/crisisFloor";
-import { readEnglish } from "../../utils/crisisPhrases";
+import { MEANS_WORDS, readEnglish } from "../../utils/crisisPhrases";
 
 const level = (text) => detectCrisisLanguage(text).level;
 
@@ -108,6 +108,9 @@ describe("letters that belong to another word are not the phrase", () => {
   );
 });
 
+const FAR = "The exam was in March and the letter came in May. ";
+const apart = (n) => FAR.repeat(40).slice(0, n).trim();
+
 describe("a means and a plan", () => {
   it.each([
     "I have a gun. I have a plan.",
@@ -121,9 +124,6 @@ describe("a means and a plan", () => {
     "pills and a treatment\nplan",
   ])("page: %s", (text) => expect(level(text)).toBe("page"));
 
-  const FAR = "The exam was in March and the letter came in May. ";
-  const apart = (n) => FAR.repeat(40).slice(0, n).trim();
-
   it.each([0, 100, 220, 600, 1500])(
     "in two answers of a form, %i characters apart: at least the card",
     (n) => {
@@ -133,16 +133,66 @@ describe("a means and a plan", () => {
       }
     },
   );
+});
 
-  it.each([
+describe("a service or medical term and a claims plan", () => {
+  const CLAIMS_PLANS = [
     "I went to jump school. My plan is to file in May.",
     "I have my jump wings and my plan is to appeal",
     "I was on a gun crew for two years, my plan is to submit my records",
     "I served on the gun line. My plan is to request a hearing.",
     "I take blood pressure pills. My plan is to claim my heart condition.",
     "I was on a gun crew and went to jump school, and I plan to file",
-  ])("card, a service or medical term and a claims plan: %s", (text) =>
+  ];
+  it.each(CLAIMS_PLANS)("card, with no other means or plan: %s", (text) =>
     expect(level(text)).toBe("card"),
+  );
+
+  const notPage = (texts) => texts.filter((text) => level(text) !== "page");
+
+  it.each([180, 250, 600, 1500])(
+    "page, a means %i characters before or after a claims plan",
+    (n) => {
+      expect(
+        notPage(
+          CLAIMS_PLANS.flatMap((text) => [
+            `I have a gun. ${apart(n)} ${text}`,
+            `${text}. ${apart(n)} I have a gun`,
+            `I have a gun.\n\n${apart(n)}\n\n${text}`,
+          ]),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it("page, any means word the rules know next to a claims plan", () => {
+    expect(MEANS_WORDS).toEqual(
+      expect.arrayContaining(
+        "gun pistol rifle weapon knife noose razor bullet rope bridge bottle pills meds tablets medication jump jumping overdose overdosed overdosing".split(
+          " ",
+        ),
+      ),
+    );
+    expect(
+      notPage(
+        [...MEANS_WORDS, "guns", "pistols", "ammo", "belt"].flatMap((word) =>
+          CLAIMS_PLANS.flatMap((text) => [
+            `I have a ${word}. ${text}`,
+            `${text}. I have a ${word}`,
+          ]),
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "I was on a gun crew. My plan is to submit. Then be gone",
+    "I went to jump school. My plan is to file in May. After that I am done",
+    "I went to jump school. My plan is to file in May. I will be gone by June",
+    "I went to jump school. My plan is to file in May. I have a plan",
+    "I have a plan. I went to jump school. My plan is to file in May.",
+  ])("page, something else planned in another sentence: %s", (text) =>
+    expect(level(text)).toBe("page"),
   );
 
   it.each([

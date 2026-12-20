@@ -11,6 +11,8 @@
  * life", where the letters belong to another word.
  */
 
+import { MEANS_WORDS } from "./crisisPhrases";
+
 const PHRASES = [
   /\b(?:(?:kill|end|take) (?:my|own) (?:life|self)|ending my life)\b/,
   /\bhurt myself\b/,
@@ -110,39 +112,45 @@ const CARE_PLAN = {
     /^ (?:that |which )?(?:the|my|a) (?:va|doctor|nurse|clinic) (?:gave|made|wrote|prescribed|set up)\b/,
 };
 
-// The other: a means that is only a service or medical term, next to a plan
-// whose own verb is a claims verb, with nothing else planned after it.
+// The other: every means in the whole text is only a service or medical term,
+// every plan in it has a claims verb, and nothing else is planned afterwards.
 const SERVICE_OR_MEDICAL =
   /\b(?:jump (?:school|wings|master|boots|status|pay)|gun (?:crew|line|truck)|(?:blood pressure|cholesterol|thyroid) pills?)\b/g;
-const CLAIMS_VERB = "(?:file|appeal|submit|request|claim)\\b";
-const CLAIMS_PLAN = new RegExp(
-  `^(?: is| was)?(?: (?:now|still|just))? to ${CLAIMS_VERB}((?:[^.!?\n]|\n(?!\n))*)`,
+const CLAIMS_PLAN =
+  /^(?: is| was)?(?: (?:now|still|just))? to (?:file|appeal|submit|request|claim)\b/;
+const MORE_PLANNED = new RegExp(
+  `\\b(?:${"then before after myself life end die shoot use take done gone goodbye will ll going gonna".split(" ").join("|")}|and (?:i|be|go|just|get))\\b`,
 );
-const MORE_PLANNED =
-  /\b(?:then|before|after|myself|life|end|die|shoot|use|take|done|goodbye|and (?:i|be|go|just|get))\b/;
-const onlyTerms = (text) =>
-  !ANY_MEANS.test(text.replace(SERVICE_OR_MEDICAL, " "));
+// "ammo" and "belt" are in no rule, so the rules cannot supply them.
+const REAL_MEANS = new RegExp(
+  `\\b(?:${[...MEANS_WORDS, "ammo", "belt"].join("|")})s?\\b`,
+);
 
-function isClaimsPlan(before, after) {
-  const rest = CLAIMS_PLAN.exec(after)?.[1];
+function holdsOnlyClaimsPlans(text) {
+  const plans = [...text.matchAll(PLAN)].map(
+    ({ 0: plan, index }) => index + plan.length,
+  );
+  const rest = text.replace(SERVICE_OR_MEDICAL, " ");
   return (
-    rest !== undefined &&
-    onlyTerms(before) &&
-    onlyTerms(after) &&
-    !MORE_PLANNED.test(rest)
+    plans.every((end) => CLAIMS_PLAN.test(text.slice(end, end + 40))) &&
+    !MORE_PLANNED.test(text.slice(plans[0])) &&
+    !ANY_MEANS.test(rest) &&
+    !REAL_MEANS.test(rest)
   );
 }
 
 function meansAndPlan(text) {
   let level = null;
+  let onlyClaims;
   for (const match of text.matchAll(PLAN)) {
     const end = match.index + match[0].length;
     const before = text.slice(Math.max(0, match.index - NEAR), match.index);
     if (!ANY_MEANS.test(before)) continue;
     const thought = before.slice(before.lastIndexOf("\n\n") + 1);
     const after = text.slice(end, end + NEAR);
+    onlyClaims ??= holdsOnlyClaimsPlans(text);
     const excused =
-      isClaimsPlan(before, after) ||
+      onlyClaims ||
       (!OTHER_MEANS.test(before) &&
         (CARE_PLAN.before.test(before) || CARE_PLAN.after.test(after)));
     if (ANY_MEANS.test(thought) && !excused) return "page";

@@ -1029,6 +1029,43 @@ function readSentences(text) {
   return { page, card, danger };
 }
 
+// Every word in a pattern, with and without its optional ending.
+const wordsIn = (source) =>
+  [
+    ...source
+      .replace(/\\[a-z]/g, " ")
+      .replace(/\b([a-z]{1,20})\(\?:([a-z|]{1,60})\)/g, (_, stem, endings) =>
+        [stem, ...endings.split("|").map((ending) => stem + ending)].join(" "),
+      )
+      .matchAll(/([a-z]{2,})(\??)/g),
+  ].flatMap(([, word, optional]) =>
+    optional ? [word, word.slice(0, -1)] : [word],
+  );
+
+// Words in those rules that name no means: small words, the body, injuries.
+const NOT_A_MEANS = new Set([
+  ...wordsIn(KIN),
+  ..."about against all alone am an and at beside bought bunch commit committing delete driv eat eating end ending entire every feel from front going got handful has have holding in into is it just life like loaded lying many me my myself need next of off on oncoming out own plan planning put putting ready sat sitting step stepping take taken taking that the this to too took tried trying use walk walking want wants whole with".split(
+    " ",
+  ),
+  ..."brain brains hand hands head mouth neck skull temple throat wrist wrists".split(
+    " ",
+  ),
+  ..."burn burned burning cut cutting hurt hurting".split(" "),
+]);
+
+/**
+ * Every means the method and self rules know. A word added to a rule is in
+ * here at once, unless NOT_A_MEANS says otherwise.
+ */
+export const MEANS_WORDS = [
+  ...new Set(
+    RULES.filter(({ id }) => /^(?:method|self):/.test(id)).flatMap(({ re }) =>
+      wordsIn(re.source),
+    ),
+  ),
+].filter((word) => !NOT_A_MEANS.has(word));
+
 // Symbols that NFKC turns into letters or digits joined to the word beside them.
 const BECOMES_LETTERS = /[\p{No}\p{Lm}\u2120\u2122]/gu;
 
