@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useLanguage } from "../../contexts/LanguageContext";
 import {
   FEEDBACK_EMAIL,
   buildMailto,
@@ -12,20 +13,18 @@ const PRIMARY = `${BUTTON} bg-blue-700 text-white hover:bg-blue-800`;
 const SECONDARY = `${BUTTON} border border-gray-400 bg-white text-gray-900 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`;
 const DISABLED = `${BUTTON} cursor-not-allowed bg-gray-300 text-gray-600`;
 
-function statusText(status) {
-  if (status === "opened") {
-    return "Your email is ready in your email app. Press Send there to finish. If no email app opened, use Copy message instead.";
-  }
-  if (status === "copied") {
-    return `Message copied. Paste it into an email to ${FEEDBACK_EMAIL}, then press Send.`;
-  }
-  if (status === "copyFailed") {
-    return `Your browser would not copy the message. It is selected in the box below. Copy it by hand (Ctrl+C, or touch and hold on a phone), then paste it into an email to ${FEEDBACK_EMAIL}.`;
-  }
-  return "";
+const STATUS_KEYS = {
+  opened: "statusOpened",
+  copied: "statusCopied",
+  copyFailed: "statusCopyFailed",
+};
+
+function statusText(status, t) {
+  const key = STATUS_KEYS[status];
+  return key ? t("feedbackEmail", key, { address: FEEDBACK_EMAIL }) : "";
 }
 
-function ActionButtons({ href, disabled, hintId, onOpen, onCopy }) {
+function ActionButtons({ href, disabled, hintId, onOpen, onCopy, t }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       {disabled ? (
@@ -35,11 +34,11 @@ function ActionButtons({ href, disabled, hintId, onOpen, onCopy }) {
           aria-describedby={hintId}
           className={DISABLED}
         >
-          Open email
+          {t("feedbackEmail", "openEmail")}
         </button>
       ) : (
         <a href={href} onClick={onOpen} className={PRIMARY}>
-          Open email
+          {t("feedbackEmail", "openEmail")}
         </a>
       )}
       <button
@@ -49,13 +48,13 @@ function ActionButtons({ href, disabled, hintId, onOpen, onCopy }) {
         aria-describedby={disabled ? hintId : undefined}
         className={disabled ? DISABLED : SECONDARY}
       >
-        Copy message
+        {t("feedbackEmail", "copyMessage")}
       </button>
     </div>
   );
 }
 
-function CopyByHandBox({ text }) {
+function CopyByHandBox({ text, t }) {
   const boxRef = useRef(null);
   const boxId = useId();
 
@@ -70,7 +69,7 @@ function CopyByHandBox({ text }) {
         htmlFor={boxId}
         className="mb-1 block text-sm font-semibold text-gray-800 dark:text-gray-200"
       >
-        Full message to copy by hand
+        {t("feedbackEmail", "copyByHandLabel")}
       </label>
       <textarea
         id={boxId}
@@ -97,6 +96,7 @@ export default function FeedbackEmailActions({
   disabledHint = "",
   onOpen,
 }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState("idle");
   const hintId = useId();
   const { href, cut } = buildMailto(subject, body);
@@ -119,12 +119,12 @@ export default function FeedbackEmailActions({
   return (
     <section
       className="space-y-3 rounded-lg border border-gray-300 p-4 dark:border-gray-600"
-      aria-label="Send by email"
+      aria-label={t("feedbackEmail", "sectionLabel")}
     >
       <p className="text-sm text-gray-800 dark:text-gray-200">
-        This goes by email to{" "}
-        <strong className="break-all select-all">{FEEDBACK_EMAIL}</strong>.
-        Nothing leaves this page until you press Send in your email app.
+        {t("feedbackEmail", "addressBefore")}{" "}
+        <strong className="break-all select-all">{FEEDBACK_EMAIL}</strong>
+        {t("feedbackEmail", "addressAfter")}
       </p>
 
       <ActionButtons
@@ -133,6 +133,7 @@ export default function FeedbackEmailActions({
         hintId={hintId}
         onOpen={handleOpen}
         onCopy={handleCopy}
+        t={t}
       />
 
       {disabled && disabledHint && (
@@ -143,10 +144,7 @@ export default function FeedbackEmailActions({
 
       {cut && !disabled && (
         <p className="text-sm text-amber-900 dark:text-amber-200">
-          This message is too long for an email link, so the email will open
-          with only the first part and a note where it stops. Press Copy
-          message, then paste the full message into the email in place of the
-          draft.
+          {t("feedbackEmail", "longNote")}
         </p>
       )}
 
@@ -154,10 +152,10 @@ export default function FeedbackEmailActions({
         role="status"
         className="min-h-[1.5rem] text-sm font-medium text-gray-900 dark:text-gray-100"
       >
-        {statusText(status)}
+        {statusText(status, t)}
       </p>
 
-      {status === "copyFailed" && <CopyByHandBox text={copyText} />}
+      {status === "copyFailed" && <CopyByHandBox text={copyText} t={t} />}
     </section>
   );
 }

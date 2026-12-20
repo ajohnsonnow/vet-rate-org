@@ -14981,6 +14981,122 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
   },
 
   // Feature Request Component
+  // Shared by the four feedback forms: the email controls and hints.
+  feedbackEmail: {
+    sectionLabel: {
+      en: "Send by email",
+      es: "Enviar por correo",
+      tl: "Ipadala sa pamamagitan ng email",
+      vi: "Gửi qua email",
+      ko: "이메일로 보내기",
+    },
+    addressBefore: {
+      en: "This goes by email to",
+      es: "Esto va por correo electrónico a",
+      tl: "Pupunta ito sa pamamagitan ng email sa",
+      vi: "Nội dung này sẽ đi qua email tới",
+      ko: "이메일 수신 주소:",
+    },
+    addressAfter: {
+      en: ". Nothing leaves this page until you press Send in your email app.",
+      es: ". Nada sale de esta página hasta que pulses Enviar en tu aplicación de correo.",
+      tl: ". Walang lalabas sa pahinang ito hanggang pindutin mo ang Send sa iyong email app.",
+      vi: ". Không có gì rời khỏi trang này cho đến khi bạn bấm Gửi trong ứng dụng email của bạn.",
+      ko: ". 이메일 앱에서 보내기를 누르기 전에는 이 페이지에서 아무것도 나가지 않습니다.",
+    },
+    openEmail: {
+      en: "Open email",
+      es: "Abrir correo",
+      tl: "Buksan ang email",
+      vi: "Mở email",
+      ko: "이메일 열기",
+    },
+    copyMessage: {
+      en: "Copy message",
+      es: "Copiar mensaje",
+      tl: "Kopyahin ang mensahe",
+      vi: "Sao chép tin nhắn",
+      ko: "메시지 복사",
+    },
+    statusOpened: {
+      en: "Your email is ready in your email app. Press Send there to finish. If no email app opened, use Copy message instead.",
+      es: "Tu correo está listo en tu aplicación de correo. Pulsa Enviar allí para terminar. Si no se abrió ninguna aplicación de correo, usa Copiar mensaje.",
+      tl: "Handa na ang iyong email sa iyong email app. Pindutin ang Send doon para matapos. Kung walang bumukas na email app, gamitin ang Kopyahin ang mensahe.",
+      vi: "Email của bạn đã sẵn sàng trong ứng dụng email. Hãy bấm Gửi ở đó để hoàn tất. Nếu không có ứng dụng email nào mở ra, hãy dùng Sao chép tin nhắn.",
+      ko: "이메일 앱에 이메일이 준비되었습니다. 그곳에서 보내기를 눌러 마치세요. 이메일 앱이 열리지 않았다면 메시지 복사를 사용하세요.",
+    },
+    statusCopied: {
+      en: "Message copied. Paste it into an email to {address}, then press Send.",
+      es: "Mensaje copiado. Pégalo en un correo para {address} y pulsa Enviar.",
+      tl: "Nakopya ang mensahe. I-paste ito sa isang email para sa {address}, saka pindutin ang Send.",
+      vi: "Đã sao chép tin nhắn. Hãy dán vào một email tới {address}, rồi bấm Gửi.",
+      ko: "메시지를 복사했습니다. {address} 앞으로 보낼 이메일에 붙여넣고 보내기를 누르세요.",
+    },
+    statusCopyFailed: {
+      en: "Your browser would not copy the message. It is selected in the box below. Copy it by hand (Ctrl+C, or touch and hold on a phone), then paste it into an email to {address}.",
+      es: "Tu navegador no copió el mensaje. Está seleccionado en el cuadro de abajo. Cópialo a mano (Ctrl+C, o mantén pulsado en un teléfono) y pégalo en un correo para {address}.",
+      tl: "Hindi nakopya ng iyong browser ang mensahe. Napili na ito sa kahon sa ibaba. Kopyahin ito nang mano-mano (Ctrl+C, o pindutin nang matagal sa telepono), saka i-paste sa isang email para sa {address}.",
+      vi: "Trình duyệt của bạn không sao chép được tin nhắn. Tin nhắn đã được chọn trong ô bên dưới. Hãy sao chép thủ công (Ctrl+C, hoặc chạm và giữ trên điện thoại), rồi dán vào một email tới {address}.",
+      ko: "브라우저가 메시지를 복사하지 못했습니다. 아래 상자에 선택되어 있습니다. 직접 복사(Ctrl+C, 휴대폰에서는 길게 누르기)한 뒤 {address} 앞으로 보낼 이메일에 붙여넣으세요.",
+    },
+    longNote: {
+      en: "This message is too long for an email link, so the email will open with only the first part and a note where it stops. Press Copy message, then paste the full message into the email in place of the draft.",
+      es: "Este mensaje es demasiado largo para un enlace de correo, así que el correo se abrirá solo con la primera parte y una nota donde se corta. Pulsa Copiar mensaje y pega el mensaje completo en el correo en lugar del borrador.",
+      tl: "Masyadong mahaba ang mensaheng ito para sa isang email link, kaya magbubukas ang email na may unang bahagi lamang at isang tala kung saan ito huminto. Pindutin ang Kopyahin ang mensahe, saka i-paste ang buong mensahe sa email kapalit ng draft.",
+      vi: "Tin nhắn này quá dài cho một liên kết email, nên email sẽ mở ra chỉ với phần đầu và một ghi chú nơi nội dung bị cắt. Hãy bấm Sao chép tin nhắn, rồi dán toàn bộ tin nhắn vào email thay cho bản nháp.",
+      ko: "이 메시지는 이메일 링크로 보내기에 너무 길어서, 이메일에는 앞부분과 잘린 위치를 알리는 메모만 들어갑니다. 메시지 복사를 누른 뒤 전체 메시지를 초안 대신 이메일에 붙여넣으세요.",
+    },
+    copyByHandLabel: {
+      en: "Full message to copy by hand",
+      es: "Mensaje completo para copiar a mano",
+      tl: "Buong mensahe na kokopyahin nang mano-mano",
+      vi: "Toàn bộ tin nhắn để sao chép thủ công",
+      ko: "직접 복사할 전체 메시지",
+    },
+    hintContact: {
+      en: "Write your message above to open the email.",
+      es: "Escribe tu mensaje arriba para abrir el correo.",
+      tl: "Isulat ang iyong mensahe sa itaas para mabuksan ang email.",
+      vi: "Hãy viết tin nhắn của bạn ở trên để mở email.",
+      ko: "위에 메시지를 작성하면 이메일을 열 수 있습니다.",
+    },
+    hintIdea: {
+      en: "Add a title (5 or more characters) and a description (20 or more characters) to open the email.",
+      es: "Agrega un título (5 o más caracteres) y una descripción (20 o más caracteres) para abrir el correo.",
+      tl: "Magdagdag ng pamagat (5 o higit pang character) at paglalarawan (20 o higit pang character) para mabuksan ang email.",
+      vi: "Hãy thêm tiêu đề (từ 5 ký tự) và mô tả (từ 20 ký tự) để mở email.",
+      ko: "이메일을 열려면 제목(5자 이상)과 설명(20자 이상)을 입력하세요.",
+    },
+    fullTextLabel: {
+      en: "Full text of your email",
+      es: "Texto completo de tu correo",
+      tl: "Buong teksto ng iyong email",
+      vi: "Toàn bộ nội dung email của bạn",
+      ko: "이메일 전체 내용",
+    },
+    subjectLabel: {
+      en: "Subject line of your email",
+      es: "Asunto de tu correo",
+      tl: "Subject line ng iyong email",
+      vi: "Dòng tiêu đề email của bạn",
+      ko: "이메일 제목",
+    },
+    requestIntro: {
+      en: "Your request is ready. The subject line and text below are exactly what will go in the email.",
+      es: "Tu solicitud está lista. El asunto y el texto de abajo son exactamente lo que irá en el correo.",
+      tl: "Handa na ang iyong kahilingan. Ang subject line at teksto sa ibaba ay eksakto kung ano ang ilalagay sa email.",
+      vi: "Yêu cầu của bạn đã sẵn sàng. Dòng tiêu đề và nội dung bên dưới chính là những gì sẽ có trong email.",
+      ko: "요청이 준비되었습니다. 아래의 제목과 내용이 이메일에 들어가는 그대로입니다.",
+    },
+    reportIntro: {
+      en: "Your report is ready. The subject line and text below, with the technical details you chose, are exactly what will go in the email. Go back a step to change what is included.",
+      es: "Tu informe está listo. El asunto y el texto de abajo, con los detalles técnicos que elegiste, son exactamente lo que irá en el correo. Vuelve un paso para cambiar lo que se incluye.",
+      tl: "Handa na ang iyong ulat. Ang subject line at teksto sa ibaba, kasama ang mga teknikal na detalyeng pinili mo, ay eksakto kung ano ang ilalagay sa email. Bumalik ng isang hakbang para baguhin kung ano ang kasama.",
+      vi: "Báo cáo của bạn đã sẵn sàng. Dòng tiêu đề và nội dung bên dưới, cùng các chi tiết kỹ thuật bạn đã chọn, chính là những gì sẽ có trong email. Hãy quay lại một bước để thay đổi những gì được đưa vào.",
+      ko: "보고서가 준비되었습니다. 아래의 제목과 내용(선택한 기술 정보 포함)이 이메일에 들어가는 그대로입니다. 포함할 내용을 바꾸려면 한 단계 뒤로 가세요.",
+    },
+  },
+
   featureRequest: {
     // Header
     title: {
@@ -15021,11 +15137,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "당신의 아이디어",
     },
     step3Label: {
-      en: "Review & Submit",
-      es: "Revisar y Enviar",
-      tl: "Suriin at Isumite",
-      vi: "Xem Lại & Gửi",
-      ko: "검토 & 제출",
+      en: "Review & Email",
+      es: "Revisar y Correo",
+      tl: "Suriin at Email",
+      vi: "Xem Lại & Email",
+      ko: "검토 & 이메일",
     },
 
     // Step 1 - Category & Priority
@@ -15418,42 +15534,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "유효한 이메일 주소를 입력하세요 (예: name@example.com)",
     },
 
-    // Step 3 - Review & Submit
-    whatHappensNext: {
-      en: "What happens next:",
-      es: "Qué sucede después:",
-      tl: "Ano ang susunod na mangyayari:",
-      vi: "Điều gì xảy ra tiếp theo:",
-      ko: "다음 단계:",
-    },
-    requestIdLabel: {
-      en: "Request ID",
-      es: "ID de Solicitud",
-      tl: "Request ID",
-      vi: "Mã Yêu Cầu",
-      ko: "요청 ID",
-    },
-    savedToTicketsNote: {
-      en: "Saved to your My Tickets for tracking",
-      es: "Guardado en tus Mis Tickets para seguimiento",
-      tl: "Na-save sa iyong My Tickets para sa tracking",
-      vi: "Đã lưu vào Vé Của Tôi để theo dõi",
-      ko: "추적을 위해 내 티켓에 저장됨",
-    },
-    copied: {
-      en: "Copied!",
-      es: "¡Copiado!",
-      tl: "Nakopya!",
-      vi: "Đã Sao Chép!",
-      ko: "복사됨!",
-    },
-    copy: {
-      en: "Copy",
-      es: "Copiar",
-      tl: "Kopyahin",
-      vi: "Sao Chép",
-      ko: "복사",
-    },
+    // Step 3 - Review & Email
     generateRequestButton: {
       en: "Generate Request",
       es: "Generar Solicitud",
@@ -15515,13 +15596,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       tl: "Walang nabanggit",
       vi: "Không đề cập",
       ko: "언급 없음",
-    },
-    anonymousNoReply: {
-      en: "Anonymous (no reply requested)",
-      es: "Anónimo (sin respuesta solicitada)",
-      tl: "Anonymous (walang hinihinging tugon)",
-      vi: "Ẩn danh (không yêu cầu phản hồi)",
-      ko: "익명 (답변 요청 없음)",
     },
   },
 

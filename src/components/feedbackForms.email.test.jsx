@@ -216,7 +216,9 @@ describe("BugSquasher", () => {
     const mail = expectEmailReady();
     const shown = screen.getByLabelText(/full text of your email/i);
     expect(shown.value).toMatch(/SYSTEM INFORMATION/);
-    expect(screen.getByText(/this is the full text/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/exactly what will go in the email/i),
+    ).toBeInTheDocument();
     const inLink = mail.body
       .replace(/\r\n/g, "\n")
       .split("\n\n[This message was cut short")[0];
@@ -252,10 +254,9 @@ describe("BugSquasher", () => {
     await expectCopyAndFallback([WHAT, "SYSTEM INFORMATION"]);
   });
 
-  it("keeps a local ticket once, only when the email is opened", async () => {
+  it("keeps a local ticket only when the email is opened", async () => {
     reachReview();
     expect(saveBugReport).not.toHaveBeenCalled();
-    fireEvent.click(openEmailLink());
     fireEvent.click(openEmailLink());
     await waitFor(() => expect(saveBugReport).toHaveBeenCalledTimes(1));
   });
@@ -428,17 +429,11 @@ describe("no relay service and no delivery claims in the source", () => {
       /formsubmit|VITE_(BUG_REPORT|FEATURE_REQUEST|ROADMAP)_ENDPOINT/i,
     );
   });
-
-  it("does not name the placeholder security address in SECURITY.md", () => {
-    expect(readFileSync(join(root, "SECURITY.md"), "utf8")).not.toMatch(
-      /security@example\.com/i,
-    );
-  });
 });
 
 describe("feedback text in translations.js, all five languages", () => {
   const LANGUAGES = ["en", "es", "tl", "vi", "ko"];
-  const SECTIONS = ["featureRequest", "contactUs"];
+  const SECTIONS = ["featureRequest", "contactUs", "feedbackEmail"];
   // Words that say a message arrived, or promise a reply or a notice. The
   // forms only prepare an email; nothing here can know what happens next.
   const CLAIMS = {

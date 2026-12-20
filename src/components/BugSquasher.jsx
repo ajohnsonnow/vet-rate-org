@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   APP_MODULES,
   BUG_SEVERITY,
@@ -8,15 +8,18 @@ import {
   getStorageInfo,
   getConsoleErrors,
   formatBugReport,
+  generateReportId,
   cleanReportData,
   cleanReportText,
 } from "../utils/bugReportUtils";
 import { saveBugReport, saveToLocalStorage } from "../utils/bugReportStorage";
 import { scrubText } from "../utils/piiScrubber";
-import { toPlainEmailText } from "../utils/feedbackEmail";
+import { toPlainEmailText, emailSubject } from "../utils/feedbackEmail";
+import { useLanguage } from "../contexts/LanguageContext";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import EmailPreview from "./common/EmailPreview";
 
 // Ordered module-detection flags — first match wins, mirrors legacy if-chain order.
 const MODULE_FLAG_MAP = [
@@ -135,21 +138,23 @@ function _detectCurrentModule(state) {
   return APP_MODULES.SEARCH;
 }
 
-export function _buildBugReport(formData, appState) {
+export function _buildBugReport(formData, appState, reportId) {
   const systemInfo = formData.includeSystemInfo
     ? getSystemInfo()
-    : { note: "System info excluded by user" };
+    : { note: "Left out: you chose not to include system information." };
   const currentAppState = formData.includeAppState
     ? getAppState(appState)
-    : { note: "App state excluded by user" };
+    : { note: "Left out: you chose not to include application state." };
   // Counts only: the names of saved claims are never added on their own.
   const storageInfo = formData.includeStorageInfo
     ? { ...getStorageInfo(), savedClaimConditions: [] }
-    : { note: "Storage info excluded by user" };
+    : { note: "Left out: you chose not to include storage information." };
   const consoleErrors = formData.includeConsoleErrors ? getConsoleErrors() : [];
 
   const reportData = {
     ...formData,
+    reportId,
+    consoleExcluded: !formData.includeConsoleErrors,
     systemInfo,
     appState: currentAppState,
     storageInfo,
@@ -163,14 +168,11 @@ export function _buildBugReport(formData, appState) {
   return reply ? `${text}\n\nReply email: ${reply}` : text;
 }
 
-function _reportSubject(formData, generatedReport) {
+function _reportSubject(formData, reportId) {
   const severity = formData.severity?.label || "Unknown";
-  return `[${_extractReportId(generatedReport)}] ${severity} - ${formData.category} Bug Report`;
-}
-
-function _extractReportId(generatedReport) {
-  const match = generatedReport.match(/Report ID: (BUG-[A-Z0-9]+)/);
-  return match ? match[1] : "BUG-UNKNOWN";
+  return emailSubject(
+    `[${reportId}] ${severity} - ${formData.category} Bug Report`,
+  );
 }
 
 // DIAMOND LEVEL: Auto-detect current module using smart context tracking.
@@ -754,28 +756,14 @@ function BugSquasherStep3Review({
   onOpenRoadmap,
   onClose,
 }) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4">
       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-        Your report is ready. This is the full text that will go in your email,
-        including the technical details you chose. Go back a step to change what
-        is included.
+        {t("feedbackEmail", "reportIntro")}
       </p>
 
-      <div>
-        <label
-          htmlFor="bug-squasher-email-text"
-          className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
-        >
-          Full text of your email
-        </label>
-        <textarea
-          id="bug-squasher-email-text"
-          readOnly
-          value={generatedReport}
-          className="w-full h-72 px-4 py-3 border border-gray-400 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-mono text-xs resize-none"
-        />
-      </div>
+      <EmailPreview subject={subject} body={generatedReport} />
 
       <FeedbackEmailActions
         subject={subject}
@@ -791,6 +779,9 @@ function BugSquasherStep3Review({
 function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   const [step, setStep] = useState(1);
   const [generatedReport, setGeneratedReport] = useState("");
+  // One ID for this dialog: going back to edit and preparing the email again
+  // keeps the ID, so the email and My Tickets always name the same report.
+  const [reportId] = useState(generateReportId);
 
   // Form state
   const [formData, setFormData] = useState(() => _initialFormData(appState));
@@ -805,19 +796,15 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
   };
 
   const handleGenerateReport = () => {
-    setGeneratedReport(_buildBugReport(formData, appState));
+    setGeneratedReport(_buildBugReport(formData, appState, reportId));
     setStep(3);
   };
 
-  const savedLocally = useRef(false);
+  // Saved again on every open, under the same ID, so My Tickets holds the
+  // version the email was opened with after a trip back to edit.
   const handleOpenEmail = () => {
-    if (!formData.saveToMyTickets || savedLocally.current) return;
-    savedLocally.current = true;
-    _saveBugReportLocally(
-      _extractReportId(generatedReport),
-      formData,
-      appState,
-    );
+    if (!formData.saveToMyTickets) return;
+    _saveBugReportLocally(reportId, formData, appState);
   };
 
   const { canProceedCurrentStep, backButtonHandler, backButtonLabel } =
@@ -861,7 +848,7 @@ function BugSquasher({ onClose, appState = {}, onOpenRoadmap }) {
       {step === 3 && (
         <BugSquasherStep3Review
           generatedReport={generatedReport}
-          subject={_reportSubject(formData, generatedReport)}
+          subject={_reportSubject(formData, reportId)}
           onOpenEmail={handleOpenEmail}
           onOpenRoadmap={onOpenRoadmap}
           onClose={onClose}

@@ -179,7 +179,7 @@ const ContactUsForm = ({ formData, handleChange, t }) => (
       subject={formData.subject.trim() || DEFAULT_SUBJECT}
       body={buildContactBody(formData)}
       disabled={formData.message.trim() === ""}
-      disabledHint="Write your message above to open the email."
+      disabledHint={t("feedbackEmail", "hintContact")}
     />
   </div>
 );

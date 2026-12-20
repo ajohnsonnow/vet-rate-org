@@ -10,7 +10,7 @@
  * Built by a fellow veteran. "Your ideas make us stronger."
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { getSystemInfo } from "../utils/bugReportUtils";
 import {
@@ -21,6 +21,8 @@ import {
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import EmailPreview from "./common/EmailPreview";
+import { emailSubject, wellFormed } from "../utils/feedbackEmail";
 import { scrubText } from "../utils/piiScrubber";
 
 // Feature request categories - keys for translation
@@ -168,7 +170,7 @@ function _formatFeatureRequest(formData, featureId, t) {
     "Additional context:",
     formData.additionalContext || t("common", "none"),
   ];
-  const text = scrubText(lines.join("\n"));
+  const text = scrubText(wellFormed(lines.join("\n")));
   // The reply address is typed on purpose so the developer can answer, so it
   // is added after the scrub that would otherwise remove it.
   const reply = formData.veteranEmail.trim();
@@ -180,8 +182,9 @@ function _requestSubject(formData, featureId, t) {
   if (formData.priority) {
     parts.push(t("featureRequest", `priority${formData.priority}Label`), "-");
   }
-  parts.push(formData.title.trim());
-  return parts.join(" ");
+  // The title is the veteran's own words, so it is scrubbed like the text.
+  parts.push(scrubText(formData.title.trim()));
+  return emailSubject(parts.join(" "));
 }
 
 function _computeFeatureRequestDerivedState(step, formData, emailError, t) {
@@ -804,6 +807,7 @@ function FeatureRequestRoadmapCta({ onClose, onOpenRoadmap }) {
 }
 
 function FeatureRequestReviewView({
+  t,
   generatedReport,
   subject,
   onOpenEmail,
@@ -813,24 +817,10 @@ function FeatureRequestReviewView({
   return (
     <>
       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-        Your request is ready. The text below is exactly what will go in the
-        email.
+        {t("feedbackEmail", "requestIntro")}
       </p>
 
-      <div>
-        <label
-          htmlFor="feature-request-email-text"
-          className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
-        >
-          Full text of your email
-        </label>
-        <textarea
-          id="feature-request-email-text"
-          readOnly
-          value={generatedReport}
-          className="w-full h-72 px-4 py-3 border border-gray-400 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-mono text-xs resize-none"
-        />
-      </div>
+      <EmailPreview subject={subject} body={generatedReport} />
 
       <FeedbackEmailActions
         subject={subject}
@@ -848,6 +838,7 @@ function FeatureRequestReviewView({
 
 function FeatureRequestStep3({
   step,
+  t,
   generatedReport,
   subject,
   onOpenEmail,
@@ -858,6 +849,7 @@ function FeatureRequestStep3({
   return (
     <div className="space-y-4">
       <FeatureRequestReviewView
+        t={t}
         generatedReport={generatedReport}
         subject={subject}
         onOpenEmail={onOpenEmail}
@@ -929,6 +921,7 @@ function FeatureRequestModal({ s }) {
 
       <FeatureRequestStep3
         step={step}
+        t={t}
         generatedReport={generatedReport}
         subject={subject}
         onOpenEmail={handleOpenEmail}
@@ -975,10 +968,10 @@ function FeatureRequest({ onClose, appState = {}, onOpenRoadmap }) {
     setStep(3);
   };
 
-  const savedLocally = useRef(false);
+  // Saved again on every open, under the same ID, so My Tickets holds the
+  // version the email was opened with after a trip back to edit.
   const handleOpenEmail = () => {
-    if (!formData.saveToMyTickets || savedLocally.current) return;
-    savedLocally.current = true;
+    if (!formData.saveToMyTickets) return;
     _saveFeatureRequestLocally(featureId, formData);
   };
 

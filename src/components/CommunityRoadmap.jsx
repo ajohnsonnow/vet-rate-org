@@ -17,6 +17,7 @@ import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import changelogData from "../data/changelog.json";
 import { SQUASHED_BUGS } from "../data/squashedBugs";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
+import { useLanguage } from "../contexts/LanguageContext";
 
 // ============================================
 // CONFIGURATION
@@ -30,8 +31,8 @@ const STORAGE_KEY_SUBMISSIONS = "vetrate_roadmap_submissions";
 const ROADMAP_COLUMNS = [
   {
     id: "requested",
-    title: "💡 Community Requests",
-    subtitle: "Your ideas for improvement",
+    title: "💡 Ideas saved on this device",
+    subtitle: "Ideas you wrote here earlier. New ideas go by email.",
     color: "purple",
     bgColor: "bg-purple-50 dark:bg-purple-900/20",
     borderColor: "border-purple-300 dark:border-purple-700",
@@ -518,6 +519,7 @@ const buildIdeaEmail = ({ title, description, category }) => ({
 });
 
 const SubmitFeatureForm = ({ onCancel }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -552,7 +554,7 @@ const SubmitFeatureForm = ({ onCancel }) => {
           subject={email.subject}
           body={email.body}
           disabled={!ready}
-          disabledHint="Add a title (5 or more characters) and a description (20 or more characters) to open the email."
+          disabledHint={t("feedbackEmail", "hintIdea")}
         />
         <button
           type="button"
@@ -627,7 +629,13 @@ function useCommunityRoadmapState() {
         localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || "[]",
       );
       if (savedSubmissions.length > 0) {
-        setRoadmapItems((prev) => [...prev, ...savedSubmissions]);
+        // Loading can run twice (a remount), so an idea is added once by ID.
+        setRoadmapItems((prev) => [
+          ...prev,
+          ...savedSubmissions.filter(
+            (saved) => !prev.some((item) => item.id === saved.id),
+          ),
+        ]);
       }
     } catch (error) {
       console.error("Error loading roadmap data:", error);
@@ -858,78 +866,80 @@ const RoadmapActionBar = ({
   </div>
 );
 
+// Ideas can no longer be added here, so the column of ideas written on this
+// device earlier only shows while there is one; none are ever deleted.
 const RoadmapKanbanBoard = ({
   getItemsForColumn,
   handleVote,
   userVotes,
-  setShowSubmitForm,
-}) => (
-  <div className="flex-1 overflow-y-auto p-6">
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-      {ROADMAP_COLUMNS.map((column) => {
-        const items = getItemsForColumn(column.id);
+  hasSavedIdeas,
+}) => {
+  const columns = ROADMAP_COLUMNS.filter(
+    (column) => column.id !== "requested" || hasSavedIdeas,
+  );
+  const wide = hasSavedIdeas ? "xl:grid-cols-5" : "xl:grid-cols-4";
+  return (
+    <div className="flex-1 overflow-y-auto p-6">
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${wide} gap-4`}
+      >
+        {columns.map((column) => {
+          const items = getItemsForColumn(column.id);
 
-        return (
-          <div
-            key={column.id}
-            className={`
+          return (
+            <div
+              key={column.id}
+              className={`
                         rounded-xl ${column.bgColor} border ${column.borderColor}
                         flex flex-col max-h-[600px]
                       `}
-          >
-            {/* Column Header */}
-            <div
-              className={`${column.headerBg} rounded-t-xl px-4 py-3 border-b ${column.borderColor}`}
             >
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-900 dark:text-white text-sm">
-                  {column.title}
-                </h3>
-                <span className="bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full font-medium">
-                  {items.length}
-                </span>
-              </div>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                {column.subtitle}
-              </p>
-            </div>
-
-            {/* Column Items - Scrollable */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
-              {items.length === 0 ? (
-                <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
-                  {column.id === "requested" ? (
-                    <div>
-                      <p className="mb-2">No community requests yet.</p>
-                      <button
-                        onClick={() => setShowSubmitForm(true)}
-                        className="text-purple-600 dark:text-purple-400 font-medium hover:underline"
-                      >
-                        Be the first! →
-                      </button>
-                    </div>
-                  ) : (
-                    <p>Nothing here yet</p>
-                  )}
+              {/* Column Header */}
+              <div
+                className={`${column.headerBg} rounded-t-xl px-4 py-3 border-b ${column.borderColor}`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-gray-900 dark:text-white text-sm">
+                    {column.title}
+                  </h3>
+                  <span className="bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs px-2 py-0.5 rounded-full font-medium">
+                    {items.length}
+                  </span>
                 </div>
-              ) : (
-                items.map((item) => (
-                  <RoadmapCard
-                    key={item.id}
-                    item={item}
-                    onVote={handleVote}
-                    hasVoted={userVotes.includes(item.id)}
-                    isSubmitting={false}
-                  />
-                ))
-              )}
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                  {column.subtitle}
+                </p>
+              </div>
+
+              {/* Column Items - Scrollable */}
+              <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                {items.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
+                    {column.id === "requested" ? (
+                      <p>No earlier ideas saved on this device.</p>
+                    ) : (
+                      <p>Nothing here yet</p>
+                    )}
+                  </div>
+                ) : (
+                  items.map((item) => (
+                    <RoadmapCard
+                      key={item.id}
+                      item={item}
+                      onVote={handleVote}
+                      hasVoted={userVotes.includes(item.id)}
+                      isSubmitting={false}
+                    />
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 function CommunityRoadmap({ onClose }) {
   const {
@@ -985,7 +995,7 @@ function CommunityRoadmap({ onClose }) {
           getItemsForColumn={getItemsForColumn}
           handleVote={handleVote}
           userVotes={userVotes}
-          setShowSubmitForm={setShowSubmitForm}
+          hasSavedIdeas={roadmapItems.some((i) => i.status === "requested")}
         />
       )}
     </ResponsiveModal>
