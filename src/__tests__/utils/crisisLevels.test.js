@@ -547,6 +547,27 @@ describe("what the levels mean to callers", () => {
     expect([shouldBlock, crisisDetected]).toEqual([false, true]);
   });
 
+  it.each([
+    "I have planned to kill myself",
+    "I've planned to end my life",
+    "I have already planned to kill myself",
+    "I have been planning to kill myself",
+    "I have considered ending my life",
+    "I have always wanted to die",
+    "I have even threatened to kill myself",
+    "my brother has planned to kill himself and I have nearly planned to kill myself",
+  ])("a plan made and still held opens the page: %s", (text) =>
+    expect(detectCrisisLanguage(text).level).toBe("page"),
+  );
+
+  it.each([
+    "I had planned to kill myself in Guam in 2005",
+    "I planned to kill myself back in 2005",
+    "my brother has tried to kill himself",
+  ])("a plan that is over keeps the card: %s", (text) =>
+    expect(detectCrisisLanguage(text).level).toBe("card"),
+  );
+
   it("never hands back what was typed", () => {
     const result = detectCrisisLanguage(
       "Pat Example wants me to say I want to die",

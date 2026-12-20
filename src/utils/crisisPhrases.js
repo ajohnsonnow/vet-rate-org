@@ -293,12 +293,15 @@ const NOT_PAST = `${KIN}|i|and|but|so|because|now|want|wants|need|needs|am|is|ar
 const TIED_ON = `${wordBut(NOT_PAST)}{0,6} (?:to|of|about|from|with)`;
 const SAME_STATEMENT = `(?:(?: (?:${CARRIES_PAST})\\b){0,6}|${TIED_ON}) ?$`;
 
+// "I have planned to" says the plan still stands.
+const NOT_HAVE = `(?<!\\bhave(?: (?:just|already|always|also|even|often|now|still|since|sometimes|once|long|only|[a-z]+ly)){0,2} )`;
+
 const PAST = combine([
-  `(?<!have )(?<!have (?:just|always|really) )\\bwanted${SAME_STATEMENT}`,
-  `\\b(?:tried|attempted|used(?= to\\b)|planned|threatened|considered|almost|nearly|made me|told me to|did not)${SAME_STATEMENT}`,
+  `${NOT_HAVE}\\bwanted${SAME_STATEMENT}`,
+  `${NOT_HAVE}\\b(?:tried|attempted|used(?= to\\b)|planned|threatened|considered|almost|nearly|made me|told me to|did not)${SAME_STATEMENT}`,
   `\\b(?:was|were) (?:going|thinking|about|ready|planning|trying|considering|tempted)${SAME_STATEMENT}`,
-  `\\b(?:thought about|thought of|felt like|had (?:[a-z]+ )?thoughts (?:of|about))${SAME_STATEMENT}`,
-  `\\bhad (?:a |the )?(?:plans?|urges?|planned|tried|thought|attempted|no)${SAME_STATEMENT}`,
+  `${NOT_HAVE}\\b(?:thought about|thought of|felt like|had (?:[a-z]+ )?thoughts (?:of|about))${SAME_STATEMENT}`,
+  `${NOT_HAVE}\\bhad (?:a |the )?(?:plans?|urges?|planned|tried|thought|attempted|no)${SAME_STATEMENT}`,
 ]);
 // On its own, "was" or "had" in front of a phrase says little: it takes a date
 // or a place in the past to make it history.
@@ -1026,6 +1029,9 @@ function readSentences(text) {
   return { page, card, danger };
 }
 
+// Symbols that NFKC turns into letters or digits joined to the word beside them.
+const BECOMES_LETTERS = /[\p{No}\p{Lm}\u2120\u2122]/gu;
+
 /**
  * @param {string} text
  * @returns {{level: "page"|"card"|null, severity: string|null,
@@ -1035,7 +1041,13 @@ function readSentences(text) {
 export function readEnglish(text) {
   const lines = text.replace(/\r\n?/g, "\n");
   const readings = [
-    ...new Set([lines, acrossLines(lines), acrossBlankLines(lines)]),
+    ...new Set(
+      [lines, lines.replace(BECOMES_LETTERS, " ")].flatMap((typed) => [
+        typed,
+        acrossLines(typed),
+        acrossBlankLines(typed),
+      ]),
+    ),
   ].map(readSentences);
 
   const best =
