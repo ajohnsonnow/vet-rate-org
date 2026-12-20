@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { getPactActData } from "../services/knowledgeQuery";
+import { formatWindow } from "../utils/pactActWindows";
 
 const pactActData = getPactActData();
 
@@ -230,6 +231,19 @@ function PACTActServiceRequirementLinks({ vaUrl, registryUrl }) {
 }
 
 /**
+ * PACTActLocationItem - One qualifying location with VA's date window
+ */
+function PACTActLocationItem({ loc }) {
+  return (
+    <li>
+      <span className="font-medium">{loc.name}</span>
+      {": "}
+      {formatWindow(loc)}
+    </li>
+  );
+}
+
+/**
  * PACTActServiceRequirement - Qualifying service details for one exposure
  */
 function PACTActServiceRequirement({ expKey, expData, details }) {
@@ -246,26 +260,34 @@ function PACTActServiceRequirement({ expKey, expData, details }) {
       {expData.serviceRequirements?.locations && (
         <div className="mb-2">
           <span className="text-sm font-medium text-gray-700">
-            Qualifying Locations:
+            Qualifying Locations and Dates:
           </span>
           <ul className="text-sm text-gray-600 ml-4 mt-1 list-disc">
             {expData.serviceRequirements.locations.slice(0, 5).map((loc) => (
-              <li key={loc}>{loc}</li>
+              <PACTActLocationItem key={loc.name} loc={loc} />
             ))}
-            {expData.serviceRequirements.locations.length > 5 && (
-              <li className="text-gray-500">...and more</li>
-            )}
           </ul>
+          {expData.serviceRequirements.locations.length > 5 && (
+            <details className="ml-4 mt-1 text-sm text-gray-600">
+              <summary className="cursor-pointer text-blue-700">
+                Show {expData.serviceRequirements.locations.length - 5} more
+                locations
+              </summary>
+              <ul className="ml-4 mt-1 list-disc">
+                {expData.serviceRequirements.locations.slice(5).map((loc) => (
+                  <PACTActLocationItem key={loc.name} loc={loc} />
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 
-      {expData.serviceRequirements?.dateRange && (
+      {expData.serviceRequirements?.minimumService && (
         <div className="text-sm">
-          <span className="font-medium text-gray-700">Service Dates: </span>
+          <span className="font-medium text-gray-700">Minimum Service: </span>
           <span className="text-gray-600">
-            {typeof expData.serviceRequirements.dateRange === "string"
-              ? expData.serviceRequirements.dateRange
-              : "Various - see VA.gov for details"}
+            {expData.serviceRequirements.minimumService}
           </span>
         </div>
       )}

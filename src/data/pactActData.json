@@ -17,17 +17,143 @@
     "burnPit": {
       "name": "Burn Pit & Airborne Hazards",
       "description": "Exposure to smoke and fumes from open burn pits, sand, dust, particulate matter, and other airborne hazards during service in Iraq, Afghanistan, and other locations.",
-      "statute": "PACT Act (2022)",
+      "statute": "38 USC 1119 and 38 CFR 3.320 (PACT Act, 2022)",
       "serviceRequirements": {
         "locations": [
-          "Iraq",
-          "Afghanistan",
-          "Southwest Asia Theater of Operations",
-          "Gulf War Theater of Operations",
-          "Other qualifying locations as defined by VA"
+          {
+            "name": "Bahrain",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Iraq",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Kuwait",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Oman",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Qatar",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Saudi Arabia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "United Arab Emirates",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Neutral zone between Iraq and Saudi Arabia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Aden",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Oman",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Persian Gulf",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Arabian Sea",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Red Sea",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Somalia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Afghanistan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Djibouti",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Syria",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Uzbekistan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Egypt",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Jordan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Lebanon",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Yemen",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          }
         ],
-        "dateRange": "On or after August 2, 1990",
-        "minimumService": "Any length of time in qualifying location"
+        "minimumService": "Any length of time in a qualifying location"
       },
       "airborneHazards": [
         "Smoke and fumes from open burn pits",
@@ -49,26 +175,65 @@
     "agentOrange": {
       "name": "Agent Orange / Herbicide Exposure",
       "description": "Exposure to herbicides including Agent Orange during service in Vietnam, Thailand, Korean DMZ, and other qualifying locations.",
-      "statute": "38 USC 1116, PACT Act (2022)",
+      "statute": "38 CFR 3.307(a)(6), 38 USC 1116 and 1116A (PACT Act, 2022)",
       "serviceRequirements": {
         "locations": [
-          "Republic of Vietnam",
-          "Inland waterways of Vietnam",
-          "Korean Demilitarized Zone (DMZ)",
-          "Thailand (any U.S. or Royal Thai military base)",
-          "Laos",
-          "Cambodia (Mimot or Krek, Kampong Cham Province)",
-          "Guam or American Samoa",
-          "Johnston Atoll",
-          "C-123 Aircraft exposure"
+          {
+            "name": "Vietnam",
+            "description": "Republic of Vietnam, including its inland waterways",
+            "start": "1962-01-09",
+            "end": "1975-05-07"
+          },
+          {
+            "name": "Vietnam coastal waters (Blue Water Navy)",
+            "description": "Aboard a vessel within 12 nautical miles of the coast, as set out in Public Law 116-23 (38 USC 1116A)",
+            "start": "1962-01-09",
+            "end": "1975-05-07"
+          },
+          {
+            "name": "Korean DMZ",
+            "description": "A unit that operated in or near the Korean Demilitarized Zone",
+            "start": "1967-09-01",
+            "end": "1971-08-31"
+          },
+          {
+            "name": "Thailand",
+            "description": "Any U.S. or Royal Thai base, wherever you were on the base and whatever your job",
+            "start": "1962-01-09",
+            "end": "1976-06-30"
+          },
+          {
+            "name": "Laos",
+            "description": "Service in Laos",
+            "start": "1965-12-01",
+            "end": "1969-09-30"
+          },
+          {
+            "name": "Cambodia",
+            "description": "Mimot or Krek, Kampong Cham Province",
+            "start": "1969-04-16",
+            "end": "1969-04-30"
+          },
+          {
+            "name": "Guam or American Samoa",
+            "description": "In Guam or American Samoa, or in their territorial waters",
+            "start": "1962-01-09",
+            "end": "1980-07-31"
+          },
+          {
+            "name": "Johnston Atoll",
+            "description": "On Johnston Atoll or on a ship that called at Johnston Atoll",
+            "start": "1972-01-01",
+            "end": "1977-09-30"
+          },
+          {
+            "name": "C-123 aircraft",
+            "description": "Air Force or Air Force Reserve service in which you regularly and repeatedly operated, maintained, or served onboard C-123 aircraft known to have been used to spray an herbicide agent during the Vietnam era",
+            "start": null,
+            "end": null
+          }
         ],
-        "dateRange": {
-          "vietnam": "January 9, 1962 - May 7, 1975",
-          "korea": "September 1, 1967 - August 31, 1971",
-          "thailand": "January 9, 1962 - June 30, 1976",
-          "guam": "January 9, 1962 - July 31, 1980"
-        },
-        "minimumService": "Any length of time in qualifying location"
+        "minimumService": "Any length of time in a qualifying location"
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/agent-orange/"
     },
@@ -82,6 +247,38 @@
           "Nuclear weapons testing",
           "Gaseous diffusion plant service",
           "Other radiation-risk activities"
+        ],
+        "locations": [
+          {
+            "name": "Hiroshima/Nagasaki",
+            "description": "Occupation of Japan after WWII",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Nevada Test Site",
+            "description": "Atmospheric nuclear testing",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Pacific Proving Grounds",
+            "description": "Marshall Islands testing",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Enewetak Atoll",
+            "description": "Cleanup operations",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Various Nuclear Facilities",
+            "description": "Certain DOE facilities, longshore workers loading nuclear materials",
+            "start": null,
+            "end": null
+          }
         ]
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/ionizing-radiation/"
@@ -89,10 +286,22 @@
     "campLejeune": {
       "name": "Camp Lejeune Water Contamination",
       "description": "Exposure to contaminated drinking water at Camp Lejeune or MCAS New River, North Carolina.",
-      "statute": "38 USC 1118, Camp Lejeune Justice Act (2022)",
+      "statute": "38 CFR 3.307(a)(7) and 3.309(f)",
       "serviceRequirements": {
-        "location": "Camp Lejeune or MCAS New River, North Carolina",
-        "dateRange": "August 1, 1953 - December 31, 1987",
+        "locations": [
+          {
+            "name": "Camp Lejeune, NC",
+            "description": "Camp Lejeune, North Carolina",
+            "start": "1953-08-01",
+            "end": "1987-12-31"
+          },
+          {
+            "name": "MCAS New River, NC",
+            "description": "Marine Corps Air Station New River, North Carolina",
+            "start": "1953-08-01",
+            "end": "1987-12-31"
+          }
+        ],
         "minimumService": "At least 30 days (cumulative)"
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/camp-lejeune-water-contamination/"
@@ -102,8 +311,80 @@
       "description": "Undiagnosed illnesses and medically unexplained chronic multi-symptom illnesses in Gulf War Veterans.",
       "statute": "38 USC 1117",
       "serviceRequirements": {
-        "locations": ["Southwest Asia Theater of Operations", "Afghanistan"],
-        "dateRange": "On or after August 2, 1990"
+        "locations": [
+          {
+            "name": "Iraq",
+            "description": "All areas including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Kuwait",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Saudi Arabia",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Bahrain",
+            "description": "Including waters and airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Qatar",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "United Arab Emirates",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Oman",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Persian Gulf",
+            "description": "Waters of the Persian Gulf",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Aden",
+            "description": "Waters of the Gulf of Aden",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Oman",
+            "description": "Waters of the Gulf of Oman",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Red Sea",
+            "description": "Waters of the Red Sea",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Arabian Sea",
+            "description": "Waters of the Arabian Sea",
+            "start": "1990-08-02",
+            "end": null
+          }
+        ]
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/gulf-war-illness-southwest-asia/"
     }
@@ -583,7 +864,7 @@
       "pactAct": true,
       "exposures": ["burnPit"],
       "conditions": ["Chronic Sinusitis"],
-      "claimTip": "If you served in Iraq, Afghanistan, or other burn pit locations after August 2, 1990, chronic sinusitis is now a presumptive condition under the PACT Act."
+      "claimTip": "If you served in a burn pit location during VA's dates (from August 2, 1990 for Iraq, Kuwait and the other Gulf locations; from September 11, 2001 for Afghanistan and the others), chronic sinusitis is now a presumptive condition under the PACT Act."
     },
     "6511": {
       "pactAct": true,
