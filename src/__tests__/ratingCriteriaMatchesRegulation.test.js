@@ -12,6 +12,7 @@ import {
   GROUP_ENTRIES,
 } from "../../scripts/rating-criteria/exceptions.mjs";
 import disabilityData from "../data/disabilityData.json";
+import { searchDisabilityData } from "../utils/searchUtils";
 
 // Veterans plan claims around these percentages. Every entry must say what the
 // bundled 38 CFR Part 4 says. `node scripts/rating-criteria/check.mjs <code>`
@@ -86,5 +87,28 @@ describe("links between conditions use codes that exist", () => {
           .map((t) => `${word}: ${t}`),
     );
     expect(broken).toEqual([]);
+  });
+});
+
+describe("common names and old codes lead to the current code", () => {
+  it.each([
+    ["heart failure", "7020"],
+    ["PAD", "7114"],
+    ["Meniere's disease", "6205"],
+    ["vertigo", "6204"],
+    ["hearing loss", "6100"],
+    ["type 2 diabetes", "7913"],
+    ["Bell's palsy", "8207"],
+    ["chronic kidney disease", "7502"],
+    ["vision loss", "6066"],
+    ["iritis", "6000"],
+    ["flat feet", "5276"],
+    ["kidney stones", "7508"],
+    ["6266", "6204"],
+    ["6268", "6205"],
+    ["6079", "6066"],
+  ])("%s -> %s", (term, code) => {
+    const [first] = searchDisabilityData(term, disabilityData);
+    expect(first.diagnosticCode).toBe(code);
   });
 });

@@ -16,16 +16,13 @@
       "documentationRequirements": "Documentation must include: clinical evidence of bone infection, radiographic confirmation, laboratory findings (blood cultures, bone biopsy results), treatment history, functional impairment, and any associated systemic symptoms such as fever or malaise.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
-          "name": "Limited Range of Motion",
-          "diagnosticCode": "5019"
+          "name": "Limited Range of Motion"
         },
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         }
       ],
       "ratingCriteria": {
@@ -96,8 +93,7 @@
       "documentationRequirements": "Documentation must include: positive rheumatoid factor or anti-CCP antibody, clinical evidence of active inflammation in 2 or more joints, morning stiffness duration, functional limitations with activities of daily living, treatment response (DMARDs, biologics), and any complications.",
       "relatedSecondaryConditions": [
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
           "name": "Carpal Tunnel Syndrome",
@@ -152,16 +148,14 @@
       "documentationRequirements": "Documentation must include: radiographic evidence (X-rays showing osteophytes, narrowed joint space, sclerosis), clinical findings of joint pain and stiffness, functional limitations, range of motion measurements, and current treatment (physical therapy, medications, or injections).",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
           "name": "Bursitis",
           "diagnosticCode": "5019"
         },
         {
-          "name": "Limited Range of Motion",
-          "diagnosticCode": "5201"
+          "name": "Limited Range of Motion"
         },
         {
           "name": "Adjacent Joint Arthritis",
@@ -352,12 +346,10 @@
       "documentationRequirements": "Documentation must establish nexus between the arthritis and the original traumatic injury, including radiographic evidence of post-traumatic changes, clinical history of the injury, functional impairment specific to the affected joint, and range of motion limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
-          "name": "Limited Range of Motion",
-          "diagnosticCode": "5019"
+          "name": "Limited Range of Motion"
         },
         {
           "name": "Adjacent Joint Arthritis",
@@ -3624,8 +3616,7 @@
           "diagnosticCode": "5238"
         },
         {
-          "name": "Myelopathy",
-          "diagnosticCode": "8005"
+          "name": "Myelopathy"
         }
       ],
       "ratingCriteria": {
@@ -3740,8 +3731,7 @@
           "diagnosticCode": "8520"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         }
       ],
       "ratingCriteria": {
@@ -3864,19 +3854,16 @@
       "relatedSecondaryConditions": [
         {
           "name": "Uveitis",
-          "diagnosticCode": "6004"
+          "diagnosticCode": "6000"
         },
         {
-          "name": "Enthesopathy",
-          "diagnosticCode": "5024"
+          "name": "Enthesopathy"
         },
         {
-          "name": "Restrictive Lung Disease",
-          "diagnosticCode": "6604"
+          "name": "Restrictive Lung Disease"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         }
       ],
       "ratingCriteria": {
@@ -4016,12 +4003,10 @@
           "diagnosticCode": "8520"
         },
         {
-          "name": "Neurogenic Claudication",
-          "diagnosticCode": "8520"
+          "name": "Neurogenic Claudication"
         },
         {
-          "name": "Myelopathy",
-          "diagnosticCode": "8005"
+          "name": "Myelopathy"
         }
       ],
       "ratingCriteria": {
@@ -4706,13 +4691,22 @@
       "id": 148,
       "diagnosticCode": "5276",
       "conditionName": "Flatfoot, acquired",
-      "aliases": ["flatfoot, acquired", "flatfoot acquired"],
+      "aliases": [
+        "flatfoot, acquired",
+        "flatfoot acquired",
+        "flat feet",
+        "pes planus",
+        "fallen arches"
+      ],
       "searchTerms": [
         "musculoskeletal",
         "flatfoot",
         "acquired",
         "5276",
-        "flatfoot, acquired"
+        "flatfoot, acquired",
+        "flat feet",
+        "pes planus",
+        "fallen arches"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -6303,7 +6297,7 @@
       "relatedSecondaryConditions": [
         {
           "name": "Vision Loss",
-          "diagnosticCode": "6061"
+          "diagnosticCode": "6066"
         },
         {
           "name": "Visual Field Defects",
@@ -6311,7 +6305,7 @@
         },
         {
           "name": "Optic Neuropathy",
-          "diagnosticCode": "6004"
+          "diagnosticCode": "6026"
         }
       ],
       "ratingCriteria": {
@@ -6350,7 +6344,7 @@
       "relatedSecondaryConditions": [
         {
           "name": "Vision Loss",
-          "diagnosticCode": "6061"
+          "diagnosticCode": "6066"
         },
         {
           "name": "Visual Field Defects",
@@ -6358,7 +6352,7 @@
         },
         {
           "name": "Optic Neuropathy",
-          "diagnosticCode": "6004"
+          "diagnosticCode": "6026"
         }
       ],
       "ratingCriteria": {
@@ -6760,11 +6754,10 @@
       "relatedSecondaryConditions": [
         {
           "name": "Vision Impairment",
-          "diagnosticCode": "6061"
+          "diagnosticCode": "6066"
         },
         {
-          "name": "Photophobia",
-          "diagnosticCode": "6060"
+          "name": "Photophobia"
         }
       ],
       "ratingCriteria": {
@@ -7527,20 +7520,17 @@
       "documentationRequirements": "Documentation must include: ENT or neurology evaluation, vestibular testing (VNG, ENG), frequency and duration of episodes, triggers, functional limitations, fall risk, and treatment response.",
       "relatedSecondaryConditions": [
         {
-          "name": "Fall Risk",
-          "diagnosticCode": "5270"
+          "name": "Fall Risk"
         },
         {
           "name": "Anxiety Disorder",
           "diagnosticCode": "9400"
         },
         {
-          "name": "Nausea",
-          "diagnosticCode": "7319"
+          "name": "Nausea"
         },
         {
-          "name": "Functional Limitations",
-          "diagnosticCode": "5270"
+          "name": "Functional Limitations"
         }
       ],
       "ratingCriteria": {
@@ -7595,8 +7585,7 @@
           "diagnosticCode": "9400"
         },
         {
-          "name": "Nausea",
-          "diagnosticCode": "7319"
+          "name": "Nausea"
         }
       ],
       "ratingCriteria": {
@@ -7767,16 +7756,14 @@
           "diagnosticCode": "6100"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
           "name": "Anxiety Disorder",
           "diagnosticCode": "9400"
         },
         {
-          "name": "Concentration Difficulties",
-          "diagnosticCode": "9326"
+          "name": "Concentration Difficulties"
         }
       ],
       "ratingCriteria": {
@@ -8739,16 +8726,14 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
           "name": "Cognitive Dysfunction",
           "diagnosticCode": "9326"
         },
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         }
       ],
       "ratingCriteria": {
@@ -9197,8 +9182,7 @@
           "diagnosticCode": "6510"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         }
       ],
       "ratingCriteria": {
@@ -9338,7 +9322,7 @@
         },
         {
           "name": "GERD",
-          "diagnosticCode": "7346"
+          "diagnosticCode": "7206"
         },
         {
           "name": "Anxiety Disorder",
@@ -9403,11 +9387,10 @@
       "relatedSecondaryConditions": [
         {
           "name": "Pulmonary Hypertension",
-          "diagnosticCode": "7002"
+          "diagnosticCode": "6817"
         },
         {
-          "name": "Congestive Heart Failure",
-          "diagnosticCode": "7002"
+          "name": "Congestive Heart Failure"
         },
         {
           "name": "Sleep Apnea",
@@ -9737,8 +9720,7 @@
           "diagnosticCode": "6600"
         },
         {
-          "name": "Restrictive Lung Disease",
-          "diagnosticCode": "6604"
+          "name": "Restrictive Lung Disease"
         }
       ],
       "ratingCriteria": {
@@ -10638,7 +10620,7 @@
       "relatedSecondaryConditions": [
         {
           "name": "Hypertension",
-          "diagnosticCode": "7005"
+          "diagnosticCode": "7101"
         },
         {
           "name": "Ischemic Heart Disease",
@@ -10649,8 +10631,7 @@
           "diagnosticCode": "8007"
         },
         {
-          "name": "Hypersomnia",
-          "diagnosticCode": "8108"
+          "name": "Hypersomnia"
         },
         {
           "name": "Cognitive Impairment",
@@ -10808,11 +10789,10 @@
       "relatedSecondaryConditions": [
         {
           "name": "Aortic Regurgitation",
-          "diagnosticCode": "7006"
+          "diagnosticCode": "7000"
         },
         {
-          "name": "Congestive Heart Failure",
-          "diagnosticCode": "7002"
+          "name": "Congestive Heart Failure"
         },
         {
           "name": "Cardiac Arrhythmia",
@@ -10869,8 +10849,7 @@
           "diagnosticCode": "7101"
         },
         {
-          "name": "Congestive Heart Failure",
-          "diagnosticCode": "7002"
+          "name": "Congestive Heart Failure"
         },
         {
           "name": "Cerebrovascular Accident (Stroke)",
@@ -11068,12 +11047,10 @@
           "diagnosticCode": "8007"
         },
         {
-          "name": "Congestive Heart Failure",
-          "diagnosticCode": "7002"
+          "name": "Congestive Heart Failure"
         },
         {
-          "name": "Chronic Fatigue",
-          "diagnosticCode": "6354"
+          "name": "Chronic Fatigue"
         }
       ],
       "ratingCriteria": {
@@ -11303,8 +11280,7 @@
       "documentationRequirements": "Documentation must include: echocardiogram showing ejection fraction, NYHA classification, symptoms (dyspnea, edema, fatigue), exercise tolerance, current medications, hospitalizations, and functional limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Peripheral Edema",
-          "diagnosticCode": "7120"
+          "name": "Peripheral Edema"
         },
         {
           "name": "Pulmonary Hypertension",
@@ -11537,16 +11513,13 @@
       "documentationRequirements": "Documentation must include: ankle-brachial index (ABI), vascular imaging (angiography, duplex ultrasound), claudication distance, rest pain, tissue loss, treatment history (medications, angioplasty, bypass), and functional limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Amputation",
-          "diagnosticCode": "5170"
+          "name": "Amputation"
         },
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
-          "name": "Limited Mobility",
-          "diagnosticCode": "5270"
+          "name": "Limited Mobility"
         }
       ],
       "ratingCriteria": {
@@ -12091,16 +12064,14 @@
           "diagnosticCode": "7346"
         },
         {
-          "name": "Chronic Cough",
-          "diagnosticCode": "6600"
+          "name": "Chronic Cough"
         },
         {
           "name": "Asthma (GERD-triggered)",
           "diagnosticCode": "6602"
         },
         {
-          "name": "Sleep Disturbance",
-          "diagnosticCode": "6847"
+          "name": "Sleep Disturbance"
         }
       ],
       "ratingCriteria": {
@@ -12237,15 +12208,13 @@
       "relatedSecondaryConditions": [
         {
           "name": "Gastroesophageal Reflux Disease",
-          "diagnosticCode": "7346"
+          "diagnosticCode": "7206"
         },
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
-          "name": "Weight Loss",
-          "diagnosticCode": "7399"
+          "name": "Weight Loss"
         }
       ],
       "ratingCriteria": {
@@ -12435,7 +12404,7 @@
         },
         {
           "name": "Hepatorenal Syndrome",
-          "diagnosticCode": "7502"
+          "diagnosticCode": "7312"
         }
       ],
       "ratingCriteria": {
@@ -12599,8 +12568,7 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Dietary Restrictions",
-          "diagnosticCode": "7319"
+          "name": "Dietary Restrictions"
         }
       ],
       "ratingCriteria": {
@@ -12633,12 +12601,10 @@
       "documentationRequirements": "Documentation must include: colonoscopy findings, biopsy results, disease extent and severity, frequency of flares, current medications (5-ASA, biologics, immunosuppressants), hospitalizations, and functional impact.",
       "relatedSecondaryConditions": [
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
-          "name": "Weight Loss",
-          "diagnosticCode": "7399"
+          "name": "Weight Loss"
         },
         {
           "name": "Post-Traumatic Arthritis",
@@ -12646,7 +12612,7 @@
         },
         {
           "name": "Colorectal Cancer",
-          "diagnosticCode": "7329"
+          "diagnosticCode": "7343"
         }
       ],
       "ratingCriteria": {
@@ -12710,15 +12676,13 @@
       "relatedSecondaryConditions": [
         {
           "name": "Enterocutaneous Fistula",
-          "diagnosticCode": "7329"
+          "diagnosticCode": "7330"
         },
         {
-          "name": "Intestinal Strictures",
-          "diagnosticCode": "7329"
+          "name": "Intestinal Strictures"
         },
         {
-          "name": "Malnutrition",
-          "diagnosticCode": "7399"
+          "name": "Malnutrition"
         },
         {
           "name": "Post-Traumatic Arthritis",
@@ -13479,7 +13443,7 @@
         },
         {
           "name": "Hepatocellular Carcinoma",
-          "diagnosticCode": "7312"
+          "diagnosticCode": "7343"
         },
         {
           "name": "Chronic Fatigue Syndrome",
@@ -13671,15 +13635,13 @@
       "relatedSecondaryConditions": [
         {
           "name": "Hypertension",
-          "diagnosticCode": "7005"
+          "diagnosticCode": "7101"
         },
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
-          "name": "Renal Osteodystrophy",
-          "diagnosticCode": "5256"
+          "name": "Renal Osteodystrophy"
         },
         {
           "name": "Cardiovascular Disease",
@@ -13785,11 +13747,17 @@
       "id": 454,
       "diagnosticCode": "7508",
       "conditionName": "Nephrolithiasis/Ureterolithiasis/Nephrocalcinosis",
-      "aliases": ["nephrolithiasis/ureterolithiasis/nephrocalcinosis"],
+      "aliases": [
+        "nephrolithiasis/ureterolithiasis/nephrocalcinosis",
+        "kidney stones",
+        "renal calculi"
+      ],
       "searchTerms": [
         "genitourinary kidney bladder",
         "7508",
-        "nephrolithiasis/ureterolithiasis/nephrocalcinosis"
+        "nephrolithiasis/ureterolithiasis/nephrocalcinosis",
+        "kidney stones",
+        "renal calculi"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.115b",
@@ -14266,19 +14234,17 @@
         },
         {
           "name": "Urinary Incontinence",
-          "diagnosticCode": "7541"
+          "diagnosticCode": "7542"
         },
         {
-          "name": "Urinary Tract Obstruction",
-          "diagnosticCode": "7515"
+          "name": "Urinary Tract Obstruction"
         },
         {
           "name": "Depression/Adjustment Disorder",
           "diagnosticCode": "9434"
         },
         {
-          "name": "Sleep Disturbance (nocturia)",
-          "diagnosticCode": "6847"
+          "name": "Sleep Disturbance (nocturia)"
         }
       ],
       "ratingCriteria": {
@@ -14326,7 +14292,7 @@
         },
         {
           "name": "Urinary Incontinence",
-          "diagnosticCode": "7541"
+          "diagnosticCode": "7542"
         },
         {
           "name": "Voiding Dysfunction",
@@ -14337,12 +14303,11 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Chronic Fatigue",
-          "diagnosticCode": "6354"
+          "name": "Chronic Fatigue"
         },
         {
           "name": "Peripheral Neuropathy (from chemo)",
-          "diagnosticCode": "8520"
+          "diagnosticCode": "8510-8540"
         }
       ],
       "ratingCriteria": {
@@ -14842,16 +14807,14 @@
       "documentationRequirements": "Documentation must include: urodynamic studies, type of dysfunction (flaccid/spastic), neurological cause, catheterization requirements, urinary frequency/incontinence, UTI history, and functional impact.",
       "relatedSecondaryConditions": [
         {
-          "name": "Urinary Tract Infections",
-          "diagnosticCode": "7509"
+          "name": "Urinary Tract Infections"
         },
         {
           "name": "Chronic Kidney Disease",
           "diagnosticCode": "7502"
         },
         {
-          "name": "Social Limitations",
-          "diagnosticCode": "9440"
+          "name": "Social Limitations"
         }
       ],
       "ratingCriteria": {
@@ -14991,8 +14954,7 @@
       "documentationRequirements": "Documentation must include: gynecological examination findings, symptom severity and frequency, treatment requirements (topical medications, physical therapy), impact on sexual function, and daily activity limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         },
         {
           "name": "Sexual Dysfunction",
@@ -15047,12 +15009,10 @@
           "diagnosticCode": "7632"
         },
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         },
         {
-          "name": "Urinary Tract Infections",
-          "diagnosticCode": "7509"
+          "name": "Urinary Tract Infections"
         }
       ],
       "ratingCriteria": {
@@ -15094,16 +15054,13 @@
       "documentationRequirements": "Documentation must include: gynecological examination, colposcopy results if applicable, Pap smear findings, HPV testing, treatment requirements (cryotherapy, LEEP), and symptom severity.",
       "relatedSecondaryConditions": [
         {
-          "name": "Abnormal Bleeding",
-          "diagnosticCode": "7625"
+          "name": "Abnormal Bleeding"
         },
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         },
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         }
       ],
       "ratingCriteria": {
@@ -15146,20 +15103,16 @@
       "documentationRequirements": "Documentation must include: ultrasound or MRI findings, symptom severity (pain, bleeding, cramping), treatment requirements (medications, surgical intervention), impact on fertility, and functional limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Abnormal Bleeding",
-          "diagnosticCode": "7625"
+          "name": "Abnormal Bleeding"
         },
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         },
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         }
       ],
       "ratingCriteria": {
@@ -15203,12 +15156,10 @@
       "documentationRequirements": "Documentation must include: imaging studies (ultrasound, HSG), surgical findings if applicable, history of infections, symptom severity (pelvic pain, fever), treatment history (antibiotics, surgery), and impact on fertility.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         },
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         },
         {
           "name": "Ectopic Pregnancy History",
@@ -15264,12 +15215,10 @@
           "diagnosticCode": "7615"
         },
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         },
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         }
       ],
       "ratingCriteria": {
@@ -15309,8 +15258,7 @@
       "documentationRequirements": "Documentation must include: operative report confirming complete removal of uterus and both ovaries, date of surgery, postoperative complications, hormone replacement therapy requirements, and menopausal symptoms.",
       "relatedSecondaryConditions": [
         {
-          "name": "Surgical Menopause Symptoms",
-          "diagnosticCode": "7617"
+          "name": "Surgical Menopause Symptoms"
         },
         {
           "name": "Osteoporosis",
@@ -15354,7 +15302,7 @@
       "relatedSecondaryConditions": [
         {
           "name": "Surgical Adhesions",
-          "diagnosticCode": "7338"
+          "diagnosticCode": "7301"
         },
         {
           "name": "Pelvic Organ Prolapse",
@@ -15394,12 +15342,10 @@
       "documentationRequirements": "Documentation must include: operative report specifying which ovary/ovaries removed, date of surgery, reason for removal (cyst, cancer, etc.), hormone levels, and any menopausal symptoms.",
       "relatedSecondaryConditions": [
         {
-          "name": "Premature Menopause",
-          "diagnosticCode": "7619"
+          "name": "Premature Menopause"
         },
         {
-          "name": "Hormone Imbalance",
-          "diagnosticCode": "7900"
+          "name": "Hormone Imbalance"
         },
         {
           "name": "Osteoporosis",
@@ -15442,8 +15388,7 @@
       "documentationRequirements": "Documentation must include: hormonal testing (FSH, LH, estradiol), ultrasound findings, age of onset, menstrual history, menopausal symptoms, and treatment requirements.",
       "relatedSecondaryConditions": [
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         },
         {
           "name": "Osteoporosis",
@@ -15497,8 +15442,7 @@
           "diagnosticCode": "7542"
         },
         {
-          "name": "Bowel Dysfunction",
-          "diagnosticCode": "7319"
+          "name": "Bowel Dysfunction"
         },
         {
           "name": "Sexual Dysfunction",
@@ -15533,16 +15477,14 @@
       "documentationRequirements": "Documentation must include: physical examination confirming fistula, imaging or endoscopic findings, frequency of fecal leakage, pad usage requirements, surgical history, and impact on quality of life.",
       "relatedSecondaryConditions": [
         {
-          "name": "Skin Irritation/Infection",
-          "diagnosticCode": "7800"
+          "name": "Skin Irritation/Infection"
         },
         {
           "name": "Depression",
           "diagnosticCode": "9434"
         },
         {
-          "name": "Social Isolation",
-          "diagnosticCode": "9434"
+          "name": "Social Isolation"
         }
       ],
       "ratingCriteria": {
@@ -15579,12 +15521,10 @@
       "documentationRequirements": "Documentation must include: physical examination confirming fistula, cystoscopy findings, frequency of urinary leakage, absorbent material usage, surgical repair history, and quality of life impact.",
       "relatedSecondaryConditions": [
         {
-          "name": "Urinary Tract Infections",
-          "diagnosticCode": "7509"
+          "name": "Urinary Tract Infections"
         },
         {
-          "name": "Skin Breakdown",
-          "diagnosticCode": "7800"
+          "name": "Skin Breakdown"
         },
         {
           "name": "Depression",
@@ -15632,8 +15572,7 @@
       "documentationRequirements": "Documentation must include: operative report with type of surgery performed, extent of tissue removed, lymph node involvement, reconstruction history, functional limitations (arm/shoulder mobility), scarring, lymphedema, and psychological impact.",
       "relatedSecondaryConditions": [
         {
-          "name": "Lymphedema",
-          "diagnosticCode": "7121"
+          "name": "Lymphedema"
         },
         {
           "name": "Limited Range of Motion (Shoulder)",
@@ -15641,7 +15580,7 @@
         },
         {
           "name": "Scarring",
-          "diagnosticCode": "7800"
+          "diagnosticCode": "7805"
         },
         {
           "name": "Depression",
@@ -15694,12 +15633,10 @@
       "documentationRequirements": "Documentation must include: pathology report confirming malignancy, cancer type and stage, treatment history (surgery, radiation, chemotherapy), current disease status, and residual functional impairments.",
       "relatedSecondaryConditions": [
         {
-          "name": "Lymphedema",
-          "diagnosticCode": "7121"
+          "name": "Lymphedema"
         },
         {
-          "name": "Bowel Dysfunction",
-          "diagnosticCode": "7319"
+          "name": "Bowel Dysfunction"
         },
         {
           "name": "Bladder Dysfunction",
@@ -15707,7 +15644,7 @@
         },
         {
           "name": "Neuropathy",
-          "diagnosticCode": "8520"
+          "diagnosticCode": "8510-8540"
         }
       ],
       "ratingCriteria": {
@@ -15747,16 +15684,13 @@
       "documentationRequirements": "Documentation must include: imaging findings (ultrasound, MRI), pathology if biopsied, size and location of neoplasm, symptoms (pain, bleeding, pressure), treatment history, and functional impact.",
       "relatedSecondaryConditions": [
         {
-          "name": "Abnormal Bleeding",
-          "diagnosticCode": "7625"
+          "name": "Abnormal Bleeding"
         },
         {
-          "name": "Anemia",
-          "diagnosticCode": "7720"
+          "name": "Anemia"
         },
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7625"
+          "name": "Chronic Pelvic Pain"
         }
       ],
       "ratingCriteria": {
@@ -15783,16 +15717,13 @@
       "documentationRequirements": "Documentation must include: surgical/laparoscopic findings, imaging studies, symptom severity (pelvic pain, dysmenorrhea, dyspareunia), treatment history (hormones, surgery), and impact on fertility and daily activities.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pelvic Pain",
-          "diagnosticCode": "7629"
+          "name": "Chronic Pelvic Pain"
         },
         {
-          "name": "Infertility",
-          "diagnosticCode": "7632"
+          "name": "Infertility"
         },
         {
-          "name": "Bowel Dysfunction",
-          "diagnosticCode": "7319"
+          "name": "Bowel Dysfunction"
         }
       ],
       "ratingCriteria": {
@@ -15834,8 +15765,7 @@
       "documentationRequirements": "Documentation must include: pathology report with cancer type and stage, hormone receptor status, treatment history (surgery, chemotherapy, radiation, hormone therapy), current disease status, lymphedema, functional limitations, and any reconstruction.",
       "relatedSecondaryConditions": [
         {
-          "name": "Lymphedema",
-          "diagnosticCode": "7121"
+          "name": "Lymphedema"
         },
         {
           "name": "Limited Range of Motion (Shoulder)",
@@ -15843,7 +15773,7 @@
         },
         {
           "name": "Peripheral Neuropathy",
-          "diagnosticCode": "8520"
+          "diagnosticCode": "8510-8540"
         },
         {
           "name": "Depression",
@@ -15891,15 +15821,13 @@
       "relatedSecondaryConditions": [
         {
           "name": "Scarring",
-          "diagnosticCode": "7800"
+          "diagnosticCode": "7805"
         },
         {
-          "name": "Chronic Pain",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain"
         },
         {
-          "name": "Limited Range of Motion",
-          "diagnosticCode": "5201"
+          "name": "Limited Range of Motion"
         }
       ],
       "ratingCriteria": {
@@ -16769,16 +16697,13 @@
       "documentationRequirements": "Documentation must include: clinical examination, extent and severity, frequency of flares, treatment requirements (topical/systemic medications), and impact on daily functioning.",
       "relatedSecondaryConditions": [
         {
-          "name": "Secondary Infection",
-          "diagnosticCode": "7800"
+          "name": "Secondary Infection"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
-          "name": "Social Limitations",
-          "diagnosticCode": "9440"
+          "name": "Social Limitations"
         }
       ],
       "ratingCriteria": {
@@ -16983,8 +16908,7 @@
           "diagnosticCode": "5002"
         },
         {
-          "name": "Social Limitations",
-          "diagnosticCode": "9440"
+          "name": "Social Limitations"
         },
         {
           "name": "Major Depressive Disorder",
@@ -17490,7 +17414,7 @@
         },
         {
           "name": "Osteoporosis",
-          "diagnosticCode": "5250"
+          "diagnosticCode": "5013"
         },
         {
           "name": "Anxiety Disorder",
@@ -17605,14 +17529,9 @@
       "presumptiveInfo": {
         "agentOrange": {
           "isPresumptive": true,
-          "addedBy": "Blue Water Navy Vietnam Veterans Act (2019)",
-          "statute": "38 CFR § 3.309(e)",
-          "note": "Hypothyroidism is presumptive for Agent Orange exposure under the Blue Water Navy Act, NOT the PACT Act"
-        },
-        "radiation": {
-          "isPresumptive": true,
-          "statute": "38 CFR § 3.311",
-          "note": "Hypothyroidism is a 'radiogenic disease' under 38 CFR § 3.311(b)(2)(xxii) - if you were exposed to ionizing radiation during service and develop hypothyroidism, the VA must consider whether radiation caused the condition"
+          "addedBy": "William M. (Mac) Thornberry National Defense Authorization Act for Fiscal Year 2021 (PL 116-283)",
+          "statute": "38 U.S.C. 1116",
+          "note": "Hypothyroidism is presumed to be caused by herbicide (Agent Orange) exposure. It was added by the National Defense Authorization Act for Fiscal Year 2021, not by the PACT Act."
         },
         "oneYear": {
           "isPresumptive": true,
@@ -17634,8 +17553,7 @@
           "diagnosticCode": "6354"
         },
         {
-          "name": "Weight Gain / Obesity",
-          "diagnosticCode": "7399"
+          "name": "Weight Gain / Obesity"
         },
         {
           "name": "Constipation (IBS)",
@@ -17647,7 +17565,7 @@
         },
         {
           "name": "Peripheral Neuropathy",
-          "diagnosticCode": "8520"
+          "diagnosticCode": "8510-8540"
         }
       ],
       "ratingCriteria": {
@@ -17897,11 +17815,11 @@
       "relatedSecondaryConditions": [
         {
           "name": "Diabetic Neuropathy",
-          "diagnosticCode": "8520"
+          "diagnosticCode": "8510-8540"
         },
         {
           "name": "Diabetic Retinopathy",
-          "diagnosticCode": "6006"
+          "diagnosticCode": "6040"
         },
         {
           "name": "Chronic Kidney Disease",
@@ -18741,8 +18659,7 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
           "name": "Migraine Headaches",
@@ -18816,19 +18733,17 @@
       "relatedSecondaryConditions": [
         {
           "name": "Vertigo",
-          "diagnosticCode": "6266"
+          "diagnosticCode": "6204"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
           "name": "Anxiety Disorder",
           "diagnosticCode": "9400"
         },
         {
-          "name": "Medication Overuse Headache",
-          "diagnosticCode": "8100"
+          "name": "Medication Overuse Headache"
         }
       ],
       "ratingCriteria": {
@@ -19077,11 +18992,10 @@
       "relatedSecondaryConditions": [
         {
           "name": "Eye Exposure Keratopathy",
-          "diagnosticCode": "6066"
+          "diagnosticCode": "6001"
         },
         {
-          "name": "Speech Difficulties",
-          "diagnosticCode": "6205"
+          "name": "Speech Difficulties"
         },
         {
           "name": "Cosmetic Disfigurement",
@@ -20002,16 +19916,13 @@
       "documentationRequirements": "Documentation must include: MRI showing nerve root compression, clinical examination (straight leg raise), dermatomal pain/numbness distribution, muscle weakness, reflex changes, and functional limitations.",
       "relatedSecondaryConditions": [
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
-          "name": "Limited Mobility",
-          "diagnosticCode": "5270"
+          "name": "Limited Mobility"
         },
         {
-          "name": "Muscle Atrophy",
-          "diagnosticCode": "5270"
+          "name": "Muscle Atrophy"
         }
       ],
       "ratingCriteria": {
@@ -21741,12 +21652,10 @@
           "diagnosticCode": "9326"
         },
         {
-          "name": "Medication Side Effects",
-          "diagnosticCode": "8910"
+          "name": "Medication Side Effects"
         },
         {
-          "name": "Injury Risk",
-          "diagnosticCode": "5270"
+          "name": "Injury Risk"
         }
       ],
       "ratingCriteria": {
@@ -21941,8 +21850,7 @@
       "documentationRequirements": "Documentation must include: psychiatric evaluation, DSM-5 diagnosis, positive/negative symptoms, medication regimen, hospitalizations, functional impairment in work/social/self-care areas, and GAF score.",
       "relatedSecondaryConditions": [
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         },
         {
           "name": "Anxiety Disorder",
@@ -21953,8 +21861,7 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Social Isolation",
-          "diagnosticCode": "9440"
+          "name": "Social Isolation"
         }
       ],
       "ratingCriteria": {
@@ -22327,12 +22234,10 @@
           "diagnosticCode": "9403"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
-          "name": "Substance Abuse",
-          "diagnosticCode": "9200"
+          "name": "Substance Abuse"
         }
       ],
       "ratingCriteria": {
@@ -22410,8 +22315,7 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Social Limitations",
-          "diagnosticCode": "9440"
+          "name": "Social Limitations"
         }
       ],
       "ratingCriteria": {
@@ -22494,16 +22398,13 @@
           "diagnosticCode": "9400"
         },
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         }
       ],
       "ratingCriteria": {
@@ -22537,15 +22438,14 @@
       "relatedSecondaryConditions": [
         {
           "name": "Agoraphobia",
-          "diagnosticCode": "9403"
+          "diagnosticCode": "9412"
         },
         {
           "name": "Major Depressive Disorder",
           "diagnosticCode": "9434"
         },
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         }
       ],
       "ratingCriteria": {
@@ -22870,16 +22770,14 @@
       "documentationRequirements": "Documentation must include: psychiatric evaluation, DSM-5 diagnosis, history of manic/hypomanic and depressive episodes, medication regimen (mood stabilizers), hospitalizations, functional impairment, and stability.",
       "relatedSecondaryConditions": [
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         },
         {
           "name": "Anxiety Disorder",
           "diagnosticCode": "9400"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         }
       ],
       "ratingCriteria": {
@@ -22958,16 +22856,13 @@
           "diagnosticCode": "9400"
         },
         {
-          "name": "Sleep Disorders",
-          "diagnosticCode": "9434"
+          "name": "Sleep Disorders"
         },
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         },
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         }
       ],
       "ratingCriteria": {
@@ -23038,8 +22933,7 @@
           "diagnosticCode": "9434"
         },
         {
-          "name": "Substance Use Disorder",
-          "diagnosticCode": "9200"
+          "name": "Substance Use Disorder"
         }
       ],
       "ratingCriteria": {
@@ -23609,7 +23503,7 @@
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Aggregate of hip conditions. Rate under the specific diagnostic code for the impairment: hip ankylosis (5250), limitation of thigh flexion/abduction/rotation (5251–5253), flail joint (5254), or impairment of the femur (5255), per 38 CFR § 4.71a."
+        "ratedUnder": "This entry covers hip conditions as a group, which have no percentages of their own. Rate under the specific diagnostic code for the impairment: ankylosis of the hip (5250), limitation of extension of the thigh (5251), limitation of flexion of the thigh (5252), impairment of the thigh, which covers abduction, adduction and rotation (5253), hip flail joint (5254), or impairment of the femur (5255). Hip replacement is rated under 5054. See 38 CFR § 4.71a."
       },
       "lastVerifiedDate": "2026-07-15"
     },
@@ -23643,7 +23537,7 @@
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Aggregate of knee conditions. Rate under the specific diagnostic code for the impairment: knee ankylosis (5256), cartilage/meniscus (5257–5259), limitation of flexion/extension (5260–5261), impairment of tibia and fibula (5262), or genu recurvatum (5263), per 38 CFR § 4.71a."
+        "ratedUnder": "This entry covers knee conditions as a group, which have no percentages of their own. Rate under the specific diagnostic code for the impairment: ankylosis of the knee (5256), recurrent subluxation or instability and patellar instability (5257), dislocated semilunar cartilage (5258), removal of semilunar cartilage (5259), limitation of flexion of the leg (5260), limitation of extension of the leg (5261), impairment of the tibia and fibula (5262), or genu recurvatum (5263). Knee replacement is rated under 5055. See 38 CFR § 4.71a."
       },
       "lastVerifiedDate": "2026-07-15"
     },
@@ -23669,7 +23563,7 @@
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Aggregate of ankle and foot conditions. Rate under the specific diagnostic code for the impairment: ankle ankylosis (5270), subastragalar/tarsal ankylosis (5272–5273), astragalectomy (5274), or the foot conditions in diagnostic codes 5276–5284, per 38 CFR § 4.71a."
+        "ratedUnder": "This entry covers ankle and foot conditions as a group, which have no percentages of their own. Rate under the specific diagnostic code for the impairment. Ankle: ankylosis (5270), limited motion (5271), ankylosis of the subastragalar or tarsal joint (5272), malunion of the os calcis or astragalus (5273), or astragalectomy (5274). Foot: plantar fasciitis (5269), flatfoot (5276), weak foot (5277), claw foot (5278), metatarsalgia (5279), hallux valgus (5280), hallux rigidus (5281), hammer toe (5282), malunion or nonunion of the tarsal or metatarsal bones (5283), or other foot injuries (5284). See 38 CFR § 4.71a."
       },
       "lastVerifiedDate": "2026-07-15"
     },
@@ -23689,25 +23583,21 @@
       "documentationRequirements": "Documentation must include: nerve conduction studies/EMG, distribution of symptoms (numbness, tingling, pain, weakness), underlying cause, functional limitations, fall risk, and treatment effectiveness.",
       "relatedSecondaryConditions": [
         {
-          "name": "Balance Problems",
-          "diagnosticCode": "6266"
+          "name": "Balance Problems"
         },
         {
-          "name": "Chronic Pain Syndrome",
-          "diagnosticCode": "5003"
+          "name": "Chronic Pain Syndrome"
         },
         {
-          "name": "Fall Risk",
-          "diagnosticCode": "5270"
+          "name": "Fall Risk"
         },
         {
-          "name": "Skin Ulcers",
-          "diagnosticCode": "7800"
+          "name": "Skin Ulcers"
         }
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Aggregate entry for peripheral neuropathy. Rate under the specific nerve's diagnostic code as paralysis (8510–8540), neuritis (8610–8640), or neuralgia (8710–8740), per 38 CFR §§ 4.123, 4.124, 4.124a."
+        "ratedUnder": "This entry covers peripheral nerve conditions as a group, which have no percentages of their own. Rate under the specific nerve's diagnostic code: paralysis (8510 to 8530), neuritis (8610 to 8630), or neuralgia (8710 to 8730). See 38 CFR §§ 4.123, 4.124 and 4.124a."
       },
       "lastVerifiedDate": "2026-07-15"
     }
@@ -23740,14 +23630,14 @@
       "type 2",
       "hyperglycemia",
       "glucose",
-      "6002"
+      "7913"
     ],
     "hypertension": [
       "high blood pressure",
       "HTN",
       "elevated BP",
       "cardiovascular",
-      "7005"
+      "7101"
     ],
     "headaches": ["migraines", "migraine", "head pain", "cephalgia", "8100"],
     "depression": [
@@ -23824,8 +23714,8 @@
       "cardiovascular",
       "myocardial",
       "valve",
-      "7000-7019",
-      "7005"
+      "7005",
+      "7000-7020"
     ],
     "knee": [
       "knee pain",
@@ -23833,19 +23723,18 @@
       "ACL",
       "MCL",
       "meniscus",
-      "5256-5262",
       "5259",
       "5260",
-      "5261"
+      "5261",
+      "5256-5263"
     ],
     "shoulder": [
       "shoulder pain",
       "rotator cuff",
       "shoulder injury",
-      "5200-5204",
-      "5020",
       "5201",
-      "5202"
+      "5202",
+      "5200-5203"
     ],
     "hip": ["hip pain", "hip injury", "hip replacement", "5250-5255", "5253"],
     "ankle": ["ankle pain", "ankle injury", "ankle sprain", "5270-5274"],
@@ -23853,17 +23742,11 @@
       "foot pain",
       "plantar fasciitis",
       "flat feet",
-      "5275-5285",
+      "5269",
       "5276",
-      "5277"
+      "5276-5284"
     ],
-    "elbow": [
-      "elbow pain",
-      "tennis elbow",
-      "elbow injury",
-      "5206-5210",
-      "5022"
-    ],
+    "elbow": ["elbow pain", "tennis elbow", "elbow injury", "5206-5210"],
     "wrist": [
       "wrist pain",
       "carpal tunnel",
@@ -23872,7 +23755,7 @@
       "8515"
     ],
     "hand": ["hand pain", "hand injury", "finger pain", "5216-5228"],
-    "neck": ["cervical", "neck pain", "cervical strain", "5237", "5019"],
+    "neck": ["cervical", "neck pain", "cervical strain", "5237"],
     "hearing": [
       "hearing loss",
       "deafness",
@@ -23880,7 +23763,7 @@
       "ear ringing",
       "6200-6276",
       "6260",
-      "6262"
+      "6100"
     ],
     "vision": [
       "vision loss",
@@ -23891,7 +23774,7 @@
       "6026"
     ],
     "tinnitus": ["ringing in ears", "buzzing ears", "ear noise", "6260"],
-    "vertigo": ["dizziness", "balance problems", "Meniere's", "6266", "6268"],
+    "vertigo": ["dizziness", "balance problems", "Meniere's", "6204", "6205"],
     "respiratory": [
       "breathing",
       "lung disease",
@@ -23935,7 +23818,7 @@
       "7522"
     ],
     "erectile dysfunction": ["ED", "impotence", "sexual dysfunction", "7522"],
-    "GERD": ["acid reflux", "heartburn", "gastroesophageal reflux", "7346"],
+    "GERD": ["acid reflux", "heartburn", "gastroesophageal reflux", "7206"],
     "IBS": ["irritable bowel", "bowel problems", "7319"],
     "sciatica": ["sciatic nerve", "leg pain", "radiculopathy", "8520"],
     "radiculopathy": [
@@ -23948,19 +23831,19 @@
       "nerve damage",
       "peripheral neuropathy",
       "diabetic neuropathy",
-      "8520-8540"
+      "8510-8540"
     ],
-    "paralysis": ["paralyzed", "loss of function", "8510-8540"],
+    "paralysis": ["paralyzed", "loss of function", "8510-8530"],
     "migraine": ["headache", "vascular headache", "8100"],
-    "seizures": ["epilepsy", "convulsions", "8910-8911"],
+    "seizures": ["epilepsy", "convulsions", "8910-8914"],
     "stroke": ["CVA", "cerebrovascular accident", "brain attack", "8007"],
     "Parkinson's": ["Parkinson disease", "PD", "8004"],
     "cancer": ["malignancy", "carcinoma", "tumor", "neoplasm"],
-    "amputation": ["limb loss", "missing limb", "5165-5171", "5286-5289"],
-    "scarring": ["scars", "keloid", "disfigurement", "5290-5292", "7800-7805"],
+    "amputation": ["limb loss", "missing limb", "5120-5173"],
+    "scarring": ["scars", "keloid", "disfigurement", "7800-7805"],
     "burns": ["burn scars", "thermal injury", "7800-7808"],
     "infectious": ["infection", "disease", "6300-6354"],
-    "tuberculosis": ["TB", "tuberculous", "6300-6350"],
+    "tuberculosis": ["TB", "tuberculous", "6701-6732"],
     "HIV": ["AIDS", "human immunodeficiency virus", "6351"],
     "chronic fatigue": ["CFS", "chronic fatigue syndrome", "ME", "6354"],
     "endocrine": ["hormone", "gland", "thyroid", "7900-7919"],
@@ -24047,7 +23930,7 @@
       "7617",
       "7618"
     ],
-    "endometriosis": ["pelvic pain", "endometriosis", "7625"],
+    "endometriosis": ["pelvic pain", "endometriosis", "7629"],
     "pelvic prolapse": [
       "pelvic organ prolapse",
       "uterine prolapse",
@@ -24066,7 +23949,7 @@
     ],
     "dental": ["teeth", "oral", "jaw", "TMJ", "9900-9918"],
     "TMJ": ["temporomandibular joint", "jaw pain", "9905"],
-    "hematologic": ["blood", "anemia", "bleeding", "clotting", "7720-7725"],
+    "hematologic": ["blood", "anemia", "bleeding", "clotting", "7702-7725"],
     "anemia": ["low blood count", "low hemoglobin", "7720-7723"],
     "allergic rhinitis": ["hay fever", "allergies", "nasal allergies", "6522"],
     "sinusitis": ["sinus infection", "chronic sinusitis", "6510"],
@@ -24078,28 +23961,28 @@
       "nasal congestion",
       "6522"
     ],
-    "pneumonia": ["lung infection", "6600-6604"],
+    "pneumonia": ["lung infection"],
     "bronchitis": ["airway inflammation", "chronic bronchitis", "6600"],
-    "pneumothorax": ["collapsed lung", "6844"],
+    "pneumothorax": ["collapsed lung", "6843"],
     "pulmonary fibrosis": ["lung scarring", "6825-6826"],
     "sarcoidosis": ["granulomatous disease", "6846"],
     "coronary artery disease": [
       "CAD",
       "heart disease",
       "atherosclerosis",
-      "7005-7011"
+      "7005"
     ],
     "myocardial infarction": ["heart attack", "MI", "7006"],
-    "congestive heart failure": ["CHF", "heart failure", "7002"],
+    "congestive heart failure": ["CHF", "heart failure"],
     "arrhythmia": [
       "irregular heartbeat",
       "atrial fibrillation",
       "AFib",
       "7010"
     ],
-    "valvular disease": ["heart valve", "valve disorder", "7000-7003"],
-    "peripheral artery disease": ["PAD", "claudication", "7117"],
-    "varicose veins": ["venous insufficiency", "7120-7122"],
+    "valvular disease": ["heart valve", "valve disorder", "7000", "7016"],
+    "peripheral artery disease": ["PAD", "claudication", "7114"],
+    "varicose veins": ["venous insufficiency", "7120"],
     "deep vein thrombosis": ["DVT", "blood clot", "7121"],
     "hemorrhoids": ["piles", "rectal hemorrhoids", "7336"],
     "peptic ulcer": ["stomach ulcer", "duodenal ulcer", "7304"],
@@ -24111,19 +23994,20 @@
     ],
     "ulcerative colitis": ["UC", "colitis", "inflammatory bowel", "7323"],
     "pancreatitis": ["pancreas inflammation", "7347"],
-    "cholecystitis": ["gallbladder", "gallstones", "7318"],
-    "hernia": ["inguinal hernia", "hiatal hernia", "7338-7342"],
+    "cholecystitis": ["gallbladder", "gallstones", "7314", "7315"],
+    "hernia": ["inguinal hernia", "hiatal hernia", "7338", "7346"],
     "kidney disease": [
       "renal disease",
       "chronic kidney disease",
       "CKD",
-      "7500-7505"
+      "7502",
+      "7530"
     ],
     "kidney stones": ["renal calculi", "nephrolithiasis", "7508"],
-    "urinary incontinence": ["bladder control", "incontinence", "7540-7542"],
+    "urinary incontinence": ["bladder control", "incontinence", "7542"],
     "prostate": ["BPH", "prostatitis", "prostate enlargement", "7527-7528"],
-    "infertility": ["sterility", "fertility issues", "7520-7522"],
-    "ovarian cyst": ["ovarian disorder", "7627"],
+    "infertility": ["sterility", "fertility issues"],
+    "ovarian cyst": ["ovarian disorder", "7615"],
     "breast conditions": [
       "mastitis",
       "gynecomastia",
@@ -24131,28 +24015,26 @@
       "breast tumor",
       "breast injury",
       "7626",
-      "7627",
       "7630",
       "7631"
     ],
     "leukemia": ["blood cancer", "7703"],
-    "lymphoma": ["lymphatic cancer", "7709"],
+    "lymphoma": ["lymphatic cancer", "7709", "7715"],
     "sickle cell": ["sickle cell disease", "sickle cell anemia", "7714"],
-    "hemophilia": ["bleeding disorder", "clotting disorder", "7716"],
+    "hemophilia": ["bleeding disorder", "clotting disorder"],
     "eczema": ["atopic dermatitis", "skin inflammation", "7806"],
     "psoriasis": ["plaque psoriasis", "scaly skin", "7816"],
-    "acne": ["acne scars", "acne vulgaris", "7800"],
-    "vitiligo": ["skin depigmentation", "7828"],
-    "alopecia": ["hair loss", "baldness", "7829"],
+    "acne": ["acne scars", "acne vulgaris", "7828"],
+    "vitiligo": ["skin depigmentation", "7823"],
+    "alopecia": ["hair loss", "baldness", "7830", "7831"],
     "melanoma": ["skin cancer", "7833"],
     "bipolar": ["manic depression", "bipolar disorder", "9432"],
-    "schizophrenia": ["psychotic disorder", "9201-9205"],
+    "schizophrenia": ["psychotic disorder", "9201"],
     "substance abuse": [
       "addiction",
       "substance dependence",
       "drug abuse",
-      "alcohol abuse",
-      "9200-9204"
+      "alcohol abuse"
     ],
     "panic disorder": ["panic attacks", "9412"],
     "OCD": [
@@ -24161,40 +24043,39 @@
       "compulsions",
       "9404"
     ],
-    "eating disorders": ["anorexia", "bulimia", "9520"],
-    "personality disorder": ["borderline", "antisocial", "9300-9307"],
-    "dementia": ["Alzheimer's", "cognitive decline", "memory loss", "9326"],
-    "ADD": ["ADHD", "attention deficit", "hyperactivity", "9440"],
+    "eating disorders": ["anorexia", "bulimia", "9520", "9521"],
+    "personality disorder": ["borderline", "antisocial"],
+    "dementia": ["Alzheimer's", "cognitive decline", "memory loss", "9312"],
+    "ADD": ["ADHD", "attention deficit", "hyperactivity"],
     "autism": ["autism spectrum", "ASD", "pervasive developmental"],
     "TBI": ["traumatic brain injury", "head trauma", "concussion", "8045"],
     "Bell's palsy": ["facial paralysis", "facial nerve palsy", "8207"],
     "carpal tunnel syndrome": ["CTS", "median nerve", "wrist pain", "8515"],
-    "cubital tunnel syndrome": ["ulnar nerve", "elbow nerve", "5317"],
-    "tarsal tunnel syndrome": ["ankle nerve compression", "8526"],
-    "plantar fasciitis": ["heel pain", "heel spur", "5276"],
+    "cubital tunnel syndrome": ["ulnar nerve", "elbow nerve", "8516"],
+    "tarsal tunnel syndrome": ["ankle nerve compression"],
+    "plantar fasciitis": ["heel pain", "heel spur", "5269"],
     "tennis elbow": ["lateral epicondylitis", "5024"],
     "golfer's elbow": ["medial epicondylitis", "5024"],
-    "rotator cuff": ["shoulder tear", "rotator cuff tear", "5203-5204"],
-    "frozen shoulder": ["adhesive capsulitis", "5306"],
-    "bursitis": ["bursa inflammation", "5305"],
+    "rotator cuff": ["shoulder tear", "rotator cuff tear"],
+    "frozen shoulder": ["adhesive capsulitis"],
+    "bursitis": ["bursa inflammation", "5019"],
     "tendonitis": ["tendinitis", "tendon inflammation", "5024"],
-    "bunions": ["hallux valgus", "toe deformity", "5279"],
-    "hammer toe": ["toe deformity", "5281"],
+    "bunions": ["hallux valgus", "toe deformity", "5280"],
+    "hammer toe": ["toe deformity", "5282"],
     "flat feet": ["pes planus", "fallen arches", "5276"],
     "herniated disc": ["slipped disc", "ruptured disc", "bulging disc", "5243"],
     "spinal stenosis": ["spinal narrowing", "nerve compression", "5238"],
     "spondylolisthesis": ["vertebral slip", "spine instability", "5239"],
-    "scoliosis": ["spinal curvature", "curved spine", "5241"],
-    "kyphosis": ["hunchback", "rounded back", "5241"],
-    "lordosis": ["swayback", "excessive spinal curve", "5241"],
-    "gout": ["gouty arthritis", "uric acid", "5310"],
+    "scoliosis": ["spinal curvature", "curved spine"],
+    "kyphosis": ["hunchback", "rounded back"],
+    "lordosis": ["swayback", "excessive spinal curve"],
+    "gout": ["gouty arthritis", "uric acid", "5017"],
     "osteoporosis": ["bone loss", "fragile bones", "bone thinning", "5013"],
-    "Paget's disease": ["osteitis deformans", "6006"],
+    "Paget's disease": ["osteitis deformans", "5016"],
     "complex regional pain syndrome": [
       "CRPS",
       "RSD",
-      "reflex sympathetic dystrophy",
-      "5298"
+      "reflex sympathetic dystrophy"
     ]
   }
 }
