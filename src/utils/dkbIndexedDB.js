@@ -22,15 +22,16 @@ const METADATA_KEY = "dkb_metadata";
 const WEB_DKB_URL = "/data/diamond_knowledge.json";
 
 // Size of the full (unfetchable, see file header) external knowledge corpus.
-// Kept for UI display ("you have X of Y entries") and to recognize a
-// genuine full cache an earlier build may have left in a returning user's
-// IndexedDB - isFullDKBCached() below still honors that if it's there.
+// Kept for UI display ("you have X of Y entries"). A full cache an earlier
+// build left in a returning user's IndexedDB is no longer honored: it records
+// no version matching DKB_FILE_VERSION, so isFullDKBCached() below is false and
+// the web file replaces it.
 export const FULL_DATABASE_COUNT = 130508;
 export const WEB_DATABASE_COUNT = 7774;
 
 // The "version" of public/data/diamond_knowledge.json. A copy cached under any
 // other version is stale and is downloaded again; a test pins this to the file.
-export const DKB_FILE_VERSION = "2.2.0";
+export const DKB_FILE_VERSION = "2.3.0";
 
 /**
  * Check if device is mobile
