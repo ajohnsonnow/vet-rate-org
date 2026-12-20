@@ -33,7 +33,7 @@ The conditions count is **dynamically calculated** from the actual data:
 ```javascript
 // src/data/projectStats.js
 export const PROJECT_STATS = {
-  disabilitiesValidated: 748,  // Updated manually when data changes
+  disabilitiesValidated: 725,  // Updated manually when data changes
   ...
 };
 ```
@@ -250,7 +250,7 @@ When the conditions database is updated:
 
    ```javascript
    export const PROJECT_STATS = {
-     disabilitiesValidated: 748,  // ← Update this number
+     disabilitiesValidated: 725,  // ← Update this number
      ...
    };
    ```

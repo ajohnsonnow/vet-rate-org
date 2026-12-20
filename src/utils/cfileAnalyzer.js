@@ -2379,7 +2379,8 @@ function _endsMidWord(name) {
   if (lastToken === lastToken.toUpperCase()) return false;
   const last = lastToken.toLowerCase();
   const words = _catalogueWords();
-  if (words.has(last)) return false;
+  // "pain" is a whole word, not a cut-off "painful".
+  if (words.has(last) || last === "pain") return false;
   for (const w of words) {
     if (w.length >= last.length + MIN_CUT_LETTERS && w.startsWith(last)) {
       return true;

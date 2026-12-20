@@ -33,7 +33,7 @@ export function getDisabilityCount() {
 }
 
 /**
- * Get formatted disability count for display (e.g., "748" or "748 conditions")
+ * Get formatted disability count for display (e.g., "725" or "725 conditions")
  * @param {boolean} includeLabel - Whether to include "conditions" label
  * @returns {string} Formatted count
  */

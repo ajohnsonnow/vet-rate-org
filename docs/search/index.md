@@ -1,6 +1,6 @@
 ﻿# Search & Explore
 
-The search functionality is the core of Vet-Rate.org, providing access to **748 VA-rated disabilities** with official criteria from 38 CFR Part 4.
+The search functionality is the core of Vet-Rate.org, providing access to **725 VA-rated disabilities** with official criteria from 38 CFR Part 4.
 
 ![Search results grid showing 16 matches for "Tinnitus"](../assets/images/screenshots/search/search-results-list.png)
 _Type a condition name, diagnostic code, or symptom into the search bar to see matching disabilities._

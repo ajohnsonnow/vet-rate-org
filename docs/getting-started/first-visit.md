@@ -39,7 +39,7 @@ The welcome screen lists all available tools:
 
 <div class="step-container">
 <div class="step">
-<strong>748 conditions</strong> with official VA rating criteria from 38 CFR Part 4
+<strong>725 conditions</strong> with official VA rating criteria from 38 CFR Part 4
 </div>
 <div class="step">
 <strong>Secondary Scout</strong> - discover linked conditions to maximize your rating
