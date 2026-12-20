@@ -76,9 +76,9 @@ function watchForFocusableContent(node, reachSelector) {
       return;
     }
     // Focus the user moved to a reachable control (Quick Exit) stays there,
-    // and a dialog painted over this one does not pull focus beneath it.
+    // and a dialog painted over this one is not pulled under by it.
     if (reachSelector && document.activeElement?.matches(reachSelector)) return;
-    if (reachSelector && isCoveredByReachTrap(node)) return;
+    if (hasDialogAbove(node)) return;
     const items = getFocusables(node);
     if (items.length > 0) {
       items[0].focus();
@@ -164,25 +164,49 @@ function handleTopmostEscape(e) {
   escapeTrapStack.at(-1)?.onEscapeRef.current?.(e);
 }
 
-// Dialogs can stack (the branch picker opens over What's New), and the stack
-// order is mount order, not paint order. For traps with reachable controls,
-// Tab and initial focus belong to the dialog painted on top: the highest
-// z-index on its backdrop, the later one in the stack on a tie.
-const paintOrder = (t) =>
-  Number.parseInt(getComputedStyle(t.node.parentElement).zIndex, 10) || 0;
+// Dialogs of any kind can stack (a first-run dialog with the quick search, a
+// tool or the crisis page over it), and mount order is not paint order. Tab
+// and initial focus belong to the dialog painted on top: the highest z-index
+// found on the dialog or any ancestor, the later one in the document on a tie.
+const ANY_DIALOG = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
 
-function paintedOnTop(entry) {
-  const reaching = escapeTrapStack.filter((t) => t.reach);
-  return (
-    reaching.reduce((best, t) =>
-      paintOrder(t) >= paintOrder(best) ? t : best,
-    ) === entry
+function layerOf(el) {
+  let layer = 0;
+  for (let n = el; n; n = n.parentElement) {
+    const own = Number.parseInt(getComputedStyle(n).zIndex, 10);
+    if (!Number.isNaN(own)) layer = own;
+  }
+  return layer;
+}
+
+export function topDialog(node) {
+  const open = Array.from(document.querySelectorAll(ANY_DIALOG)).filter((el) =>
+    isRendered(el, document.body),
+  );
+  if (node && !open.includes(node)) open.push(node);
+  return open.reduce(
+    (best, el) => (best && layerOf(el) < layerOf(best) ? best : el),
+    null,
   );
 }
 
-function isCoveredByReachTrap(node) {
-  const own = paintOrder({ node });
-  return escapeTrapStack.some((t) => t.reach && paintOrder(t) > own);
+function isCoveredByDialog(node) {
+  const top = topDialog(node);
+  return top !== node && !node.contains(top);
+}
+
+// A dialog strictly above this one keeps it from taking focus on mount or on
+// a later render. Ties do not count: two dialogs with no z-index of their own
+// are independent, and the one that opens takes focus as it always has.
+function hasDialogAbove(node) {
+  const own = layerOf(node);
+  return Array.from(document.querySelectorAll(ANY_DIALOG)).some(
+    (el) =>
+      el !== node &&
+      !node.contains(el) &&
+      isRendered(el, document.body) &&
+      layerOf(el) > own,
+  );
 }
 
 function pushEscapeTrap(entry) {
@@ -253,7 +277,7 @@ function attachFocusTrap(
   restoreRef.current =
     typeof document !== "undefined" ? document.activeElement : null;
 
-  if (autoFocus && !(reachSelector && isCoveredByReachTrap(node))) {
+  if (autoFocus && !hasDialogAbove(node)) {
     const items = getFocusables(node);
     (items[0] || node).focus?.();
   }
@@ -269,7 +293,7 @@ function attachFocusTrap(
     if (e.key !== "Tab") return;
     if (!reachSelector) {
       handleTabKey(e, node);
-    } else if (paintedOnTop(trapEntry)) {
+    } else if (!isCoveredByDialog(node)) {
       handleReachTab(e, node, getReachable(reachSelector));
     }
   };

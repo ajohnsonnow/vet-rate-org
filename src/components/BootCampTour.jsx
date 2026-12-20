@@ -14,7 +14,7 @@ import "driver.js/dist/driver.css";
 import { getTotalToolCount } from "../data/toolkitData";
 import { PROJECT_STATS } from "../data/projectStats";
 import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
-import { getReachable, handleReachTab } from "../hooks/useFocusTrap";
+import { getReachable, handleReachTab, topDialog } from "../hooks/useFocusTrap";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
 
@@ -34,6 +34,8 @@ const tabThroughSafetyControls = (event) => {
   if (event.key !== "Tab") return;
   const popover = document.querySelector(".driver-popover");
   if (!popover) return;
+  const top = topDialog(popover);
+  if (top !== popover && !popover.contains(top)) return;
   handleReachTab(event, popover, getReachable(SAFETY_CONTROLS));
   if (event.defaultPrevented) event.stopImmediatePropagation();
 };

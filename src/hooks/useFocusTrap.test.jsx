@@ -351,13 +351,38 @@ function StackHarness() {
         exit
       </button>
       <div style={{ zIndex: 80 }}>
-        <div ref={upper}>
+        <div ref={upper} role="dialog">
           <button data-testid="upper-button">upper</button>
         </div>
       </div>
       <div style={{ zIndex: 50 }}>
-        <div ref={lower}>
+        <div ref={lower} role="dialog">
           <button data-testid="lower-button">lower</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrdinaryOverFirstRunHarness() {
+  const firstRun = useRef(null);
+  const ordinary = useRef(null);
+  useFocusTrap(firstRun, { reachSelector: "[data-safety-control]" });
+  useFocusTrap(ordinary);
+  return (
+    <div>
+      <button data-safety-control data-testid="exit">
+        exit
+      </button>
+      <div style={{ zIndex: 50 }}>
+        <div ref={firstRun} role="dialog">
+          <button data-testid="first-run-button">first run</button>
+        </div>
+      </div>
+      <div style={{ zIndex: 80 }}>
+        <div ref={ordinary} role="dialog">
+          <button data-testid="ordinary-first">one</button>
+          <button data-testid="ordinary-last">two</button>
         </div>
       </div>
     </div>
@@ -428,5 +453,16 @@ describe("useFocusTrap reachSelector", () => {
     screen.getByTestId("exit").focus();
     fireEvent.keyDown(document.activeElement, { key: "Tab" });
     expect(document.activeElement).toBe(screen.getByTestId("upper-button"));
+  });
+
+  it("an ordinary dialog painted over a first-run one keeps Tab to itself", () => {
+    render(<OrdinaryOverFirstRunHarness />);
+    expect(document.activeElement).toBe(screen.getByTestId("ordinary-first"));
+    const last = screen.getByTestId("ordinary-last");
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(screen.getByTestId("ordinary-first"));
+    fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
   });
 });
