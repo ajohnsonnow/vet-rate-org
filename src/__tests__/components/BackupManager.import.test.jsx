@@ -1,6 +1,12 @@
 /** The Bunker's own import and export screens, over the real backup code. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import BackupManager from "../../components/BackupManager";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { createFakeIndexedDB } from "../helpers/fakeIndexedDB";
@@ -126,8 +132,13 @@ describe("import", () => {
     const file = new File(["{}"], "backup.json");
     file.text = async () => JSON.stringify(FILE);
     openBunker(() => {}, file);
+    const dialog = await screen.findByRole("dialog", {
+      name: /confirm import/i,
+    });
+    // The choice on the screen behind was never seen on this way in.
+    fireEvent.click(within(dialog).getByRole("radio", { name: /^Replace/ }));
     expect(
-      await screen.findByRole("heading", { name: /confirm import/i }),
+      within(dialog).getByRole("button", { name: "Replace All" }),
     ).toBeInTheDocument();
   });
 

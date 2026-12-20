@@ -846,6 +846,7 @@ function BunkerDialogs({
   pendingImport,
   importMode,
   setImportMode,
+  offerMode,
   setPendingImport,
   setStatus,
   showConfirmRestore,
@@ -865,7 +866,7 @@ function BunkerDialogs({
       <RestoreBackupDialog
         pendingImport={pendingImport}
         importMode={importMode}
-        setImportMode={pendingImport?.isAutomaticCopy ? setImportMode : null}
+        setImportMode={offerMode ? setImportMode : null}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
       />
@@ -923,15 +924,9 @@ export default function BackupManager({ onClose, file = null }) {
 
   // Load DBQ cache stats on mount
   useEffect(() => {
-    const loadDbqStats = async () => {
-      try {
-        const stats = await getCacheStats();
-        setDbqCacheStats(stats);
-      } catch (e) {
-        console.error("Error loading DBQ stats:", e);
-      }
-    };
-    loadDbqStats();
+    getCacheStats().then(setDbqCacheStats, (e) =>
+      console.error("Error loading DBQ stats:", e),
+    );
   }, []);
 
   const [showCloudSync, setShowCloudSync] = useState(false);
@@ -981,6 +976,7 @@ export default function BackupManager({ onClose, file = null }) {
         pendingImport={pendingImport}
         importMode={importMode}
         setImportMode={setImportMode}
+        offerMode={Boolean(file) || pendingImport?.isAutomaticCopy}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
         showConfirmRestore={showConfirmRestore}
