@@ -12,6 +12,7 @@ import RewordingOffNote from "./common/RewordingOffNote";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { AIStatusBadge, AIModeSelector } from "./AIModeSelector";
 import VoiceInputButton from "./VoiceInput";
+import CrisisWatch from "./CrisisWatch";
 import {
   getVeteranAIContext,
   saveAnalysisResults,
@@ -1154,6 +1155,7 @@ const NotesField = ({
         )}
       </div>
     </div>
+    <CrisisWatch text={newLog.notes} source="symptom-notes" />
     {aiError && <p className="text-xs text-red-500 mt-1">{aiError}</p>}
   </div>
 );

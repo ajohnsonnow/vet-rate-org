@@ -2730,6 +2730,21 @@ export const APP_TRANSLATIONS = {
       vi: "Đã kích hoạt can thiệp khủng hoảng. Thông tin liên hệ Đường dây Khủng hoảng Cựu chiến binh được hiển thị. Gọi 988 và nhấn 1 để được hỗ trợ ngay.",
       ko: "위기 개입이 활성화되었습니다. 재향군인 위기 상담 전화 연락처가 표시됩니다. 988로 전화하고 1을 누르면 즉각적인 지원을 받을 수 있습니다.",
     },
+    worriedAboutSomeone: {
+      en: "Worried about someone else? The Veterans Crisis Line helps family and friends too.",
+    },
+    goBack: {
+      en: "I'm safe, go back to what I was doing",
+    },
+    typedTextIsKept: {
+      en: "What you typed is still there.",
+    },
+    onBase: {
+      en: "On a base:",
+    },
+    ttyUsers: {
+      en: "TTY: use your preferred relay service, or dial 711, then 988.",
+    },
     severityCritical: {
       en: "We detected language that suggests you may be in immediate crisis. Your safety is our priority.",
       es: "Detectamos un lenguaje que sugiere que podrías estar en una crisis inmediata. Tu seguridad es nuestra prioridad.",

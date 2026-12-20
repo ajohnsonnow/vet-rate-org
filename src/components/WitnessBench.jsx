@@ -38,6 +38,7 @@ import SmartAILoadButton from "./SmartAILoadButton";
 import ShareButton from "./ShareButton";
 import ReportBugLink from "./ReportBugLink";
 import VoiceInputButton from "./VoiceInput";
+import CrisisWatch from "./CrisisWatch";
 import {
   getVeteranAIContext,
   saveAnalysisResults,
@@ -1219,6 +1220,11 @@ const InterviewQuestionCard = ({
         />
       </div>
     </div>
+    <CrisisWatch
+      key={currentQuestion.id}
+      text={answer}
+      source="witness-bench"
+    />
 
     <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
       🎤 <strong>{t("voice", "enableVoice").split(" ")[0]}:</strong>{" "}

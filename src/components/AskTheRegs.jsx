@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Scale, AlertTriangle, ShieldAlert } from "lucide-react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { LegalCitationList } from "./LegalCitation";
+import CrisisCard from "./CrisisCard";
+import { checkTypedText } from "../utils/crisisWatch";
 import {
   generateAI,
   getAIStatus,
@@ -43,6 +45,7 @@ async function generateAIText(prompt, options) {
     ...options,
     dataClass: AI_DATA_CLASS.CONTEXT,
     answerChecks: options?.taskType !== "extraction",
+    skipCrisisCheck: true, // handleAsk checks the question before any call
   });
   if (typeof result === "string") return result;
   return result?.text ?? "";
@@ -208,6 +211,22 @@ function AskTheRegsResult({ aiAvailable, error, result, onRetry }) {
   );
 }
 
+// The search needs no AI model: with none set up, or with only a small-class
+// one, it is shown as a search, not as an answer.
+async function searchOrAnswer(question, aiAvailable) {
+  const status = getAIStatus();
+  if (!aiAvailable || smallModelAnswering(status)) {
+    return {
+      passages: await retrieveRegulationText(question),
+      needsAI: !aiAvailable,
+    };
+  }
+  return {
+    ...(await answerLegalQuestion(question, { generateAI: generateAIText })),
+    modelWritten: onDeviceModelAnswering(status),
+  };
+}
+
 /**
  * AskTheRegs - S23. Wires the security-critical dual-LLM answerer
  * (src/services/legalAnswerer.js, built + eval-gated in S18-S22) into a
@@ -219,32 +238,21 @@ export default function AskTheRegs({ onClose }) {
   const [isAsking, setIsAsking] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [crisisLevel, setCrisisLevel] = useState(null);
 
   const aiAvailable = isAnyAIAvailable();
 
   const handleAsk = async () => {
     const trimmed = question.trim();
     if (!trimmed) return;
-    setIsAsking(true);
     setError(null);
     setResult(null);
+    const level = checkTypedText(trimmed, "ask-the-regs");
+    setCrisisLevel(level);
+    if (level === "page") return;
+    setIsAsking(true);
     try {
-      const status = getAIStatus();
-      // The search needs no AI model: with none set up, or with only a
-      // small-class one, it is shown as a search, not as an answer.
-      const res =
-        !aiAvailable || smallModelAnswering(status)
-          ? {
-              passages: await retrieveRegulationText(trimmed),
-              needsAI: !aiAvailable,
-            }
-          : {
-              ...(await answerLegalQuestion(trimmed, {
-                generateAI: generateAIText,
-              })),
-              modelWritten: onDeviceModelAnswering(status),
-            };
-      setResult(res);
+      setResult(await searchOrAnswer(trimmed, aiAvailable));
     } catch (err) {
       console.error("Ask the Regs error:", err);
       setError(
@@ -288,6 +296,7 @@ export default function AskTheRegs({ onClose }) {
           isAsking={isAsking}
           handleSubmit={handleSubmit}
         />
+        {crisisLevel && <CrisisCard />}
         <AskTheRegsResult
           aiAvailable={aiAvailable}
           error={error}

@@ -3005,6 +3005,8 @@ async function _runCFileAIAnalysis(text) {
   const anyAI = isAnyAIAvailable();
   const engineGone =
     !routing.onDeviceReady && !anyAI && _lastOnDeviceMode !== null;
+  const excerpt = text.substring(0, 50000); // First 50K chars for context
+  if (!routing.onDeviceReady) scanDocumentForCrisis(excerpt);
   if (!anyAI && !engineGone) {
     return { aiAnalysis: null, offDeviceNotice: null, aiAnalysisNotice: null };
   }
@@ -3018,7 +3020,6 @@ async function _runCFileAIAnalysis(text) {
     };
   }
 
-  const excerpt = text.substring(0, 50000); // First 50K chars for context
   if (engineGone) {
     console.warn("⚠️ On-device AI engine is gone, rebuilding it for one retry");
   } else {

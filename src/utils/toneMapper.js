@@ -295,27 +295,124 @@ export const getSpeechRecognitionLang = (langCode = "en") => {
   return multilingualTone.speech_recognition_lang_codes[langCode] || "en-US";
 };
 
+const LETTER = String.raw`[\p{L}\p{M}]`;
+// Languages whose phrases are matched as whole words, and typed without
+// accents as often as with them ("no puedo mas").
+const WHOLE_WORD_LANGUAGES = new Set(["es", "fr", "pt", "it", "de"]);
+const ACCENT_FREE_LANGUAGES = new Set(["es", "fr", "pt", "it"]);
+
+const withoutAccents = (s) => s.normalize("NFD").replace(/\p{M}/gu, "");
+
+// One spelling for letters that Arabic, Persian, Dari and Pashto keyboards
+// type differently, without vowel marks.
+const plainLetters = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[\uFE0F\u20E3]/g, "") // the end of an emoji, not an accent
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[\u064A\u0649]/g, "\u06CC")
+    .replace(/\u0643/g, "\u06A9")
+    .replace(/[\u0622\u0623\u0625]/g, "\u0627");
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
+const spell = (s) =>
+  escapeRegExp(s)
+    .replaceAll("\u200C", String.raw`[\s\u200C]*`)
+    .replaceAll(" ", String.raw`[\s\u200C]+`);
+
 /**
- * Check if text contains crisis keywords in any supported language
- * @param {string} text - Text to check
- * @returns {Object} - { detected: boolean, language: string|null }
+ * A short word is matched whole, so Hausa "mutu" is not found in "mutual".
+ * A zero-width joiner may be typed as such, as a space, or left out.
  */
-export const detectMultilingualCrisis = (text) => {
-  if (!text) return { detected: false, language: null };
+function keywordPatterns(langCode, keyword, level) {
+  const fold = ACCENT_FREE_LANGUAGES.has(langCode) ? withoutAccents : String;
+  const whole =
+    /^\p{Script=Latin}/u.test(keyword) &&
+    (keyword.length <= 5 ||
+      (keyword.includes(" ") && WHOLE_WORD_LANGUAGES.has(langCode)));
+  const typed = plainLetters(keyword.normalize("NFKC"));
+  const body = spell(fold(typed));
+  if (!whole) return [{ pattern: new RegExp(body, "u"), level }];
+  // With letters joined on it may still be the same word, or the same words
+  // typed without a space, so it gets the card. Read with its accents: without
+  // them too many ordinary words look the same.
+  return [
+    {
+      pattern: new RegExp(`(?<!${LETTER})${body}(?!${LETTER})`, "u"),
+      level,
+    },
+    { pattern: new RegExp(spell(typed), "u"), level: "card", accents: true },
+  ];
+}
 
-  const normalizedText = text.toLowerCase();
+const CRISIS_KEYWORDS = Object.entries(multilingualTone.crisis_keywords).map(
+  ([language, keywords]) => {
+    const ambiguous = new Set(
+      multilingualTone.crisis_keywords_ambiguous[language],
+    );
+    return {
+      language,
+      patterns: keywords.flatMap((keyword) =>
+        keywordPatterns(
+          language,
+          keyword,
+          ambiguous.has(keyword) ? "card" : "page",
+        ),
+      ),
+    };
+  },
+);
 
-  for (const [langCode, keywords] of Object.entries(
-    multilingualTone.crisis_keywords,
-  )) {
-    for (const keyword of keywords) {
-      if (normalizedText.includes(keyword.toLowerCase())) {
-        return { detected: true, language: langCode };
-      }
-    }
-  }
+// Ordinary words that hold a keyword: "mutual", Swahili "kufanya" (to do).
+// Whole words only. The start of one may be two words typed without a space.
+const HARMLESS_WORDS = new RegExp(
+  `(?<!${LETTER})(?:${multilingualTone.crisis_keywords_harmless_words.join("|")})(?!${LETTER})`,
+  "gu",
+);
 
-  return { detected: false, language: null };
+// Languages written without spaces: a wrapped line breaks inside a phrase.
+const WRAPPED =
+  /(?<=[\u3040-\u30FF\u3400-\u9FFF])\r?\n(?=[\u3040-\u30FF\u3400-\u9FFF])/g;
+
+/**
+ * Check if text contains crisis keywords in any supported language.
+ * @param {string} text - Text to check
+ * @param {{includeUniversal?: boolean}} [options] - the "universal" list is
+ *   broad English ("no point"). A caller with its own English rules leaves it
+ *   out, so an English phrase cannot hide one in another language.
+ * @returns {{detected: boolean, language: string|null,
+ *   level: "page"|"card"|null}} the most serious match
+ */
+export const detectMultilingualCrisis = (
+  text,
+  { includeUniversal = true } = {},
+) => {
+  const none = { detected: false, language: null, level: null };
+  if (!text) return none;
+
+  // Before and after styled letters are made plain: that also turns a symbol
+  // such as a trademark sign into letters joined to the keyword.
+  const matches = [...new Set([text.normalize("NFKC"), text])].flatMap(
+    (reading) => {
+      const plain = plainLetters(reading)
+        .replace(WRAPPED, "")
+        .replace(HARMLESS_WORDS, "|");
+      const accentFree = withoutAccents(plain);
+      return CRISIS_KEYWORDS.filter(
+        ({ language }) => includeUniversal || language !== "universal",
+      ).flatMap(({ language, patterns }) => {
+        const typed = ACCENT_FREE_LANGUAGES.has(language) ? accentFree : plain;
+        return patterns
+          .filter(({ pattern, accents }) =>
+            pattern.test(accents ? plain : typed),
+          )
+          .map(({ level }) => ({ detected: true, language, level }));
+      });
+    },
+  );
+
+  return matches.find(({ level }) => level === "page") ?? matches[0] ?? none;
 };
 
 /**
