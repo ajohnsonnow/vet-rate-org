@@ -121,9 +121,12 @@ const CLAIMS_PLAN =
 const MORE_PLANNED = new RegExp(
   `\\b(?:${"then before after myself life end die shoot use take done gone goodbye will ll going gonna".split(" ").join("|")}|and (?:i|be|go|just|get))\\b`,
 );
-// "ammo" and "belt" are in no rule, so the rules cannot supply them.
+// Means that are in no rule, so the rules cannot supply them.
+const MEANS_IN_NO_RULE = "ammo belt firearm handgun revolver shotgun".split(
+  " ",
+);
 const REAL_MEANS = new RegExp(
-  `\\b(?:${[...MEANS_WORDS, "ammo", "belt"].join("|")})s?\\b`,
+  `\\b(?:${[...MEANS_WORDS, ...MEANS_IN_NO_RULE].join("|")})s?\\b`,
 );
 
 function holdsOnlyClaimsPlans(text) {

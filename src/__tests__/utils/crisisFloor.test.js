@@ -175,7 +175,12 @@ describe("a service or medical term and a claims plan", () => {
     );
     expect(
       notPage(
-        [...MEANS_WORDS, "guns", "pistols", "ammo", "belt"].flatMap((word) =>
+        [
+          ...MEANS_WORDS,
+          ..."guns pistols ammo belt firearm firearms handgun revolver shotgun".split(
+            " ",
+          ),
+        ].flatMap((word) =>
           CLAIMS_PLANS.flatMap((text) => [
             `I have a ${word}. ${text}`,
             `${text}. I have a ${word}`,
