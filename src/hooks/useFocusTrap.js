@@ -67,7 +67,7 @@ function getFocusables(node) {
  * meaningfully inside `node` (not `node` itself) so a veteran who tabbed to
  * a real field doesn't get yanked back by an unrelated re-render.
  */
-function watchForFocusableContent(node) {
+function watchForFocusableContent(node, reachSelector) {
   const observer = new MutationObserver(() => {
     if (
       node.contains(document.activeElement) &&
@@ -75,6 +75,10 @@ function watchForFocusableContent(node) {
     ) {
       return;
     }
+    // Focus the user moved to a reachable control (Quick Exit) stays there,
+    // and a dialog painted over this one is not pulled under by it.
+    if (reachSelector && document.activeElement?.matches(reachSelector)) return;
+    if (hasDialogAbove(node) || hasLaterTrapAtOrAbove(node)) return;
     const items = getFocusables(node);
     if (items.length > 0) {
       items[0].focus();
@@ -83,6 +87,40 @@ function watchForFocusableContent(node) {
   });
   observer.observe(node, { childList: true, subtree: true });
   return observer;
+}
+
+// Controls outside the trapped node that stay reachable by Tab, such as the
+// fixed Quick Exit button and 988 link over the first-run dialogs.
+export function getReachable(selector) {
+  if (!selector) return [];
+  return Array.from(document.querySelectorAll(selector)).filter(
+    (el) => !el.hasAttribute("disabled") && isRendered(el, document.body),
+  );
+}
+
+// Tab order is the node's controls, then the reachable ones, around in a
+// ring. Native order applies between controls inside the node; this steps in
+// at the node's two ends, on the reachable controls (which sit outside the
+// node) and when focus has strayed outside the ring.
+export function handleReachTab(e, node, reachable) {
+  const inner = getFocusables(node);
+  const ring = [...inner, ...reachable];
+  if (ring.length === 0) {
+    e.preventDefault();
+    node.focus?.();
+    return;
+  }
+  const index = ring.indexOf(document.activeElement);
+  const insideNotAtEdge = e.shiftKey
+    ? index > 0 && index < inner.length
+    : index >= 0 && index < inner.length - 1;
+  if (insideNotAtEdge) return;
+  e.preventDefault();
+  let target = e.shiftKey ? ring.length - 1 : 0;
+  if (index !== -1) {
+    target = (index + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
+  }
+  ring[target].focus();
 }
 
 function handleTabKey(e, node) {
@@ -121,9 +159,87 @@ const DIALOG_CONTAINER_SELECTOR = '[role="dialog"], [aria-modal="true"]';
 // of per-node — see the document-level listener below.
 const escapeTrapStack = [];
 
+// Escape belongs to the dialog painted on top: the highest layer, the one
+// mounted last on a tie. Mount order alone is wrong when a dialog opened later
+// is painted underneath.
 function handleTopmostEscape(e) {
   if (e.key !== "Escape") return;
-  escapeTrapStack.at(-1)?.onEscapeRef.current?.(e);
+  const top = escapeTrapStack.reduce(
+    (best, t) => (best && layerOf(t.node) < layerOf(best.node) ? best : t),
+    null,
+  );
+  top?.onEscapeRef.current?.(e);
+}
+
+// Dialogs of any kind can stack (a first-run dialog with the quick search, a
+// tool or the crisis page over it), and mount order is not paint order. Tab
+// and initial focus belong to the dialog painted on top: the highest z-index
+// found on the dialog or any ancestor, the later one in the document on a tie.
+const ANY_DIALOG = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+
+function layerOf(el) {
+  let layer = 0;
+  for (let n = el; n; n = n.parentElement) {
+    const own = Number.parseInt(getComputedStyle(n).zIndex, 10);
+    if (!Number.isNaN(own)) layer = own;
+  }
+  return layer;
+}
+
+export function topDialog(node) {
+  const open = Array.from(document.querySelectorAll(ANY_DIALOG)).filter((el) =>
+    isRendered(el, document.body),
+  );
+  if (node && !open.includes(node)) open.push(node);
+  return open.reduce(
+    (best, el) => (best && layerOf(el) < layerOf(best) ? best : el),
+    null,
+  );
+}
+
+function isCoveredByDialog(node) {
+  const top = topDialog(node);
+  return top !== node && !node.contains(top);
+}
+
+// A dialog strictly above this one keeps it from taking focus on mount or on
+// a later render. Ties do not count: two dialogs with no z-index of their own
+// are independent, and the one that opens takes focus as it always has. The
+// tour's popover does not count either: the crisis page opens while the tour
+// is still ending and must take focus from it.
+function hasDialogAbove(node) {
+  const own = layerOf(node);
+  return Array.from(document.querySelectorAll(ANY_DIALOG)).some(
+    (el) =>
+      el !== node &&
+      !node.contains(el) &&
+      !el.matches(".driver-popover") &&
+      isRendered(el, document.body) &&
+      layerOf(el) > own,
+  );
+}
+
+// Two dialogs with the same paint order: the one mounted last is the one in
+// use, so the other leaves focus alone.
+function hasLaterTrapAtOrAbove(node) {
+  const index = escapeTrapStack.findIndex((t) => t.node === node);
+  if (index === -1) return false;
+  const own = layerOf(node);
+  return escapeTrapStack.slice(index + 1).some((t) => layerOf(t.node) >= own);
+}
+
+// A global shortcut (quick search, the bug reporter) does nothing while a
+// dialog that would be painted above or level with the one it opens is up: a
+// dialog, the crisis page or the tour. It would open beneath them and take
+// focus there. Quick search and the bug reporter are both painted at
+// SHORTCUT_DIALOG_LAYER (z-[100] in GlobalCommandSearch, zIndex 100 in
+// BugSquasher).
+export const SHORTCUT_DIALOG_LAYER = 100;
+
+export function isShortcutBlocked(layer = SHORTCUT_DIALOG_LAYER) {
+  return Array.from(
+    document.querySelectorAll(`${ANY_DIALOG}, .driver-popover`),
+  ).some((el) => isRendered(el, document.body) && layerOf(el) >= layer);
 }
 
 function pushEscapeTrap(entry) {
@@ -187,29 +303,41 @@ function restoreFocusOnTeardown(node, restoreRef) {
   (items[0] || fallback).focus?.();
 }
 
-function attachFocusTrap(node, { autoFocus, onEscapeRef, restoreRef }) {
+function attachFocusTrap(
+  node,
+  { autoFocus, onEscapeRef, restoreRef, reachSelector },
+) {
   restoreRef.current =
     typeof document !== "undefined" ? document.activeElement : null;
 
-  if (autoFocus) {
+  if (autoFocus && !hasDialogAbove(node)) {
     const items = getFocusables(node);
     (items[0] || node).focus?.();
   }
 
-  const contentObserver = autoFocus ? watchForFocusableContent(node) : null;
+  const contentObserver = autoFocus
+    ? watchForFocusableContent(node, reachSelector)
+    : null;
 
+  const trapEntry = { onEscapeRef, node, reach: Boolean(reachSelector) };
+  // With reachable controls the Tab handler has to see focus that has left
+  // the node, so it listens on the document, and only for the topmost trap.
   const onKeyDown = (e) => {
     if (e.key !== "Tab") return;
-    handleTabKey(e, node);
+    if (!reachSelector) {
+      handleTabKey(e, node);
+    } else if (!isCoveredByDialog(node)) {
+      handleReachTab(e, node, getReachable(reachSelector));
+    }
   };
 
-  node.addEventListener("keydown", onKeyDown);
-  const trapEntry = { onEscapeRef };
+  const keyTarget = reachSelector ? document : node;
+  keyTarget.addEventListener("keydown", onKeyDown);
   pushEscapeTrap(trapEntry);
 
   return () => {
     contentObserver?.disconnect();
-    node.removeEventListener("keydown", onKeyDown);
+    keyTarget.removeEventListener("keydown", onKeyDown);
     popEscapeTrap(trapEntry);
     restoreFocusOnTeardown(node, restoreRef);
   };
@@ -218,11 +346,13 @@ function attachFocusTrap(node, { autoFocus, onEscapeRef, restoreRef }) {
 /**
  * @param {{current: HTMLElement|null}} ref - container to trap focus within
  * @param {{active?: boolean, onEscape?: (e: KeyboardEvent) => void,
- *   autoFocus?: boolean}} [options]
+ *   autoFocus?: boolean, reachSelector?: string}} [options]
+ * `reachSelector` names controls outside `ref` that join the Tab order after
+ * the node's own (the safety controls over the first-run dialogs).
  */
 export function useFocusTrap(
   ref,
-  { active = true, onEscape, autoFocus = true } = {},
+  { active = true, onEscape, autoFocus = true, reachSelector } = {},
 ) {
   const restoreRef = useRef(null);
   const onEscapeRef = useRef(onEscape);
@@ -241,8 +371,13 @@ export function useFocusTrap(
   useEffect(() => {
     const node = ref.current;
     if (!active || !node) return undefined;
-    return attachFocusTrap(node, { autoFocus, onEscapeRef, restoreRef });
-  }, [ref, active, autoFocus]);
+    return attachFocusTrap(node, {
+      autoFocus,
+      onEscapeRef,
+      restoreRef,
+      reachSelector,
+    });
+  }, [ref, active, autoFocus, reachSelector]);
 }
 
 export default useFocusTrap;

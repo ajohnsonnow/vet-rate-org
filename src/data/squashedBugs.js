@@ -169,7 +169,8 @@ export const SQUASHED_BUGS = [
   {
     id: "BUG-2026-006",
     title: "Dark mode contrast issues in calculator",
-    description: "Enhanced color contrast ratios to meet WCAG AA standards",
+    description:
+      "Raised color contrast ratios in dark mode, working toward WCAG 2.2 AA",
     category: "Accessibility",
     reportedDate: "2026-01-08",
     squashedDate: "2026-01-09",

@@ -2,11 +2,12 @@
  * Vet-Rate.org - Veteran Translator (Human-to-Human)
  *
  * Helps veterans communicate with each other at VA medical centers and elsewhere.
- * Builds camaraderie across language barriers. Uses Web Speech API for text-to-speech
- * and real-time translation between 40+ supported languages.
+ * Builds camaraderie across language barriers. Uses Web Speech API for text-to-speech.
+ * Only the built-in quick phrases are translated (see
+ * data/veteranTranslatorPhrases.js); text typed in is not.
  *
  * Features:
- * - Bidirectional translation between any two languages
+ * - Quick phrases between languages that have a translation for them
  * - Text-to-speech for pronunciation help
  * - Quick phrases for common VA medical center situations
  * - Branch-specific greetings
@@ -24,259 +25,12 @@ import VoiceInputButton from "./VoiceInput";
 import multilingualTone from "../config/multilingualTone.json";
 import ReportBugLink from "./ReportBugLink";
 import FlagIcon from "./FlagIcon";
+import {
+  QUICK_PHRASES,
+  getPhraseLanguages,
+} from "../data/veteranTranslatorPhrases";
 
-// Quick phrases for VA medical center situations - WITH TRANSLATIONS
-// Structure: { key, emoji, translations: { en, es, tl, vi, ko, zh, ... } }
-const QUICK_PHRASES = {
-  greetings: [
-    {
-      key: "hello",
-      emoji: "👋",
-      translations: {
-        en: "Hello, fellow veteran!",
-        es: "¡Hola, compañero veterano!",
-        tl: "Kumusta, kapwa beterano!",
-        vi: "Xin chào, đồng đội cựu chiến binh!",
-        ko: "안녕하세요, 동료 재향군인님!",
-        zh: "你好，战友！",
-        ja: "こんにちは、同志の退役軍人さん！",
-        ar: "مرحبا، زميلي المحارب القديم!",
-        de: "Hallo, Veteranenkamerad!",
-        fr: "Bonjour, camarade vétéran!",
-        pt: "Olá, companheiro veterano!",
-        ru: "Привет, товарищ ветеран!",
-      },
-    },
-    {
-      key: "nice_meet",
-      emoji: "🤝",
-      translations: {
-        en: "Nice to meet you!",
-        es: "¡Mucho gusto!",
-        tl: "Ikinagagalak kitang makilala!",
-        vi: "Rất vui được gặp bạn!",
-        ko: "만나서 반갑습니다!",
-        zh: "很高兴认识你！",
-        ja: "お会いできて嬉しいです！",
-        ar: "سعدت بلقائك!",
-        de: "Freut mich, Sie kennenzulernen!",
-        fr: "Enchanté de vous rencontrer!",
-        pt: "Prazer em conhecê-lo!",
-        ru: "Приятно познакомиться!",
-      },
-    },
-    {
-      key: "thank_service",
-      emoji: "🎖️",
-      translations: {
-        en: "Thank you for your service.",
-        es: "Gracias por su servicio.",
-        tl: "Salamat sa iyong serbisyo.",
-        vi: "Cảm ơn vì sự phục vụ của bạn.",
-        ko: "복무에 감사드립니다.",
-        zh: "感谢您的服役。",
-        ja: "ご奉仕ありがとうございます。",
-        ar: "شكرا على خدمتك.",
-        de: "Danke für Ihren Dienst.",
-        fr: "Merci pour votre service.",
-        pt: "Obrigado pelo seu serviço.",
-        ru: "Спасибо за вашу службу.",
-      },
-    },
-    {
-      key: "what_branch",
-      emoji: "🪖",
-      translations: {
-        en: "What branch did you serve in?",
-        es: "¿En qué rama sirvió?",
-        tl: "Sa anong sangay ka nagsilbi?",
-        vi: "Bạn phục vụ trong quân chủng nào?",
-        ko: "어느 군에서 복무하셨나요?",
-        zh: "您在哪个军种服役？",
-        ja: "どの軍種でお勤めでしたか？",
-        ar: "في أي فرع خدمت؟",
-        de: "In welcher Teilstreitkraft haben Sie gedient?",
-        fr: "Dans quelle branche avez-vous servi?",
-        pt: "Em qual ramo você serviu?",
-        ru: "В какой ветви вы служили?",
-      },
-    },
-  ],
-  medical: [
-    {
-      key: "wait_long",
-      emoji: "⏰",
-      translations: {
-        en: "How long have you been waiting?",
-        es: "¿Cuánto tiempo ha estado esperando?",
-        tl: "Gaano ka na katagal naghihintay?",
-        vi: "Bạn đã đợi bao lâu rồi?",
-        ko: "얼마나 기다리셨나요?",
-        zh: "您等了多久了？",
-        ja: "どのくらい待っていますか？",
-        ar: "كم من الوقت كنت تنتظر؟",
-      },
-    },
-    {
-      key: "same_doctor",
-      emoji: "👨‍⚕️",
-      translations: {
-        en: "Do you have the same doctor?",
-        es: "¿Tiene el mismo doctor?",
-        tl: "Pareho ba tayo ng doktor?",
-        vi: "Bạn có cùng bác sĩ không?",
-        ko: "같은 의사분이신가요?",
-        zh: "您的医生和我一样吗？",
-        ja: "同じ医者ですか？",
-        ar: "هل لديك نفس الطبيب؟",
-      },
-    },
-    {
-      key: "appointment",
-      emoji: "📅",
-      translations: {
-        en: "What time is your appointment?",
-        es: "¿A qué hora es su cita?",
-        tl: "Anong oras ang appointment mo?",
-        vi: "Cuộc hẹn của bạn lúc mấy giờ?",
-        ko: "예약 시간이 언제인가요?",
-        zh: "您的预约是几点？",
-        ja: "予約は何時ですか？",
-        ar: "متى موعدك؟",
-      },
-    },
-    {
-      key: "clinic_where",
-      emoji: "🏥",
-      translations: {
-        en: "Do you know where this clinic is?",
-        es: "¿Sabe dónde está esta clínica?",
-        tl: "Alam mo ba kung saan ang clinic na ito?",
-        vi: "Bạn có biết phòng khám này ở đâu không?",
-        ko: "이 진료실이 어디인지 아시나요?",
-        zh: "您知道这个诊所在哪里吗？",
-        ja: "このクリニックがどこか知っていますか？",
-        ar: "هل تعرف أين تقع هذه العيادة؟",
-      },
-    },
-  ],
-  helpful: [
-    {
-      key: "need_help",
-      emoji: "🙋",
-      translations: {
-        en: "Do you need any help?",
-        es: "¿Necesita ayuda?",
-        tl: "Kailangan mo ba ng tulong?",
-        vi: "Bạn có cần giúp đỡ gì không?",
-        ko: "도움이 필요하신가요?",
-        zh: "您需要帮助吗？",
-        ja: "お手伝いしましょうか？",
-        ar: "هل تحتاج أي مساعدة؟",
-      },
-    },
-    {
-      key: "water",
-      emoji: "💧",
-      translations: {
-        en: "Would you like some water?",
-        es: "¿Le gustaría un poco de agua?",
-        tl: "Gusto mo ba ng tubig?",
-        vi: "Bạn có muốn uống nước không?",
-        ko: "물 드시겠어요?",
-        zh: "您要喝点水吗？",
-        ja: "お水はいかがですか？",
-        ar: "هل تريد بعض الماء؟",
-      },
-    },
-    {
-      key: "sit_here",
-      emoji: "💺",
-      translations: {
-        en: "You can sit here.",
-        es: "Puede sentarse aquí.",
-        tl: "Pwede kang umupo dito.",
-        vi: "Bạn có thể ngồi đây.",
-        ko: "여기 앉으세요.",
-        zh: "您可以坐这里。",
-        ja: "ここに座ってください。",
-        ar: "يمكنك الجلوس هنا.",
-      },
-    },
-    {
-      key: "follow_me",
-      emoji: "🚶",
-      translations: {
-        en: "Follow me, I'll show you.",
-        es: "Sígame, le mostraré.",
-        tl: "Sundan mo ako, ipapakita ko sa'yo.",
-        vi: "Đi theo tôi, tôi sẽ chỉ cho bạn.",
-        ko: "따라오세요, 보여드릴게요.",
-        zh: "跟我来，我带您去。",
-        ja: "ついてきてください、ご案内します。",
-        ar: "اتبعني، سأريك.",
-      },
-    },
-  ],
-  camaraderie: [
-    {
-      key: "when_serve",
-      emoji: "📆",
-      translations: {
-        en: "When did you serve?",
-        es: "¿Cuándo sirvió?",
-        tl: "Kailan ka nagsilbi?",
-        vi: "Bạn phục vụ khi nào?",
-        ko: "언제 복무하셨나요?",
-        zh: "您什么时候服役的？",
-        ja: "いつ勤務されましたか？",
-        ar: "متى خدمت؟",
-      },
-    },
-    {
-      key: "deployed_where",
-      emoji: "🌍",
-      translations: {
-        en: "Where were you deployed?",
-        es: "¿Dónde fue desplegado?",
-        tl: "Saan ka na-deploy?",
-        vi: "Bạn đã được triển khai ở đâu?",
-        ko: "어디에 배치되셨나요?",
-        zh: "您被部署在哪里？",
-        ja: "どこに配属されましたか？",
-        ar: "أين تم نشرك؟",
-      },
-    },
-    {
-      key: "good_luck",
-      emoji: "🍀",
-      translations: {
-        en: "Good luck with your claim!",
-        es: "¡Buena suerte con su reclamo!",
-        tl: "Good luck sa claim mo!",
-        vi: "Chúc may mắn với đơn yêu cầu của bạn!",
-        ko: "청구서 처리 잘 되시길 바랍니다!",
-        zh: "祝您的申请顺利！",
-        ja: "申請がうまくいきますように！",
-        ar: "حظا سعيدا في مطالبتك!",
-      },
-    },
-    {
-      key: "stay_strong",
-      emoji: "💪",
-      translations: {
-        en: "Stay strong, battle buddy.",
-        es: "Mantente fuerte, compañero de batalla.",
-        tl: "Maging matatag, kasamang mandirigma.",
-        vi: "Mạnh mẽ lên, đồng đội.",
-        ko: "힘내세요, 전우님.",
-        zh: "坚强点，战友。",
-        ja: "頑張って、戦友。",
-        ar: "كن قويا، رفيق المعركة.",
-      },
-    },
-  ],
-};
+const PHRASE_LANGUAGE_COUNT = getPhraseLanguages().length;
 
 /**
  * Translate text using browser's built-in translation (if available)
@@ -581,7 +335,10 @@ const TranslatorHeader = ({ onClose, onReportBug }) => (
 
 const TranslatorFooter = ({ isSpeaking }) => (
   <div className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-    <p>🎖️ Building veteran camaraderie across 40+ languages</p>
+    <p>
+      🎖️ Quick phrases in {PHRASE_LANGUAGE_COUNT} languages • Other text is not
+      translated
+    </p>
     <div className="flex items-center gap-2">
       {isSpeaking && (
         <span className="flex items-center gap-1 text-amber-500">

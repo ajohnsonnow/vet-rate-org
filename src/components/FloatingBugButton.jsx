@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Tooltip } from "./common/Tooltip";
+import { isShortcutBlocked } from "../hooks/useFocusTrap";
 
 /**
  * Floating Bug Report Button
@@ -32,6 +33,7 @@ function FloatingBugButton({ onClick }) {
         e.key.toLowerCase() === "b"
       ) {
         e.preventDefault();
+        if (isShortcutBlocked()) return;
         onClick();
       }
     };

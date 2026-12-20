@@ -288,7 +288,7 @@ describe("LanguageSelector", () => {
 
   it("names every language in the grouped list", () => {
     const options = openCompact();
-    expect(options.length).toBeGreaterThan(20);
+    expect(options).toHaveLength(5);
     options.forEach(expectVisibleTextInName);
   });
 
@@ -307,7 +307,7 @@ describe("LanguageSelector", () => {
 
   it("names every language in the flat list", () => {
     const options = openCompact({ groupByRegion: false });
-    expect(options.length).toBeGreaterThan(20);
+    expect(options).toHaveLength(5);
     options.forEach(expectVisibleTextInName);
   });
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import GlobalCommandSearch from "../../components/GlobalCommandSearch";
+import { isShortcutBlocked } from "../../hooks/useFocusTrap";
 
 /**
  * Global Command Search (CMD/Ctrl + K) — owns the open/close state,
@@ -71,6 +72,7 @@ export default function GlobalCommandSearchWrapper() {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
+        if (isShortcutBlocked()) return;
         setIsOpen(true);
       }
     };

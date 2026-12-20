@@ -1,15 +1,15 @@
 /**
  * Centralized Color Schemas for Vet-Rate.org
- * WCAG 2.1 Level AA Compliant Color System
+ * Color system aimed at WCAG 2.2 AA contrast; not every pairing is verified
  *
- * All color combinations tested for:
+ * Colors are chosen with these in mind (not all combinations are verified):
  * - Normal vision (light/dark modes)
  * - Protanopia (red-blind)
  * - Deuteranopia (green-blind)
  * - Tritanopia (blue-blind)
  * - High contrast mode
  *
- * Minimum contrast ratios:
+ * Target contrast ratios:
  * - Normal text: 4.5:1
  * - Large text (18pt+/14pt+ bold): 3:1
  * - UI components and graphics: 3:1
@@ -140,7 +140,7 @@ export const TEXT_COLORS = {
 };
 
 /**
- * Status/Semantic Colors (WCAG AA compliant)
+ * Status/Semantic Colors
  * These maintain meaning across all color vision types
  */
 export const STATUS_COLORS = {

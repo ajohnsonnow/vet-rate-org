@@ -12,7 +12,7 @@ import { useRef } from "react";
 import { CRISIS_RESOURCES } from "../utils/crisisInterceptor";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import useFocusTrap from "../hooks/useFocusTrap";
-import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES, useLanguage } from "../contexts/LanguageContext";
 
 // Severity → localized message key. Routed through t() so a non-English veteran
 // sees the crisis body in their language, not English (C-C01). Unknown severities
@@ -24,7 +24,7 @@ const SEVERITY_MESSAGE_KEYS = {
 };
 
 const CrisisModal = ({ severity = "high", onGoBack }) => {
-  const { t } = useLanguage();
+  const { t, crisisTextLang } = useLanguage();
   const containerRef = useRef(null);
 
   // Lock background scroll when modal is open
@@ -36,10 +36,10 @@ const CrisisModal = ({ severity = "high", onGoBack }) => {
   // on the Call button.
   useFocusTrap(containerRef, { active: true });
 
-  const message = t(
-    "crisisModal",
-    SEVERITY_MESSAGE_KEYS[severity] || SEVERITY_MESSAGE_KEYS.medium,
-  );
+  const messageKey =
+    SEVERITY_MESSAGE_KEYS[severity] || SEVERITY_MESSAGE_KEYS.medium;
+  const message = t("crisisModal", messageKey);
+  const messageLang = crisisTextLang(messageKey);
 
   const handleCallClick = () => {
     // Direct dial link - mobile devices will open phone app
@@ -71,7 +71,11 @@ const CrisisModal = ({ severity = "high", onGoBack }) => {
 
         {/* Message */}
         <div id="crisis-modal-description" className="mb-4 sm:mb-8 text-center">
-          <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 mb-2 sm:mb-4">
+          <p
+            lang={messageLang}
+            dir={SUPPORTED_LANGUAGES[messageLang]?.direction}
+            className="text-base sm:text-lg text-gray-700 dark:text-gray-300 mb-2 sm:mb-4"
+          >
             {message}
           </p>
           <p className="text-base text-gray-600 dark:text-gray-400">
