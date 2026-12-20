@@ -13599,7 +13599,7 @@
     {
       "id": 448,
       "diagnosticCode": "7500",
-      "conditionName": "Kidney, removal of",
+      "conditionName": "Kidney, removal of one",
       "aliases": ["KR", "kidney removal", "kidney, removal of"],
       "searchTerms": [
         "removal",
@@ -13609,36 +13609,64 @@
         "kidney"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Asymptomatic",
-          "20": "With albuminuria and other renal dysfunction",
-          "30": "One kidney either nonfunctioning or absent, with normal function of the other",
-          "40": "Requiring medication for control of hypertension or for chronic renal infection; or, ureteral symptoms from reflux or other pathology",
-          "60": "Removal of one kidney with normal function in the other",
-          "80": "Requiring medication for control of hypertension and either renal dysfunction or other signs of nephritis with albuminuria; or, severe ureteral symptoms from reflux or other pathology",
-          "100": "Removal of one kidney with chronic kidney disease requiring regular dialysis, or"
-        }
+          "30": "Minimum evaluation"
+        },
+        "ratedUnder": "Or rate as renal dysfunction if there is nephritis, infection, or pathology of the other."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 449,
       "diagnosticCode": "7501",
-      "conditionName": "Chronic Kidney Disease",
-      "aliases": ["CKD", "renal disease", "kidney disease", "kidney failure"],
+      "conditionName": "Kidney, abscess of",
+      "aliases": ["kidney abscess", "abscess of kidney"],
+      "searchTerms": ["kidney abscess", "7501", "genitourinary kidney bladder"],
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
+      "ratingCriteria": {
+        "type": "formula",
+        "formula": "Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
+        "ratings": {
+          "0": "Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "30": "Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management"
+        },
+        "ratedUnder": "Rate as urinary tract infection"
+      },
+      "lastVerifiedDate": "2026-12-19"
+    },
+    {
+      "id": 450,
+      "diagnosticCode": "7502",
+      "conditionName": "Nephritis, chronic",
+      "aliases": [
+        "nephritis, chronic",
+        "nephritis",
+        "chronic kidney disease",
+        "CKD",
+        "kidney disease"
+      ],
       "searchTerms": [
+        "7502",
+        "nephritis",
+        "chronic",
+        "nephritis, chronic",
+        "genitourinary kidney bladder",
         "chronic kidney disease",
         "CKD",
         "renal disease",
-        "kidney failure"
+        "kidney disease"
       ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.115a",
-      "ratingSchedule": "38 CFR § 4.115a",
+      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Documentation must include: creatinine and GFR levels, stage of CKD (1-5), proteinuria, underlying cause, complications (anemia, hypertension), dialysis requirements, and functional limitations.",
       "relatedSecondaryConditions": [
         {
@@ -13659,40 +13687,21 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
         "ratings": {
-          "30": "GFR 60-70 ml/min/1.73 m2",
-          "40": "GFR 50-60 ml/min/1.73 m2",
-          "60": "GFR 30-50 ml/min/1.73 m2",
-          "80": "Glomerular filtration rate (GFR) less than 30 ml/min/1.73 m2",
-          "100": "Requiring regular dialysis"
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
         },
-        "notes": "Or rate as kidney dialysis or kidney transplant, whichever is appropriate. Minimum rating of 30 percent."
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
-    },
-    {
-      "id": 450,
-      "diagnosticCode": "7502",
-      "conditionName": "Nephritis, chronic",
-      "aliases": ["nephritis, chronic", "nephritis"],
-      "searchTerms": [
-        "7502",
-        "nephritis",
-        "chronic",
-        "nephritis, chronic",
-        "genitourinary kidney bladder"
-      ],
-      "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7501",
-        "notes": "Chronic nephritis is rated as chronic kidney disease under diagnostic code 7501"
-      },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 451,
@@ -13707,20 +13716,26 @@
         "pyelonephritis, chronic"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a) / Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
         "ratings": {
-          "0": "Asymptomatic, even with albuminuria and casts",
-          "30": "Moderate; albumin constant or recurring with hyaline casts or history of one or more episodes requiring hospitalization",
-          "60": "Pronounced; albumin constant or recurring with hyaline and granular casts or red blood cells; or, history of two or more episodes requiring hospitalization",
-          "80": "Requiring medication for control of hypertension and either renal dysfunction or other signs of nephritis with albuminuria",
-          "100": "Requiring regular dialysis"
-        }
+          "0": "Renal dysfunction: GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months / Urinary tract infection: Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Urinary tract infection: Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "30": "Renal dysfunction: Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months / Urinary tract infection: Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management",
+          "60": "Renal dysfunction: Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Renal dysfunction: Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Renal dysfunction: Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction or urinary tract infection, whichever is predominant.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 452,
@@ -13735,15 +13750,14 @@
         "kidney"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "7504",
-        "notes": "Tuberculosis of the kidney is rated as chronic pyelonephritis under diagnostic code 7504"
+        "ratedUnder": "Rate in accordance with §§ 4.88b or 4.89, whichever is appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 453,
@@ -13758,15 +13772,14 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "7501",
-        "notes": "Arteriolar nephrosclerosis is rated as chronic kidney disease under diagnostic code 7501"
+        "ratedUnder": "Rate according to predominant symptoms as renal dysfunction, hypertension or heart disease. If rated under the cardiovascular schedule, however, the percentage rating which would otherwise be assigned will be elevated to the next higher evaluation."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 454,
@@ -13779,17 +13792,18 @@
         "nephrolithiasis/ureterolithiasis/nephrocalcinosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "10": "Recurrent stone formation requiring one or more of the following: diet therapy, drug therapy, or invasive or non-invasive procedures two times/year or less",
-          "30": "Recurrent stone formation requiring one or more of the following: diet therapy, drug therapy, or invasive or non-invasive procedures more than two times/year"
+          "10": "Only an occasional attack of colic, not infected and not requiring catheter drainage",
+          "20": "Frequent attacks of colic, requiring catheter drainage",
+          "30": "Rate as hydronephrosis, except for recurrent stone formation requiring invasive or non-invasive procedures more than two times/year / Frequent attacks of colic with infection (pyonephrosis), kidney function impaired"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 455,
@@ -13798,19 +13812,19 @@
       "aliases": ["hydronephrosis"],
       "searchTerms": ["7509", "genitourinary kidney bladder", "hydronephrosis"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild; manageable by catheterization",
-          "30": "Moderate; with mild to moderate renal dysfunction, or; frequent episodes requiring catheterization",
-          "60": "Pronounced; frequent episodes, with significant renal dysfunction",
-          "80": "Severe; persistent with markedly impaired kidney function"
-        }
+          "10": "Only an occasional attack of colic, not infected and not requiring catheter drainage",
+          "20": "Frequent attacks of colic, requiring catheter drainage",
+          "30": "Frequent attacks of colic with infection (pyonephrosis), kidney function impaired"
+        },
+        "ratedUnder": "Severe; Rate as renal dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 456,
@@ -13825,16 +13839,18 @@
         "7511"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "rated-as",
         "ratings": {
-          "30": "Rate as hydronephrosis or rate under kidney disease, whichever is higher"
+          "10": "Only an occasional attack of colic, not infected and not requiring catheter drainage",
+          "20": "Frequent attacks of colic, requiring catheter drainage",
+          "30": "Rate as hydronephrosis, except for recurrent stone formation requiring one or more of the following: 1. diet therapy 2. drug therapy 3. invasive or non-invasive procedures more than two times/year / Frequent attacks of colic with infection (pyonephrosis), kidney function impaired"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 457,
@@ -13849,18 +13865,23 @@
         "cystitis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding",
         "ratings": {
-          "10": "Mild; cystoscopy reveals only mild mucosal involvement with some edema, or; rare episodes",
-          "30": "Moderate; cystoscopy reveals chronic cystitis with some edema and possibly a few small granulations, or; intermittent recurring episodes",
-          "60": "Pronounced; cystoscopy reveals chronic cystitis with ulceration or extensive bladder wall involvement with thickening; frequent recurring episodes"
-        }
+          "0": "Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year",
+          "10": "Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization",
+          "40": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 458,
@@ -13875,20 +13896,23 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding",
         "ratings": {
-          "10": "Urinary obstruction with voiding symptoms, but not requiring catheterization",
-          "20": "Urinary obstruction requiring catheterization once per day",
-          "30": "Urinary obstruction requiring catheterization at least twice per day",
-          "40": "Urinary obstruction requiring frequent (at least four times per day) catheterization",
-          "60": "Urinary obstruction requiring continuous use of catheter"
-        }
+          "0": "Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year",
+          "10": "Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization",
+          "40": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 459,
@@ -13903,19 +13927,24 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding / Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
         "ratings": {
-          "20": "Requiring occasional catheterization",
-          "40": "Requiring less frequent catheterization (less than four times per day)",
-          "60": "Requiring frequent catheterization (at least four times per day)",
-          "100": "Requiring continuous indwelling catheter or urinary diversion"
-        }
+          "0": "Voiding dysfunction: Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year / Urinary tract infection: Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Voiding dysfunction: Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Voiding dysfunction: Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months / Urinary tract infection: Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "20": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Voiding dysfunction: Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization / Urinary tract infection: Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management",
+          "40": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day",
+          "100": "Postoperative, suprapubic cystotomy"
+        },
+        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 460,
@@ -13930,18 +13959,23 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding",
         "ratings": {
-          "10": "Mild or slight; episodes of urinary urgency or frequency",
-          "40": "Moderate; persistent with frequent episodes of urinary urgency or frequency; requiring continuous medication",
-          "60": "Pronounced; persistent with urinary incontinence not controlled by medication; requiring use of mechanical or absorptive devices"
-        }
+          "0": "Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year",
+          "10": "Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization",
+          "40": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 461,
@@ -13956,18 +13990,23 @@
         "urethra, stricture of"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding",
         "ratings": {
-          "10": "Mild; requiring occasional dilation or other management",
-          "30": "Moderate; requiring intermittent dilation but responding to treatment",
-          "60": "Severe; requiring repeated dilations or other surgical intervention"
-        }
+          "0": "Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year",
+          "10": "Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization",
+          "40": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 462,
@@ -13982,19 +14021,24 @@
         "urethra"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding",
         "ratings": {
-          "20": "Single fistula with intermittent urinary leakage",
-          "40": "Single fistula with urinary leakage requiring the use of an absorbent material",
-          "60": "Multiple fistulae with urinary leakage, but not requiring an appliance",
-          "100": "Multiple fistulae with urinary incontinence requiring the use of an appliance"
-        }
+          "0": "Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year",
+          "10": "Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization",
+          "40": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day",
+          "100": "Multiple urethroperineal fistulae"
+        },
+        "ratedUnder": "Rate as voiding dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 463,
@@ -14015,16 +14059,19 @@
         "half"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Removal of half or more of the penis"
-        }
+          "30": "Penis, removal of half or more"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 464,
@@ -14040,16 +14087,19 @@
         "glans"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Removal of the glans penis"
-        }
+          "20": "Penis, removal of glans"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 465,
@@ -14073,11 +14123,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Deformity of penis with loss of erectile power"
+          "0": "Erectile dysfunction, with or without penile deformity"
         },
-        "notes": "Evaluate separately any interference with voiding under diagnostic code 7520 or 7521"
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease or traumatic injury of the penis resulting in scarring or deformity shall be rated under diagnostic code 7522.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 466,
@@ -14097,16 +14150,20 @@
         "testis, atrophy, complete"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Both testes completely atrophic"
-        }
+          "0": "One",
+          "20": "Both"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 467,
@@ -14121,17 +14178,21 @@
         "testis, removal of"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Removal of one testis",
-          "30": "Removal of both testes"
-        }
+          "0": "One",
+          "30": "Both"
+        },
+        "notes": [
+          "In cases of the removal of one testis as the result of a service-incurred injury or disease, other than an undescended or congenitally undeveloped testis, with the absence or nonfunctioning of the other testis unrelated to service, an evaluation of 30 percent will be assigned for the service-connected testicular loss. Testis, undescended, or congenitally undeveloped is not a ratable disability.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 468,
@@ -14152,17 +14213,20 @@
         "7525"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
         "ratings": {
-          "0": "Removal of one epididymis",
-          "20": "Removal of both epididymides"
-        }
+          "0": "Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "30": "Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management"
+        },
+        "ratedUnder": "Rate as urinary tract infection. For tubercular infections: Rate in accordance with §§ 4.88b or 4.89, whichever is appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 469,
@@ -14218,15 +14282,19 @@
         }
       ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant, per 38 CFR § 4.115a",
-        "notes": [
-          "Rate based on residuals as voiding dysfunction or urinary tract infection per 38 CFR § 4.115a",
-          "Voiding dysfunction ratings: 60% (requiring use of appliance or wearing absorbent materials changed more than 4 times/day), 40% (wearing absorbent materials changed 2-4 times/day), 20% (wearing absorbent materials changed less than 2 times/day)",
-          "Urinary frequency ratings: 40% (daytime voiding interval less than 1 hour or awakening to void 5+ times/night), 20% (daytime voiding interval 1-2 hours or awakening 3-4 times/night), 10% (daytime voiding interval 2-3 hours or awakening 2 times/night)"
-        ]
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding / Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
+        "ratings": {
+          "0": "Voiding dysfunction: Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year / Urinary tract infection: Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Voiding dysfunction: Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Voiding dysfunction: Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months / Urinary tract infection: Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "20": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Voiding dysfunction: Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization / Urinary tract infection: Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management",
+          "40": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant."
       },
-      "lastVerifiedDate": "2026-01-19"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 470,
@@ -14280,16 +14348,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "During active malignancy or antineoplastic treatment - Note: Following cessation of surgical, X-ray, antineoplastic chemotherapy, or other therapeutic procedure, rate on residuals as voiding dysfunction or renal dysfunction, whichever is predominant. Mandatory minimum rating of 100% for 6 months following completion of treatment."
+          "100": "Malignant neoplasms of the genitourinary system"
         },
         "notes": [
-          "100% rating mandatory during active treatment and for 6 months after cessation of treatment",
-          "After treatment period, rate based on residuals (voiding dysfunction or renal dysfunction)",
-          "Prostate cancer is presumptive for Agent Orange exposure - see 38 CFR 3.309(e)",
-          "If recurrence or metastasis occurs, resume 100% rating"
+          "Following the cessation of surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure, the rating of 100 percent shall continue with a mandatory VA examination at the expiration of six months. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local reoccurrence or metastasis, rate on residuals as voiding dysfunction or renal dysfunction, whichever is predominant.",
+          "Prostate cancer is on VA's list of diseases presumed to be caused by herbicide (Agent Orange) exposure in 38 CFR 3.309(e)."
         ]
       },
-      "lastVerifiedDate": "2026-01-19"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 471,
@@ -14310,40 +14376,74 @@
         "system"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7515",
-        "notes": "Benign prostatic hyperplasia is rated under diagnostic code 7515 (urinary tract obstruction)"
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding / Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "Voiding dysfunction: Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year / Renal dysfunction: GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "10": "Voiding dysfunction: Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Voiding dysfunction: Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months",
+          "20": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Voiding dysfunction: Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization / Renal dysfunction: Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "40": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day / Renal dysfunction: Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Renal dysfunction: Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Renal dysfunction: Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as voiding dysfunction or renal dysfunction, whichever is predominant.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 472,
       "diagnosticCode": "7530",
-      "conditionName": "Renal disease, chronic",
-      "aliases": ["renal disease", "RDC", "renal disease, chronic"],
+      "conditionName": "Chronic renal disease requiring regular dialysis",
+      "aliases": [
+        "renal disease",
+        "RDC",
+        "renal disease, chronic",
+        "kidney failure",
+        "dialysis",
+        "end-stage renal disease"
+      ],
       "searchTerms": [
         "disease",
         "7530",
         "renal disease, chronic",
         "chronic",
         "renal",
-        "genitourinary kidney bladder"
+        "genitourinary kidney bladder",
+        "kidney failure",
+        "dialysis",
+        "chronic kidney disease",
+        "CKD",
+        "renal disease"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
         "ratings": {
-          "0": "Benign neoplasms of the genitourinary system, excluding the kidneys"
-        }
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 473,
@@ -14358,16 +14458,24 @@
         "kidney"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
         "ratings": {
-          "100": "With status post kidney transplant requiring chronic immunosuppressive medication, or; requiring regular dialysis"
-        }
+          "30": "Thereafter: Rate on residuals as renal dysfunction, minimum rating / Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Following transplant surgery / Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "notes": [
+          "The 100 percent evaluation shall be assigned as of the date of hospital admission for transplant surgery and shall continue with a mandatory VA examination one year following hospital discharge. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter.",
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 474,
@@ -14383,16 +14491,17 @@
         "disorders"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Requiring regular dialysis"
-        }
+          "20": "Minimum rating for symptomatic condition"
+        },
+        "ratedUnder": "Or rate as renal dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 475,
@@ -14412,14 +14521,26 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "Cystic diseases of the kidneys include, but are not limited to, polycystic disease, uremic medullary cystic disease, medullary sponge kidney, and similar conditions such as Alport's syndrome, cystinosis, primary oxalosis, and Fabry's disease.",
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 476,
@@ -14435,14 +14556,25 @@
         "7534"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 477,
@@ -14457,14 +14589,25 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 478,
@@ -14477,14 +14620,25 @@
         "7536"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 479,
@@ -14499,14 +14653,25 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 480,
@@ -14521,14 +14686,25 @@
         "7538"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 481,
@@ -14544,14 +14720,26 @@
         "renal amyloid disease"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "This diagnostic code pertains to renal involvement secondary to all glomerulonephritis conditions, all vasculitis conditions and their derivatives, and other renal conditions caused by systemic diseases, such as Lupus erythematosus, systemic lupus erythematosus nephritis, Henoch-Schonlein syndrome, scleroderma, hemolytic uremic syndrome, polyarthritis, Wegener's granulomatosis, Goodpasture's syndrome, and sickle cell disease.",
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 482,
@@ -14575,19 +14763,25 @@
         "7540"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
         "ratings": {
-          "10": "Voiding symptoms with minimal disability",
-          "20": "Requiring less frequent catheterization (less than four times per day)",
-          "40": "Requiring intermittent catheterization (at least four times per day)",
-          "60": "Requiring continuous indwelling catheter or urinary diversion"
-        }
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 483,
@@ -14608,19 +14802,25 @@
         "7541"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
         "ratings": {
-          "20": "Stress incontinence not requiring the use of absorbent materials",
-          "40": "Stress incontinence requiring the use of absorbent materials",
-          "60": "Continuous urinary leakage requiring the use of absorbent materials",
-          "100": "Continuous urinary leakage requiring use of an appliance"
-        }
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 484,
@@ -14655,12 +14855,19 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding / Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
         "ratings": {
-          "40": "Definite, established diagnosis with constitutional symptoms"
-        }
+          "0": "Voiding dysfunction: Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year / Urinary tract infection: Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Voiding dysfunction: Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Voiding dysfunction: Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months / Urinary tract infection: Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "20": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Voiding dysfunction: Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization / Urinary tract infection: Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management",
+          "40": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 485,
@@ -14673,16 +14880,19 @@
         "varicocele/hydrocele"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
           "0": "Varicocele/Hydrocele"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 486,
@@ -14704,14 +14914,25 @@
         "infection"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as renal dysfunction (38 CFR § 4.115a)."
+        "type": "formula",
+        "formula": "Renal dysfunction (§ 4.115a)",
+        "ratings": {
+          "0": "GFR from 60 to 89 mL/min/1.73 m² and either recurrent red blood cell (RBC) casts, white blood cell (WBC) casts, or granular casts for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and structural kidney abnormalities (cystic, obstructive, or glomerular) for at least 3 consecutive months during the past 12 months; or GFR from 60 to 89 mL/min/1.73 m² and albumin/creatinine ratio (ACR) ≥30 mg/g for at least 3 consecutive months during the past 12 months",
+          "30": "Chronic kidney disease with GFR from 45 to 59 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "60": "Chronic kidney disease with GFR from 30 to 44 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "80": "Chronic kidney disease with GFR from 15 to 29 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months",
+          "100": "Chronic kidney disease with glomerular filtration rate (GFR) less than 15 mL/min/1.73 m² for at least 3 consecutive months during the past 12 months; or requiring regular routine dialysis; or eligible kidney transplant recipient"
+        },
+        "ratedUnder": "Rate as renal dysfunction.",
+        "notes": [
+          "GFR, estimated GFR (eGFR), and creatinine-based approximations of GFR will be accepted for evaluation purposes under this section when determined to be appropriate and calculated by a medical professional."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 487,
@@ -14726,14 +14947,23 @@
         "genitourinary kidney bladder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.115a or § 4.115b",
+      "ratingSchedule": "38 CFR § 4.115b",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant (38 CFR § 4.115a). Review for entitlement to special monthly compensation under § 3.350."
+        "type": "formula",
+        "formula": "Voiding dysfunction (§ 4.115a): Rate particular condition as urine leakage, frequency, or obstructed voiding / Urinary tract infection (§ 4.115a): Poor renal function: Rate as renal dysfunction.",
+        "ratings": {
+          "0": "Voiding dysfunction: Obstructed voiding: Obstructive symptomatology with or without stricture disease requiring dilatation 1 to 2 times per year / Urinary tract infection: Recurrent symptomatic infection not requiring hospitalization, but requiring suppressive drug therapy for less than 6 months",
+          "10": "Voiding dysfunction: Urinary frequency: Daytime voiding interval between two and three hours, or; awakening to void two times per night / Voiding dysfunction: Obstructed voiding: Marked obstructive symptomatology (hesitancy, slow or weak stream, decreased force of stream) with any one or combination of the following: 1. Post void residuals greater than 150 cc. 2. Uroflowmetry; markedly diminished peak flow rate (less than 10 cc/sec). 3. Recurrent urinary tract infections secondary to obstruction. 4. Stricture disease requiring periodic dilatation every 2 to 3 months / Urinary tract infection: Recurrent symptomatic infection requiring 1-2 hospitalizations per year or suppressive drug therapy lasting six months or longer",
+          "20": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed less than 2 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval between one and two hours, or; awakening to void three to four times per night",
+          "30": "Voiding dysfunction: Obstructed voiding: Urinary retention requiring intermittent or continuous catheterization / Urinary tract infection: Recurrent symptomatic infection requiring drainage by stent or nephrostomy tube; or requiring greater than 2 hospitalizations per year; or requiring continuous intensive management",
+          "40": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the wearing of absorbent materials which must be changed 2 to 4 times per day / Voiding dysfunction: Urinary frequency: Daytime voiding interval less than one hour, or; awakening to void five or more times per night",
+          "60": "Voiding dysfunction: Continual Urine Leakage, Post Surgical Urinary Diversion, Urinary Incontinence, or Stress Incontinence: Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than 4 times per day"
+        },
+        "ratedUnder": "Rate as voiding dysfunction or urinary tract infection, whichever is predominant."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 488,
@@ -14774,13 +15004,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "With minor cicatricial changes or infection",
-          "10": "Marked cicatricial changes or ulceration"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 489,
@@ -14821,14 +15056,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "With minor cicatricial changes or infection",
-          "5": "Cicatricial changes, incomplete stenosis of vagina, not admitting two fingers",
-          "10": "Cicatricial changes, complete stenosis of vagina"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 490,
@@ -14868,13 +15107,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "With minor cicatricial changes or infection",
-          "10": "Complete stenosis of cervical canal"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 491,
@@ -14919,15 +15163,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "Mild or asymptomatic",
-          "15": "Moderate",
-          "30": "Moderately severe; with moderate symptoms",
-          "50": "Pronounced; with severe symptoms"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 492,
@@ -14969,15 +15216,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "Mild or asymptomatic",
-          "10": "Moderate",
-          "15": "Moderately severe; with moderate symptoms",
-          "30": "Pronounced; with severe symptoms"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 493,
@@ -15023,15 +15273,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Disease, Injury, or Adhesions of Female Reproductive Organs",
         "ratings": {
-          "0": "Mild or asymptomatic",
-          "10": "Moderate",
-          "15": "Moderately severe; with moderate symptoms",
-          "30": "Pronounced; with severe symptoms"
-        }
+          "0": "Symptoms that do not require continuous treatment",
+          "10": "Symptoms that require continuous treatment",
+          "30": "Symptoms not controlled by continuous treatment"
+        },
+        "notes": [
+          "For the purpose of VA disability evaluation, a disease, injury, or adhesions of the ovaries resulting in ovarian dysfunction affecting the menstrual cycle, such as dysmenorrhea and secondary amenorrhea, shall be rated under diagnostic code 7615"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 494,
@@ -15075,10 +15328,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Removal of uterus and both ovaries"
-        }
+          "50": "Thereafter",
+          "100": "For three months after removal"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 495,
@@ -15111,10 +15368,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Removal of uterus including corpus"
-        }
+          "30": "Thereafter",
+          "100": "For three months after removal"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 496,
@@ -15148,11 +15409,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Removal of one ovary",
-          "30": "Removal of both ovaries"
-        }
+          "0": "Thereafter: Removal of one with or without partial removal of the other",
+          "30": "Thereafter: Complete removal of both ovaries",
+          "100": "For three months after removal"
+        },
+        "notes": [
+          "In cases of the removal of one ovary as the result of a service-connected injury or disease, with the absence or nonfunctioning of a second ovary unrelated to service, an evaluation of 30 percent will be assigned for the service-connected ovarian loss",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 497,
@@ -15191,10 +15457,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Complete atrophy of both ovaries"
-        }
+          "20": "Ovaries, atrophy of both, complete"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 498,
@@ -15239,13 +15508,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Mild or asymptomatic",
-          "10": "Moderate; with occasional, mild symptoms",
-          "15": "Moderately severe; with frequent, moderate symptoms, relieved by pessary",
-          "30": "Pronounced; with persistent, severe symptoms, not controlled by pessary or other treatment"
-        }
+          "10": "Complete or incomplete pelvic organ prolapse due to injury, disease, or surgical complications of pregnancy"
+        },
+        "notes": [
+          "Pelvic organ prolapse occurs when a pelvic organ such as bladder, urethra, uterus, vagina, small bowel, or rectum drops (prolapse) from its normal place in the abdomen. Conditions associated with pelvic organ prolapse include: uterine or vaginal vault prolapse, cystocele, urethrocele, rectocele, enterocele, or any combination thereof. Evaluate pelvic organ prolapse under DC 7621. Evaluate separately any genitourinary, digestive, or skin symptoms under the appropriate diagnostic code(s) and combine all evaluations with the 10 percent evaluation under DC 7621"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 499,
@@ -15279,11 +15548,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Moderate; small, with occasional, slight involuntary discharge of fecal matter",
-          "30": "Pronounced; large, with frequent incontinence"
+          "0": "Without leakage",
+          "10": "Vaginal fecal leakage less than once a week",
+          "30": "Vaginal fecal leakage one to three times per week requiring wearing of pad",
+          "60": "Vaginal fecal leakage four or more times per week, but less than daily, requiring wearing of pad",
+          "100": "Vaginal fecal leakage at least once a day requiring wearing of pad"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 500,
@@ -15322,13 +15594,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Urethrovaginal fistula, slight continuous, or frequent involuntary discharge of urine",
-          "30": "Urethrovaginal fistula, vaginal fistula, vesicovaginal fistula",
-          "60": "Urethral or bladder fistula with moderate symptoms",
-          "100": "Urethral or bladder fistula with severe symptoms"
+          "20": "Requiring the wearing of absorbent materials which must be changed less than two times per day",
+          "40": "Requiring the wearing of absorbent materials which must be changed two to four times per day",
+          "60": "Requiring the use of an appliance or the wearing of absorbent materials which must be changed more than four times per day",
+          "100": "Multiple urethrovaginal fistulae"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 501,
@@ -15379,14 +15651,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Removal of one breast by simple (total) mastectomy",
-          "30": "Removal of both breasts by simple (total) mastectomy",
-          "40": "Removal of both breasts by modified radical mastectomy (total mastectomy and axillary node dissection)",
-          "50": "Removal of one breast by radical mastectomy",
-          "80": "Removal of both breasts by radical mastectomy with removal of both pectoral muscles"
-        }
+          "0": "Following wide local excision without significant alteration of size or form: Both or one",
+          "30": "Following simple mastectomy or wide local excision with significant alteration of size or form: One",
+          "40": "Following modified radical mastectomy: One",
+          "50": "Following radical mastectomy: One / Following simple mastectomy or wide local excision with significant alteration of size or form: Both",
+          "60": "Following modified radical mastectomy: Both",
+          "80": "Following radical mastectomy: Both"
+        },
+        "notes": [
+          "For VA purposes: (1) Radical mastectomy means removal of the entire breast, underlying pectoral muscles, and regional lymph nodes up to the coracoclavicular ligament. (2) Modified radical mastectomy means removal of the entire breast and axillary lymph nodes (in continuity with the breast). Pectoral muscles are left intact. (3) Simple (or total) mastectomy means removal of all of the breast tissue, nipple, and a small portion of the overlying skin, but lymph nodes and muscles are left intact. (4) Wide local excision (including partial mastectomy, lumpectomy, tylectomy, segmentectomy, and quadrantectomy) means removal of a portion of the breast tissue.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 502,
@@ -15436,11 +15713,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant neoplasms of gynecological system or breast, or other types of malignancy specifically applicable to women"
+          "100": "Malignant neoplasms of gynecological system"
         },
-        "notes": "Following radical surgery: A 100 percent evaluation is assigned from the date of hospital admission for the surgery, and will be continued for a period of 2 months following discharge. At this point, a mandatory VA examination is required. Any change in evaluation based upon that or any subsequent examination will be subject to the provisions of §3.105(e) of this chapter."
+        "notes": [
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, radiation, antineoplastic chemotherapy or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Rate chronic residuals to include scars, lymphedema, disfigurement, and/or other impairment of function under the appropriate diagnostic code(s) within the appropriate body system"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 503,
@@ -15481,12 +15760,10 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "Benign neoplasms of gynecological system or breast"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate chronic residuals to include scars, lymphedema, disfigurement, and/or other impairment of function under the appropriate diagnostic code(s) within the appropriate body system"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 504,
@@ -15521,12 +15798,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild; pelvic pain or irregular bleeding controlled by treatment",
-          "30": "Moderately severe; pelvic pain or heavy or irregular bleeding not controlled by treatment",
-          "50": "Severe; lesions involving bowel or bladder confirmed by laparoscopy"
-        }
+          "10": "Pelvic pain or heavy or irregular bleeding requiring continuous treatment for control",
+          "30": "Pelvic pain or heavy or irregular bleeding not controlled by treatment",
+          "50": "Lesions involving bowel or bladder confirmed by laparoscopy, pelvic pain or heavy or irregular bleeding not controlled by treatment, and bowel or bladder symptoms"
+        },
+        "notes": [
+          "Diagnosis of endometriosis must be substantiated by laparoscopy."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 505,
@@ -15573,11 +15853,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant neoplasm of the breast"
+          "100": "Malignant neoplasms of the breast"
         },
-        "notes": "A 100 percent evaluation is assigned from the date of hospital admission for radical mastectomy or modified radical mastectomy, including re-excision of local recurrence, and will be continued for a period of 2 months following discharge. At this point, a mandatory VA examination is required."
+        "notes": [
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, radiation, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Rate chronic residuals according to impairment of function due to scars, lymphedema, or disfigurement (e.g., limitation of arm, shoulder, and wrist motion, or loss of grip strength, or loss of sensation, or residuals from harvesting of muscles for reconstructive purposes), and/or under diagnostic code 7626"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 506,
@@ -15621,12 +15903,10 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "Benign neoplasms and other injuries of the breast"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate chronic residuals according to impairment of function due to scars, lymphedema, or disfigurement (e.g., limitation of arm, shoulder, and wrist motion, or loss of grip strength, or loss of sensation, or residuals from harvesting of muscles for reconstructive purposes), and/or under diagnostic code 7626"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 507,
@@ -15667,9 +15947,12 @@
         "type": "direct",
         "ratings": {
           "0": "Female sexual arousal disorder (FSAD)"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 509,
