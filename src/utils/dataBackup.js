@@ -11,6 +11,7 @@
  */
 
 import {
+  BACKUP_SCHEMA_VERSION as SCHEMA_VERSION,
   NOT_BACKED_UP_REASONS,
   excludedReason,
   findBackupEntry,
@@ -25,10 +26,6 @@ import {
   writeBackupStores,
 } from "./backupStores";
 import { storage } from "./storage";
-
-// 1.1.0 added documents, the knowledge base and the rest of the listed keys.
-// The major number stays at 1 so 1.0.0 files still import.
-const SCHEMA_VERSION = "1.1.0";
 
 // IndexedDB key for the pre-import restore point (one slot, overwritten each import)
 const RESTORE_POINT_KEY = "vetrate_import_restore_point";

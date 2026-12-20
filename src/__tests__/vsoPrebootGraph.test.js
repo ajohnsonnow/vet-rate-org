@@ -27,6 +27,8 @@ const PREBOOT_GRAPH = [
   "generated/palette-themes.css",
   "index.css",
   "utils/autoBackup.js",
+  // The list of what a backup holds: data and pure functions, no storage.
+  "utils/backupRegistry.js",
   "utils/beforeUnloadGuard.js",
   "utils/dataWipeChannel.js",
   "utils/importProgressMarker.js",

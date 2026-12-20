@@ -56,9 +56,10 @@ const storesIn = (base, ids) =>
   );
 
 /**
+ * @param {string[]} [ids] - Only these stores; all of them by default
  * @returns {Promise<Object>} every listed store's records, by store id
  */
-export async function readBackupStores() {
+export async function readBackupStores(ids) {
   const contents = Object.fromEntries(
     BACKUP_STORES.map((entry) => [entry.id, []]),
   );
@@ -67,7 +68,7 @@ export async function readBackupStores() {
     const db = await openExisting(base);
     if (!db) continue;
     try {
-      const present = storesIn(base).filter((entry) =>
+      const present = storesIn(base, ids).filter((entry) =>
         db.objectStoreNames.contains(entry.store),
       );
       if (present.length === 0) continue;

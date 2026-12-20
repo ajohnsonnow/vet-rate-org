@@ -7,41 +7,46 @@
  * Prevents data loss from cache clearing or accidental tab closure
  */
 
+import { isChangeToWork, isEmptyValue } from "./backupRegistry";
 import { checkHasUnsavedChanges } from "./persistentStorage";
 import { setBeforeUnloadRemover } from "./beforeUnloadGuard";
 
 const LAST_BACKUP_KEY = "vetrate_last_backup_timestamp";
 const DATA_HASH_KEY = "vetrate_data_hash";
 
+function readWork() {
+  const work = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key === null || !isChangeToWork(key)) continue;
+    const value = localStorage.getItem(key);
+    if (!isEmptyValue(value)) work.push(`${key}=${value}`);
+  }
+  return work.sort((a, b) => (a < b ? -1 : 1));
+}
+
 /**
- * Generate a simple hash of the current localStorage data
- * Used to detect if data has changed since last backup
+ * A short fingerprint of the veteran's work, to tell whether it changed since
+ * the last backup. Take it together with the backup, before any waiting.
  */
-function generateDataHash() {
-  const claimsData = localStorage.getItem("saved_claims") || "";
-  const statementsData = localStorage.getItem("saved_statements") || "";
-  const profileData = localStorage.getItem("veteran_profile") || "";
-  const formsData = localStorage.getItem("saved_forms") || "";
-
-  const combinedData = claimsData + statementsData + profileData + formsData;
-
-  // Simple hash function
+export function getDataHash(work = readWork()) {
   let hash = 0;
-  for (let i = 0; i < combinedData.length; i++) {
-    const char = combinedData.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash; // Convert to 32bit integer
+  for (const item of work) {
+    for (let i = 0; i < item.length; i++) {
+      hash = ((hash << 5) - hash + item.charCodeAt(i)) | 0;
+    }
   }
   return hash.toString();
 }
 
 /**
  * Mark that a backup was just created
+ * @param {string} [hash] - getDataHash() from when the backup was read, so a
+ *   change made while it was uploading still counts as unsaved
  */
-export function markBackupCreated() {
-  const currentHash = generateDataHash();
+export function markBackupCreated(hash = getDataHash()) {
   localStorage.setItem(LAST_BACKUP_KEY, Date.now().toString());
-  localStorage.setItem(DATA_HASH_KEY, currentHash);
+  localStorage.setItem(DATA_HASH_KEY, hash);
 }
 
 /**
@@ -50,10 +55,23 @@ export function markBackupCreated() {
  */
 export function hasUnsavedChanges() {
   const lastBackupHash = localStorage.getItem(DATA_HASH_KEY);
-  const currentHash = generateDataHash();
+  const work = readWork();
+  if (!lastBackupHash) return work.length > 0;
+  return lastBackupHash !== getDataHash(work);
+}
 
-  // If no previous backup or data has changed
-  return !lastBackupHash || lastBackupHash !== currentHash;
+function daysAgo(time) {
+  const days = Math.floor((Date.now() - time) / (24 * 60 * 60 * 1000));
+  if (days < 1) return "today";
+  return days === 1 ? "1 day ago" : `${days} days ago`;
+}
+
+/** One line for the backup screens. */
+export function describeLastBackup() {
+  const time = Number(localStorage.getItem(LAST_BACKUP_KEY));
+  if (!time) return "No backup yet on this device.";
+  const made = `Last backup: ${new Date(time).toLocaleDateString()} (${daysAgo(time)}).`;
+  return hasUnsavedChanges() ? `${made} You have changed things since.` : made;
 }
 
 // The single `beforeunload` listener this module has ever registered, kept

@@ -8,6 +8,10 @@
 import { useState, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { olderCopyLabels, restoreBackup } from "../utils/dataBackup";
+import {
+  describeLastBackup,
+  removeBeforeUnloadWarning,
+} from "../utils/dataPersistence";
 
 const COUNTED_KEYS = [
   { key: "vet_rate_saved_claims", label: "Claims" },
@@ -38,6 +42,20 @@ const STATUS_STYLES = {
 };
 const DEFAULT_STATUS_STYLE =
   "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200";
+
+// The veteran chose this reload, so the browser must not ask about leaving.
+export function reloadWithRestoredData() {
+  removeBeforeUnloadWarning();
+  window.location.reload();
+}
+
+export function LastBackupLine() {
+  return (
+    <p className="text-sm text-gray-700 dark:text-gray-300">
+      🗓️ {describeLastBackup()}
+    </p>
+  );
+}
 
 // Run the import after the user confirms. restoreBackup saves a restore point
 // first, so the previous data can always be brought back.
@@ -75,7 +93,7 @@ async function handleConfirmImport(
     ],
     reload: needsReading,
   });
-  if (!needsReading) setTimeout(() => window.location.reload(), 2000);
+  if (!needsReading) setTimeout(reloadWithRestoredData, 2000);
 }
 
 export function BackupStatus({ status }) {
@@ -110,7 +128,7 @@ export function BackupStatus({ status }) {
         ))}
       {status.reload && (
         <button
-          onClick={() => window.location.reload()}
+          onClick={reloadWithRestoredData}
           className="mt-3 min-h-11 rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800"
         >
           Reload Now

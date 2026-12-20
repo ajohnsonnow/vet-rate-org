@@ -8,8 +8,9 @@
  * no veteran ever loses their claim information.
  *
  * Features:
- * - Instant backup after every data modification
+ * - Snapshot about 2 seconds after a change to anything in backupRegistry.js
  * - IndexedDB for persistent browser storage
+ * - Asks the browser to keep this site's data after the first save
  * - Auto-download backups to user's device (configurable)
  * - Restore from backup with one click
  * - Multi-version history (keep last 10 backups)
@@ -17,6 +18,14 @@
  * - Backup status indicator in UI
  */
 
+import {
+  BACKUP_SCHEMA_VERSION,
+  findBackupEntry,
+  isChangeToWork,
+  isEmptyValue,
+  isWorkKey,
+} from "./backupRegistry";
+import { clearBeforeUnloadWarning } from "./beforeUnloadGuard";
 import { siloDbName } from "./siloDb";
 
 // ============================================================================
@@ -32,23 +41,15 @@ const CONFIG = {
   LAST_BACKUP_KEY: "vetrate_last_backup_time",
   BACKUP_INTERVAL_MS: 2000, // Debounce: backup 2s after last change
   AUTO_DOWNLOAD_INTERVAL_HOURS: 24, // Auto-download every 24 hours
+  // One copy of the documents next to the snapshots, not one in each: ten
+  // copies of a C-File would fill the device.
+  DOCUMENTS_RECORD_ID: "documents",
+  MAX_DOCUMENTS_LENGTH: 20_000_000,
+  PERSIST_ASKED_KEY: "vetrate_storage_persist_asked",
+  PERSIST_ASK_AGAIN_MS: 30 * 24 * 60 * 60 * 1000,
 };
 
-// Storage keys to monitor for changes
-const MONITORED_STORAGE_KEYS = new Set([
-  "vet_rate_veteran_profile",
-  "vet_rate_my_ratings",
-  "vet_rate_saved_claims",
-  "vet_rate_statements",
-  "vet_rate_saved_forms",
-  "vet_rate_service_history",
-  "vet_rate_timeline_events",
-  "vet_rate_pain_maps",
-  "vet_rate_symptom_log",
-  "vet_rate_evidence_timeline",
-  "vet_rate_gap_analyses",
-  "vet_rate_nexus_letters",
-]);
+const STOPPED = "Backup stopped";
 
 // ============================================================================
 // INTERNAL STATE
@@ -58,6 +59,12 @@ let backupTimer = null;
 let backupInProgress = false;
 let backupListeners = [];
 let _lastBackupTime = null;
+// Goes up whenever backups are stopped or cancelled, so one that is already
+// running writes nothing more.
+let stopCount = 0;
+let documentsWork = Promise.resolve();
+let documentsFingerprint = null;
+let persistAsked = false;
 // The real (unwrapped) localStorage.setItem, captured once by startAutoBackup
 // and restored by stopAutoBackup. Also doubles as the "already patched"
 // guard: without it, a second startAutoBackup() call (nothing currently
@@ -127,7 +134,12 @@ const openBackupDB = () => {
     );
 
     request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // Otherwise this open connection holds up the deletion in a wipe.
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
 
     request.onupgradeneeded = (event) => {
       const db = event.target.result;
@@ -150,27 +162,25 @@ const openBackupDB = () => {
 // ============================================================================
 
 /**
- * Gather all user data from localStorage
- * @returns {Object} Complete backup of all user data
+ * Gather every listed item from localStorage, as the raw text it is stored as
+ * @returns {Object} Backup in the format dataBackup.js restores
  */
 const gatherAllData = () => {
+  const timestamp = new Date().toISOString();
   const backup = {
-    version: "1.0.0",
-    timestamp: new Date().toISOString(),
+    schemaVersion: BACKUP_SCHEMA_VERSION,
+    version: BACKUP_SCHEMA_VERSION,
+    timestamp,
+    exportDate: timestamp,
     data: {},
   };
 
-  // Gather all monitored keys
-  MONITORED_STORAGE_KEYS.forEach((key) => {
-    try {
-      const value = localStorage.getItem(key);
-      if (value && value !== "undefined") {
-        backup.data[key] = JSON.parse(value);
-      }
-    } catch (error) {
-      console.warn(`Error reading ${key}:`, error);
-    }
-  });
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key === null || !findBackupEntry(key)) continue;
+    const value = localStorage.getItem(key);
+    if (value !== null) backup.data[key] = value;
+  }
 
   // Calculate backup size
   backup.sizeBytes = new Blob([JSON.stringify(backup)]).size;
@@ -182,10 +192,12 @@ const gatherAllData = () => {
 /**
  * Save backup to IndexedDB
  * @param {Object} backup - Backup data
+ * @param {Function} stopped - Whether backups were stopped since it began
  * @returns {Promise<number>} Backup ID
  */
-const saveBackupToIndexedDB = async (backup) => {
+const saveBackupToIndexedDB = async (backup, stopped) => {
   const db = await openBackupDB();
+  if (stopped()) throw new Error(STOPPED);
   const transaction = db.transaction([CONFIG.BACKUP_STORE], "readwrite");
   const store = transaction.objectStore(CONFIG.BACKUP_STORE);
 
@@ -214,7 +226,9 @@ export const getAllBackups = async () => {
     const store = transaction.objectStore(CONFIG.BACKUP_STORE);
 
     return new Promise((resolve, reject) => {
-      const request = store.getAll();
+      // Snapshots have numbers for ids, which sort before the documents
+      // record, so a list of snapshots never loads the documents.
+      const request = store.getAll(IDBKeyRange.upperBound(Infinity));
       request.onsuccess = () => resolve(request.result || []);
       request.onerror = () => reject(request.error);
     });
@@ -250,6 +264,143 @@ const cleanupOldBackups = async () => {
   }
 };
 
+const openBackupStore = async (mode) => {
+  const db = await openBackupDB();
+  return db
+    .transaction([CONFIG.BACKUP_STORE], mode)
+    .objectStore(CONFIG.BACKUP_STORE);
+};
+
+const settled = (request) =>
+  new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+const readRecord = async (id) =>
+  settled((await openBackupStore("readonly")).get(id));
+
+// The app updates this count when the veteran removes documents. An empty
+// store next to a count means the documents were lost, not deleted.
+const documentsWereLost = (documents) => {
+  if (documents.length > 0) return false;
+  try {
+    const summary = localStorage.getItem("vetrate_my_packet_meta");
+    return JSON.parse(summary)?.documentCount > 0;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Keep the single copy of the documents and the knowledge base in step with
+ * the live ones. Documents the veteran deletes leave the copy too.
+ */
+const copyDocuments = async (stopped) => {
+  const { readBackupStores } = await import("./backupStores");
+  const { document_index: index, knowledge_base: base } =
+    await readBackupStores(["document_index", "knowledge_base"]);
+  const fingerprint = JSON.stringify([
+    index.map((row) => [row.id, row.lastUpdated]),
+    base.map((row) => row.metadata?.lastUpdated ?? null),
+  ]);
+  documentsFingerprint ??=
+    (await readRecord(CONFIG.DOCUMENTS_RECORD_ID))?.fingerprint ?? "[[],[]]";
+  if (fingerprint === documentsFingerprint || documentsWereLost(index)) return;
+
+  const stores = await readBackupStores();
+  const length = JSON.stringify(stores).length;
+  const keep =
+    length <= CONFIG.MAX_DOCUMENTS_LENGTH &&
+    stores.documents.length + stores.knowledge_base.length > 0;
+  const store = await openBackupStore("readwrite");
+  if (stopped()) return;
+  await settled(
+    keep
+      ? store.put({
+          id: CONFIG.DOCUMENTS_RECORD_ID,
+          type: "documents",
+          timestamp: new Date().toISOString(),
+          fingerprint,
+          stores,
+        })
+      : store.delete(CONFIG.DOCUMENTS_RECORD_ID),
+  );
+  documentsFingerprint = fingerprint;
+};
+
+const scheduleDocumentsCopy = (stopped) => {
+  documentsWork = documentsWork
+    .then(() => (stopped() ? undefined : copyDocuments(stopped)))
+    .catch((error) => {
+      console.warn("Documents were not added to the snapshot:", error?.name);
+    });
+};
+
+const newestFirst = (backups) =>
+  [...backups].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+const changeableData = (data) =>
+  JSON.stringify(
+    Object.entries(data ?? {})
+      .filter(([key]) => !findBackupEntry(key)?.rewrittenOnLoad)
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+
+// Opening the app rewrites some keys. Saving that as a new snapshot each time
+// would push real history out of the ten that are kept.
+const findIdenticalLatest = async (backup) => {
+  const latest = newestFirst(await getAllBackups())[0];
+  return latest &&
+    changeableData(latest.data?.data) === changeableData(backup.data)
+    ? latest
+    : null;
+};
+
+const saveSnapshot = async (type, stopped) => {
+  const backup = gatherAllData();
+  backup.type = type;
+
+  const same = type === "auto" ? await findIdenticalLatest(backup) : null;
+  if (same) {
+    scheduleDocumentsCopy(stopped);
+    return { success: true, backupId: same.id, timestamp: same.timestamp };
+  }
+
+  const backupId = await saveBackupToIndexedDB(backup, stopped);
+  if (stopped()) throw new Error(STOPPED);
+  await cleanupOldBackups();
+  if (stopped()) throw new Error(STOPPED);
+
+  // Update last backup time
+  _lastBackupTime = backup.timestamp;
+  localStorage.setItem(CONFIG.LAST_BACKUP_KEY, backup.timestamp);
+  scheduleDocumentsCopy(stopped);
+
+  // Notify listeners
+  notifyBackupListeners({
+    success: true,
+    type,
+    timestamp: backup.timestamp,
+    backupId,
+    sizeBytes: backup.sizeBytes,
+  });
+
+  // Auto-download if enabled and it's been long enough
+  const autoDownloadEnabled =
+    localStorage.getItem(CONFIG.AUTO_DOWNLOAD_ENABLED_KEY) === "true";
+  if (autoDownloadEnabled && shouldAutoDownload()) {
+    await downloadBackup(backup);
+  }
+
+  return {
+    success: true,
+    backupId,
+    timestamp: backup.timestamp,
+    sizeBytes: backup.sizeBytes,
+  };
+};
+
 /**
  * Perform a backup
  * @param {string} type - 'auto' or 'manual'
@@ -261,50 +412,14 @@ export const performBackup = async (type = "auto") => {
   }
 
   backupInProgress = true;
-
+  const startedAt = stopCount;
   try {
-    // Gather all data
-    const backup = gatherAllData();
-    backup.type = type;
-
-    // Save to IndexedDB
-    const backupId = await saveBackupToIndexedDB(backup);
-
-    // Clean up old backups
-    await cleanupOldBackups();
-
-    // Update last backup time
-    _lastBackupTime = backup.timestamp;
-    localStorage.setItem(CONFIG.LAST_BACKUP_KEY, backup.timestamp);
-
-    // Notify listeners
-    notifyBackupListeners({
-      success: true,
-      type,
-      timestamp: backup.timestamp,
-      backupId,
-      sizeBytes: backup.sizeBytes,
-    });
-
-    // Auto-download if enabled and it's been long enough
-    const autoDownloadEnabled =
-      localStorage.getItem(CONFIG.AUTO_DOWNLOAD_ENABLED_KEY) === "true";
-    if (autoDownloadEnabled && shouldAutoDownload()) {
-      await downloadBackup(backup);
-    }
-
-    backupInProgress = false;
-
-    return {
-      success: true,
-      backupId,
-      timestamp: backup.timestamp,
-      sizeBytes: backup.sizeBytes,
-    };
+    return await saveSnapshot(type, () => stopCount !== startedAt);
   } catch (error) {
-    backupInProgress = false;
-    console.error("Backup failed:", error);
+    if (error.message !== STOPPED) console.error("Backup failed:", error);
     return { success: false, message: error.message };
+  } finally {
+    backupInProgress = false;
   }
 };
 
@@ -353,6 +468,34 @@ const downloadBackup = async (backup) => {
 // RESTORE OPERATIONS
 // ============================================================================
 
+// Only fills in what the device no longer has: there is one copy of the
+// documents, and it can be older than the ones still here.
+const missingDocuments = async () => {
+  const copy = await readRecord(CONFIG.DOCUMENTS_RECORD_ID);
+  if (!copy) return {};
+  const { readBackupStores } = await import("./backupStores");
+  const { isBlank } = await import("./backupItems");
+  const live = await readBackupStores();
+  const { documents, document_index, knowledge_base } = copy.stores;
+  return {
+    ...(live.documents.length === 0 && { documents, document_index }),
+    ...(live.knowledge_base.every(isBlank) && { knowledge_base }),
+  };
+};
+
+// Goes through the same checks, restore point and read-back as a file.
+const restoreAndReload = async (backup, options) => {
+  const { restoreBackup } = await import("./dataBackup");
+  const result = await restoreBackup(backup, options);
+  if (result.success) {
+    setTimeout(() => {
+      clearBeforeUnloadWarning();
+      window.location.reload();
+    }, 1000);
+  }
+  return result;
+};
+
 /**
  * Restore data from a backup
  * @param {number} backupId - Backup ID to restore
@@ -360,42 +503,12 @@ const downloadBackup = async (backup) => {
  */
 export const restoreFromBackup = async (backupId) => {
   try {
-    const db = await openBackupDB();
-    const transaction = db.transaction([CONFIG.BACKUP_STORE], "readonly");
-    const store = transaction.objectStore(CONFIG.BACKUP_STORE);
-
-    return new Promise((resolve, reject) => {
-      const request = store.get(backupId);
-
-      request.onsuccess = () => {
-        const backup = request.result;
-        if (!backup) {
-          reject(new Error("Backup not found"));
-          return;
-        }
-
-        try {
-          // Restore all data to localStorage
-          Object.entries(backup.data.data).forEach(([key, value]) => {
-            if (value === undefined) return;
-            localStorage.setItem(key, JSON.stringify(value));
-          });
-
-          resolve({
-            success: true,
-            timestamp: backup.timestamp,
-            message: "Data restored successfully",
-          });
-
-          // Reload the page to reflect changes
-          setTimeout(() => window.location.reload(), 1000);
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      request.onerror = () => reject(request.error);
-    });
+    const record = await readRecord(backupId);
+    if (!record) throw new Error("Backup not found");
+    return await restoreAndReload(
+      { ...record.data, stores: await missingDocuments() },
+      { merge: false },
+    );
   } catch (error) {
     console.error("Error restoring backup:", error);
     return { success: false, message: error.message };
@@ -407,34 +520,8 @@ export const restoreFromBackup = async (backupId) => {
  * @param {File} file - Backup file
  * @returns {Promise<Object>} Import result
  */
-export const importBackupFile = async (file) => {
-  const backup = JSON.parse(await file.text());
-
-  // Validate backup format
-  if (!backup.version || !backup.data || !backup.timestamp) {
-    throw new Error("Invalid backup file format");
-  }
-
-  // Restore data
-  Object.entries(backup.data).forEach(([key, value]) => {
-    if (value === undefined) return;
-    localStorage.setItem(key, JSON.stringify(value));
-  });
-
-  // Save to IndexedDB for history
-  await saveBackupToIndexedDB(backup);
-
-  const result = {
-    success: true,
-    timestamp: backup.timestamp,
-    message: "Backup imported successfully",
-  };
-
-  // Reload page
-  setTimeout(() => window.location.reload(), 1000);
-
-  return result;
-};
+export const importBackupFile = async (file) =>
+  restoreAndReload(JSON.parse(await file.text()));
 
 /**
  * Export current data as backup file
@@ -483,21 +570,47 @@ export const triggerBackup = () => {
 
   // Set new timer
   backupTimer = setTimeout(() => {
-    performBackup("auto");
+    // A change made while a backup is running is not in that backup.
+    if (backupInProgress) triggerBackup();
+    else performBackup("auto");
   }, CONFIG.BACKUP_INTERVAL_MS);
 };
 
 /**
- * Cancel a backup that triggerBackup() has scheduled but not yet started.
+ * Cancel a backup that triggerBackup() has scheduled, and keep one that is
+ * already running from writing anything more.
  * Unlike stopAutoBackup() it leaves localStorage.setItem patched, so later
  * writes still schedule backups. A veteran switch calls it before parking: a
  * backup that fired mid-switch would snapshot storage while it is being
  * emptied.
  */
 export const cancelPendingBackup = () => {
+  stopCount += 1;
   if (backupTimer) {
     clearTimeout(backupTimer);
     backupTimer = null;
+  }
+};
+
+/**
+ * Ask the browser not to clear this site's data when the device runs low on
+ * space. Some browsers show a question, so it waits for the first piece of
+ * work worth keeping and, after a no, leaves it for a month.
+ */
+const askToKeepStorage = async () => {
+  if (persistAsked || !navigator.storage?.persist) return;
+  persistAsked = true;
+  const startedAt = stopCount;
+  try {
+    if (await navigator.storage.persisted()) return;
+    const lastAsked = Number(localStorage.getItem(CONFIG.PERSIST_ASKED_KEY));
+    if (Date.now() - lastAsked < CONFIG.PERSIST_ASK_AGAIN_MS) return;
+    if (stopCount !== startedAt) return;
+    localStorage.setItem(CONFIG.PERSIST_ASKED_KEY, String(Date.now()));
+    await navigator.storage.persist();
+  } catch {
+    // Everything still works without it; the backup screens say what is at
+    // risk either way.
   }
 };
 
@@ -513,10 +626,9 @@ export const startAutoBackup = () => {
     // Call original method
     originalSetItem.call(this, key, value);
 
-    // Trigger backup if it's a monitored key
-    if (MONITORED_STORAGE_KEYS.has(key)) {
-      triggerBackup();
-    }
+    if (!isWorkKey(key)) return;
+    triggerBackup();
+    if (isChangeToWork(key) && !isEmptyValue(value)) askToKeepStorage();
   });
 
   // eslint-disable-next-line no-console
@@ -552,10 +664,7 @@ export const getLastBackupInfo = async () => {
     return null;
   }
 
-  // Sort by timestamp (newest first)
-  backups.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-  const latest = backups[0];
+  const latest = newestFirst(backups)[0];
   return {
     timestamp: latest.timestamp,
     sizeBytes: latest.sizeBytes,

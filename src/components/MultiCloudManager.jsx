@@ -38,7 +38,7 @@ import {
   normalizeBackup,
   validateBackup,
 } from "../utils/dataBackup";
-import { markBackupCreated } from "../utils/dataPersistence";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
@@ -46,7 +46,11 @@ import ToolCardButton from "./ToolCardButton";
 import DeviceKeystorePanel from "./DeviceKeystorePanel";
 import ScrollRegion from "./common/ScrollRegion";
 import { NewPassphraseFields, PassphraseRestoreModal } from "./CloudPassphrase";
-import { BackupStatus, RestoreBackupDialog } from "./RestoreBackupDialog";
+import {
+  BackupStatus,
+  LastBackupLine,
+  RestoreBackupDialog,
+} from "./RestoreBackupDialog";
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleString();
@@ -231,6 +235,7 @@ function createCreateBackupHandler({
     setStatus("Gathering your data...");
 
     try {
+      const hash = getDataHash();
       const data = await createFullBackup();
       setStatus("Encrypting, uploading and checking the backup...");
       await uploadBackup(
@@ -238,7 +243,7 @@ function createCreateBackupHandler({
         data,
         withPassphrase ? passphrase : null,
       );
-      markBackupCreated();
+      markBackupCreated(hash);
       setPassphrase("");
       setConfirmPassphrase("");
       await loadBackups();
@@ -1117,6 +1122,7 @@ const CreateBackupCard = ({
     <h3 className="mb-3 font-semibold text-gray-900 dark:text-white">
       Create New Backup
     </h3>
+    <LastBackupLine />
 
     <EncryptionOptions
       selectedProvider={selectedProvider}

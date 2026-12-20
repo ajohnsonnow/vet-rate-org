@@ -30,6 +30,10 @@
  * inner: for a record that holds lists, the lists that merge item by item
  */
 
+// 1.1.0 added documents, the knowledge base and the rest of the listed keys.
+// The major number stays at 1 so 1.0.0 files still import.
+export const BACKUP_SCHEMA_VERSION = "1.1.0";
+
 export const BACKUP_ENTRIES = Object.freeze([
   {
     key: "vet_rate_saved_claims",
@@ -525,3 +529,13 @@ export function findBackupEntry(key) {
 export function isWorkKey(key) {
   return findBackupEntry(key)?.kind === "work";
 }
+
+/** Work the veteran enters, without what the app rewrites each time it opens. */
+export function isChangeToWork(key) {
+  return isWorkKey(key) && !findBackupEntry(key).rewrittenOnLoad;
+}
+
+const EMPTY_VALUES = new Set(["", "[]", "{}", "null", "undefined"]);
+
+/** @returns {boolean} Whether a stored value holds nothing yet */
+export const isEmptyValue = (text) => EMPTY_VALUES.has(text ?? "");

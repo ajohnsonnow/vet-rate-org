@@ -8,10 +8,14 @@
  * shouldWarnBeforeUnload).
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { BACKUP_ENTRIES } from "./backupRegistry";
 import {
   setupBeforeUnloadWarning,
   removeBeforeUnloadWarning,
   markBackupCreated,
+  hasUnsavedChanges,
+  getDataHash,
+  describeLastBackup,
 } from "./dataPersistence";
 import { clearBeforeUnloadWarning } from "./beforeUnloadGuard";
 import * as persistentStorage from "./persistentStorage";
@@ -25,8 +29,7 @@ function dispatchBeforeUnload() {
 describe("setupBeforeUnloadWarning / removeBeforeUnloadWarning", () => {
   afterEach(() => {
     removeBeforeUnloadWarning();
-    localStorage.removeItem("saved_claims");
-    localStorage.removeItem("vetrate_data_hash");
+    localStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -34,9 +37,7 @@ describe("setupBeforeUnloadWarning / removeBeforeUnloadWarning", () => {
     vi.spyOn(persistentStorage, "checkHasUnsavedChanges").mockReturnValue(
       false,
     );
-    // Establishes the "matches last backup" baseline dataPersistence's own
-    // hash-based hasUnsavedChanges() needs to read as "nothing pending" -
-    // otherwise "no backup ever recorded" itself reads as unsaved changes.
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
     markBackupCreated();
     setupBeforeUnloadWarning();
 
@@ -50,7 +51,7 @@ describe("setupBeforeUnloadWarning / removeBeforeUnloadWarning", () => {
       false,
     );
     markBackupCreated();
-    localStorage.setItem("saved_claims", '[{"id":1}]');
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
     setupBeforeUnloadWarning();
 
     const event = dispatchBeforeUnload();
@@ -112,5 +113,70 @@ describe("setupBeforeUnloadWarning / removeBeforeUnloadWarning", () => {
     const event = dispatchBeforeUnload();
 
     expect(event.defaultPrevented).toBe(false);
+  });
+});
+
+describe("hasUnsavedChanges", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  const watched = BACKUP_ENTRIES.filter(
+    ({ kind, rewrittenOnLoad }) => kind === "work" && !rewrittenOnLoad,
+  ).map(({ key }) => key);
+
+  it.each([...watched, "tinnitus_nexus"])(
+    "notices a change to %s after a backup",
+    (key) => {
+      localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
+      markBackupCreated();
+      expect(hasUnsavedChanges()).toBe(false);
+      localStorage.setItem(key, "changed");
+      expect(hasUnsavedChanges()).toBe(true);
+    },
+  );
+
+  it("has nothing to warn about before any work is saved", () => {
+    localStorage.setItem("vet-rate-theme", "dark");
+    localStorage.setItem("vet_rate_saved_claims", "[]");
+    localStorage.setItem("vetrate_knowledge_base", '{"metadata":{}}');
+    expect(hasUnsavedChanges()).toBe(false);
+  });
+
+  it("warns about work that was never backed up", () => {
+    localStorage.setItem("vetrate_symptom_logs", '[{"id":1}]');
+    expect(hasUnsavedChanges()).toBe(true);
+  });
+
+  it("warns after everything in a backup was removed again", () => {
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
+    markBackupCreated();
+    localStorage.setItem("vet_rate_saved_claims", "[]");
+    expect(hasUnsavedChanges()).toBe(true);
+  });
+
+  it("still warns about a change made while the backup was being uploaded", () => {
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
+    const hash = getDataHash();
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1},{"id":2}]');
+    markBackupCreated(hash);
+    expect(hasUnsavedChanges()).toBe(true);
+  });
+
+  it("says when the last backup was made", () => {
+    expect(describeLastBackup()).toMatch(/no backup yet/i);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]');
+    markBackupCreated();
+    expect(describeLastBackup()).toBe(
+      `Last backup: ${new Date("2026-11-02T12:00:00Z").toLocaleDateString()} (today).`,
+    );
+    vi.setSystemTime(new Date("2026-11-12T13:00:00Z"));
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":2}]');
+    expect(describeLastBackup()).toMatch(
+      /\(10 days ago\)\. You have changed things since\.$/,
+    );
   });
 });

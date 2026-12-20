@@ -22,13 +22,15 @@ import {
   getRestorePoint,
   restoreFromRestorePoint,
 } from "../utils/dataBackup";
-import { markBackupCreated } from "../utils/dataPersistence";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 import { downloadDossier, previewDossier } from "../utils/dossierExport";
 import CloudSyncManager from "./CloudSyncManager";
 import {
   BackupStatus,
   ImportModeSelector,
+  LastBackupLine,
   RestoreBackupDialog,
+  reloadWithRestoredData,
 } from "./RestoreBackupDialog";
 import AtomicWipe, {
   performFullDataWipe,
@@ -42,11 +44,12 @@ async function handleExport(setStatus) {
   try {
     setStatus({ type: "info", message: "Preparing backup..." });
 
+    const hash = getDataHash();
     const backup = await createFullBackup();
     downloadBackup(backup);
 
     // Mark that a backup was created to stop pulse animation
-    markBackupCreated();
+    markBackupCreated(hash);
 
     setStatus({
       type: "success",
@@ -109,9 +112,7 @@ async function handleRestorePrevious(setShowConfirmRestore, setStatus) {
       type: "success",
       message: "✅ Previous data restored. Page will reload.",
     });
-    setTimeout(() => {
-      window.location.reload();
-    }, 2000);
+    setTimeout(reloadWithRestoredData, 2000);
   } else {
     setStatus({
       type: "error",
@@ -237,8 +238,9 @@ function CloudSyncSection({ onOpenCloudSync }) {
             Drive, not ours
           </li>
           <li>
-            🔄 <strong>Auto-Backup:</strong> Never lose progress again (computer
-            crashes, cache clears)
+            🔑 <strong>Your Passphrase:</strong> Each backup is locked with a
+            passphrase you choose. Nothing is uploaded until you press the
+            backup button
           </li>
           <li>
             📱 <strong>Cross-Device:</strong> Start on desktop, continue on
@@ -662,7 +664,10 @@ function BunkerInfoBox() {
       </h4>
       <ul className="space-y-1 text-sm text-yellow-700 dark:text-yellow-300">
         <li>• Export your data regularly (weekly recommended)</li>
-        <li>• Store backups in cloud storage (Dropbox, Google Drive, etc.)</li>
+        <li>
+          • For a copy in the cloud, use Google Drive Sync above. It locks the
+          backup with your passphrase; a downloaded file is not encrypted
+        </li>
         <li>• You can transfer backups between computers and browsers</li>
         <li>
           • Your backup file is plain JSON - you can inspect it in any text
@@ -762,7 +767,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
         {FULL_DATA_DELETE_CONFIRM_TEXT}
       </p>
       <p className="text-gray-700 dark:text-gray-300 font-semibold">
-        Make sure you have exported a backup first!
+        Export a backup first if you may want this data again.
       </p>
     </ResponsiveModal>
   );
@@ -790,6 +795,7 @@ function BunkerModalBody({
   return (
     <div className="space-y-6">
       <BackupStatus status={status} />
+      <LastBackupLine />
 
       {/* Cloud Sync Section - "The Off-Site Bunker" */}
       <CloudSyncSection onOpenCloudSync={onOpenCloudSync} />

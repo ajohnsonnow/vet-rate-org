@@ -57,9 +57,14 @@ function makeStore(records, tx, control) {
       makeRequest(() => structuredClone(records.get(key)), tx, reads, control),
     getAllKeys: () =>
       makeRequest(() => [...records.keys()], tx, reads, control),
-    getAll: () =>
+    // A range up to Infinity means numbered records only: in IndexedDB every
+    // number sorts before every string.
+    getAll: (range) =>
       makeRequest(
-        () => [...records.values()].map((v) => structuredClone(v)),
+        () =>
+          [...records]
+            .filter(([key]) => range?.upper !== Infinity || key <= Infinity)
+            .map(([, value]) => structuredClone(value)),
         tx,
         reads,
         control,
@@ -198,6 +203,13 @@ export function createFakeIndexedDB() {
 
   return {
     indexedDB,
+    IDBKeyRange: { upperBound: (upper) => ({ upper }) },
+    seed: (database, store, rows) => {
+      if (!databases.has(database)) databases.set(database, new Map());
+      databases
+        .get(database)
+        .set(store, new Map(rows.map((row) => [row.id, structuredClone(row)])));
+    },
     control,
     records: (database, store) => [
       ...(databases.get(database)?.get(store)?.values() ?? []),

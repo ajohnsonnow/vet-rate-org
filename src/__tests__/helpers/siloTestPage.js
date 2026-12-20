@@ -116,6 +116,7 @@ function restoreOriginals(original) {
   setGlobal("sessionStorage", original.sessionStorage);
   setGlobal("BroadcastChannel", original.BroadcastChannel);
   delete window.indexedDB;
+  delete globalThis.IDBKeyRange;
   delete navigator.locks;
   document.body.replaceChildren();
 }
@@ -135,6 +136,7 @@ function installPage(page, device, { webLocks, storage }) {
   );
   setGlobal("BroadcastChannel", bus.FakeBroadcastChannel);
   window.indexedDB = idb.indexedDB;
+  globalThis.IDBKeyRange = idb.IDBKeyRange;
   Object.defineProperty(navigator, "locks", {
     value: webLocks ? locks.manager(page.id) : undefined,
     configurable: true,

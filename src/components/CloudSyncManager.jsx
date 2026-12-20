@@ -26,9 +26,13 @@ import {
   normalizeBackup,
   validateBackup,
 } from "../utils/dataBackup";
-import { markBackupCreated } from "../utils/dataPersistence";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 import { NewPassphraseFields, PassphraseRestoreModal } from "./CloudPassphrase";
-import { BackupStatus, RestoreBackupDialog } from "./RestoreBackupDialog";
+import {
+  BackupStatus,
+  LastBackupLine,
+  RestoreBackupDialog,
+} from "./RestoreBackupDialog";
 
 const CloudSyncHeader = ({ onClose }) => (
   <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
@@ -280,7 +284,8 @@ const SignedInPanel = ({
   <div className="space-y-6">
     {userInfo && <UserInfoCard userInfo={userInfo} onSignOut={onSignOut} />}
 
-    <div className="dark bg-gray-800 border border-gray-700 rounded-lg p-4">
+    <div className="dark bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-3">
+      <LastBackupLine />
       <NewPassphraseFields {...newPassphrase} />
     </div>
 
@@ -424,11 +429,12 @@ const useBackupActions = ({
       setIsLoading(true);
       setError(null);
       setStatus("Encrypting, uploading and checking the backup...");
+      const hash = getDataHash();
       const { fileName } = await saveBackupToGoogleDrive(
         await createFullBackup(),
         passphrase,
       );
-      markBackupCreated();
+      markBackupCreated(hash);
       setPassphrase("");
       setConfirmPassphrase("");
       await loadBackups();
