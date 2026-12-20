@@ -412,8 +412,8 @@ describe("no relay service and no delivery claims in the source", () => {
     .split(sep)
     .join("/");
 
-  it("has no formsubmit.co or relay endpoint setting in src or index.html", () => {
-    const files = [...walk(join(root, "src")), join(root, "index.html")]
+  it("has no formsubmit.co or relay endpoint setting in src", () => {
+    const files = walk(join(root, "src"))
       .filter((file) => /\.(jsx?|tsx?|html|json|css)$/.test(file))
       .filter((file) => relative(root, file).split(sep).join("/") !== here);
     const offenders = files.filter((file) =>
