@@ -92,7 +92,7 @@ export function buildMailto(subject, body) {
 
 export const buildCopyText = (subject, body) =>
   wellFormed(
-    `To: ${FEEDBACK_EMAIL}\nSubject: ${subject}\n\n${normalizeNewlines(body)}`,
+    `To: ${FEEDBACK_EMAIL}\nSubject: ${emailSubject(subject)}\n\n${normalizeNewlines(body)}`,
   );
 
 // The clipboard can be blocked (no permission, an insecure page, an old
@@ -136,3 +136,31 @@ export const toPlainEmailText = (text) =>
     .replace(/^[╔╚╠]═+[╗╝╣]$/gm, "----------")
     .replace(/[─═]{3,}/g, "----------")
     .replace(/\p{Extended_Pictographic}\uFE0F?[ \t]?/gu, "");
+
+// A bug report in plain text spends most of its length on rules, bullets
+// (three bytes each, nine once encoded), blank lines, sections nobody filled in
+// and lines that only say none, no or zero. This drops only that framing and
+// those defaults, so a normal report fits in the link.
+const END_MARK = "== END OF BUG REPORT ==";
+
+export const compactReportText = (text) => {
+  const body = text
+    .replace(
+      /^Squash this Bug:\n+-{10}\nVET-RATE\.ORG BUG REPORT\nGenerated: ([^\n]*)\n-{10}\n/,
+      "Squash this Bug - Vet-Rate.org bug report, generated $1\n",
+    )
+    .replace(/^-{10}\n([^\n]+)\n-{10}$/gm, "== $1 ==")
+    .replace(
+      /^== [A-Z ]+ ==\n\((?:No steps provided|Not specified|No description provided)\)\n+/gm,
+      "",
+    )
+    .replace(/^\u2022 /gm, "- ")
+    .replace(
+      /^- (?:Search Term: \(none\)|Results Count: 0|Active Modals: None|Selected Condition: None|User Conditions Count: 0|Nexus Builder Active: No|Error Present: No|Saved Claims: 0|Saved Statements: 0)\n?/gm,
+      "",
+    )
+    .replace(/^- [^\n:]+: ?\n/gm, "")
+    .replace(/\n{3,}/g, "\n\n");
+  const end = body.indexOf(END_MARK);
+  return (end === -1 ? body : body.slice(0, end)).trim();
+};
