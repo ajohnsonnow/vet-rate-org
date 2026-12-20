@@ -27,6 +27,7 @@ vi.mock("../utils/bugReportStorage", () => ({
 }));
 vi.mock("../utils/veteranProfile", () => ({ getVeteranProfile: () => ({}) }));
 
+import { APP_TRANSLATIONS } from "../i18n/translations";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import FeatureRequest from "./FeatureRequest";
 import BugSquasher from "./BugSquasher";
@@ -432,5 +433,64 @@ describe("no relay service and no delivery claims in the source", () => {
     expect(readFileSync(join(root, "SECURITY.md"), "utf8")).not.toMatch(
       /security@example\.com/i,
     );
+  });
+});
+
+describe("feedback text in translations.js, all five languages", () => {
+  const LANGUAGES = ["en", "es", "tl", "vi", "ko"];
+  const SECTIONS = ["featureRequest", "contactUs"];
+  // Words that say a message arrived, or promise a reply or a notice. The
+  // forms only prepare an email; nothing here can know what happens next.
+  const CLAIMS = {
+    en: /\b(sent|submitted|received|sends directly|notified|notify|email you|get back to you|thank you)\b/i,
+    es: /enviad[oa]|se envía|recibid[oa]|notificad[oa]|te enviaré|te responderemos/i,
+    tl: /naipadala|ipinadala|ipinapadala|natanggap|maa-notify|i-email kita/i,
+    vi: /đã gửi|gửi trực tiếp|đã nhận|được thông báo|gửi email cho bạn/i,
+    ko: /전송되|전송됨|직접 전송|제출되|받았|알림을 받|이메일로 알려/,
+  };
+  const REMOVED = {
+    featureRequest: [
+      "sendDirectlyNote",
+      "submitErrorMessage",
+      "successTitle",
+      "successMessage",
+      "requestReadyMessage",
+      "submittingRequest",
+      "submitRequestButton",
+      "nextStepReview",
+      "nextStepCheckTickets",
+      "nextStepEmailNotify",
+      "thankYouMessage",
+    ],
+    contactUs: ["successTitle", "successMessage", "sendButton"],
+  };
+
+  it("says nothing was delivered and promises no reply or notice", () => {
+    const offenders = [];
+    for (const section of SECTIONS) {
+      for (const [key, texts] of Object.entries(APP_TRANSLATIONS[section])) {
+        for (const lang of LANGUAGES) {
+          if (CLAIMS[lang].test(texts[lang] ?? ""))
+            offenders.push(`${section}.${key}.${lang}: ${texts[lang]}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("has all five languages for the two rewritten sentences", () => {
+    for (const key of ["saveToMyTicketsDesc", "emailPrivacyNote"]) {
+      LANGUAGES.forEach((lang) =>
+        expect(APP_TRANSLATIONS.featureRequest[key][lang]).toBeTruthy(),
+      );
+    }
+  });
+
+  it("no longer holds the strings no form shows", () => {
+    for (const [section, keys] of Object.entries(REMOVED)) {
+      keys.forEach((key) =>
+        expect(APP_TRANSLATIONS[section]).not.toHaveProperty(key),
+      );
+    }
   });
 });

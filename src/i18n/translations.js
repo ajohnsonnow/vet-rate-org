@@ -15390,11 +15390,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "내 티켓에 저장",
     },
     saveToMyTicketsDesc: {
-      en: "Track this request in your My Packet. You'll be notified when it's implemented!",
-      es: "¡Rastrea esta solicitud en tu Mi Paquete. Serás notificado cuando se implemente!",
-      tl: "I-track ang kahilingang ito sa iyong My Packet. Maa-notify ka kapag naipatupad na!",
-      vi: "Theo dõi yêu cầu này trong Hồ Sơ Của Tôi. Bạn sẽ được thông báo khi nó được triển khai!",
-      ko: "내 패킷에서 이 요청을 추적하세요. 구현되면 알림을 받습니다!",
+      en: "Keep a copy of this request in your My Packet on this device when you open the email.",
+      es: "Guarda una copia de esta solicitud en Mi Paquete, en este dispositivo, cuando abras el correo.",
+      tl: "Magtabi ng kopya ng kahilingang ito sa iyong My Packet sa device na ito kapag binuksan mo ang email.",
+      vi: "Lưu một bản sao yêu cầu này trong Hồ Sơ Của Tôi trên thiết bị này khi bạn mở email.",
+      ko: "이메일을 열 때 이 요청의 사본을 이 기기의 내 패킷에 보관합니다.",
     },
     emailOptionalLabel: {
       en: "Email Address (Optional)",
@@ -15404,11 +15404,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "이메일 주소 (선택사항)",
     },
     emailPrivacyNote: {
-      en: "We respect your privacy. Leave blank to stay anonymous. Only fill this in if you'd like me to email you when the feature is added.",
-      es: "Respetamos tu privacidad. Déjalo en blanco para permanecer anónimo. Solo completa esto si deseas que te envíe un correo cuando se agregue la función.",
-      tl: "Nirerespeto namin ang iyong privacy. Iwanan itong blangko para manatiling anonymous. Punan lang ito kung gusto mong i-email ka kapag naidagdag na ang feature.",
-      vi: "Chúng tôi tôn trọng quyền riêng tư của bạn. Để trống nếu muốn ẩn danh. Chỉ điền nếu bạn muốn tôi gửi email khi tính năng được thêm.",
-      ko: "우리는 귀하의 개인정보를 존중합니다. 익명으로 유지하려면 비워두세요. 기능이 추가될 때 이메일을 받고 싶으시면 입력하세요.",
+      en: "Optional. Leave blank to stay anonymous. If you fill it in, it is added at the end of the email text.",
+      es: "Opcional. Déjalo en blanco para permanecer anónimo. Si lo escribes, se añade al final del texto del correo.",
+      tl: "Opsyonal. Iwanang blangko para manatiling anonymous. Kung pupunan mo ito, idadagdag ito sa dulo ng teksto ng email.",
+      vi: "Tùy chọn. Để trống nếu muốn ẩn danh. Nếu bạn điền, địa chỉ này được thêm vào cuối nội dung email.",
+      ko: "선택사항입니다. 익명으로 유지하려면 비워두세요. 입력하면 이메일 본문 끝에 추가됩니다.",
     },
     emailInvalidError: {
       en: "Please enter a valid email address (e.g., name@example.com)",
@@ -15419,47 +15419,12 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
     },
 
     // Step 3 - Review & Submit
-    successTitle: {
-      en: "Request Saved Successfully!",
-      es: "¡Solicitud Guardada con Éxito!",
-      tl: "Matagumpay na Na-save ang Kahilingan!",
-      vi: "Yêu Cầu Đã Được Lưu Thành Công!",
-      ko: "요청이 성공적으로 저장되었습니다!",
-    },
-    successMessage: {
-      en: "Your feature request has been saved to My Tickets and the report is copied to your clipboard!",
-      es: "¡Tu solicitud de función ha sido guardada en Mis Tickets y el reporte se ha copiado a tu portapapeles!",
-      tl: "Ang iyong kahilingan ng feature ay na-save sa My Tickets at ang report ay nakopya sa iyong clipboard!",
-      vi: "Yêu cầu tính năng của bạn đã được lưu vào Vé Của Tôi và báo cáo đã được sao chép vào clipboard!",
-      ko: "기능 요청이 내 티켓에 저장되었고 보고서가 클립보드에 복사되었습니다!",
-    },
     whatHappensNext: {
       en: "What happens next:",
       es: "Qué sucede después:",
       tl: "Ano ang susunod na mangyayari:",
       vi: "Điều gì xảy ra tiếp theo:",
       ko: "다음 단계:",
-    },
-    nextStepReview: {
-      en: "I'll review your idea personally",
-      es: "Revisaré tu idea personalmente",
-      tl: "Personal kong susuriin ang iyong ideya",
-      vi: "Tôi sẽ xem xét ý tưởng của bạn cá nhân",
-      ko: "아이디어를 직접 검토하겠습니다",
-    },
-    nextStepCheckTickets: {
-      en: 'Check "My Tickets" in My Packet for status updates',
-      es: 'Revisa "Mis Tickets" en Mi Paquete para actualizaciones de estado',
-      tl: 'Tingnan ang "My Tickets" sa My Packet para sa status updates',
-      vi: 'Kiểm tra "Vé Của Tôi" trong Hồ Sơ Của Tôi để cập nhật trạng thái',
-      ko: '내 패킷의 "내 티켓"에서 상태 업데이트를 확인하세요',
-    },
-    nextStepEmailNotify: {
-      en: "I'll email you when this feature is implemented",
-      es: "Te enviaré un correo cuando esta función sea implementada",
-      tl: "I-email kita kapag naipatupad na ang feature na ito",
-      vi: "Tôi sẽ gửi email cho bạn khi tính năng này được triển khai",
-      ko: "이 기능이 구현되면 이메일로 알려드리겠습니다",
     },
     requestIdLabel: {
       en: "Request ID",
@@ -15475,13 +15440,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Đã lưu vào Vé Của Tôi để theo dõi",
       ko: "추적을 위해 내 티켓에 저장됨",
     },
-    requestReadyMessage: {
-      en: 'Feature request ready! Review it below and click "Submit Request" to send it directly.',
-      es: '¡Solicitud de función lista! Revísala abajo y haz clic en "Enviar Solicitud" para enviarla directamente.',
-      tl: 'Handa na ang kahilingan ng feature! Suriin ito sa ibaba at i-click ang "Submit Request" para ipadala ito direkta.',
-      vi: 'Yêu cầu tính năng đã sẵn sàng! Xem lại bên dưới và nhấp "Gửi Yêu Cầu" để gửi trực tiếp.',
-      ko: '기능 요청이 준비되었습니다! 아래에서 검토하고 "요청 제출"을 클릭하여 직접 보내세요.',
-    },
     copied: {
       en: "Copied!",
       es: "¡Copiado!",
@@ -15495,27 +15453,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       tl: "Kopyahin",
       vi: "Sao Chép",
       ko: "복사",
-    },
-    submittingRequest: {
-      en: "Submitting Request...",
-      es: "Enviando Solicitud...",
-      tl: "Isinusumite ang Kahilingan...",
-      vi: "Đang Gửi Yêu Cầu...",
-      ko: "요청 제출 중...",
-    },
-    submitRequestButton: {
-      en: "Submit Request",
-      es: "Enviar Solicitud",
-      tl: "Isumite ang Kahilingan",
-      vi: "Gửi Yêu Cầu",
-      ko: "요청 제출",
-    },
-    sendDirectlyNote: {
-      en: "Sends directly to the developer - no email app needed!",
-      es: "¡Se envía directamente al desarrollador - no se necesita aplicación de correo!",
-      tl: "Direktang ipinapadala sa developer - hindi kailangan ng email app!",
-      vi: "Gửi trực tiếp đến nhà phát triển - không cần ứng dụng email!",
-      ko: "개발자에게 직접 전송 - 이메일 앱 필요 없음!",
     },
     generateRequestButton: {
       en: "Generate Request",
@@ -15563,13 +15500,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
     },
 
     // Error messages
-    submitErrorMessage: {
-      en: "Could not send request. Your request was saved locally. The report is copied to your clipboard - you can email it manually to",
-      es: "No se pudo enviar la solicitud. Tu solicitud fue guardada localmente. El reporte se copió a tu portapapeles - puedes enviarlo por correo manualmente a",
-      tl: "Hindi maipadala ang kahilingan. Ang kahilingan mo ay na-save locally. Ang report ay nakopya sa iyong clipboard - maaari mo itong i-email nang mano-mano sa",
-      vi: "Không thể gửi yêu cầu. Yêu cầu của bạn đã được lưu cục bộ. Báo cáo đã được sao chép vào clipboard - bạn có thể gửi email thủ công đến",
-      ko: "요청을 보낼 수 없습니다. 요청이 로컬에 저장되었습니다. 보고서가 클립보드에 복사되었습니다 - 수동으로 이메일을 보낼 수 있습니다",
-    },
 
     // Report format strings
     notSpecified: {
@@ -15592,13 +15522,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       tl: "Anonymous (walang hinihinging tugon)",
       vi: "Ẩn danh (không yêu cầu phản hồi)",
       ko: "익명 (답변 요청 없음)",
-    },
-    thankYouMessage: {
-      en: "Thank you for helping make Vet-Rate.org better for all veterans!",
-      es: "¡Gracias por ayudar a mejorar Vet-Rate.org para todos los veteranos!",
-      tl: "Salamat sa pagtulong na mapabuti ang Vet-Rate.org para sa lahat ng beterano!",
-      vi: "Cảm ơn bạn đã giúp Vet-Rate.org tốt hơn cho tất cả cựu chiến binh!",
-      ko: "Vet-Rate.org를 모든 재향군인을 위해 더 좋게 만드는 데 도움을 주셔서 감사합니다!",
     },
   },
 
@@ -16019,20 +15942,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Có câu hỏi, phản hồi hoặc đề xuất? Tôi rất muốn nghe từ bạn! Dù bạn tìm thấy lỗi, muốn đề xuất tính năng, hay chỉ muốn nói lời cảm ơn, hãy liên hệ.",
       ko: "질문, 피드백 또는 제안이 있으신가요? 여러분의 의견을 듣고 싶습니다! 오류를 발견하셨거나, 기능을 제안하고 싶거나, 감사 인사를 전하고 싶으시다면 언제든 연락해 주세요.",
     },
-    successTitle: {
-      en: "Your email client will open shortly!",
-      es: "¡Su cliente de correo se abrirá en breve!",
-      tl: "Magbubukas ang iyong email client sa ilang sandali!",
-      vi: "Ứng dụng email của bạn sẽ mở ngay!",
-      ko: "이메일 클라이언트가 곧 열립니다!",
-    },
-    successMessage: {
-      en: "Thank you for reaching out. We'll get back to you as soon as possible.",
-      es: "Gracias por comunicarse. Le responderemos lo antes posible.",
-      tl: "Salamat sa pakikipag-ugnayan. Babalikan ka namin sa lalong madaling panahon.",
-      vi: "Cảm ơn bạn đã liên hệ. Chúng tôi sẽ phản hồi sớm nhất có thể.",
-      ko: "연락해 주셔서 감사합니다. 최대한 빨리 답변 드리겠습니다.",
-    },
     nameLabel: {
       en: "Your Name",
       es: "Su Nombre",
@@ -16102,13 +16011,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       tl: "Ito ay magbubukas ng iyong default na email client. Kung gusto mo, maaari kang mag-email sa amin direkta sa",
       vi: "Điều này sẽ mở ứng dụng email mặc định của bạn. Nếu bạn muốn, bạn có thể gửi email trực tiếp cho chúng tôi tại",
       ko: "기본 이메일 클라이언트가 열립니다. 원하시면 다음 주소로 직접 이메일을 보내실 수 있습니다:",
-    },
-    sendButton: {
-      en: "Send Message",
-      es: "Enviar Mensaje",
-      tl: "Ipadala ang Mensahe",
-      vi: "Gửi Tin Nhắn",
-      ko: "메시지 보내기",
     },
     otherWaysTitle: {
       en: "Other Ways to Connect",
