@@ -25,8 +25,8 @@ function TacticalCalculatorCta() {
           <p className="text-green-100 max-w-xl">
             <strong>Calculate your REAL rating</strong> using official VA math
             (38 CFR § 4.25). Includes <strong>Bilateral Factor</strong>, gap
-            analysis to reach 100%, and <strong>2026 pay estimates</strong> with
-            dependents.
+            analysis to reach 100%, and <strong>current pay estimates</strong>{" "}
+            with dependents.
           </p>
         </div>
 

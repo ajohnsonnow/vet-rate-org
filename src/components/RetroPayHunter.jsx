@@ -35,9 +35,13 @@ import {
 import {
   analyzeRetroactivePay,
   CUE_PATTERNS,
+  effectiveDateProblem,
+  localIsoDate,
 } from "../data/vaPayRatesHistorical";
 import { checkBilateralFactorCompliance } from "../utils/vaCalculator";
 import { formatLocalDate } from "../utils/dateUtils";
+import { formatMoney, formatRateDate } from "../utils/rateFormat";
+import RateTableNotice from "./RateTableNotice";
 
 const STORAGE_KEY = "vet_rate_retro_pay_history";
 
@@ -66,8 +70,26 @@ export const bilateralSaveFields = (bilateralCheck) => ({
 export const RETRO_PAY_ACTION_STEPS =
   "2. **Action Steps**: What should the veteran do NEXT? (Request a payment review, ask a Veterans Service Officer to check the decision, etc.)";
 
+const monthsLabel = (n) => `${n} month${n === 1 ? "" : "s"}`;
+
+// The first table starts December 1 of the year before its name.
+const firstTableDate = (analysis) =>
+  `${analysis.earliestAvailableYear - 1}-12-01`;
+
+export const describeCoverageGapForPrompt = (analysis) =>
+  [
+    analysis.uncoveredBefore > 0
+      ? `- NOTE: ${monthsLabel(analysis.uncoveredBefore)} before ${formatRateDate(firstTableDate(analysis))} are NOT included above (no rate table data that far back) - the real total may be higher.`
+      : "",
+    analysis.uncoveredAfter > 0
+      ? `- NOTE: ${monthsLabel(analysis.uncoveredAfter)} after the newest VA rate table (effective ${formatRateDate(analysis.latestTableEffectiveDate)}) are NOT included above because the newest VA table is not loaded yet - the real total may be higher.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
 export const formatRetroPayFindings = (totalMonths, total) =>
-  `Analyzed ${totalMonths || 0} months, est. $${total.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  `Analyzed ${totalMonths || 0} months, est. ${formatMoney(total)}`;
 
 const getRatingDotClasses = (rating) => {
   if (rating >= 70) return "bg-green-500 border-green-400";
@@ -187,6 +209,7 @@ function createPeriodHandlers({
       alert("Please enter an effective date");
       return;
     }
+    if (effectiveDateProblem(newEntry.effectiveDate)) return;
 
     const entry = {
       id: Date.now(),
@@ -299,9 +322,10 @@ ${contextBlock}
 
 **Analysis Summary:**
 - Total Months Analyzed: ${analysis.totalMonths}
-- Total Should Have Been Paid: $${computeTotals(analysis).total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+- Estimated total at VA's published rates: ${formatMoney(computeTotals(analysis).total)}
 - Number of Rating Periods: ${ratingHistory.length}
-${analysis.hasCoverageGap ? `- NOTE: ${analysis.uncoveredMonths} month(s) before ${analysis.earliestAvailableYear} are NOT included above (no rate table data that far back) - the real total may be higher.` : ""}
+- A new or increased rating is counted from the first day of the month after its effective date (38 CFR § 3.31). A lower rating is counted from the first day of a month (38 CFR § 3.105(e)). No month is counted twice, and the current month is not counted because VA pays a month at the start of the next one.
+${describeCoverageGapForPrompt(analysis)}
 
 **Rating History:**
 ${ratingHistory.map(formatRatingHistoryLine).join("\n")}
@@ -353,7 +377,7 @@ Be direct, practical, and emphasize that retroactive pay claims have specific ti
     } catch (error) {
       console.error("AI analysis error:", error);
       setAIAnalysis(
-        "Unable to generate AI analysis. The calculations above show what you should have been paid.",
+        "Unable to generate AI analysis. The calculations above are an estimate of what VA's published rates would have paid.",
       );
     } finally {
       setIsAIThinking(false);
@@ -453,16 +477,19 @@ function DateTerminologyInfo() {
       </h4>
       <div className="text-sm text-blue-200 space-y-1">
         <p>
-          <strong>Effective Date:</strong> When your entitlement began (the
-          decision date on your VA letter)
+          <strong>Effective Date:</strong> The date VA says your entitlement
+          began. It is printed on your decision letter as the effective date,
+          and it is not the date of the letter
         </p>
         <p>
           <strong>Payment Effective Date:</strong> When payments actually start
           = <strong>first day of month FOLLOWING</strong> effective date
         </p>
         <p className="text-xs text-blue-400 mt-2 italic">
-          Per 38 CFR § 3.400: &quot;Payment shall commence on the first day of
-          the month following the month in which the effective date falls.&quot;
+          Per 38 CFR § 3.31, payment may not be made &quot;for any period prior
+          to the first day of the calendar month following the month in which
+          the award became effective.&quot; A date on the 1st also starts
+          payment the next month.
         </p>
         <p className="text-xs text-amber-300 mt-2">
           💡 Example: Decision effective Jan 15, 2024 → Payments start Feb 1,
@@ -487,10 +514,10 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
             <strong className="text-amber-400">
               Effective Date vs Payment Date:
             </strong>
-            <br />• <strong>Effective Date:</strong> When entitlement began
-            (decision date)
+            <br />• <strong>Effective Date:</strong> When entitlement began (the
+            effective date on your decision letter)
             <br />• <strong>Payment Start:</strong> First of FOLLOWING month (38
-            CFR § 3.400)
+            CFR § 3.31)
             <br />
             <br />
             <em className="text-gray-400">
@@ -509,11 +536,12 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
             effectiveDate: e.target.value,
           })
         }
-        max={new Date().toISOString().split("T")[0]}
+        max={localIsoDate(new Date())}
         className="w-full px-4 py-3 bg-gray-800 border-2 border-gray-700 rounded-lg text-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
       />
       <p className="text-xs text-gray-500 mt-1">
-        This is the decision effective date (when entitlement began)
+        This is the effective date printed on your VA decision letter (when
+        entitlement began), not the date of the letter
       </p>
     </div>
   );
@@ -685,6 +713,7 @@ function AddRatingPeriodForm({
   handleAddPeriod,
   conditions,
 }) {
+  const dateProblem = effectiveDateProblem(newEntry.effectiveDate);
   return (
     <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
       <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
@@ -693,6 +722,11 @@ function AddRatingPeriodForm({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <EffectiveDateField newEntry={newEntry} setNewEntry={setNewEntry} />
+        {dateProblem && (
+          <p role="alert" className="text-sm text-amber-300 md:col-span-2">
+            {dateProblem}
+          </p>
+        )}
         <RatingSelectField newEntry={newEntry} setNewEntry={setNewEntry} />
       </div>
 
@@ -832,6 +866,14 @@ function RatingTimeline({ ratingHistory, onRemove }) {
   );
 }
 
+const monthName = (label) => {
+  const [year, month] = String(label).split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+};
+
 function FoundMoneyBanner({ analysis, totals }) {
   return (
     <div className="bg-gradient-to-r from-amber-900/50 to-yellow-900/50 border-2 border-amber-500 rounded-xl p-6 relative overflow-hidden">
@@ -853,29 +895,25 @@ function FoundMoneyBanner({ analysis, totals }) {
             </p>
           </div>
           <div className="bg-gray-900/50 rounded-lg p-4">
-            <p className="text-gray-400 text-sm">
-              {totals.hasActualData
-                ? "Total You Should Have Received"
-                : "Total Should Have Received"}
-            </p>
+            <p className="text-gray-400 text-sm">Estimated Total at VA Rates</p>
             <p className="text-3xl font-bold text-green-400">
-              $
-              {totals.total.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-              })}
+              {formatMoney(totals.total)}
             </p>
           </div>
         </div>
+
+        <p className="text-gray-400 text-xs mt-3">
+          Months are counted through {monthName(analysis.countedThroughMonth)}.
+          VA pays a month at the start of the next one, so the current month is
+          not counted yet.
+        </p>
 
         {totals.hasActualData ? (
           <div className="grid grid-cols-2 gap-4 mt-4">
             <div className="bg-gray-900/50 rounded-lg p-4">
               <p className="text-gray-400 text-sm">Total Actually Received</p>
               <p className="text-2xl font-bold text-white">
-                $
-                {totals.totalActuallyReceived.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(totals.totalActuallyReceived)}
               </p>
             </div>
             <div className="bg-gray-900/50 rounded-lg p-4">
@@ -887,10 +925,7 @@ function FoundMoneyBanner({ analysis, totals }) {
               <p
                 className={`text-2xl font-bold ${totals.totalDelta > 0 ? "text-amber-400" : "text-gray-300"}`}
               >
-                $
-                {totals.totalDelta.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(totals.totalDelta)}
               </p>
             </div>
           </div>
@@ -925,17 +960,14 @@ function YearlyBreakdown({ totals }) {
             </div>
             <div className="text-right">
               <span className="text-green-400 font-bold">
-                $
-                {year.totalShouldPaid.toLocaleString("en-US", {
-                  minimumFractionDigits: 2,
-                })}
+                {formatMoney(year.totalShouldPaid)}
               </span>
               {year.totalDelta !== null && (
                 <p
                   className={`text-xs ${year.totalDelta > 0 ? "text-amber-400" : "text-gray-500"}`}
                 >
                   {year.totalDelta > 0
-                    ? `Missing ~$${year.totalDelta.toLocaleString("en-US", { minimumFractionDigits: 2 })}`
+                    ? `Missing ~${formatMoney(year.totalDelta)}`
                     : "No shortfall vs. entered actual pay"}
                 </p>
               )}
@@ -947,32 +979,49 @@ function YearlyBreakdown({ totals }) {
   );
 }
 
-function CoverageGapNotice({ analysis }) {
+export function CoverageGapNotice({ analysis }) {
   if (!analysis?.hasCoverageGap) return null;
 
   return (
-    <div className="bg-blue-900/20 border border-blue-500/40 rounded-xl p-4">
-      <p className="text-blue-300 text-sm">
-        ℹ️ <strong>Analysis window is limited:</strong> we only have official VA
-        rate tables from {analysis.earliestAvailableYear} forward. Your earliest
-        entered effective date ({analysis.earliestRequestedDate}) is before
-        that, so {analysis.uncoveredMonths} month
-        {analysis.uncoveredMonths !== 1 ? "s" : ""} before{" "}
-        {analysis.earliestAvailableYear} are <strong>NOT included</strong> in
-        the totals below. The real total (if any underpayment exists) is likely
-        higher than shown.
-      </p>
+    <div className="bg-blue-900/20 border border-blue-500/40 rounded-xl p-4 space-y-2">
+      {analysis.uncoveredBefore > 0 && (
+        <p className="text-blue-300 text-sm">
+          ℹ️ <strong>Analysis window is limited:</strong> we only have official
+          VA rate tables from {formatRateDate(firstTableDate(analysis))}{" "}
+          forward. Your earliest entered effective date (
+          {analysis.earliestRequestedDate}) is before that, so{" "}
+          {monthsLabel(analysis.uncoveredBefore)} before that date are{" "}
+          <strong>NOT included</strong> in the totals below. The real total (if
+          any underpayment exists) is likely higher than shown.
+        </p>
+      )}
+      {analysis.uncoveredAfter > 0 && (
+        <p className="text-blue-300 text-sm">
+          ℹ️ <strong>The newest VA rate table is not loaded yet:</strong> the
+          newest table here took effect{" "}
+          {formatRateDate(analysis.latestTableEffectiveDate)}.{" "}
+          {monthsLabel(analysis.uncoveredAfter)} after the months that table
+          covers are <strong>NOT included</strong> in the totals below. The real
+          total is likely higher than shown.
+        </p>
+      )}
     </div>
   );
 }
 
-function EffectiveDateInfoNote() {
+export function EffectiveDateInfoNote() {
   return (
     <div className="bg-gray-800/30 border border-gray-700 rounded-xl p-4">
       <p className="text-gray-400 text-sm">
-        ℹ️ Effective dates are rarely the 1st of the month - that's normal.
-        Payment simply starts the 1st of the month <em>following</em> the
-        effective date (38 CFR § 3.400). This alone is not evidence of an error.
+        ℹ️ Effective dates are rarely the 1st of the month - that's normal. For
+        a new or higher rating, payment simply starts the 1st of the month{" "}
+        <em>following</em> the effective date (38 CFR § 3.31). This alone is not
+        evidence of an error. For a lower rating, this tool pays the lower rate
+        from the 1st of a month: the date itself when it is the 1st, otherwise
+        the 1st of the next month, because a reduction takes effect on the last
+        day of a month (38 CFR § 3.105(e); M21-1, Part X, Subpart ii, 4.B.2.a).
+        The exceptions in § 3.31(c), such as a temporary total rating for a
+        hospital stay that begins and ends in one month, are not handled.
       </p>
     </div>
   );
@@ -1014,6 +1063,7 @@ function AnalysisResults({ analysis, totals, bilateralCheck }) {
     <div className="space-y-6">
       <FoundMoneyBanner analysis={analysis} totals={totals} />
       <CoverageGapNotice analysis={analysis} />
+      <RateTableNotice />
       <YearlyBreakdown totals={totals} />
       <EffectiveDateInfoNote />
       <BilateralCheckCard bilateralCheck={bilateralCheck} />

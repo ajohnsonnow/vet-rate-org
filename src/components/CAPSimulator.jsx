@@ -23,6 +23,8 @@ import BuyMeCoffee from "./BuyMeCoffee";
 import ReportBugLink from "./ReportBugLink";
 import { getCalculatorFunction } from "../utils/capSimulatorLogic";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { getSmcSAboveHundredPercent } from "../data/vaSmcRatesHistorical";
+import { formatMoney } from "../utils/rateFormat";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import {
   getDbqLogicMap,
@@ -2827,7 +2829,9 @@ const TERM_CATEGORIES = [
         definition:
           "Additional compensation beyond schedular ratings for: loss of use of limbs/organs, blindness, deafness, being housebound, or needing aid and attendance.",
         example:
-          "I qualify for SMC(s) because I have 100% for PTSD plus 60% for other conditions that are separate and distinct. That's an extra ~$400/month.",
+          "I qualify for SMC(s) because I have 100% for PTSD plus 60% for other conditions that are separate and distinct. That's an extra " +
+          formatMoney(getSmcSAboveHundredPercent()) +
+          " a month at current rates.",
       },
       {
         term: "Procedural Due Process (§3.103)",
