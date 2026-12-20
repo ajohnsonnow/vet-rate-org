@@ -139,6 +139,8 @@ function handleDrop(e, setIsDragging, onFileSelect, setStatus) {
 // File input change handler
 function handleFileInputChange(e, onFileSelect) {
   const file = e.target.files[0];
+  // Otherwise choosing the same file again does nothing.
+  e.target.value = "";
   if (file) {
     onFileSelect(file);
   }
@@ -691,6 +693,7 @@ function ConfirmRestoreDialog({
   setStatus,
 }) {
   if (!showConfirmRestore || !restorePoint) return null;
+  const savedAt = new Date(restorePoint.savedAt).toLocaleString();
 
   return (
     <ResponsiveModal
@@ -726,12 +729,12 @@ function ConfirmRestoreDialog({
         ↩️ Restore Previous Data?
       </h3>
       <p className="text-gray-700 dark:text-gray-300 mb-4">
-        This rolls your data back to the restore point saved on{" "}
-        {new Date(restorePoint.savedAt).toLocaleString()} - right before your
+        This puts your data back the way it was on {savedAt}, right before your
         last import.
       </p>
       <p className="text-gray-700 dark:text-gray-300 font-semibold">
-        Anything imported or changed since then will be replaced.
+        Anything you added or changed after {savedAt} is removed, not only what
+        that import brought in. To keep a copy of it, download a backup first.
       </p>
     </ResponsiveModal>
   );

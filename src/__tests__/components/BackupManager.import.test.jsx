@@ -311,6 +311,61 @@ describe("Replace All, with documents the backup does not hold", () => {
   });
 });
 
+describe("the same file again", () => {
+  it("can be chosen after Cancel", async () => {
+    openBunker();
+    const input = document.querySelector('input[type="file"]');
+    const set = vi.fn();
+    Object.defineProperty(input, "value", { configurable: true, set });
+    chooseFile(CLEAN);
+    await screen.findByRole("dialog", { name: /confirm import/i });
+    // A browser sends no change event for a file that is still selected.
+    expect(set).toHaveBeenCalledWith("");
+  });
+
+  it.each([
+    ["the same", '[{"id":"a","conditionName":"Tinnitus"}]'],
+    ["the same in another order", '[{"conditionName":"Tinnitus","id":"a"}]'],
+  ])("lists no changes when the data is %s", async (_name, claims) => {
+    seedClaim();
+    localStorage.setItem("vet-rate-theme", "dark");
+    openBunker();
+    await replaceWith({
+      ...CLEAN,
+      data: {
+        [CLAIMS]: claims,
+        "vet-rate-theme": "dark",
+      },
+    });
+    const result = await screen.findByText(/so nothing changed/);
+    expect(result.closest('[role="status"]')).not.toHaveTextContent(
+      /Added or updated/,
+    );
+  });
+});
+
+describe("Restore Previous Data", () => {
+  it("says that work added since the restore point is removed, and when that was", async () => {
+    const savedAt = "2026-11-20T15:30:00.000Z";
+    const { set } = await import("../helpers/fakeKeyval");
+    await set(
+      "vetrate_import_restore_point",
+      JSON.stringify({ savedAt, backup: CLEAN }),
+    );
+    openBunker();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Restore Previous Data" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: /restore previous data/i,
+    });
+    const when = new Date(savedAt).toLocaleString();
+    expect(dialog).toHaveTextContent(
+      `Anything you added or changed after ${when} is removed, not only what that import brought in.`,
+    );
+  });
+});
+
 describe("export", () => {
   it("puts the documents in the file and says the file is not encrypted", async () => {
     await seedStores(idb);

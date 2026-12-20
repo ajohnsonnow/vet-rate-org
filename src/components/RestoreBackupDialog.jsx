@@ -113,7 +113,7 @@ async function handleConfirmImport(
         : "unknown date",
     },
     lists: [
-      { title: "Added or updated", items: result.added },
+      { title: "Added or updated", items: result.changed ? result.added : [] },
       { title: "Your own version was kept", items: result.kept },
       {
         title: "Not in the backup, so still on this device",
