@@ -12,7 +12,7 @@
 
 <div class="feature-card">
 <h3>🛡️ Your Claims Command Center</h3>
-<p>Search <strong>748 rated disabilities</strong> with official rating criteria, calculate combined ratings, discover secondary conditions, practice for C&P exams, analyze documents with AI, and build your complete evidence packet-all in one place. What "claim sharks" charge thousands for, absolutely free.</p>
+<p>Search <strong>725 rated disabilities</strong> with official rating criteria, calculate combined ratings, discover secondary conditions, practice for C&P exams, analyze documents with AI, and build your complete evidence packet-all in one place. What "claim sharks" charge thousands for, absolutely free.</p>
 </div>
 
 ---
@@ -24,7 +24,7 @@ This manual is organized into the following sections:
 | Section                | Description                                                                             |
 | ---------------------- | --------------------------------------------------------------------------------------- |
 | **Getting Started**    | First-time setup, interface overview, and accessibility settings                        |
-| **Search & Explore**   | How to search 748 disabilities, understand results, and rating criteria                 |
+| **Search & Explore**   | How to search 725 disabilities, understand results, and rating criteria                 |
 | **Rating Calculators** | Tactical Calculator, Million Dollar Dashboard, TDIU Builder                             |
 | **Discovery Tools**    | Secondary Scout, MOS Hazard Matcher, PACT Act Navigator, Web of Conditions              |
 | **C&P Exam Simulator** | Practice for your Compensation & Pension exam with DBQ-aligned questions                |
@@ -60,7 +60,7 @@ Vet-Rate.org was built with your privacy as the top priority:
 ### New to Vet-Rate.org?
 
 1. **Read the Welcome Screen** - Understand what the toolkit offers
-2. **Search for a Condition** - Use the search bar to find any of 748 disabilities
+2. **Search for a Condition** - Use the search bar to find any of 725 disabilities
 3. **Explore Rating Criteria** - See official VA rating percentages
 4. **Try Secondary Scout** - Discover conditions linked to yours
 5. **Practice with C&P Simulator** - Prepare for your exam
@@ -75,7 +75,7 @@ All data in Vet-Rate.org has been **fully validated against the official eCFR** 
 
     - **38 CFR Part 3** - Adjudication rules, eligibility, and claims procedures
     - **38 CFR Part 4** - Every diagnostic code, rating percentage, and evaluation criteria
-    - **748 VA Disabilities** - Complete coverage of all body systems
+    - **725 VA Disabilities** - Complete coverage of all body systems
     - **Last Validated:** January 2026
 
 ---
