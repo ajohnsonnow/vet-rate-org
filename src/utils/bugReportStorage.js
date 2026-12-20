@@ -608,7 +608,9 @@ const LOCALSTORAGE_KEY = "vet_rate_bug_reports_backup";
  */
 export const saveToLocalStorage = (report) => {
   try {
-    const existing = JSON.parse(localStorage.getItem(LOCALSTORAGE_KEY) || "[]");
+    const existing = JSON.parse(
+      localStorage.getItem(LOCALSTORAGE_KEY) || "[]",
+    ).filter((saved) => saved.report_id !== report.report_id);
     existing.push(report);
     // Keep only last 50 reports in localStorage
     const trimmed = existing.slice(-50);
