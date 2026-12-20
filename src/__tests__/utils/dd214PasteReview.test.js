@@ -4,7 +4,7 @@
  * confirms, and a saved value is never blanked by an empty one (ADR-009).
  * All people, numbers and dates are invented.
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   buildAiPasteReview,
   buildDD214PastePrompt,
@@ -213,7 +213,7 @@ describe("saving what the veteran ticked", () => {
     });
 
   it("saves nothing when nothing was ticked", () => {
-    expect(savePastedDD214Selection({}, review())).toBe(false);
+    expect(savePastedDD214Selection({}, review()).ok).toBe(false);
     expect(saved()).toBeNull();
     expect(getServiceHistory().awards).toHaveLength(0);
     expect(getServiceHistory().servicePeriods).toHaveLength(0);
@@ -222,7 +222,7 @@ describe("saving what the veteran ticked", () => {
   it("saves only the ticked rows and leaves the name and birth date unsaved", () => {
     const r = review();
     const ticked = { branch: "Army", mos: "11B" };
-    expect(savePastedDD214Selection(ticked, r)).toBe(true);
+    expect(savePastedDD214Selection(ticked, r).ok).toBe(true);
     expect(saved().branch).toBe("Army");
     expect(saved().mos).toBe("11B");
     expect(saved().fullName).toBe("");
@@ -278,5 +278,108 @@ describe("saving what the veteran ticked", () => {
   it("never stores the pasted text", () => {
     savePastedDD214Selection({ branch: "Army" }, review());
     expect(saved().extractedText).toBe("");
+  });
+});
+
+describe("dates the veteran retyped in the review", () => {
+  const review = () => buildParserPasteReview({ branch: "Army" });
+
+  it("saves a retyped compact date as the calendar date it means", () => {
+    const result = savePastedDD214Selection(
+      { entryDate: "20040601", separationDate: "5/31/2010" },
+      review(),
+    );
+    expect(result.ok).toBe(true);
+    const [period] = getServiceHistory().servicePeriods;
+    expect(period.serviceStartDate).toBe("2004-06-01");
+    expect(period.serviceEndDate).toBe("2010-05-31");
+    expect(saved().entryDate).toBe("2004-06-01");
+    expect(saved().separationDate).toBe("2010-05-31");
+  });
+
+  it("does not make a second tour when the retyped date is the same day", () => {
+    savePastedDD214Selection(
+      { entryDate: "2004-06-01", separationDate: "2010-05-31" },
+      review(),
+    );
+    savePastedDD214Selection(
+      { entryDate: "20040601", separationDate: "20100531" },
+      review(),
+    );
+    expect(getServiceHistory().servicePeriods).toHaveLength(1);
+  });
+
+  it("refuses a date it cannot read, says which row, and saves nothing", () => {
+    const result = savePastedDD214Selection(
+      { entryDate: "garbage", separationDate: "2010-05-31", branch: "Army" },
+      review(),
+    );
+    expect(result.ok).toBe(false);
+    expect(Object.keys(result.problems)).toEqual(["entryDate"]);
+    expect(result.problems.entryDate).toMatch(/not a date/i);
+    expect(result.problems.entryDate).toMatch(/untick/i);
+    expect(saved()).toBeNull();
+    expect(getServiceHistory().servicePeriods).toHaveLength(0);
+  });
+
+  it("refuses a day that is not on the calendar", () => {
+    const result = savePastedDD214Selection(
+      { separationDate: "2010-02-30" },
+      review(),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.problems.separationDate).toBeDefined();
+    expect(saved()).toBeNull();
+  });
+
+  it("saves once the unreadable row is not ticked", () => {
+    const result = savePastedDD214Selection({ branch: "Army" }, review());
+    expect(result.ok).toBe(true);
+    expect(result.problems).toEqual({});
+  });
+
+  it("normalizes a retyped birth date too", () => {
+    savePastedDD214Selection({ dateOfBirth: "3/14/1985" }, review());
+    expect(saved().dateOfBirth).toBe("1985-03-14");
+  });
+});
+
+describe("when saving fails", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("says so plainly and does not report success", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    const result = savePastedDD214Selection(
+      {
+        branch: "Army",
+        entryDate: "2004-06-01",
+        awards: ["Good Conduct Medal"],
+      },
+      buildParserPasteReview({ branch: "Army" }),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/could not be saved/i);
+    expect(result.message).toMatch(/still open|try again/i);
+  });
+});
+
+describe("an unreadable AI reply", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("is not written to the console, in whole or in part", () => {
+    const logs = [];
+    for (const method of ["error", "warn", "log", "info", "debug"]) {
+      vi.spyOn(console, method).mockImplementation((...args) =>
+        logs.push(args.map(String).join(" ")),
+      );
+    }
+    expect(() => readDD214PasteReply("SNIPPETMARKER Army is not json")).toThrow(
+      "Could not parse DD214 data",
+    );
+    expect(logs.join("\n")).not.toContain("SNIPPET");
+    expect(logs.join("\n")).not.toContain("Army");
   });
 });

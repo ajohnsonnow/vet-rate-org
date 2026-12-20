@@ -165,6 +165,63 @@ describe("DD-214 paste review wording", () => {
   });
 });
 
+describe("DD-214 paste review dates the veteran retypes", () => {
+  const tickAndType = async (value) => {
+    const review = await openReview();
+    fireEvent.click(review.getByRole("checkbox", { name: /Entry Date/ }));
+    fireEvent.change(review.getByRole("textbox", { name: /Entry Date/ }), {
+      target: { value },
+    });
+    return review;
+  };
+
+  it("refuses an unreadable date beside the field and saves nothing", async () => {
+    const review = await tickAndType("garbage");
+    fireEvent.click(
+      review.getByRole("checkbox", { name: "Branch of Service" }),
+    );
+    fireEvent.click(review.getByRole("button", { name: /Import Selected/ }));
+    const problem = review.getByTestId("import-row-problem");
+    expect(problem.textContent).toMatch(/not a date/i);
+    expect(problem.closest("[class*='rounded-lg']").textContent).toContain(
+      "Entry Date",
+    );
+    expect(review.getByText(/Review Imported Profile Data/)).toBeTruthy();
+    expect(getServiceHistory().dd214Data).toBeNull();
+    expect(getServiceHistory().servicePeriods).toHaveLength(0);
+  });
+
+  it("hides the message once the date is corrected and then saves it", async () => {
+    const review = await tickAndType("garbage");
+    fireEvent.click(review.getByRole("button", { name: /Import Selected/ }));
+    expect(review.getByTestId("import-row-problem")).toBeTruthy();
+    fireEvent.change(review.getByRole("textbox", { name: /Entry Date/ }), {
+      target: { value: "20040601" },
+    });
+    expect(review.queryByTestId("import-row-problem")).toBeNull();
+    fireEvent.click(review.getByRole("button", { name: /Import Selected/ }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Review Imported Profile Data/)).toBeNull(),
+    );
+    expect(getServiceHistory().servicePeriods[0].serviceStartDate).toBe(
+      "2004-06-01",
+    );
+  });
+
+  it("keeps the review open and says so when the save did not take", async () => {
+    const review = await tickAndType("2004-06-01");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    fireEvent.click(review.getByRole("button", { name: /Import Selected/ }));
+    expect(review.getByTestId("import-footer-message").textContent).toMatch(
+      /could not be saved/i,
+    );
+    expect(review.getByText(/Review Imported Profile Data/)).toBeTruthy();
+  });
+});
+
 describe("DD-214 paste with an AI reply", () => {
   const useAi = (reply) => {
     ai.status = { anyAvailable: true };

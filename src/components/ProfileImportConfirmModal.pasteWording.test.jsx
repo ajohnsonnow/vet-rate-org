@@ -3,7 +3,7 @@
  * the pasted-text wording. All values are invented.
  */
 import { describe, it, expect, afterEach } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import ProfileImportConfirmModal from "./ProfileImportConfirmModal";
 import { VALUE_SOURCE } from "../utils/dd214ValueSources";
 
@@ -47,5 +47,48 @@ describe("ProfileImportConfirmModal wording", () => {
       />,
     );
     expect(dialogText()).not.toContain("Changed");
+  });
+});
+
+describe("ProfileImportConfirmModal date row", () => {
+  it("shows the readable date beside the imported value, not under the row", () => {
+    render(<ProfileImportConfirmModal {...props} wording="paste" />);
+    const [hint] = screen.getAllByTestId("import-readable-date");
+    const box = screen.getByRole("textbox", { name: /Entry Date/ });
+    expect(hint.textContent).toBe("June 1, 2004");
+    expect(hint.parentElement.contains(box)).toBe(true);
+  });
+
+  it("reads a retyped compact date the way it will be saved", () => {
+    render(<ProfileImportConfirmModal {...props} wording="paste" />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Entry Date/ }), {
+      target: { value: "20040601" },
+    });
+    expect(screen.getAllByTestId("import-readable-date")[0].textContent).toBe(
+      "June 1, 2004",
+    );
+  });
+});
+
+describe("ProfileImportConfirmModal problems", () => {
+  it("shows a problem on its row until that row is edited, and a footer message", () => {
+    render(
+      <ProfileImportConfirmModal
+        {...props}
+        wording="paste"
+        problems={{ entryDate: "Not a date." }}
+        message="Could not save."
+      />,
+    );
+    expect(screen.getByTestId("import-row-problem").textContent).toBe(
+      "Not a date.",
+    );
+    expect(screen.getByTestId("import-footer-message").textContent).toBe(
+      "Could not save.",
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: /Entry Date/ }), {
+      target: { value: "2004-06-02" },
+    });
+    expect(screen.queryByTestId("import-row-problem")).toBeNull();
   });
 });

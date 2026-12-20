@@ -12,6 +12,7 @@ import ResponsiveModal from "./common/ResponsiveModal";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import { useOptionalLanguage } from "../contexts/LanguageContext";
 import { isSameCalendarDay } from "../utils/serviceEntryDate";
+import { parseExplicitDate } from "../utils/dateUtils";
 import {
   VALUE_SOURCE,
   countBySource,
@@ -386,6 +387,7 @@ const FieldValueComparison = ({
   labelId,
   currentValue,
   importedValue,
+  dateHint,
   isSelected,
   isBooleanField,
   onChange,
@@ -408,14 +410,26 @@ const FieldValueComparison = ({
         >
           Imported Value:
         </div>
-        <ImportedValueField
-          label={label}
-          labelledBy={`${labelId} ${captionId}`}
-          importedValue={importedValue}
-          isSelected={isSelected}
-          isBooleanField={isBooleanField}
-          onChange={onChange}
-        />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="min-w-[9rem] flex-1">
+            <ImportedValueField
+              label={label}
+              labelledBy={`${labelId} ${captionId}`}
+              importedValue={importedValue}
+              isSelected={isSelected}
+              isBooleanField={isBooleanField}
+              onChange={onChange}
+            />
+          </div>
+          {dateHint && (
+            <span
+              className="text-sm text-gray-600 dark:text-gray-300"
+              data-testid="import-readable-date"
+            >
+              {dateHint}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -483,12 +497,11 @@ const MONTH_NAMES = [
 ];
 
 function readableDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? "").trim());
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(
+    parseExplicitDate(value) ?? "",
+  );
   if (!match) return null;
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  return `${MONTH_NAMES[month - 1]} ${day}, ${match[1]}`;
+  return `${MONTH_NAMES[Number(match[2]) - 1]} ${Number(match[3])}, ${match[1]}`;
 }
 
 const SourceNote = ({ source }) => {
@@ -545,6 +558,7 @@ const FieldRow = ({
   currentValue,
   currentDisplay,
   dateHint,
+  problem,
   importedValue,
   fullList,
   isSelected,
@@ -596,16 +610,18 @@ const FieldRow = ({
             labelId={labelId}
             currentValue={currentDisplay ?? currentValue}
             importedValue={importedValue}
+            dateHint={dateHint}
             isSelected={isSelected}
             isBooleanField={isBooleanField}
             onChange={onChange}
           />
-          {dateHint && (
+          {problem && (
             <p
-              className="mt-1 text-sm text-gray-600 dark:text-gray-300"
-              data-testid="import-readable-date"
+              role="alert"
+              className="mt-2 text-sm font-medium text-red-700 dark:text-red-300"
+              data-testid="import-row-problem"
             >
-              {dateHint}
+              {problem}
             </p>
           )}
           <FullList label={label} items={fullList} />
@@ -627,6 +643,7 @@ const FieldCategorySection = ({
   selectedFields,
   fieldSources,
   fullLists,
+  problems,
   onToggle,
   onChange,
 }) => {
@@ -655,6 +672,7 @@ const FieldCategorySection = ({
                 ? readableDate(editableData[field])
                 : null
             }
+            problem={problems?.[field]}
             importedValue={editableData[field]}
             fullList={fullLists?.[field]}
             isSelected={selectedFields[field]}
@@ -778,10 +796,19 @@ const ImportHeader = ({
 /**
  * Modal footer: cancel + confirm import actions
  */
-const ImportFooter = ({ onCancel, selectedCount, onConfirm }) => {
+const ImportFooter = ({ onCancel, selectedCount, onConfirm, message }) => {
   const text = useDialogText();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      {message && (
+        <p
+          role="alert"
+          className="w-full text-sm font-medium text-red-700 dark:text-red-300"
+          data-testid="import-footer-message"
+        >
+          {message}
+        </p>
+      )}
       <button
         onClick={onCancel}
         className="min-h-[44px] px-4 sm:px-6 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition-colors"
@@ -889,6 +916,19 @@ function fieldHandlers(editableData, setEditableData, setSelectedFields) {
   };
 }
 
+// A problem shown after a confirm is about the value as it was then; once
+// the veteran edits that row it is no longer true, so it is hidden.
+function useRowProblems(problems) {
+  const [edited, setEdited] = useState(() => new Set());
+  return {
+    shownProblems: Object.fromEntries(
+      Object.entries(problems || {}).filter(([field]) => !edited.has(field)),
+    ),
+    markEdited: (field) => setEdited((prev) => new Set(prev).add(field)),
+    resetEdited: () => setEdited(new Set()),
+  };
+}
+
 /**
  * Profile Import Confirmation Modal
  * Shows extracted data with side-by-side comparison and selective import
@@ -899,6 +939,8 @@ const ProfileImportConfirmModal = ({
   fullLists,
   currentProfile,
   wording = "file",
+  problems,
+  message,
   onConfirm,
   onCancel,
 }) => {
@@ -912,7 +954,14 @@ const ProfileImportConfirmModal = ({
     handleSelectNone,
   } = fieldHandlers(editableData, setEditableData, setSelectedFields);
 
+  const { shownProblems, markEdited, resetEdited } = useRowProblems(problems);
+  const handleEdit = (field, value) => {
+    markEdited(field);
+    handleFieldChange(field, value);
+  };
+
   const handleConfirm = () => {
+    resetEdited();
     const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
       selectedFields,
       editableData,
@@ -940,6 +989,7 @@ const ProfileImportConfirmModal = ({
             onCancel={onCancel}
             selectedCount={selectedCount}
             onConfirm={handleConfirm}
+            message={message}
           />
         }
         header={
@@ -960,8 +1010,9 @@ const ProfileImportConfirmModal = ({
           selectedFields={selectedFields}
           fieldSources={fieldSources}
           fullLists={fullLists}
+          problems={shownProblems}
           onToggle={handleFieldToggle}
-          onChange={handleFieldChange}
+          onChange={handleEdit}
         />
       </ResponsiveModal>
     </ImportWordingContext.Provider>

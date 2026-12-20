@@ -3157,6 +3157,8 @@ function DD214Section({
           fieldSources={pasteReview.fieldSources}
           fullLists={{}}
           currentProfile={pasteReview.currentValues}
+          problems={pasteReview.problems}
+          message={pasteReview.message}
           wording="paste"
           onConfirm={handleConfirmPasteReview}
           onCancel={handleCancelPasteReview}
@@ -6577,9 +6579,15 @@ function _buildPacketServiceHistoryHandlers(ctx) {
     });
   };
   const handleConfirmPasteReview = (ticked) => {
-    const saved = savePastedDD214Selection(ticked, pasteReview);
+    const { ok, problems, message } = savePastedDD214Selection(
+      ticked,
+      pasteReview,
+    );
+    if (!ok) {
+      setPasteReview((review) => ({ ...review, problems, message }));
+      return;
+    }
     setPasteReview(null);
-    if (!saved) return;
     loadServiceHistory();
     setDD214Text("");
     setShowDD214Processor(false);

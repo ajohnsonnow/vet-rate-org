@@ -9,6 +9,7 @@
  */
 
 import { VALUE_SOURCE, hasReadValue } from "./dd214ValueSources";
+import { parseExplicitDate } from "./dateUtils";
 import { sanitizeModelOutput } from "./dd214ModelOutputGuards";
 import {
   addAward,
@@ -107,8 +108,7 @@ export function readDD214PasteReply(replyText) {
   let parsed;
   try {
     parsed = JSON.parse(stripCodeFence(replyText));
-  } catch (error) {
-    console.error("Parse error:", error);
+  } catch {
     throw new Error("Could not parse DD214 data");
   }
   const picked = {};
@@ -228,27 +228,78 @@ function buildPeriod(fields, review) {
   return touched ? period : null;
 }
 
-/**
- * Save only the rows the veteran ticked. Returns false, and writes nothing,
- * when no row was ticked. The pasted text itself is never stored: it can
- * hold an identifier the veteran chose not to save.
- */
-export function savePastedDD214Selection(ticked, review) {
-  const { awards = [], ...fields } = onlyReadValues(ticked);
-  if (Object.keys(fields).length === 0 && awards.length === 0) return false;
+const DATE_ROWS = ["entryDate", "separationDate", "dateOfBirth"];
 
+export const UNREADABLE_DATE_MESSAGE =
+  "This is not a date the tool can read. Type it as month/day/year (for example 06/01/2004), or untick this row.";
+
+export const SAVE_FAILED_MESSAGE =
+  "Some of this could not be saved. Your browser may be blocking or out of storage. This review is still open, so you can try again. Part of it may already be saved.";
+
+// A date typed into the review is saved as the calendar day it means, in the
+// same form the document import uses, or refused. It is never saved as typed.
+function checkTypedDates(fields) {
+  const values = { ...fields };
+  const problems = {};
+  for (const key of DATE_ROWS) {
+    if (!hasReadValue(fields[key])) continue;
+    const date = parseExplicitDate(fields[key]);
+    if (date) values[key] = date;
+    else problems[key] = UNREADABLE_DATE_MESSAGE;
+  }
+  return { values, problems };
+}
+
+function writeRows(fields, awards, review) {
+  let failed = false;
   const period = buildPeriod(fields, review);
   if (period) {
-    upsertServicePeriod(period, {
+    const id = upsertServicePeriod(period, {
       sourceDocument: "Pasted DD214 Text",
       confidence: 0.4,
     });
+    const history = getServiceHistory();
+    const stored = [
+      ...history.servicePeriods,
+      ...(history.unmatchedServiceRecords || []),
+    ];
+    if (!id || !stored.some((p) => p.id === id)) failed = true;
   }
-  saveDD214Data({
+  const dd214Saved = saveDD214Data({
     ...fields,
     fullNameSourceForm: fields.fullName ? review.formType : null,
     confidence: 0.4,
   });
-  awards.forEach((name) => addAward({ name, devices: [] }));
-  return true;
+  if (!dd214Saved) failed = true;
+  for (const name of awards) {
+    const id = addAward({ name, devices: [] });
+    if (!id || !getServiceHistory().awards.some((a) => a.id === id)) {
+      failed = true;
+    }
+  }
+  return !failed;
+}
+
+/**
+ * Save only the rows the veteran ticked. Nothing is written when no row was
+ * ticked or when a ticked date cannot be read: the result then names the row
+ * (problems) so the review can show it beside the field. A write that did
+ * not take is read back and reported in message, never as a success. The
+ * pasted text itself is never stored: it can hold an identifier the veteran
+ * chose not to save.
+ * @returns {{ok: boolean, problems: Object<string,string>, message: string|null}}
+ */
+export function savePastedDD214Selection(ticked, review) {
+  const { awards = [], ...typed } = onlyReadValues(ticked);
+  if (Object.keys(typed).length === 0 && awards.length === 0) {
+    return { ok: false, problems: {}, message: null };
+  }
+  const { values: fields, problems } = checkTypedDates(typed);
+  if (Object.keys(problems).length > 0) {
+    return { ok: false, problems, message: null };
+  }
+  if (!writeRows(fields, awards, review)) {
+    return { ok: false, problems: {}, message: SAVE_FAILED_MESSAGE };
+  }
+  return { ok: true, problems: {}, message: null };
 }
