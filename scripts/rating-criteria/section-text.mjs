@@ -314,6 +314,14 @@ const withoutMarker = (text) =>
     .replace(/^\([a-z0-9]\) /, "")
     .replace(/^\[(.*)\]$/, "$1");
 
+/** Table rows end without punctuation, so a list read from them needs some. */
+const asList = (lines) =>
+  lines
+    .map((t, i) =>
+      i < lines.length - 1 && !/([.,;:]| and)$/.test(t) ? `${t};` : t,
+    )
+    .join(" ");
+
 /** Reads SHARED_RULES out of the bundled text. */
 export function readSharedRules(linesOf) {
   return SHARED_RULES.map(({ section, cite, lines, only, ...scope }) => {
@@ -322,7 +330,7 @@ export function readSharedRules(linesOf) {
       const [first, last] = [].concat(entry);
       const start = onlyLine(printed, first);
       const end = last ? onlyLine(printed, last, start) : start;
-      const text = withoutMarker(printed.slice(start, end + 1).join(" "));
+      const text = withoutMarker(asList(printed.slice(start, end + 1)));
       const quoted = only ? only.exec(text)[0] : text;
       return cite ? `${quoted} (${cite})` : quoted;
     });

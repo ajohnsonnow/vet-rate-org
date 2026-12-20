@@ -352,6 +352,9 @@ describe("rules printed once for a section or group", () => {
     expect(note("6600", "Pulmonary function tests")).toMatch(
       /except: \(i\) When the results .*\(iv\) When outpatient oxygen therapy is required\./,
     );
+    expect(note("5216", "Evaluation of ankylosis of the index")).toContain(
+      "at proximal interphalangeal joint or proximal thereto; (ii) If both",
+    );
     expect(note("7319", "Do not combine")).toMatch(
       /elevate it to the next higher evaluation if warranted by the severity of the overall disability\.$/,
     );
