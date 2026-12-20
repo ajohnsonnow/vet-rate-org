@@ -244,6 +244,8 @@ describe("a comment period whose deadline cannot be read", () => {
     ["null", null],
     ["a timestamp", "2027-01-19T00:00:00Z"],
     ["unreadable text", "next spring"],
+    ["a day that is not on the calendar", "2027-02-30"],
+    ["a month that does not exist", "2027-13-01"],
   ])("is not shown as open when the deadline is %s", async (_name, value) => {
     await open([
       alert({ title: "Unknown deadline rule", commentDeadline: value }),
@@ -262,6 +264,7 @@ describe("a comment period with an unknown deadline is not urgent", () => {
   it.each([
     ["null", null],
     ["unreadable text", "next spring"],
+    ["a day that is not on the calendar", "2027-02-30"],
   ])(
     "shows no URGENT badge or count when the deadline is %s",
     async (_n, value) => {
@@ -284,5 +287,16 @@ describe("dates that cannot be read", () => {
     await open([alert({ publicationDate: "not a date" })]);
     expect(document.body.textContent).not.toMatch(/Invalid Date/);
     expect(screen.getByText(/Published: date unavailable/)).toBeTruthy();
+  });
+
+  it("does not turn a day that is not on the calendar into another date", async () => {
+    await open([alert({ publicationDate: "2027-02-30" })]);
+    expect(screen.getByText(/Published: date unavailable/)).toBeTruthy();
+  });
+
+  it("still reads a real leap day", async () => {
+    await open([alert({ commentDeadline: "2028-02-29" })]);
+    expect(screen.getByText(/Comments Due:/)).toBeTruthy();
+    expect(screen.queryByText(/deadline is unknown/i)).toBeNull();
   });
 });

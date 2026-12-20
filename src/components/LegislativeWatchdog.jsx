@@ -141,12 +141,25 @@ function localDateString(date = new Date()) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatAlertDate(value) {
+// A day such as 2027-02-30 matches the pattern but is not on the calendar, and
+// new Date() would quietly turn it into March 2.
+function readCalendarDate(value) {
   const match = DATE_ONLY.exec(value);
-  const date = match
-    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  if (!match) return null;
+  const [year, month, day] = [match[1], match[2], match[3]].map(Number);
+  const date = new Date(year, month - 1, day);
+  const real =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+  return real ? date : null;
+}
+
+function formatAlertDate(value) {
+  const date = DATE_ONLY.test(value)
+    ? readCalendarDate(value)
     : new Date(value);
-  return Number.isNaN(date.getTime())
+  return !date || Number.isNaN(date.getTime())
     ? "date unavailable"
     : date.toLocaleDateString();
 }
@@ -167,7 +180,7 @@ function readAlert(alert, today) {
       link: rescinded.link,
     };
   }
-  const deadlineKnown = DATE_ONLY.test(alert.commentDeadline || "");
+  const deadlineKnown = readCalendarDate(alert.commentDeadline || "") !== null;
   if (deadlineKnown && alert.commentDeadline < today) {
     return {
       ...alert,
