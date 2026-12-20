@@ -1642,14 +1642,22 @@ function _newSymptomLogFormState() {
 
 function _computeSymptomStats(logs, symptomType) {
   const filteredLogs = logs.filter((log) => log.type === symptomType);
-  const now = new Date();
+  // Entries hold a calendar day, so the windows are whole local calendar
+  // days counting today: the result must not change with the time of day.
+  const today = new Date();
+  const firstDayOfWindow = (days) =>
+    new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - (days - 1),
+    );
 
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = firstDayOfWindow(30);
   const last30Days = filteredLogs.filter(
     (log) => parseLogDate(log.date) >= thirtyDaysAgo,
   );
 
-  const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+  const ninetyDaysAgo = firstDayOfWindow(90);
   const last90Days = filteredLogs.filter(
     (log) => parseLogDate(log.date) >= ninetyDaysAgo,
   );

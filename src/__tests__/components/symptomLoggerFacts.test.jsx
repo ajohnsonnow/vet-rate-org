@@ -212,3 +212,33 @@ describe("Symptom Logger local dates", () => {
     expect(pdf.saved).toEqual(["migraine_log_2026-12-18.pdf"]);
   });
 });
+
+describe("Symptom Logger last 30 and 90 days count calendar days", () => {
+  const boundaryLogs = () => [
+    logFor("migraine", "2026-12-19"),
+    logFor("migraine", "2026-11-20"),
+    logFor("migraine", "2026-11-19"),
+    logFor("migraine", "2026-09-21"),
+    logFor("migraine", "2026-09-20"),
+  ];
+  const statValue = (labelPattern) => {
+    const label = screen.getByText(labelPattern);
+    return label.previousElementSibling.textContent;
+  };
+
+  it.each([
+    ["just after midnight", new Date(2026, 11, 19, 0, 5)],
+    ["midday", new Date(2026, 11, 19, 12, 0)],
+    ["just before midnight", new Date(2026, 11, 19, 23, 55)],
+  ])("gives the same counts %s", (_name, now) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    localStorage.setItem(KEY, JSON.stringify(boundaryLogs()));
+    open();
+    openTab("Stats & Export");
+    // 30 days: Dec 19 back to Nov 20 is 2 logs; 90 days: Dec 19 back to
+    // Sep 21 is 4 logs, an average of 1.3 a month.
+    expect(statValue(/Last 30 Days/)).toBe("2");
+    expect(statValue(/\(90-day\)/)).toBe("1.3");
+  });
+});
