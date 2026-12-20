@@ -81,6 +81,35 @@ describe("Python LLM tool stays in sync with the SSOT", () => {
     }
     expect(source).toMatch(new RegExp(`RATES_YEAR = ${CURRENT.year}\\b`));
   });
+
+  it("vaCalculatorTool.py SMC_S_RATE is VA's SMC-S alone less the 100% row (4,567.24 - 4,080.37 = 486.87)", () => {
+    const smc = JSON.parse(
+      fs.readFileSync(
+        path.join(
+          process.cwd(),
+          "src/__tests__/fixtures/va-smc-2026-12-01.json",
+        ),
+        "utf-8",
+      ),
+    );
+    const basic = smc.tables.find(
+      (t) =>
+        t.caption === "Basic SMC rates" &&
+        t.head === "SMC-N 1/2 through SMC-S" &&
+        t.rows[1][0].startsWith("Veteran alone"),
+    );
+    const smcS = Number(basic.rows[1].at(-1).replace(",", ""));
+    expect(Math.round(smcS * 100)).toBe(456724);
+    const source = fs.readFileSync(
+      path.join(process.cwd(), "src/utils/vaCalculatorTool.py"),
+      "utf-8",
+    );
+    const rate = Number(source.match(/SMC_S_RATE = ([\d.]+)/)[1]);
+    expect(Math.round(rate * 100)).toBe(
+      Math.round((smcS - CURRENT.rates.solo[100]) * 100),
+    );
+    expect(Math.round(rate * 100)).toBe(48687);
+  });
 });
 
 describe("getCurrentYearRates", () => {

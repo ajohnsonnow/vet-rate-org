@@ -17,7 +17,10 @@
  * picking one. Years are named as in vaPayRatesHistorical.js.
  */
 
-import { rateYearForDate } from "./vaPayRatesHistorical.js";
+import {
+  rateYearForDate,
+  getCurrentYearRates,
+} from "./vaPayRatesHistorical.js";
 
 // BEGIN GENERATED: VA SMC table
 const SMC_2027 = {
@@ -695,6 +698,19 @@ export function getCurrentSmcYear(now = new Date()) {
     .map(Number)
     .sort((a, b) => b - a);
   return years.find((y) => y <= wanted) ?? years.at(-1);
+}
+
+/**
+ * What SMC-S pays above the 100% rate for a veteran alone, from the tables in
+ * force on a date. SMC-S replaces the 100% rate, so this is the gain.
+ * @param {Date} now - Default: today
+ * @returns {number} dollars and cents
+ */
+export function getSmcSAboveHundredPercent(now = new Date()) {
+  const { matches } = getHistoricalSmcRate(getCurrentSmcYear(now), "S");
+  const smcS = Math.round(matches[0].basicRate * 100);
+  const hundred = Math.round(getCurrentYearRates(now).rates.solo[100] * 100);
+  return (smcS - hundred) / 100;
 }
 
 export default VA_SMC_RATES_HISTORICAL;

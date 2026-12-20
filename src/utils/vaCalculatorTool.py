@@ -37,7 +37,7 @@ VA_COMPENSATION_RATES = {
 }
 
 # SMC-S (Housebound) additional monthly amount
-SMC_S_RATE = 441.35
+SMC_S_RATE = 486.87
 
 @dataclass
 class RatingEntry:
