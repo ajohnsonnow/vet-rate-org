@@ -181,6 +181,7 @@ function readAlert(alert, today) {
       ...alert,
       status: "comment_deadline_unknown",
       commentDeadline: null,
+      urgency: alert.urgency === "high" ? "medium" : alert.urgency,
     };
   }
   return alert;

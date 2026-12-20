@@ -258,6 +258,27 @@ describe("a comment period whose deadline cannot be read", () => {
   });
 });
 
+describe("a comment period with an unknown deadline is not urgent", () => {
+  it.each([
+    ["null", null],
+    ["unreadable text", "next spring"],
+  ])(
+    "shows no URGENT badge or count when the deadline is %s",
+    async (_n, value) => {
+      await open([
+        alert({
+          title: "Unknown deadline urgent rule",
+          commentDeadline: value,
+          urgency: "high",
+        }),
+      ]);
+      expect(screen.getByText("Unknown deadline urgent rule")).toBeTruthy();
+      expect(screen.queryByText(/URGENT/)).toBeNull();
+      expect(screen.queryByText(/Urgent Alert/)).toBeNull();
+    },
+  );
+});
+
 describe("dates that cannot be read", () => {
   it("does not print Invalid Date for a bad publication date", async () => {
     await open([alert({ publicationDate: "not a date" })]);
