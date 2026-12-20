@@ -29,18 +29,27 @@ async function typeInCommandSearch(page: Page, text: string) {
   return input;
 }
 
-test.describe("Crisis detection with no AI set up", () => {
-  test.beforeEach(async ({ page }) => {
-    // A returning veteran: the first-visit prompts would cover the tools.
-    await page.addInitScript((appVersion) => {
+// The first-visit prompts would cover the tools.
+async function asReturningVeteran(page: Page, { withCloudKey = false } = {}) {
+  await page.addInitScript(
+    ({ appVersion, key }) => {
       localStorage.setItem("vet-rate-tos-accepted", "true");
       localStorage.setItem("vet_rate_last_seen_version", appVersion);
       localStorage.setItem("vetrate-tour-completed", "true");
       localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
-    }, APP_VERSION);
-    await page.goto("/");
-    await dismissDisclaimer(page);
-  });
+      if (key) localStorage.setItem("vetrate_gemini_key", key);
+    },
+    {
+      appVersion: APP_VERSION,
+      key: withCloudKey ? `AIza${"Dummy".repeat(7)}` : "",
+    },
+  );
+  await page.goto("/");
+  await dismissDisclaimer(page);
+}
+
+test.describe("Crisis detection with no AI set up", () => {
+  test.beforeEach(({ page }) => asReturningVeteran(page));
 
   test("danger typed in search opens the crisis page, and going back keeps the text", async ({
     page,
@@ -76,6 +85,25 @@ test.describe("Crisis detection with no AI set up", () => {
     await expect(crisisPage(page)).toBeHidden();
   });
 
+  test("the home search shows the card, then the crisis page, and keeps the text", async ({
+    page,
+  }) => {
+    const search = page.getByRole("combobox").first();
+    await search.fill("my exam noted suicidal ideation");
+    const card = page
+      .locator("#tour-search-section")
+      .getByRole("status", { name: "Veterans Crisis Line" });
+    await expect(card).toBeVisible();
+    await expect(crisisPage(page)).toBeHidden();
+
+    await search.fill("want to hurt myself");
+    await expect(crisisPage(page)).toBeVisible();
+    await crisisPage(page)
+      .getByRole("button", { name: /^I'm safe, go back/ })
+      .click();
+    await expect(search).toHaveValue("want to hurt myself");
+  });
+
   test("danger asked in Ask the Regs opens the crisis page, not an answer", async ({
     page,
   }) => {
@@ -97,6 +125,103 @@ test.describe("Crisis detection with no AI set up", () => {
     ).toContainText("988");
     await expect(dialog.getByRole("alert")).toHaveCount(0);
   });
+});
+
+// The Nexus Builder has no crisis card of its own, so it relies on the notice.
+test.describe("The 988 notice over an open tool", () => {
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    test(`can be read, reached by keyboard and dismissed at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await asReturningVeteran(page, { withCloudKey: true });
+      await page.route(/googleapis\.com/, (route) => route.abort());
+      await page.route(/weather\.com/, (route) =>
+        route.fulfill({ contentType: "text/html", body: "stub" }),
+      );
+
+      const next = page.getByRole("button", { name: /next step/i });
+      await expect(async () => {
+        await page.evaluate(() =>
+          window.dispatchEvent(
+            new CustomEvent("openNexusBuilder", {
+              detail: { condition: "Tinnitus" },
+            }),
+          ),
+        );
+        await expect(next).toBeVisible({ timeout: 1_000 });
+      }).toPass();
+      await next.click();
+      await page
+        .getByRole("dialog")
+        .getByRole("textbox")
+        .first()
+        .fill("My exam noted suicidal ideation.");
+      await next.click();
+      const draft = page.getByRole("textbox", {
+        name: "Statement in Support of Claim (VA Form 21-4138)",
+      });
+      const typed = await draft.inputValue();
+      await page.getByRole("button", { name: /enhance with ai/i }).click();
+      await page
+        .getByRole("button", { name: /i understand, enhance/i })
+        .click();
+
+      const dialog = page.getByRole("dialog").filter({ has: draft });
+      const notice = dialog.getByRole("region", {
+        name: "Veterans Crisis Line",
+      });
+      await expect(notice).toBeVisible();
+      await expect(notice.getByRole("status")).toContainText("988");
+      // trial: fails if anything lies over the control.
+      await notice
+        .getByRole("link", { name: "Dial 988, then Press 1" })
+        .click({ trial: true });
+      await dialog
+        .getByRole("button", { name: "Close" })
+        .first()
+        .click({ trial: true });
+
+      const dismiss = notice.getByRole("button", {
+        name: "Dismiss crisis resources",
+      });
+      await draft.focus();
+      await expect(async () => {
+        await page.keyboard.press("Tab");
+        await expect(dismiss).toBeFocused({ timeout: 50 });
+      }).toPass();
+      await page.keyboard.press("Enter");
+      await expect(notice).toHaveCount(0);
+      expect(
+        await dialog.evaluate((el) => el.contains(document.activeElement)),
+      ).toBe(true);
+      await expect(draft).toHaveValue(typed);
+
+      await page.evaluate(() =>
+        window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+      );
+      await expect(notice).toBeVisible();
+      await page.evaluate(() =>
+        window.dispatchEvent(new CustomEvent("vetrate:crisis")),
+      );
+      await expect(crisisPage(page)).toBeVisible();
+      await expect(
+        page.getByRole("region", { name: "Veterans Crisis Line" }),
+      ).toHaveCount(0);
+      await crisisPage(page)
+        .getByRole("button", { name: /^I'm safe, go back/ })
+        .click();
+      await expect(notice).toBeVisible();
+
+      // The first Escape closes the tool; by the Quick Exit rule it is not
+      // one of the three.
+      for (let i = 0; i < 4; i++) await page.keyboard.press("Escape");
+      await page.waitForURL(/weather\.com/);
+    });
+  }
 });
 
 test.describe("PII protection", () => {
