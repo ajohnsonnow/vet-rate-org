@@ -144,8 +144,23 @@ function useUnsavedChangesPulse() {
   return shouldPulseBackup;
 }
 
+// A plain #fragment link adds a history entry, so Back after Quick Exit would
+// return to the app. Move focus and scroll here instead and leave the history alone.
+const skipToMain = (event) => {
+  const main = document.getElementById("main-content");
+  if (!main) return;
+  event.preventDefault();
+  if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+  main.focus();
+  main.scrollIntoView();
+};
+
 const SkipLink = () => (
-  <a href="#main-content" className="skip-link sr-only focus:not-sr-only">
+  <a
+    href="#main-content"
+    onClick={skipToMain}
+    className="skip-link sr-only focus:not-sr-only"
+  >
     Skip to main content
   </a>
 );
