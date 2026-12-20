@@ -29,6 +29,7 @@ import {
   getExposureLocations,
   getExposureStatute,
   getMinimumService,
+  windowForCondition,
 } from "../utils/pactActWindows";
 
 /**
@@ -110,8 +111,9 @@ const PACT_ACT_DATA = {
       {
         name: "Infectious Diseases",
         presumptive: true,
+        windowKey: "infectiousDisease",
         notes:
-          "Including brucellosis, malaria, leishmaniasis, tuberculosis, West Nile virus, and others acquired in Southwest Asia",
+          "Including brucellosis, malaria, leishmaniasis, tuberculosis, West Nile virus, and others acquired in Southwest Asia. In Afghanistan this applies only from September 19, 2001",
       },
     ],
   },
@@ -409,7 +411,10 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
       </h4>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
         Enter your dates so they can be checked against VA&apos;s dates. If you
-        leave them blank, they are not checked.
+        leave them blank, they are not checked. If you served there more than
+        once, enter the whole span, from your first arrival to your last
+        departure. Any overlap with VA&apos;s dates counts here, and VA checks
+        the exact days in your records.
       </p>
       <div className="flex gap-4">
         <div className="flex-1">
@@ -896,6 +901,11 @@ function renderNonPresumptiveConditionsSection({
                 </span>
               )}
             </p>
+            {cond.notes && (
+              <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                {cond.notes}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -1176,6 +1186,43 @@ function renderSupportCta() {
 }
 
 /**
+ * A condition can have its own dates at a place (infectious diseases in
+ * Afghanistan). Work them out for that condition only, so a date that
+ * qualifies for the exposure is never shown as outside for the others.
+ */
+function checkConditionDates(condData, locationData, serviceDates, dateCheck) {
+  if (!condData?.windowKey) return { check: dateCheck, note: null };
+  const conditionLocation = windowForCondition(
+    locationData,
+    condData.windowKey,
+  );
+  if (conditionLocation === null) {
+    return {
+      check: { status: "outside" },
+      note: `${locationData.name} is not on VA's list for ${condData.name}, so it is not presumptive here. You can still claim it with medical evidence linking it to service`,
+    };
+  }
+  if (conditionLocation === locationData) {
+    return { check: dateCheck, note: null };
+  }
+  const check = checkServiceDates(conditionLocation, serviceDates);
+  const window = formatWindow(conditionLocation).replace(
+    /^On or after/,
+    "on or after",
+  );
+  if (check.status === "outside") {
+    return {
+      check,
+      note: `For ${condData.name}, VA's dates for ${locationData.name} are ${window}, and your dates are outside them, so it is not presumptive for these dates. You can still claim it with medical evidence linking it to service`,
+    };
+  }
+  return {
+    check,
+    note: `For ${condData.name}, VA's dates for ${locationData.name} are ${window}`,
+  };
+}
+
+/**
  * Compute presumptive-status analysis results for the current selections
  */
 function computeAnalysisResults({
@@ -1193,12 +1240,22 @@ function computeAnalysisResults({
 
   const conditionResults = selectedConditions.map((condName) => {
     const condData = exposure.conditions.find((c) => c.name === condName);
+    const { check, note } = checkConditionDates(
+      condData,
+      locationData,
+      serviceDates,
+      dateCheck,
+    );
     return {
       name: condName,
       presumptive:
-        dateCheck.status !== "outside" && (condData?.presumptive || false),
+        check.status !== "outside" && (condData?.presumptive || false),
       pactAdded: condData?.pactAdded || false,
-      notes: condData?.notes || null,
+      notes:
+        [condData?.notes, note]
+          .filter(Boolean)
+          .join(". ")
+          .replace(/\.\./g, ".") || null,
     };
   });
 

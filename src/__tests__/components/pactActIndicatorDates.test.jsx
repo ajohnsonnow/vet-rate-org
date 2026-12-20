@@ -45,7 +45,7 @@ describe("PACT Act Indicator service requirements", () => {
   it("shows Camp Lejeune's dates and 30-day minimum", () => {
     const text = expandedCard("8004");
     expect(text).toContain("August 1, 1953 to December 31, 1987");
-    expect(text).toContain("At least 30 days (cumulative)");
+    expect(text).toMatch(/At least 30 days in total/);
   });
 
   it("the chronic sinusitis tip does not start Afghanistan in 1990", () => {

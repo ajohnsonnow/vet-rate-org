@@ -60,6 +60,104 @@ describe("PACT Act Navigator locations", () => {
   });
 });
 
+describe("PACT Act Navigator service dates guidance", () => {
+  it("tells people who served in a place more than once to enter the whole span", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Burn Pit");
+    clickButton("Afghanistan");
+    const text = document.body.textContent.replace(/\s+/g, " ");
+    expect(text).toMatch(/more than once/i);
+    expect(text).toMatch(/first (arrival|day)[^.]*last/i);
+  });
+
+  it("does not say no dates were entered when only a To date is filled in", () => {
+    const text = runNavigator({
+      exposure: "Burn Pit",
+      place: "Afghanistan",
+      dates: { end: "2010-06" },
+      conditions: ["Melanoma"],
+    });
+    expect(text).not.toMatch(/did not enter service dates/i);
+    expect(text).toMatch(/only a To date/i);
+  });
+});
+
+describe("PACT Act Navigator Gulf War illness places", () => {
+  it("shows Afghanistan from August 2, 1990 under Gulf War illness", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Gulf War");
+    const card = findButton("Afghanistan");
+    expect(card.textContent).toContain("On or after August 2, 1990");
+    expect(card.textContent).toMatch(/airspace not included/i);
+  });
+
+  it("treats 1995 in Afghanistan as inside for Gulf War illness but outside for burn pits", () => {
+    const gulf = runNavigator({
+      exposure: "Gulf War",
+      place: "Afghanistan",
+      dates: { start: "1995-01", end: "1995-12" },
+      conditions: ["Fibromyalgia"],
+    });
+    expect(gulf).toContain("1 Presumptive Condition Found!");
+    cleanup();
+    const burn = runNavigator({
+      exposure: "Burn Pit",
+      place: "Afghanistan",
+      dates: { start: "1995-01", end: "1995-12" },
+      conditions: ["Melanoma"],
+    });
+    expect(burn).toContain("No Presumptive Conditions Found for Your Dates");
+  });
+
+  it("keeps infectious diseases to September 19, 2001 in Afghanistan, without marking the other conditions outside", () => {
+    const text = runNavigator({
+      exposure: "Gulf War",
+      place: "Afghanistan",
+      dates: { start: "1995-01", end: "1995-12" },
+      conditions: ["Fibromyalgia", "Infectious Diseases"],
+    });
+    expect(text).toContain("1 Presumptive Condition Found!");
+    expect(text).toMatch(/September 19, 2001/);
+    expect(text).toMatch(
+      /Infectious Diseases[^]*not presumptive for these dates/i,
+    );
+    expect(text).not.toContain(
+      "No Presumptive Conditions Found for Your Dates",
+    );
+  });
+
+  it("calls infectious diseases presumptive in Afghanistan after September 19, 2001", () => {
+    const text = runNavigator({
+      exposure: "Gulf War",
+      place: "Afghanistan",
+      dates: { start: "2005-01", end: "2005-12" },
+      conditions: ["Fibromyalgia", "Infectious Diseases"],
+    });
+    expect(text).toContain("2 Presumptive Conditions Found!");
+  });
+
+  it("does not call infectious diseases presumptive for Israel", () => {
+    const text = runNavigator({
+      exposure: "Gulf War",
+      place: "Israel",
+      dates: { start: "1995-01", end: "1995-12" },
+      conditions: ["Fibromyalgia", "Infectious Diseases"],
+    });
+    expect(text).toContain("1 Presumptive Condition Found!");
+    expect(text).toMatch(/Infectious Diseases[^]*not on VA's list/i);
+  });
+});
+
+describe("PACT Act Navigator C-123 aircraft", () => {
+  it("shows 1969 through 1986 and the unit condition", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Agent Orange");
+    const card = findButton("C-123");
+    expect(card.textContent).toMatch(/1969 through 1986/);
+    expect(card.textContent).toMatch(/units/i);
+  });
+});
+
 describe("PACT Act Navigator results", () => {
   it("does not call 2000 in Afghanistan presumptive", () => {
     const text = runNavigator({
@@ -144,7 +242,7 @@ describe("PACT Act Navigator other results", () => {
     });
     expect(text).toContain("38 CFR 3.307(a)(7) and 3.309(f)");
     expect(text).not.toContain("1118");
-    expect(text).toContain("At least 30 days (cumulative)");
+    expect(text).toMatch(/At least 30 days in total/);
     expect(text).toContain("1 Presumptive Condition Found!");
   });
 

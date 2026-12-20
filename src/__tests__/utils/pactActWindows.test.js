@@ -11,6 +11,7 @@ import {
   checkServiceDates,
   formatWindow,
   getExposureLocations,
+  windowForCondition,
 } from "../../utils/pactActWindows";
 
 const locationsOf = (key) => getExposureLocations(key);
@@ -59,12 +60,102 @@ describe("windows in the data file", () => {
       });
     }
   });
+});
 
-  it("does not list Afghanistan under Gulf War illness from 1990", () => {
-    expect(find("gulfWar", "Afghanistan")).toBeUndefined();
+describe("authority, lists and wording in the data file", () => {
+  it("lists Afghanistan, Israel, Egypt, Turkey, Syria and Jordan under Gulf War illness from 1990, airspace not included", () => {
+    for (const name of [
+      "Afghanistan",
+      "Israel",
+      "Egypt",
+      "Turkey",
+      "Syria",
+      "Jordan",
+    ]) {
+      const loc = find("gulfWar", name);
+      expect(loc, name).toMatchObject({ start: "1990-08-02", end: null });
+      expect(loc.description, name).toMatch(/airspace not included/i);
+    }
     for (const loc of locationsOf("gulfWar")) {
       expect(loc.start).toBe("1990-08-02");
     }
+  });
+
+  it("does not list Somalia under Gulf War illness (it is only a burn pit place)", () => {
+    expect(find("gulfWar", "Somalia")).toBeUndefined();
+    expect(find("burnPit", "Somalia")).toBeDefined();
+  });
+
+  it("cites the right authority for burn pits and Gulf War illness", () => {
+    const { burnPit, gulfWar } = pactActData.exposureCategories;
+    expect(burnPit.statute).toBe("38 USC 1120 and 1119(c); 38 CFR 3.320");
+    expect(gulfWar.statute).toBe(
+      "38 USC 1117(f) as amended by the PACT Act section 405(d), and 38 CFR 3.317",
+    );
+  });
+
+  it("keeps the neutral zone and the five waters in the burn pit list from 1990", () => {
+    for (const name of [
+      "Neutral zone between Iraq and Saudi Arabia",
+      "Gulf of Aden",
+      "Gulf of Oman",
+      "Persian Gulf",
+      "Arabian Sea",
+      "Red Sea",
+    ]) {
+      expect(find("burnPit", name), name).toMatchObject({
+        start: "1990-08-02",
+        end: null,
+      });
+    }
+  });
+});
+
+describe("places with different dates in different lists", () => {
+  it("works Afghanistan out per exposure: 1995 qualifies for Gulf War illness, not for burn pits", () => {
+    const dates = { start: "1995-01", end: "1995-12" };
+    expect(
+      checkServiceDates(find("gulfWar", "Afghanistan"), dates).status,
+    ).toBe("inside");
+    expect(
+      checkServiceDates(find("burnPit", "Afghanistan"), dates).status,
+    ).toBe("outside");
+  });
+
+  it("uses September 19, 2001 for Afghanistan and infectious diseases only", () => {
+    const afghanistan = find("gulfWar", "Afghanistan");
+    const window = windowForCondition(afghanistan, "infectiousDisease");
+    expect(window).toMatchObject({ start: "2001-09-19", end: null });
+    expect(afghanistan.start).toBe("1990-08-02");
+    const iraq = find("gulfWar", "Iraq");
+    expect(windowForCondition(iraq, "infectiousDisease")).toBe(iraq);
+    expect(windowForCondition(afghanistan, undefined)).toBe(afghanistan);
+  });
+
+  it("does not put Israel, Egypt, Turkey, Syria or Jordan on the infectious disease list", () => {
+    for (const name of ["Israel", "Egypt", "Turkey", "Syria", "Jordan"]) {
+      expect(
+        windowForCondition(find("gulfWar", name), "infectiousDisease"),
+        name,
+      ).toBeNull();
+    }
+  });
+
+  it("shows the C-123 period and unit condition as text, without deciding from dates", () => {
+    const c123 = find("agentOrange", "C-123 aircraft");
+    expect(formatWindow(c123)).toMatch(/1969 through 1986/);
+    expect(c123.description).toMatch(/units/i);
+    const r = checkServiceDates(c123, { start: "1975-01", end: "1975-12" });
+    expect(r.status).toBe("notCompared");
+    expect(r.message).toMatch(/1969 through 1986/);
+    expect(r.message).toMatch(/unit/i);
+  });
+
+  it("says Camp Lejeune service must total 30 days and need not be consecutive", () => {
+    const { minimumService } =
+      pactActData.exposureCategories.campLejeune.serviceRequirements;
+    expect(minimumService).toMatch(/at least 30 days in total/i);
+    expect(minimumService).toMatch(/do not need to be consecutive/i);
   });
 
   it("cites 38 CFR 3.307(a)(7) and 3.309(f) for Camp Lejeune, not 38 USC 1118", () => {
@@ -258,10 +349,12 @@ describe("checkServiceDates with missing or odd input", () => {
     expect(r.message).toContain("September 11, 2001");
   });
 
-  it("treats only an end date as missing", () => {
-    expect(
-      checkServiceDates(afghanistan(), { start: "", end: "2010-01" }).status,
-    ).toBe("missing");
+  it("treats only an end date as missing and asks for the From date", () => {
+    const r = checkServiceDates(afghanistan(), { start: "", end: "2010-01" });
+    expect(r.status).toBe("missing");
+    expect(r.message).not.toMatch(/did not enter service dates/i);
+    expect(r.message).toMatch(/only a To date/i);
+    expect(r.message).toMatch(/From date/);
   });
 
   it("flags a From date after the To date", () => {

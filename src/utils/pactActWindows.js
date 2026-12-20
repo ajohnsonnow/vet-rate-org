@@ -43,9 +43,22 @@ function longMonth(yearMonth) {
 }
 
 export function formatWindow(location) {
-  if (!location.start) return "Dates not compared here - see VA.gov";
+  if (!location.start) {
+    return location.windowText || "Dates not compared here - see VA.gov";
+  }
   if (!location.end) return `On or after ${longDay(location.start)}`;
   return `${longDay(location.start)} to ${longDay(location.end)}`;
+}
+
+// A few conditions have their own dates at a place: a location can carry
+// e.g. `infectiousDisease: { start, end }`, or `infectiousDisease: null` when
+// the place is not on that condition's list. Returns the location to compare
+// with, or null when the condition does not apply there.
+export function windowForCondition(location, windowKey) {
+  if (!windowKey || !(windowKey in location)) return location;
+  const override = location[windowKey];
+  if (override === null) return null;
+  return { ...location, start: override.start, end: override.end ?? null };
 }
 
 function lastDayOfMonth(yearMonth) {
@@ -69,10 +82,24 @@ export function checkServiceDates(location, serviceDates) {
   const end = serviceDates?.end || "";
   const window = formatWindow(location);
 
+  if (!location.start && location.windowText) {
+    return {
+      status: "notCompared",
+      message: `VA's period for ${location.name} is ${location.windowText}. It depends on the unit you served in, not only on dates, so your dates were not compared. VA decides this from your records.`,
+    };
+  }
+
   if (!location.start) {
     return {
       status: "notCompared",
       message: `VA does not set a simple date window for ${location.name} in this tool, so your dates were not compared. VA decides this from your records.`,
+    };
+  }
+
+  if (!start && YEAR_MONTH.test(end)) {
+    return {
+      status: "missing",
+      message: `You entered only a To date. Enter a From date too so your dates can be checked. VA's dates for ${location.name} are ${window}. These conditions are presumptive only if your service there falls inside those dates.`,
     };
   }
 

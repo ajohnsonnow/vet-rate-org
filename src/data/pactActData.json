@@ -17,7 +17,7 @@
     "burnPit": {
       "name": "Burn Pit & Airborne Hazards",
       "description": "Exposure to smoke and fumes from open burn pits, sand, dust, particulate matter, and other airborne hazards during service in Iraq, Afghanistan, and other locations.",
-      "statute": "38 USC 1119 and 38 CFR 3.320 (PACT Act, 2022)",
+      "statute": "38 USC 1120 and 1119(c); 38 CFR 3.320",
       "serviceRequirements": {
         "locations": [
           {
@@ -228,9 +228,10 @@
           },
           {
             "name": "C-123 aircraft",
-            "description": "Air Force or Air Force Reserve service in which you regularly and repeatedly operated, maintained, or served onboard C-123 aircraft known to have been used to spray an herbicide agent during the Vietnam era",
+            "description": "Air Force or Air Force Reserve service in which you regularly and repeatedly operated, maintained, or served onboard C-123 aircraft known to have been used to spray an herbicide agent, in the specific units VA lists (https://www.benefits.va.gov/compensation/agentorange-c123.asp)",
             "start": null,
-            "end": null
+            "end": null,
+            "windowText": "1969 through 1986, in the specific Air Force and Air Force Reserve units VA lists"
           }
         ],
         "minimumService": "Any length of time in a qualifying location"
@@ -302,14 +303,14 @@
             "end": "1987-12-31"
           }
         ],
-        "minimumService": "At least 30 days (cumulative)"
+        "minimumService": "At least 30 days in total. The days do not need to be consecutive"
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/camp-lejeune-water-contamination/"
     },
     "gulfWar": {
       "name": "Gulf War Illness",
       "description": "Undiagnosed illnesses and medically unexplained chronic multi-symptom illnesses in Gulf War Veterans.",
-      "statute": "38 USC 1117",
+      "statute": "38 USC 1117(f) as amended by the PACT Act section 405(d), and 38 CFR 3.317",
       "serviceRequirements": {
         "locations": [
           {
@@ -383,6 +384,51 @@
             "description": "Waters of the Arabian Sea",
             "start": "1990-08-02",
             "end": null
+          },
+          {
+            "name": "Afghanistan",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": {
+              "start": "2001-09-19",
+              "end": null
+            }
+          },
+          {
+            "name": "Israel",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Egypt",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Turkey",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Syria",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Jordan",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
           }
         ]
       },
