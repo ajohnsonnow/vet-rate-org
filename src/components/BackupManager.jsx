@@ -706,7 +706,7 @@ function ConfirmRestoreDialog({
         <div className="flex gap-4">
           <button
             onClick={() => setShowConfirmRestore(false)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Cancel
           </button>
@@ -754,7 +754,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
         <div className="flex gap-4">
           <button
             onClick={() => setShowConfirmClear(false)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Cancel
           </button>
