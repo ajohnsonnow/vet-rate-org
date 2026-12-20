@@ -18733,7 +18733,12 @@
       "aliases": [
         "MNE",
         "malignant neoplasm endocrine",
-        "malignant neoplasm, endocrine"
+        "malignant neoplasm, endocrine",
+        "thyroid cancer",
+        "cancer of the thyroid",
+        "thyroid carcinoma",
+        "parathyroid cancer",
+        "adrenal cancer"
       ],
       "searchTerms": [
         "endocrine hormonal",
@@ -18741,7 +18746,9 @@
         "malignant",
         "7914",
         "endocrine",
-        "neoplasm"
+        "neoplasm",
+        "thyroid cancer",
+        "thyroid malignancy"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",

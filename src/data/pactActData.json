@@ -17,17 +17,143 @@
     "burnPit": {
       "name": "Burn Pit & Airborne Hazards",
       "description": "Exposure to smoke and fumes from open burn pits, sand, dust, particulate matter, and other airborne hazards during service in Iraq, Afghanistan, and other locations.",
-      "statute": "PACT Act (2022)",
+      "statute": "38 USC 1120 and 1119(c); 38 CFR 3.320",
       "serviceRequirements": {
         "locations": [
-          "Iraq",
-          "Afghanistan",
-          "Southwest Asia Theater of Operations",
-          "Gulf War Theater of Operations",
-          "Other qualifying locations as defined by VA"
+          {
+            "name": "Bahrain",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Iraq",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Kuwait",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Oman",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Qatar",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Saudi Arabia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "United Arab Emirates",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Neutral zone between Iraq and Saudi Arabia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Aden",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Oman",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Persian Gulf",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Arabian Sea",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Red Sea",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Somalia",
+            "description": "Including the airspace above",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Afghanistan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Djibouti",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Syria",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Uzbekistan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Egypt",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Jordan",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Lebanon",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          },
+          {
+            "name": "Yemen",
+            "description": "Including the airspace above",
+            "start": "2001-09-11",
+            "end": null
+          }
         ],
-        "dateRange": "On or after August 2, 1990",
-        "minimumService": "Any length of time in qualifying location"
+        "minimumService": "Any length of time in a qualifying location"
       },
       "airborneHazards": [
         "Smoke and fumes from open burn pits",
@@ -49,26 +175,67 @@
     "agentOrange": {
       "name": "Agent Orange / Herbicide Exposure",
       "description": "Exposure to herbicides including Agent Orange during service in Vietnam, Thailand, Korean DMZ, and other qualifying locations.",
-      "statute": "38 USC 1116, PACT Act (2022)",
+      "statute": "38 CFR 3.307(a)(6), 38 USC 1116 and 1116A (Public Law 116-23)",
       "serviceRequirements": {
         "locations": [
-          "Republic of Vietnam",
-          "Inland waterways of Vietnam",
-          "Korean Demilitarized Zone (DMZ)",
-          "Thailand (any U.S. or Royal Thai military base)",
-          "Laos",
-          "Cambodia (Mimot or Krek, Kampong Cham Province)",
-          "Guam or American Samoa",
-          "Johnston Atoll",
-          "C-123 Aircraft exposure"
+          {
+            "name": "Vietnam",
+            "description": "Republic of Vietnam, including its inland waterways",
+            "start": "1962-01-09",
+            "end": "1975-05-07"
+          },
+          {
+            "name": "Vietnam coastal waters (Blue Water Navy)",
+            "description": "Aboard a vessel within 12 nautical miles of the coast, as set out in Public Law 116-23 (38 USC 1116A)",
+            "start": "1962-01-09",
+            "end": "1975-05-07"
+          },
+          {
+            "name": "Korean DMZ",
+            "description": "A unit that operated in or near the Korean Demilitarized Zone",
+            "start": "1967-09-01",
+            "end": "1971-08-31"
+          },
+          {
+            "name": "Thailand",
+            "description": "Any U.S. or Royal Thai base, wherever you were on the base and whatever your job",
+            "start": "1962-01-09",
+            "end": "1976-06-30"
+          },
+          {
+            "name": "Laos",
+            "description": "Service in Laos",
+            "start": "1965-12-01",
+            "end": "1969-09-30"
+          },
+          {
+            "name": "Cambodia",
+            "description": "Mimot or Krek, Kampong Cham Province",
+            "start": "1969-04-16",
+            "end": "1969-04-30"
+          },
+          {
+            "name": "Guam or American Samoa",
+            "description": "In Guam or American Samoa, or in their territorial waters",
+            "start": "1962-01-09",
+            "end": "1980-07-31"
+          },
+          {
+            "name": "Johnston Atoll",
+            "description": "On Johnston Atoll or on a ship that called at Johnston Atoll",
+            "start": "1972-01-01",
+            "end": "1977-09-30"
+          },
+          {
+            "name": "C-123 aircraft",
+            "description": "Air Force or Air Force Reserve service in which you regularly and repeatedly operated, maintained, or served onboard C-123 aircraft known to have been used to spray an herbicide agent, in the specific units VA lists (https://www.benefits.va.gov/compensation/agentorange-c123.asp)",
+            "start": null,
+            "end": null,
+            "windowText": "1969 through 1986, in the specific Air Force and Air Force Reserve units VA lists",
+            "datesDependOn": "the unit you served in"
+          }
         ],
-        "dateRange": {
-          "vietnam": "January 9, 1962 - May 7, 1975",
-          "korea": "September 1, 1967 - August 31, 1971",
-          "thailand": "January 9, 1962 - June 30, 1976",
-          "guam": "January 9, 1962 - July 31, 1980"
-        },
-        "minimumService": "Any length of time in qualifying location"
+        "minimumService": "Any length of time in a qualifying location"
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/agent-orange/"
     },
@@ -82,508 +249,955 @@
           "Nuclear weapons testing",
           "Gaseous diffusion plant service",
           "Other radiation-risk activities"
+        ],
+        "locations": [
+          {
+            "name": "Hiroshima/Nagasaki",
+            "description": "Occupation of Japan after WWII",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Nevada Test Site",
+            "description": "Atmospheric nuclear testing",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Pacific Proving Grounds",
+            "description": "Marshall Islands testing",
+            "start": null,
+            "end": null
+          },
+          {
+            "name": "Enewetak Atoll",
+            "description": "Atmospheric nuclear tests, garrison or maintenance service on Eniwetok, and the 1977-1980 cleanup; 38 CFR 3.309(d)(3)(ii)(F), (iv) and (v)",
+            "start": null,
+            "end": null,
+            "windowText": "Cleanup from January 1, 1977 to December 31, 1980; garrison or maintenance service on Eniwetok (three periods, 1951 to 1959); atmospheric nuclear tests (the operational periods VA lists, plus six months after)",
+            "datesDependOn": "your duties and where you were",
+            "windows": [
+              {
+                "label": "Cleanup of Enewetak Atoll",
+                "start": "1977-01-01",
+                "end": "1980-12-31",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1951-06-21",
+                "end": "1952-07-01",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1956-08-07",
+                "end": "1957-08-07",
+                "kind": "place"
+              },
+              {
+                "label": "Garrison or maintenance forces on Eniwetok",
+                "start": "1958-11-01",
+                "end": "1959-04-30",
+                "kind": "place"
+              },
+              {
+                "label": "Operation TRINITY, operational period and the six months after",
+                "start": "1945-07-16",
+                "end": "1946-02-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation CROSSROADS, operational period and the six months after",
+                "start": "1946-07-01",
+                "end": "1947-02-28",
+                "kind": "test"
+              },
+              {
+                "label": "Operation SANDSTONE, operational period and the six months after",
+                "start": "1948-04-15",
+                "end": "1948-11-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation RANGER, operational period and the six months after",
+                "start": "1951-01-27",
+                "end": "1951-08-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation GREENHOUSE, operational period and the six months after",
+                "start": "1951-04-08",
+                "end": "1951-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation BUSTER-JANGLE, operational period and the six months after",
+                "start": "1951-10-22",
+                "end": "1952-06-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation TUMBLER-SNAPPER, operational period and the six months after",
+                "start": "1952-04-01",
+                "end": "1952-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation IVY, operational period and the six months after",
+                "start": "1952-11-01",
+                "end": "1953-06-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation UPSHOT-KNOTHOLE, operational period and the six months after",
+                "start": "1953-03-17",
+                "end": "1953-12-20",
+                "kind": "test"
+              },
+              {
+                "label": "Operation CASTLE, operational period and the six months after",
+                "start": "1954-03-01",
+                "end": "1954-11-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation TEAPOT, operational period and the six months after",
+                "start": "1955-02-18",
+                "end": "1955-12-10",
+                "kind": "test"
+              },
+              {
+                "label": "Operation WIGWAM, operational period and the six months after",
+                "start": "1955-05-14",
+                "end": "1955-11-15",
+                "kind": "test"
+              },
+              {
+                "label": "Operation REDWING, operational period and the six months after",
+                "start": "1956-05-05",
+                "end": "1957-02-06",
+                "kind": "test"
+              },
+              {
+                "label": "Operation PLUMBBOB, operational period and the six months after",
+                "start": "1957-05-28",
+                "end": "1958-04-22",
+                "kind": "test"
+              },
+              {
+                "label": "Operation HARDTACK I, operational period and the six months after",
+                "start": "1958-04-28",
+                "end": "1959-04-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation ARGUS, operational period and the six months after",
+                "start": "1958-08-27",
+                "end": "1959-03-10",
+                "kind": "test"
+              },
+              {
+                "label": "Operation HARDTACK II, operational period and the six months after",
+                "start": "1958-09-19",
+                "end": "1959-04-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation DOMINIC I, operational period and the six months after",
+                "start": "1962-04-25",
+                "end": "1963-06-30",
+                "kind": "test"
+              },
+              {
+                "label": "Operation DOMINIC II/PLOWSHARE, operational period and the six months after",
+                "start": "1962-07-06",
+                "end": "1963-02-15",
+                "kind": "test"
+              }
+            ]
+          },
+          {
+            "name": "Gaseous diffusion plants (Paducah, Portsmouth, Oak Ridge K25)",
+            "description": "Paducah, Kentucky; Portsmouth, Ohio; or the K25 area at Oak Ridge, Tennessee; or service that would qualify for the Special Exposure Cohort; 38 CFR 3.309(d)(3)(ii)(D)(1) and (E)",
+            "start": null,
+            "end": null,
+            "windowText": "At least 250 days before February 1, 1992 on the grounds of the plant (any part of a day counts), in a job monitored with dosimetry badges or comparable to one; or service that would qualify for the Special Exposure Cohort",
+            "datesDependOn": "the number of days you were on the grounds and your job"
+          },
+          {
+            "name": "Amchitka Island, Alaska",
+            "description": "Underground nuclear tests (Long Shot, Milrow, Cannikin); 38 CFR 3.309(d)(3)(ii)(D)(2)",
+            "start": null,
+            "end": null,
+            "windowText": "Before January 1, 1974, if you were exposed to ionizing radiation in your duties related to the Long Shot, Milrow or Cannikin underground tests",
+            "datesDependOn": "your duties and your exposure to radiation"
+          },
+          {
+            "name": "Palomares, Spain",
+            "description": "Response to the 1966 B-52 collision that released four thermonuclear weapons; 38 CFR 3.309(d)(3)(ii)(G)",
+            "start": "1966-01-17",
+            "end": "1967-03-31",
+            "datesDependOn": "whether you took part onsite in the response"
+          },
+          {
+            "name": "Thule Air Force Base, Greenland",
+            "description": "Response to the 1968 B-52 crash and fire that released four thermonuclear weapons; 38 CFR 3.309(d)(3)(ii)(H)",
+            "start": "1968-01-21",
+            "end": "1968-09-25",
+            "datesDependOn": "whether you took part onsite in the response"
+          }
         ]
       },
-      "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/ionizing-radiation/"
+      "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/ionizing-radiation/",
+      "otherConditionsNote": "Other cancers and diseases are not on VA's presumptive list for radiation (38 CFR 3.309(d)(2)), but you can still claim them under 38 CFR 3.311 with medical evidence and evidence of your radiation exposure."
     },
     "campLejeune": {
       "name": "Camp Lejeune Water Contamination",
       "description": "Exposure to contaminated drinking water at Camp Lejeune or MCAS New River, North Carolina.",
-      "statute": "38 USC 1118, Camp Lejeune Justice Act (2022)",
+      "statute": "38 CFR 3.307(a)(7) and 3.309(f)",
       "serviceRequirements": {
-        "location": "Camp Lejeune or MCAS New River, North Carolina",
-        "dateRange": "August 1, 1953 - December 31, 1987",
-        "minimumService": "At least 30 days (cumulative)"
+        "locations": [
+          {
+            "name": "Camp Lejeune, NC",
+            "description": "Camp Lejeune, North Carolina",
+            "start": "1953-08-01",
+            "end": "1987-12-31"
+          },
+          {
+            "name": "MCAS New River, NC",
+            "description": "Marine Corps Air Station New River, North Carolina",
+            "start": "1953-08-01",
+            "end": "1987-12-31"
+          }
+        ],
+        "minimumService": "At least 30 days in total. The days do not need to be consecutive"
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/camp-lejeune-water-contamination/"
     },
     "gulfWar": {
       "name": "Gulf War Illness",
       "description": "Undiagnosed illnesses and medically unexplained chronic multi-symptom illnesses in Gulf War Veterans.",
-      "statute": "38 USC 1117",
+      "statute": "38 USC 1117(f) as amended by the PACT Act section 405(d), and 38 CFR 3.317",
       "serviceRequirements": {
-        "locations": ["Southwest Asia Theater of Operations", "Afghanistan"],
-        "dateRange": "On or after August 2, 1990"
+        "locations": [
+          {
+            "name": "Iraq",
+            "description": "All areas including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Kuwait",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Saudi Arabia",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Bahrain",
+            "description": "Including waters and airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Qatar",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "United Arab Emirates",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Oman",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Neutral zone between Iraq and Saudi Arabia",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Persian Gulf",
+            "description": "Waters of the Persian Gulf",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Aden",
+            "description": "Waters of the Gulf of Aden",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Gulf of Oman",
+            "description": "Waters of the Gulf of Oman",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Red Sea",
+            "description": "Waters of the Red Sea",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Arabian Sea",
+            "description": "Waters of the Arabian Sea",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
+            "name": "Afghanistan",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": {
+              "start": "2001-09-19",
+              "end": null
+            }
+          },
+          {
+            "name": "Israel",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Egypt",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Turkey",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Syria",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          },
+          {
+            "name": "Jordan",
+            "description": "Airspace not included",
+            "start": "1990-08-02",
+            "end": null,
+            "infectiousDisease": null
+          }
+        ]
       },
       "vaUrl": "https://www.va.gov/disability/eligibility/hazardous-materials-exposure/gulf-war-illness-southwest-asia/"
     }
   },
   "presumptiveConditions": {
-    "burnPitCancers": [
-      {
-        "condition": "Brain Cancer",
-        "diagnosticCodes": ["8045"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Gastrointestinal Cancer (any type)",
-        "diagnosticCodes": ["7343", "7301"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
+    "burnPit": [
       {
         "condition": "Head Cancer (any type)",
-        "diagnosticCodes": [],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Kidney Cancer",
-        "diagnosticCodes": ["7528"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Lymphatic Cancer (any type)",
-        "diagnosticCodes": ["7715"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Lymphoma (any type)",
-        "diagnosticCodes": ["7715", "7709"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Melanoma",
-        "diagnosticCodes": ["7833"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "head cancer of any type",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
       },
       {
         "condition": "Neck Cancer (any type)",
-        "diagnosticCodes": [],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Pancreatic Cancer",
-        "diagnosticCodes": ["7343"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Reproductive Cancer (any type)",
-        "diagnosticCodes": ["7528"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "neck cancer of any type",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
       },
       {
         "condition": "Respiratory Cancer (any type)",
-        "diagnosticCodes": ["6819", "6820"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Leukemia (Acute and Chronic)",
-        "diagnosticCodes": ["7703"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Multiple Myeloma",
-        "diagnosticCodes": ["7703"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Glioblastoma",
-        "diagnosticCodes": ["8045"],
-        "category": "agentOrange",
+        "sourceText": "respiratory cancer of any type",
         "addedBy": "PACT Act",
-        "note": "Glioblastoma was added as presumptive for Agent Orange exposure by the PACT Act. It is NOT a standalone 'PACT Act presumptive' - it requires Agent Orange exposure."
-      }
-    ],
-    "burnPitRespiratory": [
+        "diagnosticCodes": ["6819"],
+        "note": "Includes the rare lung, larynx and trachea cancers listed in 38 CFR 3.320(a)(3)"
+      },
       {
-        "condition": "Asthma (diagnosed after service)",
-        "diagnosticCodes": ["6602"],
-        "category": "burnPit",
+        "condition": "Gastrointestinal Cancer (any type)",
+        "sourceText": "gastrointestinal cancer of any type",
         "addedBy": "PACT Act",
-        "note": "Must be diagnosed after military service"
+        "diagnosticCodes": ["7343"]
+      },
+      {
+        "condition": "Reproductive Cancer (any type)",
+        "sourceText": "reproductive cancer of any type",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7528", "7627"]
+      },
+      {
+        "condition": "Lymphoma (any type)",
+        "sourceText": "lymphoma cancer of any type",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7715", "7709"]
+      },
+      {
+        "condition": "Kidney Cancer",
+        "sourceText": "kidney cancer",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7528"]
+      },
+      {
+        "condition": "Brain Cancer",
+        "sourceText": "brain cancer",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["8002"]
+      },
+      {
+        "condition": "Melanoma",
+        "sourceText": "melanoma",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7833"]
+      },
+      {
+        "condition": "Pancreatic Cancer",
+        "sourceText": "pancreatic cancer",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Chronic Bronchitis",
-        "diagnosticCodes": ["6600"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "chronic bronchitis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6600"]
       },
       {
         "condition": "Chronic Obstructive Pulmonary Disease (COPD)",
-        "diagnosticCodes": ["6604"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Chronic Rhinitis",
-        "diagnosticCodes": ["6522"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Chronic Sinusitis",
-        "diagnosticCodes": ["6510", "6511", "6512", "6513", "6514"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "chronic obstructive pulmonary disease",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6604"]
       },
       {
         "condition": "Constrictive Bronchiolitis / Obliterative Bronchiolitis",
-        "diagnosticCodes": ["6600"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "constrictive bronchiolitis or obliterative bronchiolitis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
       },
       {
         "condition": "Emphysema",
-        "diagnosticCodes": ["6603"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "emphysema",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6603"]
       },
       {
         "condition": "Granulomatous Disease",
-        "diagnosticCodes": ["6600"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "granulomatous disease",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
       },
       {
         "condition": "Interstitial Lung Disease (ILD)",
-        "diagnosticCodes": ["6825", "6826", "6827"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "interstitial lung disease",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": [
+          "6825",
+          "6826",
+          "6827",
+          "6828",
+          "6829",
+          "6830",
+          "6831",
+          "6832",
+          "6833"
+        ]
       },
       {
         "condition": "Pleuritis",
-        "diagnosticCodes": ["6845"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "pleuritis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
       },
       {
         "condition": "Pulmonary Fibrosis",
-        "diagnosticCodes": ["6825"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "pulmonary fibrosis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6825"]
       },
       {
         "condition": "Sarcoidosis",
-        "diagnosticCodes": ["6846"],
-        "category": "burnPit",
-        "addedBy": "PACT Act"
+        "sourceText": "sarcoidosis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6846"]
+      },
+      {
+        "condition": "Glioblastoma",
+        "sourceText": "glioblastoma",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["8002"]
+      },
+      {
+        "condition": "Asthma (diagnosed after service)",
+        "sourceText": "asthma diagnosed after service",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6602"],
+        "note": "Only asthma diagnosed after military service is presumptive"
+      },
+      {
+        "condition": "Chronic Sinusitis",
+        "sourceText": "chronic sinusitis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6510", "6511", "6512", "6513", "6514"],
+        "note": "Includes rhinosinusitis (38 CFR 3.320(a)(2)(iii))"
+      },
+      {
+        "condition": "Chronic Rhinitis",
+        "sourceText": "chronic rhinitis",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["6522"]
+      },
+      {
+        "condition": "Bladder Cancer (including overlapping sites)",
+        "sourceText": "urinary bladder cancer",
+        "addedBy": "38 CFR 3.320a (effective January 2, 2025)",
+        "diagnosticCodes": ["7528"]
+      },
+      {
+        "condition": "Ureter Cancer (including the ureteric orifice and urachus)",
+        "sourceText": "ureter cancer",
+        "addedBy": "38 CFR 3.320a (effective January 2, 2025)",
+        "diagnosticCodes": ["7528"]
+      },
+      {
+        "condition": "Acute Leukemias",
+        "sourceText": "acute leukemias",
+        "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
+        "diagnosticCodes": ["7703"]
+      },
+      {
+        "condition": "Chronic Leukemias",
+        "sourceText": "chronic leukemias",
+        "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
+        "diagnosticCodes": ["7703", "7719"]
+      },
+      {
+        "condition": "Multiple Myelomas (including MGUS)",
+        "sourceText": "multiple myelomas",
+        "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
+        "diagnosticCodes": ["7712"]
+      },
+      {
+        "condition": "Myelodysplastic Syndromes (MDS)",
+        "sourceText": "myelodysplastic syndromes",
+        "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
+        "diagnosticCodes": ["7725"]
+      },
+      {
+        "condition": "Myelofibrosis",
+        "sourceText": "myelofibrosis",
+        "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
+        "diagnosticCodes": ["7718"]
+      },
+      {
+        "condition": "Breast Cancer",
+        "vaPage": "https://www.va.gov/resources/presumptive-cancers-related-to-burn-pit-exposure/",
+        "addedBy": "VA's list of presumptive cancers related to burn pit exposure (page updated April 8, 2025)",
+        "diagnosticCodes": ["7630"],
+        "note": "VA's page lists breast cancer among the female reproductive cancers. The page does not say whether this covers a man with breast cancer: ask VA or an accredited representative"
+      },
+      {
+        "condition": "Thyroid Cancer",
+        "vaPage": "https://www.va.gov/resources/presumptive-cancers-related-to-burn-pit-exposure/",
+        "addedBy": "VA's list of presumptive cancers related to burn pit exposure (page updated April 8, 2025)",
+        "diagnosticCodes": ["7914"],
+        "note": "VA's page lists thyroid cancer (anaplastic, follicular, medullary and papillary) among the mouth, neck and throat cancers"
       }
     ],
-    "agentOrangeCancers": [
+    "agentOrange": [
+      {
+        "condition": "AL Amyloidosis",
+        "sourceText": "al amyloidosis",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7717"]
+      },
       {
         "condition": "Bladder Cancer",
-        "diagnosticCodes": ["7528"],
-        "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "sourceText": "bladder cancer",
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)",
+        "diagnosticCodes": ["7528"]
       },
       {
-        "condition": "Chronic B-cell Leukemia",
-        "diagnosticCodes": ["7703"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Hodgkin's Disease",
-        "diagnosticCodes": ["7709"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Multiple Myeloma",
-        "diagnosticCodes": ["7703"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Non-Hodgkin's Lymphoma",
-        "diagnosticCodes": ["7715"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Prostate Cancer",
-        "diagnosticCodes": ["7528"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Respiratory Cancers (lung, bronchus, larynx, trachea)",
-        "diagnosticCodes": ["6819", "6820"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      },
-      {
-        "condition": "Soft Tissue Sarcomas",
-        "diagnosticCodes": ["7121"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
-      }
-    ],
-    "agentOrangeOther": [
-      {
-        "condition": "AL Amyloidosis (Primary Amyloidosis)",
-        "diagnosticCodes": ["7717"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
+        "condition": "Chronic B-cell Leukemias",
+        "sourceText": "all chronic b-cell leukemias",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7703"]
       },
       {
         "condition": "Chloracne",
+        "sourceText": "chloracne or other acneform disease consistent with chloracne",
+        "addedBy": "Original list (38 CFR 3.309(e))",
         "diagnosticCodes": ["7829"],
-        "category": "agentOrange",
-        "addedBy": "Original List",
-        "note": "Must manifest within 1 year of exposure"
+        "note": "Must manifest within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii))"
       },
       {
         "condition": "Diabetes Mellitus Type 2",
-        "diagnosticCodes": ["7913"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
+        "sourceText": "type 2 diabetes",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7913"]
       },
       {
         "condition": "High Blood Pressure (Hypertension)",
-        "diagnosticCodes": ["7101"],
-        "category": "agentOrange",
-        "addedBy": "PACT Act"
+        "sourceText": "hypertension",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": ["7101"]
+      },
+      {
+        "condition": "Hodgkin's Disease",
+        "sourceText": "hodgkin's disease",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7709"]
       },
       {
         "condition": "Hypothyroidism",
-        "diagnosticCodes": ["7903"],
-        "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "sourceText": "hypothyroidism",
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)",
+        "diagnosticCodes": ["7903"]
       },
       {
         "condition": "Ischemic Heart Disease",
+        "sourceText": "ischemic heart disease",
+        "addedBy": "Original list (38 CFR 3.309(e))",
         "diagnosticCodes": ["7005", "7006", "7017"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
+        "note": "Does not include hypertension, peripheral vascular disease or stroke (38 CFR 3.309(e), Note 2)"
       },
       {
         "condition": "Monoclonal Gammopathy of Undetermined Significance (MGUS)",
-        "diagnosticCodes": ["7703"],
-        "category": "agentOrange",
-        "addedBy": "PACT Act"
+        "sourceText": "monoclonal gammopathy of undetermined significance",
+        "addedBy": "PACT Act",
+        "diagnosticCodes": []
+      },
+      {
+        "condition": "Multiple Myeloma",
+        "sourceText": "multiple myeloma",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7712"]
+      },
+      {
+        "condition": "Non-Hodgkin's Lymphoma",
+        "sourceText": "non-hodgkin's lymphoma",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7715"]
       },
       {
         "condition": "Parkinson's Disease",
-        "diagnosticCodes": ["8004"],
-        "category": "agentOrange",
-        "addedBy": "Original List"
+        "sourceText": "parkinson's disease",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["8004"]
       },
       {
         "condition": "Parkinsonism",
-        "diagnosticCodes": ["8004"],
-        "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "sourceText": "parkinsonism",
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)",
+        "diagnosticCodes": []
       },
       {
         "condition": "Peripheral Neuropathy (Early-Onset)",
-        "diagnosticCodes": ["8520", "8521", "8515"],
-        "category": "agentOrange",
-        "addedBy": "Original List",
-        "note": "Must manifest within 1 year of last exposure"
+        "sourceText": "early-onset peripheral neuropathy",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": [],
+        "note": "Must manifest within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii))"
       },
       {
         "condition": "Porphyria Cutanea Tarda",
+        "sourceText": "porphyria cutanea tarda",
+        "addedBy": "Original list (38 CFR 3.309(e))",
         "diagnosticCodes": ["7815"],
-        "category": "agentOrange",
-        "addedBy": "Original List",
-        "note": "Must manifest within 1 year of exposure"
+        "note": "Must manifest within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii))"
+      },
+      {
+        "condition": "Prostate Cancer",
+        "sourceText": "prostate cancer",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["7528"]
+      },
+      {
+        "condition": "Respiratory Cancers (lung, bronchus, larynx, trachea)",
+        "sourceText": "respiratory cancers",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["6819"]
+      },
+      {
+        "condition": "Soft Tissue Sarcomas",
+        "sourceText": "soft-tissue sarcoma",
+        "addedBy": "Original list (38 CFR 3.309(e))",
+        "diagnosticCodes": ["5329", "7123", "8540"],
+        "note": "Other than osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma. For sarcomas of vascular or neurogenic origin (codes 7123 and 8540), only the types named in Note 1 of 38 CFR 3.309(e) count"
       }
     ],
     "campLejeune": [
       {
-        "condition": "Adult Leukemia",
-        "diagnosticCodes": ["7703"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Aplastic Anemia and Other Myelodysplastic Syndromes",
-        "diagnosticCodes": ["7716"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Bladder Cancer",
-        "diagnosticCodes": ["7528"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
-      },
-      {
         "condition": "Kidney Cancer",
-        "diagnosticCodes": ["7528"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
+        "sourceText": "kidney cancer",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7528"]
       },
       {
         "condition": "Liver Cancer",
-        "diagnosticCodes": ["7343"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
-      },
-      {
-        "condition": "Multiple Myeloma",
-        "diagnosticCodes": ["7703"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
+        "sourceText": "liver cancer",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Non-Hodgkin's Lymphoma",
-        "diagnosticCodes": ["7715"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
+        "sourceText": "non-hodgkin's lymphoma",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7715"]
+      },
+      {
+        "condition": "Adult Leukemia",
+        "sourceText": "adult leukemia",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7703", "7719"]
+      },
+      {
+        "condition": "Multiple Myeloma",
+        "sourceText": "multiple myeloma",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7712"]
       },
       {
         "condition": "Parkinson's Disease",
-        "diagnosticCodes": ["8004"],
-        "category": "campLejeune",
-        "addedBy": "PACT Act"
+        "sourceText": "parkinson's disease",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["8004"]
+      },
+      {
+        "condition": "Aplastic Anemia and Other Myelodysplastic Syndromes",
+        "sourceText": "aplastic anemia and other myelodysplastic syndromes",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7716", "7725"]
+      },
+      {
+        "condition": "Bladder Cancer",
+        "sourceText": "bladder cancer",
+        "addedBy": "38 CFR 3.309(f)",
+        "diagnosticCodes": ["7528"]
+      }
+    ],
+    "gulfWar": [
+      {
+        "condition": "Undiagnosed Illnesses",
+        "sourceText": "an undiagnosed illness",
+        "addedBy": "38 CFR 3.317",
+        "diagnosticCodes": [],
+        "note": "There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
+      },
+      {
+        "condition": "Chronic Fatigue Syndrome",
+        "sourceText": "chronic fatigue syndrome",
+        "addedBy": "38 CFR 3.317",
+        "diagnosticCodes": ["6354"],
+        "note": "Medically unexplained chronic multisymptom illness. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
+      },
+      {
+        "condition": "Fibromyalgia",
+        "sourceText": "fibromyalgia",
+        "addedBy": "38 CFR 3.317",
+        "diagnosticCodes": ["5025"],
+        "note": "Medically unexplained chronic multisymptom illness. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
+      },
+      {
+        "condition": "Functional Gastrointestinal Disorders",
+        "sourceText": "functional gastrointestinal disorders",
+        "addedBy": "38 CFR 3.317",
+        "diagnosticCodes": ["7319"],
+        "note": "Includes irritable bowel syndrome and functional dyspepsia; structural gastrointestinal diseases are excluded. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
+      },
+      {
+        "condition": "Infectious Diseases",
+        "sourceText": [
+          "brucellosis",
+          "campylobacter jejuni",
+          "coxiella burnetii (q fever)",
+          "malaria",
+          "mycobacterium tuberculosis",
+          "nontyphoid salmonella",
+          "shigella",
+          "visceral leishmaniasis",
+          "west nile virus"
+        ],
+        "addedBy": "38 CFR 3.317",
+        "diagnosticCodes": [],
+        "note": "Brucellosis, Campylobacter jejuni, Q fever, malaria, tuberculosis, nontyphoid Salmonella, Shigella, visceral leishmaniasis and West Nile virus. Most must have become 10 percent disabling within 1 year after separation; there is no time limit for tuberculosis or visceral leishmaniasis (38 CFR 3.317(c)(3)(i)). In Afghanistan this applies only from September 19, 2001",
+        "windowKey": "infectiousDisease"
       }
     ],
     "radiation": [
       {
         "condition": "Leukemia (other than chronic lymphocytic leukemia)",
-        "diagnosticCodes": ["7703"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(i)"
+        "sourceText": "leukemia (other than chronic lymphocytic leukemia)",
+        "addedBy": "38 CFR 3.309(d)(2)(i)",
+        "diagnosticCodes": ["7703", "7719"]
       },
       {
         "condition": "Cancer of the Thyroid",
-        "diagnosticCodes": ["7903"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(ii)"
+        "sourceText": "cancer of the thyroid",
+        "addedBy": "38 CFR 3.309(d)(2)(ii)",
+        "diagnosticCodes": ["7914"]
       },
       {
         "condition": "Cancer of the Breast",
-        "diagnosticCodes": ["7626"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(iii)"
+        "sourceText": "cancer of the breast",
+        "addedBy": "38 CFR 3.309(d)(2)(iii)",
+        "diagnosticCodes": ["7630"]
       },
       {
         "condition": "Cancer of the Pharynx",
-        "diagnosticCodes": ["6819"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(iv)"
+        "sourceText": "cancer of the pharynx",
+        "addedBy": "38 CFR 3.309(d)(2)(iv)",
+        "diagnosticCodes": []
       },
       {
         "condition": "Cancer of the Esophagus",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(v)"
+        "sourceText": "cancer of the esophagus",
+        "addedBy": "38 CFR 3.309(d)(2)(v)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Stomach",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(vi)"
+        "sourceText": "cancer of the stomach",
+        "addedBy": "38 CFR 3.309(d)(2)(vi)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Small Intestine",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(vii)"
+        "sourceText": "cancer of the small intestine",
+        "addedBy": "38 CFR 3.309(d)(2)(vii)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Pancreas",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(viii)"
+        "sourceText": "cancer of the pancreas",
+        "addedBy": "38 CFR 3.309(d)(2)(viii)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Multiple Myeloma",
-        "diagnosticCodes": ["7703"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(ix)"
+        "sourceText": "multiple myeloma",
+        "addedBy": "38 CFR 3.309(d)(2)(ix)",
+        "diagnosticCodes": ["7712"]
       },
       {
         "condition": "Lymphomas (except Hodgkin's disease)",
-        "diagnosticCodes": ["7715"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(x)"
+        "sourceText": "lymphomas",
+        "addedBy": "38 CFR 3.309(d)(2)(x)",
+        "diagnosticCodes": ["7715"]
       },
       {
         "condition": "Cancer of the Bile Ducts",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xi)"
+        "sourceText": "cancer of the bile ducts",
+        "addedBy": "38 CFR 3.309(d)(2)(xi)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Gall Bladder",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xii)"
+        "sourceText": "cancer of the gall bladder",
+        "addedBy": "38 CFR 3.309(d)(2)(xii)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Primary Liver Cancer (except if cirrhosis or hepatitis B is indicated)",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xiii)"
+        "sourceText": "primary liver cancer",
+        "addedBy": "38 CFR 3.309(d)(2)(xiii)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Salivary Gland",
-        "diagnosticCodes": ["7200"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xiv)"
+        "sourceText": "cancer of the salivary gland",
+        "addedBy": "38 CFR 3.309(d)(2)(xiv)",
+        "diagnosticCodes": []
       },
       {
-        "condition": "Cancer of the Urinary Tract (kidneys, renal pelves, ureters, bladder, urethra)",
+        "condition": "Cancer of the Urinary Tract",
+        "sourceText": "cancer of the urinary tract",
+        "addedBy": "38 CFR 3.309(d)(2)(xv)",
         "diagnosticCodes": ["7528"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xv)"
+        "note": "The urinary tract means the kidneys, renal pelves, ureters, urinary bladder and urethra"
       },
       {
         "condition": "Bronchiolo-alveolar Carcinoma",
-        "diagnosticCodes": ["6819"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xvi)"
+        "sourceText": "bronchiolo-alveolar carcinoma",
+        "addedBy": "38 CFR 3.309(d)(2)(xvi)",
+        "diagnosticCodes": ["6819"]
       },
       {
         "condition": "Cancer of the Bone",
-        "diagnosticCodes": ["5012"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xvii)"
+        "sourceText": "cancer of the bone",
+        "addedBy": "38 CFR 3.309(d)(2)(xvii)",
+        "diagnosticCodes": ["5012"]
       },
       {
         "condition": "Cancer of the Brain",
-        "diagnosticCodes": ["8002"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xviii)"
+        "sourceText": "cancer of the brain",
+        "addedBy": "38 CFR 3.309(d)(2)(xviii)",
+        "diagnosticCodes": ["8002"]
       },
       {
         "condition": "Cancer of the Colon",
-        "diagnosticCodes": ["7343"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xix)"
+        "sourceText": "cancer of the colon",
+        "addedBy": "38 CFR 3.309(d)(2)(xix)",
+        "diagnosticCodes": ["7343"]
       },
       {
         "condition": "Cancer of the Lung",
-        "diagnosticCodes": ["6819"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xx)"
+        "sourceText": "cancer of the lung",
+        "addedBy": "38 CFR 3.309(d)(2)(xx)",
+        "diagnosticCodes": ["6819"]
       },
       {
         "condition": "Cancer of the Ovary",
-        "diagnosticCodes": ["7627"],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.309(d)(2)(xxi)"
-      },
-      {
-        "condition": "Other Radiogenic Diseases (per 38 CFR 3.311)",
-        "diagnosticCodes": [],
-        "category": "radiation",
-        "addedBy": "38 CFR 3.311",
-        "note": "Any other cancer or disease claimed may be considered under 38 CFR 3.311 if evidence shows radiation exposure"
+        "sourceText": "cancer of the ovary",
+        "addedBy": "38 CFR 3.309(d)(2)(xxi)",
+        "diagnosticCodes": ["7627"]
       }
     ]
   },
   "diagnosticCodePactMapping": {
+    "5012": {
+      "pactAct": true,
+      "exposures": ["radiation"],
+      "conditions": ["Bone Cancer"],
+      "claimTip": "Cancer of the bone is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "5025": {
+      "pactAct": true,
+      "exposures": ["gulfWar"],
+      "conditions": ["Fibromyalgia"],
+      "claimTip": "Fibromyalgia is presumptive for service in the Southwest Asia theater of operations, as a medically unexplained chronic multisymptom illness (38 CFR 3.317). The qualifying places and dates are listed below."
+    },
+    "5329": {
+      "pactAct": true,
+      "exposures": ["agentOrange"],
+      "conditions": ["Soft Tissue Sarcomas"],
+      "claimTip": "Soft tissue sarcoma is presumptive for Agent Orange exposure (38 CFR 3.309(e)), other than osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma."
+    },
+    "6354": {
+      "pactAct": true,
+      "exposures": ["gulfWar"],
+      "conditions": ["Chronic Fatigue Syndrome"],
+      "claimTip": "Chronic fatigue syndrome is presumptive for service in the Southwest Asia theater of operations, as a medically unexplained chronic multisymptom illness (38 CFR 3.317). The qualifying places and dates are listed below."
+    },
     "6510": {
       "pactAct": true,
       "exposures": ["burnPit"],
       "conditions": ["Chronic Sinusitis"],
-      "claimTip": "If you served in Iraq, Afghanistan, or other burn pit locations after August 2, 1990, chronic sinusitis is now a presumptive condition under the PACT Act."
+      "claimTip": "If you served in a burn pit location during VA's dates (from August 2, 1990 for Iraq, Kuwait and the other Gulf locations; from September 11, 2001 for Afghanistan and the others), chronic sinusitis is now a presumptive condition under the PACT Act."
     },
     "6511": {
       "pactAct": true,
@@ -618,8 +1232,8 @@
     "6600": {
       "pactAct": true,
       "exposures": ["burnPit"],
-      "conditions": ["Chronic Bronchitis", "Constrictive Bronchiolitis"],
-      "claimTip": "Chronic bronchitis and constrictive bronchiolitis are presumptive conditions for burn pit exposure under the PACT Act."
+      "conditions": ["Chronic Bronchitis"],
+      "claimTip": "Chronic bronchitis is a presumptive condition for burn pit exposure under the PACT Act."
     },
     "6602": {
       "pactAct": true,
@@ -641,15 +1255,9 @@
     },
     "6819": {
       "pactAct": true,
-      "exposures": ["burnPit", "agentOrange"],
+      "exposures": ["burnPit", "agentOrange", "radiation"],
       "conditions": ["Respiratory Cancer", "Lung Cancer"],
-      "claimTip": "Respiratory cancers are presumptive for both burn pit exposure and Agent Orange exposure."
-    },
-    "6820": {
-      "pactAct": true,
-      "exposures": ["burnPit", "agentOrange"],
-      "conditions": ["Respiratory Cancer"],
-      "claimTip": "Respiratory cancers are presumptive for both burn pit exposure and Agent Orange exposure."
+      "claimTip": "Respiratory cancers of any type are presumptive for burn pit exposure under the PACT Act. Cancers of the lung, bronchus, larynx and trachea are presumptive for Agent Orange exposure under 38 CFR 3.309(e). Cancer of the lung and bronchiolo-alveolar carcinoma are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
     },
     "6825": {
       "pactAct": true,
@@ -657,11 +1265,53 @@
       "conditions": ["Pulmonary Fibrosis", "Interstitial Lung Disease"],
       "claimTip": "Pulmonary fibrosis and interstitial lung disease are presumptive conditions for burn pit exposure under the PACT Act."
     },
-    "6845": {
+    "6826": {
       "pactAct": true,
       "exposures": ["burnPit"],
-      "conditions": ["Pleuritis"],
-      "claimTip": "Pleuritis is a presumptive condition for burn pit exposure under the PACT Act."
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act."
+    },
+    "6827": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists pulmonary alveolar proteinosis under that heading."
+    },
+    "6828": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists eosinophilic granuloma of lung under that heading."
+    },
+    "6829": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists drug-induced pulmonary pneumonitis and fibrosis under that heading. VA can deny the presumption when evidence shows another cause."
+    },
+    "6830": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists radiation-induced pulmonary pneumonitis and fibrosis under that heading. VA can deny the presumption when evidence shows another cause."
+    },
+    "6831": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists hypersensitivity pneumonitis under that heading."
+    },
+    "6832": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists pneumoconiosis (silicosis, anthracosis, etc.) under that heading. VA can deny the presumption when evidence shows another cause."
+    },
+    "6833": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists asbestosis under that heading. VA can deny the presumption when evidence shows another cause."
     },
     "6846": {
       "pactAct": true,
@@ -693,39 +1343,75 @@
       "conditions": ["Hypertension"],
       "claimTip": "High blood pressure (hypertension) was added as a presumptive condition for Agent Orange exposure under the PACT Act."
     },
+    "7319": {
+      "pactAct": true,
+      "exposures": ["gulfWar"],
+      "conditions": ["Functional Gastrointestinal Disorders"],
+      "claimTip": "Irritable bowel syndrome is a functional gastrointestinal disorder, presumptive for service in the Southwest Asia theater of operations (38 CFR 3.317). A structural gastrointestinal disease is not covered by this presumption. The qualifying places and dates are listed below."
+    },
     "7343": {
       "pactAct": true,
-      "exposures": ["burnPit", "campLejeune"],
+      "exposures": ["burnPit", "campLejeune", "radiation"],
       "conditions": [
         "Gastrointestinal Cancer",
-        "Liver Cancer",
-        "Pancreatic Cancer"
+        "Pancreatic Cancer",
+        "Liver Cancer"
       ],
-      "claimTip": "GI cancers are presumptive for burn pit exposure. Liver cancer is also presumptive for Camp Lejeune water contamination."
+      "claimTip": "Gastrointestinal and pancreatic cancers are presumptive for burn pit exposure under the PACT Act. Liver cancer is presumptive for Camp Lejeune water contamination under 38 CFR 3.309(f). Cancers of the esophagus, stomach, small intestine, pancreas, bile ducts, gall bladder, colon and primary liver cancer (except with cirrhosis or hepatitis B) are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
     },
     "7528": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
-      "conditions": ["Prostate Cancer", "Bladder Cancer", "Kidney Cancer"],
-      "claimTip": "Prostate cancer is presumptive for Agent Orange. Bladder and kidney cancers are presumptive for burn pit exposure and Camp Lejeune."
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
+      "conditions": [
+        "Prostate Cancer",
+        "Bladder Cancer",
+        "Kidney Cancer",
+        "Ureter Cancer",
+        "Reproductive Cancer"
+      ],
+      "claimTip": "Prostate cancer is presumptive for Agent Orange (38 CFR 3.309(e)). Bladder cancer is presumptive for Agent Orange (Public Law 116-283), burn pits (38 CFR 3.320a) and Camp Lejeune (38 CFR 3.309(f)). Kidney cancer is presumptive for burn pits (PACT Act) and Camp Lejeune. Ureter cancer is presumptive for burn pits (38 CFR 3.320a), and reproductive cancers of any type for burn pits (PACT Act). Cancer of the urinary tract is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "7627": {
+      "pactAct": true,
+      "exposures": ["burnPit", "radiation"],
+      "conditions": ["Reproductive Cancer"],
+      "claimTip": "Reproductive cancers of any type are presumptive for burn pit exposure under the PACT Act. Cancer of the ovary is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "7630": {
+      "pactAct": true,
+      "exposures": ["burnPit", "radiation"],
+      "conditions": ["Breast Cancer", "Cancer of the Breast"],
+      "claimTip": "VA's page on presumptive cancers related to burn pit exposure lists breast cancer among the female reproductive cancers; it does not say whether that covers a man with breast cancer, so ask VA or an accredited representative. Cancer of the breast is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
     },
     "7703": {
       "pactAct": true,
       "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
-      "conditions": ["Leukemia", "Multiple Myeloma", "MGUS"],
-      "claimTip": "Leukemia and multiple myeloma are presumptive for multiple exposures including Agent Orange, burn pits, Camp Lejeune, and radiation."
+      "conditions": ["Leukemia"],
+      "claimTip": "Chronic B-cell leukemias are presumptive for Agent Orange (38 CFR 3.309(e)). Acute and chronic leukemias are presumptive for burn pits under 38 CFR 3.320b. Adult leukemia is presumptive for Camp Lejeune under 38 CFR 3.309(f). Leukemia other than chronic lymphocytic leukemia is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
     },
     "7709": {
       "pactAct": true,
       "exposures": ["agentOrange", "burnPit"],
       "conditions": ["Hodgkin's Disease", "Hodgkin's Lymphoma"],
-      "claimTip": "Hodgkin's disease is a presumptive condition for Agent Orange exposure."
+      "claimTip": "Hodgkin's disease is presumptive for Agent Orange exposure (38 CFR 3.309(e)), and lymphomas of any type are presumptive for burn pit exposure under the PACT Act."
+    },
+    "7712": {
+      "pactAct": true,
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
+      "conditions": ["Multiple Myeloma"],
+      "claimTip": "Multiple myeloma is presumptive for Agent Orange (38 CFR 3.309(e)), burn pits (including MGUS, 38 CFR 3.320b) and Camp Lejeune (38 CFR 3.309(f)). It is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
     },
     "7715": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
       "conditions": ["Non-Hodgkin's Lymphoma"],
-      "claimTip": "Non-Hodgkin's lymphoma is presumptive for Agent Orange, burn pit exposure, and Camp Lejeune water contamination."
+      "claimTip": "Non-Hodgkin's lymphoma is presumptive for Agent Orange (38 CFR 3.309(e)), Camp Lejeune (38 CFR 3.309(f)) and, as a lymphoma of any type, burn pit exposure under the PACT Act. Lymphomas other than Hodgkin's disease are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "7716": {
+      "pactAct": true,
+      "exposures": ["campLejeune"],
+      "conditions": ["Aplastic Anemia"],
+      "claimTip": "Aplastic anemia and other myelodysplastic syndromes are presumptive for Camp Lejeune water contamination under 38 CFR 3.309(f)."
     },
     "7717": {
       "pactAct": true,
@@ -733,17 +1419,35 @@
       "conditions": ["AL Amyloidosis"],
       "claimTip": "AL amyloidosis (primary amyloidosis) is a presumptive condition for Agent Orange exposure."
     },
+    "7718": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Myelofibrosis"],
+      "claimTip": "Myelofibrosis is presumptive for burn pit exposure under 38 CFR 3.320b."
+    },
+    "7719": {
+      "pactAct": true,
+      "exposures": ["burnPit", "campLejeune", "radiation"],
+      "conditions": ["Chronic Myelogenous Leukemia"],
+      "claimTip": "Chronic leukemias are presumptive for burn pits (38 CFR 3.320b). Adult leukemia is presumptive for Camp Lejeune (38 CFR 3.309(f)). Leukemia other than chronic lymphocytic leukemia is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "7725": {
+      "pactAct": true,
+      "exposures": ["burnPit", "campLejeune"],
+      "conditions": ["Myelodysplastic Syndromes"],
+      "claimTip": "Myelodysplastic syndromes are presumptive for burn pit exposure (38 CFR 3.320b) and Camp Lejeune (38 CFR 3.309(f))."
+    },
     "7815": {
       "pactAct": true,
       "exposures": ["agentOrange"],
       "conditions": ["Porphyria Cutanea Tarda"],
-      "claimTip": "Porphyria cutanea tarda is presumptive for Agent Orange, but must manifest within 1 year of exposure."
+      "claimTip": "Porphyria cutanea tarda is presumptive for Agent Orange exposure, but it must appear within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii)). Other bullous skin disorders under this code are not on the list."
     },
     "7829": {
       "pactAct": true,
       "exposures": ["agentOrange"],
       "conditions": ["Chloracne"],
-      "claimTip": "Chloracne is presumptive for Agent Orange exposure, but must manifest within 1 year of last exposure."
+      "claimTip": "Chloracne is presumptive for Agent Orange exposure, but must manifest within 1 year after the last date you were exposed."
     },
     "7833": {
       "pactAct": true,
@@ -753,9 +1457,9 @@
     },
     "7903": {
       "pactAct": true,
-      "exposures": ["agentOrange", "radiation"],
+      "exposures": ["agentOrange"],
       "conditions": ["Hypothyroidism"],
-      "claimTip": "Hypothyroidism is presumptive for Agent Orange exposure under the Blue Water Navy Act (2019), NOT the PACT Act. It is also a radiogenic disease under 38 CFR § 3.311 for radiation exposure."
+      "claimTip": "Hypothyroidism is presumptive for Agent Orange exposure under Public Law 116-283 (the National Defense Authorization Act for Fiscal Year 2021), not the PACT Act."
     },
     "7913": {
       "pactAct": true,
@@ -763,35 +1467,35 @@
       "conditions": ["Type 2 Diabetes Mellitus"],
       "claimTip": "Type 2 diabetes is a presumptive condition for Agent Orange exposure. You don't need to prove direct causation."
     },
+    "7914": {
+      "pactAct": true,
+      "exposures": ["burnPit", "radiation"],
+      "conditions": ["Thyroid Cancer", "Cancer of the Thyroid"],
+      "claimTip": "VA's page on presumptive cancers related to burn pit exposure lists thyroid cancer (anaplastic, follicular, medullary and papillary). Cancer of the thyroid is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
+    "8002": {
+      "pactAct": true,
+      "exposures": ["burnPit", "radiation"],
+      "conditions": ["Brain Cancer", "Glioblastoma", "Cancer of the Brain"],
+      "claimTip": "Brain cancer and glioblastoma are presumptive for burn pit exposure under the PACT Act. Cancer of the brain is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity (for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki)."
+    },
     "8004": {
       "pactAct": true,
       "exposures": ["agentOrange", "campLejeune"],
-      "conditions": ["Parkinson's Disease", "Parkinsonism"],
-      "claimTip": "Parkinson's disease and Parkinsonism are presumptive for Agent Orange and Camp Lejeune water contamination."
+      "conditions": ["Parkinson's Disease"],
+      "claimTip": "Parkinson's disease is presumptive for Agent Orange exposure and for Camp Lejeune water contamination. Parkinsonism is presumptive for Agent Orange exposure only (Public Law 116-283); Camp Lejeune covers Parkinson's disease only."
     },
-    "8045": {
-      "pactAct": true,
-      "exposures": ["burnPit", "agentOrange"],
-      "conditions": ["Brain Cancer", "Glioblastoma"],
-      "claimTip": "Brain cancers are presumptive for burn pit exposure. Glioblastoma was added as presumptive for Agent Orange exposure by the PACT Act. Service in Vietnam, Thailand, or other AO locations may qualify."
-    },
-    "8515": {
+    "7123": {
       "pactAct": true,
       "exposures": ["agentOrange"],
-      "conditions": ["Peripheral Neuropathy"],
-      "claimTip": "Early-onset peripheral neuropathy is presumptive for Agent Orange, but must manifest within 1 year of last exposure."
+      "conditions": ["Soft Tissue Sarcomas"],
+      "claimTip": "Soft tissue sarcoma of vascular origin is presumptive for Agent Orange exposure (38 CFR 3.309(e)) only for the types Note 1 of 38 CFR 3.309(e) names, such as angiosarcoma (hemangiosarcoma and lymphangiosarcoma) and malignant hemangiopericytoma. A vascular sarcoma of another type is not on that list, but you can still claim it with medical evidence linking it to service."
     },
-    "8520": {
+    "8540": {
       "pactAct": true,
       "exposures": ["agentOrange"],
-      "conditions": ["Peripheral Neuropathy"],
-      "claimTip": "Early-onset peripheral neuropathy is presumptive for Agent Orange, but must manifest within 1 year of last exposure."
-    },
-    "8521": {
-      "pactAct": true,
-      "exposures": ["agentOrange"],
-      "conditions": ["Peripheral Neuropathy"],
-      "claimTip": "Early-onset peripheral neuropathy is presumptive for Agent Orange, but must manifest within 1 year of last exposure."
+      "conditions": ["Soft Tissue Sarcomas"],
+      "claimTip": "Soft tissue sarcoma of neurogenic origin is presumptive for Agent Orange exposure (38 CFR 3.309(e)) only for the types Note 1 of 38 CFR 3.309(e) names, such as malignant schwannoma (including malignant Triton tumor) and malignant ganglioneuroma. A neurogenic sarcoma of another type is not on that list, but you can still claim it with medical evidence linking it to service."
     }
   }
 }

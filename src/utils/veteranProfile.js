@@ -2959,6 +2959,107 @@ function _initialFieldSourceDocument(incoming) {
   return fieldSourceDocument;
 }
 
+function _buildIncomingServicePeriod(periodData, options) {
+  const incoming = {
+    ...periodData,
+    sourceDocument: options.sourceDocument || periodData.sourceDocument || "",
+    confidence:
+      typeof options.confidence === "number"
+        ? options.confidence
+        : (periodData.confidence ?? null),
+    incomplete: !(periodData.serviceStartDate && periodData.serviceEndDate),
+  };
+  // ADR-007 §2.2: ingest can never claim provenance 'veteran', and never
+  // arrives with a corrections layer of its own - only
+  // setServiceEntryDate/updateServicePeriod/addServicePeriod/the
+  // migration ever write those.
+  delete incoming.startDateCorrection;
+  if (incoming.serviceStartDateSource === "veteran") {
+    delete incoming.serviceStartDateSource;
+  }
+  return incoming;
+}
+
+function _appendNewServicePeriod(history, incoming, options) {
+  const newPeriod = {
+    id: `period_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+    userEdited: false,
+    ...incoming,
+    serviceStartDateSource: incoming.serviceStartDate
+      ? _incomingStartSource(incoming, options)
+      : null,
+    startDateCorrection: null,
+    sources: incoming.sourceDocument
+      ? [
+          {
+            sourceDocument: incoming.sourceDocument,
+            formType: incoming.formType || "",
+          },
+        ]
+      : [],
+    fieldSourceDocument: _initialFieldSourceDocument(incoming),
+  };
+  history.servicePeriods.push(newPeriod);
+  // N9b: this document just produced a genuinely NEW period - persist
+  // that count now, at save time, rather than ever recomputing it from
+  // current state (see _hasProvenLink).
+  if (incoming.sourceDocument) {
+    history.documentPeriodCounts = {
+      ...history.documentPeriodCounts,
+      [incoming.sourceDocument]:
+        (history.documentPeriodCounts?.[incoming.sourceDocument] || 0) + 1,
+    };
+  }
+  _absorbUnmatchedRecords(history);
+  saveServiceHistory(history);
+  return newPeriod.id;
+}
+
+/**
+ * Add an imported period as a new period, without looking for a saved period
+ * it might merge into. The caller (the import review) has already asked the
+ * veteran what to do about any saved period that resembles it.
+ * @returns {string|null} The new period's id, or null on error.
+ */
+export const addImportedServicePeriod = (periodData, options = {}) => {
+  try {
+    const history = getServiceHistory();
+    const incoming = _buildIncomingServicePeriod(periodData, options);
+    return _appendNewServicePeriod(history, incoming, options);
+  } catch (error) {
+    console.error("Error adding imported service period:", error);
+    return null;
+  }
+};
+
+/**
+ * Fill details a saved period lacks from a re-imported document. Only fields
+ * that are empty on the saved period are written; a field with a value is
+ * never touched, and the period is not marked as edited by hand.
+ * @param {string} periodId
+ * @param {Object<string,string>} details field name -> value
+ * @returns {boolean} true when the details were stored
+ */
+export const fillEmptyServicePeriodFields = (periodId, details) => {
+  try {
+    const history = getServiceHistory();
+    const index = history.servicePeriods.findIndex((p) => p.id === periodId);
+    if (index === -1) return false;
+    const period = { ...history.servicePeriods[index] };
+    for (const [field, value] of Object.entries(details)) {
+      const current = period[field];
+      if (current === undefined || current === null || current === "") {
+        period[field] = value;
+      }
+    }
+    history.servicePeriods[index] = period;
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error filling service period details:", error);
+    return false;
+  }
+};
+
 /**
  * Ingest-side upsert: merge a document-derived period into the canonical
  * array by (serviceStartDate, serviceEndDate) identity. Never overwrites a
@@ -2975,24 +3076,7 @@ export const upsertServicePeriod = (periodData, options = {}) => {
   try {
     const history = getServiceHistory();
     const periods = history.servicePeriods;
-
-    const incoming = {
-      ...periodData,
-      sourceDocument: options.sourceDocument || periodData.sourceDocument || "",
-      confidence:
-        typeof options.confidence === "number"
-          ? options.confidence
-          : (periodData.confidence ?? null),
-      incomplete: !(periodData.serviceStartDate && periodData.serviceEndDate),
-    };
-    // ADR-007 §2.2: ingest can never claim provenance 'veteran', and never
-    // arrives with a corrections layer of its own - only
-    // setServiceEntryDate/updateServicePeriod/addServicePeriod/the
-    // migration ever write those.
-    delete incoming.startDateCorrection;
-    if (incoming.serviceStartDateSource === "veteran") {
-      delete incoming.serviceStartDateSource;
-    }
+    const incoming = _buildIncomingServicePeriod(periodData, options);
 
     const {
       index: existingIndex,
@@ -3008,39 +3092,7 @@ export const upsertServicePeriod = (periodData, options = {}) => {
     if (unmatched) return _upsertUnmatchedRecord(history, incoming);
 
     if (existingIndex === -1) {
-      const newPeriod = {
-        id: `period_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        userEdited: false,
-        ...incoming,
-        serviceStartDateSource: incoming.serviceStartDate
-          ? _incomingStartSource(incoming, options)
-          : null,
-        startDateCorrection: null,
-        sources: incoming.sourceDocument
-          ? [
-              {
-                sourceDocument: incoming.sourceDocument,
-                formType: incoming.formType || "",
-              },
-            ]
-          : [],
-        fieldSourceDocument: _initialFieldSourceDocument(incoming),
-      };
-      periods.push(newPeriod);
-      history.servicePeriods = periods;
-      // N9b: this document just produced a genuinely NEW period - persist
-      // that count now, at save time, rather than ever recomputing it from
-      // current state (see _hasProvenLink).
-      if (incoming.sourceDocument) {
-        history.documentPeriodCounts = {
-          ...history.documentPeriodCounts,
-          [incoming.sourceDocument]:
-            (history.documentPeriodCounts?.[incoming.sourceDocument] || 0) + 1,
-        };
-      }
-      _absorbUnmatchedRecords(history);
-      saveServiceHistory(history);
-      return newPeriod.id;
+      return _appendNewServicePeriod(history, incoming, options);
     }
 
     const existing = periods[existingIndex];
@@ -4262,7 +4314,8 @@ export const removeAward = (awardId) => {
 };
 
 /**
- * Save DD214 extracted data
+ * Save DD214 extracted data. A field the new reading leaves empty keeps the
+ * value already saved; only clearDD214Data removes a record.
  * Includes sensitive PII fields for form autofill (SSN, service number, etc.)
  * ⚠️ SECURITY: All data is stored LOCALLY ONLY using encrypted localStorage
  * @param {Object} dd214Data - Extracted DD214 information
@@ -4386,17 +4439,69 @@ function _dd214MiscFields(d) {
   };
 }
 
+function _isEmptyDD214Value(value) {
+  if (value === undefined || value === null) return true;
+  if (typeof value === "string") return value.trim() === "";
+  return Array.isArray(value) && value.length === 0;
+}
+
+// A reading that found nothing for a field must not blank what is already
+// saved. These fields describe another field's value, so they follow it
+// instead of being kept on their own.
+const DD214_FOLLOWS = {
+  entryDateDerived: "entryDate",
+  fullNameSourceForm: "fullName",
+};
+const DD214_ALWAYS_NEW = new Set(["dateProcessed", "sensitiveDataStored"]);
+
+function _keepSavedWhereEmpty(next, previous, incoming) {
+  if (!previous) return next;
+  const merged = { ...next };
+  for (const key of Object.keys(next)) {
+    if (DD214_ALWAYS_NEW.has(key)) continue;
+    const owner = DD214_FOLLOWS[key] || key;
+    if (
+      _isEmptyDD214Value(incoming[owner]) &&
+      !_isEmptyDD214Value(previous[key])
+    ) {
+      merged[key] = previous[key];
+    }
+  }
+  merged.sensitiveDataStored = !!(merged.ssnFull || merged.serviceNumber);
+  return merged;
+}
+
+// Older versions saved the raw pasted DD-214 text here. It can hold an SSN
+// and birth date and nothing reads it, so it is dropped on every save and
+// removed from a saved record when the record is loaded.
+export const removeStoredDD214Text = () => {
+  try {
+    const history = getServiceHistory();
+    if (_isEmptyDD214Value(history.dd214Data?.extractedText)) return false;
+    history.dd214Data = { ...history.dd214Data, extractedText: "" };
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error removing stored DD214 text:", error);
+    return false;
+  }
+};
+
 export const saveDD214Data = (dd214Data) => {
   try {
     const history = getServiceHistory();
-    history.dd214Data = {
-      ..._dd214PersonalFields(dd214Data),
-      ..._dd214ServiceFields(dd214Data),
-      ..._dd214DateFields(dd214Data),
-      ..._dd214BenefitsFields(dd214Data),
-      ..._dd214SeparationFields(dd214Data),
-      ..._dd214MiscFields(dd214Data),
-    };
+    history.dd214Data = _keepSavedWhereEmpty(
+      {
+        ..._dd214PersonalFields(dd214Data),
+        ..._dd214ServiceFields(dd214Data),
+        ..._dd214DateFields(dd214Data),
+        ..._dd214BenefitsFields(dd214Data),
+        ..._dd214SeparationFields(dd214Data),
+        ..._dd214MiscFields(dd214Data),
+      },
+      history.dd214Data,
+      dd214Data,
+    );
+    history.dd214Data.extractedText = "";
     return saveServiceHistory(history);
   } catch (error) {
     console.error("Error saving DD214 data:", error);
@@ -4755,6 +4860,8 @@ export default {
   getServicePeriods,
   getUnmatchedServiceRecords,
   upsertServicePeriod,
+  addImportedServicePeriod,
+  fillEmptyServicePeriodFields,
   addServicePeriod,
   updateServicePeriod,
   removeServicePeriod,

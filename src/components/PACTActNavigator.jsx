@@ -6,10 +6,11 @@
  * HARD-CODED presumptive condition logic tree
  * NO AI - Pure rule-based matching for accuracy
  *
- * Covers:
- * - Vietnam/Agent Orange Era (1962-1975)
- * - Gulf War Era (1990-present)
- * - Post-9/11 / Burn Pits (2001-present)
+ * Covers Agent Orange, Gulf War, burn pit, radiation and Camp Lejeune
+ * exposures. Locations and date windows come from src/data/pactActData.json,
+ * the same file the PACT Act Indicator reads, and the veteran's service
+ * dates are compared with the window before a condition is called
+ * presumptive.
  *
  * The PACT Act (Promise to Address Comprehensive Toxics Act of 2022)
  * is the largest expansion of VA healthcare and benefits in 30 years.
@@ -22,10 +23,21 @@ import BuyMeCoffee from "./BuyMeCoffee";
 import ReportBugLink from "./ReportBugLink";
 import { getMyRatings } from "../utils/veteranProfile";
 import { isConditionAlreadyRated } from "../utils/secondaryClaimsEngine";
+import {
+  checkServiceDates,
+  formatWindow,
+  getExposureConditions,
+  getExposureLocations,
+  getOtherConditionsNote,
+  getExposureStatute,
+  getMinimumService,
+  windowForCondition,
+} from "../utils/pactActWindows";
 
 /**
- * COMPREHENSIVE PACT ACT DATA
- * Based on 38 CFR and PACT Act of 2022
+ * PACT ACT DATA
+ * Each exposure's conditions, locations and date windows all come from
+ * src/data/pactActData.json.
  */
 const PACT_ACT_DATA = {
   // AGENT ORANGE / HERBICIDE EXPOSURE
@@ -34,91 +46,8 @@ const PACT_ACT_DATA = {
     icon: "🌿",
     description:
       "Veterans exposed to Agent Orange or other tactical herbicides during military service",
-    locations: [
-      {
-        name: "Vietnam",
-        dates: "1962-1975",
-        description:
-          "Republic of Vietnam, including waters offshore and airspace",
-      },
-      {
-        name: "Korean DMZ",
-        dates: "1968-1971",
-        description: "Demilitarized Zone in Korea",
-      },
-      {
-        name: "Thailand (U.S. Military Bases)",
-        dates: "1962-1975",
-        description:
-          "Royal Thai Air Force Bases: U-Tapao, Korat, Nakhon Phanom, Udorn, Takhli, Don Muang",
-      },
-      {
-        name: "Laos",
-        dates: "1965-1975",
-        description: "Secret War operations",
-      },
-      {
-        name: "Cambodia",
-        dates: "1969-1975",
-        description: "Border operations and incursions",
-      },
-      {
-        name: "Guam",
-        dates: "1962-1975",
-        description: "Andersen Air Force Base (storing/testing)",
-      },
-      {
-        name: "American Samoa",
-        dates: "1962-1975",
-        description: "Testing and storage areas",
-      },
-      {
-        name: "Johnston Atoll",
-        dates: "1972-1977",
-        description: "Herbicide destruction operations",
-      },
-    ],
-    conditions: [
-      { name: "AL Amyloidosis", presumptive: true },
-      { name: "Bladder Cancer", presumptive: true, pactAdded: true },
-      { name: "Chronic B-cell Leukemias", presumptive: true },
-      {
-        name: "Chloracne",
-        presumptive: true,
-        notes: "Must manifest within 1 year of exposure",
-      },
-      { name: "Diabetes Mellitus Type 2", presumptive: true },
-      {
-        name: "High Blood Pressure (Hypertension)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Hodgkin's Disease", presumptive: true },
-      { name: "Hypothyroidism", presumptive: true, pactAdded: true },
-      { name: "Ischemic Heart Disease", presumptive: true },
-      {
-        name: "Monoclonal Gammopathy of Undetermined Significance (MGUS)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Non-Hodgkin's Lymphoma", presumptive: true },
-      { name: "Parkinson's Disease", presumptive: true },
-      { name: "Parkinsonism", presumptive: true, pactAdded: true },
-      { name: "Peripheral Neuropathy (Early Onset)", presumptive: true },
-      {
-        name: "Porphyria Cutanea Tarda",
-        presumptive: true,
-        notes: "Must manifest within 1 year of exposure",
-      },
-      { name: "Prostate Cancer", presumptive: true },
-      {
-        name: "Respiratory Cancers",
-        presumptive: true,
-        notes: "Lung, bronchus, larynx, trachea",
-      },
-      { name: "Soft Tissue Sarcomas", presumptive: true },
-    ],
+    locations: getExposureLocations("agentOrange"),
+    conditions: getExposureConditions("agentOrange"),
   },
 
   // GULF WAR PRESUMPTIVES
@@ -127,88 +56,8 @@ const PACT_ACT_DATA = {
     icon: "🏜️",
     description:
       "Veterans who served in Southwest Asia during the Gulf War era",
-    locations: [
-      {
-        name: "Iraq",
-        dates: "1990-present",
-        description: "All areas including airspace",
-      },
-      {
-        name: "Kuwait",
-        dates: "1990-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Saudi Arabia",
-        dates: "1990-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Bahrain",
-        dates: "1990-present",
-        description: "Including waters and airspace",
-      },
-      {
-        name: "Qatar",
-        dates: "1990-present",
-        description: "Including airspace",
-      },
-      {
-        name: "United Arab Emirates",
-        dates: "1990-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Oman",
-        dates: "1990-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Persian Gulf",
-        dates: "1990-present",
-        description: "Waters of the Persian Gulf",
-      },
-      {
-        name: "Gulf of Aden",
-        dates: "1990-present",
-        description: "Waters of the Gulf of Aden",
-      },
-      {
-        name: "Gulf of Oman",
-        dates: "1990-present",
-        description: "Waters of the Gulf of Oman",
-      },
-      {
-        name: "Red Sea",
-        dates: "1990-present",
-        description: "Waters of the Red Sea",
-      },
-      {
-        name: "Arabian Sea",
-        dates: "1990-present",
-        description: "Waters of the Arabian Sea",
-      },
-    ],
-    conditions: [
-      { name: "Chronic Fatigue Syndrome", presumptive: true },
-      { name: "Fibromyalgia", presumptive: true },
-      {
-        name: "Functional Gastrointestinal Disorders",
-        presumptive: true,
-        notes: "IBS, functional dyspepsia, etc.",
-      },
-      {
-        name: "Undiagnosed Illnesses",
-        presumptive: true,
-        notes: "Medically unexplained chronic multi-symptom illness",
-      },
-      {
-        name: "Infectious Diseases",
-        presumptive: true,
-        notes:
-          "Including brucellosis, malaria, leishmaniasis, tuberculosis, West Nile virus, and others acquired in Southwest Asia",
-      },
-    ],
+    locations: getExposureLocations("gulfWar"),
+    conditions: getExposureConditions("gulfWar"),
   },
 
   // BURN PIT / POST-9/11 PRESUMPTIVES (PACT ACT MAIN FOCUS)
@@ -217,116 +66,8 @@ const PACT_ACT_DATA = {
     icon: "🔥",
     description:
       "Veterans exposed to burn pits or other toxic exposures post-9/11",
-    locations: [
-      {
-        name: "Afghanistan",
-        dates: "2001-present",
-        description: "All areas including airspace",
-      },
-      {
-        name: "Iraq",
-        dates: "2003-present",
-        description: "All areas including airspace",
-      },
-      {
-        name: "Syria",
-        dates: "2014-present",
-        description: "All areas including airspace",
-      },
-      {
-        name: "Jordan",
-        dates: "2001-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Egypt",
-        dates: "2001-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Lebanon",
-        dates: "2001-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Yemen",
-        dates: "2001-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Djibouti",
-        dates: "2001-present",
-        description: "Including Camp Lemonnier",
-      },
-      {
-        name: "Uzbekistan",
-        dates: "2001-2005",
-        description: "Karshi-Khanabad (K2) Air Base",
-      },
-      {
-        name: "Somalia",
-        dates: "2001-present",
-        description: "Including airspace",
-      },
-      {
-        name: "Other Southwest Asia",
-        dates: "2001-present",
-        description: "Various operations",
-      },
-    ],
-    conditions: [
-      // Respiratory Conditions - PACT Act Added
-      {
-        name: "Asthma (diagnosed during or after service)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Rhinitis", presumptive: true, pactAdded: true },
-      { name: "Sinusitis", presumptive: true, pactAdded: true },
-      {
-        name: "Constrictive Bronchiolitis",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Interstitial Lung Disease", presumptive: true, pactAdded: true },
-      { name: "Pleuritis", presumptive: true, pactAdded: true },
-      { name: "Pulmonary Fibrosis", presumptive: true, pactAdded: true },
-      { name: "Sarcoidosis", presumptive: true, pactAdded: true },
-      {
-        name: "Chronic Obstructive Pulmonary Disease (COPD)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Bronchiectasis", presumptive: true, pactAdded: true },
-      { name: "Chronic Rhinosinusitis", presumptive: true, pactAdded: true },
-      { name: "Granulomatous Disease", presumptive: true, pactAdded: true },
-
-      // Cancers - PACT Act Added
-      { name: "Head Cancer (of any type)", presumptive: true, pactAdded: true },
-      { name: "Neck Cancer (of any type)", presumptive: true, pactAdded: true },
-      { name: "Respiratory Cancer", presumptive: true, pactAdded: true },
-      {
-        name: "Gastrointestinal Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      {
-        name: "Reproductive Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Lymphoma (of any type)", presumptive: true, pactAdded: true },
-      {
-        name: "Lymphomatic Cancer (of any type)",
-        presumptive: true,
-        pactAdded: true,
-      },
-      { name: "Kidney Cancer", presumptive: true, pactAdded: true },
-      { name: "Brain Cancer", presumptive: true, pactAdded: true },
-      { name: "Melanoma", presumptive: true, pactAdded: true },
-      { name: "Pancreatic Cancer", presumptive: true, pactAdded: true },
-      { name: "Glioblastoma", presumptive: true, pactAdded: true },
-    ],
+    locations: getExposureLocations("burnPit"),
+    conditions: getExposureConditions("burnPit"),
   },
 
   // RADIATION EXPOSURE
@@ -335,48 +76,8 @@ const PACT_ACT_DATA = {
     icon: "☢️",
     description:
       "Veterans exposed to ionizing radiation during military service",
-    locations: [
-      {
-        name: "Hiroshima/Nagasaki",
-        dates: "1945-1946",
-        description: "Occupation of Japan after WWII",
-      },
-      {
-        name: "Nevada Test Site",
-        dates: "1945-1962",
-        description: "Atmospheric nuclear testing",
-      },
-      {
-        name: "Pacific Proving Grounds",
-        dates: "1946-1958",
-        description: "Marshall Islands testing",
-      },
-      {
-        name: "Enewetak Atoll",
-        dates: "1977-1980",
-        description: "Cleanup operations",
-      },
-      {
-        name: "Various Nuclear Facilities",
-        dates: "1942-present",
-        description:
-          "Certain DOE facilities, longshore workers loading nuclear materials",
-      },
-    ],
-    conditions: [
-      {
-        name: "All Cancers",
-        presumptive: true,
-        notes: "All forms of cancer for radiation-exposed veterans",
-      },
-      { name: "Leukemia", presumptive: true },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Lymphomas", presumptive: true },
-      { name: "Primary Liver Cancer", presumptive: true },
-      { name: "Thyroid Cancer", presumptive: true },
-      { name: "Bone Cancer", presumptive: true },
-      { name: "Breast Cancer", presumptive: true },
-    ],
+    locations: getExposureLocations("radiation"),
+    conditions: getExposureConditions("radiation"),
   },
 
   // CAMP LEJEUNE WATER CONTAMINATION
@@ -385,32 +86,8 @@ const PACT_ACT_DATA = {
     icon: "💧",
     description:
       "Veterans and family members exposed to contaminated water at Camp Lejeune",
-    locations: [
-      {
-        name: "Camp Lejeune, NC",
-        dates: "1953-1987",
-        description:
-          "Must have resided or worked at Camp Lejeune for at least 30 cumulative days",
-      },
-      {
-        name: "MCAS New River, NC",
-        dates: "1953-1987",
-        description: "Adjacent Marine Corps Air Station",
-      },
-    ],
-    conditions: [
-      { name: "Adult Leukemia", presumptive: true },
-      {
-        name: "Aplastic Anemia and Other Myelodysplastic Syndromes",
-        presumptive: true,
-      },
-      { name: "Bladder Cancer", presumptive: true },
-      { name: "Kidney Cancer", presumptive: true },
-      { name: "Liver Cancer", presumptive: true },
-      { name: "Multiple Myeloma", presumptive: true },
-      { name: "Non-Hodgkin's Lymphoma", presumptive: true },
-      { name: "Parkinson's Disease", presumptive: true },
-    ],
+    locations: getExposureLocations("campLejeune"),
+    conditions: getExposureConditions("campLejeune"),
   },
 };
 
@@ -546,8 +223,8 @@ function renderLocationSelection({
                   : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600"
               }`}
             >
-              <div className="flex justify-between items-start">
-                <div>
+              <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-start">
+                <div className="min-w-0">
                   <p className="font-semibold text-gray-800 dark:text-gray-100">
                     {loc.name}
                   </p>
@@ -555,8 +232,8 @@ function renderLocationSelection({
                     {loc.description}
                   </p>
                 </div>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded">
-                  {loc.dates}
+                <span className="self-start px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded sm:shrink-0 sm:text-right">
+                  {formatWindow(loc)}
                 </span>
               </div>
             </button>
@@ -594,11 +271,18 @@ function getFilteredConditions(selectedExposure, searchQuery) {
 function renderServiceDatesSection({ serviceDates, setServiceDates }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4">
-      <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-3">
-        When did you serve there? (Optional)
+      <h4 className="font-semibold text-gray-800 dark:text-gray-100 mb-1">
+        When did you serve there?
       </h4>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+        Enter your dates so they can be checked against VA&apos;s dates. If you
+        leave them blank, they are not checked. If you served there more than
+        once, enter the whole span, from your first arrival to your last
+        departure. Any overlap with VA&apos;s dates counts here, and VA checks
+        the exact days in your records.
+      </p>
       <div className="flex gap-4">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">
             From
@@ -612,10 +296,10 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
                 start: e.target.value,
               }))
             }
-            className="w-full p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+            className="w-full min-w-0 p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
           />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
           <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">
             To
@@ -626,12 +310,35 @@ function renderServiceDatesSection({ serviceDates, setServiceDates }) {
             onChange={(e) =>
               setServiceDates((prev) => ({ ...prev, end: e.target.value }))
             }
-            className="w-full p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
+            className="w-full min-w-0 p-2 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
           />
         </div>
       </div>
     </div>
   );
+}
+
+/**
+ * Small badge naming the law that added a condition. Only the 2022 PACT Act
+ * additions say "PACT Act"; a condition another law added names that law.
+ */
+function lawBadge(cond, { prefix = "" } = {}) {
+  if (cond.pactAdded) {
+    return (
+      <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded font-medium">
+        {prefix}PACT Act
+      </span>
+    );
+  }
+  const publicLaw = /Public Law \d+-\d+/.exec(cond.addedBy || "")?.[0];
+  if (publicLaw) {
+    return (
+      <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded font-medium">
+        Added by {publicLaw}
+      </span>
+    );
+  }
+  return null;
 }
 
 /**
@@ -643,6 +350,7 @@ function renderConditionsListSection({
   filteredConditions,
   selectedConditions,
   toggleCondition,
+  otherConditionsNote,
 }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
@@ -657,6 +365,11 @@ function renderConditionsListSection({
           placeholder="Search conditions..."
           className="w-full p-3 border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
         />
+        {otherConditionsNote && (
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-3">
+            {otherConditionsNote}
+          </p>
+        )}
       </div>
 
       <div className="max-h-96 overflow-y-auto p-4 space-y-2">
@@ -693,11 +406,7 @@ function renderConditionsListSection({
                 >
                   {cond.presumptive ? "✓ Presumptive" : "Not Presumptive"}
                 </span>
-                {cond.pactAdded && (
-                  <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded">
-                    🆕 PACT Act
-                  </span>
-                )}
+                {lawBadge(cond, { prefix: "🆕 " })}
               </div>
             </div>
           </button>
@@ -753,7 +462,7 @@ function renderSelectedExposureInfo({
             {exposure.name}
           </p>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            📍 {selectedLocation} • {locationData?.dates}
+            📍 {selectedLocation} • {formatWindow(locationData)}
           </p>
         </div>
       </div>
@@ -802,6 +511,7 @@ function renderConditionSelection({
         filteredConditions,
         selectedConditions,
         toggleCondition,
+        otherConditionsNote: getOtherConditionsNote(selectedExposure),
       })}
 
       {/* Selected Summary */}
@@ -840,39 +550,109 @@ function renderConditionSelection({
   );
 }
 
+// The PACT Act is named only when it added the conditions found.
+function pactCredit(pactAdded, found) {
+  if (pactAdded === 0) return "";
+  return pactAdded === found
+    ? " under the PACT Act"
+    : ". The PACT Act added some of these conditions";
+}
+
+/**
+ * Headline, subtitle and colour for the results banner. A condition is only
+ * called "found" when the veteran's dates were checked and overlap VA's.
+ */
+function getBannerContent(results) {
+  const { presumptiveCount, dateCheck } = results;
+  const presumptive = results.conditions.filter((c) => c.presumptive);
+  const pactAdded = presumptive.filter((c) => c.pactAdded).length;
+  const suffix = presumptiveCount > 1 ? "s" : "";
+  if (dateCheck.status === "outside") {
+    return {
+      tone: "amber",
+      icon: "⚠️",
+      headline: "No Presumptive Conditions Found for Your Dates",
+      detail:
+        "Your service dates are outside VA's dates for this location. You may still qualify on a direct connection basis",
+    };
+  }
+  if (presumptiveCount === 0) {
+    return {
+      tone: "amber",
+      icon: "⚠️",
+      headline: "No Presumptive Conditions Found",
+      detail: "You may still qualify on a direct connection basis",
+    };
+  }
+  if (dateCheck.status === "inside") {
+    return {
+      tone: "green",
+      icon: "✅",
+      headline: `${presumptiveCount} Presumptive Condition${suffix} Found!`,
+      detail: `Your service dates overlap VA's dates. You may qualify for expedited service connection${pactCredit(pactAdded, presumptive.length)}`,
+    };
+  }
+  return {
+    tone: "blue",
+    icon: "ℹ️",
+    headline: `${presumptiveCount} Condition${suffix} on VA's Presumptive List`,
+    detail:
+      "These are presumptive only if your service falls inside VA's dates. See the dates check below",
+  };
+}
+
+const BANNER_TONES = {
+  green: "bg-gradient-to-r from-green-700 to-emerald-800",
+  amber: "bg-gradient-to-r from-amber-700 to-orange-700",
+  blue: "bg-gradient-to-r from-blue-700 to-indigo-700",
+};
+
 /**
  * Render Step 4 section: Status banner
  */
 function renderResultsBanner({ results }) {
-  const conditionCountSuffix = results.presumptiveCount > 1 ? "s" : "";
-  const headline =
-    results.presumptiveCount > 0
-      ? `${results.presumptiveCount} Presumptive Condition${conditionCountSuffix} Found!`
-      : "No Presumptive Conditions Found";
+  const banner = getBannerContent(results);
 
   return (
     <div
-      className={`rounded-xl p-6 text-white shadow-lg ${
-        results.presumptiveCount > 0
-          ? "bg-gradient-to-r from-green-500 to-emerald-600"
-          : "bg-gradient-to-r from-amber-500 to-orange-500"
-      }`}
+      className={`rounded-xl p-6 text-white shadow-lg ${BANNER_TONES[banner.tone]}`}
     >
       <div className="flex items-center gap-4">
         <div className="bg-white/20 rounded-full p-3">
-          <span className="text-4xl">
-            {results.presumptiveCount > 0 ? "✅" : "⚠️"}
-          </span>
+          <span className="text-4xl">{banner.icon}</span>
         </div>
         <div>
-          <h3 className="text-2xl font-bold">{headline}</h3>
-          <p className="text-white/90">
-            {results.presumptiveCount > 0
-              ? "You may qualify for expedited service connection under the PACT Act"
-              : "You may still qualify on a direct connection basis"}
-          </p>
+          <h3 className="text-2xl font-bold">{banner.headline}</h3>
+          <p className="text-white">{banner.detail}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+const DATE_CHECK_TONES = {
+  inside:
+    "bg-green-50 dark:bg-green-900/30 border-green-500 text-green-800 dark:text-green-200",
+  outside:
+    "bg-amber-50 dark:bg-amber-900/30 border-amber-500 text-amber-800 dark:text-amber-200",
+  other:
+    "bg-blue-50 dark:bg-blue-900/30 border-blue-500 text-blue-800 dark:text-blue-200",
+};
+
+/**
+ * Render Step 4 section: what the dates check found, in plain words
+ */
+function renderServiceDatesCheck({ results }) {
+  const { status, message } = results.dateCheck;
+  const tone = DATE_CHECK_TONES[status] || DATE_CHECK_TONES.other;
+
+  return (
+    <div
+      role="status"
+      className={`border-l-4 p-4 rounded-r-lg text-sm ${tone}`}
+    >
+      <h4 className="font-bold mb-1">Service dates check</h4>
+      <p>{message}</p>
     </div>
   );
 }
@@ -909,6 +689,16 @@ function renderExposureProfileSummary({ results }) {
             {results.locationDates}
           </p>
         </div>
+        {results.minimumService && (
+          <div>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Minimum Service
+            </p>
+            <p className="font-medium text-gray-800 dark:text-gray-100">
+              {results.minimumService}
+            </p>
+          </div>
+        )}
         {results.serviceDates.start && (
           <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -931,6 +721,7 @@ function renderExposureProfileSummary({ results }) {
 function renderPresumptiveConditionsSection({
   presumptiveConditions,
   alreadyRatedNames,
+  presumeNote,
 }) {
   return (
     <div className="bg-green-50 dark:bg-green-900/30 rounded-xl shadow-lg overflow-hidden">
@@ -939,8 +730,7 @@ function renderPresumptiveConditionsSection({
           ✅ Presumptive Conditions ({presumptiveConditions.length})
         </h4>
         <p className="text-sm text-green-600 dark:text-green-400">
-          VA will presume these are related to your service - no nexus letter
-          required!
+          {presumeNote}
         </p>
       </div>
       <div className="divide-y divide-green-200 dark:divide-green-700">
@@ -962,11 +752,7 @@ function renderPresumptiveConditionsSection({
                   </p>
                 )}
               </div>
-              {cond.pactAdded && (
-                <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs rounded font-medium">
-                  🆕 PACT Act Added
-                </span>
-              )}
+              {lawBadge(cond, { prefix: "🆕 " })}
             </div>
           </div>
         ))}
@@ -981,12 +767,17 @@ function renderPresumptiveConditionsSection({
 function renderNonPresumptiveConditionsSection({
   nonPresumptiveConditions,
   alreadyRatedNames,
+  outsideDates,
 }) {
   return (
     <div className="bg-amber-50 dark:bg-amber-900/30 rounded-xl shadow-lg overflow-hidden">
       <div className="p-4 bg-amber-100 dark:bg-amber-900/50 border-b border-amber-200 dark:border-amber-700">
         <h4 className="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2">
-          ⚠️ Not Currently Presumptive ({nonPresumptiveConditions.length})
+          ⚠️{" "}
+          {outsideDates
+            ? "Not Presumptive for Your Dates"
+            : "Not Currently Presumptive"}{" "}
+          ({nonPresumptiveConditions.length})
         </h4>
         <p className="text-sm text-amber-600 dark:text-amber-400">
           You can still claim these conditions but will need medical
@@ -1004,6 +795,11 @@ function renderNonPresumptiveConditionsSection({
                 </span>
               )}
             </p>
+            {cond.notes && (
+              <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+                {cond.notes}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -1071,13 +867,14 @@ function renderNextStepsSection({ presumptiveConditions }) {
 /**
  * Render Step 4 section: Legal references
  */
-function renderLegalReferencesSection() {
+function renderLegalReferencesSection({ authority }) {
   return (
     <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
       <h4 className="font-bold text-gray-800 dark:text-gray-100 mb-2">
         📚 Legal References
       </h4>
       <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+        {authority && <li>• {authority}</li>}
         <li>• PACT Act of 2022 (Public Law 117-168)</li>
         <li>• 38 CFR § 3.309 - Presumptive service connection</li>
         <li>• 38 CFR § 3.317 - Gulf War presumptives</li>
@@ -1112,7 +909,9 @@ function renderResults({ results, onReset }) {
   const nonPresumptiveConditions = results.conditions.filter(
     (c) => !c.presumptive,
   );
-  const pactAddedConditions = results.conditions.filter((c) => c.pactAdded);
+  const pactAddedConditions = results.conditions.filter(
+    (c) => c.presumptive && c.pactAdded,
+  );
 
   // Cross-tool awareness: flag conditions the veteran already has rated
   // (e.g. rhinitis) so this doesn't read as a brand-new opportunity.
@@ -1127,20 +926,28 @@ function renderResults({ results, onReset }) {
     <div className="max-w-3xl mx-auto space-y-6">
       {renderResultsBanner({ results })}
       {renderExposureProfileSummary({ results })}
+      {renderServiceDatesCheck({ results })}
       {presumptiveConditions.length > 0 &&
         renderPresumptiveConditionsSection({
           presumptiveConditions,
           alreadyRatedNames,
+          presumeNote: results.dateCheck.presumeNote,
         })}
       {nonPresumptiveConditions.length > 0 &&
         renderNonPresumptiveConditionsSection({
           nonPresumptiveConditions,
           alreadyRatedNames,
+          outsideDates: results.dateCheck.status === "outside",
         })}
+      {results.otherConditionsNote && (
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          {results.otherConditionsNote}
+        </p>
+      )}
       {pactAddedConditions.length > 0 &&
         renderPactActInfoSection({ pactAddedConditions })}
       {renderNextStepsSection({ presumptiveConditions })}
-      {renderLegalReferencesSection()}
+      {renderLegalReferencesSection({ authority: results.authority })}
       {renderStartOverButton({ onReset })}
     </div>
   );
@@ -1151,7 +958,7 @@ function renderResults({ results, onReset }) {
  */
 function renderModalHeader({ onClose, onReportBug }) {
   return (
-    <div className="flex-shrink-0 bg-gradient-to-r from-amber-600 to-orange-600 p-4 shadow-lg rounded-t-xl">
+    <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 to-orange-700 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
         close={
           <button
@@ -1184,13 +991,11 @@ function renderModalHeader({ onClose, onReportBug }) {
               className="text-xl font-bold text-white"
             >
               PACT Act Navigator{" "}
-              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
+              <span className="px-1.5 py-0.5 bg-amber-900 text-white text-[10px] font-bold rounded align-middle">
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-amber-100">
-              Presumptive Condition Checker
-            </p>
+            <p className="text-sm text-white">Presumptive Condition Checker</p>
           </div>
         </div>
         {onReportBug && (
@@ -1278,6 +1083,43 @@ function renderSupportCta() {
 }
 
 /**
+ * A condition can have its own dates at a place (infectious diseases in
+ * Afghanistan). Work them out for that condition only, so a date that
+ * qualifies for the exposure is never shown as outside for the others.
+ */
+function checkConditionDates(condData, locationData, serviceDates, dateCheck) {
+  if (!condData?.windowKey) return { check: dateCheck, note: null };
+  const conditionLocation = windowForCondition(
+    locationData,
+    condData.windowKey,
+  );
+  if (conditionLocation === null) {
+    return {
+      check: { status: "outside" },
+      note: `${locationData.name} is not on VA's list for ${condData.name}, so it is not presumptive here. You can still claim it with medical evidence linking it to service`,
+    };
+  }
+  if (conditionLocation === locationData) {
+    return { check: dateCheck, note: null };
+  }
+  const check = checkServiceDates(conditionLocation, serviceDates);
+  const window = formatWindow(conditionLocation).replace(
+    /^On or after/,
+    "on or after",
+  );
+  if (check.status === "outside") {
+    return {
+      check,
+      note: `For ${condData.name}, VA's dates for ${locationData.name} are ${window}, and your dates are outside them, so it is not presumptive for these dates. You can still claim it with medical evidence linking it to service`,
+    };
+  }
+  return {
+    check,
+    note: `For ${condData.name}, VA's dates for ${locationData.name} are ${window}`,
+  };
+}
+
+/**
  * Compute presumptive-status analysis results for the current selections
  */
 function computeAnalysisResults({
@@ -1291,21 +1133,39 @@ function computeAnalysisResults({
     (l) => l.name === selectedLocation,
   );
 
+  const dateCheck = checkServiceDates(locationData, serviceDates);
+
   const conditionResults = selectedConditions.map((condName) => {
     const condData = exposure.conditions.find((c) => c.name === condName);
+    const { check, note } = checkConditionDates(
+      condData,
+      locationData,
+      serviceDates,
+      dateCheck,
+    );
     return {
       name: condName,
-      presumptive: condData?.presumptive || false,
+      presumptive:
+        check.status !== "outside" && (condData?.presumptive || false),
       pactAdded: condData?.pactAdded || false,
-      notes: condData?.notes || null,
+      addedBy: condData?.addedBy || null,
+      notes:
+        [condData?.notes, note]
+          .filter(Boolean)
+          .join(". ")
+          .replace(/\.\./g, ".") || null,
     };
   });
 
   return {
     exposure: exposure.name,
     location: selectedLocation,
-    locationDates: locationData?.dates,
+    locationDates: formatWindow(locationData),
     locationDescription: locationData?.description,
+    minimumService: getMinimumService(selectedExposure),
+    authority: getExposureStatute(selectedExposure),
+    otherConditionsNote: getOtherConditionsNote(selectedExposure),
+    dateCheck,
     serviceDates,
     conditions: conditionResults,
     presumptiveCount: conditionResults.filter((c) => c.presumptive).length,

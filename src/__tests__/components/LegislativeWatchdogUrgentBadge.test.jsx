@@ -10,7 +10,27 @@ import LegislativeWatchdog from "../../components/LegislativeWatchdog";
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) })),
+    vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        generatedAt: new Date().toISOString(),
+        alerts: [
+          {
+            id: "2099-00001",
+            title: "A made-up urgent rule",
+            type: "final_rule",
+            status: "active",
+            publicationDate: "2026-12-01",
+            commentDeadline: null,
+            summary: "A made-up summary.",
+            link: "https://www.federalregister.gov/d/2099-00001",
+            source: "Federal Register",
+            urgency: "high",
+          },
+        ],
+      }),
+    })),
   );
 });
 
