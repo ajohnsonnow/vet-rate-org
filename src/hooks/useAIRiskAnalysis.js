@@ -17,6 +17,7 @@ import {
 } from "../utils/unifiedAIService";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { getVeteranAIContext } from "../utils/veteranContextProvider";
+import { stopForDanger } from "../utils/crisisWatch";
 
 function buildRiskAnalysisPrompt({
   contextBlock,
@@ -75,6 +76,9 @@ function extractJSONBlock(textStr) {
   return textStr.slice(firstBrace, lastBrace + 1);
 }
 
+const isInDanger = (...typed) =>
+  stopForDanger(typed.join("\n\n"), "risk-assessment");
+
 export function useAIRiskAnalysis({
   currentRating,
   ratingDate,
@@ -100,6 +104,10 @@ export function useAIRiskAnalysis({
    * Generate AI risk analysis
    */
   const generateAIRiskAnalysis = async () => {
+    if (isInDanger(currentConditions, proposedClaim)) {
+      setAIError(null);
+      return;
+    }
     if (!isAnyAIAvailable()) {
       setAIError(
         "AI is not available. Please configure your API key in settings.",

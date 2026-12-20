@@ -31,6 +31,8 @@ import {
   getFileTypeLabel,
   getAcceptString,
 } from "../utils/documentAnalyzer";
+import { stopForDanger } from "../utils/crisisWatch";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 // Icons
 const ChartIcon = () => (
@@ -1415,6 +1417,13 @@ async function _runStrategyAnalysis({
   setIsAnalyzing,
   setResults,
 }) {
+  if (additionalContextIsDocument) {
+    scanDocumentForCrisis(additionalContext);
+  } else if (stopForDanger(additionalContext, "pathfinder")) {
+    setError(null);
+    return;
+  }
+
   const validRatings = ratings.filter((r) => r.condition.trim());
 
   if (validRatings.length === 0) {

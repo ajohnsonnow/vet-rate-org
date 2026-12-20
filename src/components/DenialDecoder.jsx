@@ -43,6 +43,7 @@ import {
   saveAnalysisResults,
   PACKET_DOC_TYPES,
 } from "../utils/veteranContextProvider";
+import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
 
 // AI System Prompt for analyzing denial letters
 const DENIAL_ANALYSIS_PROMPT = `You are a VA claims expert helping veterans understand their denial letters.
@@ -188,6 +189,8 @@ async function analyzeWithAI(text, ctx) {
     setOffDeviceNotice,
     onOpenAISettings,
   } = ctx;
+
+  scanDocumentForCrisis(text);
 
   // Check if AI is available
   if (!isAnyAIAvailable()) {

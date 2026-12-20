@@ -11,6 +11,8 @@ import VoiceInputButton from "./VoiceInput";
 import { getVeteranProfile, getMyRatings } from "../utils/veteranProfile";
 import { calculateVARating } from "../utils/vaCalculator";
 import BilateralIssuesSummary from "./BilateralIssuesSummary";
+import CrisisCard from "./CrisisCard";
+import { checkTypedText } from "../utils/crisisWatch";
 
 /**
  * StateBenefitHunter Component
@@ -580,6 +582,7 @@ const AIAdvisorSection = ({
   onConsult,
   isAIThinking,
   aiAdvice,
+  crisisLevel,
   showAISettings,
   setShowAISettings,
 }) => (
@@ -625,6 +628,7 @@ const AIAdvisorSection = ({
         onConsult={onConsult}
       />
 
+      {crisisLevel && <CrisisCard />}
       <AIAdviceCard aiAdvice={aiAdvice} />
     </div>
   </div>
@@ -943,7 +947,10 @@ const fetchAIAdvice = async (aiQuestion, selectedState, selectedRating) => {
   // ADR-009: "context" - the veteran's own question + state/rating
   // selections, never a document upload.
   const response = await Promise.race([
-    generateAI(prompt, { dataClass: AI_DATA_CLASS.CONTEXT }),
+    generateAI(prompt, {
+      dataClass: AI_DATA_CLASS.CONTEXT,
+      skipCrisisCheck: true, // consultAI checked the question
+    }),
     timeoutPromise,
   ]);
 
@@ -962,8 +969,17 @@ const consultAI = async ({
   setIsAIThinking,
   setAIAdvice,
   setError,
+  setCrisisLevel,
 }) => {
   if (!aiQuestion.trim()) return;
+
+  const level = checkTypedText(aiQuestion, "state-benefits");
+  setCrisisLevel(level);
+  if (level === "page") {
+    setError(null);
+    setAIAdvice(null);
+    return;
+  }
 
   if (!isAIAvailable()) {
     setError(
@@ -1045,6 +1061,7 @@ const StateBenefitHunter = ({ onClose, onReportBug }) => {
   const [aiQuestion, setAIQuestion] = useState("");
   const [aiAdvice, setAIAdvice] = useState(null);
   const [isAIThinking, setIsAIThinking] = useState(false);
+  const [crisisLevel, setCrisisLevel] = useState(null);
 
   const handleSearch = () =>
     searchForBenefits({
@@ -1063,6 +1080,7 @@ const StateBenefitHunter = ({ onClose, onReportBug }) => {
       setIsAIThinking,
       setAIAdvice,
       setError,
+      setCrisisLevel,
     });
 
   return (
@@ -1100,6 +1118,7 @@ const StateBenefitHunter = ({ onClose, onReportBug }) => {
           onConsult={handleAIConsultation}
           isAIThinking={isAIThinking}
           aiAdvice={aiAdvice}
+          crisisLevel={crisisLevel}
           showAISettings={showAISettings}
           setShowAISettings={setShowAISettings}
         />
