@@ -1,6 +1,6 @@
 # Vet-Rate.org - VA Disability Claims Command Center
 
-A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data fully validated against the eCFR.
+A comprehensive, production-ready web application for veterans to research VA disability ratings, discover secondary conditions, practice C&P exams, and build evidence packets. Features official 38 CFR Parts 3 & 4 data from the eCFR.
 
 **🌐 Live Site:** [https://vet-rate.org](https://vet-rate.org)
 
@@ -256,12 +256,12 @@ Degenerative Disc Disease, Radiculopathy, Migraines
 
 ## 📚 Data Sources
 
-Our comprehensive knowledge base has been **fully validated against the official eCFR** (Electronic Code of Federal Regulations):
+The knowledge base comes from the **official eCFR** (Electronic Code of Federal Regulations):
 
-- **38 CFR Part 3 - Verified**: Adjudication rules, eligibility requirements, and claims procedures
-- **38 CFR Part 4 - Verified**: Every diagnostic code, rating percentage, and evaluation criteria
-- **725 VA Disabilities**: Complete coverage of all body systems with validated rating criteria
-- **100% Rating Criteria Validated**: All conditions include detailed percentage breakdowns
+- **38 CFR Part 3**: Source for the adjudication rules, eligibility requirements, and claims procedures
+- **38 CFR Part 4**: Diagnostic codes, rating percentages, and evaluation criteria. One code has no entry: 6037 (pinguecula)
+- **725 VA Disabilities**: Complete coverage of all body systems
+- **Rating Criteria Compared With 38 CFR Part 4**: A test compares every entry's percentages and criteria with the bundled regulation text from July 2026. Some codes show no percentages because VA rates them under another code or from a table
 - **Secondary Conditions Database**: Medically-recognized secondary conditions linked to primary disabilities
 
 **Official Sources:**
@@ -270,7 +270,7 @@ Our comprehensive knowledge base has been **fully validated against the official
 - **eCFR Part 4**: <https://www.ecfr.gov/current/title-38/chapter-I/part-4>
 - **VA Benefits**: <https://www.va.gov/disability/>
 
-_Last validated: January 2026 against eCFR Title 38, Parts 3 & 4_
+_Rating criteria last compared on December 19, 2026 with eCFR Title 38, Part 4. Part 3 was not part of that comparison._
 
 ## 📊 Development Stats
 

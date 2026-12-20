@@ -71,12 +71,12 @@ Vet-Rate.org was built with your privacy as the top priority:
 ## Data Sources
 
 !!! va-info "Official Sources"
-All data in Vet-Rate.org has been **fully validated against the official eCFR** (Electronic Code of Federal Regulations):
+The rating information in Vet-Rate.org comes from the **official eCFR** (Electronic Code of Federal Regulations):
 
     - **38 CFR Part 3** - Adjudication rules, eligibility, and claims procedures
-    - **38 CFR Part 4** - Every diagnostic code, rating percentage, and evaluation criteria
+    - **38 CFR Part 4** - Diagnostic codes, rating percentages, and evaluation criteria (6037, pinguecula, has no entry)
     - **725 VA Disabilities** - Complete coverage of all body systems
-    - **Last Validated:** January 2026
+    - **Rating criteria last compared with Part 4:** December 19, 2026 (regulation text from July 2026)
 
 ---
 
