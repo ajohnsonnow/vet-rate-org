@@ -50,7 +50,7 @@ Not exactly bugs, but welcome:
 
 Click **"🐛 Bug Squasher"** in the website footer.
 
-Bug Squasher is a 3-step wizard: **Classification** → **Description** → **Review & Submit**.
+Bug Squasher is a 3-step wizard: **Classification** → **Description** → **Review & Email**.
 
 ![Bug Squasher's Classification step, with module, diagnostic code, severity, and category fields](../assets/images/screenshots/support/bug-squasher.png)
 _Step 1 asks which module you were using, an optional diagnostic code, severity, and category._
@@ -74,11 +74,11 @@ Pick a <strong>category</strong>
 
 ### Step 2: Description
 
-Describe what happened in your own words (minimum 10 characters). Browser, device, and other technical details are **captured automatically** - you don't need to type your browser version or OS yourself.
+Describe what happened in your own words (minimum 10 characters). Browser, device, and other technical details are **added for you** from the checkboxes on this step (all ticked to start). Untick any you do not want to share; the report says which ones were left out. You don't need to type your browser version or OS yourself.
 
-### Step 3: Review & Submit
+### Step 3: Review & Email
 
-Review the generated report, then submit it.
+Review the subject line and the full text of the report, then click **"Open email"**. Your email app opens with the report ready - press **Send** there to finish. If no email app opens, click **Copy message** and paste it into an email to Anth@StructuredForGrowth.com.
 
 ### Example Description
 
@@ -137,7 +137,7 @@ Before reporting:
 
 <div class="step-container">
 <div class="step">
-<strong>Receive</strong> - We get your report
+<strong>Receive</strong> - Your email reaches us once you press Send
 </div>
 <div class="step">
 <strong>Review</strong> - We try to reproduce the issue

@@ -12,13 +12,13 @@ The easiest way to reach us:
 
 1. Click **"Contact Us"** in the website footer
 2. Fill out the form
-3. Click **"Send Message"**
+3. Click **"Open email"** - your email app opens with the message ready, then press **Send** there
 
 ![Contact Us form with Name, Email, Subject, and Message fields](../assets/images/screenshots/support/contact-us.png)
-_The form opens your default email client with your message pre-filled, addressed to the team._
+_The form opens your email app with your message ready, addressed to the team. Nothing is sent until you press Send there._
 
 !!! info "It Opens Your Email Client"
-"Send Message" doesn't submit to a server - it opens a `mailto:` link in your default email app with your name, email, and message already filled in, so you send it from your own inbox. If you don't have a default email app configured, email directly instead.
+"Open email" doesn't submit to a server - it opens a `mailto:` link in your default email app with your name, email, and message already filled in, and you press **Send** there from your own inbox. If you don't have a default email app configured, use **Copy message** and paste it into an email to Anth@StructuredForGrowth.com.
 
 ### Bug Squasher
 
@@ -26,7 +26,7 @@ For technical issues:
 
 1. Click **"🐛 Bug Squasher"** in the footer
 2. Describe the issue
-3. Submit
+3. Review the report, click **"Open email"**, then press **Send** in your email app
 
 ---
 
@@ -120,7 +120,7 @@ Contact the VA directly:
 
 ### How This Form Handles Your Message
 
-Since "Send Message" opens your own email client rather than submitting to a server, Vet-Rate.org doesn't receive or store anything until you actually send that email - it's a normal email from that point on, subject to your own email provider's retention, not the app's.
+Since "Open email" opens your own email app rather than submitting to a server, Vet-Rate.org doesn't receive or store anything until you press **Send** in that email - it's a normal email from that point on, subject to your own email provider's retention, not the app's.
 
 ### What We Don't Need
 

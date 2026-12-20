@@ -369,7 +369,7 @@ function searchDisabilityData(query, data) {
 
 **Do NOT open public issues for security vulnerabilities.**
 
-Email security concerns to: <security@example.com>
+Email security concerns to: Anth@StructuredForGrowth.com (the same contact as in [SECURITY.md](SECURITY.md))
 
 Include:
 

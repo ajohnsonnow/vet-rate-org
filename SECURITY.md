@@ -18,9 +18,9 @@ We take security issues seriously. If you discover a vulnerability, please repor
 
 ### How to Report
 
-Report it by email, using the contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt) (also served at <https://vet-rate.org/.well-known/security.txt>). The support page at <https://vet-rate.org/support.html> lists the same contact.
+Report it by email to **Anth@StructuredForGrowth.com**, the contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt) (also served at <https://vet-rate.org/.well-known/security.txt>). The support page at <https://vet-rate.org/support.html> lists the same contact.
 
-1. Write to the contact address from `security.txt`.
+1. Write to Anth@StructuredForGrowth.com.
 2. **CRITICAL**: Start the subject with the tag `[SECURITY]`.
 3. Describe the vulnerability and the steps to reproduce it.
 
