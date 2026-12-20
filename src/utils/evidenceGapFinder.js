@@ -359,7 +359,7 @@ function buildGapLegalArguments(potentialViolations, gapCount) {
   if (potentialViolations.length > 0) {
     legalArguments.push({
       argument: "The VA failed to consider all evidence of record.",
-      support: `Per 38 CFR § 3.159(c), the VA must consider all evidence. ${gapCount} documents in the C-File were not mentioned in the decision.`,
+      support: `The decision must rest on all the evidence of record (38 U.S.C. § 5107(b)) and give reasons for rejecting favorable evidence. ${gapCount} documents in the C-File were not mentioned in the decision.`,
       caselaw: "See Gabrielson v. Brown, 7 Vet. App. 36 (1994)",
     });
   }

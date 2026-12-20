@@ -241,7 +241,7 @@ function _qFlareups() {
     question:
       "Do you experience flare-ups that cause additional functional loss?",
     intent:
-      "Flare-ups are critical - the examiner MUST estimate additional ROM loss during flare-ups per Sharp v. Shulkin.",
+      "Flare-ups are critical - the examiner must try to estimate the additional loss of motion during flare-ups from the record and your own description, or explain why an estimate isn't possible (Sharp v. Shulkin, 29 Vet. App. 26 (2017)).",
     definition:
       "Flare-ups: Periods where symptoms are significantly worse than baseline. The examiner should estimate in degrees how much additional motion is lost during flare-ups.",
     options: [
@@ -2384,7 +2384,7 @@ const TERM_CATEGORIES = [
       {
         term: "Flare-ups",
         definition:
-          "Periods when symptoms are significantly worse than baseline. Per Sharp v. Shulkin, examiners MUST estimate additional functional loss during flare-ups, even if not occurring during the exam.",
+          "Periods when symptoms are significantly worse than baseline. Under Sharp v. Shulkin, the examiner must try to estimate the additional functional loss during flare-ups, even if one isn't happening at the exam, using the record and your own account, or explain why that isn't possible.",
         example:
           "During flare-ups, which happen 2-3 times per month, my back pain increases from 5/10 to 9/10 and I lose an additional 20 degrees of flexion.",
       },
