@@ -356,6 +356,12 @@
             "end": null
           },
           {
+            "name": "Neutral zone between Iraq and Saudi Arabia",
+            "description": "Including airspace",
+            "start": "1990-08-02",
+            "end": null
+          },
+          {
             "name": "Persian Gulf",
             "description": "Waters of the Persian Gulf",
             "start": "1990-08-02",
@@ -603,7 +609,7 @@
         "condition": "Bladder Cancer",
         "diagnosticCodes": ["7528"],
         "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)"
       },
       {
         "condition": "Chronic B-cell Leukemia",
@@ -678,7 +684,7 @@
         "condition": "Hypothyroidism",
         "diagnosticCodes": ["7903"],
         "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)"
       },
       {
         "condition": "Ischemic Heart Disease",
@@ -702,7 +708,7 @@
         "condition": "Parkinsonism",
         "diagnosticCodes": ["8004"],
         "category": "agentOrange",
-        "addedBy": "Blue Water Navy Act (2019)"
+        "addedBy": "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)"
       },
       {
         "condition": "Peripheral Neuropathy (Early-Onset)",
@@ -1082,7 +1088,7 @@
       "pactAct": true,
       "exposures": ["agentOrange", "radiation"],
       "conditions": ["Hypothyroidism"],
-      "claimTip": "Hypothyroidism is presumptive for Agent Orange exposure under the Blue Water Navy Act (2019), NOT the PACT Act. It is also a radiogenic disease under 38 CFR § 3.311 for radiation exposure."
+      "claimTip": "Hypothyroidism is presumptive for Agent Orange exposure under the National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283), not the PACT Act. It is also a radiogenic disease under 38 CFR § 3.311 for radiation exposure."
     },
     "7913": {
       "pactAct": true,

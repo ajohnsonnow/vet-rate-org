@@ -81,6 +81,41 @@ describe("authority, lists and wording in the data file", () => {
     }
   });
 
+  it("lists the neutral zone and the five waters under Gulf War illness from 1990", () => {
+    for (const name of [
+      "Neutral zone between Iraq and Saudi Arabia",
+      "Gulf of Aden",
+      "Gulf of Oman",
+      "Persian Gulf",
+      "Arabian Sea",
+      "Red Sea",
+    ]) {
+      expect(find("gulfWar", name), name).toMatchObject({
+        start: "1990-08-02",
+        end: null,
+      });
+    }
+  });
+
+  it("says which law added bladder cancer, parkinsonism and hypothyroidism", () => {
+    const text = JSON.stringify(pactActData);
+    expect(text).not.toMatch(/Blue Water Navy Act \(2019\)/);
+    const added = Object.values(pactActData.presumptiveConditions)
+      .flat()
+      .filter((c) => c.category === "agentOrange")
+      .filter((c) =>
+        ["Bladder Cancer", "Parkinsonism", "Hypothyroidism"].includes(
+          c.condition,
+        ),
+      );
+    expect(added).toHaveLength(3);
+    for (const c of added) {
+      expect(c.addedBy, c.condition).toBe(
+        "National Defense Authorization Act for Fiscal Year 2021 (Public Law 116-283)",
+      );
+    }
+  });
+
   it("does not list Somalia under Gulf War illness (it is only a burn pit place)", () => {
     expect(find("gulfWar", "Somalia")).toBeUndefined();
     expect(find("burnPit", "Somalia")).toBeDefined();
