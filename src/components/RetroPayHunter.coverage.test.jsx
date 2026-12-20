@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { LanguageProvider } from "../contexts/LanguageContext";
 import { analyzeRetroactivePay } from "../data/vaPayRatesHistorical";
-import {
+import RetroPayHunter, {
   CoverageGapNotice,
   describeCoverageGapForPrompt,
   EffectiveDateInfoNote,
@@ -12,10 +13,10 @@ const history = (effectiveDate, rating = 100) => [
 ];
 
 describe("Retro Pay Hunter counts the month a table starts", () => {
-  it("counts December 2026 at the 2027 table on 2026-12-19", () => {
+  it("counts December 2026 at the 2027 table once December has passed", () => {
     const result = analyzeRetroactivePay(
       history("2026-11-15"),
-      new Date(2026, 11, 19),
+      new Date(2027, 0, 5),
     );
     expect(result.periods).toHaveLength(1);
     expect(result.periods[0]).toMatchObject({
@@ -29,7 +30,7 @@ describe("Retro Pay Hunter counts the month a table starts", () => {
   it("pays November 2026 at the 2026 table and December 2026 at the 2027 table", () => {
     const result = analyzeRetroactivePay(
       history("2026-10-15"),
-      new Date(2026, 11, 19),
+      new Date(2027, 0, 5),
     );
     expect(
       result.periods.map((p) => [p.month, p.rateYear, p.shouldHavePaid]),
@@ -42,7 +43,7 @@ describe("Retro Pay Hunter counts the month a table starts", () => {
   it("a date typed as 2026-11-01 starts in December wherever the reader is", () => {
     const result = analyzeRetroactivePay(
       history("2026-11-01"),
-      new Date(2027, 0, 5),
+      new Date(2027, 1, 5),
     );
     expect(result.periods.map((p) => p.month)).toEqual(["2026-12", "2027-01"]);
   });
@@ -56,7 +57,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
     );
     expect(result.periods).toHaveLength(12);
     expect(result.uncoveredBefore).toBe(0);
-    expect(result.uncoveredAfter).toBe(3);
+    expect(result.uncoveredAfter).toBe(2);
     expect(result.hasCoverageGap).toBe(true);
     expect(result.latestTableEffectiveDate).toBe("2026-12-01");
   });
@@ -98,7 +99,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
 
   it("shows no notice when every month has a table", () => {
     const analysis = analyzeRetroactivePay(
-      history("2026-11-15"),
+      history("2026-10-15"),
       new Date(2026, 11, 19),
     );
     const { container } = render(<CoverageGapNotice analysis={analysis} />);
@@ -116,7 +117,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
     const prompt = describeCoverageGapForPrompt(analysis);
     expect(prompt).toMatch(/3 months before December 1, 2017/);
     expect(prompt).toMatch(
-      /3 months after the newest VA rate table \(effective December 1, 2026\)/,
+      /2 months after the newest VA rate table \(effective December 1, 2026\)/,
     );
   });
 });
@@ -129,5 +130,41 @@ describe("Retro Pay Hunter says which rule it applies", () => {
     expect(text).toContain("§ 3.31(c)");
     expect(text).toMatch(/not handled/);
     expect(text).not.toContain("3.400");
+  });
+  it("says the lower-rating rule and cites VA's manual, not 'every period'", () => {
+    render(<EffectiveDateInfoNote />);
+    const text = document.body.textContent;
+    expect(text).toContain("38 CFR § 3.105(e)");
+    expect(text).toContain("M21-1, Part X, Subpart ii, 4.B.2.a");
+    expect(text).not.toMatch(/every period/);
+  });
+});
+
+describe("Retro Pay Hunter refuses a future effective date", () => {
+  it("shows a message and adds nothing", () => {
+    localStorage.clear();
+    render(
+      <LanguageProvider>
+        <RetroPayHunter onClose={() => {}} />
+      </LanguageProvider>,
+    );
+    const field = screen.getByLabelText(/Effective Date/);
+    fireEvent.change(field, { target: { value: "2099-06-01" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(/has not happened yet/);
+    fireEvent.click(screen.getByRole("button", { name: /Add Rating Period/ }));
+    expect(screen.queryByText(/Analyze Pay Records/)).toBeNull();
+    fireEvent.change(field, { target: { value: "2020-06-01" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("calls the date the effective date on the letter, not the decision date", () => {
+    localStorage.clear();
+    render(
+      <LanguageProvider>
+        <RetroPayHunter onClose={() => {}} />
+      </LanguageProvider>,
+    );
+    expect(document.body.textContent).not.toMatch(/decision date on your VA/);
+    expect(document.body.textContent).toMatch(/not the date of the letter/);
   });
 });

@@ -1807,6 +1807,37 @@ export const paymentStartDate = (effectiveDate) => {
   return new Date(date.getFullYear(), date.getMonth() + 1, 1);
 };
 
+/**
+ * Why an effective date cannot be used, or null. A date after today has no
+ * months to count, so it is refused instead of silently adding nothing.
+ */
+export const effectiveDateProblem = (value, now = new Date()) => {
+  if (!value) return null;
+  const date = parseDateInput(value);
+  if (Number.isNaN(date.getTime())) {
+    return "That is not a date. Enter the effective date printed on your VA decision letter.";
+  }
+  if (date > new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+    return "That effective date has not happened yet, so no payments can be counted for it. Enter the effective date printed on your VA decision letter.";
+  }
+  return null;
+};
+
+/**
+ * A reduction under 38 CFR § 3.105(e) takes effect on the last day of a month
+ * (M21-1, Part X, Subpart ii, 4.B.2.a), so the lower rate is paid from the 1st
+ * of a month: the date itself when it is typed as the 1st, otherwise the 1st of
+ * the next month. § 3.31 covers original, supplemental and increased awards.
+ */
+const reductionStartDate = (effectiveDate) => {
+  const date = parseDateInput(effectiveDate);
+  return new Date(
+    date.getFullYear(),
+    date.getMonth() + (date.getDate() === 1 ? 0 : 1),
+    1,
+  );
+};
+
 const monthLabel = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
@@ -1836,9 +1867,11 @@ const buildPeriod = (period, month, rateYear) => {
 };
 
 /**
- * Analyze a veteran's rating history for potential underpayments
+ * Analyze a veteran's rating history for potential underpayments. VA pays a
+ * month at the start of the next one, so months run through the end of last
+ * month and the current month is not counted.
  * @param {Array} ratingHistory - Array of { effectiveDate, rating, dependents }
- * @param {Date} now - End of the last period (default: today)
+ * @param {Date} now - Today (default: now)
  * @returns {Object} - Analysis result with potential underpayments
  */
 export const analyzeRetroactivePay = (ratingHistory, now = new Date()) => {
@@ -1868,15 +1901,21 @@ export const analyzeRetroactivePay = (ratingHistory, now = new Date()) => {
   const latestAvailableYear = availableYears.at(-1);
   const earliestRequestedDate = sorted[0].effectiveDate;
 
+  const firstUnpaidMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOf = (period, previous) =>
+    previous && period.rating < previous.rating
+      ? reductionStartDate(period.effectiveDate)
+      : paymentStartDate(period.effectiveDate);
+
   sorted.forEach((period, index) => {
-    const startDate = paymentStartDate(period.effectiveDate);
+    const startDate = startOf(period, sorted[index - 1]);
     const endDate =
       index < sorted.length - 1
-        ? paymentStartDate(sorted[index + 1].effectiveDate)
-        : now;
+        ? Math.min(startOf(sorted[index + 1], period), firstUnpaidMonth)
+        : firstUnpaidMonth;
 
-    // Each period is paid from the first of the month after its effective
-    // date until the same day for the next entry, so no month counts twice.
+    // Each period is paid from the 1st of the month after its effective date
+    // until the same day for the next entry, so no month counts twice.
     let currentDate = startDate;
     while (currentDate < endDate) {
       const year = currentDate.getFullYear();
@@ -1901,6 +1940,13 @@ export const analyzeRetroactivePay = (ratingHistory, now = new Date()) => {
     periods,
     summary: generatePaySummary(periods),
     totalMonths: periods.length,
+    countedThroughMonth: monthLabel(
+      new Date(
+        firstUnpaidMonth.getFullYear(),
+        firstUnpaidMonth.getMonth() - 1,
+        1,
+      ),
+    ),
     uncoveredMonths,
     uncoveredBefore,
     uncoveredAfter,
@@ -1974,13 +2020,13 @@ export const getCurrentYearRates = (now = new Date()) => {
   };
 };
 
-const localIsoDate = (date) =>
+export const localIsoDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 /**
  * Whether VA has probably published newer rates than the newest table here.
  * VA's tables take effect every December 1, so once that date after the
- * newest table's own is past, a newer table should exist.
+ * newest table's own arrives, a newer table should exist.
  * @param {Date} now - Default: today
  */
 export const getRateTableFreshness = (now = new Date()) => {
@@ -1991,7 +2037,7 @@ export const getRateTableFreshness = (now = new Date()) => {
     newestYear,
     newestEffectiveDate,
     nextEffectiveDate,
-    newerRatesMayExist: localIsoDate(now) > nextEffectiveDate,
+    newerRatesMayExist: localIsoDate(now) >= nextEffectiveDate,
   };
 };
 

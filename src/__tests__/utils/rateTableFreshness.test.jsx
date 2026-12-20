@@ -26,7 +26,8 @@ describe("getRateTableFreshness", () => {
   it.each([
     [2026, 11, 19, false],
     [2027, 5, 1, false],
-    [2027, 11, 1, false],
+    [2027, 10, 30, false],
+    [2027, 11, 1, true],
     [2027, 11, 2, true],
     [2028, 0, 15, true],
     [2030, 6, 1, true],
@@ -44,14 +45,14 @@ describe("RateTableNotice", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows nothing on the next December 1 itself", () => {
-    setToday(2027, 11, 1);
+  it("shows nothing on November 30, the day before the next table starts", () => {
+    setToday(2027, 10, 30);
     const { container } = render(<RateTableNotice />);
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows a short notice once the next December 1 has passed", () => {
-    setToday(2027, 11, 2);
+  it("shows a short notice from the next December 1, the day VA's table changes", () => {
+    setToday(2027, 11, 1);
     render(<RateTableNotice />);
     const note = screen.getByRole("note");
     expect(note).toHaveTextContent(/newer VA rates may exist/i);

@@ -35,6 +35,8 @@ import {
 import {
   analyzeRetroactivePay,
   CUE_PATTERNS,
+  effectiveDateProblem,
+  localIsoDate,
 } from "../data/vaPayRatesHistorical";
 import { checkBilateralFactorCompliance } from "../utils/vaCalculator";
 import { formatLocalDate } from "../utils/dateUtils";
@@ -207,6 +209,7 @@ function createPeriodHandlers({
       alert("Please enter an effective date");
       return;
     }
+    if (effectiveDateProblem(newEntry.effectiveDate)) return;
 
     const entry = {
       id: Date.now(),
@@ -319,9 +322,9 @@ ${contextBlock}
 
 **Analysis Summary:**
 - Total Months Analyzed: ${analysis.totalMonths}
-- Total Should Have Been Paid: ${formatMoney(computeTotals(analysis).total)}
+- Estimated total at VA's published rates: ${formatMoney(computeTotals(analysis).total)}
 - Number of Rating Periods: ${ratingHistory.length}
-- Each period is counted from the first day of the month after its effective date (38 CFR § 3.31), and no month is counted twice.
+- A new or increased rating is counted from the first day of the month after its effective date (38 CFR § 3.31). A lower rating is counted from the first day of a month (38 CFR § 3.105(e)). No month is counted twice, and the current month is not counted because VA pays a month at the start of the next one.
 ${describeCoverageGapForPrompt(analysis)}
 
 **Rating History:**
@@ -374,7 +377,7 @@ Be direct, practical, and emphasize that retroactive pay claims have specific ti
     } catch (error) {
       console.error("AI analysis error:", error);
       setAIAnalysis(
-        "Unable to generate AI analysis. The calculations above show what you should have been paid.",
+        "Unable to generate AI analysis. The calculations above are an estimate of what VA's published rates would have paid.",
       );
     } finally {
       setIsAIThinking(false);
@@ -474,8 +477,9 @@ function DateTerminologyInfo() {
       </h4>
       <div className="text-sm text-blue-200 space-y-1">
         <p>
-          <strong>Effective Date:</strong> When your entitlement began (the
-          decision date on your VA letter)
+          <strong>Effective Date:</strong> The date VA says your entitlement
+          began. It is printed on your decision letter as the effective date,
+          and it is not the date of the letter
         </p>
         <p>
           <strong>Payment Effective Date:</strong> When payments actually start
@@ -510,8 +514,8 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
             <strong className="text-amber-400">
               Effective Date vs Payment Date:
             </strong>
-            <br />• <strong>Effective Date:</strong> When entitlement began
-            (decision date)
+            <br />• <strong>Effective Date:</strong> When entitlement began (the
+            effective date on your decision letter)
             <br />• <strong>Payment Start:</strong> First of FOLLOWING month (38
             CFR § 3.31)
             <br />
@@ -532,11 +536,12 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
             effectiveDate: e.target.value,
           })
         }
-        max={new Date().toISOString().split("T")[0]}
+        max={localIsoDate(new Date())}
         className="w-full px-4 py-3 bg-gray-800 border-2 border-gray-700 rounded-lg text-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
       />
       <p className="text-xs text-gray-500 mt-1">
-        This is the decision effective date (when entitlement began)
+        This is the effective date printed on your VA decision letter (when
+        entitlement began), not the date of the letter
       </p>
     </div>
   );
@@ -708,6 +713,7 @@ function AddRatingPeriodForm({
   handleAddPeriod,
   conditions,
 }) {
+  const dateProblem = effectiveDateProblem(newEntry.effectiveDate);
   return (
     <div className="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
       <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
@@ -716,6 +722,11 @@ function AddRatingPeriodForm({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <EffectiveDateField newEntry={newEntry} setNewEntry={setNewEntry} />
+        {dateProblem && (
+          <p role="alert" className="text-sm text-amber-300 md:col-span-2">
+            {dateProblem}
+          </p>
+        )}
         <RatingSelectField newEntry={newEntry} setNewEntry={setNewEntry} />
       </div>
 
@@ -855,6 +866,14 @@ function RatingTimeline({ ratingHistory, onRemove }) {
   );
 }
 
+const monthName = (label) => {
+  const [year, month] = String(label).split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+};
+
 function FoundMoneyBanner({ analysis, totals }) {
   return (
     <div className="bg-gradient-to-r from-amber-900/50 to-yellow-900/50 border-2 border-amber-500 rounded-xl p-6 relative overflow-hidden">
@@ -876,16 +895,18 @@ function FoundMoneyBanner({ analysis, totals }) {
             </p>
           </div>
           <div className="bg-gray-900/50 rounded-lg p-4">
-            <p className="text-gray-400 text-sm">
-              {totals.hasActualData
-                ? "Total You Should Have Received"
-                : "Total Should Have Received"}
-            </p>
+            <p className="text-gray-400 text-sm">Estimated Total at VA Rates</p>
             <p className="text-3xl font-bold text-green-400">
               {formatMoney(totals.total)}
             </p>
           </div>
         </div>
+
+        <p className="text-gray-400 text-xs mt-3">
+          Months are counted through {monthName(analysis.countedThroughMonth)}.
+          VA pays a month at the start of the next one, so the current month is
+          not counted yet.
+        </p>
 
         {totals.hasActualData ? (
           <div className="grid grid-cols-2 gap-4 mt-4">
@@ -992,12 +1013,15 @@ export function EffectiveDateInfoNote() {
   return (
     <div className="bg-gray-800/30 border border-gray-700 rounded-xl p-4">
       <p className="text-gray-400 text-sm">
-        ℹ️ Effective dates are rarely the 1st of the month - that's normal.
-        Payment simply starts the 1st of the month <em>following</em> the
-        effective date (38 CFR § 3.31). This alone is not evidence of an error.
-        This tool uses that rule for every period; the exceptions in § 3.31(c),
-        such as a temporary total rating for a hospital stay that begins and
-        ends in one month, are not handled.
+        ℹ️ Effective dates are rarely the 1st of the month - that's normal. For
+        a new or higher rating, payment simply starts the 1st of the month{" "}
+        <em>following</em> the effective date (38 CFR § 3.31). This alone is not
+        evidence of an error. For a lower rating, this tool pays the lower rate
+        from the 1st of a month: the date itself when it is the 1st, otherwise
+        the 1st of the next month, because a reduction takes effect on the last
+        day of a month (38 CFR § 3.105(e); M21-1, Part X, Subpart ii, 4.B.2.a).
+        The exceptions in § 3.31(c), such as a temporary total rating for a
+        hospital stay that begins and ends in one month, are not handled.
       </p>
     </div>
   );

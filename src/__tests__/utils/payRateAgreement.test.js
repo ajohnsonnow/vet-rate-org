@@ -139,7 +139,7 @@ describe("one table, one function: month-by-month and current-table callers", ()
                 dependents: asArgs(mix),
               },
             ],
-            new Date(year - 1, 11, 20),
+            new Date(year, 0, 5),
           );
           const got = result.periods.map((p) => cents(p.shouldHavePaid));
           if (got.length !== 1 || got[0] !== expectedCents(year, rating, mix)) {

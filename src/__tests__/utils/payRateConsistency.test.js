@@ -145,14 +145,17 @@ describe("analyzeRetroactivePay input validation", () => {
       { effectiveDate: "2025-01-20", rating: 30, dependents: {} },
     ]);
 
-    const firstSegment = result.periods.filter((p) => p.month < "2025-01");
-    expect(firstSegment).toHaveLength(82); // 2018-03 .. 2024-12 inclusive
+    // The 30% is a reduction, so it is paid from 2025-02-01 and 50% runs
+    // through 2025-01: 2018-03 .. 2025-01 inclusive.
+    const firstSegment = result.periods.filter((p) => p.rating === 50);
+    expect(firstSegment).toHaveLength(83);
     expect(firstSegment[0].month).toBe("2018-03");
-    expect(firstSegment.at(-1).month).toBe("2024-12");
+    expect(firstSegment.at(-1).month).toBe("2025-01");
 
     // The final entry's segment runs to "now" (open-ended) — still must
     // terminate and stay within a sane bound, not run away indefinitely.
-    const finalSegment = result.periods.filter((p) => p.month >= "2025-01");
+    const finalSegment = result.periods.filter((p) => p.rating === 30);
+    expect(finalSegment[0].month).toBe("2025-02");
     expect(finalSegment.length).toBeGreaterThan(0);
     expect(finalSegment.length).toBeLessThan(240);
   });
