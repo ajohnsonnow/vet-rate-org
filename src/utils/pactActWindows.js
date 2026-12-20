@@ -52,6 +52,20 @@ export function getExposureConditions(exposureKey) {
   }));
 }
 
+// True only when pactActData.json credits the 2022 PACT Act with adding a
+// condition that uses this diagnostic code on one of its exposure lists.
+export function isAddedByPactAct(diagnosticCode) {
+  const info = pactActData.diagnosticCodePactMapping[diagnosticCode];
+  if (!info) return false;
+  return info.exposures.some((key) =>
+    pactActData.presumptiveConditions[key].some(
+      (entry) =>
+        entry.addedBy === "PACT Act" &&
+        entry.diagnosticCodes.includes(diagnosticCode),
+    ),
+  );
+}
+
 function longDay(iso) {
   const [, year, month, day] = ISO_DAY.exec(iso);
   return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`;

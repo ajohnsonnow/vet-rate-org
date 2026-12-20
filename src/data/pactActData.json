@@ -491,7 +491,7 @@
         "condition": "Brain Cancer",
         "sourceText": "brain cancer",
         "addedBy": "PACT Act",
-        "diagnosticCodes": []
+        "diagnosticCodes": ["8002"]
       },
       {
         "condition": "Melanoma",
@@ -539,7 +539,7 @@
         "condition": "Interstitial Lung Disease (ILD)",
         "sourceText": "interstitial lung disease",
         "addedBy": "PACT Act",
-        "diagnosticCodes": ["6825", "6826"]
+        "diagnosticCodes": ["6825", "6826", "6827"]
       },
       {
         "condition": "Pleuritis",
@@ -563,7 +563,7 @@
         "condition": "Glioblastoma",
         "sourceText": "glioblastoma",
         "addedBy": "PACT Act",
-        "diagnosticCodes": []
+        "diagnosticCodes": ["8002"]
       },
       {
         "condition": "Asthma (diagnosed after service)",
@@ -607,7 +607,7 @@
         "condition": "Chronic Leukemias",
         "sourceText": "chronic leukemias",
         "addedBy": "38 CFR 3.320b (effective January 10, 2025)",
-        "diagnosticCodes": ["7703"]
+        "diagnosticCodes": ["7703", "7719"]
       },
       {
         "condition": "Multiple Myelomas (including MGUS)",
@@ -726,7 +726,7 @@
         "condition": "Porphyria Cutanea Tarda",
         "sourceText": "porphyria cutanea tarda",
         "addedBy": "Original list (38 CFR 3.309(e))",
-        "diagnosticCodes": [],
+        "diagnosticCodes": ["7815"],
         "note": "Must manifest within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii))"
       },
       {
@@ -772,7 +772,7 @@
         "condition": "Adult Leukemia",
         "sourceText": "adult leukemia",
         "addedBy": "38 CFR 3.309(f)",
-        "diagnosticCodes": ["7703"]
+        "diagnosticCodes": ["7703", "7719"]
       },
       {
         "condition": "Multiple Myeloma",
@@ -805,28 +805,28 @@
         "sourceText": "an undiagnosed illness",
         "addedBy": "38 CFR 3.317",
         "diagnosticCodes": [],
-        "note": "Must have become manifest during service in the Southwest Asia theater of operations, or to a degree of 10 percent or more by December 31, 2026 (38 CFR 3.317(a)(1)(i))"
+        "note": "There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
       },
       {
         "condition": "Chronic Fatigue Syndrome",
         "sourceText": "chronic fatigue syndrome",
         "addedBy": "38 CFR 3.317",
         "diagnosticCodes": [],
-        "note": "Medically unexplained chronic multisymptom illness. Must have become manifest during service in the Southwest Asia theater of operations, or to a degree of 10 percent or more by December 31, 2026 (38 CFR 3.317(a)(1)(i))"
+        "note": "Medically unexplained chronic multisymptom illness. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
       },
       {
         "condition": "Fibromyalgia",
         "sourceText": "fibromyalgia",
         "addedBy": "38 CFR 3.317",
         "diagnosticCodes": [],
-        "note": "Medically unexplained chronic multisymptom illness. Must have become manifest during service in the Southwest Asia theater of operations, or to a degree of 10 percent or more by December 31, 2026 (38 CFR 3.317(a)(1)(i))"
+        "note": "Medically unexplained chronic multisymptom illness. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
       },
       {
         "condition": "Functional Gastrointestinal Disorders",
         "sourceText": "functional gastrointestinal disorders",
         "addedBy": "38 CFR 3.317",
         "diagnosticCodes": [],
-        "note": "Includes irritable bowel syndrome and functional dyspepsia; structural gastrointestinal diseases are excluded. Must have become manifest during service in the Southwest Asia theater of operations, or to a degree of 10 percent or more by December 31, 2026 (38 CFR 3.317(a)(1)(i))"
+        "note": "Includes irritable bowel syndrome and functional dyspepsia; structural gastrointestinal diseases are excluded. There is no deadline for symptoms to appear: since the PACT Act the law covers symptoms of any degree at any time (38 U.S.C. 1117(a)(1)). The regulation, 38 CFR 3.317, still prints an older December 31, 2026 cutoff"
       },
       {
         "condition": "Infectious Diseases",
@@ -852,7 +852,7 @@
         "condition": "Leukemia (other than chronic lymphocytic leukemia)",
         "sourceText": "leukemia (other than chronic lymphocytic leukemia)",
         "addedBy": "38 CFR 3.309(d)(2)(i)",
-        "diagnosticCodes": ["7703"]
+        "diagnosticCodes": ["7703", "7719"]
       },
       {
         "condition": "Cancer of the Thyroid",
@@ -955,7 +955,7 @@
         "condition": "Cancer of the Brain",
         "sourceText": "cancer of the brain",
         "addedBy": "38 CFR 3.309(d)(2)(xviii)",
-        "diagnosticCodes": []
+        "diagnosticCodes": ["8002"]
       },
       {
         "condition": "Cancer of the Colon",
@@ -978,6 +978,12 @@
     ]
   },
   "diagnosticCodePactMapping": {
+    "5012": {
+      "pactAct": true,
+      "exposures": ["radiation"],
+      "conditions": ["Bone Cancer"],
+      "claimTip": "Cancer of the bone is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
+    },
     "6510": {
       "pactAct": true,
       "exposures": ["burnPit"],
@@ -1040,9 +1046,9 @@
     },
     "6819": {
       "pactAct": true,
-      "exposures": ["burnPit", "agentOrange"],
+      "exposures": ["burnPit", "agentOrange", "radiation"],
       "conditions": ["Respiratory Cancer", "Lung Cancer"],
-      "claimTip": "Respiratory cancers of any type are presumptive for burn pit exposure under the PACT Act. Cancers of the lung, bronchus, larynx and trachea are presumptive for Agent Orange exposure under 38 CFR 3.309(e)."
+      "claimTip": "Respiratory cancers of any type are presumptive for burn pit exposure under the PACT Act. Cancers of the lung, bronchus, larynx and trachea are presumptive for Agent Orange exposure under 38 CFR 3.309(e). Cancer of the lung and bronchiolo-alveolar carcinoma are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "6825": {
       "pactAct": true,
@@ -1055,6 +1061,12 @@
       "exposures": ["burnPit"],
       "conditions": ["Interstitial Lung Disease"],
       "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act."
+    },
+    "6827": {
+      "pactAct": true,
+      "exposures": ["burnPit"],
+      "conditions": ["Interstitial Lung Disease"],
+      "claimTip": "Interstitial lung disease is a presumptive condition for burn pit exposure under the PACT Act. 38 CFR 4.97 lists pulmonary alveolar proteinosis under that heading."
     },
     "6846": {
       "pactAct": true,
@@ -1088,17 +1100,17 @@
     },
     "7343": {
       "pactAct": true,
-      "exposures": ["burnPit", "campLejeune"],
+      "exposures": ["burnPit", "campLejeune", "radiation"],
       "conditions": [
         "Gastrointestinal Cancer",
         "Pancreatic Cancer",
         "Liver Cancer"
       ],
-      "claimTip": "Gastrointestinal and pancreatic cancers are presumptive for burn pit exposure under the PACT Act. Liver cancer is presumptive for Camp Lejeune water contamination under 38 CFR 3.309(f)."
+      "claimTip": "Gastrointestinal and pancreatic cancers are presumptive for burn pit exposure under the PACT Act. Liver cancer is presumptive for Camp Lejeune water contamination under 38 CFR 3.309(f). Cancers of the esophagus, stomach, small intestine, pancreas, bile ducts, gall bladder, colon and primary liver cancer (except with cirrhosis or hepatitis B) are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7528": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
       "conditions": [
         "Prostate Cancer",
         "Bladder Cancer",
@@ -1106,19 +1118,25 @@
         "Ureter Cancer",
         "Reproductive Cancer"
       ],
-      "claimTip": "Prostate cancer is presumptive for Agent Orange (38 CFR 3.309(e)). Bladder cancer is presumptive for Agent Orange (Public Law 116-283), burn pits (38 CFR 3.320a) and Camp Lejeune (38 CFR 3.309(f)). Kidney cancer is presumptive for burn pits (PACT Act) and Camp Lejeune. Ureter cancer is presumptive for burn pits (38 CFR 3.320a), and reproductive cancers of any type for burn pits (PACT Act)."
+      "claimTip": "Prostate cancer is presumptive for Agent Orange (38 CFR 3.309(e)). Bladder cancer is presumptive for Agent Orange (Public Law 116-283), burn pits (38 CFR 3.320a) and Camp Lejeune (38 CFR 3.309(f)). Kidney cancer is presumptive for burn pits (PACT Act) and Camp Lejeune. Ureter cancer is presumptive for burn pits (38 CFR 3.320a), and reproductive cancers of any type for burn pits (PACT Act). Cancer of the urinary tract is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7627": {
       "pactAct": true,
-      "exposures": ["burnPit"],
+      "exposures": ["burnPit", "radiation"],
       "conditions": ["Reproductive Cancer"],
-      "claimTip": "Reproductive cancers of any type are presumptive for burn pit exposure under the PACT Act."
+      "claimTip": "Reproductive cancers of any type are presumptive for burn pit exposure under the PACT Act. Cancer of the ovary is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
+    },
+    "7630": {
+      "pactAct": true,
+      "exposures": ["radiation"],
+      "conditions": ["Breast Cancer"],
+      "claimTip": "Cancer of the breast is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7703": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
       "conditions": ["Leukemia"],
-      "claimTip": "Chronic B-cell leukemias are presumptive for Agent Orange (38 CFR 3.309(e)). Acute and chronic leukemias are presumptive for burn pits under 38 CFR 3.320b. Adult leukemia is presumptive for Camp Lejeune under 38 CFR 3.309(f)."
+      "claimTip": "Chronic B-cell leukemias are presumptive for Agent Orange (38 CFR 3.309(e)). Acute and chronic leukemias are presumptive for burn pits under 38 CFR 3.320b. Adult leukemia is presumptive for Camp Lejeune under 38 CFR 3.309(f). Leukemia other than chronic lymphocytic leukemia is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7709": {
       "pactAct": true,
@@ -1128,15 +1146,15 @@
     },
     "7712": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
       "conditions": ["Multiple Myeloma"],
-      "claimTip": "Multiple myeloma is presumptive for Agent Orange (38 CFR 3.309(e)), burn pits (including MGUS, 38 CFR 3.320b) and Camp Lejeune (38 CFR 3.309(f))."
+      "claimTip": "Multiple myeloma is presumptive for Agent Orange (38 CFR 3.309(e)), burn pits (including MGUS, 38 CFR 3.320b) and Camp Lejeune (38 CFR 3.309(f)). It is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7715": {
       "pactAct": true,
-      "exposures": ["agentOrange", "burnPit", "campLejeune"],
+      "exposures": ["agentOrange", "burnPit", "campLejeune", "radiation"],
       "conditions": ["Non-Hodgkin's Lymphoma"],
-      "claimTip": "Non-Hodgkin's lymphoma is presumptive for Agent Orange (38 CFR 3.309(e)), Camp Lejeune (38 CFR 3.309(f)) and, as a lymphoma of any type, burn pit exposure under the PACT Act."
+      "claimTip": "Non-Hodgkin's lymphoma is presumptive for Agent Orange (38 CFR 3.309(e)), Camp Lejeune (38 CFR 3.309(f)) and, as a lymphoma of any type, burn pit exposure under the PACT Act. Lymphomas other than Hodgkin's disease are on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "7716": {
       "pactAct": true,
@@ -1156,11 +1174,23 @@
       "conditions": ["Myelofibrosis"],
       "claimTip": "Myelofibrosis is presumptive for burn pit exposure under 38 CFR 3.320b."
     },
+    "7719": {
+      "pactAct": true,
+      "exposures": ["burnPit", "campLejeune", "radiation"],
+      "conditions": ["Chronic Myelogenous Leukemia"],
+      "claimTip": "Chronic leukemias are presumptive for burn pits (38 CFR 3.320b). Adult leukemia is presumptive for Camp Lejeune (38 CFR 3.309(f)). Leukemia other than chronic lymphocytic leukemia is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
+    },
     "7725": {
       "pactAct": true,
       "exposures": ["burnPit", "campLejeune"],
       "conditions": ["Myelodysplastic Syndromes"],
       "claimTip": "Myelodysplastic syndromes are presumptive for burn pit exposure (38 CFR 3.320b) and Camp Lejeune (38 CFR 3.309(f))."
+    },
+    "7815": {
+      "pactAct": true,
+      "exposures": ["agentOrange"],
+      "conditions": ["Porphyria Cutanea Tarda"],
+      "claimTip": "Porphyria cutanea tarda is presumptive for Agent Orange exposure, but it must appear within 1 year after the last date you were exposed (38 CFR 3.307(a)(6)(ii)). Other bullous skin disorders under this code are not on the list."
     },
     "7829": {
       "pactAct": true,
@@ -1185,6 +1215,18 @@
       "exposures": ["agentOrange"],
       "conditions": ["Type 2 Diabetes Mellitus"],
       "claimTip": "Type 2 diabetes is a presumptive condition for Agent Orange exposure. You don't need to prove direct causation."
+    },
+    "7914": {
+      "pactAct": true,
+      "exposures": ["radiation"],
+      "conditions": ["Thyroid Cancer"],
+      "claimTip": "Cancer of the thyroid is on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
+    },
+    "8002": {
+      "pactAct": true,
+      "exposures": ["burnPit", "radiation"],
+      "conditions": ["Brain Cancer", "Glioblastoma", "Cancer of the Brain"],
+      "claimTip": "Brain cancer and glioblastoma are presumptive for burn pit exposure under the PACT Act. Cancer of the brain is also on VA's radiation list (38 CFR 3.309(d)(2)) if you took part in a radiation-risk activity."
     },
     "8004": {
       "pactAct": true,

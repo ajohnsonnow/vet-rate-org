@@ -7,12 +7,13 @@
 
 import { useState } from "react";
 import { getPactActData } from "../services/knowledgeQuery";
-import { formatWindow } from "../utils/pactActWindows";
+import { formatWindow, isAddedByPactAct } from "../utils/pactActWindows";
 
 const pactActData = getPactActData();
 
 /**
- * PACTActBadge - A small badge to indicate PACT Act presumptive status
+ * PACTActBadge - A small badge to indicate presumptive status. It says
+ * "PACT Act" only for a condition the 2022 PACT Act added.
  */
 export const PACTActBadge = ({ diagnosticCode, showTooltip = true }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -21,6 +22,7 @@ export const PACTActBadge = ({ diagnosticCode, showTooltip = true }) => {
 
   if (!pactInfo?.pactAct) return null;
 
+  const pactAdded = isAddedByPactAct(diagnosticCode);
   const exposureNames = {
     burnPit: "🔥 Burn Pit",
     agentOrange: "🍊 Agent Orange",
@@ -38,7 +40,9 @@ export const PACTActBadge = ({ diagnosticCode, showTooltip = true }) => {
     >
       <span
         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-sm cursor-help"
-        aria-label="PACT Act Presumptive Condition"
+        aria-label={
+          pactAdded ? "PACT Act presumptive condition" : "Presumptive condition"
+        }
       >
         <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
           <path
@@ -47,7 +51,7 @@ export const PACTActBadge = ({ diagnosticCode, showTooltip = true }) => {
             clipRule="evenodd"
           />
         </svg>
-        PACT Act
+        {pactAdded ? "PACT Act" : "Presumptive"}
       </span>
 
       {showTooltip && isHovered && (
@@ -111,7 +115,7 @@ const exposureData = pactActData.exposureCategories;
 /**
  * PACTActInfoCardHeader - Collapsible header toggle for the info card
  */
-function PACTActInfoCardHeader({ isExpanded, setIsExpanded }) {
+function PACTActInfoCardHeader({ isExpanded, setIsExpanded, pactAdded }) {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
@@ -126,7 +130,11 @@ function PACTActInfoCardHeader({ isExpanded, setIsExpanded }) {
             clipRule="evenodd"
           />
         </svg>
-        <span className="font-bold">PACT Act Presumptive Condition</span>
+        <span className="font-bold">
+          {pactAdded
+            ? "PACT Act Presumptive Condition"
+            : "Presumptive Condition"}
+        </span>
       </div>
       <svg
         className={`w-5 h-5 transform transition-transform ${isExpanded ? "rotate-180" : ""}`}
@@ -399,6 +407,7 @@ export const PACTActInfoCard = ({ diagnosticCode, _conditionName }) => {
       <PACTActInfoCardHeader
         isExpanded={isExpanded}
         setIsExpanded={setIsExpanded}
+        pactAdded={isAddedByPactAct(diagnosticCode)}
       />
 
       {/* Summary - Always visible */}
@@ -476,12 +485,14 @@ export const PACTActAlert = ({ diagnosticCodes = [] }) => {
         </div>
         <div>
           <h3 className="font-bold text-green-800">
-            PACT Act Presumptive Condition Found!
+            Presumptive Condition Found!
           </h3>
           <p className="text-sm text-green-700 mt-1">
-            This condition may qualify for presumptive service connection under
-            the PACT Act. Veterans with qualifying toxic exposure don&apos;t
-            need to prove service causation.
+            This condition may qualify for presumptive service connection.
+            Veterans with qualifying toxic exposure don&apos;t need to prove
+            service causation.
+            {pactCodes.some(isAddedByPactAct) &&
+              " The PACT Act added some of these conditions."}
           </p>
           <a
             href={pactActData.pactActInfo.vaResourceUrl}
@@ -489,7 +500,7 @@ export const PACTActAlert = ({ diagnosticCodes = [] }) => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-green-700 hover:text-green-900 hover:underline"
           >
-            Learn about PACT Act eligibility →
+            Learn about eligibility on VA.gov →
           </a>
         </div>
       </div>

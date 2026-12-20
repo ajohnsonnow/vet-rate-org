@@ -9,7 +9,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pactActData from "../../data/pactActData.json";
 import reference from "../../data/verifiedReference.json";
-import disabilityData from "../../data/disabilityData.json";
 import { getExposureConditions } from "../../utils/pactActWindows";
 
 const ecfr = readFileSync(
@@ -254,25 +253,84 @@ describe("radiation list", () => {
 const WRONG_CODES = [
   "8045",
   "6820",
-  "6827",
   "6845",
   "7121",
   "7301",
-  "7815",
   "8515",
   "8520",
   "8521",
   "7200",
   "7626",
-  "8002",
 ];
+
+// Each code we map, with what 38 CFR Part 4 (bundled) calls it. The names in
+// disabilityData.json are not used: several of them are wrong.
+const REGULATION_NAMES = {
+  5012: /^Bones, neoplasm, malignant/,
+  6510: /^Sinusitis, pansinusitis, chronic/,
+  6511: /^Sinusitis, ethmoid, chronic/,
+  6512: /^Sinusitis, frontal, chronic/,
+  6513: /^Sinusitis, maxillary, chronic/,
+  6514: /^Sinusitis, sphenoid, chronic/,
+  6522: /^Allergic or vasomotor rhinitis/,
+  6600: /^Bronchitis, chronic/,
+  6602: /^Asthma, bronchial/,
+  6603: /^Emphysema, pulmonary/,
+  6604: /^Chronic obstructive pulmonary disease/,
+  6819: /^Neoplasms, malignant, any specified part of respiratory system/,
+  6825: /^Diffuse interstitial fibrosis/,
+  6826: /^Desquamative interstitial pneumonitis/,
+  6827: /^Pulmonary alveolar proteinosis/,
+  6846: /^Sarcoidosis/,
+  7005: /^Arteriosclerotic heart disease/,
+  7006: /^Myocardial infarction/,
+  7017: /^Coronary bypass surgery/,
+  7101: /^Hypertensive vascular disease/,
+  7343: /^Malignant neoplasms of the digestive system/,
+  7528: /^Malignant neoplasms of the genitourinary system/,
+  7627: /^Malignant neoplasms of gynecological system/,
+  7630: /^Malignant neoplasms of the breast/,
+  7703: /^Leukemia \(except for chronic myelogenous leukemia\)/,
+  7709: /^Hodgkin's lymphoma/,
+  7712: /^Multiple myeloma/,
+  7715: /^Non-Hodgkin's lymphoma/,
+  7716: /^Aplastic anemia/,
+  7717: /^AL amyloidosis/,
+  7718: /^Essential thrombocythemia and primary myelofibrosis/,
+  7719: /^Chronic myelogenous leukemia/,
+  7725: /^Myelodysplastic syndromes/,
+  7815: /^Bullous disorders .*porphyria cutanea tarda/,
+  7829: /^Chloracne/,
+  7833: /^Malignant melanoma/,
+  7903: /^Hypothyroidism/,
+  7913: /^Diabetes mellitus/,
+  7914: /^Neoplasm, malignant, any specified part of the endocrine system/,
+  8002: /^Malignant/,
+  8004: /^Paralysis agitans/,
+};
+
+const partFour = ecfr
+  .filter((chunk) => /^38 CFR . 4\./.test(chunk.citation))
+  .map((chunk) => chunk.text)
+  .join("\n");
+
+const regulationName = (code) => {
+  const found = new RegExp(`(?:^|\\n)(?:\\| )?${code} ([^|\\n]*)`).exec(
+    partFour,
+  );
+  return found ? found[1].trim() : null;
+};
+
+const PACT_EXPOSURES = ["burnPit", "agentOrange", "campLejeune", "radiation"];
 
 describe("diagnostic code mapping", () => {
   const mapping = pactActData.diagnosticCodePactMapping;
-  const known = new Set(
-    disabilityData.disabilities.map((d) => d.diagnosticCode),
-  );
-  const PACT_EXPOSURES = ["burnPit", "agentOrange", "campLejeune"];
+  const allCodes = () => [
+    ...Object.keys(mapping),
+    ...Object.values(pactActData.presumptiveConditions)
+      .flat()
+      .flatMap((c) => c.diagnosticCodes),
+  ];
 
   it("has no entry for traumatic brain injury (8045) or the other codes that did not match their condition", () => {
     for (const code of WRONG_CODES) {
@@ -285,15 +343,66 @@ describe("diagnostic code mapping", () => {
     }
   });
 
-  it("uses only codes that exist in the rating data", () => {
-    for (const code of Object.keys(mapping)) {
-      expect(known.has(code), code).toBe(true);
+  it("uses only codes whose name in the bundled 38 CFR Part 4 fits the condition", () => {
+    for (const code of new Set(allCodes())) {
+      expect(REGULATION_NAMES[code], `${code} is not checked`).toBeDefined();
+      expect(regulationName(code), `${code} is not in Part 4`).toMatch(
+        REGULATION_NAMES[code],
+      );
     }
-    for (const c of Object.values(pactActData.presumptiveConditions).flat()) {
-      for (const code of c.diagnosticCodes) {
-        expect(known.has(code), `${c.condition}: ${code}`).toBe(true);
-      }
+  });
+});
+
+describe("diagnostic codes taken from the regulation", () => {
+  const mapping = pactActData.diagnosticCodePactMapping;
+
+  it("finds 8002 under 'Brain, new growth of' and 6827 under the Interstitial Lung Disease heading", () => {
+    expect(partFour).toMatch(
+      /Brain, new growth of:[^\n]*\n(?:\| )?8002 Malignant/,
+    );
+    expect(partFour).toMatch(
+      /\| Interstitial Lung Disease \|\n(?:\| 68\d\d [^\n]*\n)*\| 6827 /,
+    );
+  });
+
+  it("maps porphyria cutanea tarda to 7815 with the one-year rule", () => {
+    const pct = conditionsOf("agentOrange").find((c) =>
+      c.condition.startsWith("Porphyria"),
+    );
+    expect(pct.diagnosticCodes).toEqual(["7815"]);
+    expect(pct.note).toMatch(/within 1 year after the last date/);
+    expect(mapping["7815"].exposures).toEqual(["agentOrange"]);
+    expect(mapping["7815"].claimTip).toMatch(/1 year/);
+  });
+
+  it("maps brain cancer, glioblastoma and radiation brain cancer to 8002", () => {
+    for (const [key, name] of [
+      ["burnPit", "Brain Cancer"],
+      ["burnPit", "Glioblastoma"],
+      ["radiation", "Cancer of the Brain"],
+    ]) {
+      const c = conditionsOf(key).find((x) => x.condition === name);
+      expect(c.diagnosticCodes, `${key} ${name}`).toEqual(["8002"]);
     }
+    expect(mapping["8002"].exposures.sort()).toEqual(["burnPit", "radiation"]);
+  });
+
+  it("keeps chronic myelogenous leukemia (7719) with the leukemias, since 7703 excludes it", () => {
+    for (const [key, name] of [
+      ["burnPit", "Chronic Leukemias"],
+      ["campLejeune", "Adult Leukemia"],
+      ["radiation", "Leukemia"],
+    ]) {
+      const c = conditionsOf(key).find((x) => x.condition.startsWith(name));
+      expect(c.diagnosticCodes, `${key} ${name}`).toContain("7719");
+    }
+  });
+
+  it("does not map pleuritis to chronic pleural effusion or fibrosis (6845): the text does not name it", () => {
+    const c = conditionsOf("burnPit").find((x) => x.condition === "Pleuritis");
+    expect(c.diagnosticCodes).toEqual([]);
+    expect(regulationName("6845")).toMatch(/pleural effusion or fibrosis/);
+    expect(partFour.toLowerCase()).not.toContain("pleuritis");
   });
 
   it("matches the condition lists in both directions", () => {
@@ -326,5 +435,46 @@ describe("diagnostic code mapping", () => {
   it("does not call hypothyroidism radiogenic", () => {
     expect(mapping["7903"].claimTip).not.toMatch(/radiogenic|radiation/i);
     expect(mapping["7903"].exposures).toEqual(["agentOrange"]);
+  });
+});
+
+// 38 CFR 3.317(a)(1)(i) still prints "became manifest ... to a degree of 10
+// percent or more by December 31, 2026". 38 U.S.C. 1117(a)(1), as amended by
+// Public Law 117-168 section 405(a), says "to any degree at any time". The
+// comparison above matches condition names only, so this is the one place
+// the bundled regulation and our data are allowed to differ, and the data
+// must not carry the old cutoff or minimum as a condition.
+describe("Gulf War illness: the regulation's older cutoff is not a condition", () => {
+  const notes = () =>
+    conditionsOf("gulfWar")
+      .filter((c) => !c.windowKey)
+      .map((c) => ({ name: c.condition, note: c.note || "" }));
+
+  it("still prints the cutoff in the bundled regulation (the reason for the exception)", () => {
+    expect(clean(section("3.317"))).toContain("december 31, 2026");
+  });
+
+  it("says there is no deadline, cites the statute and names the older cutoff as the regulation's", () => {
+    expect(notes()).toHaveLength(4);
+    for (const { name, note } of notes()) {
+      expect(note, name).toMatch(/no deadline for symptoms to appear/i);
+      expect(note, name).toMatch(/any degree at any time/);
+      expect(note, name).toContain("38 U.S.C. 1117(a)(1)");
+      expect(note, name).toMatch(
+        /38 CFR 3\.317, still prints an older December 31, 2026 cutoff/,
+      );
+      expect(note, name).not.toMatch(/10 percent|10%|ten percent/i);
+      expect(note, name).not.toMatch(/must have become manifest/i);
+    }
+  });
+
+  it("does not use the cutoff or a 10 percent minimum as a condition anywhere in the data", () => {
+    for (const c of conditionsOf("gulfWar")) {
+      expect(c.condition).not.toMatch(/2026|10 percent|10%/);
+      const text = [].concat(c.sourceText).join(" ");
+      expect(text).not.toMatch(/2026|10 percent|10%/);
+    }
+    const mentions = JSON.stringify(pactActData).match(/December 31, 2026/g);
+    expect(mentions).toHaveLength(4);
   });
 });

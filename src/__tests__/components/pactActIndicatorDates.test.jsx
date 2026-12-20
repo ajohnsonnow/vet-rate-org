@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 function expandedCard(code) {
   render(<PACTActInfoCard diagnosticCode={code} />);
-  fireEvent.click(screen.getByText("PACT Act Presumptive Condition"));
+  fireEvent.click(screen.getByText(/^(PACT Act )?Presumptive Condition$/));
   return document.body.textContent.replace(/\s+/g, " ");
 }
 
