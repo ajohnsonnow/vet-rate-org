@@ -21,7 +21,10 @@ import {
   loadRegistry,
   _resetForTesting as resetRegistry,
 } from "./dkbShardRegistry";
-import { FULL_DKB_GROUNDING_KEY } from "../utils/dkbGroundingFlag";
+import {
+  FULL_DKB_GROUNDING_KEY,
+  setFullDKBGroundingEnabled,
+} from "../utils/dkbGroundingFlag";
 
 const REGISTRY = {
   version: 1,
@@ -778,6 +781,52 @@ describe("startShardWarmup stops at the first file the browser did not keep", ()
     await flush();
 
     expect(log.signals.get(OGC_VECTORS).aborted).toBe(true);
+  });
+});
+
+describe("startShardWarmup stops when the Settings switch is turned off in this tab", () => {
+  it("aborts the download in flight at once and starts no further file", async () => {
+    setFullDKBGroundingEnabled(true);
+    log.holds.set("/dkb-index/ogc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/ogc/chunks.part0.jsonl"),
+    );
+
+    setFullDKBGroundingEnabled(false);
+
+    expect(log.signals.get("/dkb-index/ogc/chunks.part0.jsonl").aborted).toBe(
+      true,
+    );
+    const before = [...shardRequests()];
+    await flush();
+    await flush();
+    expect(shardRequests()).toEqual(before);
+  });
+
+  it("a switch turned off and on again lets the next open start the warm-up again", async () => {
+    setFullDKBGroundingEnabled(true);
+    log.holds.set("/dkb-index/ogc/chunks.part0.jsonl", new Promise(() => {}));
+    startShardWarmup();
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/ogc/chunks.part0.jsonl"),
+    );
+    setFullDKBGroundingEnabled(false);
+    log.holds.clear();
+    log.requests.length = 0;
+
+    setFullDKBGroundingEnabled(true);
+    startShardWarmup();
+
+    await vi.waitFor(() =>
+      expect(shardRequests()).toContain("/dkb-index/ogc/chunks.part0.jsonl"),
+    );
+  });
+
+  it("a switch turned on does not start anything by itself", async () => {
+    setFullDKBGroundingEnabled(true);
+    await flush();
+    expect(log.requests).toEqual([]);
   });
 });
 

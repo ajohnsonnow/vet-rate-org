@@ -17,8 +17,8 @@
  */
 
 import {
-  FULL_DKB_GROUNDING_KEY,
   isFullDKBGroundingEnabled,
+  subscribeFullDKBGrounding,
 } from "../utils/dkbGroundingFlag";
 
 const EMBEDDER_WARMUP_TEXT = "warm up";
@@ -131,7 +131,8 @@ async function run(controller) {
 /**
  * Start the warm-up. Safe to call on every open: it does nothing while
  * full-corpus grounding is off or the browser asks to save data, and runs at
- * most once per page load. Never throws and never logs.
+ * most once per page load (a switch turned off and on again starts a new one).
+ * Never throws and never logs.
  */
 export function startShardWarmup() {
   if (started) return;
@@ -141,17 +142,20 @@ export function startShardWarmup() {
 
   const controller = new AbortController();
   const abort = () => controller.abort();
-  // key === null is localStorage.clear() in another tab.
-  const onStorage = (event) => {
-    const concernsFlag =
-      event.key === null || event.key === FULL_DKB_GROUNDING_KEY;
-    if (concernsFlag && !isFullDKBGroundingEnabled()) abort();
+  // Turned off in this tab, or in another one, or storage cleared there. The
+  // veteran who turned it off gets no more download, and the next time the
+  // switch is on the assistant's open starts a fresh warm-up: this one was
+  // stopped on purpose, not by a failure.
+  const stopWhenOff = () => {
+    if (isFullDKBGroundingEnabled()) return;
+    abort();
+    started = false;
   };
+  const unsubscribe = subscribeFullDKBGrounding(stopWhenOff);
   window.addEventListener("pagehide", abort, { once: true });
-  window.addEventListener("storage", onStorage);
   run(controller).finally(() => {
     window.removeEventListener("pagehide", abort);
-    window.removeEventListener("storage", onStorage);
+    unsubscribe();
   });
 }
 
