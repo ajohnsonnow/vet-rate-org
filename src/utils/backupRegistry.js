@@ -344,6 +344,13 @@ export const BACKUP_PATTERN_ENTRIES = Object.freeze([
     kind: "work",
     shape: "flag",
   },
+  {
+    // veteranProfile.js adds the time to the key of a second or later copy.
+    pattern: /^vet_rate_veteran_profile_unreadable_copy_\d{1,16}$/,
+    label: "Copy of a profile that could not be read",
+    kind: "work",
+    shape: "text",
+  },
 ]);
 
 // `companion` is the index that has to change together with the documents.

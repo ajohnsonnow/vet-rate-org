@@ -26,6 +26,7 @@ export const LOCAL_ITEMS = {
     lastUpdated: "2026-11-02T10:00:00.000Z",
   },
   vet_rate_veteran_profile_unreadable_copy: "{not json",
+  vet_rate_veteran_profile_unreadable_copy_1766102400000: "{also not json",
   vet_rate_saved_forms: [
     { id: "form_1", formType: "21-526EZ", title: "Claim", formData: { a: 1 } },
   ],

@@ -37,7 +37,10 @@ const NOT_STORAGE_KEYS = new Set([
   "vet_rate_symptoms",
 ]);
 
-const DYNAMIC_KEYS = [/^\$\{MILESTONE_KEYS\.PHASE_ADVANCED\}_unreadable_copy$/];
+const DYNAMIC_KEYS = [
+  /^\$\{MILESTONE_KEYS\.PHASE_ADVANCED\}_unreadable_copy$/,
+  /^vetrate_backup_[\d_]+(?:\.enc)?\.json$/, // file names of cloud backups
+];
 
 function sourceFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -78,6 +81,18 @@ function namedValue(code, name, property) {
   return scope.match(wanted)?.[1] ?? null;
 }
 
+// A key made from another one, like `${COPY_KEY}_${Date.now()}`.
+const DERIVED_KEY = /`\$\{([A-Za-z_$][\w$]*)(?:\.([\w$]+))?\}([^`]+)`/g;
+
+function derivedKeys(code) {
+  return Array.from(code.matchAll(DERIVED_KEY), ([, name, property, rest]) => {
+    const base = namedValue(code, name, property);
+    return /^vet_?rate_/.test(base ?? "")
+      ? base + rest.replace(/\$\{[^}]*\}/g, "1")
+      : null;
+  }).filter(Boolean);
+}
+
 // Keys named like ours anywhere in the file, plus any key written to
 // localStorage directly or through a constant of the same file.
 export function keysUsedIn(source) {
@@ -89,6 +104,7 @@ export function keysUsedIn(source) {
     const key = literal ?? namedValue(code, name, property);
     if (key) keys.add(key);
   }
+  for (const key of derivedKeys(code)) keys.add(key);
   return [...keys];
 }
 
@@ -118,6 +134,10 @@ describe("the shared backup list covers every storage key", () => {
     [
       "const KEYS = {\n  A: `plainName`,\n};\nlocalStorage.setItem(KEYS.A, x)",
       "plainName",
+    ],
+    [
+      'const BASE = "vet_rate_symptoms";\nset(`${BASE}_${Date.now()}`, x)',
+      "vet_rate_symptoms_1",
     ],
   ])("notices a new key in %s", (source, key) => {
     expect(unexplainedKeys(source)).toEqual([key]);
