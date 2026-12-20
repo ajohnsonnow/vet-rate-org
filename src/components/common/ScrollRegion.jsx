@@ -9,7 +9,7 @@ export default function ScrollRegion({ label, children, className = "" }) {
       aria-label={label}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className={`overflow-x-auto rounded focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${className}`}
+      className={`scroll-region overflow-x-auto rounded focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${className}`}
     >
       {children}
     </section>

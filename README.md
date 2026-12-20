@@ -47,7 +47,7 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 
 ### 💰 Rating & Benefits Calculators
 
-- **Tactical Calculator**: 🧮 Advanced combined rating calculator with bilateral factors, dependents, and 2026 pay rates
+- **Tactical Calculator**: 🧮 Advanced combined rating calculator with bilateral factors, dependents, and VA's published pay rates
 - **Million Dollar Dashboard**: 💰 Calculate lifetime benefit value ($1-2.5M+) and retirement projections
 - **TDIU Builder**: 💼 Evaluate Total Disability Individual Unemployability eligibility
 - **State Benefit Hunter**: �-�️ Discover state-level veteran benefits by location (all 50 states + DC)
@@ -384,7 +384,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 | ------------------------ | ---------- | ----- | ------------------------- | --------------------------------------------------- |
 | C-File AI Analyzer       | 920 hrs    | 9,200 | 1 Senior, 1 Mid           | AI analysis of claims files ($500+ value elsewhere) |
 | C&P Exam Simulator       | 780 hrs    | 7,800 | 1 Senior, 2 Mid           | DBQ-aligned practice questions with AI predictions  |
-| Tactical Calculator      | 850 hrs    | 8,500 | 2 Senior                  | Combined rating calculator with 2026 pay rates      |
+| Tactical Calculator      | 850 hrs    | 8,500 | 2 Senior                  | Combined rating calculator with VA's pay rates      |
 | Forms Helper             | 680 hrs    | 6,800 | 1 Senior, 1 Mid, 1 Junior | Guided assistance for 16+ VA forms                  |
 | Blue Button X-Ray        | 510 hrs    | 5,100 | 1 Senior, 1 Mid           | Extracts claim evidence from medical records        |
 | Secondary Scout          | 620 hrs    | 6,200 | 1 Senior, 1 Mid           | Discovers 65+ secondary conditions                  |

@@ -113,6 +113,11 @@ describe("CSP connect-src vs. actual fetch origins (D-H11)", () => {
     }
   });
 
+  it("neither policy allows a form relay service", () => {
+    expect(connectSrc).not.toMatch(/formsubmit/i);
+    expect(read("render.yaml")).not.toMatch(/formsubmit/i);
+  });
+
   it("every https host fetched by multiCloudStorage is allowed by connect-src", () => {
     const src = read("src/utils/multiCloudStorage.js");
     const re = /fetch\(\s*["'`]https:\/\/([a-z0-9.-]+)/gi;

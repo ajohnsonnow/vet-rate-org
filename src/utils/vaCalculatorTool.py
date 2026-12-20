@@ -22,22 +22,22 @@ from decimal import Decimal, ROUND_HALF_UP
 # VA Compensation Rates (monthly, veteran alone) — effective Dec 1 of prior year.
 # Keep in sync with src/data/vaPayRatesHistorical.js (the single source of truth);
 # src/__tests__/utils/payRateConsistency.test.js cross-checks these values.
-RATES_YEAR = 2026
+RATES_YEAR = 2027
 VA_COMPENSATION_RATES = {
-    10: 180.42,
-    20: 356.66,
-    30: 552.47,
-    40: 795.84,
-    50: 1132.90,
-    60: 1435.02,
-    70: 1808.45,
-    80: 2102.15,
-    90: 2362.30,
-    100: 3938.58
+    10: 186.92,
+    20: 369.50,
+    30: 572.36,
+    40: 824.49,
+    50: 1173.68,
+    60: 1486.68,
+    70: 1873.55,
+    80: 2177.83,
+    90: 2447.34,
+    100: 4080.37
 }
 
 # SMC-S (Housebound) additional monthly amount
-SMC_S_RATE = 441.35
+SMC_S_RATE = 486.87
 
 @dataclass
 class RatingEntry:
