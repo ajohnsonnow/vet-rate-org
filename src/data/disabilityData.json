@@ -42,7 +42,7 @@
           "The 20 percent rating on the basis of activity within the past 5 years is not assignable following the initial infection of active osteomyelitis with no subsequent reactivation. The prerequisite for this historical rating is an established recurrent osteomyelitis. To qualify for the 10 percent rating, 2 or more episodes following the initial infection are required. This 20 percent rating or the 10 percent rating, when applicable, will be assigned once only to cover disability at all sites of previously active infection with a future ending date in the case of the 20 percent rating."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 2,
@@ -70,9 +70,9 @@
         "ratings": {
           "100": "Active"
         },
-        "specialInstructions": "Inactive: See §§ 4.88c and 4.89"
+        "ratedUnder": "Inactive: See §§ 4.88c and 4.89"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 3,
@@ -126,12 +126,12 @@
           "The ratings for the active process will not be combined with the residual ratings for limitation of motion, ankylosis, or diagnostic code 5003. Instead, assign the higher evaluation."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 4,
       "diagnosticCode": "5003",
-      "conditionName": "Degenerative Joint Disease (Osteoarthritis)",
+      "conditionName": "Degenerative Arthritis (Osteoarthritis)",
       "aliases": [
         "osteoarthritis",
         "OA",
@@ -177,19 +177,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Degenerative arthritis established by X-ray findings will be rated on the basis of limitation of motion under the appropriate diagnostic codes for the specific joint or joints involved (DC 5200 etc.). When however, the limitation of motion of the specific joint or joints involved is noncompensable under the appropriate diagnostic codes, a rating of 10 pct is for application for each such major joint or group of minor joints affected by limitation of motion, to be combined, not added under diagnostic code 5003.",
+        "type": "direct",
         "ratings": {
           "10": "With X-ray evidence of involvement of 2 or more major joints or 2 or more minor joint groups",
           "20": "With X-ray evidence of involvement of 2 or more major joints or 2 or more minor joint groups, with occasional incapacitating exacerbations"
         },
+        "ratedUnder": "Degenerative arthritis established by X-ray findings will be rated on the basis of limitation of motion under the appropriate diagnostic codes for the specific joint or joints involved (DC 5200 etc.). When however, the limitation of motion of the specific joint or joints involved is noncompensable under the appropriate diagnostic codes, a rating of 10 pct is for application for each such major joint or group of minor joints affected by limitation of motion, to be combined, not added under diagnostic code 5003. Limitation of motion must be objectively confirmed by findings such as swelling, muscle spasm, or satisfactory evidence of painful motion. In the absence of limitation of motion, rate as below:",
         "notes": [
-          "Limitation of motion must be objectively confirmed by findings such as swelling, muscle spasm, or satisfactory evidence of painful motion.",
-          "The 20 pct and 10 pct ratings based on X-ray findings will not be combined with ratings based on limitation of motion.",
-          "The 20 pct and 10 pct ratings based on X-ray findings will not be utilized in rating conditions listed under diagnostic codes 5013 to 5024, inclusive."
+          "The 20 pct and 10 pct ratings based on X-ray findings, above, will not be combined with ratings based on limitation of motion.",
+          "The 20 pct and 10 pct ratings based on X-ray findings, above, will not be utilized in rating conditions listed under diagnostic codes 5013 to 5024, inclusive."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 5,
@@ -209,9 +208,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 6,
@@ -231,9 +230,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 7,
@@ -253,9 +252,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 8,
@@ -275,9 +274,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 9,
@@ -297,9 +296,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 10,
@@ -327,12 +326,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003.",
+        "ratedUnder": "With the types of arthritis, diagnostic codes 5004 through 5009, rate the acute phase under diagnostic code 5002; rate any chronic residuals under diagnostic code 5003.",
         "notes": [
           "Other specified forms of arthropathy include, but are not limited to, Charcot neuropathic, hypertrophic, crystalline, and other autoimmune arthropathies."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 11,
@@ -369,7 +368,7 @@
         "type": "rated-as",
         "ratedUnder": "Rate as limitation of motion, dislocation, or other specified instability under the affected joint. If there are 2 or more joints affected, each rating shall be combined in accordance with § 4.25."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 12,
@@ -391,7 +390,7 @@
         "type": "rated-as",
         "ratedUnder": "Rate manifestations under the appropriate diagnostic code within the affected body system, such as arthritis for musculoskeletal residuals; auditory system for vestibular residuals; respiratory system for pulmonary barotrauma residuals; and neurologic system for cerebrovascular accident residuals."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 13,
@@ -419,13 +418,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant neoplasm, primary or secondary"
+          "100": "Bones, neoplasm, malignant, primary or secondary"
         },
         "notes": [
           "The 100 percent rating will be continued for 1 year following the cessation of surgical, X-ray, antineoplastic chemotherapy or other prescribed therapeutic procedure. If there has been no local recurrence or metastases, rate based on residuals."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 14,
@@ -445,9 +444,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 15,
@@ -467,9 +466,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 16,
@@ -490,9 +489,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 17,
@@ -512,9 +511,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 18,
@@ -528,9 +527,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 19,
@@ -544,9 +543,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 20,
@@ -560,9 +559,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 21,
@@ -582,9 +581,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 22,
@@ -610,9 +609,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as degenerative arthritis, based on limitation of motion of affected parts."
+        "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 23,
@@ -637,15 +636,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "That require continuous medication for control",
-          "20": "That are episodic, with exacerbations often precipitated by environmental or emotional stress or by overexertion, but that are present more than one-third of the time",
+          "10": "With widespread musculoskeletal pain and tender points, with or without associated fatigue, sleep disturbance, stiffness, paresthesias, headache, irritable bowel symptoms, depression, anxiety, or Raynaud's-like symptoms: That require continuous medication for control",
+          "20": "With widespread musculoskeletal pain and tender points, with or without associated fatigue, sleep disturbance, stiffness, paresthesias, headache, irritable bowel symptoms, depression, anxiety, or Raynaud's-like symptoms: That are episodic, with exacerbations often precipitated by environmental or emotional stress or by overexertion, but that are present more than one-third of the time",
           "40": "With widespread musculoskeletal pain and tender points, with or without associated fatigue, sleep disturbance, stiffness, paresthesias, headache, irritable bowel symptoms, depression, anxiety, or Raynaud's-like symptoms: That are constant, or nearly so, and refractory to therapy"
         },
         "notes": [
           "Widespread pain means pain in both the left and right sides of the body, that is both above and below the waist, and that affects both the axial skeleton (i.e., cervical spine, anterior chest, thoracic spine, or low back) and the extremities."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 24,
@@ -667,17 +666,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Minimum rating (non-dominant)",
-          "30": "Minimum rating (dominant)",
-          "50": "With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (non-dominant)",
-          "60": "With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (dominant)",
-          "100": "For 1 year following implantation of prosthesis (dominant/non-dominant)"
+          "20": "Prosthetic replacement of the shoulder joint: Minimum rating (non-dominant)",
+          "30": "Prosthetic replacement of the shoulder joint: Minimum rating (dominant)",
+          "50": "Prosthetic replacement of the shoulder joint: With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (non-dominant)",
+          "60": "Prosthetic replacement of the shoulder joint: With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (dominant)",
+          "100": "Prosthetic replacement of the shoulder joint: For 1 year following implantation of prosthesis (dominant/non-dominant)"
         },
-        "notes": [
-          "With intermediate degrees of residual weakness, pain or limitation of motion, rate by analogy to diagnostic codes 5200 and 5203."
-        ]
+        "ratedUnder": "With intermediate degrees of residual weakness, pain or limitation of motion, rate by analogy to diagnostic codes 5200 and 5203."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 25,
@@ -699,17 +696,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Minimum evaluation (non-dominant)",
-          "30": "Minimum evaluation (dominant)",
-          "40": "With chronic residuals consisting of severe painful motion or weakness in the affected extremity (non-dominant)",
-          "50": "With chronic residuals consisting of severe painful motion or weakness in the affected extremity (dominant)",
-          "100": "For 1 year following implantation of prosthesis (dominant/non-dominant)"
+          "20": "Prosthetic replacement of the elbow joint: Minimum evaluation (non-dominant)",
+          "30": "Prosthetic replacement of the elbow joint: Minimum evaluation (dominant)",
+          "40": "Prosthetic replacement of the elbow joint: With chronic residuals consisting of severe painful motion or weakness in the affected extremity (non-dominant)",
+          "50": "Prosthetic replacement of the elbow joint: With chronic residuals consisting of severe painful motion or weakness in the affected extremity (dominant)",
+          "100": "Prosthetic replacement of the elbow joint: For 1 year following implantation of prosthesis (dominant/non-dominant)"
         },
-        "notes": [
-          "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to diagnostic codes 5205 through 5208."
-        ]
+        "ratedUnder": "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to diagnostic codes 5205 through 5208."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 26,
@@ -731,16 +726,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Minimum rating (dominant/non-dominant)",
-          "30": "With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (non-dominant)",
-          "40": "With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (dominant)",
-          "100": "For 1 year following implantation of prosthesis (dominant/non-dominant)"
+          "20": "Prosthetic replacement of wrist joint: Minimum rating (dominant/non-dominant)",
+          "30": "Prosthetic replacement of wrist joint: With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (non-dominant)",
+          "40": "Prosthetic replacement of wrist joint: With chronic residuals consisting of severe, painful motion or weakness in the affected extremity (dominant)",
+          "100": "Prosthetic replacement of wrist joint: For 1 year following implantation of prosthesis (dominant/non-dominant)"
         },
-        "notes": [
-          "With intermediate degrees of residual weakness, pain or limitation of motion, rate by analogy to diagnostic code 5214."
-        ]
+        "ratedUnder": "With intermediate degrees of residual weakness, pain or limitation of motion, rate by analogy to diagnostic code 5214."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 27,
@@ -766,17 +759,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Minimum evaluation, total replacement only",
-          "50": "Moderately severe residuals of weakness, pain or limitation of motion",
-          "70": "Markedly severe residual weakness, pain or limitation of motion following implantation of prosthesis",
-          "90": "Following implantation of prosthesis with painful motion or weakness such as to require the use of crutches",
+          "30": "Prosthetic replacement of the head of the femur or of the acetabulum: Minimum evaluation, total replacement only",
+          "50": "Prosthetic replacement of the head of the femur or of the acetabulum: Moderately severe residuals of weakness, pain or limitation of motion",
+          "70": "Prosthetic replacement of the head of the femur or of the acetabulum: Markedly severe residual weakness, pain or limitation of motion following implantation of prosthesis",
+          "90": "Prosthetic replacement of the head of the femur or of the acetabulum: Following implantation of prosthesis with painful motion or weakness such as to require the use of crutches",
           "100": "For 4 months following implantation of prosthesis or resurfacing"
         },
         "notes": [
-          "At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5250 through 5255; there is no minimum evaluation for resurfacing."
+          "At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5250 through 5255; there is no minimum evaluation for resurfacing.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 28,
@@ -803,16 +797,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Minimum evaluation, total replacement only",
-          "60": "With chronic residuals consisting of severe painful motion or weakness in the affected extremity",
+          "30": "Prosthetic replacement of knee joint: Minimum evaluation, total replacement only",
+          "60": "Prosthetic replacement of knee joint: With chronic residuals consisting of severe painful motion or weakness in the affected extremity",
           "100": "For 4 months following implantation of prosthesis or resurfacing"
         },
+        "ratedUnder": "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to diagnostic codes 5256, 5261, or 5262.",
         "notes": [
-          "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to diagnostic codes 5256, 5261, or 5262.",
           "At the conclusion of the 100 percent evaluation period, evaluate resurfacing under diagnostic codes 5256 through 5262; there is no minimum evaluation for resurfacing."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 29,
@@ -834,15 +828,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Minimum rating",
-          "40": "With chronic residuals consisting of severe painful motion or weakness",
-          "100": "For 1 year following implantation of prosthesis"
+          "20": "Prosthetic replacement of ankle joint: Minimum rating",
+          "40": "Prosthetic replacement of ankle joint: With chronic residuals consisting of severe painful motion or weakness",
+          "100": "Prosthetic replacement of ankle joint: For 1 year following implantation of prosthesis"
         },
-        "notes": [
-          "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to 5270 or 5271."
-        ]
+        "ratedUnder": "With intermediate degrees of residual weakness, pain or limitation of motion rate by analogy to 5270 or 5271."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 30,
@@ -869,10 +861,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Anatomical loss of one hand and loss of use of one foot (non-dominant)"
-        }
+          "100": "Anatomical loss of one hand and loss of use of one foot"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 31,
@@ -899,10 +894,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Anatomical loss of one foot and loss of use of one hand (non-dominant)"
-        }
+          "100": "Anatomical loss of one foot and loss of use of one hand"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 32,
@@ -930,9 +928,12 @@
         "type": "direct",
         "ratings": {
           "100": "Anatomical loss of both hands"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 33,
@@ -960,9 +961,12 @@
         "type": "direct",
         "ratings": {
           "100": "Anatomical loss of both feet"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 34,
@@ -990,9 +994,12 @@
         "type": "direct",
         "ratings": {
           "100": "Anatomical loss of one hand and one foot"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 35,
@@ -1015,9 +1022,12 @@
         "type": "direct",
         "ratings": {
           "100": "Loss of use of both hands"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 36,
@@ -1040,9 +1050,12 @@
         "type": "direct",
         "ratings": {
           "100": "Loss of use of both feet"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 37,
@@ -1069,9 +1082,12 @@
         "type": "direct",
         "ratings": {
           "100": "Loss of use of one hand and one foot"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 38,
@@ -1098,11 +1114,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "90": "Disarticulation (involving complete removal of the humerus only) - dominant/non-dominant",
-          "100": "Forequarter amputation (involving complete removal of the humerus along with any portion of the scapula, clavicle, and/or ribs) - dominant/non-dominant"
-        }
+          "90": "Disarticulation (involving complete removal of the humerus only) (dominant/non-dominant)",
+          "100": "Forequarter amputation (involving complete removal of the humerus along with any portion of the scapula, clavicle, and/or ribs) (dominant/non-dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 39,
@@ -1129,11 +1148,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "80": "Above insertion of deltoid (non-dominant)",
-          "90": "Above insertion of deltoid (dominant)"
-        }
+          "80": "Arm, amputation of: Above insertion of deltoid (non-dominant)",
+          "90": "Arm, amputation of: Above insertion of deltoid (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 40,
@@ -1160,11 +1182,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "70": "Below insertion of deltoid (non-dominant)",
-          "80": "Below insertion of deltoid (dominant)"
-        }
+          "70": "Arm, amputation of: Below insertion of deltoid (non-dominant)",
+          "80": "Arm, amputation of: Below insertion of deltoid (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 41,
@@ -1193,11 +1218,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "70": "Above insertion of pronator teres (non-dominant)",
-          "80": "Above insertion of pronator teres (dominant)"
-        }
+          "70": "Forearm, amputation of: Above insertion of pronator teres (non-dominant)",
+          "80": "Forearm, amputation of: Above insertion of pronator teres (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 42,
@@ -1226,11 +1254,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Below insertion of pronator teres (non-dominant)",
-          "70": "Below insertion of pronator teres (dominant)"
-        }
+          "60": "Forearm, amputation of: Below insertion of pronator teres (non-dominant)",
+          "70": "Forearm, amputation of: Below insertion of pronator teres (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 43,
@@ -1253,14 +1284,17 @@
         "ratings": {
           "60": "Hand, loss of use of (non-dominant)",
           "70": "Hand, loss of use of (dominant)"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 44,
       "diagnosticCode": "5126",
-      "conditionName": "Five digits of one hand",
+      "conditionName": "Amputation, five digits of one hand",
       "aliases": ["five digits of one hand", "five digits hand", "FDOH"],
       "searchTerms": [
         "musculoskeletal",
@@ -1279,14 +1313,17 @@
         "ratings": {
           "60": "Five digits of one hand, amputation of (non-dominant)",
           "70": "Five digits of one hand, amputation of (dominant)"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 45,
       "diagnosticCode": "5127",
-      "conditionName": "Four digits: Thumb, index, long and ring",
+      "conditionName": "Amputation, four digits: Thumb, index, long and ring",
       "aliases": [
         "FDTIL",
         "four digits: thumb, index, long and ring",
@@ -1310,16 +1347,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Thumb, index, long and ring (non-dominant)",
-          "70": "Thumb, index, long and ring (dominant)"
-        }
+          "60": "Four digits of one hand, amputation of: Thumb, index, long and ring (non-dominant)",
+          "70": "Four digits of one hand, amputation of: Thumb, index, long and ring (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 46,
       "diagnosticCode": "5128",
-      "conditionName": "Four digits: Thumb, index, long and little",
+      "conditionName": "Amputation, four digits: Thumb, index, long and little",
       "aliases": [
         "FDTIL",
         "four digits: thumb, index, long and little",
@@ -1343,16 +1383,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Thumb, index, long and little (non-dominant)",
-          "70": "Thumb, index, long and little (dominant)"
-        }
+          "60": "Four digits of one hand, amputation of: Thumb, index, long and little (non-dominant)",
+          "70": "Four digits of one hand, amputation of: Thumb, index, long and little (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 47,
       "diagnosticCode": "5129",
-      "conditionName": "Four digits: Thumb, index, ring and little",
+      "conditionName": "Amputation, four digits: Thumb, index, ring and little",
       "aliases": [
         "FDTIR",
         "four digits: thumb, index, ring and little",
@@ -1376,16 +1419,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Thumb, index, ring and little (non-dominant)",
-          "70": "Thumb, index, ring and little (dominant)"
-        }
+          "60": "Four digits of one hand, amputation of: Thumb, index, ring and little (non-dominant)",
+          "70": "Four digits of one hand, amputation of: Thumb, index, ring and little (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 48,
       "diagnosticCode": "5130",
-      "conditionName": "Four digits: Thumb, long, ring and little",
+      "conditionName": "Amputation, four digits: Thumb, long, ring and little",
       "aliases": [
         "FDTLR",
         "four digits: thumb, long, ring and little",
@@ -1409,16 +1455,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Thumb, long, ring and little (non-dominant)",
-          "70": "Thumb, long, ring and little (dominant)"
-        }
+          "60": "Four digits of one hand, amputation of: Thumb, long, ring and little (non-dominant)",
+          "70": "Four digits of one hand, amputation of: Thumb, long, ring and little (dominant)"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 49,
       "diagnosticCode": "5131",
-      "conditionName": "Four digits: Index, long, ring and little",
+      "conditionName": "Amputation, four digits: Index, long, ring and little",
       "aliases": [
         "FDILR",
         "four digits: index",
@@ -1442,16 +1491,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Index, long, ring and little (non-dominant)",
-          "60": "Index, long, ring and little (dominant)"
+          "50": "Four digits of one hand, amputation of: Index, long, ring and little (non-dominant)",
+          "60": "Four digits of one hand, amputation of: Index, long, ring and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 50,
       "diagnosticCode": "5132",
-      "conditionName": "Three digits: Thumb, index and long",
+      "conditionName": "Amputation, three digits: Thumb, index and long",
       "aliases": [
         "TDTIA",
         "three digits: thumb, index and long",
@@ -1474,16 +1523,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, index and long (non-dominant)",
-          "60": "Thumb, index and long (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, index and long (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, index and long (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 51,
       "diagnosticCode": "5133",
-      "conditionName": "Three digits: Thumb, index and ring",
+      "conditionName": "Amputation, three digits: Thumb, index and ring",
       "aliases": [
         "three digits: thumb, index and ring",
         "TDTIA",
@@ -1506,16 +1555,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, index and ring (non-dominant)",
-          "60": "Thumb, index and ring (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, index and ring (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, index and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 52,
       "diagnosticCode": "5134",
-      "conditionName": "Three digits: Thumb, index and little",
+      "conditionName": "Amputation, three digits: Thumb, index and little",
       "aliases": [
         "TDTIA",
         "three digits: thumb, index and little",
@@ -1538,16 +1587,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, index and little (non-dominant)",
-          "60": "Thumb, index and little (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, index and little (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, index and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 53,
       "diagnosticCode": "5135",
-      "conditionName": "Three digits: Thumb, long and ring",
+      "conditionName": "Amputation, three digits: Thumb, long and ring",
       "aliases": [
         "TDTLA",
         "three digits: thumb",
@@ -1570,16 +1619,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, long and ring (non-dominant)",
-          "60": "Thumb, long and ring (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, long and ring (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, long and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 54,
       "diagnosticCode": "5136",
-      "conditionName": "Three digits: Thumb, long and little",
+      "conditionName": "Amputation, three digits: Thumb, long and little",
       "aliases": [
         "TDTLA",
         "three digits: thumb, long and little",
@@ -1602,16 +1651,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, long and little (non-dominant)",
-          "60": "Thumb, long and little (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, long and little (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, long and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 55,
       "diagnosticCode": "5137",
-      "conditionName": "Three digits: Thumb, ring and little",
+      "conditionName": "Amputation, three digits: Thumb, ring and little",
       "aliases": [
         "TDTRA",
         "three digits: thumb, ring and little",
@@ -1634,16 +1683,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Thumb, ring and little (non-dominant)",
-          "60": "Thumb, ring and little (dominant)"
+          "50": "Three digits of one hand, amputation of: Thumb, ring and little (non-dominant)",
+          "60": "Three digits of one hand, amputation of: Thumb, ring and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 56,
       "diagnosticCode": "5138",
-      "conditionName": "Three digits: Index, long and ring",
+      "conditionName": "Amputation, three digits: Index, long and ring",
       "aliases": [
         "three digits: index, long and ring",
         "three digits: index",
@@ -1666,16 +1715,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Index, long and ring (non-dominant)",
-          "50": "Index, long and ring (dominant)"
+          "40": "Three digits of one hand, amputation of: Index, long and ring (non-dominant)",
+          "50": "Three digits of one hand, amputation of: Index, long and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 57,
       "diagnosticCode": "5139",
-      "conditionName": "Three digits: Index, long and little",
+      "conditionName": "Amputation, three digits: Index, long and little",
       "aliases": [
         "three digits: index, long and little",
         "three digits: index",
@@ -1698,16 +1747,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Index, long and little (non-dominant)",
-          "50": "Index, long and little (dominant)"
+          "40": "Three digits of one hand, amputation of: Index, long and little (non-dominant)",
+          "50": "Three digits of one hand, amputation of: Index, long and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 58,
       "diagnosticCode": "5140",
-      "conditionName": "Three digits: Index, ring and little",
+      "conditionName": "Amputation, three digits: Index, ring and little",
       "aliases": [
         "TDIRA",
         "three digits: index, ring and little",
@@ -1730,16 +1779,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Index, ring and little (non-dominant)",
-          "50": "Index, ring and little (dominant)"
+          "40": "Three digits of one hand, amputation of: Index, ring and little (non-dominant)",
+          "50": "Three digits of one hand, amputation of: Index, ring and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 59,
       "diagnosticCode": "5141",
-      "conditionName": "Three digits: Long, ring and little",
+      "conditionName": "Amputation, three digits: Long, ring and little",
       "aliases": [
         "three digits: long, ring and little",
         "TDLRA",
@@ -1762,16 +1811,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Long, ring and little (non-dominant)",
-          "40": "Long, ring and little (dominant)"
+          "30": "Three digits of one hand, amputation of: Long, ring and little (non-dominant)",
+          "40": "Three digits of one hand, amputation of: Long, ring and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 60,
       "diagnosticCode": "5142",
-      "conditionName": "Two digits: Thumb and index",
+      "conditionName": "Amputation, two digits: Thumb and index",
       "aliases": [
         "TDTAI",
         "two digits: thumb and index",
@@ -1792,16 +1841,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Thumb and index (non-dominant)",
-          "50": "Thumb and index (dominant)"
+          "40": "Two digits of one hand, amputation of: Thumb and index (non-dominant)",
+          "50": "Two digits of one hand, amputation of: Thumb and index (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 61,
       "diagnosticCode": "5143",
-      "conditionName": "Two digits: Thumb and long",
+      "conditionName": "Amputation, two digits: Thumb and long",
       "aliases": ["two digits: thumb and long", "TDTAL", "digits: thumb long"],
       "searchTerms": [
         "musculoskeletal",
@@ -1818,16 +1867,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Thumb and long (non-dominant)",
-          "50": "Thumb and long (dominant)"
+          "40": "Two digits of one hand, amputation of: Thumb and long (non-dominant)",
+          "50": "Two digits of one hand, amputation of: Thumb and long (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 62,
       "diagnosticCode": "5144",
-      "conditionName": "Two digits: Thumb and ring",
+      "conditionName": "Amputation, two digits: Thumb and ring",
       "aliases": ["two digits: thumb and ring", "digits: thumb ring", "TDTAR"],
       "searchTerms": [
         "musculoskeletal",
@@ -1844,16 +1893,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Thumb and ring (non-dominant)",
-          "50": "Thumb and ring (dominant)"
+          "40": "Two digits of one hand, amputation of: Thumb and ring (non-dominant)",
+          "50": "Two digits of one hand, amputation of: Thumb and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 63,
       "diagnosticCode": "5145",
-      "conditionName": "Two digits: Thumb and little",
+      "conditionName": "Amputation, two digits: Thumb and little",
       "aliases": [
         "digits: thumb little",
         "TDTAL",
@@ -1874,16 +1923,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "Thumb and little (non-dominant)",
-          "50": "Thumb and little (dominant)"
+          "40": "Two digits of one hand, amputation of: Thumb and little (non-dominant)",
+          "50": "Two digits of one hand, amputation of: Thumb and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 64,
       "diagnosticCode": "5146",
-      "conditionName": "Two digits: Index and long",
+      "conditionName": "Amputation, two digits: Index and long",
       "aliases": ["two digits: index and long", "digits: index long", "TDIAL"],
       "searchTerms": [
         "musculoskeletal",
@@ -1900,16 +1949,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Index and long (non-dominant)",
-          "40": "Index and long (dominant)"
+          "30": "Two digits of one hand, amputation of: Index and long (non-dominant)",
+          "40": "Two digits of one hand, amputation of: Index and long (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 65,
       "diagnosticCode": "5147",
-      "conditionName": "Two digits: Index and ring",
+      "conditionName": "Amputation, two digits: Index and ring",
       "aliases": ["digits: index ring", "TDIAR", "two digits: index and ring"],
       "searchTerms": [
         "musculoskeletal",
@@ -1926,16 +1975,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Index and ring (non-dominant)",
-          "40": "Index and ring (dominant)"
+          "30": "Two digits of one hand, amputation of: Index and ring (non-dominant)",
+          "40": "Two digits of one hand, amputation of: Index and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 66,
       "diagnosticCode": "5148",
-      "conditionName": "Two digits: Index and little",
+      "conditionName": "Amputation, two digits: Index and little",
       "aliases": [
         "digits: index little",
         "two digits: index and little",
@@ -1956,16 +2005,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Index and little (non-dominant)",
-          "40": "Index and little (dominant)"
+          "30": "Two digits of one hand, amputation of: Index and little (non-dominant)",
+          "40": "Two digits of one hand, amputation of: Index and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 67,
       "diagnosticCode": "5149",
-      "conditionName": "Two digits: Long and ring",
+      "conditionName": "Amputation, two digits: Long and ring",
       "aliases": ["two digits: long and ring", "digits: long ring", "TDLAR"],
       "searchTerms": [
         "musculoskeletal",
@@ -1982,16 +2031,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Long and ring (non-dominant)",
-          "30": "Long and ring (dominant)"
+          "20": "Two digits of one hand, amputation of: Long and ring (non-dominant)",
+          "30": "Two digits of one hand, amputation of: Long and ring (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 68,
       "diagnosticCode": "5150",
-      "conditionName": "Two digits: Long and little",
+      "conditionName": "Amputation, two digits: Long and little",
       "aliases": [
         "TDLAL",
         "two digits: long and little",
@@ -2012,16 +2061,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Long and little (non-dominant)",
-          "30": "Long and little (dominant)"
+          "20": "Two digits of one hand, amputation of: Long and little (non-dominant)",
+          "30": "Two digits of one hand, amputation of: Long and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 69,
       "diagnosticCode": "5151",
-      "conditionName": "Two digits: Ring and little",
+      "conditionName": "Amputation, two digits: Ring and little",
       "aliases": [
         "digits: ring little",
         "TDRAL",
@@ -2042,16 +2091,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Ring and little (non-dominant)",
-          "30": "Ring and little (dominant)"
+          "20": "Two digits of one hand, amputation of: Ring and little (non-dominant)",
+          "30": "Two digits of one hand, amputation of: Ring and little (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 70,
       "diagnosticCode": "5152",
-      "conditionName": "Single finger: Thumb",
+      "conditionName": "Amputation, single finger: Thumb",
       "aliases": ["single finger: thumb", "SFT"],
       "searchTerms": [
         "finger:",
@@ -2071,14 +2120,17 @@
           "20": "At metacarpophalangeal joint or through proximal phalanx (non-dominant) / At distal joint or through distal phalanx (dominant/non-dominant)",
           "30": "With metacarpal resection (non-dominant) / At metacarpophalangeal joint or through proximal phalanx (dominant)",
           "40": "With metacarpal resection (dominant)"
-        }
+        },
+        "notes": [
+          "The single finger amputation ratings are the only applicable ratings for amputations of whole or part of single fingers."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 71,
       "diagnosticCode": "5153",
-      "conditionName": "Single finger: Index finger",
+      "conditionName": "Amputation, single finger: Index finger",
       "aliases": [
         "SFIF",
         "single finger: index",
@@ -2103,14 +2155,17 @@
           "10": "Through middle phalanx or at distal joint (dominant/non-dominant)",
           "20": "With metacarpal resection (more than one-half the bone lost) (non-dominant) / Without metacarpal resection, at proximal interphalangeal joint or proximal thereto (dominant/non-dominant)",
           "30": "With metacarpal resection (more than one-half the bone lost) (dominant)"
-        }
+        },
+        "notes": [
+          "The single finger amputation ratings are the only applicable ratings for amputations of whole or part of single fingers."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 72,
       "diagnosticCode": "5154",
-      "conditionName": "Single finger: Long finger",
+      "conditionName": "Amputation, single finger: Long finger",
       "aliases": ["single finger: long", "SFLF", "single finger: long finger"],
       "searchTerms": [
         "finger:",
@@ -2130,14 +2185,17 @@
         "ratings": {
           "10": "Without metacarpal resection, at proximal interphalangeal joint or proximal thereto (dominant/non-dominant)",
           "20": "With metacarpal resection (more than one-half the bone lost) (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "The single finger amputation ratings are the only applicable ratings for amputations of whole or part of single fingers."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 73,
       "diagnosticCode": "5155",
-      "conditionName": "Single finger: Ring finger",
+      "conditionName": "Amputation, single finger: Ring finger",
       "aliases": ["single finger: ring finger", "single finger: ring", "SFRF"],
       "searchTerms": [
         "finger:",
@@ -2157,14 +2215,17 @@
         "ratings": {
           "10": "Without metacarpal resection, at proximal interphalangeal joint or proximal thereto (dominant/non-dominant)",
           "20": "With metacarpal resection (more than one-half the bone lost) (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "The single finger amputation ratings are the only applicable ratings for amputations of whole or part of single fingers."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 74,
       "diagnosticCode": "5156",
-      "conditionName": "Single finger: Little finger",
+      "conditionName": "Amputation, single finger: Little finger",
       "aliases": [
         "SFLF",
         "single finger: little finger",
@@ -2188,9 +2249,12 @@
         "ratings": {
           "10": "Without metacarpal resection, at proximal interphalangeal joint or proximal thereto (dominant/non-dominant)",
           "20": "With metacarpal resection (more than one-half the bone lost) (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "The single finger amputation ratings are the only applicable ratings for amputations of whole or part of single fingers."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 75,
@@ -2219,9 +2283,13 @@
         "ratings": {
           "90": "Disarticulation (involving complete removal of the femur and intrinsic pelvic musculature only)",
           "100": "Trans-pelvic amputation (involving complete removal of the femur and intrinsic pelvic musculature along with any portion of the pelvic bones)"
-        }
+        },
+        "notes": [
+          "Separately evaluate residuals involving other body systems (e.g., bowel impairment, bladder impairment) under the appropriate diagnostic code.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 76,
@@ -2248,10 +2316,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "80": "Upper third, one-third of the distance from perineum to knee joint measured from perineum"
-        }
+          "80": "Thigh, amputation of: Upper third, one-third of the distance from perineum to knee joint measured from perineum"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 77,
@@ -2279,10 +2350,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Middle or lower thirds"
-        }
+          "60": "Thigh, amputation of: Middle or lower thirds"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 78,
@@ -2309,10 +2383,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "With defective stump, thigh amputation recommended"
-        }
+          "60": "Leg, amputation of: With defective stump, thigh amputation recommended"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 79,
@@ -2338,10 +2415,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Amputation not improvable by prosthesis controlled by natural knee action"
-        }
+          "60": "Leg, amputation of: Amputation not improvable by prosthesis controlled by natural knee action"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 80,
@@ -2369,10 +2449,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "40": "At a lower level, permitting prosthesis"
-        }
+          "40": "Leg, amputation of: At a lower level, permitting prosthesis"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 81,
@@ -2401,9 +2484,12 @@
         "type": "direct",
         "ratings": {
           "40": "Forefoot, amputation proximal to metatarsal bones (more than one-half of metatarsal loss)"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 82,
@@ -2425,9 +2511,12 @@
         "type": "direct",
         "ratings": {
           "40": "Foot, loss of use of"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 83,
@@ -2458,7 +2547,7 @@
           "30": "Toes, all, amputation of, without metatarsal loss or transmetatarsal, amputation of, with up to half of metatarsal loss"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 84,
@@ -2480,10 +2569,10 @@
         "type": "direct",
         "ratings": {
           "10": "Without metatarsal involvement",
-          "30": "Toe, great, amputation of: With removal of metatarsal head"
+          "30": "With removal of metatarsal head"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 85,
@@ -2518,12 +2607,12 @@
           "20": "One or two"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 86,
       "diagnosticCode": "5173",
-      "conditionName": "Toes, three or more, without metatarsal involvement",
+      "conditionName": "Toes, three or four, amputation of, without metatarsal involvement",
       "aliases": [
         "TTMWM",
         "toes, three or more, without metatarsal involvement",
@@ -2551,7 +2640,7 @@
           "20": "Including great toe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 87,
@@ -2584,7 +2673,7 @@
         },
         "notes": ["The scapula and humerus move as one piece."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 88,
@@ -2605,12 +2694,12 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Midway between side and shoulder level (flexion and/or abduction limited to 45°) - non-dominant / At shoulder level (flexion and/or abduction limited to 90°) - dominant/non-dominant",
-          "30": "Flexion and/or abduction limited to 25° from side (non-dominant) / Midway between side and shoulder level (flexion and/or abduction limited to 45°) - dominant",
+          "20": "Midway between side and shoulder level (flexion and/or abduction limited to 45°) (non-dominant) / At shoulder level (flexion and/or abduction limited to 90°) (dominant/non-dominant)",
+          "30": "Flexion and/or abduction limited to 25° from side (non-dominant) / Midway between side and shoulder level (flexion and/or abduction limited to 45°) (dominant)",
           "40": "Flexion and/or abduction limited to 25° from side (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 89,
@@ -2632,8 +2721,8 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Recurrent dislocation of at scapulohumeral joint — With frequent episodes and guarding of all arm movements (non-dominant) / Recurrent dislocation of at scapulohumeral joint — With infrequent episodes and guarding of movement only at shoulder level (flexion and/or abduction at 90 °) (dominant/non-dominant) / Malunion of — Marked deformity (non-dominant) / Malunion of — Moderate deformity (dominant/non-dominant)",
-          "30": "Recurrent dislocation of at scapulohumeral joint — With frequent episodes and guarding of all arm movements (dominant) / Malunion of — Marked deformity (dominant)",
+          "20": "Recurrent dislocation of at scapulohumeral joint: With frequent episodes and guarding of all arm movements (non-dominant) / Recurrent dislocation of at scapulohumeral joint: With infrequent episodes and guarding of movement only at shoulder level (flexion and/or abduction at 90°) (dominant/non-dominant) / Malunion of: Marked deformity (non-dominant) / Malunion of: Moderate deformity (dominant/non-dominant)",
+          "30": "Recurrent dislocation of at scapulohumeral joint: With frequent episodes and guarding of all arm movements (dominant) / Malunion of: Marked deformity (dominant)",
           "40": "Fibrous union of (non-dominant)",
           "50": "Nonunion of (false flail joint) (non-dominant) / Fibrous union of (dominant)",
           "60": "Nonunion of (false flail joint) (dominant)",
@@ -2641,7 +2730,7 @@
           "80": "Loss of head of (flail shoulder) (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 90,
@@ -2665,14 +2754,14 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Or rate on impairment of function of contiguous joint.",
+        "type": "direct",
         "ratings": {
-          "10": "Nonunion of: Without loose movement / Malunion of (dominant/non-dominant)",
-          "20": "Dislocation of / Nonunion of: With loose movement (dominant/non-dominant)"
-        }
+          "10": "Nonunion of: Without loose movement (dominant/non-dominant) / Malunion of (dominant/non-dominant)",
+          "20": "Dislocation of (dominant/non-dominant) / Nonunion of: With loose movement (dominant/non-dominant)"
+        },
+        "ratedUnder": "Or rate on impairment of function of contiguous joint."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 91,
@@ -2697,9 +2786,12 @@
           "40": "Intermediate, at an angle of more than 90°, or between 70° and 50° (non-dominant) / Favorable, at an angle between 90° and 70° (dominant)",
           "50": "Unfavorable, at an angle of less than 50° or with complete loss of supination or pronation (non-dominant) / Intermediate, at an angle of more than 90°, or between 70° and 50° (dominant)",
           "60": "Unfavorable, at an angle of less than 50° or with complete loss of supination or pronation (dominant)"
-        }
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 92,
@@ -2731,9 +2823,12 @@
           "30": "Flexion limited to 55° (non-dominant) / Flexion limited to 70° (dominant)",
           "40": "Flexion limited to 45° (non-dominant) / Flexion limited to 55° (dominant)",
           "50": "Flexion limited to 45° (dominant)"
-        }
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 93,
@@ -2764,9 +2859,12 @@
           "30": "Extension limited to 100° (non-dominant) / Extension limited to 90° (dominant)",
           "40": "Extension limited to 110° (non-dominant) / Extension limited to 100° (dominant)",
           "50": "Extension limited to 110° (dominant)"
-        }
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 94,
@@ -2789,9 +2887,12 @@
         "type": "direct",
         "ratings": {
           "20": "Forearm, flexion limited to 100° and extension to 45° (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 95,
@@ -2814,11 +2915,14 @@
         "type": "direct",
         "ratings": {
           "20": "Joint fracture, with marked cubitus varus or cubitus valgus deformity or with ununited fracture of head of radius (dominant/non-dominant)",
-          "50": "Elbow, other impairment of Flail joint (non-dominant)",
-          "60": "Elbow, other impairment of Flail joint (dominant)"
-        }
+          "50": "Flail joint (non-dominant)",
+          "60": "Flail joint (dominant)"
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 96,
@@ -2842,9 +2946,12 @@
         "ratings": {
           "40": "Radius and ulna, nonunion of, with flail false joint (non-dominant)",
           "50": "Radius and ulna, nonunion of, with flail false joint (dominant)"
-        }
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 97,
@@ -2865,13 +2972,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Nonunion in upper half, with false movement — Malunion of, with bad alignment (dominant/non-dominant)",
-          "20": "Nonunion in upper half, with false movement — Without loss of bone substance or deformity (non-dominant) / Nonunion in upper half, with false movement — Nonunion in lower half (dominant/non-dominant)",
-          "30": "Nonunion in upper half, with false movement — With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (non-dominant) / Nonunion in upper half, with false movement — Without loss of bone substance or deformity (dominant)",
-          "40": "Nonunion in upper half, with false movement — With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (dominant)"
-        }
+          "10": "Malunion of, with bad alignment (dominant/non-dominant)",
+          "20": "Nonunion in upper half, with false movement: Without loss of bone substance or deformity (non-dominant) / Nonunion in lower half (dominant/non-dominant)",
+          "30": "Nonunion in upper half, with false movement: With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (non-dominant) / Nonunion in upper half, with false movement: Without loss of bone substance or deformity (dominant)",
+          "40": "Nonunion in upper half, with false movement: With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (dominant)"
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 98,
@@ -2892,13 +3002,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Nonunion in lower half, with false movement — Malunion of, with bad alignment (dominant/non-dominant)",
-          "20": "Nonunion in lower half, with false movement — Without loss of bone substance or deformity (non-dominant) / Nonunion in lower half, with false movement — Nonunion in upper half (dominant/non-dominant)",
-          "30": "Nonunion in lower half, with false movement — With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (non-dominant) / Nonunion in lower half, with false movement — Without loss of bone substance or deformity (dominant)",
-          "40": "Nonunion in lower half, with false movement — With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (dominant)"
-        }
+          "10": "Malunion of, with bad alignment (dominant/non-dominant)",
+          "20": "Nonunion in lower half, with false movement: Without loss of bone substance or deformity (non-dominant) / Nonunion in upper half (dominant/non-dominant)",
+          "30": "Nonunion in lower half, with false movement: With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (non-dominant) / Nonunion in lower half, with false movement: Without loss of bone substance or deformity (dominant)",
+          "40": "Nonunion in lower half, with false movement: With loss of bone substance (1 inch (2.5 cms.) or more) and marked deformity (dominant)"
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 99,
@@ -2924,13 +3037,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Limitation of supination — To 30° or less (dominant/non-dominant)",
-          "20": "Loss of (bone fusion) — The hand fixed in full pronation (non-dominant) / Loss of (bone fusion) — The hand fixed near the middle of the arc or moderate pronation (dominant/non-dominant) / Limitation of pronation — Motion lost beyond middle of arc (non-dominant) / Limitation of pronation — Motion lost beyond last quarter of arc, the hand does not approach full pronation (dominant/non-dominant)",
-          "30": "Loss of (bone fusion) — The hand fixed in supination or hyperpronation (non-dominant) / Loss of (bone fusion) — The hand fixed in full pronation (dominant) / Limitation of pronation — Motion lost beyond middle of arc (dominant)",
-          "40": "Loss of (bone fusion) — The hand fixed in supination or hyperpronation (dominant)"
-        }
+          "10": "Limitation of supination: To 30° or less (dominant/non-dominant)",
+          "20": "Loss of (bone fusion): The hand fixed in full pronation (non-dominant) / Loss of (bone fusion): The hand fixed near the middle of the arc or moderate pronation (dominant/non-dominant) / Limitation of pronation: Motion lost beyond middle of arc (non-dominant) / Limitation of pronation: Motion lost beyond last quarter of arc, the hand does not approach full pronation (dominant/non-dominant)",
+          "30": "Loss of (bone fusion): The hand fixed in supination or hyperpronation (non-dominant) / Loss of (bone fusion): The hand fixed in full pronation (dominant) / Limitation of pronation: Motion lost beyond middle of arc (dominant)",
+          "40": "Loss of (bone fusion): The hand fixed in supination or hyperpronation (dominant)"
+        },
+        "notes": [
+          "In all the forearm and wrist injuries, codes 5205 through 5213, multiple impaired finger movements due to tendon tie-up, muscle or nerve injury, are to be separately rated and combined not to exceed rating for loss of use of hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 100,
@@ -2960,7 +3076,7 @@
           "Extremely unfavorable ankylosis will be rated as loss of use of hands under diagnostic code 5125."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 101,
@@ -2986,10 +3102,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Dorsiflexion less than 15° / Palmar flexion limited in line with forearm (dominant/non-dominant)"
+          "10": "Dorsiflexion less than 15° (dominant/non-dominant) / Palmar flexion limited in line with forearm (dominant/non-dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 102,
@@ -3018,9 +3134,12 @@
         "ratings": {
           "50": "Five digits of one hand, unfavorable ankylosis of (non-dominant)",
           "60": "Five digits of one hand, unfavorable ankylosis of (dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 103,
@@ -3050,9 +3169,12 @@
           "40": "Index, long, ring, and little fingers (non-dominant)",
           "50": "Thumb and any three fingers (non-dominant) / Index, long, ring, and little fingers (dominant)",
           "60": "Thumb and any three fingers (dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 104,
@@ -3083,9 +3205,12 @@
           "30": "Index, long, and ring; index, long, and little; or index, ring, and little fingers (non-dominant) / Long, ring, and little fingers (dominant)",
           "40": "Thumb and any two fingers (non-dominant) / Index, long, and ring; index, long, and little; or index, ring, and little fingers (dominant)",
           "50": "Thumb and any two fingers (dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 105,
@@ -3114,9 +3239,12 @@
           "20": "Index and long; index and ring; or index and little fingers (non-dominant) / Long and ring; long and little; or ring and little fingers (dominant/non-dominant)",
           "30": "Thumb and any finger (non-dominant) / Index and long; index and ring; or index and little fingers (dominant)",
           "40": "Thumb and any finger (dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 106,
@@ -3147,7 +3275,7 @@
           "50": "Five digits of one hand, favorable ankylosis of (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 107,
@@ -3179,7 +3307,7 @@
           "50": "Thumb and any three fingers (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 108,
@@ -3211,7 +3339,7 @@
           "40": "Thumb and any two fingers (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 109,
@@ -3242,7 +3370,7 @@
           "30": "Thumb and any finger (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 110,
@@ -3272,15 +3400,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Favorable (dominant or non-dominant hand)",
-          "20": "Unfavorable (dominant or non-dominant hand)"
+          "10": "Favorable (dominant/non-dominant)",
+          "20": "Unfavorable (dominant/non-dominant)"
         },
         "notes": [
-          "Favorable ankylosis is ankylosis at 0 to 15 degrees of flexion at the interphalangeal joint.",
-          "Unfavorable ankylosis is ankylosis at more than 15 degrees of flexion at the interphalangeal joint."
+          "Also consider whether evaluation as amputation is warranted and whether an additional evaluation is warranted for resulting limitation of motion of other digits or interference with overall function of the hand."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 111,
@@ -3303,9 +3430,12 @@
         "type": "direct",
         "ratings": {
           "10": "Unfavorable or favorable (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted and whether an additional evaluation is warranted for resulting limitation of motion of other digits or interference with overall function of the hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 112,
@@ -3328,9 +3458,12 @@
         "type": "direct",
         "ratings": {
           "10": "Unfavorable or favorable (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted and whether an additional evaluation is warranted for resulting limitation of motion of other digits or interference with overall function of the hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 113,
@@ -3358,9 +3491,12 @@
         "type": "direct",
         "ratings": {
           "0": "Unfavorable or favorable (dominant/non-dominant)"
-        }
+        },
+        "notes": [
+          "Also consider whether evaluation as amputation is warranted and whether an additional evaluation is warranted for resulting limitation of motion of other digits or interference with overall function of the hand."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 114,
@@ -3391,7 +3527,7 @@
           "20": "With a gap of more than two inches (5.1 cm.) between the thumb pad and the fingers, with the thumb attempting to oppose the fingers (dominant/non-dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 115,
@@ -3423,7 +3559,7 @@
           "10": "With a gap of one inch (2.5 cm.) or more between the fingertip and the proximal transverse crease of the palm, with the finger flexed to the extent possible, or; with extension limited by more than 30 degrees (dominant/non-dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 116,
@@ -3451,16 +3587,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Any limitation of motion (dominant/non-dominant)",
-          "10": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height (dominant)",
-          "20": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis (dominant)",
-          "30": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Forward flexion of the cervical spine 15 degrees or less; or, favorable ankylosis of the entire cervical spine (dominant)",
-          "40": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine (dominant)",
-          "50": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Unfavorable ankylosis of the entire thoracolumbar spine (dominant)",
-          "100": "(For diagnostic codes 5235 to 5243 unless 5243 is evaluated under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes) — Unfavorable ankylosis of the entire spine (dominant)"
+          "0": "Any limitation of motion (dominant/non-dominant)"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 117,
@@ -3500,7 +3630,7 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3508,9 +3638,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 118,
@@ -3535,7 +3673,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3543,9 +3681,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 119,
@@ -3600,7 +3746,7 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3608,9 +3754,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 120,
@@ -3630,7 +3784,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3638,9 +3792,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 121,
@@ -3665,7 +3827,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3673,9 +3835,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 122,
@@ -3711,7 +3881,7 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3719,9 +3889,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 123,
@@ -3741,7 +3919,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3749,9 +3927,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 124,
@@ -3784,7 +3970,7 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "General Rating Formula for Diseases and Injuries of the Spine",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease",
         "ratings": {
           "10": "Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height",
           "20": "Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis",
@@ -3792,9 +3978,17 @@
           "40": "Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine",
           "50": "Unfavorable ankylosis of the entire thoracolumbar spine",
           "100": "Unfavorable ankylosis of the entire spine"
-        }
+        },
+        "notes": [
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 125,
@@ -3832,18 +4026,29 @@
       ],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes",
+        "formula": "General Rating Formula for Diseases and Injuries of the Spine: With or without symptoms such as pain (whether or not it radiates), stiffness, or aching in the area of the spine affected by residuals of injury or disease / Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes",
         "ratings": {
-          "10": "With incapacitating episodes having a total duration of at least one week but less than 2 weeks during the past 12 months",
-          "20": "With incapacitating episodes having a total duration of at least 2 weeks but less than 4 weeks during the past 12 months",
-          "40": "With incapacitating episodes having a total duration of at least 4 weeks but less than 6 weeks during the past 12 months",
-          "60": "With incapacitating episodes having a total duration of at least 6 weeks during the past 12 months"
+          "10": "General Rating Formula: Forward flexion of the thoracolumbar spine greater than 60 degrees but not greater than 85 degrees; or, forward flexion of the cervical spine greater than 30 degrees but not greater than 40 degrees; or, combined range of motion of the thoracolumbar spine greater than 120 degrees but not greater than 235 degrees; or, combined range of motion of the cervical spine greater than 170 degrees but not greater than 335 degrees; or, muscle spasm, guarding, or localized tenderness not resulting in abnormal gait or abnormal spinal contour; or, vertebral body fracture with loss of 50 percent or more of the height / Incapacitating episodes: With incapacitating episodes having a total duration of at least one week but less than 2 weeks during the past 12 months",
+          "20": "General Rating Formula: Forward flexion of the thoracolumbar spine greater than 30 degrees but not greater than 60 degrees; or, forward flexion of the cervical spine greater than 15 degrees but not greater than 30 degrees; or, the combined range of motion of the thoracolumbar spine not greater than 120 degrees; or, the combined range of motion of the cervical spine not greater than 170 degrees; or, muscle spasm or guarding severe enough to result in an abnormal gait or abnormal spinal contour such as scoliosis, reversed lordosis, or abnormal kyphosis / Incapacitating episodes: With incapacitating episodes having a total duration of at least 2 weeks but less than 4 weeks during the past 12 months",
+          "30": "General Rating Formula: Forward flexion of the cervical spine 15 degrees or less; or, favorable ankylosis of the entire cervical spine",
+          "40": "General Rating Formula: Unfavorable ankylosis of the entire cervical spine; or, forward flexion of the thoracolumbar spine 30 degrees or less; or, favorable ankylosis of the entire thoracolumbar spine / Incapacitating episodes: With incapacitating episodes having a total duration of at least 4 weeks but less than 6 weeks during the past 12 months",
+          "50": "General Rating Formula: Unfavorable ankylosis of the entire thoracolumbar spine",
+          "60": "Incapacitating episodes: With incapacitating episodes having a total duration of at least 6 weeks during the past 12 months",
+          "100": "General Rating Formula: Unfavorable ankylosis of the entire spine"
         },
+        "ratedUnder": "Assign this diagnostic code only when there is disc herniation with compression and/or irritation of the adjacent nerve root; assign diagnostic code 5242 for all other disc diagnoses. Evaluate intervertebral disc syndrome (preoperatively or postoperatively) either under the General Rating Formula for Diseases and Injuries of the Spine or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation when all disabilities are combined under § 4.25.",
         "notes": [
-          "For purposes of evaluations under diagnostic code 5243, an incapacitating episode is a period of acute signs and symptoms due to intervertebral disc syndrome that requires bed rest prescribed by a physician and treatment by a physician."
+          "Evaluate any associated objective neurologic abnormalities, including, but not limited to, bowel or bladder impairment, separately, under an appropriate diagnostic code.",
+          "(See also Plate V.) For VA compensation purposes, normal forward flexion of the cervical spine is zero to 45 degrees, extension is zero to 45 degrees, left and right lateral flexion are zero to 45 degrees, and left and right lateral rotation are zero to 80 degrees. Normal forward flexion of the thoracolumbar spine is zero to 90 degrees, extension is zero to 30 degrees, left and right lateral flexion are zero to 30 degrees, and left and right lateral rotation are zero to 30 degrees. The combined range of motion refers to the sum of the range of forward flexion, extension, left and right lateral flexion, and left and right rotation. The normal combined range of motion of the cervical spine is 340 degrees and of the thoracolumbar spine is 240 degrees. The normal ranges of motion for each component of spinal motion provided in this note are the maximum that can be used for calculation of the combined range of motion.",
+          "In exceptional cases, an examiner may state that because of age, body habitus, neurologic disease, or other factors not the result of disease or injury of the spine, the range of motion of the spine in a particular individual should be considered normal for that individual, even though it does not conform to the normal range of motion stated in Note (2). Provided that the examiner supplies an explanation, the examiner's assessment that the range of motion is normal for that individual will be accepted.",
+          "Round each range of motion measurement to the nearest five degrees.",
+          "For VA compensation purposes, unfavorable ankylosis is a condition in which the entire cervical spine, the entire thoracolumbar spine, or the entire spine is fixed in flexion or extension, and the ankylosis results in one or more of the following: difficulty walking because of a limited line of vision; restricted opening of the mouth and chewing; breathing limited to diaphragmatic respiration; gastrointestinal symptoms due to pressure of the costal margin on the abdomen; dyspnea or dysphagia; atlantoaxial or cervical subluxation or dislocation; or neurologic symptoms due to nerve root stretching. Fixation of a spinal segment in neutral position (zero degrees) always represents favorable ankylosis.",
+          "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability.",
+          "For purposes of evaluations under diagnostic code 5243, an incapacitating episode is a period of acute signs and symptoms due to intervertebral disc syndrome that requires bed rest prescribed by a physician and treatment by a physician.",
+          "If intervertebral disc syndrome is present in more than one spinal segment, provided that the effects in each spinal segment are clearly distinct, evaluate each segment on the basis of incapacitating episodes or under the General Rating Formula for Diseases and Injuries of the Spine, whichever method results in a higher evaluation for that segment."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 126,
@@ -3867,15 +4072,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25 . — With incapacitating episodes having a total duration of at least one week but less than 2 weeks during the past 12 months",
-          "20": "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25 . — With incapacitating episodes having a total duration of at least 2 weeks but less than 4 weeks during the past 12 months",
-          "40": "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25 . — With incapacitating episodes having a total duration of at least 4 weeks but less than 6 weeks during the past 12 months",
-          "60": "Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25 . — With incapacitating episodes having a total duration of at least 6 weeks during the past 12 months"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Paraplegia: Rate under diagnostic code 5110. Quadriplegia: Rate separately under diagnostic codes 5109 and 5110 and combine evaluations in accordance with § 4.25.",
+        "notes": [
+          "If traumatic paralysis does not cause loss of use of both hands or both feet, it is incomplete paralysis. Evaluate residuals of incomplete traumatic paralysis under the appropriate diagnostic code (e.g., § 4.124a, Diseases of the Peripheral Nerves)."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 127,
@@ -3893,9 +4096,12 @@
           "60": "Favorable, in flexion at an angle between 20° and 40°, and slight adduction or abduction",
           "70": "Intermediate",
           "90": "Unfavorable, extremely unfavorable ankylosis, the foot not reaching ground, crutches necessitated"
-        }
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 128,
@@ -3924,7 +4130,7 @@
           "10": "Extension limited to 5°"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 129,
@@ -3956,7 +4162,7 @@
           "40": "Flexion limited to 10°"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 130,
@@ -3981,7 +4187,7 @@
           "20": "Limitation of abduction of, motion lost beyond 10°"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 131,
@@ -4005,7 +4211,7 @@
           "80": "Hip, flail joint"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 132,
@@ -4026,11 +4232,12 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Fracture of shaft or anatomical neck of — With nonunion, without loose motion, weight bearing preserved with aid of brace / Fracture of shaft or anatomical neck of — Fracture of surgical neck of, with false joint",
-          "80": "Fracture of shaft or anatomical neck of — With nonunion, with loose motion (spiral or oblique fracture)"
-        }
+          "60": "Fracture of shaft or anatomical neck of: With nonunion, without loose motion, weight bearing preserved with aid of brace / Fracture of surgical neck of, with false joint",
+          "80": "Fracture of shaft or anatomical neck of: With nonunion, with loose motion (spiral or oblique fracture)"
+        },
+        "ratedUnder": "Malunion of: Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5250-5254 for the hip, whichever results in the highest evaluation."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 133,
@@ -4057,7 +4264,7 @@
           "60": "Extremely unfavorable, in flexion at an angle of 45° or more"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 134,
@@ -4079,12 +4286,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Sprain, incomplete ligament tear, or complete ligament tear (repaired, unrepaired, or failed repair) causing persistent instability, without a prescription from a medical provider for an assistive device (e.g., cane(s), crutch(es), walker) or bracing for ambulation / Patellar instability: A diagnosed condition involving the patellofemoral complex with recurrent instability (with or without history of surgical repair) that does not require a prescription from a medical provider for a brace, cane, or walker / Cartilage, semilunar, removal of, symptomatic",
-          "20": "One of the following: (a) Sprain, incomplete ligament tear, or repaired complete ligament tear causing persistent instability, and a medical provider prescribes a brace and/or assistive device (e.g., cane(s), crutch(es), walker) for ambulation. (b) Unrepaired or failed repair of complete ligament tear causing persistent instability, and a medical provider prescribes either an assistive device (e.g., cane(s), crutch(es), walker) or bracing for ambulation / Patellar instability: A diagnosed condition involving the patellofemoral complex with recurrent instability after surgical repair that requires a prescription by a medical provider for one of the following: A brace, cane, or walker / Cartilage, semilunar, dislocated, with frequent episodes of locking, pain, and effusion into the joint",
+          "10": "Recurrent subluxation or instability: Sprain, incomplete ligament tear, or complete ligament tear (repaired, unrepaired, or failed repair) causing persistent instability, without a prescription from a medical provider for an assistive device (e.g., cane(s), crutch(es), walker) or bracing for ambulation / Patellar instability: A diagnosed condition involving the patellofemoral complex with recurrent instability (with or without history of surgical repair) that does not require a prescription from a medical provider for a brace, cane, or walker",
+          "20": "Recurrent subluxation or instability: One of the following: (a) Sprain, incomplete ligament tear, or repaired complete ligament tear causing persistent instability, and a medical provider prescribes a brace and/or assistive device (e.g., cane(s), crutch(es), walker) for ambulation. (b) Unrepaired or failed repair of complete ligament tear causing persistent instability, and a medical provider prescribes either an assistive device (e.g., cane(s), crutch(es), walker) or bracing for ambulation / Patellar instability: A diagnosed condition involving the patellofemoral complex with recurrent instability after surgical repair that requires a prescription by a medical provider for one of the following: A brace, cane, or walker",
           "30": "Recurrent subluxation or instability: Unrepaired or failed repair of complete ligament tear causing persistent instability, and a medical provider prescribes both an assistive device (e.g., cane(s), crutch(es), walker) and bracing for ambulation / Patellar instability: A diagnosed condition involving the patellofemoral complex with recurrent instability after surgical repair that requires a prescription by a medical provider for a brace and either a cane or a walker"
-        }
+        },
+        "notes": [
+          "For patellar instability, the patellofemoral complex consists of the quadriceps tendon, the patella, and the patellar tendon.",
+          "A surgical procedure that does not involve repair of one or more patellofemoral components that contribute to the underlying instability shall not qualify as surgical repair for patellar instability (including, but not limited to, arthroscopy to remove loose bodies and joint aspiration)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 135,
@@ -4125,15 +4336,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "With frequent episodes of locking, pain, and effusion into the joint"
-        },
-        "notes": [
-          "This is the maximum and only rating available under DC 5258",
-          "May be combined with limitation of motion ratings if symptoms are distinct",
-          "Consider DC 5259 if cartilage has been surgically removed"
-        ]
+          "20": "Cartilage, semilunar, dislocated, with frequent episodes of “locking,” pain, and effusion into the joint"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 136,
@@ -4173,16 +4379,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Symptomatic (with residual pain, swelling, or functional impairment)"
-        },
-        "notes": [
-          "This is the maximum and only rating available under DC 5259",
-          "Applies when semilunar cartilage (meniscus) has been surgically removed",
-          "May be combined with limitation of motion ratings if symptoms are distinct",
-          "Meniscectomy often leads to accelerated knee osteoarthritis - consider secondary condition"
-        ]
+          "10": "Cartilage, semilunar, removal of, symptomatic"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 137,
@@ -4209,7 +4409,7 @@
           "30": "Flexion limited to 15°"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 138,
@@ -4242,7 +4442,7 @@
           "50": "Extension limited to 45°"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 139,
@@ -4266,17 +4466,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Malunion of: Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5270 or 5271 for the ankle, whichever results in the highest evaluation.",
+        "type": "direct",
         "ratings": {
           "0": "Medial tibial stress syndrome (MTSS), or shin splints: Treatment less than 12 consecutive months, one or both lower extremities",
           "10": "Medial tibial stress syndrome (MTSS), or shin splints: Requiring treatment for no less than 12 consecutive months, and unresponsive to either shoe orthotics or other conservative treatment, one or both lower extremities",
           "20": "Medial tibial stress syndrome (MTSS), or shin splints: Requiring treatment for no less than 12 consecutive months, and unresponsive to surgery and either shoe orthotics or other conservative treatment, one lower extremity",
           "30": "Medial tibial stress syndrome (MTSS), or shin splints: Requiring treatment for no less than 12 consecutive months, and unresponsive to surgery and either shoe orthotics or other conservative treatment, both lower extremities",
           "40": "Nonunion of, with loose motion, requiring brace"
-        }
+        },
+        "ratedUnder": "Malunion of: Evaluate under diagnostic codes 5256, 5257, 5260, or 5261 for the knee, or 5270 or 5271 for the ankle, whichever results in the highest evaluation."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 140,
@@ -4300,7 +4500,7 @@
           "10": "Genu recurvatum (acquired, traumatic, with weakness and insecurity in weight-bearing objectively demonstrated)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 141,
@@ -4330,7 +4530,7 @@
           "If a veteran has been recommended for surgical intervention, but is not a surgical candidate, evaluate under the 20 percent or 30 percent criteria, whichever is applicable"
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 142,
@@ -4356,7 +4556,7 @@
           "40": "In plantar flexion at more than 40°, or in dorsiflexion at more than 10° or with abduction, adduction, inversion or eversion deformity"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 143,
@@ -4382,7 +4582,7 @@
           "20": "Marked (less than 5 degrees dorsiflexion or less than 10 degrees plantar flexion)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 144,
@@ -4413,7 +4613,7 @@
           "20": "In poor weight-bearing position"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 145,
@@ -4443,7 +4643,7 @@
           "20": "Marked deformity"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 146,
@@ -4461,7 +4661,7 @@
           "20": "Astragalectomy"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 147,
@@ -4488,15 +4688,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "1 1 ⁄ 4 to 2 inches (3.2 cms. to 5.1 cms.)",
-          "20": "2 to 2 1 ⁄ 2 inches (5.1 cms. to 6.4 cms.)",
-          "30": "2 1 ⁄ 2 to 3 inches (6.4 cms. to 7.6 cms.)",
-          "40": "3 to 3 1 ⁄ 2 inches (7.6 cms. to 8.9 cms.)",
-          "50": "3 1 ⁄ 2 to 4 inches (8.9 cms. to 10.2 cms.)",
+          "10": "1 1/4 to 2 inches (3.2 cms. to 5.1 cms.)",
+          "20": "2 to 2 1/2 inches (5.1 cms. to 6.4 cms.)",
+          "30": "2 1/2 to 3 inches (6.4 cms. to 7.6 cms.)",
+          "40": "3 to 3 1/2 inches (7.6 cms. to 8.9 cms.)",
+          "50": "3 1/2 to 4 inches (8.9 cms. to 10.2 cms.)",
           "60": "Over 4 inches (10.2 cms.)"
-        }
+        },
+        "notes": [
+          "Measure both lower extremities from anterior superior spine of the ilium to the internal malleolus of the tibia. Not to be combined with other ratings for fracture or faulty union in the same extremity.",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 148,
@@ -4519,12 +4723,12 @@
         "ratings": {
           "0": "Mild; symptoms relieved by built-up shoe or arch support",
           "10": "Moderate; weight-bearing line over or medial to great toe, inward bowing of the tendo achillis, pain on manipulation and use of the feet, bilateral or unilateral",
-          "20": "Severe; objective evidence of marked deformity (pronation, abduction, etc.), pain on manipulation and use accentuated, indication of swelling on use, characteristic callosities - Unilateral",
-          "30": "Pronounced; marked pronation, extreme tenderness of plantar surfaces of the feet, marked inward displacement and severe spasm of the tendo achillis on manipulation, not improved by orthopedic shoes or appliances - Unilateral / Severe; objective evidence of marked deformity (pronation, abduction, etc.), pain on manipulation and use accentuated, indication of swelling on use, characteristic callosities - Bilateral",
-          "50": "Pronounced; marked pronation, extreme tenderness of plantar surfaces of the feet, marked inward displacement and severe spasm of the tendo achillis on manipulation, not improved by orthopedic shoes or appliances - Bilateral"
+          "20": "Severe; objective evidence of marked deformity (pronation, abduction, etc.), pain on manipulation and use accentuated, indication of swelling on use, characteristic callosities: Unilateral",
+          "30": "Pronounced; marked pronation, extreme tenderness of plantar surfaces of the feet, marked inward displacement and severe spasm of the tendo achillis on manipulation, not improved by orthopedic shoes or appliances: Unilateral / Severe; objective evidence of marked deformity (pronation, abduction, etc.), pain on manipulation and use accentuated, indication of swelling on use, characteristic callosities: Bilateral",
+          "50": "Pronounced; marked pronation, extreme tenderness of plantar surfaces of the feet, marked inward displacement and severe spasm of the tendo achillis on manipulation, not improved by orthopedic shoes or appliances: Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 149,
@@ -4546,10 +4750,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "A symptomatic condition secondary to many constitutional conditions, characterized by atrophy of the musculature, disturbed circulation, and weakness — Rate the underlying condition, minimum rating"
+          "10": "A symptomatic condition secondary to many constitutional conditions, characterized by atrophy of the musculature, disturbed circulation, and weakness: Rate the underlying condition, minimum rating"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 150,
@@ -4572,14 +4776,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Great toe dorsiflexed, some limitation of dorsiflexion at ankle, definite tenderness under metatarsal heads — Slight",
-          "10": "Great toe dorsiflexed, some limitation of dorsiflexion at ankle, definite tenderness under metatarsal heads — Bilateral / Great toe dorsiflexed, some limitation of dorsiflexion at ankle, definite tenderness under metatarsal heads — Unilateral",
-          "20": "All toes tending to dorsiflexion, limitation of dorsiflexion at ankle to right angle, shortened plantar fascia, and marked tenderness under metatarsal heads — Unilateral",
-          "30": "Marked contraction of plantar fascia with dropped forefoot, all toes hammer toes, very painful callosities, marked varus deformity — Unilateral / All toes tending to dorsiflexion, limitation of dorsiflexion at ankle to right angle, shortened plantar fascia, and marked tenderness under metatarsal heads — Bilateral",
-          "50": "Marked contraction of plantar fascia with dropped forefoot, all toes hammer toes, very painful callosities, marked varus deformity — Bilateral"
+          "0": "Slight",
+          "10": "Great toe dorsiflexed, some limitation of dorsiflexion at ankle, definite tenderness under metatarsal heads: Bilateral / Great toe dorsiflexed, some limitation of dorsiflexion at ankle, definite tenderness under metatarsal heads: Unilateral",
+          "20": "All toes tending to dorsiflexion, limitation of dorsiflexion at ankle to right angle, shortened plantar fascia, and marked tenderness under metatarsal heads: Unilateral",
+          "30": "Marked contraction of plantar fascia with dropped forefoot, all toes hammer toes, very painful callosities, marked varus deformity: Unilateral / All toes tending to dorsiflexion, limitation of dorsiflexion at ankle to right angle, shortened plantar fascia, and marked tenderness under metatarsal heads: Bilateral",
+          "50": "Marked contraction of plantar fascia with dropped forefoot, all toes hammer toes, very painful callosities, marked varus deformity: Bilateral"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 151,
@@ -4609,7 +4813,7 @@
           "10": "Metatarsalgia, anterior (Morton's disease), unilateral, or bilateral"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 152,
@@ -4633,7 +4837,7 @@
           "10": "Operated with resection of metatarsal head / Severe, if equivalent to amputation of great toe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 153,
@@ -4653,9 +4857,10 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate as hallux valgus, severe (diagnostic code 5280). Note: Not to be combined with claw foot ratings."
+        "ratedUnder": "Rate as hallux valgus, severe.",
+        "notes": ["Not to be combined with claw foot ratings."]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 154,
@@ -4674,12 +4879,12 @@
           "10": "All toes, unilateral without claw foot"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 155,
       "diagnosticCode": "5283",
-      "conditionName": "Tarsal or metatarsal bones",
+      "conditionName": "Tarsal or metatarsal bones, malunion or nonunion of",
       "aliases": [
         "tarsal metatarsal bones",
         "tarsal or metatarsal bones",
@@ -4703,9 +4908,10 @@
           "10": "Moderate",
           "20": "Moderately severe",
           "30": "Severe"
-        }
+        },
+        "notes": ["With actual loss of use of the foot, rate 40 percent."]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 156,
@@ -4730,9 +4936,10 @@
           "10": "Moderate",
           "20": "Moderately severe",
           "30": "Severe"
-        }
+        },
+        "notes": ["With actual loss of use of the foot, rate 40 percent."]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 157,
@@ -4754,14 +4961,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Area smaller than the size of a 25-cent piece or 0.716 in² (4.619 cm²)",
-          "30": "Area intermediate",
+          "10": "Without brain hernia: Area smaller than the size of a 25-cent piece or 0.716 in² (4.619 cm²)",
+          "30": "Without brain hernia: Area intermediate",
           "50": "Without brain hernia: Area larger than size of a 50-cent piece or 1.140 in² (7.355 cm²)",
           "80": "With brain hernia"
         },
         "notes": ["Rate separately for intracranial complications."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 158,
@@ -4787,30 +4994,24 @@
           "30": "Three or four",
           "40": "Five or six",
           "50": "More than six"
-        }
+        },
+        "notes": [
+          "The rating for rib resection or removal is not to be applied with ratings for purrulent pleurisy, lobectomy, pneumonectomy or injuries of pleural cavity.",
+          "However, rib resection will be considered as rib removal in thoracoplasty performed for collapse therapy or to accomplish obliteration of space and will be combined with the rating for lung collapse, or with the rating for lobectomy, pneumonectomy or the graduated ratings for pulmonary tuberculosis."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 159,
       "diagnosticCode": "5298",
-      "conditionName": "Complex Regional Pain Syndrome (CRPS)",
-      "aliases": ["CRPS", "RSD", "reflex sympathetic dystrophy"],
-      "searchTerms": [
-        "complex regional pain syndrome",
-        "CRPS",
-        "RSD",
-        "reflex sympathetic dystrophy"
-      ],
+      "conditionName": "Coccyx, removal of",
+      "aliases": ["coccyx removal", "coccygectomy"],
+      "searchTerms": ["coccyx", "tailbone removal", "5298", "musculoskeletal"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
-      "documentationRequirements": "Documentation must include: clinical diagnosis by pain specialist, imaging showing bone changes, symptoms (severe pain, swelling, skin/temperature changes, limited range of motion), treatment history (medications, nerve blocks, physical therapy), and functional limitations.",
-      "relatedSecondaryConditions": [
-        "Chronic pain",
-        "Anxiety",
-        "Depression",
-        "Loss of function"
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
@@ -4818,7 +5019,7 @@
           "10": "Partial or complete, with painful residuals"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 160,
@@ -4839,19 +5040,20 @@
         "rotation"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 161,
@@ -4866,19 +5068,19 @@
         "group ii: depression of arm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "20": "Moderate (both: 20%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant) / Moderate (dominant/non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 162,
@@ -4899,19 +5101,19 @@
         "abduction"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "20": "Moderate (both: 20%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant) / Moderate (dominant/non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 163,
@@ -4931,19 +5133,19 @@
         "5304"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "20": "Moderately Severe (dominant: 20%, non-dominant: 20%)",
-          "30": "Severe (dominant: 30%, non-dominant: 20%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Severe (non-dominant) / Moderately Severe (dominant/non-dominant)",
+          "30": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 164,
@@ -4959,19 +5161,20 @@
         "5305"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 165,
@@ -4991,19 +5194,20 @@
         "5306"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 166,
@@ -5025,19 +5229,20 @@
         "flexion"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "30": "Moderately Severe (dominant: 30%, non-dominant: 20%)",
-          "40": "Severe (dominant: 40%, non-dominant: 30%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Moderately Severe (non-dominant)",
+          "30": "Severe (non-dominant) / Moderately Severe (dominant)",
+          "40": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 167,
@@ -5060,19 +5265,19 @@
         "extension"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight (both: 0%)",
-          "10": "Moderate (both: 10%)",
-          "20": "Moderately Severe (dominant: 20%, non-dominant: 20%)",
-          "30": "Severe (dominant: 30%, non-dominant: 20%)"
+          "0": "Slight (dominant/non-dominant)",
+          "10": "Moderate (dominant/non-dominant)",
+          "20": "Severe (non-dominant) / Moderately Severe (dominant/non-dominant)",
+          "30": "Severe (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 168,
@@ -5088,17 +5293,19 @@
         "forearm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
+        "type": "direct",
         "ratings": {
-          "10": "Intrinsic muscles of the hand — rate on limitation of motion, minimum 10 percent"
+          "10": "Rate on limitation of motion, minimum 10 percent"
         },
-        "ratedUnder": "The hand is so compact that isolated muscle injuries are rare; rate on limitation of motion, minimum 10 percent."
+        "notes": [
+          "The hand is so compact a structure that isolated muscle injuries are rare, being nearly always complicated with injuries of bones, joints, tendons, etc."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 169,
@@ -5119,19 +5326,23 @@
         "toes"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Slight / Dorsal: (1) Extensor hallucis brevis; (2) extensor digitorum brevis. Other important dorsal structures: cruciate, crural, deltoid, and other ligaments; tendons of long extensors of toes and peronei muscles — Slight",
-          "10": "Moderate / Dorsal: (1) Extensor hallucis brevis; (2) extensor digitorum brevis. Other important dorsal structures: cruciate, crural, deltoid, and other ligaments; tendons of long extensors of toes and peronei muscles — Moderately Severe / Dorsal: (1) Extensor hallucis brevis; (2) extensor digitorum brevis. Other important dorsal structures: cruciate, crural, deltoid, and other ligaments; tendons of long extensors of toes and peronei muscles — Moderate",
-          "20": "Moderately Severe / Dorsal: (1) Extensor hallucis brevis; (2) extensor digitorum brevis. Other important dorsal structures: cruciate, crural, deltoid, and other ligaments; tendons of long extensors of toes and peronei muscles — Severe",
-          "30": "Severe"
-        }
+          "0": "Plantar: Slight / Dorsal: Slight",
+          "10": "Plantar: Moderate / Dorsal: Moderately Severe / Dorsal: Moderate",
+          "20": "Plantar: Moderately Severe / Dorsal: Severe",
+          "30": "Plantar: Severe"
+        },
+        "notes": [
+          "Dorsal: (1) Extensor hallucis brevis; (2) extensor digitorum brevis. Other important dorsal structures: cruciate, crural, deltoid, and other ligaments; tendons of long extensors of toes and peronei muscles",
+          "Minimum rating for through-and-through wounds of the foot—10."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 170,
@@ -5151,7 +5362,7 @@
         "5311"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5163,7 +5374,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 171,
@@ -5179,7 +5390,7 @@
         "xii:"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5191,7 +5402,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 172,
@@ -5213,7 +5424,7 @@
         "5313"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5225,7 +5436,7 @@
           "40": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 173,
@@ -5246,7 +5457,7 @@
         "extension"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5258,7 +5469,7 @@
           "40": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 174,
@@ -5273,7 +5484,7 @@
         "adduction"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5285,7 +5496,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 175,
@@ -5301,7 +5512,7 @@
         "5316"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5313,7 +5524,7 @@
           "40": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 176,
@@ -5333,7 +5544,7 @@
         "extension"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5342,10 +5553,13 @@
           "0": "Slight",
           "20": "Moderate",
           "40": "Moderately Severe",
-          "50": "Severe (bilateral)"
-        }
+          "50": "Severe"
+        },
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 177,
@@ -5367,7 +5581,7 @@
         "rotation"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5379,7 +5593,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 178,
@@ -5402,7 +5616,7 @@
         "5319"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5414,7 +5628,7 @@
           "50": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 179,
@@ -5435,20 +5649,20 @@
         "group xx: postural support of body"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Cervical and thoracic region — Slight / Lumbar region — Slight",
-          "10": "Cervical and thoracic region — Moderate",
-          "20": "Cervical and thoracic region — Moderately Severe / Lumbar region — Moderate",
-          "40": "Cervical and thoracic region — Severe / Lumbar region — Moderately Severe",
-          "60": "Lumbar region — Severe"
+          "0": "Cervical and thoracic region: Slight / Lumbar region: Slight",
+          "10": "Cervical and thoracic region: Moderate",
+          "20": "Cervical and thoracic region: Moderately Severe / Lumbar region: Moderate",
+          "40": "Cervical and thoracic region: Severe / Lumbar region: Moderately Severe",
+          "60": "Lumbar region: Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 180,
@@ -5464,7 +5678,7 @@
         "5321"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5475,7 +5689,7 @@
           "20": "Severe or Moderately Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 181,
@@ -5498,7 +5712,7 @@
         "rotary"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5510,7 +5724,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 182,
@@ -5531,7 +5745,7 @@
         "xxiii:"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5543,7 +5757,7 @@
           "30": "Severe"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 183,
@@ -5558,14 +5772,28 @@
         "diaphragm, rupture of"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate under diagnostic code 7346 (diaphragm rupture with herniation)"
+        "ratings": {
+          "0": "Documented history without daily symptoms or requirement for daily medications",
+          "10": "Documented history of esophageal stricture(s) that requires daily medications to control dysphagia otherwise asymptomatic",
+          "30": "Documented history of recurrent esophageal stricture(s) causing dysphagia which requires dilatation no more than 2 times per year",
+          "50": "Documented history of recurrent or refractory esophageal stricture(s) causing dysphagia which requires at least one of the following (1) dilatation 3 or more times per year, (2) dilatation using steroids at least one time per year, or (3) esophageal stent placement",
+          "80": "Documented history of recurrent or refractory esophageal stricture(s) causing dysphagia with at least one of the symptoms present: (1) aspiration, (2) undernutrition, and/or (3) substantial weight loss as defined by § 4.112(a) and treatment with either surgical correction or percutaneous esophago-gastrointestinal tube (PEG tube)"
+        },
+        "ratedUnder": "Rate under diagnostic code 7346",
+        "notes": [
+          "Findings must be documented by barium swallow, computerized tomography, or esophagogastroduodenoscopy.",
+          "Non-gastrointestinal complications of procedures should be rated under the appropriate system.",
+          "This diagnostic code applies, but is not limited to, esophagitis, mechanical or chemical; Mallory Weiss syndrome (bleeding at junction of esophagus and stomach due to tears) due to caustic ingestion of alkali or acid; drug-induced or infectious esophagitis due to Candida, virus, or other organism; idiopathic eosinophilic, or lymphocytic esophagitis; esophagitis due to radiation therapy; esophagitis due to peptic stricture; and any esophageal condition that requires treatment with sclerotherapy.",
+          "Recurrent esophageal stricture is defined as the inability to maintain target esophageal diameter beyond 4 weeks after the target diameter has been achieved.",
+          "Refractory esophageal stricture is defined as the inability to achieve target esophageal diameter despite receiving no fewer than 5 dilatation sessions performed at 2-week intervals."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 184,
@@ -5586,17 +5814,17 @@
         "muscle injury, facial muscles"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
+        "type": "direct",
         "ratings": {
           "10": "Minimum, if interfering to any extent with mastication"
         },
         "ratedUnder": "Evaluate functional impairment as seventh (facial) cranial nerve neuropathy (diagnostic code 8207), disfiguring scar (diagnostic code 7800), etc."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 185,
@@ -5611,16 +5839,16 @@
         "5326"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Muscle hernia, extensive, without other injury to the muscle"
+          "10": "Without other injury to the muscle"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 186,
@@ -5640,7 +5868,7 @@
         "muscle, neoplasm of, malignant"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5649,10 +5877,10 @@
           "100": "Muscle, neoplasm of, malignant (excluding soft tissue sarcoma)"
         },
         "notes": [
-          "A rating of 100 percent continues beyond cessation of treatment; six months after discontinuance a mandatory VA examination determines the appropriate rating (§ 3.105(e)). If no local recurrence or metastasis, rate on residual impairment of function."
+          "A rating of 100 percent shall continue beyond the cessation of any surgery, radiation treatment, antineoplastic chemotherapy or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residual impairment of function."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 187,
@@ -5672,14 +5900,14 @@
         "neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Muscle, neoplasm of, benign, postoperative. Rate on impairment of function, i.e., limitation of motion, or scars (diagnostic code 7805), etc."
+        "ratedUnder": "Rate on impairment of function, i.e., limitation of motion, or scars, diagnostic code 7805, etc"
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 188,
@@ -5695,7 +5923,7 @@
         "sarcoma"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
@@ -5704,10 +5932,10 @@
           "100": "Sarcoma, soft tissue (of muscle, fat, or fibrous connective tissue)"
         },
         "notes": [
-          "A rating of 100 percent continues beyond cessation of treatment; six months after discontinuance a mandatory VA examination determines the appropriate rating (§ 3.105(e)). If no local recurrence or metastasis, rate on residual impairment of function."
+          "A rating of 100 percent shall continue beyond the cessation of any surgery, radiation treatment, antineoplastic chemotherapy or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residual impairment of function."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 189,
@@ -5726,14 +5954,17 @@
         "residuals"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate each affected muscle group separately and combine in accordance with § 4.25. Separately evaluate any chronic renal complications within the appropriate body system."
+        "ratedUnder": "Rate each affected muscle group separately and combine in accordance with § 4.25",
+        "notes": [
+          "Separately evaluate any chronic renal complications within the appropriate body system."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 190,
@@ -5748,14 +5979,14 @@
         "syndrome"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
-      "ratingSchedule": "38 CFR § 4.71a",
+      "ratingSchedule": "38 CFR § 4.73",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
         "ratedUnder": "Rate each affected muscle group separately and combine in accordance with § 4.25."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 191,

@@ -432,6 +432,7 @@ const clean = (s) =>
     .replace(/ ⁄ /g, "/")
     .replace(/(?<=\d )(in|c?m) 2\b/g, "$1²")
     .replace(/(\d) °/g, "$1°")
+    .replace(/([a-z])—([a-z])/gi, "$1 - $2")
     .replace(/\bT c PO 2\b/g, "TcPO2")
     .replace(/\bB 12\b/g, "B12")
     .replace(/× 10 9 \/L/g, "× 10^9/L")
