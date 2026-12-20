@@ -62,6 +62,15 @@ const clean = (s) =>
 
 const stripLinks = (s) => s.replace(LINK_RE, "$2");
 
+// Keeps what follows the end of each tag, so no "<" is left, not even from a
+// tag that is never closed.
+function stripTags(html) {
+  const [first, ...rest] = html.split("<");
+  const afterTag = (part) =>
+    part.includes(">") ? part.slice(part.indexOf(">") + 1) : "";
+  return first + rest.map(afterTag).join("");
+}
+
 /** The page's content region as paragraphs of plain text with marked links. */
 function paragraphs(html) {
   const start = html.search(/class="page-title"/i);
@@ -74,12 +83,12 @@ function paragraphs(html) {
     .slice(1)
     .map((p) =>
       clean(
-        p
-          .replace(/<a\s[^>]*?href="([^"]*)"[^>]*>/gi, "\ue000$1\ue001")
-          .replace(/<\/a>/gi, "\ue002")
-          .replace(/<br\s*\/?>/gi, " ")
-          // eslint-disable-next-line sonarjs/super-linear-regex -- runs on one index row or page of VA text, never on user input
-          .replace(/<[^>]+>/g, "")
+        stripTags(
+          p
+            .replace(/<a\s[^>]*?href="([^"]*)"[^>]*>/gi, "\ue000$1\ue001")
+            .replace(/<\/a>/gi, "\ue002")
+            .replace(/<br\s*\/?>/gi, " "),
+        )
           .replace(/^[^>]*>/, "")
           .replace(/P(\ue000[^\ue001]*\ue001)REC\b/g, "$1PREC"),
       ),
