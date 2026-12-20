@@ -29,6 +29,7 @@ import AppProviders from "./features/providers/AppProviders";
 import { useUpdateOrchestrator } from "./features/update/useUpdateOrchestrator";
 import MaintenancePage from "./features/maintenance/MaintenancePage";
 import MigrationScreen from "./features/boot/MigrationScreen";
+import UnfinishedRestoreScreen from "./features/boot/UnfinishedRestoreScreen";
 import { useBootSequence } from "./features/boot/useBootSequence";
 import { useDisabilitySearch } from "./features/search/useDisabilitySearch";
 import { useAppStateSnapshot } from "./features/feedback/useAppStateSnapshot";
@@ -37,6 +38,24 @@ import AppFooter from "./features/footer/AppFooter";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import CrashCanary from "./debug/CrashCanary";
 import "./index.css";
+
+function renderBootScreen(boot) {
+  if (boot.isBooting) {
+    return (
+      <MigrationScreen
+        isMigrating={boot.isMigrating}
+        isWaitingForRestore={boot.isWaitingForRestore}
+      />
+    );
+  }
+  if (boot.maintenanceMode) {
+    return <MaintenancePage message={boot.maintenanceMessage} />;
+  }
+  if (boot.unfinishedRestore) {
+    return <UnfinishedRestoreScreen savedAt={boot.unfinishedRestore.savedAt} />;
+  }
+  return null;
+}
 
 function App() {
   // Disability search subsystem (state, debounce, bridge, handlers)
@@ -72,8 +91,7 @@ function App() {
   // tree must not mount until the migration decision has resolved, or a
   // returning user's migration can swap it out (and lose whatever they
   // already opened) mid-session. See useBootSequence.js's own comment.
-  const { isBooting, isMigrating, maintenanceMode, maintenanceMessage } =
-    useBootSequence();
+  const boot = useBootSequence();
 
   // Snapshot of App-level state for bug reports + feature requests.
   // See features/feedback/useAppStateSnapshot.js (audit #35, B80).
@@ -86,8 +104,8 @@ function App() {
     userConditions,
   });
 
-  if (isBooting) return <MigrationScreen isMigrating={isMigrating} />;
-  if (maintenanceMode) return <MaintenancePage message={maintenanceMessage} />;
+  const screenInsteadOfApp = renderBootScreen(boot);
+  if (screenInsteadOfApp) return screenInsteadOfApp;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-emerald-950 flex flex-col transition-colors duration-200">

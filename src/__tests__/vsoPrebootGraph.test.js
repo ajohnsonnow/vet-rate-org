@@ -157,6 +157,13 @@ describe("what loads before the pre-boot has finished", () => {
     );
   });
 
+  it("main.jsx notes which data this page starts with before the app reads any", () => {
+    const start = mainSource.indexOf("await prebootReady;");
+    expect(
+      mainSource.slice(start, mainSource.indexOf('import("./appRoot")')),
+    ).toContain("watchForRestores();");
+  });
+
   // In the production bundle a chunk group also takes in the dependencies of
   // its modules. Without a group of their own, the pre-boot modules that the
   // app shares (siloDb.js and others) land in an app chunk, the entry chunk

@@ -41,6 +41,10 @@ vi.mock("../../utils/storage", () => ({
   needsMigration: (...args) => mockNeedsMigration(...args),
   migrateFromLocalStorage: (...args) => mockMigrateFromLocalStorage(...args),
 }));
+const mockFindUnfinishedRestore = vi.fn();
+vi.mock("../../utils/restorePoint", () => ({
+  findUnfinishedRestore: (...args) => mockFindUnfinishedRestore(...args),
+}));
 vi.mock("../../utils/maintenanceMode", () => ({
   checkMaintenanceMode: (...args) => mockCheckMaintenanceMode(...args),
   readCachedMaintenanceMode: (...args) =>
@@ -79,6 +83,8 @@ function deferred() {
 }
 
 beforeEach(() => {
+  mockFindUnfinishedRestore.mockReset();
+  mockFindUnfinishedRestore.mockResolvedValue(null);
   mockNeedsMigration.mockReset();
   mockMigrateFromLocalStorage.mockReset();
   mockCheckMaintenanceMode.mockReset();
@@ -375,5 +381,69 @@ describe("useBootSequence: pre-mount dialog events are no-ops by design", () => 
     expect(result.current.maintenanceMode).toBe(false);
     expect(result.current.maintenanceMessage).toBe("");
     expect(result.current.isMigrating).toBe(false);
+  });
+});
+
+describe("useBootSequence: a restore that was cut off", () => {
+  const CUT_OFF = { savedAt: "2026-12-01T10:00:00.000Z" };
+
+  it("reports it and leaves the data alone", async () => {
+    mockFindUnfinishedRestore.mockResolvedValue(CUT_OFF);
+    const { result } = renderHook(() => useBootSequence());
+
+    await waitFor(() => expect(result.current.isBooting).toBe(false));
+    expect(result.current.unfinishedRestore).toEqual(CUT_OFF);
+    await act(async () => {});
+    expect(mockNeedsMigration).not.toHaveBeenCalled();
+    expect(mockInitPersistentStorage).not.toHaveBeenCalled();
+    expect(mockInitAutoBackup).not.toHaveBeenCalled();
+    expect(mockMigrateUserData).not.toHaveBeenCalled();
+  });
+
+  it("opens the app when the check cannot be made", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockFindUnfinishedRestore.mockRejectedValue(new Error("no database"));
+    mockNeedsMigration.mockResolvedValue(false);
+    const { result } = renderHook(() => useBootSequence());
+
+    await waitFor(() => expect(result.current.isBooting).toBe(false));
+    expect(result.current.unfinishedRestore).toBeNull();
+    await waitFor(() => expect(mockInitAutoBackup).toHaveBeenCalled());
+  });
+
+  it("opens the app after one wait when the database hangs, and still reports a late find", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const check = deferred();
+    mockFindUnfinishedRestore.mockReturnValue(check.promise);
+    mockNeedsMigration.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useBootSequence());
+
+    await act(() => vi.advanceTimersByTimeAsync(MIGRATION_DECISION_TIMEOUT_MS));
+    expect(result.current.isBooting).toBe(false);
+
+    await act(async () => check.resolve(CUT_OFF));
+    expect(result.current.unfinishedRestore).toEqual(CUT_OFF);
+  });
+
+  it("waits, and says so, while another tab is restoring", async () => {
+    vi.useFakeTimers();
+    const check = deferred();
+    mockFindUnfinishedRestore.mockImplementation((onWait) => {
+      onWait();
+      return check.promise;
+    });
+    mockNeedsMigration.mockResolvedValue(false);
+    const { result } = renderHook(() => useBootSequence());
+
+    await act(() =>
+      vi.advanceTimersByTimeAsync(MIGRATION_DECISION_TIMEOUT_MS * 5),
+    );
+    expect(result.current.isBooting).toBe(true);
+    expect(result.current.isWaitingForRestore).toBe(true);
+
+    await act(async () => check.resolve(null));
+    expect(result.current.isBooting).toBe(false);
+    expect(result.current.isWaitingForRestore).toBe(false);
   });
 });

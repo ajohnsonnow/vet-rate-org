@@ -28,18 +28,20 @@ let restoreIsWriting = false;
 // A reload begun after the panic redirect would cancel it.
 let leaving = false;
 
-const readCount = () => localStorage.getItem(COUNT_KEY);
+const readCount = () => {
+  try {
+    return localStorage.getItem(COUNT_KEY);
+  } catch {
+    return null;
+  }
+};
 
 /** True once this page's copies of the data are from before a restore. */
 export function isPageStale() {
   if (restoredHere) return true;
   if (!watching) return false;
-  try {
-    const count = readCount();
-    return count !== null && count !== countAtStart;
-  } catch {
-    return false;
-  }
+  const count = readCount();
+  return count !== null && count !== countAtStart;
 }
 
 function reloadIfStale() {
@@ -51,7 +53,7 @@ function reloadIfStale() {
   window.location.reload();
 }
 
-/** Call once, when this page is about to read the data it will work with. */
+/** Call before the app reads any of the data it will work with. */
 export function watchForRestores() {
   countAtStart = readCount();
   if (watching) return;
