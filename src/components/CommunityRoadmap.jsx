@@ -408,9 +408,9 @@ const PrivacyNoticeBox = () => (
             ❌ <strong>NO</strong> connection to your claims or medical data
           </li>
           <li>
-            ⚠️ <strong>Please do not type personal details.</strong> Numbers
-            like Social Security and phone are removed from the text, but names
-            are not.
+            ⚠️ <strong>Please do not type personal details.</strong> We try to
+            remove numbers like Social Security and phone, but we can miss some,
+            and names are never removed. Read the text before you send.
           </li>
         </ul>
         <p className="text-xs text-amber-600 dark:text-amber-400 mt-3 italic">

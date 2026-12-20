@@ -213,7 +213,8 @@ describe("Contact Us and Community Roadmap show what goes in the email", () => {
 });
 
 describe("the screen says what is removed and that names are not", () => {
-  const NOTE = /removes? .*(social security|ssn).*but not names/i;
+  const NOTE =
+    /try to remove .*(social security|ssn).*can miss some.*names are never removed.*reply address.*kept.*read the text before you send/i;
 
   it("Contact Us", () => {
     render(inApp(<ContactUs onClose={() => {}} />));
@@ -237,6 +238,35 @@ describe("the screen says what is removed and that names are not", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /Generate Request/i }));
     expect(screen.getByText(NOTE)).toBeInTheDocument();
+  });
+
+  it("Community Roadmap says it only tries, and can miss some", () => {
+    render(inApp(<CommunityRoadmap onClose={() => {}} />));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /suggest a feature/i })[0],
+    );
+    const text = document.body.textContent.replace(/\s+/g, " ");
+    expect(text).toMatch(/we try to remove numbers like social security/i);
+    expect(text).toMatch(/can miss some, and names are never removed/i);
+    expect(text).not.toMatch(/are removed from the text/i);
+  });
+
+  it("Contact Us says the reply address typed in Your Email stays", () => {
+    render(inApp(<ContactUs onClose={() => {}} />));
+    const note = screen.getByText(/added at the top of the email text/i);
+    expect(note).toBeInTheDocument();
+    expect(note.previousElementSibling).toBe(document.getElementById("email"));
+  });
+
+  it("no language states a flat removal", async () => {
+    const { APP_TRANSLATIONS } = await import("../i18n/translations");
+    const en = APP_TRANSLATIONS.feedbackEmail.scrubNote.en;
+    expect(en).not.toMatch(/\bit removes\b/i);
+    for (const lang of ["es", "tl", "vi", "ko"]) {
+      const text = APP_TRANSLATIONS.feedbackEmail.scrubNote[lang];
+      expect(text).toBeTruthy();
+      expect(text).not.toBe(en);
+    }
   });
 
   it("is in all five languages", async () => {

@@ -15096,11 +15096,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "보고서가 준비되었습니다. 아래의 제목과 내용(선택한 기술 정보 포함)이 이메일에 들어가는 그대로입니다. 포함할 내용을 바꾸려면 한 단계 뒤로 가세요.",
     },
     scrubNote: {
-      en: "Before you send, check the text: it removes Social Security, VA file and phone numbers, email and street addresses, and dates like birth dates, but not names.",
-      es: "Antes de enviar, revisa el texto: se quitan los números de Seguro Social, de expediente del VA y de teléfono, los correos y direcciones, y fechas como las de nacimiento, pero no los nombres.",
-      tl: "Bago mo ipadala, suriin ang teksto: inaalis nito ang mga numero ng Social Security, VA file at telepono, mga email at address ng kalye, at mga petsang tulad ng kapanganakan, pero hindi ang mga pangalan.",
-      vi: "Trước khi gửi, hãy kiểm tra nội dung: số An Sinh Xã Hội, số hồ sơ VA, số điện thoại, địa chỉ email, địa chỉ đường phố và các ngày như ngày sinh sẽ bị xóa, nhưng tên thì không.",
-      ko: "보내기 전에 내용을 확인하세요: 사회보장번호, VA 파일 번호, 전화번호, 이메일 및 거리 주소, 생년월일 같은 날짜는 삭제되지만 이름은 삭제되지 않습니다.",
+      en: "We try to remove Social Security, VA file and phone numbers, email and street addresses, and dates like birth dates, but we can miss some, and names are never removed. A reply address you type in its own field is kept. Read the text before you send.",
+      es: "Intentamos quitar los números de Seguro Social, de expediente del VA y de teléfono, los correos, las direcciones y fechas como las de nacimiento, pero podemos pasar algo por alto, y los nombres nunca se quitan. La dirección de respuesta que escribes en su propio campo se conserva. Lee el texto antes de enviar.",
+      tl: "Sinusubukan naming alisin ang mga numero ng Social Security, VA file at telepono, mga email at address ng kalye, at mga petsang tulad ng kapanganakan, pero maaaring may makaligtaan kami, at hindi kailanman inaalis ang mga pangalan. Pinananatili ang reply address na tina-type mo sa sarili nitong field. Basahin ang teksto bago ipadala.",
+      vi: "Chúng tôi cố gắng xóa số An Sinh Xã Hội, số hồ sơ VA, số điện thoại, địa chỉ email, địa chỉ đường phố và các ngày như ngày sinh, nhưng có thể bỏ sót, và tên thì không bao giờ bị xóa. Địa chỉ phản hồi bạn nhập vào ô riêng được giữ lại. Hãy đọc nội dung trước khi gửi.",
+      ko: "사회보장번호, VA 파일 번호, 전화번호, 이메일 및 거리 주소, 생년월일 같은 날짜를 삭제하려고 하지만 놓칠 수 있으며, 이름은 삭제되지 않습니다. 전용 입력란에 입력한 회신 주소는 그대로 유지됩니다. 보내기 전에 내용을 읽어 보세요.",
     },
     requestIntroCut: {
       en: "Your request is ready. The email will open with as much of the text below as fits, and a note where it stops. Press Copy message to get all of it.",
