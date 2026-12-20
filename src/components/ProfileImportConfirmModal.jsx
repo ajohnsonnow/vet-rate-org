@@ -7,7 +7,7 @@
  * Prevents accidental overwriting of existing information
  */
 
-import { useState, useEffect, useId } from "react";
+import { createContext, useContext, useState, useEffect, useId } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import { useOptionalLanguage } from "../contexts/LanguageContext";
@@ -449,8 +449,52 @@ const SOURCE_NOTES = {
   },
 };
 
+// "paste" is the My Packet pasted-text review, where nothing is ever
+// pre-ticked and every row is a plain reading of the pasted text. The file
+// import keeps its own wording.
+const ImportWordingContext = createContext("file");
+
+const PASTE_SOURCE_NOTES = {
+  [VALUE_SOURCE.PARSER_CHECK]: {
+    text: "Read from your pasted text. Check it against your document, then tick it if it is right.",
+    className: "text-gray-600 dark:text-gray-300",
+  },
+};
+
+const PASTE_DATE_FIELDS = new Set([
+  "entryDate",
+  "separationDate",
+  "dateOfBirth",
+]);
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+function readableDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? "").trim());
+  if (!match) return null;
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return `${MONTH_NAMES[month - 1]} ${day}, ${match[1]}`;
+}
+
 const SourceNote = ({ source }) => {
-  const note = SOURCE_NOTES[source];
+  const wording = useContext(ImportWordingContext);
+  const note =
+    (wording === "paste" && PASTE_SOURCE_NOTES[source]) || SOURCE_NOTES[source];
   if (!note) return null;
   return (
     <p
@@ -499,6 +543,8 @@ const FieldRow = ({
   label,
   source,
   currentValue,
+  currentDisplay,
+  dateHint,
   importedValue,
   fullList,
   isSelected,
@@ -548,12 +594,20 @@ const FieldRow = ({
           <FieldValueComparison
             label={label}
             labelId={labelId}
-            currentValue={currentValue}
+            currentValue={currentDisplay ?? currentValue}
             importedValue={importedValue}
             isSelected={isSelected}
             isBooleanField={isBooleanField}
             onChange={onChange}
           />
+          {dateHint && (
+            <p
+              className="mt-1 text-sm text-gray-600 dark:text-gray-300"
+              data-testid="import-readable-date"
+            >
+              {dateHint}
+            </p>
+          )}
           <FullList label={label} items={fullList} />
         </div>
       </div>
@@ -576,6 +630,7 @@ const FieldCategorySection = ({
   onToggle,
   onChange,
 }) => {
+  const pasteWording = useContext(ImportWordingContext) === "paste";
   if (fields.length === 0) return null;
 
   return (
@@ -590,6 +645,16 @@ const FieldCategorySection = ({
             label={getFieldLabel(field)}
             source={fieldSources?.[field]}
             currentValue={formatFieldValue(field, currentProfile[field])}
+            currentDisplay={
+              pasteWording && PASTE_DATE_FIELDS.has(field)
+                ? (readableDate(currentProfile[field]) ?? undefined)
+                : undefined
+            }
+            dateHint={
+              pasteWording && PASTE_DATE_FIELDS.has(field)
+                ? readableDate(editableData[field])
+                : null
+            }
             importedValue={editableData[field]}
             fullList={fullLists?.[field]}
             isSelected={selectedFields[field]}
@@ -644,69 +709,71 @@ const ImportHeader = ({
   sourceCounts,
   onSelectAll,
   onSelectNone,
-}) => (
-  <>
-    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-      <div>
-        <h2
-          id="profile-import-title"
-          className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+}) => {
+  const pasteWording = useContext(ImportWordingContext) === "paste";
+  return (
+    <>
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <div>
+          <h2
+            id="profile-import-title"
+            className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+          >
+            📋 Review Imported Profile Data
+          </h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            Review and edit information before saving to your Veteran Profile
+          </p>
+        </div>
+        <button
+          onClick={onCancel}
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          aria-label="Close"
         >
-          📋 Review Imported Profile Data
-        </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          Review and edit information before saving to your Veteran Profile
+          <svg
+            className="w-6 h-6 text-gray-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      {/* Warning Banner */}
+      <div className="px-6 py-3 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
+        <p className="text-sm text-yellow-800 dark:text-yellow-200 flex items-start gap-2">
+          <span className="text-lg">⚠️</span>
+          <span>
+            <strong>Important:</strong>{" "}
+            {pasteWording
+              ? "Review what was read from your pasted text. Nothing is ticked and nothing is saved until you tick the rows that are right and confirm. Check each one against your document."
+              : "Review the extracted information below. Only values the app's own parser read from your document are pre-selected, and only when they differ from what is already in your profile. Anything the AI read is left unticked: check it against your document, then tick it if it is right."}
+          </span>
+        </p>
+        <p
+          className="text-sm text-yellow-800 dark:text-yellow-200 mt-2"
+          data-testid="import-source-counts"
+        >
+          {describeSourceCounts(sourceCounts)}.
         </p>
       </div>
-      <button
-        onClick={onCancel}
-        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-        aria-label="Close"
-      >
-        <svg
-          className="w-6 h-6 text-gray-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
 
-    {/* Warning Banner */}
-    <div className="px-6 py-3 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
-      <p className="text-sm text-yellow-800 dark:text-yellow-200 flex items-start gap-2">
-        <span className="text-lg">⚠️</span>
-        <span>
-          <strong>Important:</strong> Review the extracted information below.
-          Only values the app&apos;s own parser read from your document are
-          pre-selected, and only when they differ from what is already in your
-          profile. Anything the AI read is left unticked: check it against your
-          document, then tick it if it is right.
-        </span>
-      </p>
-      <p
-        className="text-sm text-yellow-800 dark:text-yellow-200 mt-2"
-        data-testid="import-source-counts"
-      >
-        {describeSourceCounts(sourceCounts)}.
-      </p>
-    </div>
-
-    <SelectionControls
-      selectedCount={selectedCount}
-      totalCount={totalCount}
-      onSelectAll={onSelectAll}
-      onSelectNone={onSelectNone}
-    />
-  </>
-);
+      <SelectionControls
+        selectedCount={selectedCount}
+        totalCount={totalCount}
+        onSelectAll={onSelectAll}
+        onSelectNone={onSelectNone}
+      />
+    </>
+  );
+};
 
 /**
  * Modal footer: cancel + confirm import actions
@@ -798,6 +865,30 @@ const CategorySections = ({ categories, ...sectionProps }) =>
     />
   ));
 
+function fieldHandlers(editableData, setEditableData, setSelectedFields) {
+  return {
+    handleFieldChange: (field, value) => {
+      setEditableData((prev) => ({ ...prev, [field]: value }));
+    },
+    handleFieldToggle: (field) => {
+      setSelectedFields((prev) => ({
+        ...prev,
+        [field]: prev[field] === true ? false : true,
+      }));
+    },
+    handleSelectAll: () => {
+      const allSelected = {};
+      Object.keys(editableData).forEach((key) => {
+        allSelected[key] = true;
+      });
+      setSelectedFields(allSelected);
+    },
+    handleSelectNone: () => {
+      setSelectedFields({});
+    },
+  };
+}
+
 /**
  * Profile Import Confirmation Modal
  * Shows extracted data with side-by-side comparison and selective import
@@ -807,34 +898,19 @@ const ProfileImportConfirmModal = ({
   fieldSources,
   fullLists,
   currentProfile,
+  wording = "file",
   onConfirm,
   onCancel,
 }) => {
   const { editableData, setEditableData, selectedFields, setSelectedFields } =
     useEditableProfileData(extractedData, currentProfile, fieldSources);
 
-  const handleFieldChange = (field, value) => {
-    setEditableData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleFieldToggle = (field) => {
-    setSelectedFields((prev) => ({
-      ...prev,
-      [field]: prev[field] === true ? false : true,
-    }));
-  };
-
-  const handleSelectAll = () => {
-    const allSelected = {};
-    Object.keys(editableData).forEach((key) => {
-      allSelected[key] = true;
-    });
-    setSelectedFields(allSelected);
-  };
-
-  const handleSelectNone = () => {
-    setSelectedFields({});
-  };
+  const {
+    handleFieldChange,
+    handleFieldToggle,
+    handleSelectAll,
+    handleSelectNone,
+  } = fieldHandlers(editableData, setEditableData, setSelectedFields);
 
   const handleConfirm = () => {
     const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
@@ -852,41 +928,43 @@ const ProfileImportConfirmModal = ({
   const sourceCounts = countRowSources(editableData, fieldSources);
 
   return (
-    <ResponsiveModal
-      isOpen
-      onClose={onCancel}
-      size="2xl"
-      zIndex={9999}
-      labelledBy="profile-import-title"
-      footer={
-        <ImportFooter
-          onCancel={onCancel}
-          selectedCount={selectedCount}
-          onConfirm={handleConfirm}
+    <ImportWordingContext.Provider value={wording}>
+      <ResponsiveModal
+        isOpen
+        onClose={onCancel}
+        size="2xl"
+        zIndex={9999}
+        labelledBy="profile-import-title"
+        footer={
+          <ImportFooter
+            onCancel={onCancel}
+            selectedCount={selectedCount}
+            onConfirm={handleConfirm}
+          />
+        }
+        header={
+          <ImportHeader
+            onCancel={onCancel}
+            selectedCount={selectedCount}
+            totalCount={totalCount}
+            sourceCounts={sourceCounts}
+            onSelectAll={handleSelectAll}
+            onSelectNone={handleSelectNone}
+          />
+        }
+      >
+        <CategorySections
+          categories={categories}
+          currentProfile={currentProfile}
+          editableData={editableData}
+          selectedFields={selectedFields}
+          fieldSources={fieldSources}
+          fullLists={fullLists}
+          onToggle={handleFieldToggle}
+          onChange={handleFieldChange}
         />
-      }
-      header={
-        <ImportHeader
-          onCancel={onCancel}
-          selectedCount={selectedCount}
-          totalCount={totalCount}
-          sourceCounts={sourceCounts}
-          onSelectAll={handleSelectAll}
-          onSelectNone={handleSelectNone}
-        />
-      }
-    >
-      <CategorySections
-        categories={categories}
-        currentProfile={currentProfile}
-        editableData={editableData}
-        selectedFields={selectedFields}
-        fieldSources={fieldSources}
-        fullLists={fullLists}
-        onToggle={handleFieldToggle}
-        onChange={handleFieldChange}
-      />
-    </ResponsiveModal>
+      </ResponsiveModal>
+    </ImportWordingContext.Provider>
   );
 };
 

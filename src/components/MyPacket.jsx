@@ -49,6 +49,7 @@ import {
   clearMyRatings,
   addRating,
   getServiceHistory,
+  removeStoredDD214Text,
   addDeployment,
   removeDeployment,
   addAward,
@@ -127,6 +128,7 @@ import {
   buildParserPasteReview,
   readDD214PasteReply,
   savePastedDD214Selection,
+  NOTHING_READ_MESSAGE,
 } from "../utils/dd214PasteReview";
 import { getDocumentTypeLabel } from "../utils/documentClassifier";
 import {
@@ -3155,6 +3157,7 @@ function DD214Section({
           fieldSources={pasteReview.fieldSources}
           fullLists={{}}
           currentProfile={pasteReview.currentValues}
+          wording="paste"
           onConfirm={handleConfirmPasteReview}
           onCancel={handleCancelPasteReview}
         />
@@ -5325,6 +5328,7 @@ function _checkAIStatus(ctx) {
 
 function _loadServiceHistory(ctx) {
   const { setServiceHistory } = ctx;
+  removeStoredDD214Text();
   const history = getServiceHistory();
   setServiceHistory(history);
 }
@@ -5720,9 +5724,7 @@ async function _processDD214TextWithoutAI(dd214Text, ctx, message) {
     const parsed = await parseServiceRecord(dd214Text);
     const review = buildParserPasteReview(parsed);
     if (Object.keys(review.extractedData).length === 0) {
-      alert(
-        "No DD214 information could be read from this text. Check that you pasted the form's text, or enter your service details manually.",
-      );
+      alert(NOTHING_READ_MESSAGE);
       return;
     }
     if (message) alert(message);
@@ -5777,9 +5779,12 @@ async function _processDD214Text(dd214Text, aiStatus, ctx) {
     if (content) {
       const contentStr =
         typeof content === "string" ? content : JSON.stringify(content);
-      setPasteReview(
-        _withCurrentValues(buildAiPasteReview(readDD214PasteReply(contentStr))),
-      );
+      const review = buildAiPasteReview(readDD214PasteReply(contentStr));
+      if (Object.keys(review.extractedData).length === 0) {
+        alert(NOTHING_READ_MESSAGE);
+        return;
+      }
+      setPasteReview(_withCurrentValues(review));
     } else {
       alert(
         "Could not extract DD214 information. Please try again or enter manually.",
@@ -5787,7 +5792,11 @@ async function _processDD214Text(dd214Text, aiStatus, ctx) {
     }
   } catch (error) {
     console.error("Error processing DD214:", error);
-    alert("Error processing DD214. Please try again.");
+    alert(
+      error.message === "Could not parse DD214 data"
+        ? NOTHING_READ_MESSAGE
+        : "Error processing DD214. Please try again.",
+    );
   } finally {
     setIsProcessingDD214(false);
   }

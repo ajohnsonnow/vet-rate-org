@@ -61,6 +61,17 @@ Return ONLY the JSON object, no explanation.`;
 function toIsoDate(value) {
   if (typeof value !== "string") return undefined;
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const compact = /^(\d{4})(\d{2})(\d{2})$/.exec(value);
+  if (compact) {
+    const [, year, month, day] = compact;
+    const date = new Date(
+      Date.UTC(Number(year), Number(month) - 1, Number(day)),
+    );
+    return date.getUTCMonth() === Number(month) - 1 &&
+      date.getUTCDate() === Number(day)
+      ? `${year}-${month}-${day}`
+      : undefined;
+  }
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value);
   if (!us) return undefined;
   return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
@@ -125,6 +136,9 @@ function sourcesFor(extractedData, source) {
   return Object.fromEntries(Object.keys(extractedData).map((k) => [k, source]));
 }
 
+export const NOTHING_READ_MESSAGE =
+  "Nothing could be read from this text. Your pasted text is still in the box. You can check it and try again, or enter your service details manually.";
+
 export function buildAiPasteReview(fields) {
   const extractedData = onlyReadValues(fields);
   return {
@@ -137,6 +151,10 @@ export function buildAiPasteReview(fields) {
 // The local text parser (parseServiceRecord) names a few fields differently
 // from the saved DD-214 record. Its readings carry no per-field confidence,
 // so every row is shown for checking and none is pre-ticked.
+function parserDate(value) {
+  return toIsoDate(value) ?? value;
+}
+
 export function buildParserPasteReview(parsed) {
   const awards = (parsed.awards || [])
     .map((item) => item.award?.name || item.matchedText)
@@ -146,14 +164,14 @@ export function buildParserPasteReview(parsed) {
     lastName: parsed.lastName,
     firstName: parsed.firstName,
     middleName: parsed.middleName,
-    dateOfBirth: parsed.dateOfBirth,
+    dateOfBirth: parserDate(parsed.dateOfBirth),
     branch: parsed.branch,
     rank: parsed.rank,
     payGrade: parsed.payGrade,
     mos: parsed.mos,
     mosTitle: parsed.mosTitle,
-    entryDate: parsed.serviceStartDate,
-    separationDate: parsed.serviceEndDate,
+    entryDate: parserDate(parsed.serviceStartDate),
+    separationDate: parserDate(parsed.serviceEndDate),
     separationType: parsed.separationType,
     characterOfService: parsed.dischargeType,
     separationAuthority: parsed.separationAuthority,

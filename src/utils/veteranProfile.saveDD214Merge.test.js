@@ -7,7 +7,9 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   saveDD214Data,
   getServiceHistory,
+  saveServiceHistory,
   clearDD214Data,
+  removeStoredDD214Text,
 } from "./veteranProfile";
 
 const saved = () => getServiceHistory().dd214Data;
@@ -127,5 +129,57 @@ describe("saveDD214Data still takes real new values", () => {
     expect(saved()).toBeNull();
     saveDD214Data({ branch: "Navy" });
     expect(saved().dateOfBirth).toBeNull();
+  });
+});
+
+describe("raw DD-214 text saved by older versions", () => {
+  const OLD_TEXT = "SSN 900-12-3456 DOB 19850314 pasted by an older version";
+
+  const seedOldText = () => {
+    const history = getServiceHistory();
+    history.dd214Data = { ...history.dd214Data, extractedText: OLD_TEXT };
+    saveServiceHistory(history);
+    expect(saved().extractedText).toBe(OLD_TEXT);
+  };
+
+  const {
+    extractedText: _dropped,
+    dateProcessed: _processed,
+    ...EXPECTED_KEPT
+  } = FIRST;
+
+  it("is removed the next time the record is saved, and nothing else changes", () => {
+    seedOldText();
+    saveDD214Data({ mos: "92Y" });
+    expect(saved().extractedText).toBe("");
+    for (const [key, value] of Object.entries(EXPECTED_KEPT)) {
+      if (key === "mos") continue;
+      expect(saved()[key], key).toEqual(value);
+    }
+    expect(saved().mos).toBe("92Y");
+  });
+
+  it("is never stored from a new save", () => {
+    saveDD214Data({ branch: "Navy", extractedText: OLD_TEXT });
+    expect(saved().extractedText).toBe("");
+  });
+
+  it("is removed on its own when the record is loaded, keeping every other field", () => {
+    seedOldText();
+    const before = { ...saved() };
+    removeStoredDD214Text();
+    const after = saved();
+    expect(after.extractedText).toBe("");
+    const { extractedText: _gone, ...restBefore } = before;
+    const { extractedText: _also, ...restAfter } = after;
+    expect(restAfter).toEqual(restBefore);
+    expect(JSON.stringify(localStorage)).not.toContain("900-12-3456");
+  });
+
+  it("does nothing when there is no record or no text", () => {
+    clearDD214Data();
+    expect(removeStoredDD214Text()).toBe(false);
+    saveDD214Data({ branch: "Army" });
+    expect(removeStoredDD214Text()).toBe(false);
   });
 });

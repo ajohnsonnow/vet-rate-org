@@ -10,11 +10,35 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { LanguageProvider } from "../../contexts/LanguageContext.jsx";
 import { VaAuthProvider } from "../../contexts/VaAuthContext.jsx";
-import { getServiceHistory, saveDD214Data } from "../../utils/veteranProfile";
+import {
+  getServiceHistory,
+  saveDD214Data,
+  saveServiceHistory,
+} from "../../utils/veteranProfile";
+
+const ai = vi.hoisted(() => ({
+  status: { anyAvailable: false },
+  routing: { onDeviceReady: true },
+  reply: null,
+  prompts: [],
+}));
+vi.mock("../../utils/unifiedAIService", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getAIStatus: () => ai.status,
+    getDocumentAIRouting: () => ai.routing,
+    generateAI: async (prompt) => {
+      ai.prompts.push(prompt);
+      return ai.reply;
+    },
+  };
+});
 
 globalThis.DOMMatrix ??= class DOMMatrix {};
 globalThis.Path2D ??= class Path2D {};
@@ -36,6 +60,9 @@ DD FORM 214 CERTIFICATE OF RELEASE OR DISCHARGE FROM ACTIVE DUTY
 
 beforeEach(() => {
   localStorage.clear();
+  ai.status = { anyAvailable: false };
+  ai.reply = null;
+  ai.prompts.length = 0;
   vi.spyOn(window, "alert").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -43,7 +70,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function openReview() {
+function pasteAndExtract(buttonName) {
   render(
     <LanguageProvider>
       <VaAuthProvider>
@@ -51,14 +78,24 @@ async function openReview() {
       </VaAuthProvider>
     </LanguageProvider>,
   );
-  fireEvent.click(screen.getByRole("tab", { name: /^Service/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /Paste Text/ }));
-  fireEvent.change(screen.getByPlaceholderText(/Paste your DD214 text/), {
-    target: { value: PASTED },
-  });
-  fireEvent.click(screen.getByRole("button", { name: /Extract \(no AI\)/ }));
+  return (async () => {
+    fireEvent.click(screen.getByRole("tab", { name: /^Service/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Paste Text/ }));
+    fireEvent.change(screen.getByPlaceholderText(/Paste your DD214 text/), {
+      target: { value: PASTED },
+    });
+    fireEvent.click(screen.getByRole("button", { name: buttonName }));
+  })();
+}
+
+async function openReviewDialog() {
+  await pasteAndExtract(/Extract \(no AI\)/);
   const heading = await screen.findByText(/Review Imported Profile Data/);
-  return within(heading.closest('[role="dialog"]'));
+  return heading.closest('[role="dialog"]');
+}
+
+async function openReview() {
+  return within(await openReviewDialog());
 }
 
 describe("DD-214 paste review", () => {
@@ -106,5 +143,87 @@ describe("DD-214 paste review", () => {
     expect(saved.fullName).toBe("SAVEDFIRST SAVEDLAST");
     expect(saved.mos).toBe("92Y");
     expect(JSON.stringify(saved)).not.toContain("TESTWRIGHT");
+  });
+});
+
+describe("DD-214 paste review wording", () => {
+  it("does not say values are pre-selected, and does not alarm on clean rows", async () => {
+    const text = (await openReviewDialog()).textContent;
+    expect(text).not.toMatch(/pre-selected/i);
+    expect(text).not.toMatch(/printed box/i);
+    expect(text).toMatch(/nothing is ticked/i);
+    expect(text).toMatch(/nothing is saved until/i);
+  });
+
+  it("shows the service dates in a readable form and keeps the value as typed", async () => {
+    const dialog = await openReviewDialog();
+    const review = within(dialog);
+    expect(dialog.textContent).toContain("June 1, 2004");
+    expect(dialog.textContent).toContain("May 31, 2010");
+    const entry = review.getByRole("textbox", { name: /Entry Date/ });
+    expect(entry.value).toBe("2004-06-01");
+  });
+});
+
+describe("DD-214 paste with an AI reply", () => {
+  const useAi = (reply) => {
+    ai.status = { anyAvailable: true };
+    ai.reply = reply;
+  };
+  const extractWithAi = async () => {
+    await pasteAndExtract(/Extract/);
+    await waitFor(() => expect(ai.prompts).toHaveLength(1));
+  };
+
+  it("does not open an empty review when the reply has nothing usable, and keeps the pasted text", async () => {
+    useAi({ text: JSON.stringify({ name: "Somebody", unrelated: 5 }) });
+    await extractWithAi();
+    await waitFor(() => expect(window.alert).toHaveBeenCalled());
+    expect(window.alert.mock.calls[0][0]).toMatch(/nothing could be read/i);
+    expect(screen.queryByText(/Review Imported Profile Data/)).toBeNull();
+    expect(screen.getByPlaceholderText(/Paste your DD214 text/).value).toBe(
+      PASTED,
+    );
+  });
+
+  it("says the same thing when the reply is not JSON", async () => {
+    useAi({ text: "I could not find a DD214 in that." });
+    await extractWithAi();
+    await waitFor(() => expect(window.alert).toHaveBeenCalled());
+    expect(window.alert.mock.calls[0][0]).toMatch(/nothing could be read/i);
+    expect(screen.queryByText(/Review Imported Profile Data/)).toBeNull();
+  });
+
+  it("accepts an entry date written YYYYMMDD", async () => {
+    useAi({ text: JSON.stringify({ entryDate: "20040601", branch: "Army" }) });
+    await extractWithAi();
+    const heading = await screen.findByText(/Review Imported Profile Data/);
+    const dialog = within(heading.closest('[role="dialog"]'));
+    expect(dialog.getByRole("textbox", { name: /Entry Date/ }).value).toBe(
+      "2004-06-01",
+    );
+  });
+});
+
+describe("raw text saved by older versions", () => {
+  it("is removed when My Packet loads, and the other saved fields stay", async () => {
+    saveDD214Data({ branch: "Navy", mos: "92Y", entryDate: "2004-06-01" });
+    const history = getServiceHistory();
+    history.dd214Data.extractedText =
+      "SSN 900-12-3456 pasted by an older version";
+    saveServiceHistory(history);
+    render(
+      <LanguageProvider>
+        <VaAuthProvider>
+          <MyPacket onClose={() => {}} />
+        </VaAuthProvider>
+      </LanguageProvider>,
+    );
+    await screen.findByRole("tab", { name: /^Service/ });
+    const after = getServiceHistory().dd214Data;
+    expect(after.extractedText).toBe("");
+    expect(after.branch).toBe("Navy");
+    expect(after.mos).toBe("92Y");
+    expect(after.entryDate).toBe("2004-06-01");
   });
 });

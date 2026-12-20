@@ -4418,6 +4418,21 @@ function _keepSavedWhereEmpty(next, previous, incoming) {
   return merged;
 }
 
+// Older versions saved the raw pasted DD-214 text here. It can hold an SSN
+// and birth date and nothing reads it, so it is dropped on every save and
+// removed from a saved record when the record is loaded.
+export const removeStoredDD214Text = () => {
+  try {
+    const history = getServiceHistory();
+    if (_isEmptyDD214Value(history.dd214Data?.extractedText)) return false;
+    history.dd214Data = { ...history.dd214Data, extractedText: "" };
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error removing stored DD214 text:", error);
+    return false;
+  }
+};
+
 export const saveDD214Data = (dd214Data) => {
   try {
     const history = getServiceHistory();
@@ -4433,6 +4448,7 @@ export const saveDD214Data = (dd214Data) => {
       history.dd214Data,
       dd214Data,
     );
+    history.dd214Data.extractedText = "";
     return saveServiceHistory(history);
   } catch (error) {
     console.error("Error saving DD214 data:", error);

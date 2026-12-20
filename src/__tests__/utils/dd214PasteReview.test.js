@@ -172,6 +172,32 @@ describe("the review the veteran sees", () => {
   });
 });
 
+describe("dates", () => {
+  it("accepts an AI date written YYYYMMDD and rejects an impossible one", () => {
+    const read = (entryDate) =>
+      readDD214PasteReply(JSON.stringify({ entryDate, branch: "Army" }));
+    expect(read("20040601").entryDate).toBe("2004-06-01");
+    expect(read("20041301").entryDate).toBeUndefined();
+    expect(read("20040231").entryDate).toBeUndefined();
+  });
+
+  it("turns the text parser's MM/DD/YYYY dates into YYYY-MM-DD", () => {
+    const review = buildParserPasteReview({
+      serviceStartDate: "06/01/2004",
+      serviceEndDate: "5/31/2010",
+      dateOfBirth: "03/14/1985",
+    });
+    expect(review.extractedData.entryDate).toBe("2004-06-01");
+    expect(review.extractedData.separationDate).toBe("2010-05-31");
+    expect(review.extractedData.dateOfBirth).toBe("1985-03-14");
+  });
+
+  it("leaves a parser date it cannot place as the parser wrote it", () => {
+    const review = buildParserPasteReview({ serviceStartDate: "June 2004" });
+    expect(review.extractedData.entryDate).toBe("June 2004");
+  });
+});
+
 describe("saving what the veteran ticked", () => {
   const review = () =>
     buildParserPasteReview({
