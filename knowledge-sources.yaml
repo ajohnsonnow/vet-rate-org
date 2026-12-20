@@ -308,7 +308,7 @@ sources:
     refresh_cadence: quarterly
     fetcher: scripts/legal-ingestion/fetch-ogc.mjs
     shard_builder: scripts/dkb-sharding/build-ogc-shard.mjs
-    shard: public/dkb-index/ogc/
+    shard: null
     authority_tier: policy
     verified_status: content-verified
     last_verified: 2026-07-18
@@ -331,6 +331,15 @@ sources:
       verified — (1) full all-years crawl + optional PDF-text committed as the
       shard; (2) weekly cron green twice (freshness/CI is S39).
       S39 (2026-07-15): weekly freshness CI wired via scripts/dkb-sharding/check-shard-freshness.mjs, .github/workflows/dkb-freshness.yml.
+      2026-12-19: the shard (public/dkb-index/ogc/) was REMOVED. None of its
+      893 entries carried VA's own text: 47 were invented subjects and
+      holdings, 840 were "could not be retrieved" placeholders, the rest short
+      unsourced summaries or bare PDF links. The corpus entries above were
+      those same generated entries. build-ogc-shard.mjs now takes a corpus
+      entry only if it says no more than VA's official title
+      (scripts/legal-ingestion/ogc-official-titles.json) and a fetched record
+      only with PDF text (fetch-ogc.mjs --with-pdf-text). Rebuilding the shard
+      needs that full-text crawl first.
 
   - id: bva
     name: Board of Veterans' Appeals — decisions (non-precedential)

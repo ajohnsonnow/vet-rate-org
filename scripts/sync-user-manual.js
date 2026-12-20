@@ -300,7 +300,6 @@ Vet-Rate.org uses three separate knowledge bases with different sources and purp
 **Sources**: 
 - 38 CFR (eCFR Official)
 - BVA Decisions & Reports
-- OGC Precedent Opinions
 - PACT Act Official Text
 - M21-1 Adjudication Manual
 

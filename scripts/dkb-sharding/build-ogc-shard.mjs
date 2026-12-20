@@ -16,6 +16,14 @@
  * De-dup: a fetched record whose parsed citation (number+year) already
  * appears in the corpus is dropped — the corpus entry is authoritative.
  *
+ * Source text only: an entry is written to the shard only if it is VA's own
+ * words. A corpus entry must say no more than VA's official title (the list in
+ * scripts/legal-ingestion/ogc-official-titles.json); the corpus's placeholder
+ * entries and its generated "HELD (BINDING INTERPRETATION)" entries are
+ * refused. A fetched record needs text extracted from the opinion PDF
+ * (fetch-ogc.mjs --with-pdf-text). With nothing left the build stops instead
+ * of writing an empty shard.
+ *
  * Output: public/dkb-index/ogc/ (S29 shard format; authority_tier "policy"
  * per build-shard.mjs's SHARD_TIER map).
  *
@@ -29,7 +37,15 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildShard, stubEmbed } from "./build-shard.mjs";
-import { ogcCanonicalUrl, ogcCitationText, parseOgcCitation } from "../legal-ingestion/ogc-citation.mjs";
+import {
+  loadOgcOfficialTitles,
+  ogcCanonicalUrl,
+  ogcKey,
+  ogcCitationText,
+  ogcFetchedBodyReason,
+  ogcUnsupportedReason,
+  parseOgcCitation,
+} from "../legal-ingestion/ogc-citation.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -63,17 +79,19 @@ function slugifyCitation(citation) {
 }
 
 /**
- * Corpus entry → buildShard entry: keep the entry's own fields, but back-fill
- * `url` (ogcCanonicalUrl) and `citation` (ogcCitationText) so entries whose
- * only citation trace lives in `title` still resolve a real url. Not
+ * Corpus entry → buildShard entry: keep the entry's own fields, but set `url`
+ * to the opinion's address in the official list and back-fill `citation`
+ * (ogcCitationText) so entries whose only citation trace lives in `title`
+ * still resolve. Not
  * sub-chunked — corpus OGC content is already short, same as build-bva-shard.
  * @param {Object} entry
  */
-function corpusEntryToShardEntry(entry) {
+function corpusEntryToShardEntry(entry, official) {
+  const citation = ogcCitationText(entry) || entry.citation;
   return {
     ...entry,
-    url: ogcCanonicalUrl(entry),
-    citation: ogcCitationText(entry) || entry.citation,
+    url: official.get(ogcKey(citation))?.url ?? ogcCanonicalUrl(entry),
+    citation,
   };
 }
 
@@ -92,6 +110,7 @@ function fetchedEntries(records, seenCitationKeys) {
   const entries = [];
   let kept = 0;
   for (const rec of records) {
+    if (ogcFetchedBodyReason(rec.body)) continue;
     const parsed = parseOgcCitation(rec.citation);
     if (parsed && seenCitationKeys.has(`${parsed.number}-${parsed.year}`)) continue;
     kept += 1;
@@ -141,8 +160,19 @@ async function main() {
   }
   if (args.limit > 0) ogc = ogc.slice(0, args.limit);
 
-  const backfillCount = ogc.filter((e) => !String(e.url || "").trim()).length;
-  const corpusEntries = ogc.map(corpusEntryToShardEntry);
+  const official = loadOgcOfficialTitles();
+  const sourced = ogc.filter(
+    (e) =>
+      ogcUnsupportedReason(
+        { citation: ogcCitationText(e), text: e.content },
+        official,
+      ) === null,
+  );
+  process.stdout.write(
+    `[ogc-shard] refused ${ogc.length - sourced.length} of ${ogc.length} corpus entries that are not VA's own text\n`,
+  );
+  const backfillCount = sourced.filter((e) => !String(e.url || "").trim()).length;
+  const corpusEntries = sourced.map((e) => corpusEntryToShardEntry(e, official));
 
   let fetchedChunkEntries = [];
   let fetchedRecordCount = 0;
@@ -154,7 +184,7 @@ async function main() {
       .filter(Boolean)
       .map((l) => JSON.parse(l));
     fetchedRecordCount = fetchedRecs.length;
-    const { entries, kept } = fetchedEntries(fetchedRecs, corpusCitationKeys(ogc));
+    const { entries, kept } = fetchedEntries(fetchedRecs, corpusCitationKeys(sourced));
     fetchedChunkEntries = entries;
     fetchedKeptCount = kept;
   } else {
@@ -164,6 +194,11 @@ async function main() {
   }
 
   const entries = [...corpusEntries, ...fetchedChunkEntries];
+  if (entries.length === 0) {
+    throw new Error(
+      "build-ogc-shard: no entry carries VA's own text; not writing an empty shard",
+    );
+  }
 
   const outDir = args.out
     ? path.join(args.out, SHARD_SOURCE)
@@ -175,10 +210,10 @@ async function main() {
   }
   const embed = args.embed === "stub" ? async (t) => stubEmbed(t) : await realEmbedder();
 
-  console.log(
-    `[ogc-shard] corpus: ${ogc.length} entries (${backfillCount} url-backfilled); ` +
+  process.stdout.write(
+    `[ogc-shard] corpus: ${sourced.length} entries kept (${backfillCount} url-backfilled); ` +
       `fetched: ${fetchedRecordCount} records (${fetchedKeptCount} kept after de-dup) → ` +
-      `${path.relative(ROOT, outDir)}`,
+      `${path.relative(ROOT, outDir)}\n`,
   );
   const meta = await buildShard({
     source: SHARD_SOURCE,
