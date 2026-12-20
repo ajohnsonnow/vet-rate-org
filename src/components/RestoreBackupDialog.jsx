@@ -103,7 +103,9 @@ async function handleConfirmImport(
 
   setStatus({
     type: "success",
-    message: "✅ Backup imported and checked.",
+    message: result.changed
+      ? "✅ Backup imported and checked."
+      : "✅ There was nothing to add or update, so nothing changed.",
     details: {
       "made on": result.exportDate
         ? new Date(result.exportDate).toLocaleDateString()

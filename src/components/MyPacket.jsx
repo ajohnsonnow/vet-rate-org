@@ -38,6 +38,7 @@ import {
   isFullBackup,
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
+import { AUTOMATIC_COPY_NOTE } from "../utils/autoBackup";
 import { importCompletePacket } from "../utils/packetBackup";
 import {
   getSavedForms,
@@ -5517,7 +5518,7 @@ function _removeClaimAndReload(claimId, ctx) {
   const { loadClaims } = ctx;
   if (
     window.confirm(
-      "Are you sure you want to remove this claim from your packet?",
+      `Are you sure you want to remove this claim from your packet? ${AUTOMATIC_COPY_NOTE}`,
     )
   ) {
     removeClaim(claimId);
@@ -5529,7 +5530,7 @@ function _clearAllClaimsAndReload(ctx) {
   const { loadClaims } = ctx;
   if (
     window.confirm(
-      "Are you sure you want to clear all saved claims? This cannot be undone.",
+      `Are you sure you want to clear all saved claims? ${AUTOMATIC_COPY_NOTE}`,
     )
   ) {
     clearAllClaims();

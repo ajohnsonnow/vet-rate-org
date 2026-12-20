@@ -3,8 +3,7 @@
  * "undefined" - which happens when a write path does
  * localStorage.setItem(key, undefined), since the Web Storage API coerces
  * the value via ToString before JSON.parse ever gets a chance to fail loudly.
- * Two such write paths existed in autoBackup.js's restoreFromBackup/
- * importBackupFile (fixed alongside this test) before any guard existed here.
+ * Two such write paths existed in autoBackup.js before any guard existed here.
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import { getSavedClaims } from "../../utils/claimsStorage";

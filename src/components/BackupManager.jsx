@@ -23,6 +23,7 @@ import {
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 import { downloadDossier, previewDossier } from "../utils/dossierExport";
+import AutomaticCopiesSection from "./AutomaticCopiesSection";
 import CloudSyncManager from "./CloudSyncManager";
 import {
   BackupStatus,
@@ -772,6 +773,7 @@ function BunkerModalBody({
   setIsDragging,
   onFileSelect,
   fileInputRef,
+  setPendingImport,
   restorePoint,
   showStats,
   setShowStats,
@@ -809,6 +811,11 @@ function BunkerModalBody({
         fileInputRef={fileInputRef}
       />
 
+      <AutomaticCopiesSection
+        setStatus={setStatus}
+        setPendingImport={setPendingImport}
+      />
+
       {/* Utilities Section */}
       <UtilitiesSection
         restorePoint={restorePoint}
@@ -838,6 +845,7 @@ async function handleCloseDbqBrowser(setShowDbqBrowser, setDbqCacheStats) {
 function BunkerDialogs({
   pendingImport,
   importMode,
+  setImportMode,
   setPendingImport,
   setStatus,
   showConfirmRestore,
@@ -857,6 +865,7 @@ function BunkerDialogs({
       <RestoreBackupDialog
         pendingImport={pendingImport}
         importMode={importMode}
+        setImportMode={pendingImport?.isAutomaticCopy ? setImportMode : null}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
       />
@@ -959,6 +968,7 @@ export default function BackupManager({ onClose, file = null }) {
           setIsDragging={setIsDragging}
           onFileSelect={onFileSelect}
           fileInputRef={fileInputRef}
+          setPendingImport={setPendingImport}
           restorePoint={restorePoint}
           showStats={showStats}
           setShowStats={setShowStats}
@@ -970,6 +980,7 @@ export default function BackupManager({ onClose, file = null }) {
       <BunkerDialogs
         pendingImport={pendingImport}
         importMode={importMode}
+        setImportMode={setImportMode}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
         showConfirmRestore={showConfirmRestore}

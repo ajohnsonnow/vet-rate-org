@@ -23,6 +23,14 @@ const ASKED = "vetrate_storage_persist_asked";
 let idb;
 let auto;
 
+// What The Bunker does with a copy chosen from its list.
+const putBack = async (id, options = { merge: false }) => {
+  const { normalizeBackup, restoreBackup } =
+    await import("../utils/dataBackup");
+  const copy = await auto.readAutomaticCopy(id);
+  return restoreBackup(normalizeBackup(copy), options);
+};
+
 const snapshotRecords = () => idb.records("VetRateAutoBackup", "backups");
 // The fake storage and the pretend browser only use microtasks, which all run
 // before the next timer does.
@@ -85,7 +93,7 @@ describe("what a snapshot holds", () => {
     await wipeDevice(idb);
     await auto.getAllBackups();
     await idb.seed("VetRateAutoBackup", "backups", saved);
-    const result = await auto.restoreFromBackup(id);
+    const result = await putBack(id);
 
     expect(result.success).toBe(true);
     const back = Object.entries(LOCAL_ITEMS).filter(
@@ -159,14 +167,89 @@ describe("how many copies are kept", () => {
         },
       },
     ]);
-    const result = await auto.restoreFromBackup(4);
+    const result = await putBack(4);
     expect(result.success).toBe(true);
     expect(localStorage.getItem(CLAIMS)).toBe('[{"id":"old"}]');
   });
 
   it("says so when the snapshot is not there", async () => {
-    const result = await auto.restoreFromBackup(99);
-    expect(result).toMatchObject({ success: false });
+    await expect(auto.readAutomaticCopy(99)).rejects.toThrow(
+      /no longer on this device/,
+    );
+  });
+});
+
+describe("the list in The Bunker", () => {
+  const saveClaims = async (...ids) => {
+    localStorage.setItem(CLAIMS, JSON.stringify(ids.map((id) => ({ id }))));
+    await auto.performBackup();
+    await settle();
+  };
+
+  it("lists the copies newest first, without the documents record", async () => {
+    await seedStores(idb);
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_000_000 });
+    await saveClaims("a");
+    vi.setSystemTime(2_000_000);
+    await saveClaims("b");
+    vi.useRealTimers();
+    const copies = await auto.listAutomaticCopies();
+    expect(copies.map(({ timestamp }) => Date.parse(timestamp))).toEqual([
+      2_000_000, 1_000_000,
+    ]);
+    expect(Object.keys(copies[0]).sort()).toEqual(["id", "timestamp"]);
+  });
+
+  it("brings a deleted claim back without removing a newer one", async () => {
+    await saveClaims("deleted");
+    localStorage.setItem(CLAIMS, '[{"id":"newer"}]');
+    const [{ id }] = await auto.listAutomaticCopies();
+    expect((await putBack(id, { merge: true })).success).toBe(true);
+    const ids = JSON.parse(localStorage.getItem(CLAIMS)).map((c) => c.id);
+    expect(ids.sort()).toEqual(["deleted", "newer"]);
+  });
+
+  it("deletes every copy, the documents too, and leaves the live data", async () => {
+    await seedStores(idb);
+    await saveClaims("a");
+    await saveClaims("b");
+    expect(snapshotRecords()).toHaveLength(3);
+    await auto.deleteAutomaticCopies();
+    expect(snapshotRecords()).toEqual([]);
+    expect(localStorage.getItem(CLAIMS)).toBe('[{"id":"b"}]');
+    expect(storedRecords(idb).documents).toHaveLength(STORES.documents.length);
+  });
+
+  it("goes on making copies afterwards, the documents too", async () => {
+    await seedStores(idb);
+    await saveClaims("a");
+    await auto.deleteAutomaticCopies();
+    await saveClaims("b");
+    expect(snapshotRecords().filter((r) => r.stores)).toHaveLength(1);
+    const [copy, ...others] = await auto.getAllBackups();
+    expect(copy.data.data[CLAIMS]).toBe('[{"id":"b"}]');
+    expect(others).toEqual([]);
+  });
+
+  it("leaves nothing behind when a copy is being made at that moment", async () => {
+    for (let turns = 0; turns < 40; turns += 1) {
+      await seedStores(idb);
+      localStorage.setItem(CLAIMS, `[{"id":"${turns}"}]`);
+      const running = auto.performBackup();
+      for (let i = 0; i < turns; i += 1) await Promise.resolve();
+      await auto.deleteAutomaticCopies();
+      await running;
+      await settle();
+      expect(snapshotRecords()).toEqual([]);
+    }
+  });
+
+  it("says so when the copies could not be deleted", async () => {
+    await saveClaims("a");
+    idb.control.failOpen = true;
+    await expect(auto.deleteAutomaticCopies()).rejects.toThrow();
+    idb.control.failOpen = false;
+    expect(snapshotRecords().length).toBeGreaterThan(0);
   });
 });
 

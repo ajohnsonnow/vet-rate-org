@@ -12,9 +12,8 @@
  * - IndexedDB for persistent browser storage
  * - Asks the browser to keep this site's data after the first save
  * - Auto-download backups to user's device (configurable)
- * - Restore from backup with one click
+ * - The Bunker lists the copies, restores one or deletes them all
  * - Multi-version history (keep last 10 backups)
- * - Export/Import capabilities
  * - Backup status indicator in UI
  */
 
@@ -25,7 +24,6 @@ import {
   isEmptyValue,
   isWorkKey,
 } from "./backupRegistry";
-import { clearBeforeUnloadWarning } from "./beforeUnloadGuard";
 import { siloDbName } from "./siloDb";
 
 // ============================================================================
@@ -50,6 +48,10 @@ const CONFIG = {
 };
 
 const STOPPED = "Backup stopped";
+
+/** For every question that deletes a claim. */
+export const AUTOMATIC_COPY_NOTE =
+  "An automatic copy may stay in this browser. You can restore or delete those copies in The Bunker, under Automatic copies.";
 
 // ============================================================================
 // INTERNAL STATE
@@ -486,45 +488,32 @@ const missingDocuments = async () => {
   };
 };
 
-// Goes through the same checks, restore point and read-back as a file.
-const restoreAndReload = async (backup, options) => {
-  const { restoreBackup } = await import("./dataBackup");
-  const result = await restoreBackup(backup, options);
-  if (result.success) {
-    setTimeout(() => {
-      clearBeforeUnloadWarning();
-      window.location.reload();
-    }, 1000);
-  }
-  return result;
+/** What The Bunker lists: every automatic copy still here, newest first. */
+export const listAutomaticCopies = async () =>
+  newestFirst(await getAllBackups()).map(({ id, timestamp }) => ({
+    id,
+    timestamp,
+  }));
+
+/** One automatic copy in the format dataBackup.js restores. */
+export const readAutomaticCopy = async (id) => {
+  const record = await readRecord(id);
+  if (!record) throw new Error("This copy is no longer on this device.");
+  return { ...record.data, stores: await missingDocuments() };
 };
 
 /**
- * Restore data from a backup
- * @param {number} backupId - Backup ID to restore
- * @returns {Promise<Object>} Restore result
+ * Delete every automatic copy, the one of the documents too. Throws unless
+ * they are really gone. The next change to the veteran's work makes a new one.
  */
-export const restoreFromBackup = async (backupId) => {
-  try {
-    const record = await readRecord(backupId);
-    if (!record) throw new Error("Backup not found");
-    return await restoreAndReload(
-      { ...record.data, stores: await missingDocuments() },
-      { merge: false },
-    );
-  } catch (error) {
-    console.error("Error restoring backup:", error);
-    return { success: false, message: error.message };
-  }
+export const deleteAutomaticCopies = async () => {
+  cancelPendingBackup();
+  await documentsWork;
+  await settled((await openBackupStore("readwrite")).clear());
+  documentsFingerprint = null;
+  const left = await settled((await openBackupStore("readonly")).getAllKeys());
+  if (left.length > 0) throw new Error("Some copies are still here.");
 };
-
-/**
- * Import backup from file
- * @param {File} file - Backup file
- * @returns {Promise<Object>} Import result
- */
-export const importBackupFile = async (file) =>
-  restoreAndReload(JSON.parse(await file.text()));
 
 /**
  * Export current data as backup file
@@ -793,8 +782,9 @@ export default {
   cancelPendingBackup,
   stopAutoBackup,
   getAllBackups,
-  restoreFromBackup,
-  importBackupFile,
+  listAutomaticCopies,
+  readAutomaticCopy,
+  deleteAutomaticCopies,
   exportBackupFile,
   deleteBackup,
   getLastBackupInfo,
