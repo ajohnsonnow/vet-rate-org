@@ -1,8 +1,8 @@
 /**
  * Contrast of rendered text, for jsdom, which has no CSS. Reads the colour
  * classes off the page and resolves them the way the app's own styles do: the
- * Tailwind palette, `dark:` classes, and the light theme's `!important`
- * overrides in src/index.css, which win over both.
+ * Tailwind palette, `dark:` classes, and each theme's overrides of the plain
+ * classes in src/index.css, which win over both.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -33,15 +33,18 @@ const variable = (value) => {
 
 const PROPERTY = { text: "color", bg: "background-color" };
 
-function lightOverride(className, kind) {
+const THEME_SELECTOR = { light: "html:not(.dark)", dark: "html.dark" };
+
+function themeOverride(className, kind, theme) {
   for (const [, selectors, body] of CSS.matchAll(
-    /^(html:not\(\.dark\) \.[^{]+)\{([^}]*)\}/gm,
+    /^(html(?::not\(\.dark\)|\.dark) \.[^{]+)\{([^}]*)\}/gm,
   )) {
     const names = selectors.split(",").map((part) => part.trim());
-    if (!names.includes(`html:not(.dark) .${className}`)) continue;
+    if (!names.includes(`${THEME_SELECTOR[theme]} .${className}`)) continue;
     const value = body.match(
       new RegExp(
-        String.raw`(?:^|\s)${PROPERTY[kind]}:\s*([^;]+?)\s*!important`,
+        String.raw`(?:^|\s)${PROPERTY[kind]}:\s*(#[0-9a-f]+|var\([^)]*\))`,
+        "i",
       ),
     )?.[1];
     if (value) return variable(value);
@@ -57,8 +60,7 @@ function colourSetOn(element, kind, theme) {
         paletteColour(name.slice(prefix.length + kind.length + 1)),
       );
   const plain = named("");
-  const override =
-    plain && theme === "light" ? lightOverride(plain, kind) : null;
+  const override = plain ? themeOverride(plain, kind, theme) : null;
   if (override) return override;
   const isDark = theme === "dark" || element.closest(".dark") !== null;
   const dark = isDark ? named("dark:") : null;

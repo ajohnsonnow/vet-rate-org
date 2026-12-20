@@ -374,7 +374,7 @@ function AtomicWipeTrigger({ compact, isDark, isTbiComfort, onOpen }) {
           text-xs font-bold uppercase tracking-tight px-2 py-1 rounded border
           ${
             isDark || isTbiComfort
-              ? "text-red-400 border-red-800 hover:bg-red-900/30 hover:border-red-600"
+              ? "text-red-300 border-red-800 hover:bg-red-900/30 hover:border-red-600"
               : "text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
           }
           focus:outline-none focus:ring-2 focus:ring-red-500
