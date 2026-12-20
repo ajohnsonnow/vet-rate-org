@@ -1,7 +1,7 @@
 /**
- * Importing a DD-214 again with a corrected date: a corrected end date
- * updates the saved period, and a different start date is reported as a new
- * period instead of passing as a silent success. Fixture values are invented.
+ * Importing a DD-214 again: the same tour is skipped with a message, a tour
+ * that resembles a saved one waits for the veteran's choice, and a saved tour
+ * changes only when the veteran chose "update". Fixture values are invented.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -27,15 +27,16 @@ const { importKeyFor } = await import("../utils/dd214ValueSources");
 
 beforeEach(() => localStorage.clear());
 
-const save = (entryDate, separationDate) =>
+const save = (entryDate, separationDate, extra = {}, meta = {}) =>
   _saveDd214ToProfile(
-    { entryDate, separationDate, dd214Count: 1 },
+    { entryDate, separationDate, dd214Count: 1, ...extra },
     "",
     {
       [importKeyFor("entryDate")]: entryDate,
       [importKeyFor("separationDate")]: separationDate,
+      ...(extra.branch ? { branch: extra.branch } : {}),
     },
-    {},
+    meta,
     [],
   );
 const periods = () =>
@@ -45,25 +46,75 @@ const periods = () =>
   ]);
 
 describe("importing the same DD-214 again", () => {
-  it("says nothing when the dates did not change", () => {
-    expect(save("2004-06-01", "2010-05-28")).toBeNull();
-    expect(save("2004-06-01", "2010-05-28")).toBeNull();
+  it("skips an identical tour and says so", () => {
+    expect(save("2004-06-01", "2010-05-28")).toMatchObject({
+      ok: true,
+      notice: null,
+    });
+    const again = save("2004-06-01", "2010-05-28");
+    expect(again.ok).toBe(true);
+    expect(again.notice).toMatch(/already saved, so it was not added again/i);
     expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
   });
 
-  it("updates the saved end date and says so", () => {
+  it("changes nothing when the end date differs and no choice was made", () => {
     save("2004-06-01", "2010-05-28");
-    const notice = save("2004-06-01", "2010-05-31");
+    const result = save("2004-06-01", "2010-05-31");
+    expect(result).toMatchObject({ ok: false, needsChoice: true });
+    expect(result.notice).toMatch(/choose what to do/i);
+    expect(periods()).toEqual([["2004-06-01", "2010-05-28"]]);
+  });
+
+  it("updates the saved tour only when the veteran chose to update it", () => {
+    save("2004-06-01", "2010-05-28");
+    const [saved] = getServiceHistory().servicePeriods;
+    const result = save(
+      "2004-06-01",
+      "2010-05-31",
+      {},
+      {
+        tourChoice: { action: "update", periodId: saved.id },
+      },
+    );
+    expect(result.ok).toBe(true);
     expect(periods()).toEqual([["2004-06-01", "2010-05-31"]]);
-    expect(notice).toMatch(
-      /end date was changed from May 28, 2010 to May 31, 2010/,
+    expect(result.notice).toMatch(
+      /was updated.*May 28, 2010.*now.*May 31, 2010/,
     );
   });
 
-  it("says a new period was added when the start date differs", () => {
+  it("adds a separate tour when the veteran chose that", () => {
     save("2004-06-01", "2010-05-28");
-    const notice = save("2004-08-01", "2010-05-28");
+    const result = save(
+      "2004-06-01",
+      "2010-05-31",
+      {},
+      {
+        tourChoice: { action: "add" },
+      },
+    );
+    expect(result.ok).toBe(true);
     expect(periods()).toHaveLength(2);
-    expect(notice).toMatch(/new service period was added/i);
+    expect(result.notice).toMatch(/new service period was added/i);
+  });
+
+  it("adds a new tour without asking when nothing saved resembles it", () => {
+    save("2004-06-01", "2010-05-28");
+    const result = save("2014-08-01", "2018-05-28");
+    expect(result.ok).toBe(true);
+    expect(periods()).toHaveLength(2);
+    expect(result.notice).toMatch(/new service period was added/i);
+  });
+
+  it("never lets a lone end date for another branch change a saved tour", () => {
+    save("2004-06-01", "2008-05-28", { branch: "Army" });
+    const result = save("", "2015-09-30", { branch: "Navy" });
+    expect(result).toMatchObject({ ok: false, needsChoice: true });
+    const [army] = getServiceHistory().servicePeriods;
+    expect([army.branch, army.serviceStartDate, army.serviceEndDate]).toEqual([
+      "Army",
+      "2004-06-01",
+      "2008-05-28",
+    ]);
   });
 });

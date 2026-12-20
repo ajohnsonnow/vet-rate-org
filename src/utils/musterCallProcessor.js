@@ -1241,7 +1241,11 @@ function _saveNGB22AdditionalPeriods(file, candidate) {
 // already known to servicePeriods[] (and saveServiceHistory's own
 // preservation guard) by the time saveDD214Data below runs, instead of the
 // other way around.
-export const saveServiceRecordToProfile = (file, result) => {
+export const saveServiceRecordToProfile = (
+  file,
+  result,
+  { writeServicePeriods = true } = {},
+) => {
   if (result.extractedData?.type !== "service_record") return;
   const candidate = buildDD214ProfileUpdate(result);
 
@@ -1254,8 +1258,10 @@ export const saveServiceRecordToProfile = (file, result) => {
   // dated period as ambiguous and leaves the undated row in
   // unmatchedServiceRecords, instead of guessing it onto whichever of two
   // real periods happened to be created first.
-  _saveNGB22AdditionalPeriods(file, candidate);
-  _savePrimaryServicePeriod(file, result, candidate);
+  if (writeServicePeriods) {
+    _saveNGB22AdditionalPeriods(file, candidate);
+    _savePrimaryServicePeriod(file, result, candidate);
+  }
 
   try {
     const existing = getServiceHistory().dd214Data;
@@ -1991,12 +1997,12 @@ export const stripIdentifiersFromFormationResult = (result) => {
 export const persistFormationDocument = async (
   file,
   result,
-  { stepTimeoutMs = PERSIST_STEP_TIMEOUT_MS } = {},
+  { stepTimeoutMs = PERSIST_STEP_TIMEOUT_MS, writeServicePeriods = true } = {},
 ) => {
   const { run, incomplete, outcome } = _createStorageStepRunner(stepTimeoutMs);
   await run("knowledge base", () => storeDocumentInVKB(file, result));
   await run("my packet", () => archiveDocumentInPacket(file, result));
-  saveServiceRecordToProfile(file, result);
+  saveServiceRecordToProfile(file, result, { writeServicePeriods });
   saveAwardsToProfile(file, result);
   saveDeploymentsToProfile(file, result);
   saveRatingDecisionToProfile(file, result);

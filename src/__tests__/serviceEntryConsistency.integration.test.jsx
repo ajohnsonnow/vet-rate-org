@@ -345,7 +345,7 @@ async function correctViaMusterCallReverify(date) {
 }
 
 function importFollowupDd214(printedDate) {
-  _saveDd214ToProfile(
+  return _saveDd214ToProfile(
     {
       dd214Count: 1,
       entryDate: printedDate,
@@ -559,10 +559,12 @@ async function runEditorCorrectionChain() {
 }
 
 async function assertDisagreeingImportNeverReverts() {
-  // A later, DISAGREEING DD-214 for a brand-new document (3 days off -
-  // within the same-enlistment merge tolerance) must never revert the
-  // veteran's own correction - only record the disagreement.
-  importFollowupDd214("2002-02-22");
+  // A later DD-214 for a brand-new document whose start is 3 days off the
+  // saved, veteran-corrected tour resembles that tour. The import never
+  // decides for the veteran: with no choice made it is refused and writes
+  // nothing, so the correction stands and the saved tour is untouched.
+  const refused = importFollowupDd214("2002-02-22");
+  expect(refused).toMatchObject({ ok: false, needsChoice: true });
   await assertConsistent(
     { date: "2002-02-25", derived: false, source: "veteran" },
     { checkDd214: true },
@@ -571,12 +573,8 @@ async function assertDisagreeingImportNeverReverts() {
   const periodAfterImport = getServicePeriods().find(
     (p) => p.id === entryAfterImport.periodId,
   );
-  expect(
-    periodAfterImport.fieldConflicts.some(
-      (c) =>
-        c.field === "serviceStartDate" && c.conflictingValue === "2002-02-22",
-    ),
-  ).toBe(true);
+  expect(periodAfterImport.serviceStartDate).toBe("2002-02-25");
+  expect(getServicePeriods()).toHaveLength(1);
 }
 
 async function assertEveryDocumentReimportIsIdempotent() {
