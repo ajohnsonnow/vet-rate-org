@@ -88,10 +88,17 @@ function pasteAndExtract(buttonName) {
   })();
 }
 
+async function reviewDialog() {
+  const heading = await screen.findByText(/Review Imported Profile Data/);
+  const dialog = heading.closest('[role="dialog"]');
+  // The rows are drawn after the heading.
+  await within(dialog).findAllByRole("checkbox");
+  return dialog;
+}
+
 async function openReviewDialog() {
   await pasteAndExtract(/Extract \(no AI\)/);
-  const heading = await screen.findByText(/Review Imported Profile Data/);
-  return heading.closest('[role="dialog"]');
+  return reviewDialog();
 }
 
 async function openReview() {
@@ -254,8 +261,7 @@ describe("DD-214 paste with an AI reply", () => {
   it("accepts an entry date written YYYYMMDD", async () => {
     useAi({ text: JSON.stringify({ entryDate: "20040601", branch: "Army" }) });
     await extractWithAi();
-    const heading = await screen.findByText(/Review Imported Profile Data/);
-    const dialog = within(heading.closest('[role="dialog"]'));
+    const dialog = within(await reviewDialog());
     expect(dialog.getByRole("textbox", { name: /Entry Date/ }).value).toBe(
       "2004-06-01",
     );
