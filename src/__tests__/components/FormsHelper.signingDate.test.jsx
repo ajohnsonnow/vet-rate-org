@@ -84,6 +84,6 @@ describe("medical release expiration", () => {
   it("is stated from the date of signature, not worked out from today", () => {
     const text = _generateFormsHelperContent({ id: "medical-release" }, {});
 
-    expect(text).toMatch(/expires 180 days from the date of signature/);
+    expect(text).toMatch(/expires 12 months from the date of signature/);
   });
 });

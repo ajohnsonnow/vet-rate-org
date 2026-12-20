@@ -3540,7 +3540,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **BVA** - Board of Veterans' Appeals - The appellate body that reviews claim decisions when higher-level review doesn't resolve...
 - **C-File** - Claims File - Your complete VA claims folder containing all evidence, decisions, and correspondence
 - **C&P** - Compensation & Pension Exam - A medical examination scheduled by the VA to evaluate your claimed disability
-- **Camp Lejeune** - Marine base with contaminated water (1953-1987); presumptive conditions established by PACT Act
+- **Camp Lejeune** - Marine base with contaminated water (1953-1987); presumptive conditions come from 38 CFR 3.309(f) (2017); the PACT Act of 2022 did not create them, it added the right to sue in federal court
 - **CAPRI** - Computerized Patient Record Interface - VA's internal medical records system
 - **CAVC** - Court of Appeals for Veterans Claims - Federal court that reviews BVA decisions
 - **CFR** - Code of Federal Regulations - The legal framework governing VA disability ratings. Title 38 CFR covers veterans benefits

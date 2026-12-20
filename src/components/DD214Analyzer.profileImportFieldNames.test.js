@@ -136,19 +136,43 @@ describe("[DR-3] _saveDd214ToProfile creates a canonical period for a single DD-
     });
 
     // A modal edit (meta.serviceStartDateEdited) becomes a veteran
-    // correction on that same canonical period.
-    _saveDd214ToProfile(
+    // correction on the saved period the veteran chose to update.
+    const editedTicks = { ...ticked, serviceStartDate: "1998-11-01" };
+    const unchosen = _saveDd214ToProfile(
       analysisResult,
       "combined text",
-      { ...ticked, serviceStartDate: "1998-11-01" },
+      editedTicks,
       { serviceStartDateEdited: true },
       [{ filename: "dd214-synthetic.pdf" }],
     );
+    expect(unchosen).toMatchObject({ ok: false, needsChoice: true });
+    expect(getServiceEntry().date).toBe("2002-03-05");
+    _saveDd214ToProfile(
+      analysisResult,
+      "combined text",
+      editedTicks,
+      {
+        serviceStartDateEdited: true,
+        tourChoice: { action: "update", periodId: periods[0].id },
+      },
+      [{ filename: "dd214-synthetic.pdf" }],
+    );
+    expect(getServicePeriods()).toHaveLength(1);
     expect(getServiceEntry()).toMatchObject({
       date: "1998-11-01",
       derived: false,
       source: "veteran",
     });
+  });
+});
+
+describe("[DR-3] _saveDd214ToProfile with several DD-214s in one analysis", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      "vet_rate_veteran_profile",
+      JSON.stringify({ fullName: "Jordan Sample" }),
+    );
   });
 
   it("[G2] a multi-DD214 import creates no period and records a conflict against an existing period-backed entry", () => {

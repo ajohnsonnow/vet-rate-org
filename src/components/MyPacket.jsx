@@ -49,14 +49,13 @@ import {
   clearMyRatings,
   addRating,
   getServiceHistory,
+  removeStoredDD214Text,
   addDeployment,
   removeDeployment,
   addAward,
   removeAward,
-  saveDD214Data,
   clearDD214Data,
   getServicePeriods,
-  upsertServicePeriod,
   addServicePeriod,
   updateServicePeriod,
   removeServicePeriod,
@@ -122,6 +121,16 @@ import { formatLocalDate } from "../utils/dateUtils";
 import { recordRemovedTimelineEvent } from "../utils/timelineStoreSync";
 import { formatFileSize } from "../utils/documentAnalyzer";
 import { parseServiceRecord } from "../utils/musterCallProcessor";
+import ProfileImportConfirmModal from "./ProfileImportConfirmModal";
+import {
+  buildAiPasteReview,
+  buildDD214PastePrompt,
+  buildParserPasteReview,
+  readDD214PasteReply,
+  savePastedDD214Selection,
+  NOTHING_READ_MESSAGE,
+} from "../utils/dd214PasteReview";
+import { PASTED_TEXT_SOURCE } from "../utils/tourReview";
 import { getDocumentTypeLabel } from "../utils/documentClassifier";
 import {
   deriveCombatService,
@@ -3108,6 +3117,69 @@ function DD214SectionHeader({
   );
 }
 
+// Read once when a review opens: the import dialog resets the veteran's
+// ticks whenever this object's identity changes.
+function _withCurrentValues(review) {
+  return {
+    ...review,
+    currentValues: {
+      ...getVeteranProfile(),
+      ...(getServiceHistory().dd214Data || {}),
+    },
+    savedTours: getServiceHistory().servicePeriods,
+  };
+}
+
+const PASTE_TOUR_SETUP = {
+  startKey: "entryDate",
+  endKey: "separationDate",
+  sourceDocument: PASTED_TEXT_SOURCE,
+};
+
+function PasteOutcomeNotice({ outcome, onDismiss }) {
+  if (!outcome) return null;
+  return (
+    <div
+      role="status"
+      data-testid="dd214-paste-outcome"
+      className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-green-700 dark:bg-green-900/30 dark:text-green-100"
+    >
+      <p className="min-w-0">
+        {outcome.notice
+          ? `Saved. ${outcome.notice}`
+          : "Saved. The service details you ticked were saved."}
+      </p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="min-h-[44px] shrink-0 px-3 font-medium underline"
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
+function DD214PasteReviewModal({ pasteReview, onConfirm, onCancel }) {
+  if (!pasteReview) return null;
+  return (
+    <ProfileImportConfirmModal
+      extractedData={pasteReview.extractedData}
+      fieldSources={pasteReview.fieldSources}
+      fullLists={{}}
+      currentProfile={pasteReview.currentValues}
+      problems={pasteReview.problems}
+      message={pasteReview.message}
+      tourSetup={PASTE_TOUR_SETUP}
+      savedTours={pasteReview.savedTours}
+      tourProblem={pasteReview.tourProblem}
+      wording="paste"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
+}
+
 function DD214Section({
   aiStatus,
   showDD214Processor,
@@ -3122,6 +3194,11 @@ function DD214Section({
   dd214Text,
   setDD214Text,
   handleProcessDD214,
+  pasteReview,
+  pasteOutcome,
+  setPasteOutcome,
+  handleConfirmPasteReview,
+  handleCancelPasteReview,
   isProcessingDD214,
   onOpenAISettings,
   handleClearDD214,
@@ -3129,6 +3206,15 @@ function DD214Section({
 }) {
   return (
     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-blue-200 dark:border-blue-800">
+      <DD214PasteReviewModal
+        pasteReview={pasteReview}
+        onConfirm={handleConfirmPasteReview}
+        onCancel={handleCancelPasteReview}
+      />
+      <PasteOutcomeNotice
+        outcome={pasteOutcome}
+        onDismiss={() => setPasteOutcome(null)}
+      />
       <DD214SectionHeader
         aiStatus={aiStatus}
         showDD214Processor={showDD214Processor}
@@ -5295,6 +5381,7 @@ function _checkAIStatus(ctx) {
 
 function _loadServiceHistory(ctx) {
   const { setServiceHistory } = ctx;
+  removeStoredDD214Text();
   const history = getServiceHistory();
   setServiceHistory(history);
 }
@@ -5679,97 +5766,22 @@ function _addAwardAndReset(newAward, ctx) {
   setShowAwardForm(false);
 }
 
-function _parseDD214AiResponse(contentStr) {
-  let cleanContent = contentStr.trim();
-  if (cleanContent.startsWith("```json")) cleanContent = cleanContent.slice(7);
-  if (cleanContent.startsWith("```")) cleanContent = cleanContent.slice(3);
-  if (cleanContent.endsWith("```")) cleanContent = cleanContent.slice(0, -3);
-  try {
-    return JSON.parse(cleanContent.trim());
-  } catch (parseError) {
-    console.error("Parse error:", parseError);
-    throw new Error("Could not parse DD214 data");
-  }
-}
-
-function _toIsoDate(dateStr) {
-  if (!dateStr) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
-  const match = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!match) return dateStr;
-  const [, month, day, year] = match;
-  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-}
-
 // Q5: when AI is unavailable, fall back to parseServiceRecord (the same
 // regex extractor Muster Call already uses) instead of hard-disabling the
-// paste button. Less reliable than AI extraction, so it's tagged with a
-// low confidence and the veteran is told to double-check the result.
+// paste button. Less reliable than AI extraction, so the veteran reviews
+// every value before anything is saved (ADR-009).
 async function _processDD214TextWithoutAI(dd214Text, ctx, message) {
-  const {
-    setIsProcessingDD214,
-    loadServiceHistory,
-    setDD214Text,
-    setShowDD214Processor,
-  } = ctx;
+  const { setIsProcessingDD214, setPasteReview } = ctx;
   setIsProcessingDD214(true);
   try {
     const parsed = await parseServiceRecord(dd214Text);
-    // ADR-007: upserts the canonical period BEFORE the legacy dd214Data
-    // save, same reasoning/order as musterCallProcessor.js's
-    // saveServiceRecordToProfile - the period (and saveServiceHistory's own
-    // preservation guard) already knows this document's date by the time
-    // the legacy write runs, not the other way around.
-    upsertServicePeriod(
-      {
-        serviceStartDate: _toIsoDate(parsed.serviceStartDate),
-        serviceEndDate: _toIsoDate(parsed.serviceEndDate),
-        serviceStartDateDerived: !!parsed.serviceStartDateDerived,
-        branch: parsed.branch || "",
-        rank: parsed.rank || "",
-        payGrade: parsed.payGrade || "",
-        mos: parsed.mos || "",
-        mosTitle: parsed.mosTitle || "",
-        characterOfService: parsed.dischargeType || "",
-        separationType: parsed.separationType || "",
-        separationAuthority: parsed.separationAuthority || "",
-        separationCode: parsed.spdCode || "",
-        reentryCode: parsed.reentryCode || "",
-        narrativeReason: parsed.narrativeReason || "",
-        foreignService: parsed.foreignService ?? null,
-        formType: parsed.formType || "DD214",
-      },
-      { sourceDocument: "Pasted DD214 Text", confidence: 0.4 },
-    );
-    saveDD214Data({
-      fullName: parsed.veteranName,
-      // FIX: this manual paste path used to omit fullNameSourceForm, so the
-      // Name card kept citing whichever document supplied the previous
-      // name instead of this re-process. Matches musterCallProcessor.js's
-      // primary upload path (_buildDD214IdentityFields): only set when a
-      // name was actually found.
-      fullNameSourceForm: parsed.veteranName
-        ? parsed.formType || "DD214"
-        : null,
-      lastName: parsed.lastName,
-      firstName: parsed.firstName,
-      middleName: parsed.middleName,
-      dateOfBirth: parsed.dateOfBirth,
-      extractedText: dd214Text.substring(0, 5000),
-      confidence: 0.4,
-    });
-    (parsed.awards || []).forEach((item) => {
-      const name = item.award?.name || item.matchedText;
-      if (!name) return;
-      addAward({ name, devices: item.devices || [] });
-    });
-    loadServiceHistory();
-    setDD214Text("");
-    setShowDD214Processor(false);
-    alert(
-      message ||
-        "DD214 information extracted using text pattern matching (no AI configured). Review the Service tab and correct anything that looks wrong.",
-    );
+    const review = buildParserPasteReview(parsed);
+    if (Object.keys(review.extractedData).length === 0) {
+      alert(NOTHING_READ_MESSAGE);
+      return;
+    }
+    if (message) alert(message);
+    setPasteReview(_withCurrentValues(review));
   } catch (error) {
     console.error("Error processing DD214 without AI:", error);
     alert("Error processing DD214. Please try again.");
@@ -5778,40 +5790,8 @@ async function _processDD214TextWithoutAI(dd214Text, ctx, message) {
   }
 }
 
-// ADR-007: upserts the canonical period at the same trust tier (confidence
-// 0.4) as the sibling non-AI paste path, before the legacy dd214Data save.
-function _saveDD214AiTextResult(data, dd214Text) {
-  upsertServicePeriod(
-    {
-      serviceStartDate: _toIsoDate(data.entryDate),
-      serviceEndDate: _toIsoDate(data.separationDate),
-      serviceStartDateDerived: false,
-      branch: data.branch || "",
-      mos: data.mos || "",
-      mosTitle: data.mosTitle || "",
-      characterOfService: data.characterOfService || "",
-      separationType: data.separationType || "",
-    },
-    { sourceDocument: "Pasted DD214 Text", confidence: 0.4 },
-  );
-  saveDD214Data({
-    ...data,
-    // FIX: matches the same fix on the non-AI paste path above and the
-    // primary upload path (musterCallProcessor.js _buildDD214IdentityFields)
-    // -- only set when a name was actually found, so the Name card's source
-    // attribution doesn't go stale.
-    fullNameSourceForm: data.fullName ? "DD214" : null,
-    extractedText: dd214Text.substring(0, 5000), // Store first 5000 chars
-  });
-}
-
 async function _processDD214Text(dd214Text, aiStatus, ctx) {
-  const {
-    setIsProcessingDD214,
-    loadServiceHistory,
-    setDD214Text,
-    setShowDD214Processor,
-  } = ctx;
+  const { setIsProcessingDD214, setPasteReview } = ctx;
   if (!dd214Text.trim()) {
     alert("Please paste your DD214 text first");
     return;
@@ -5841,47 +5821,25 @@ async function _processDD214Text(dd214Text, aiStatus, ctx) {
   setIsProcessingDD214(true);
 
   try {
-    const response = await generateAI(
-      `Extract key information from this DD214 text. Return ONLY a valid JSON object with these fields:
-{
-  "fullName": "Veteran's full name as printed on the form, or null",
-  "branch": "Army/Navy/Air Force/Marines/Coast Guard/Space Force",
-  "mos": "Primary MOS code",
-  "mosTitle": "MOS job title",
-  "entryDate": "YYYY-MM-DD or null",
-  "separationDate": "YYYY-MM-DD or null",
-  "yearsService": number or null,
-  "monthsService": number or null,
-  "separationType": "Honorable/General/Other Than Honorable/etc",
-  "characterOfService": "Honorable/General/etc",
-  "reenlisted": true/false,
-  "foreignService": true/false
-}
-
-DD214 TEXT:
-${dd214Text}
-
-Return ONLY the JSON object, no explanation.`,
-      {
-        dataClass: AI_DATA_CLASS.DOCUMENT,
-        toolId: "dd214-analyzer",
-        temperature: 0.3,
-        maxTokens: 512,
-        expectJSON: true,
-      },
-    );
+    const response = await generateAI(buildDD214PastePrompt(dd214Text), {
+      dataClass: AI_DATA_CLASS.DOCUMENT,
+      toolId: "dd214-analyzer",
+      temperature: 0.3,
+      maxTokens: 512,
+      expectJSON: true,
+    });
 
     // generateAI returns { text, mode } object - extract the text content
     const content = response?.text || response;
     if (content) {
       const contentStr =
         typeof content === "string" ? content : JSON.stringify(content);
-      const data = _parseDD214AiResponse(contentStr);
-      _saveDD214AiTextResult(data, dd214Text);
-      loadServiceHistory();
-      setDD214Text("");
-      setShowDD214Processor(false);
-      alert("DD214 information extracted and saved successfully!");
+      const review = buildAiPasteReview(readDD214PasteReply(contentStr));
+      if (Object.keys(review.extractedData).length === 0) {
+        alert(NOTHING_READ_MESSAGE);
+        return;
+      }
+      setPasteReview(_withCurrentValues(review));
     } else {
       alert(
         "Could not extract DD214 information. Please try again or enter manually.",
@@ -5889,7 +5847,11 @@ Return ONLY the JSON object, no explanation.`,
     }
   } catch (error) {
     console.error("Error processing DD214:", error);
-    alert("Error processing DD214. Please try again.");
+    alert(
+      error.message === "Could not parse DD214 data"
+        ? NOTHING_READ_MESSAGE
+        : "Error processing DD214. Please try again.",
+    );
   } finally {
     setIsProcessingDD214(false);
   }
@@ -6450,6 +6412,8 @@ function useMyPacketServiceHistoryState() {
     isCombat: false,
   });
   const [dd214Text, setDD214Text] = useState("");
+  const [pasteReview, setPasteReview] = useState(null);
+  const [pasteOutcome, setPasteOutcome] = useState(null);
   const [isProcessingDD214, setIsProcessingDD214] = useState(false);
   const [aiStatus, setAIStatus] = useState({ anyAvailable: false });
   const [isDraggingDD214, setIsDraggingDD214] = useState(false);
@@ -6472,6 +6436,10 @@ function useMyPacketServiceHistoryState() {
     setNewAward,
     dd214Text,
     setDD214Text,
+    pasteReview,
+    setPasteReview,
+    pasteOutcome,
+    setPasteOutcome,
     isProcessingDD214,
     setIsProcessingDD214,
     aiStatus,
@@ -6637,6 +6605,9 @@ function _buildPacketServiceHistoryHandlers(ctx) {
     setShowAwardForm,
     dd214Text,
     aiStatus,
+    pasteReview,
+    setPasteReview,
+    setPasteOutcome,
     setIsProcessingDD214,
     setDD214Text,
     setShowDD214Processor,
@@ -6661,11 +6632,28 @@ function _buildPacketServiceHistoryHandlers(ctx) {
   const handleProcessDD214 = async () => {
     await _processDD214Text(dd214Text, aiStatus, {
       setIsProcessingDD214,
-      loadServiceHistory,
-      setDD214Text,
-      setShowDD214Processor,
+      setPasteReview,
     });
   };
+  const handleConfirmPasteReview = (ticked, meta = {}) => {
+    const { ok, problems, message, tourProblem, notice } =
+      savePastedDD214Selection(ticked, pasteReview, meta.tourChoice);
+    if (!ok) {
+      setPasteReview((review) => ({
+        ...review,
+        problems,
+        message,
+        tourProblem,
+      }));
+      return;
+    }
+    setPasteReview(null);
+    setPasteOutcome({ notice });
+    loadServiceHistory();
+    setDD214Text("");
+    setShowDD214Processor(false);
+  };
+  const handleCancelPasteReview = () => setPasteReview(null);
   const handleClearDD214 = () => _clearDD214AndReload({ loadServiceHistory });
 
   return {
@@ -6674,6 +6662,8 @@ function _buildPacketServiceHistoryHandlers(ctx) {
     handleAddAward,
     handleRemoveAward,
     handleProcessDD214,
+    handleConfirmPasteReview,
+    handleCancelPasteReview,
     handleClearDD214,
   };
 }

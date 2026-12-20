@@ -7,11 +7,20 @@
  * Prevents accidental overwriting of existing information
  */
 
-import { useState, useEffect, useId } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import TourChoicePanel, { TourAlreadySaved } from "./TourChoicePanel";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import { useOptionalLanguage } from "../contexts/LanguageContext";
 import { isSameCalendarDay } from "../utils/serviceEntryDate";
+import { parseExplicitDate } from "../utils/dateUtils";
 import {
   VALUE_SOURCE,
   countBySource,
@@ -21,6 +30,11 @@ import {
   MODEL_LIST_FIELDS,
   MODEL_TEXT_FIELDS,
 } from "../utils/dd214ModelOutputGuards";
+import {
+  planIncomingTour,
+  problemWithChoice,
+  readTourDate,
+} from "../utils/tourReview";
 
 // Field labels for display
 const fieldLabels = {
@@ -386,6 +400,7 @@ const FieldValueComparison = ({
   labelId,
   currentValue,
   importedValue,
+  dateHint,
   isSelected,
   isBooleanField,
   onChange,
@@ -408,14 +423,26 @@ const FieldValueComparison = ({
         >
           Imported Value:
         </div>
-        <ImportedValueField
-          label={label}
-          labelledBy={`${labelId} ${captionId}`}
-          importedValue={importedValue}
-          isSelected={isSelected}
-          isBooleanField={isBooleanField}
-          onChange={onChange}
-        />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="min-w-[9rem] flex-1">
+            <ImportedValueField
+              label={label}
+              labelledBy={`${labelId} ${captionId}`}
+              importedValue={importedValue}
+              isSelected={isSelected}
+              isBooleanField={isBooleanField}
+              onChange={onChange}
+            />
+          </div>
+          {dateHint && (
+            <span
+              className="text-sm text-gray-600 dark:text-gray-300"
+              data-testid="import-readable-date"
+            >
+              {dateHint}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -449,8 +476,55 @@ const SOURCE_NOTES = {
   },
 };
 
+// "paste" is the My Packet pasted-text review, where nothing is ever
+// pre-ticked and every row is a plain reading of the pasted text. The file
+// import keeps its own wording.
+const ImportWordingContext = createContext("file");
+
+const PASTE_SOURCE_NOTES = {
+  [VALUE_SOURCE.PARSER_CHECK]: {
+    text: "Read from your pasted text. Check it against your document, then tick it if it is right.",
+    className: "text-gray-600 dark:text-gray-300",
+  },
+};
+
+const PASTE_DATE_FIELDS = new Set([
+  "entryDate",
+  "separationDate",
+  "dateOfBirth",
+]);
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+function readableDate(value) {
+  // A two-digit year is refused on confirm, so it is not previewed as a date.
+  if (/^\s*\d{1,2}[-/]\d{1,2}[-/]\d{2}\s*$/.test(String(value ?? ""))) {
+    return null;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(
+    parseExplicitDate(value) ?? "",
+  );
+  if (!match) return null;
+  return `${MONTH_NAMES[Number(match[2]) - 1]} ${Number(match[3])}, ${match[1]}`;
+}
+
 const SourceNote = ({ source }) => {
-  const note = SOURCE_NOTES[source];
+  const wording = useContext(ImportWordingContext);
+  const note =
+    (wording === "paste" && PASTE_SOURCE_NOTES[source]) || SOURCE_NOTES[source];
   if (!note) return null;
   return (
     <p
@@ -499,6 +573,9 @@ const FieldRow = ({
   label,
   source,
   currentValue,
+  currentDisplay,
+  dateHint,
+  problem,
   importedValue,
   fullList,
   isSelected,
@@ -548,12 +625,24 @@ const FieldRow = ({
           <FieldValueComparison
             label={label}
             labelId={labelId}
-            currentValue={currentValue}
+            currentValue={currentDisplay ?? currentValue}
             importedValue={importedValue}
+            dateHint={dateHint}
             isSelected={isSelected}
             isBooleanField={isBooleanField}
             onChange={onChange}
           />
+          {problem && (
+            <p
+              role="alert"
+              tabIndex={-1}
+              data-import-problem="true"
+              className="mt-2 text-sm font-medium text-red-700 dark:text-red-300"
+              data-testid="import-row-problem"
+            >
+              {problem}
+            </p>
+          )}
           <FullList label={label} items={fullList} />
         </div>
       </div>
@@ -573,9 +662,11 @@ const FieldCategorySection = ({
   selectedFields,
   fieldSources,
   fullLists,
+  problems,
   onToggle,
   onChange,
 }) => {
+  const pasteWording = useContext(ImportWordingContext) === "paste";
   if (fields.length === 0) return null;
 
   return (
@@ -590,6 +681,17 @@ const FieldCategorySection = ({
             label={getFieldLabel(field)}
             source={fieldSources?.[field]}
             currentValue={formatFieldValue(field, currentProfile[field])}
+            currentDisplay={
+              pasteWording && PASTE_DATE_FIELDS.has(field)
+                ? (readableDate(currentProfile[field]) ?? undefined)
+                : undefined
+            }
+            dateHint={
+              pasteWording && PASTE_DATE_FIELDS.has(field)
+                ? readableDate(editableData[field])
+                : null
+            }
+            problem={problems?.[field]}
             importedValue={editableData[field]}
             fullList={fullLists?.[field]}
             isSelected={selectedFields[field]}
@@ -644,77 +746,88 @@ const ImportHeader = ({
   sourceCounts,
   onSelectAll,
   onSelectNone,
-}) => (
-  <>
-    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-      <div>
-        <h2
-          id="profile-import-title"
-          className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+}) => {
+  const pasteWording = useContext(ImportWordingContext) === "paste";
+  return (
+    <>
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <div>
+          <h2
+            id="profile-import-title"
+            className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+          >
+            📋 Review Imported Profile Data
+          </h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            Review and edit information before saving to your Veteran Profile
+          </p>
+        </div>
+        <button
+          onClick={onCancel}
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          aria-label="Close"
         >
-          📋 Review Imported Profile Data
-        </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-          Review and edit information before saving to your Veteran Profile
+          <svg
+            className="w-6 h-6 text-gray-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      {/* Warning Banner */}
+      <div className="px-6 py-3 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
+        <p className="text-sm text-yellow-800 dark:text-yellow-200 flex items-start gap-2">
+          <span className="text-lg">⚠️</span>
+          <span>
+            <strong>Important:</strong>{" "}
+            {pasteWording
+              ? "Review what was read from your pasted text. Nothing is ticked and nothing is saved until you tick the rows that are right and confirm. Check each one against your document."
+              : "Review the extracted information below. Only values the app's own parser read from your document are pre-selected, and only when they differ from what is already in your profile. Anything the AI read is left unticked: check it against your document, then tick it if it is right."}
+          </span>
+        </p>
+        <p
+          className="text-sm text-yellow-800 dark:text-yellow-200 mt-2"
+          data-testid="import-source-counts"
+        >
+          {describeSourceCounts(sourceCounts)}.
         </p>
       </div>
-      <button
-        onClick={onCancel}
-        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-        aria-label="Close"
-      >
-        <svg
-          className="w-6 h-6 text-gray-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
 
-    {/* Warning Banner */}
-    <div className="px-6 py-3 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
-      <p className="text-sm text-yellow-800 dark:text-yellow-200 flex items-start gap-2">
-        <span className="text-lg">⚠️</span>
-        <span>
-          <strong>Important:</strong> Review the extracted information below.
-          Only values the app&apos;s own parser read from your document are
-          pre-selected, and only when they differ from what is already in your
-          profile. Anything the AI read is left unticked: check it against your
-          document, then tick it if it is right.
-        </span>
-      </p>
-      <p
-        className="text-sm text-yellow-800 dark:text-yellow-200 mt-2"
-        data-testid="import-source-counts"
-      >
-        {describeSourceCounts(sourceCounts)}.
-      </p>
-    </div>
-
-    <SelectionControls
-      selectedCount={selectedCount}
-      totalCount={totalCount}
-      onSelectAll={onSelectAll}
-      onSelectNone={onSelectNone}
-    />
-  </>
-);
+      <SelectionControls
+        selectedCount={selectedCount}
+        totalCount={totalCount}
+        onSelectAll={onSelectAll}
+        onSelectNone={onSelectNone}
+      />
+    </>
+  );
+};
 
 /**
  * Modal footer: cancel + confirm import actions
  */
-const ImportFooter = ({ onCancel, selectedCount, onConfirm }) => {
+const ImportFooter = ({ onCancel, selectedCount, onConfirm, message }) => {
   const text = useDialogText();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      {message && (
+        <p
+          role="alert"
+          className="w-full text-sm font-medium text-red-700 dark:text-red-300"
+          data-testid="import-footer-message"
+        >
+          {message}
+        </p>
+      )}
       <button
         onClick={onCancel}
         className="min-h-[44px] px-4 sm:px-6 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition-colors"
@@ -798,6 +911,220 @@ const CategorySections = ({ categories, ...sectionProps }) =>
     />
   ));
 
+function fieldHandlers(editableData, setEditableData, setSelectedFields) {
+  return {
+    handleFieldChange: (field, value) => {
+      setEditableData((prev) => ({ ...prev, [field]: value }));
+    },
+    handleFieldToggle: (field) => {
+      setSelectedFields((prev) => ({
+        ...prev,
+        [field]: prev[field] === true ? false : true,
+      }));
+    },
+    handleSelectAll: () => {
+      const allSelected = {};
+      Object.keys(editableData).forEach((key) => {
+        allSelected[key] = true;
+      });
+      setSelectedFields(allSelected);
+    },
+    handleSelectNone: () => {
+      setSelectedFields({});
+    },
+  };
+}
+
+// A problem shown after a confirm is about the value as it was then; once
+// the veteran edits that row it is no longer true, so it is hidden.
+function useRowProblems(problems) {
+  const [edited, setEdited] = useState(() => new Set());
+  return {
+    shownProblems: Object.fromEntries(
+      Object.entries(problems || {}).filter(([field]) => !edited.has(field)),
+    ),
+    markEdited: (field) => setEdited((prev) => new Set(prev).add(field)),
+    resetEdited: () => setEdited(new Set()),
+  };
+}
+
+const TourReviewSection = ({ tourReview }) => {
+  const { plan } = tourReview;
+  if (plan?.kind === "skip") return <TourAlreadySaved plan={plan} />;
+  if (plan?.kind !== "ask") return null;
+  return (
+    <TourChoicePanel
+      plan={plan}
+      choice={tourReview.choice}
+      onChoose={tourReview.choose}
+      problem={tourReview.problem}
+    />
+  );
+};
+
+// The service period the ticked rows would save, as the tour review reads it.
+function incomingTourFrom(setup, editableData, selectedFields) {
+  const picked = (key) =>
+    selectedFields[key] && _hasImportableValue(editableData[key])
+      ? editableData[key]
+      : undefined;
+  return {
+    start: readTourDate(picked(setup.startKey)) || undefined,
+    end: readTourDate(picked(setup.endKey)) || undefined,
+    branch: picked("branch"),
+    characterOfService: picked("characterOfService"),
+    sourceDocument: setup.sourceDocument,
+  };
+}
+
+// What the veteran decided about a saved tour that resembles the incoming
+// one. The choice belongs to the exact set of saved tours it was made for;
+// when the ticks change which tours resemble, it starts over, unchosen.
+function useTourReview({
+  tourSetup,
+  savedTours,
+  editableData,
+  selectedFields,
+  tourProblem,
+}) {
+  const [decision, setDecision] = useState({ signature: "", choice: null });
+  const [localProblem, setLocalProblem] = useState(null);
+  if (!tourSetup) return { plan: null };
+  const tour = incomingTourFrom(tourSetup, editableData, selectedFields);
+  const plan = planIncomingTour(tour, savedTours || []);
+  const signature = `${plan.kind}:${(plan.candidates || []).map((p) => p.id).join(",")}`;
+  const choice = decision.signature === signature ? decision.choice : null;
+  return {
+    plan,
+    tour,
+    choice,
+    choose: (next) => {
+      setLocalProblem(null);
+      setDecision({ signature, choice: next });
+    },
+    problem: localProblem || tourProblem || null,
+    check: () => {
+      const problem = problemWithChoice(plan, choice, tour, savedTours || []);
+      setLocalProblem(problem);
+      return problem;
+    },
+  };
+}
+
+// A message about a value that was refused is moved into view and given
+// focus, so it is seen on a phone as well as on a wide screen.
+function useShowFirstProblem(contentRef, key) {
+  useEffect(() => {
+    const first = contentRef.current?.querySelector("[data-import-problem]");
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    first.scrollIntoView?.({ block: "center" });
+  }, [contentRef, key]);
+}
+
+// Confirming sends what is ticked. When a saved tour resembles the one being
+// imported, it also needs the veteran's choice, and a missing or impossible
+// choice stops here with its message beside the choice.
+function useConfirmHandler({
+  extractedData,
+  editableData,
+  selectedFields,
+  tourReview,
+  resetEdited,
+  onConfirm,
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const handleConfirm = () => {
+    resetEdited();
+    const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
+      selectedFields,
+      editableData,
+      extractedData,
+    );
+    if (Object.keys(fieldsToImport).length === 0) return;
+    setAttempt((n) => n + 1);
+    const asking = tourReview.plan?.kind === "ask";
+    if (asking && tourReview.check()) return;
+    onConfirm(fieldsToImport, {
+      ...meta,
+      tourChoice: asking ? tourReview.choice : null,
+    });
+  };
+  return { attempt, handleConfirm };
+}
+
+function useImportRows(extractedData, currentProfile, fieldSources, problems) {
+  const { editableData, setEditableData, selectedFields, setSelectedFields } =
+    useEditableProfileData(extractedData, currentProfile, fieldSources);
+  const {
+    handleFieldChange,
+    handleFieldToggle,
+    handleSelectAll,
+    handleSelectNone,
+  } = fieldHandlers(editableData, setEditableData, setSelectedFields);
+  const { shownProblems, markEdited, resetEdited } = useRowProblems(problems);
+  const handleEdit = (field, value) => {
+    markEdited(field);
+    handleFieldChange(field, value);
+  };
+  return {
+    editableData,
+    selectedFields,
+    shownProblems,
+    resetEdited,
+    handleEdit,
+    handleFieldToggle,
+    handleSelectAll,
+    handleSelectNone,
+  };
+}
+
+function useReviewConfirm({
+  tourSetup,
+  savedTours,
+  tourProblem,
+  extractedData,
+  editableData,
+  selectedFields,
+  shownProblems,
+  resetEdited,
+  onConfirm,
+}) {
+  const tourReview = useTourReview({
+    tourSetup,
+    savedTours,
+    editableData,
+    selectedFields,
+    tourProblem,
+  });
+  const contentRef = useRef(null);
+  const { attempt, handleConfirm } = useConfirmHandler({
+    extractedData,
+    editableData,
+    selectedFields,
+    tourReview,
+    resetEdited,
+    onConfirm,
+  });
+  useShowFirstProblem(
+    contentRef,
+    `${attempt}|${JSON.stringify(shownProblems)}|${tourReview.problem || ""}`,
+  );
+  return { tourReview, contentRef, handleConfirm };
+}
+
+const ImportBody = ({
+  contentRef,
+  tourReview,
+  categories,
+  ...sectionProps
+}) => (
+  <div ref={contentRef}>
+    <TourReviewSection tourReview={tourReview} />
+    <CategorySections categories={categories} {...sectionProps} />
+  </div>
+);
+
 /**
  * Profile Import Confirmation Modal
  * Shows extracted data with side-by-side comparison and selective import
@@ -807,44 +1134,30 @@ const ProfileImportConfirmModal = ({
   fieldSources,
   fullLists,
   currentProfile,
+  wording = "file",
+  problems,
+  message,
+  tourSetup,
+  savedTours,
+  tourProblem,
   onConfirm,
   onCancel,
 }) => {
-  const { editableData, setEditableData, selectedFields, setSelectedFields } =
-    useEditableProfileData(extractedData, currentProfile, fieldSources);
-
-  const handleFieldChange = (field, value) => {
-    setEditableData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleFieldToggle = (field) => {
-    setSelectedFields((prev) => ({
-      ...prev,
-      [field]: prev[field] === true ? false : true,
-    }));
-  };
-
-  const handleSelectAll = () => {
-    const allSelected = {};
-    Object.keys(editableData).forEach((key) => {
-      allSelected[key] = true;
-    });
-    setSelectedFields(allSelected);
-  };
-
-  const handleSelectNone = () => {
-    setSelectedFields({});
-  };
-
-  const handleConfirm = () => {
-    const { fieldsToImport, meta } = _buildProfileImportConfirmPayload(
-      selectedFields,
-      editableData,
-      extractedData,
-    );
-    if (Object.keys(fieldsToImport).length === 0) return;
-    onConfirm(fieldsToImport, meta);
-  };
+  const rows = useImportRows(
+    extractedData,
+    currentProfile,
+    fieldSources,
+    problems,
+  );
+  const { editableData, selectedFields, shownProblems } = rows;
+  const { tourReview, contentRef, handleConfirm } = useReviewConfirm({
+    tourSetup,
+    savedTours,
+    tourProblem,
+    extractedData,
+    onConfirm,
+    ...rows,
+  });
 
   const categories = categorizeFields(editableData);
   const selectedCount = Object.values(selectedFields).filter(Boolean).length;
@@ -852,41 +1165,47 @@ const ProfileImportConfirmModal = ({
   const sourceCounts = countRowSources(editableData, fieldSources);
 
   return (
-    <ResponsiveModal
-      isOpen
-      onClose={onCancel}
-      size="2xl"
-      zIndex={9999}
-      labelledBy="profile-import-title"
-      footer={
-        <ImportFooter
-          onCancel={onCancel}
-          selectedCount={selectedCount}
-          onConfirm={handleConfirm}
+    <ImportWordingContext.Provider value={wording}>
+      <ResponsiveModal
+        isOpen
+        onClose={onCancel}
+        size="2xl"
+        zIndex={9999}
+        labelledBy="profile-import-title"
+        footer={
+          <ImportFooter
+            onCancel={onCancel}
+            selectedCount={selectedCount}
+            onConfirm={handleConfirm}
+            message={message}
+          />
+        }
+        header={
+          <ImportHeader
+            onCancel={onCancel}
+            selectedCount={selectedCount}
+            totalCount={totalCount}
+            sourceCounts={sourceCounts}
+            onSelectAll={rows.handleSelectAll}
+            onSelectNone={rows.handleSelectNone}
+          />
+        }
+      >
+        <ImportBody
+          contentRef={contentRef}
+          tourReview={tourReview}
+          categories={categories}
+          currentProfile={currentProfile}
+          editableData={editableData}
+          selectedFields={selectedFields}
+          fieldSources={fieldSources}
+          fullLists={fullLists}
+          problems={shownProblems}
+          onToggle={rows.handleFieldToggle}
+          onChange={rows.handleEdit}
         />
-      }
-      header={
-        <ImportHeader
-          onCancel={onCancel}
-          selectedCount={selectedCount}
-          totalCount={totalCount}
-          sourceCounts={sourceCounts}
-          onSelectAll={handleSelectAll}
-          onSelectNone={handleSelectNone}
-        />
-      }
-    >
-      <CategorySections
-        categories={categories}
-        currentProfile={currentProfile}
-        editableData={editableData}
-        selectedFields={selectedFields}
-        fieldSources={fieldSources}
-        fullLists={fullLists}
-        onToggle={handleFieldToggle}
-        onChange={handleFieldChange}
-      />
-    </ResponsiveModal>
+      </ResponsiveModal>
+    </ImportWordingContext.Provider>
   );
 };
 
