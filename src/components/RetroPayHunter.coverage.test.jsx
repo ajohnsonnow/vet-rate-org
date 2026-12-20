@@ -4,6 +4,7 @@ import { analyzeRetroactivePay } from "../data/vaPayRatesHistorical";
 import {
   CoverageGapNotice,
   describeCoverageGapForPrompt,
+  EffectiveDateInfoNote,
 } from "./RetroPayHunter";
 
 const history = (effectiveDate, rating = 100) => [
@@ -13,7 +14,7 @@ const history = (effectiveDate, rating = 100) => [
 describe("Retro Pay Hunter counts the month a table starts", () => {
   it("counts December 2026 at the 2027 table on 2026-12-19", () => {
     const result = analyzeRetroactivePay(
-      history("2026-12-01"),
+      history("2026-11-15"),
       new Date(2026, 11, 19),
     );
     expect(result.periods).toHaveLength(1);
@@ -27,7 +28,7 @@ describe("Retro Pay Hunter counts the month a table starts", () => {
 
   it("pays November 2026 at the 2026 table and December 2026 at the 2027 table", () => {
     const result = analyzeRetroactivePay(
-      history("2026-11-01"),
+      history("2026-10-15"),
       new Date(2026, 11, 19),
     );
     expect(
@@ -38,9 +39,9 @@ describe("Retro Pay Hunter counts the month a table starts", () => {
     ]);
   });
 
-  it("a date typed as 2026-12-01 starts in December wherever the reader is", () => {
+  it("a date typed as 2026-11-01 starts in December wherever the reader is", () => {
     const result = analyzeRetroactivePay(
-      history("2026-12-01"),
+      history("2026-11-01"),
       new Date(2027, 0, 5),
     );
     expect(result.periods.map((p) => p.month)).toEqual(["2026-12", "2027-01"]);
@@ -50,7 +51,7 @@ describe("Retro Pay Hunter counts the month a table starts", () => {
 describe("Retro Pay Hunter separates months before the first table from months after the last", () => {
   it("counts months after the newest table as not loaded yet, not as before 2018", () => {
     const result = analyzeRetroactivePay(
-      history("2026-12-01"),
+      history("2026-11-15"),
       new Date(2028, 1, 10),
     );
     expect(result.periods).toHaveLength(12);
@@ -62,7 +63,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
 
   it("counts months before the first table as before", () => {
     const result = analyzeRetroactivePay(
-      history("2017-09-01"),
+      history("2017-08-20"),
       new Date(2018, 0, 10),
     );
     expect(result.uncoveredBefore).toBe(3);
@@ -71,7 +72,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
 
   it("says the newest table is not loaded yet, and never says before 2018", () => {
     const analysis = analyzeRetroactivePay(
-      history("2026-12-01"),
+      history("2026-11-15"),
       new Date(2028, 1, 10),
     );
     render(<CoverageGapNotice analysis={analysis} />);
@@ -86,7 +87,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
 
   it("says rate tables start later when the entered date is before the first table", () => {
     const analysis = analyzeRetroactivePay(
-      history("2017-09-01"),
+      history("2017-08-20"),
       new Date(2018, 0, 10),
     );
     render(<CoverageGapNotice analysis={analysis} />);
@@ -97,7 +98,7 @@ describe("Retro Pay Hunter separates months before the first table from months a
 
   it("shows no notice when every month has a table", () => {
     const analysis = analyzeRetroactivePay(
-      history("2026-12-01"),
+      history("2026-11-15"),
       new Date(2026, 11, 19),
     );
     const { container } = render(<CoverageGapNotice analysis={analysis} />);
@@ -107,8 +108,8 @@ describe("Retro Pay Hunter separates months before the first table from months a
   it("gives the AI prompt the same two separate notes", () => {
     const analysis = analyzeRetroactivePay(
       [
-        { effectiveDate: "2017-09-01", rating: 50, dependents: {} },
-        { effectiveDate: "2026-12-01", rating: 100, dependents: {} },
+        { effectiveDate: "2017-08-20", rating: 50, dependents: {} },
+        { effectiveDate: "2026-11-15", rating: 100, dependents: {} },
       ],
       new Date(2028, 1, 10),
     );
@@ -117,5 +118,16 @@ describe("Retro Pay Hunter separates months before the first table from months a
     expect(prompt).toMatch(
       /3 months after the newest VA rate table \(effective December 1, 2026\)/,
     );
+  });
+});
+
+describe("Retro Pay Hunter says which rule it applies", () => {
+  it("cites 38 CFR 3.31 and names that the exceptions are not handled", () => {
+    render(<EffectiveDateInfoNote />);
+    const text = document.body.textContent;
+    expect(text).toContain("38 CFR § 3.31");
+    expect(text).toContain("§ 3.31(c)");
+    expect(text).toMatch(/not handled/);
+    expect(text).not.toContain("3.400");
   });
 });

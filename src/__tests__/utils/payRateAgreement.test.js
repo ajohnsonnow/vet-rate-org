@@ -134,7 +134,7 @@ describe("one table, one function: month-by-month and current-table callers", ()
           const result = analyzeRetroactivePay(
             [
               {
-                effectiveDate: `${year - 1}-12-01`,
+                effectiveDate: `${year - 1}-11-15`,
                 rating,
                 dependents: asArgs(mix),
               },

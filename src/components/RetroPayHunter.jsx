@@ -321,6 +321,7 @@ ${contextBlock}
 - Total Months Analyzed: ${analysis.totalMonths}
 - Total Should Have Been Paid: ${formatMoney(computeTotals(analysis).total)}
 - Number of Rating Periods: ${ratingHistory.length}
+- Each period is counted from the first day of the month after its effective date (38 CFR § 3.31), and no month is counted twice.
 ${describeCoverageGapForPrompt(analysis)}
 
 **Rating History:**
@@ -481,8 +482,10 @@ function DateTerminologyInfo() {
           = <strong>first day of month FOLLOWING</strong> effective date
         </p>
         <p className="text-xs text-blue-400 mt-2 italic">
-          Per 38 CFR § 3.400: &quot;Payment shall commence on the first day of
-          the month following the month in which the effective date falls.&quot;
+          Per 38 CFR § 3.31, payment may not be made &quot;for any period prior
+          to the first day of the calendar month following the month in which
+          the award became effective.&quot; A date on the 1st also starts
+          payment the next month.
         </p>
         <p className="text-xs text-amber-300 mt-2">
           💡 Example: Decision effective Jan 15, 2024 → Payments start Feb 1,
@@ -510,7 +513,7 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
             <br />• <strong>Effective Date:</strong> When entitlement began
             (decision date)
             <br />• <strong>Payment Start:</strong> First of FOLLOWING month (38
-            CFR § 3.400)
+            CFR § 3.31)
             <br />
             <br />
             <em className="text-gray-400">
@@ -985,13 +988,16 @@ export function CoverageGapNotice({ analysis }) {
   );
 }
 
-function EffectiveDateInfoNote() {
+export function EffectiveDateInfoNote() {
   return (
     <div className="bg-gray-800/30 border border-gray-700 rounded-xl p-4">
       <p className="text-gray-400 text-sm">
         ℹ️ Effective dates are rarely the 1st of the month - that's normal.
         Payment simply starts the 1st of the month <em>following</em> the
-        effective date (38 CFR § 3.400). This alone is not evidence of an error.
+        effective date (38 CFR § 3.31). This alone is not evidence of an error.
+        This tool uses that rule for every period; the exceptions in § 3.31(c),
+        such as a temporary total rating for a hospital stay that begins and
+        ends in one month, are not handled.
       </p>
     </div>
   );

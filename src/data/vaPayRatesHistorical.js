@@ -1797,6 +1797,16 @@ const parseDateInput = (value) => {
   return new Date(value);
 };
 
+/**
+ * 38 CFR § 3.31: payment may not be made for any period before the first day of
+ * the calendar month following the month in which the award became effective.
+ * An effective date on the 1st also starts payment the next month.
+ */
+export const paymentStartDate = (effectiveDate) => {
+  const date = parseDateInput(effectiveDate);
+  return new Date(date.getFullYear(), date.getMonth() + 1, 1);
+};
+
 const monthLabel = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
@@ -1859,19 +1869,15 @@ export const analyzeRetroactivePay = (ratingHistory, now = new Date()) => {
   const earliestRequestedDate = sorted[0].effectiveDate;
 
   sorted.forEach((period, index) => {
-    const startDate = parseDateInput(period.effectiveDate);
+    const startDate = paymentStartDate(period.effectiveDate);
     const endDate =
       index < sorted.length - 1
-        ? parseDateInput(sorted[index + 1].effectiveDate)
+        ? paymentStartDate(sorted[index + 1].effectiveDate)
         : now;
 
-    // Calculate months covered. Iterate from the 1st of the starting month -
-    // setMonth() on day 29-31 can skip a month (Jan 31 → Mar 3).
-    let currentDate = new Date(
-      startDate.getFullYear(),
-      startDate.getMonth(),
-      1,
-    );
+    // Each period is paid from the first of the month after its effective
+    // date until the same day for the next entry, so no month counts twice.
+    let currentDate = startDate;
     while (currentDate < endDate) {
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();

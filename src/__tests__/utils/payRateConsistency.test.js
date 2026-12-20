@@ -146,8 +146,8 @@ describe("analyzeRetroactivePay input validation", () => {
     ]);
 
     const firstSegment = result.periods.filter((p) => p.month < "2025-01");
-    expect(firstSegment).toHaveLength(83); // 2018-02 .. 2024-12 inclusive
-    expect(firstSegment[0].month).toBe("2018-02");
+    expect(firstSegment).toHaveLength(82); // 2018-03 .. 2024-12 inclusive
+    expect(firstSegment[0].month).toBe("2018-03");
     expect(firstSegment.at(-1).month).toBe("2024-12");
 
     // The final entry's segment runs to "now" (open-ended) — still must

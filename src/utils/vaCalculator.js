@@ -9,16 +9,17 @@
  * - 38 CFR § 4.14: Pyramiding prohibited (same manifestation cannot be rated twice)
  * - 38 CFR § 4.26: Bilateral factor for paired extremities (10% boost)
  * - 38 CFR § 4.66: Amputation special rules (minimum guaranteed ratings)
- * - 38 CFR § 3.400: Payment effective date is first of month following effective date
+ * - 38 CFR § 3.31: Payment starts the first of the month following the effective date
  */
 
 import {
   getCurrentYearRates,
   getHistoricalRate,
+  paymentStartDate,
 } from "../data/vaPayRatesHistorical";
 
 /**
- * Calculate Payment Effective Date per 38 CFR § 3.400
+ * Calculate Payment Effective Date per 38 CFR § 3.31
  * Payment begins the first day of the month following the effective date
  *
  * @param {Date|string} effectiveDate - The effective date of the claim
@@ -29,18 +30,11 @@ import {
  * - Effective 6/30/2024 → Payment starts 7/1/2024
  * - Effective 3/15/2023 → Payment starts 4/1/2023
  */
-export const calculatePaymentEffectiveDate = (effectiveDate) => {
-  const date = new Date(effectiveDate);
-  // Move to first day of next month
-  date.setMonth(date.getMonth() + 1);
-  date.setDate(1);
-  date.setHours(0, 0, 0, 0);
-  return date;
-};
+export const calculatePaymentEffectiveDate = paymentStartDate;
 
 /**
  * Calculate months of backpay between two dates
- * Uses payment effective dates (first of month) per 38 CFR § 3.400
+ * Uses payment effective dates (first of month) per 38 CFR § 3.31
  *
  * @param {Date|string} effectiveDate - Original effective date
  * @param {Date|string} currentDate - Current date (defaults to today)
@@ -63,7 +57,7 @@ export const calculateBackpayMonths = (
     paymentEffectiveDate,
     currentDate: current,
     totalMonths,
-    explanation: `Payment starts first of month following effective date (38 CFR § 3.400)`,
+    explanation: `Payment starts first of month following effective date (38 CFR § 3.31)`,
   };
 };
 

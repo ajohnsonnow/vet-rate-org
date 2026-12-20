@@ -8,7 +8,7 @@
  * Shows the ticking clock and financial consequences of ITF expiration
  * Critical for preventing backpay loss
  *
- * IMPORTANT: Payment starts first of month FOLLOWING effective date per 38 CFR § 3.400
+ * IMPORTANT: Payment starts first of month FOLLOWING effective date per 38 CFR § 3.31
  */
 
 import { useState, useEffect } from "react";
@@ -318,9 +318,7 @@ function TimeMachineFinancialImpact({ countdown, estimatedRating }) {
             {countdown.paymentStartDate?.toLocaleDateString() ||
               "Calculating..."}
             <br />
-            <em>
-              (First of month following effective date per 38 CFR § 3.400)
-            </em>
+            <em>(First of month following effective date per 38 CFR § 3.31)</em>
           </p>
         </div>
       </div>
@@ -592,7 +590,7 @@ export function _computeCountdown(itfDate, estimatedRating) {
 
   const daysSinceITF = Math.floor((now - itf) / (1000 * 60 * 60 * 24));
 
-  // FIXED: Use correct payment effective date calculation per 38 CFR § 3.400
+  // FIXED: Use correct payment effective date calculation per 38 CFR § 3.31
   // Payment starts FIRST OF FOLLOWING MONTH after effective date (ITF date)
   const paymentStartDate = calculatePaymentEffectiveDate(itf);
   const actualBackpayMonths = calculateBackpayMonths(itf, now).totalMonths;
