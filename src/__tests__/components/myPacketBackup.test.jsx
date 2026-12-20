@@ -99,20 +99,24 @@ describe("Restore", () => {
     expect(opened.mock.calls[0][0].detail.file).toBe(file);
   });
 
-  it("still opens an older My Packet file here", async () => {
+  it.each([
+    [
+      "an older My Packet backup",
+      { version: "2.0.0", source: "Vet-Rate.org", data: { claims: [] } },
+    ],
+    ["a file that is no backup, which The Bunker explains", { other: true }],
+  ])("hands %s to The Bunker, not to a dialog here", async (_name, file) => {
+    localStorage.setItem("vet_rate_statements", '{"c1":{"statement":"mine"}}');
+    const opened = vi.fn();
+    window.addEventListener("openBackupManager", opened);
     openMyPacket();
-    chooseFile(
-      JSON.stringify({
-        version: "2.0.0",
-        source: "Vet-Rate.org",
-        data: {
-          claims: [{ id: "c2", conditionName: "Migraines" }],
-          statements: {},
-        },
-      }),
+    const chosen = chooseFile(JSON.stringify(file));
+    await waitFor(() => expect(opened).toHaveBeenCalledTimes(1));
+    window.removeEventListener("openBackupManager", opened);
+    expect(opened.mock.calls[0][0].detail.file).toBe(chosen);
+    expect(screen.queryByRole("heading", { name: /import/i })).toBeNull();
+    expect(localStorage.getItem("vet_rate_statements")).toBe(
+      '{"c1":{"statement":"mine"}}',
     );
-    expect(
-      await screen.findByRole("heading", { name: /import/i }),
-    ).toBeInTheDocument();
   });
 });

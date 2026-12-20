@@ -259,12 +259,6 @@ export const downloadBackup = (backupData, filename = null) => {
   }
 };
 
-/** Whether a file's text is a full backup, the kind only The Bunker restores */
-export const isFullBackup = (text) => {
-  const parsed = parseJson(text);
-  return parsed.ok && typeof parsed.value?.schemaVersion === "string";
-};
-
 const INVALID_FILE =
   "Invalid backup file format. Please select a valid Vet-Rate backup file.";
 

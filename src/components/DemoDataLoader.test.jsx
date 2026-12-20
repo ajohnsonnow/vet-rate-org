@@ -5,7 +5,7 @@
  * canonical keys are "vet_rate_veteran_profile" (veteranProfile.js's
  * PROFILE_KEY, read by My Packet, the AI context builder, TDIU/rating tools,
  * etc.) and "vet_rate_timeline_events" (TIMELINE_EVENTS_KEY, read by
- * Evidence Timeline / autoBackup / packetBackup). "Load Gold Standard
+ * Evidence Timeline and the backups). "Load Gold Standard
  * Example" silently produced a profile and timeline nothing in the app
  * could see.
  */

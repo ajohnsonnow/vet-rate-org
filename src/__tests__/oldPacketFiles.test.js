@@ -110,6 +110,31 @@ describe.each([
 });
 
 describe("other My Packet files", () => {
+  it("keeps newer work here when merged, and can be undone", async () => {
+    const newer = {
+      [KEYS.statements]: '{"c1":{"statement":"newer"}}',
+      [KEYS.veteranProfile]: '{"fullName":"Newer Example"}',
+      [KEYS.serviceHistory]: '{"awards":[{"id":"newer"}]}',
+    };
+    for (const [key, text] of Object.entries(newer)) {
+      localStorage.setItem(key, text);
+    }
+    const result = await api.restoreBackup({
+      ...LOCAL_BACKUP,
+      data: {
+        ...LOCAL_BACKUP.data,
+        statements: { c1: { statement: "older" } },
+      },
+    });
+    for (const [key, text] of Object.entries(newer)) {
+      expect(localStorage.getItem(key)).toBe(text);
+    }
+    expect(stored("claims")).toEqual([CLAIM]);
+    expect(result.canUndo).toBe(true);
+    await api.restoreFromRestorePoint();
+    expect(localStorage.getItem(KEYS.claims)).toBeNull();
+  });
+
   it("opens the first kind, which held claims only", async () => {
     const { version: _version, ...rest } = LOCAL_BACKUP;
     await api.restoreBackup({ ...rest, data: { claims: [CLAIM] } });
