@@ -8790,10 +8790,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With 50 percent or more obstruction of nasal passage on both sides or complete obstruction on one side"
+          "10": "Traumatic only, With 50-percent obstruction of the nasal passage on both sides or complete obstruction on one side"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 304,
@@ -8816,10 +8816,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With loss of part of nose or disfiguring scars"
-        }
+          "10": "Loss of part of one ala, or other obvious disfigurement",
+          "30": "Exposing both nasal passages"
+        },
+        "notes": [
+          "Or evaluate as DC 7800, scars, disfiguring, head, face, or neck."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 305,
@@ -8850,19 +8854,19 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Sinusitis",
         "ratings": {
-          "0": "With evidence of chronic sinusitis by X-ray, but asymptomatic",
-          "10": "With 1-2 non-incapacitating episodes per year or intermittent symptoms requiring treatment",
-          "30": "With 3-4 incapacitating episodes per year requiring prolonged antibiotic treatment, or more than 6 non-incapacitating episodes per year",
-          "50": "With incapacitating episodes of infection requiring prolonged antibiotic treatment more than 4 times per year, or more than 6 non-incapacitating episodes per year"
+          "0": "Detected by X-ray only",
+          "10": "One or two incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; three to six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "30": "Three or more incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; more than six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "50": "Following radical surgery with chronic osteomyelitis, or; near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries"
         },
         "notes": [
-          "Incapacitating episode: requires bed rest and treatment by a physician",
-          "Multiple sinuses affected may be rated separately and combined"
+          "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 306,
@@ -8882,10 +8886,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate chronic ethmoid sinusitis under diagnostic code 6510."
+        "type": "formula",
+        "formula": "General Rating Formula for Sinusitis",
+        "ratings": {
+          "0": "Detected by X-ray only",
+          "10": "One or two incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; three to six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "30": "Three or more incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; more than six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "50": "Following radical surgery with chronic osteomyelitis, or; near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries"
+        },
+        "notes": [
+          "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 307,
@@ -8905,10 +8918,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate chronic frontal sinusitis under diagnostic code 6510."
+        "type": "formula",
+        "formula": "General Rating Formula for Sinusitis",
+        "ratings": {
+          "0": "Detected by X-ray only",
+          "10": "One or two incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; three to six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "30": "Three or more incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; more than six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "50": "Following radical surgery with chronic osteomyelitis, or; near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries"
+        },
+        "notes": [
+          "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 308,
@@ -8932,10 +8954,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate chronic maxillary sinusitis under diagnostic code 6510."
+        "type": "formula",
+        "formula": "General Rating Formula for Sinusitis",
+        "ratings": {
+          "0": "Detected by X-ray only",
+          "10": "One or two incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; three to six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "30": "Three or more incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; more than six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "50": "Following radical surgery with chronic osteomyelitis, or; near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries"
+        },
+        "notes": [
+          "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 309,
@@ -8955,10 +8986,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate chronic sphenoid sinusitis under diagnostic code 6510."
+        "type": "formula",
+        "formula": "General Rating Formula for Sinusitis",
+        "ratings": {
+          "0": "Detected by X-ray only",
+          "10": "One or two incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; three to six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "30": "Three or more incapacitating episodes per year of sinusitis requiring prolonged (lasting four to six weeks) antibiotic treatment, or; more than six non-incapacitating episodes per year of sinusitis characterized by headaches, pain, and purulent discharge or crusting",
+          "50": "Following radical surgery with chronic osteomyelitis, or; near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries"
+        },
+        "notes": [
+          "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 310,
@@ -8978,9 +9018,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate tuberculous laryngitis as pulmonary tuberculosis under diagnostic code 6300."
+        "ratedUnder": "Rate under §§ 4.88c or 4.89, whichever is appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 311,
@@ -9001,10 +9041,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented chronic laryngitis"
+          "10": "Hoarseness, with inflammation of cords or mucous membrane",
+          "30": "Hoarseness, with thickening or nodules of cords, polyps, submucous infiltration, or pre-malignant changes on biopsy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 312,
@@ -9025,11 +9066,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Following total laryngectomy"
+          "100": "Laryngectomy, total"
         },
-        "notes": ["Rate complications such as tracheostomy separately"]
+        "ratedUnder": "Rate the residuals of partial laryngectomy as laryngitis (DC 6516), aphonia (DC 6519), or stenosis of larynx (DC 6520).",
+        "notes": [
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 313,
@@ -9055,11 +9099,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With severe dysphonia (severe voice impairment)",
-          "60": "With complete organic aphonia (total voice loss)"
-        }
+          "60": "Constant inability to speak above a whisper",
+          "100": "Constant inability to communicate by speech"
+        },
+        "notes": [
+          "Evaluate incomplete aphonia as laryngitis, chronic (DC 6516).",
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 314,
@@ -9080,11 +9128,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "With stenosis causing significant breathing difficulty",
-          "50": "With stenosis requiring tracheostomy"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, with Flow-Volume Loop compatible with upper airway obstruction",
+          "30": "FEV-1 of 56- to 70-percent predicted, with Flow-Volume Loop compatible with upper airway obstruction",
+          "60": "FEV-1 of 40- to 55-percent predicted, with Flow-Volume Loop compatible with upper airway obstruction",
+          "100": "Forced expiratory volume in one second (FEV-1) less than 40 percent of predicted value, with Flow-Volume Loop compatible with upper airway obstruction, or; permanent tracheostomy"
+        },
+        "notes": ["Or evaluate as aphonia (DC 6519)."]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 315,
@@ -9105,10 +9156,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented injury to pharynx causing functional impairment"
+          "50": "Stricture or obstruction of pharynx or nasopharynx, or; absence of soft palate secondary to trauma, chemical burn, or granulomatous disease, or; paralysis of soft palate with swallowing difficulty (nasal regurgitation) and speech impairment"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 316,
@@ -9153,11 +9204,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented allergic rhinitis",
-          "30": "With polyps, requiring persistent treatment"
+          "10": "Without polyps, but with greater than 50-percent obstruction of nasal passage on both sides or complete obstruction on one side",
+          "30": "With polyps"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 317,
@@ -9178,10 +9229,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented chronic bacterial rhinitis"
+          "10": "With permanent hypertrophy of turbinates and with greater than 50-percent obstruction of nasal passage on both sides or complete obstruction on one side",
+          "50": "Rhinoscleroma"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 318,
@@ -9202,10 +9254,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "With documented granulomatous rhinitis"
+          "20": "Other types of granulomatous infection",
+          "100": "Wegener's granulomatosis, lethal midline granuloma"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 319,
@@ -9224,17 +9277,15 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate chronic bronchitis using pulmonary function tests (FEV-1 or FEV-1/FVC ratio)",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%, or intermittent bronchodilator therapy",
-          "30": "FEV-1 of 56-70% predicted, or FEV-1/FVC of 56-70%, or requires daily bronchodilator therapy",
-          "60": "FEV-1 of 40-55% predicted, or FEV-1/FVC of 40-55%, or at least monthly visits to physician for required treatment",
-          "100": "FEV-1 less than 40% predicted, or FEV-1/FVC less than 40%, or more than one attack per week with episodes of respiratory failure"
-        },
-        "specialInstructions": "Use pulmonary function test results. FEV-1 = Forced Expiratory Volume in 1 second. FVC = Forced Vital Capacity."
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 320,
@@ -9247,16 +9298,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate bronchiectasis using FEV-1, or rate based on incapacitating episodes",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or documented bronchiectasis with occasional infections",
-          "30": "FEV-1 of 56-70% predicted, or incapacitating episodes totaling 2-4 weeks during the past year",
-          "60": "FEV-1 of 40-55% predicted, or incapacitating episodes totaling 4-6 weeks during the past year",
-          "100": "FEV-1 less than 40% predicted, or incapacitating episodes of infection total duration exceeding 6 weeks during the past year"
-        }
+          "10": "Intermittent productive cough with acute infection requiring a course of antibiotics at least twice a year",
+          "30": "With incapacitating episodes of infection of two to four weeks total duration per year, or; daily productive cough with sputum that is at times purulent or blood-tinged and that requires prolonged (lasting four to six weeks) antibiotic usage more than twice a year",
+          "60": "With incapacitating episodes of infection of four to six weeks total duration per year, or; near constant findings of cough with purulent sputum associated with anorexia, weight loss, and frank hemoptysis and requiring antibiotic usage almost continuously",
+          "100": "With incapacitating episodes of infection of at least six weeks total duration per year"
+        },
+        "ratedUnder": "Or rate according to pulmonary impairment as for chronic bronchitis (DC 6600).",
+        "notes": [
+          "An incapacitating episode is one that requires bedrest and treatment by a physician."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 321,
@@ -9292,21 +9346,18 @@
         }
       ],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate asthma using FEV-1 or FEV-1/FVC ratio, or based on medication requirements and exacerbations",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%, or intermittent bronchodilator therapy or inhalational anti-inflammatory medication",
-          "30": "FEV-1 of 56-70% predicted, or FEV-1/FVC of 56-70%, or requires daily bronchodilator therapy or inhalational corticosteroids",
-          "60": "FEV-1 of 40-55% predicted, or FEV-1/FVC of 40-55%, or at least monthly visits to physician for treatment, or intermittent systemic steroids",
-          "100": "FEV-1 less than 40% predicted, or FEV-1/FVC less than 40%, or more than one attack per week with episodes of respiratory failure, or requires systemic corticosteroids for control"
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; intermittent inhalational or oral bronchodilator therapy",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; daily inhalational or oral bronchodilator therapy, or; inhalational anti-inflammatory medication",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; at least monthly visits to a physician for required care of exacerbations, or; intermittent (at least three per year) courses of systemic (oral or parenteral) corticosteroids",
+          "100": "FEV-1 less than 40-percent predicted, or; FEV-1/FVC less than 40 percent, or; more than one attack per week with episodes of respiratory failure, or; requires daily use of systemic (oral or parenteral) high dose corticosteroids or immuno-suppressive medications"
         },
-        "specialInstructions": "Use the lower FEV-1 or FEV-1/FVC percentage. Consider frequency of exacerbations and medication requirements.",
         "notes": [
-          "Exacerbations requiring ED visits or hospitalizations increase rating",
-          "Oral corticosteroid requirements indicate more severe disease"
+          "In the absence of clinical findings of asthma at time of examination, a verified history of asthmatic attacks must be of record."
         ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 322,
@@ -9325,17 +9376,15 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate emphysema using FEV-1 or FEV-1/FVC ratio",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or FEV-1/FVC of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or FEV-1/FVC of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or FEV-1/FVC less than 40%, or chronic respiratory failure"
-        },
-        "specialInstructions": "Use the lower of FEV-1 or FEV-1/FVC percentage for rating."
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy."
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 323,
@@ -9374,10 +9423,15 @@
         }
       ],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate compensated cor pulmonale under cardiovascular codes."
+        "type": "direct",
+        "ratings": {
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy."
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 324,
@@ -9401,16 +9455,12 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Tuberculosis, pulmonary, chronic, far advanced, active"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 325,
@@ -9435,16 +9485,12 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Tuberculosis, pulmonary, chronic, moderately advanced, active"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 326,
@@ -9468,16 +9514,12 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Tuberculosis, pulmonary, chronic, minimal, active"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 327,
@@ -9502,16 +9544,12 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Tuberculosis, pulmonary, chronic, active, advancement unspecified"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 328,
@@ -9536,15 +9574,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Inactive Pulmonary Tuberculosis",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "0": "Otherwise",
+          "20": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+          "30": "Thereafter, for five years, or to eleven years after date of inactivity / Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+          "50": "Thereafter for four years, or in any event, to six years after date of inactivity",
+          "100": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently"
+        },
+        "notes": [
+          "The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment.",
+          "The graduated 50-percent and 30-percent ratings and the permanent 30 percent and 20 percent ratings for inactive pulmonary tuberculosis are not to be combined with ratings for other respiratory disabilities. Following thoracoplasty the rating will be for removal of ribs combined with the rating for collapsed lung. Resection of the ribs incident to thoracoplasty will be rated as removal."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 329,
@@ -9570,15 +9613,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Inactive Pulmonary Tuberculosis",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "0": "Otherwise",
+          "20": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+          "30": "Thereafter, for five years, or to eleven years after date of inactivity / Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+          "50": "Thereafter for four years, or in any event, to six years after date of inactivity",
+          "100": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently"
+        },
+        "notes": [
+          "The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment.",
+          "The graduated 50-percent and 30-percent ratings and the permanent 30 percent and 20 percent ratings for inactive pulmonary tuberculosis are not to be combined with ratings for other respiratory disabilities. Following thoracoplasty the rating will be for removal of ribs combined with the rating for collapsed lung. Resection of the ribs incident to thoracoplasty will be rated as removal."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 330,
@@ -9602,10 +9650,21 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Pulmonary tuberculosis, chronic, minimal, inactive — rate under the graduated ratings for inactive pulmonary tuberculosis (38 CFR § 4.97, and §§ 4.88b/4.89 for cases entitled to the pre-1968 graduated schedule)."
+        "type": "formula",
+        "formula": "General Rating Formula for Inactive Pulmonary Tuberculosis",
+        "ratings": {
+          "0": "Otherwise",
+          "20": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
+          "30": "Thereafter, for five years, or to eleven years after date of inactivity / Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
+          "50": "Thereafter for four years, or in any event, to six years after date of inactivity",
+          "100": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently"
+        },
+        "notes": [
+          "The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment.",
+          "The graduated 50-percent and 30-percent ratings and the permanent 30 percent and 20 percent ratings for inactive pulmonary tuberculosis are not to be combined with ratings for other respiratory disabilities. Following thoracoplasty the rating will be for removal of ribs combined with the rating for collapsed lung. Resection of the ribs incident to thoracoplasty will be rated as removal."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 331,
@@ -9630,45 +9689,68 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for Inactive Pulmonary Tuberculosis",
         "ratings": {
           "0": "Otherwise",
           "20": "Following moderately advanced lesions, provided there is continued disability, emphysema, dyspnea on exertion, impairment of health, etc",
           "30": "Thereafter, for five years, or to eleven years after date of inactivity / Following far advanced lesions diagnosed at any time while the disease process was active, minimum",
           "50": "Thereafter for four years, or in any event, to six years after date of inactivity",
-          "100": "General Rating Formula for Inactive Pulmonary Tuberculosis: For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently"
-        }
+          "100": "For two years after date of inactivity, following active tuberculosis, which was clinically identified during service or subsequently"
+        },
+        "notes": [
+          "The 100-percent rating under codes 6701 through 6724 is not subject to a requirement of precedent hospital treatment. It will be reduced to 50 percent for failure to submit to examination or to follow prescribed treatment upon report to that effect from the medical authorities. When a veteran is placed on the 100-percent rating for inactive tuberculosis, the medical authorities will be appropriately notified of the fact, and of the necessity, as given in footnote 1 to 38 U.S.C. 1156 (and formerly in 38 U.S.C. 356, which has been repealed by Public Law 90-493), to notify the Veterans Service Center in the event of failure to submit to examination or to follow treatment.",
+          "The graduated 50-percent and 30-percent ratings and the permanent 30 percent and 20 percent ratings for inactive pulmonary tuberculosis are not to be combined with ratings for other respiratory disabilities. Following thoracoplasty the rating will be for removal of ribs combined with the rating for collapsed lung. Resection of the ribs incident to thoracoplasty will be rated as removal."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 332,
       "diagnosticCode": "6730",
       "conditionName": "Pulmonary TB, chronic, active",
-      "aliases": ["pulmonary active", "pulmonary tb, chronic, active", "PCA"],
+      "aliases": [
+        "pulmonary active",
+        "pulmonary tb, chronic, active",
+        "PCA",
+        "tuberculosis",
+        "TB",
+        "pulmonary tuberculosis"
+      ],
       "searchTerms": [
         "pulmonary tb, chronic, active",
         "chronic",
         "active",
         "respiratory breathing",
         "pulmonary",
-        "6730"
+        "6730",
+        "tuberculosis",
+        "TB",
+        "active tuberculosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
-      "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
-        "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+      "documentationRequirements": "Documentation must include: chest X-ray findings, sputum cultures, PPD or Quantiferon test results, treatment history, active vs inactive status, and any residual complications.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Chronic Bronchitis",
+          "diagnosticCode": "6600"
+        },
+        {
+          "name": "Restrictive Lung Disease",
+          "diagnosticCode": "6604"
         }
+      ],
+      "ratingCriteria": {
+        "type": "direct",
+        "ratings": {
+          "100": "Tuberculosis, pulmonary, chronic, active"
+        },
+        "notes": [
+          "Active pulmonary tuberculosis will be considered permanently and totally disabling for non-service-connected pension purposes in the following circumstances: (a) Associated with active tuberculosis involving other than the respiratory system. (b) With severe associated symptoms or with extensive cavity formation. (c) Reactivated cases, generally. (d) With advancement of lesions on successive examinations or while under treatment. (e) Without retrogression of lesions or other evidence of material improvement at the end of six months hospitalization or without change of diagnosis from “active” at the end of 12 months hospitalization. Material improvement means lessening or absence of clinical symptoms, and X-ray findings of a stationary or retrogressive lesion."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 333,
@@ -9677,7 +9759,8 @@
       "aliases": [
         "pulmonary inactive",
         "PCI",
-        "pulmonary tb, chronic, inactive"
+        "pulmonary tb, chronic, inactive",
+        "tuberculosis, inactive"
       ],
       "searchTerms": [
         "inactive",
@@ -9685,23 +9768,23 @@
         "chronic",
         "respiratory breathing",
         "pulmonary",
-        "pulmonary tb, chronic, inactive"
+        "pulmonary tb, chronic, inactive",
+        "tuberculosis",
+        "TB",
+        "inactive tuberculosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
-        "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Depending on the specific findings, rate residuals as interstitial lung disease, restrictive lung disease, or, when obstructive lung disease is the major residual, as chronic bronchitis (DC 6600). Rate thoracoplasty as removal of ribs under DC 5297.",
+        "notes": [
+          "A mandatory examination will be requested immediately following notification that active tuberculosis evaluated under DC 6730 has become inactive. Any change in evaluation will be carried out under the provisions of § 3.105(e)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 334,
@@ -9726,16 +9809,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
-        "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate under §§ 4.88c or 4.89, whichever is appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 335,
@@ -9755,16 +9832,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1 or DLCO (Pulmonary Vascular Disease)",
+        "type": "direct",
         "ratings": {
-          "10": "With FEV-1 of 71-80% or DLCO of 71-80% predicted, or documented diagnosis requiring treatment",
-          "30": "With FEV-1 of 56-70% or DLCO of 56-70% predicted",
-          "60": "With FEV-1 of 40-55% or DLCO of 40-55% predicted",
-          "100": "With chronic respiratory failure or cor pulmonale, or FEV-1 less than 40% or DLCO less than 40%"
-        }
+          "0": "Asymptomatic, following resolution of pulmonary thromboembolism",
+          "30": "Symptomatic, following resolution of acute pulmonary embolism",
+          "60": "Chronic pulmonary thromboembolism requiring anticoagulant therapy, or; following inferior vena cava surgery without evidence of pulmonary hypertension or right ventricular dysfunction",
+          "100": "Primary pulmonary hypertension, or; chronic pulmonary thromboembolism with evidence of pulmonary hypertension, right ventricular hypertrophy, or cor pulmonale, or; pulmonary hypertension secondary to other obstructive disease of pulmonary arteries or veins with evidence of right ventricular hypertrophy or cor pulmonale"
+        },
+        "notes": [
+          "Evaluate other residuals following pulmonary embolism under the most appropriate diagnostic code, such as chronic bronchitis (DC 6600) or chronic pleural effusion or fibrosis (DC 6844), but do not combine that evaluation with any of the above evaluations."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 336,
@@ -9788,16 +9867,15 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1 (Neoplasms of respiratory system, malignant)",
+        "type": "direct",
         "ratings": {
-          "10": "With FEV-1 of 71-80% predicted, or mild impairment",
-          "30": "With FEV-1 of 56-70% predicted, or moderate impairment",
-          "60": "With FEV-1 of 40-55% predicted, or requiring supplemental oxygen",
-          "100": "With chronic respiratory failure, cor pulmonale, or FEV-1 less than 40% predicted, or during active treatment"
-        }
+          "100": "Neoplasms, malignant, any specified part of respiratory system exclusive of skin growths"
+        },
+        "notes": [
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 337,
@@ -9821,16 +9899,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
-        "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate using an appropriate respiratory analogy."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 338,
@@ -9844,15 +9916,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Bacterial Infections of the Lung: Depending on the specific findings, rate residuals as interstitial lung disease, restrictive lung disease, or, when obstructive lung disease is the major residual, as chronic bronchitis (DC 6600).",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Active infection with systemic symptoms such as fever, night sweats, weight loss, or hemoptysis"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 339,
@@ -9866,15 +9935,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Bacterial Infections of the Lung: Depending on the specific findings, rate residuals as interstitial lung disease, restrictive lung disease, or, when obstructive lung disease is the major residual, as chronic bronchitis (DC 6600).",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Active infection with systemic symptoms such as fever, night sweats, weight loss, or hemoptysis"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 340,
@@ -9895,15 +9961,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Bacterial Infections of the Lung: Depending on the specific findings, rate residuals as interstitial lung disease, restrictive lung disease, or, when obstructive lung disease is the major residual, as chronic bronchitis (DC 6600).",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "100": "Active infection with systemic symptoms such as fever, night sweats, weight loss, or hemoptysis"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 341,
@@ -9924,16 +9987,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1 or DLCO (diffusing capacity) based on pulmonary function impairment (Restrictive lung disease)",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80% predicted",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70% predicted",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55% predicted",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40% predicted, or requiring supplemental oxygen"
-        },
-        "specialInstructions": "Use the lower of FEV-1 or DLCO percentage for rating. DLCO = Diffusing Capacity of Lung for Carbon Monoxide."
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 342,
@@ -9954,15 +10016,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 343,
@@ -9983,15 +10045,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 344,
@@ -10016,15 +10078,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 345,
@@ -10049,19 +10111,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%, or DLCO of 66-80% predicted",
-          "30": "FEV-1 of 56-70% predicted, or FEV-1/FVC of 56-70%, or DLCO of 56-65% predicted",
-          "60": "FEV-1 of 40-55% predicted, or FEV-1/FVC of 40-55%, or DLCO of 40-55% predicted, or maximum oxygen consumption of 15 to 20 ml/kg/min with cardiorespiratory limitation",
-          "100": "FEV-1 less than 40% predicted, or FEV-1/FVC less than 40%, or DLCO less than 40% predicted, or maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or cor pulmonale (right heart failure), or pulmonary hypertension, or requires outpatient oxygen therapy"
-        },
-        "notes": [
-          "Rating based on pulmonary function test results",
-          "Use post-bronchodilator results when available"
-        ]
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 346,
@@ -10086,15 +10144,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 347,
@@ -10114,15 +10172,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 348,
@@ -10135,10 +10193,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate tuberculosis under diagnostic code 6300 with consideration of pulmonary function impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
+        "ratings": {
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 349,
@@ -10151,10 +10215,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under appropriate respiratory diagnostic code based on predominant impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Interstitial Lung Disease",
+        "ratings": {
+          "10": "FVC of 75- to 80-percent predicted, or; DLCO (SB) of 66- to 80-percent predicted",
+          "30": "FVC of 65- to 74-percent predicted, or; DLCO (SB) of 56- to 65-percent predicted",
+          "60": "FVC of 50- to 64-percent predicted, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum exercise capacity of 15 to 20 ml/kg/min oxygen consumption with cardiorespiratory limitation",
+          "100": "Forced Vital Capacity (FVC) less than 50-percent predicted, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption with cardiorespiratory limitation, or; cor pulmonale or pulmonary hypertension, or; requires outpatient oxygen therapy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 350,
@@ -10167,10 +10237,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under appropriate respiratory diagnostic code based on pulmonary function impairment."
+        "type": "formula",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
+        "ratings": {
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 351,
@@ -10183,10 +10259,19 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under diagnostic code 6603 (emphysema) or other appropriate respiratory code."
+        "type": "formula",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
+        "ratings": {
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
+        },
+        "notes": [
+          "Coccidioidomycosis has an incubation period up to 21 days, and the disseminated phase is ordinarily manifest within six months of the primary phase. However, there are instances of dissemination delayed up to many years after the initial infection which may have been unrecognized. Accordingly, when service connection is under consideration in the absence of record or other evidence of the disease in service, service in southwestern United States where the disease is endemic and absence of prolonged residence in this locality before or after service will be the deciding factor."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 352,
@@ -10199,10 +10284,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under diagnostic code 6602 (asthma) or 6600 (chronic bronchitis) based on findings."
+        "type": "formula",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
+        "ratings": {
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 353,
@@ -10215,10 +10306,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "Rate under diagnostic code 6602 (asthma) or 6600 (chronic bronchitis) based on findings."
+        "type": "formula",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
+        "ratings": {
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 354,
@@ -10232,15 +10329,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 355,
@@ -10254,15 +10351,15 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Mycotic Lung Disease",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
+          "0": "Healed and inactive mycotic lesions, asymptomatic",
+          "30": "Chronic pulmonary mycosis with minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "50": "Chronic pulmonary mycosis requiring suppressive therapy with no more than minimal symptoms such as occasional minor hemoptysis or productive cough",
+          "100": "Chronic pulmonary mycosis with persistent fever, weight loss, night sweats, or massive hemoptysis"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 356,
@@ -10287,15 +10384,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 357,
@@ -10323,15 +10425,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 358,
@@ -10356,15 +10463,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 359,
@@ -10390,15 +10502,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 360,
@@ -10418,15 +10535,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 361,
@@ -10451,15 +10573,20 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "formula": "General Rating Formula for Restrictive Lung Disease: Or rate primary disorder.",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "10": "FEV-1 of 71- to 80-percent predicted, or; FEV-1/FVC of 71 to 80 percent, or; DLCO (SB) 66- to 80-percent predicted",
+          "30": "FEV-1 of 56- to 70-percent predicted, or; FEV-1/FVC of 56 to 70 percent, or; DLCO (SB) 56- to 65-percent predicted",
+          "60": "FEV-1 of 40- to 55-percent predicted, or; FEV-1/FVC of 40 to 55 percent, or; DLCO (SB) of 40- to 55-percent predicted, or; maximum oxygen consumption of 15 to 20 ml/kg/min (with cardiorespiratory limit)",
+          "100": "FEV-1 less than 40 percent of predicted value, or; the ratio of Forced Expiratory Volume in one second to Forced Vital Capacity (FEV-1/FVC) less than 40 percent, or; Diffusion Capacity of the Lung for Carbon Monoxide by the Single Breath Method (DLCO (SB)) less than 40-percent predicted, or; maximum exercise capacity less than 15 ml/kg/min oxygen consumption (with cardiac or respiratory limitation), or; cor pulmonale (right heart failure), or; right ventricular hypertrophy, or; pulmonary hypertension (shown by Echo or cardiac catheterization), or; episode(s) of acute respiratory failure, or; requires outpatient oxygen therapy"
+        },
+        "notes": [
+          "A 100-percent rating shall be assigned for pleurisy with empyema, with or without pleurocutaneous fistula, until resolved.",
+          "Following episodes of total spontaneous pneumothorax, a rating of 100 percent shall be assigned as of the date of hospital admission and shall continue for three months from the first day of the month after hospital discharge.",
+          "Gunshot wounds of the pleural cavity with bullet or missile retained in lung, pain or discomfort on exertion, or with scattered rales or some limitation of excursion of diaphragm or of lower chest expansion shall be rated at least 20-percent disabling. Disabling injuries of shoulder girdle muscles (Groups I to IV) shall be separately rated and combined with ratings for respiratory involvement. Involvement of Muscle Group XXI (DC 5321), however, will not be separately rated."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 362,
@@ -10472,16 +10599,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "formula",
-        "formula": "Rate using FEV-1, FEV-1/FVC ratio, or DLCO based on pulmonary function testing",
+        "type": "direct",
         "ratings": {
-          "10": "FEV-1 of 71-80% predicted, or DLCO of 71-80%",
-          "30": "FEV-1 of 56-70% predicted, or DLCO of 56-70%",
-          "60": "FEV-1 of 40-55% predicted, or DLCO of 40-55%",
-          "100": "FEV-1 less than 40% predicted, or DLCO less than 40%, or chronic respiratory failure"
-        }
+          "0": "Chronic hilar adenopathy or stable lung infiltrates without symptoms or physiologic impairment",
+          "30": "Pulmonary involvement with persistent symptoms requiring chronic low dose (maintenance) or intermittent corticosteroids",
+          "60": "Pulmonary involvement requiring systemic high dose (therapeutic) corticosteroids for control",
+          "100": "Cor pulmonale, or; cardiac involvement with congestive heart failure, or; progressive pulmonary disease with fever, night sweats, and weight loss despite treatment"
+        },
+        "ratedUnder": "Or rate active disease or residuals as chronic bronchitis (DC 6600) and extra-pulmonary involvement under specific body system involved"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 363,
@@ -10536,15 +10663,10 @@
           "0": "Asymptomatic but with documented sleep disorder breathing",
           "30": "Persistent day-time hypersomnolence",
           "50": "Requires use of breathing assistance device such as continuous airway pressure (CPAP) machine",
-          "100": "Chronic respiratory failure with carbon dioxide retention or cor pulmonale, or requires tracheostomy"
-        },
-        "notes": [
-          "Rating based on use of breathing assistance device required for obstructive, central, or mixed sleep apnea",
-          "CPAP/BiPAP use during sleep warrants 50% rating",
-          "Chronic respiratory failure indicates 100% rating"
-        ]
+          "100": "Chronic respiratory failure with carbon dioxide retention or cor pulmonale, or; requires tracheostomy"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 364,
