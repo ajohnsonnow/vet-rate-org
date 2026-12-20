@@ -58,6 +58,8 @@ A couple of seconds after you change something, the app saves a copy of your wor
 
 Deleting a claim doesn't remove it from copies made earlier. To remove it there too, delete the automatic copies. The copy from before your last import, and older copies left by earlier versions of the app, are not in this list; "Clear All Data" deletes them.
 
+Some private windows, and browsers built into other apps, don't let the app keep documents or safety copies. The Backup Manager says so when you open it. There, automatic copies, undo and importing a backup don't work: open the app in a normal window of your usual browser instead.
+
 ---
 
 ## Utilities Section

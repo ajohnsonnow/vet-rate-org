@@ -43,6 +43,28 @@ function openExisting(base) {
   });
 }
 
+function hasDatabases() {
+  try {
+    return Boolean(globalThis.indexedDB);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether the browser lets this page open a database. Some private windows and
+ * browsers built into other apps have none, or refuse.
+ */
+export async function canOpenDatabases() {
+  if (!hasDatabases()) return false;
+  try {
+    (await openExisting(PACKET_DB_NAME))?.close();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function getAll(store) {
   return new Promise((resolve, reject) => {
     const request = store.getAll();
@@ -64,7 +86,7 @@ export async function readBackupStores(ids) {
   const contents = Object.fromEntries(
     BACKUP_STORES.map((entry) => [entry.id, []]),
   );
-  if (typeof indexedDB === "undefined") return contents;
+  if (!hasDatabases()) return contents;
   for (const base of DATABASES) {
     const db = await openExisting(base);
     if (!db) continue;

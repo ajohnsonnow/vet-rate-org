@@ -155,3 +155,22 @@ describe("automatic copies in The Bunker", () => {
     expect(await section()).toHaveTextContent(/Clear All Data/);
   });
 });
+
+describe("a list of copies that cannot be read", () => {
+  it("does not say there are none when the list cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { indexedDB } = idb;
+    window.indexedDB = {
+      ...indexedDB,
+      open: (name, version) => {
+        if (name === "VetRateAutoBackup") throw new Error("no");
+        return indexedDB.open(name, version);
+      },
+    };
+    openBunker();
+    expect(
+      await within(await section()).findByText(/could not be read/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/There are no copies/)).toBeNull();
+  });
+});

@@ -39,6 +39,7 @@ import AtomicWipe, {
 } from "./AtomicWipe";
 import DbqBrowser from "./DbqBrowser";
 import { getCacheStats } from "../utils/dbqOfflineStorage";
+import { canOpenDatabases } from "../utils/backupStores";
 import { isRestoreRunning } from "../utils/restorePoint";
 
 // Handle export
@@ -642,6 +643,25 @@ function UtilitiesSection({
   );
 }
 
+function NoCopiesNotice() {
+  return (
+    <div
+      role="status"
+      className="rounded-lg border-2 border-amber-600 bg-amber-50 p-4 text-amber-900 dark:border-amber-500 dark:bg-amber-900/30 dark:text-amber-100"
+    >
+      <p className="font-semibold">
+        This browser does not let the app keep documents or safety copies.
+      </p>
+      <p className="mt-2 text-sm">
+        This happens in some private windows and in browsers built into other
+        apps. Nothing here can be undone, so importing a backup does not work
+        here. Open Vet-Rate in a normal window of your usual browser to import a
+        backup or to see your automatic copies.
+      </p>
+    </div>
+  );
+}
+
 function BunkerInfoBox() {
   return (
     <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 rounded">
@@ -774,6 +794,7 @@ function BunkerModalBody({
   onFileSelect,
   fileInputRef,
   setPendingImport,
+  canSaveCopies,
   restorePoint,
   showStats,
   setShowStats,
@@ -784,6 +805,7 @@ function BunkerModalBody({
     <div className="space-y-6 text-gray-700 dark:text-gray-300">
       <BackupStatus status={status} setStatus={setStatus} />
       <LastBackupLine />
+      {canSaveCopies === false && <NoCopiesNotice />}
 
       {/* Cloud Sync Section - "The Off-Site Bunker" */}
       <CloudSyncSection onOpenCloudSync={onOpenCloudSync} />
@@ -811,10 +833,12 @@ function BunkerModalBody({
         fileInputRef={fileInputRef}
       />
 
-      <AutomaticCopiesSection
-        setStatus={setStatus}
-        setPendingImport={setPendingImport}
-      />
+      {canSaveCopies && (
+        <AutomaticCopiesSection
+          setStatus={setStatus}
+          setPendingImport={setPendingImport}
+        />
+      )}
 
       {/* Utilities Section */}
       <UtilitiesSection
@@ -902,12 +926,23 @@ function BunkerDialogs({
   );
 }
 
-function useRestorePoint(status) {
+// null until the browser has answered
+function useCanSaveCopies() {
+  const [canSaveCopies, setCanSaveCopies] = useState(null);
+  useEffect(() => {
+    canOpenDatabases().then(setCanSaveCopies);
+  }, []);
+  return canSaveCopies;
+}
+
+function useRestorePoint(status, canSaveCopies) {
   const [restorePoint, setRestorePoint] = useState(null);
   // Not while one is running: reading the saved copy can take a while.
   useEffect(() => {
-    if (!isRestoreRunning()) getRestorePoint().then(setRestorePoint);
-  }, [status]);
+    if (canSaveCopies && !isRestoreRunning()) {
+      getRestorePoint().then(setRestorePoint);
+    }
+  }, [status, canSaveCopies]);
   return restorePoint;
 }
 
@@ -919,7 +954,8 @@ export default function BackupManager({ onClose, file = null }) {
   const [showDbqBrowser, setShowDbqBrowser] = useState(false);
   const [dbqCacheStats, setDbqCacheStats] = useState(null);
   const [pendingImport, setPendingImport] = useState(null); // parsed backup awaiting confirmation
-  const restorePoint = useRestorePoint(status);
+  const canSaveCopies = useCanSaveCopies();
+  const restorePoint = useRestorePoint(status, canSaveCopies);
   const [showConfirmRestore, setShowConfirmRestore] = useState(false);
 
   // Load DBQ cache stats on mount
@@ -964,6 +1000,7 @@ export default function BackupManager({ onClose, file = null }) {
           onFileSelect={onFileSelect}
           fileInputRef={fileInputRef}
           setPendingImport={setPendingImport}
+          canSaveCopies={canSaveCopies}
           restorePoint={restorePoint}
           showStats={showStats}
           setShowStats={setShowStats}

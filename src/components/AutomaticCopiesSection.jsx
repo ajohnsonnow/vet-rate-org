@@ -71,9 +71,13 @@ export default function AutomaticCopiesSection({
   setStatus,
   setPendingImport,
 }) {
-  const [copies, setCopies] = useState([]);
+  const [copies, setCopies] = useState(null); // null until read
+  const [isUnreadable, setIsUnreadable] = useState(false);
   useEffect(() => {
-    listAutomaticCopies().then(setCopies);
+    listAutomaticCopies().then(setCopies, (error) => {
+      console.error("Could not list the automatic copies:", error?.name);
+      setIsUnreadable(true);
+    });
   }, []);
 
   return (
@@ -92,9 +96,16 @@ export default function AutomaticCopiesSection({
         your documents. They are not encrypted, can hold things you have since
         deleted, and go away if the browser&apos;s site data is cleared.
       </p>
-      {copies.length === 0 ? (
+      {isUnreadable && (
+        <p className="mt-3 font-semibold">
+          The list of copies could not be read. Close other Vet-Rate tabs, then
+          open The Bunker again.
+        </p>
+      )}
+      {copies?.length === 0 && (
         <p className="mt-3 font-semibold">There are no copies right now.</p>
-      ) : (
+      )}
+      {copies?.length > 0 && (
         <>
           <ul className="mt-3 divide-y divide-gray-200 dark:divide-gray-700">
             {copies.map(({ id, timestamp }) => (

@@ -217,23 +217,22 @@ const saveBackupToIndexedDB = async (backup, stopped) => {
   });
 };
 
+// Snapshots have numbers for ids, which sort before the documents record, so a
+// list of snapshots never loads the documents.
+const readSnapshots = async () =>
+  settled(
+    (await openBackupStore("readonly")).getAll(
+      IDBKeyRange.upperBound(Infinity),
+    ),
+  );
+
 /**
  * Get all backups from IndexedDB
  * @returns {Promise<Array>} Array of backups
  */
 export const getAllBackups = async () => {
   try {
-    const db = await openBackupDB();
-    const transaction = db.transaction([CONFIG.BACKUP_STORE], "readonly");
-    const store = transaction.objectStore(CONFIG.BACKUP_STORE);
-
-    return new Promise((resolve, reject) => {
-      // Snapshots have numbers for ids, which sort before the documents
-      // record, so a list of snapshots never loads the documents.
-      const request = store.getAll(IDBKeyRange.upperBound(Infinity));
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error);
-    });
+    return await readSnapshots();
   } catch (error) {
     console.error("Error getting backups:", error);
     return [];
@@ -490,7 +489,7 @@ const missingDocuments = async () => {
 
 /** What The Bunker lists: every automatic copy still here, newest first. */
 export const listAutomaticCopies = async () =>
-  newestFirst(await getAllBackups()).map(({ id, timestamp }) => ({
+  newestFirst(await readSnapshots()).map(({ id, timestamp }) => ({
     id,
     timestamp,
   }));

@@ -26,6 +26,7 @@ import {
   parseJson,
 } from "./backupItems";
 import {
+  canOpenDatabases,
   checkStores,
   countDocumentsNotIn,
   packetSummary,
@@ -194,7 +195,9 @@ export const createFullBackup = async () => {
       "Your documents could not be read, so no backup was made. Close other Vet-Rate tabs and try again.",
     );
   }
-  const olderCopies = await readOlderCopies(backup.data);
+  const olderCopies = (await canOpenDatabases())
+    ? await readOlderCopies(backup.data)
+    : {};
   if (Object.keys(olderCopies).length > 0) backup.olderCopies = olderCopies;
   backup.metadata.documents = backup.stores.documents.length;
   return backup;
@@ -672,6 +675,10 @@ const notStarted = (message) => ({ success: false, message });
 
 const NOT_SAVED =
   "A restore point of your current data could not be saved, so nothing was changed. Download a backup of your current data first, free up some space, then try again.";
+const NO_DATABASE =
+  "This browser does not let the app save a copy of your current data, so nothing was changed. This happens in some private windows and in browsers built into other apps. Open Vet-Rate in a normal window of your usual browser and import the backup there.";
+const whyNotSaved = async () =>
+  (await canOpenDatabases()) ? NOT_SAVED : NO_DATABASE;
 const KEPT_CHANGING =
   "Your data kept changing while it was being saved, so nothing was changed. Close other Vet-Rate tabs and try again.";
 const EARLIER_UNFINISHED =
@@ -696,7 +703,7 @@ async function makeRestorePoint() {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const before = await readWholeDevice();
     const slot = await saveRestorePoint(before);
-    if (!slot) return { message: NOT_SAVED };
+    if (!slot) return { message: await whyNotSaved() };
     const now = await readBackupStores(["document_index", "knowledge_base"]);
     if (versions(now) === versions(before.stores)) {
       await markUnfinished(slot);
@@ -774,7 +781,7 @@ async function restore(backup, options) {
     point = await makeRestorePoint();
   } catch (error) {
     console.error("Restore did not start:", error?.name);
-    return notStarted(NOT_SAVED);
+    return notStarted(await whyNotSaved());
   }
   if (point.message) return notStarted(point.message);
 
