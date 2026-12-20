@@ -19,8 +19,16 @@ import {
   listBackupsFromGoogleDrive,
   restoreBackupFromGoogleDrive,
   deleteBackupFromGoogleDrive,
+  passphraseProblem,
 } from "../utils/cloudSync";
-import { exportAllData, importAllData } from "../utils/storage";
+import {
+  createFullBackup,
+  normalizeBackup,
+  validateBackup,
+} from "../utils/dataBackup";
+import { markBackupCreated } from "../utils/dataPersistence";
+import { NewPassphraseFields, PassphraseRestoreModal } from "./CloudPassphrase";
+import { BackupStatus, RestoreBackupDialog } from "./RestoreBackupDialog";
 
 const CloudSyncHeader = ({ onClose }) => (
   <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
@@ -65,8 +73,8 @@ const CloudSyncExplainer = () => (
           <li className="flex items-start gap-2">
             <span className="text-green-400">✓</span>
             <span>
-              Backups are encrypted and saved to <strong>YOUR</strong> Google
-              Drive
+              Backups are locked with a passphrase you choose, then saved to{" "}
+              <strong>YOUR</strong> Google Drive
             </span>
           </li>
           <li className="flex items-start gap-2">
@@ -78,7 +86,10 @@ const CloudSyncExplainer = () => (
           </li>
           <li className="flex items-start gap-2">
             <span className="text-green-400">✓</span>
-            <span>If your computer dies, your claim data is safe</span>
+            <span>
+              If your computer dies, you can restore on another one with that
+              passphrase
+            </span>
           </li>
         </ul>
       </div>
@@ -88,9 +99,9 @@ const CloudSyncExplainer = () => (
 
 const NotInitializedWarning = ({ status, error }) => (
   <div className="bg-red-500/10 border border-red-400/30 rounded-lg p-6 mb-6">
-    <h3 className="text-red-300 font-bold mb-2">⚠️ Google API Not Loaded</h3>
+    <h3 className="text-red-300 font-bold mb-2">⚠️ Google Drive Not Ready</h3>
     <p className="text-gray-300 text-sm mb-2">
-      {status || "Waiting for Google API to load..."}
+      {status || "Google Drive did not start."}
     </p>
     {error && <p className="text-red-400 text-sm mb-2">Error: {error}</p>}
     <p className="text-gray-400 text-xs mt-3">
@@ -100,7 +111,7 @@ const NotInitializedWarning = ({ status, error }) => (
   </div>
 );
 
-const SignInSection = ({ onSignIn, isLoading }) => (
+const SignInSection = ({ onSignIn, isLoading, error }) => (
   <div className="text-center py-8">
     <div className="text-6xl mb-4">🔐</div>
     <h3 className="text-2xl font-bold text-white mb-3">
@@ -109,6 +120,11 @@ const SignInSection = ({ onSignIn, isLoading }) => (
     <p className="text-gray-300 mb-6">
       Sign in with Google to start backing up your claim data securely.
     </p>
+    {error && (
+      <p role="alert" className="text-red-300 text-sm mb-4">
+        ⚠️ {error}
+      </p>
+    )}
     <button
       onClick={onSignIn}
       disabled={isLoading}
@@ -182,7 +198,7 @@ const BackupListItem = ({
       </div>
       <div className="flex gap-2">
         <button
-          onClick={() => onRestore(backup.id, backup.name)}
+          onClick={() => onRestore(backup)}
           disabled={isLoading}
           className="px-3 py-1 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-600 text-white text-xs rounded transition-colors"
         >
@@ -248,6 +264,8 @@ const BackupList = ({
 const SignedInPanel = ({
   userInfo,
   onSignOut,
+  newPassphrase,
+  restoreStatus,
   onCreateBackup,
   isLoading,
   status,
@@ -262,6 +280,10 @@ const SignedInPanel = ({
   <div className="space-y-6">
     {userInfo && <UserInfoCard userInfo={userInfo} onSignOut={onSignOut} />}
 
+    <div className="dark bg-gray-800 border border-gray-700 rounded-lg p-4">
+      <NewPassphraseFields {...newPassphrase} />
+    </div>
+
     <ToolCardButton
       className="w-full"
       type="button"
@@ -273,16 +295,24 @@ const SignedInPanel = ({
     </ToolCardButton>
 
     {status && (
-      <div className="bg-blue-500/10 border border-blue-400/30 rounded-lg p-3">
+      <div
+        role="status"
+        className="bg-blue-500/10 border border-blue-400/30 rounded-lg p-3"
+      >
         <p className="text-blue-300 text-sm">{status}</p>
       </div>
     )}
 
     {error && (
-      <div className="bg-red-500/10 border border-red-400/30 rounded-lg p-3">
+      <div
+        role="alert"
+        className="bg-red-500/10 border border-red-400/30 rounded-lg p-3"
+      >
         <p className="text-red-300 text-sm">⚠️ {error}</p>
       </div>
     )}
+
+    <BackupStatus status={restoreStatus} />
 
     <BackupList
       backups={backups}
@@ -304,77 +334,12 @@ const formatFileSize = (bytes) => {
 
 const formatDate = (isoString) => new Date(isoString).toLocaleString();
 
-// Mutating backup actions (create/restore/delete), split out of
-// useCloudSync purely to keep that hook under the line-count limit.
-const useBackupActions = ({
-  setIsLoading,
-  setError,
-  setStatus,
-  loadBackups,
-}) => {
-  const handleCreateBackup = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      setStatus("Creating backup...");
+const KEYSTORE_LOCKED_HELP =
+  "This older backup also needs the key kept on this device, and that key is locked. Unlock it in Multi-Cloud Backup, then try again.";
 
-      // Export all app data
-      const appData = await exportAllData();
-
-      // Save to Google Drive
-      const result = await saveBackupToGoogleDrive(appData);
-
-      setStatus(
-        result.weakKey
-          ? `✅ Backup saved: ${result.fileName} - ⚠️ protected by an email-derived key (not a secret passphrase). Anyone who knows your email and obtains the file could decrypt it. Set a passphrase for stronger encryption.`
-          : `✅ Backup saved: ${result.fileName}`,
-      );
-
-      // Refresh backup list
-      await loadBackups();
-    } catch (err) {
-      setError("Failed to create backup: " + err.message);
-      setStatus("");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRestoreBackup = async (fileId, fileName) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to restore from backup?\n\n` +
-        `"${fileName}"\n\n` +
-        `This will OVERWRITE your current data. This action cannot be undone.`,
-    );
-
-    if (!confirmed) return;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-      setStatus("Restoring backup...");
-
-      // Download and decrypt from Google Drive
-      const restoredData = await restoreBackupFromGoogleDrive(fileId);
-
-      // Import into app
-      await importAllData(restoredData);
-
-      setStatus("✅ Backup restored successfully! Refreshing page...");
-
-      // Reload page to reflect changes
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-    } catch (err) {
-      setError("Failed to restore backup: " + err.message);
-      setStatus("");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDeleteBackup = async (fileId, fileName) => {
+const createDeleteHandler =
+  ({ setIsLoading, setError, setStatus, loadBackups }) =>
+  async (fileId, fileName) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete this backup?\n\n"${fileName}"\n\nThis cannot be undone.`,
     );
@@ -393,10 +358,114 @@ const useBackupActions = ({
     }
   };
 
-  return { handleCreateBackup, handleRestoreBackup, handleDeleteBackup };
+// Download and open a backup, then hand it to the restore dialog.
+const useOpenBackup = ({ setIsLoading, setError, setStatus }) => {
+  const [lockedBackup, setLockedBackup] = useState(null);
+  const [pendingImport, setPendingImport] = useState(null);
+
+  const handleRestoreBackup = async (backup, restorePassphrase = null) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      setStatus("Downloading and opening the backup...");
+      const data = await restoreBackupFromGoogleDrive(
+        backup.id,
+        restorePassphrase,
+      );
+      const validation = validateBackup(data);
+      if (!validation.success) throw new Error(validation.message);
+      setPendingImport(normalizeBackup(data));
+    } catch (err) {
+      if (err.message === "PASSPHRASE_REQUIRED") {
+        setLockedBackup(backup);
+      } else {
+        setError(
+          "Failed to open backup: " +
+            (err.message === "KEYSTORE_LOCKED"
+              ? KEYSTORE_LOCKED_HELP
+              : err.message),
+        );
+      }
+    } finally {
+      setStatus("");
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    lockedBackup,
+    setLockedBackup,
+    pendingImport,
+    setPendingImport,
+    handleRestoreBackup,
+  };
 };
 
-// Initializes the Google Drive client on mount, retrying while gapi loads.
+// Mutating backup actions (create/open/delete), split out of useCloudSync
+// purely to keep that hook under the line-count limit.
+const useBackupActions = ({
+  setIsLoading,
+  setError,
+  setStatus,
+  loadBackups,
+}) => {
+  const [passphrase, setPassphrase] = useState("");
+  const [confirmPassphrase, setConfirmPassphrase] = useState("");
+
+  const handleCreateBackup = async () => {
+    const problem = passphraseProblem(passphrase, confirmPassphrase);
+    if (problem) {
+      setStatus("");
+      setError(problem);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+      setStatus("Encrypting, uploading and checking the backup...");
+      const { fileName } = await saveBackupToGoogleDrive(
+        await createFullBackup(),
+        passphrase,
+      );
+      markBackupCreated();
+      setPassphrase("");
+      setConfirmPassphrase("");
+      await loadBackups();
+      setStatus(
+        `✅ Backup saved, and the copy in Google Drive was checked: ${fileName}`,
+      );
+    } catch (err) {
+      setError("Failed to create backup: " + err.message);
+      setStatus("");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const restore = useOpenBackup({ setIsLoading, setError, setStatus });
+
+  const handleDeleteBackup = createDeleteHandler({
+    setIsLoading,
+    setError,
+    setStatus,
+    loadBackups,
+  });
+
+  return {
+    newPassphrase: {
+      passphrase,
+      setPassphrase,
+      confirmPassphrase,
+      setConfirmPassphrase,
+    },
+    ...restore,
+    handleCreateBackup,
+    handleDeleteBackup,
+  };
+};
+
+// Loads Google's scripts and starts the Drive client when the screen opens.
 // Split out of useCloudSync purely to keep that hook under the line-count
 // limit.
 const useGoogleDriveInit = ({
@@ -404,70 +473,42 @@ const useGoogleDriveInit = ({
   setIsSignedIn,
   setStatus,
   setError,
+  loadBackups,
 }) => {
   useEffect(() => {
-    let retryCount = 0;
-    const maxRetries = 10;
-
     const initializeDrive = async () => {
       try {
         setStatus("Initializing Google Drive...");
         await initializeGoogleDrive();
         setIsInitialized(true);
-        setIsSignedIn(isSignedInToGoogleDrive());
         setStatus("");
+        if (isSignedInToGoogleDrive()) {
+          setIsSignedIn(true);
+          await loadBackups();
+        }
       } catch (err) {
+        setStatus("");
         setError("Failed to initialize Google Drive: " + err.message);
         console.error(err);
       }
     };
 
-    const tryInitialize = async () => {
-      // Wait for gapi to be available
-      if (window.gapi === undefined) {
-        if (retryCount < maxRetries) {
-          retryCount++;
-          setStatus(`Waiting for Google API... (${retryCount}/${maxRetries})`);
-          setTimeout(tryInitialize, 500);
-          return;
-        } else {
-          setError("Google API failed to load. Please refresh the page.");
-          return;
-        }
-      }
-
-      await initializeDrive();
-    };
-
-    tryInitialize();
+    initializeDrive();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 };
 
-// Owns all Google Drive connection + backup state so CloudSyncManager
-// itself stays a thin render layer.
-const useCloudSync = () => {
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [isSignedIn, setIsSignedIn] = useState(false);
+// Sign in and out, split out of useCloudSync purely to keep that hook under
+// the line-count limit.
+const useDriveSession = ({
+  setIsSignedIn,
+  setBackups,
+  setIsLoading,
+  setError,
+  setStatus,
+  loadBackups,
+}) => {
   const [userInfo, setUserInfo] = useState(null);
-  const [backups, setBackups] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState(null);
-
-  useGoogleDriveInit({ setIsInitialized, setIsSignedIn, setStatus, setError });
-
-  const loadBackups = async () => {
-    try {
-      setIsLoading(true);
-      const files = await listBackupsFromGoogleDrive();
-      setBackups(files);
-    } catch (err) {
-      setError("Failed to load backups: " + err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleSignIn = async () => {
     try {
@@ -499,82 +540,153 @@ const useCloudSync = () => {
     }
   };
 
-  const { handleCreateBackup, handleRestoreBackup, handleDeleteBackup } =
-    useBackupActions({ setIsLoading, setError, setStatus, loadBackups });
+  return { userInfo, handleSignIn, handleSignOut };
+};
+
+// Owns all Google Drive connection + backup state so CloudSyncManager
+// itself stays a thin render layer.
+const useCloudSync = () => {
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [backups, setBackups] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState(null);
+
+  const loadBackups = async () => {
+    try {
+      setIsLoading(true);
+      const files = await listBackupsFromGoogleDrive();
+      setBackups(files);
+    } catch (err) {
+      setError("Failed to load backups: " + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useGoogleDriveInit({
+    setIsInitialized,
+    setIsSignedIn,
+    setStatus,
+    setError,
+    loadBackups,
+  });
+
+  const session = useDriveSession({
+    setIsSignedIn,
+    setBackups,
+    setIsLoading,
+    setError,
+    setStatus,
+    loadBackups,
+  });
+
+  const backupActions = useBackupActions({
+    setIsLoading,
+    setError,
+    setStatus,
+    loadBackups,
+  });
 
   return {
     isInitialized,
     isSignedIn,
-    userInfo,
     backups,
     isLoading,
     status,
     error,
     loadBackups,
-    handleSignIn,
-    handleSignOut,
-    handleCreateBackup,
-    handleRestoreBackup,
-    handleDeleteBackup,
+    ...session,
+    ...backupActions,
   };
 };
 
-const CloudSyncManager = ({ onClose }) => {
-  const {
-    isInitialized,
-    isSignedIn,
-    userInfo,
-    backups,
-    isLoading,
-    status,
-    error,
-    loadBackups,
-    handleSignIn,
-    handleSignOut,
-    handleCreateBackup,
-    handleRestoreBackup,
-    handleDeleteBackup,
-  } = useCloudSync();
+const CloudRestoreSteps = ({ sync, setRestoreStatus }) => {
+  const [restorePassphrase, setRestorePassphrase] = useState("");
+  const [importMode, setImportMode] = useState("merge");
+
+  const closePassphrase = () => {
+    sync.setLockedBackup(null);
+    setRestorePassphrase("");
+  };
 
   return (
-    <ResponsiveModal
-      isOpen
-      onClose={onClose}
-      size="xl"
-      zIndex={70}
-      labelledBy="cloud-sync-title"
-      className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-green-500/30"
-      header={<CloudSyncHeader onClose={onClose} />}
-    >
-      <div className="-mx-4 -my-4 p-6">
-        <CloudSyncExplainer />
+    <>
+      <PassphraseRestoreModal
+        isOpen={sync.lockedBackup !== null}
+        restorePassphrase={restorePassphrase}
+        setRestorePassphrase={setRestorePassphrase}
+        onCancel={closePassphrase}
+        onSubmit={() => {
+          closePassphrase();
+          sync.handleRestoreBackup(sync.lockedBackup, restorePassphrase);
+        }}
+      />
+      <RestoreBackupDialog
+        pendingImport={sync.pendingImport}
+        setPendingImport={sync.setPendingImport}
+        importMode={importMode}
+        setImportMode={setImportMode}
+        setStatus={setRestoreStatus}
+      />
+    </>
+  );
+};
 
-        {!isInitialized && (
-          <NotInitializedWarning status={status} error={error} />
-        )}
+const CloudSyncManager = ({ onClose }) => {
+  const sync = useCloudSync();
+  const [restoreStatus, setRestoreStatus] = useState(null);
+  const { isInitialized, isSignedIn, isLoading, status, error } = sync;
 
-        {isInitialized && !isSignedIn && (
-          <SignInSection onSignIn={handleSignIn} isLoading={isLoading} />
-        )}
+  return (
+    <>
+      <ResponsiveModal
+        isOpen
+        onClose={onClose}
+        size="xl"
+        zIndex={70}
+        labelledBy="cloud-sync-title"
+        className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-green-500/30"
+        header={<CloudSyncHeader onClose={onClose} />}
+      >
+        <div className="-mx-4 -my-4 p-6">
+          <CloudSyncExplainer />
 
-        {isSignedIn && (
-          <SignedInPanel
-            userInfo={userInfo}
-            onSignOut={handleSignOut}
-            onCreateBackup={handleCreateBackup}
-            isLoading={isLoading}
-            status={status}
-            error={error}
-            backups={backups}
-            onRefresh={loadBackups}
-            onRestore={handleRestoreBackup}
-            onDelete={handleDeleteBackup}
-            formatDate={formatDate}
-            formatFileSize={formatFileSize}
-          />
-        )}
-      </div>
-    </ResponsiveModal>
+          {!isInitialized && (
+            <NotInitializedWarning status={status} error={error} />
+          )}
+
+          {isInitialized && !isSignedIn && (
+            <SignInSection
+              onSignIn={sync.handleSignIn}
+              isLoading={isLoading}
+              error={error}
+            />
+          )}
+
+          {isSignedIn && (
+            <SignedInPanel
+              userInfo={sync.userInfo}
+              onSignOut={sync.handleSignOut}
+              newPassphrase={sync.newPassphrase}
+              restoreStatus={restoreStatus}
+              onCreateBackup={sync.handleCreateBackup}
+              isLoading={isLoading}
+              status={status}
+              error={error}
+              backups={sync.backups}
+              onRefresh={sync.loadBackups}
+              onRestore={sync.handleRestoreBackup}
+              onDelete={sync.handleDeleteBackup}
+              formatDate={formatDate}
+              formatFileSize={formatFileSize}
+            />
+          )}
+        </div>
+      </ResponsiveModal>
+      <CloudRestoreSteps sync={sync} setRestoreStatus={setRestoreStatus} />
+    </>
   );
 };
 

@@ -284,6 +284,37 @@ const exchangeDropboxCode = async (code) => {
   return { connected: true, user: connectionState.dropbox.user };
 };
 
+async function checkStoredCopy(download, sent) {
+  let stored;
+  try {
+    stored = await (await download()).text();
+  } catch {
+    throw new Error(
+      "The backup was sent, but it could not be read back to check it. Do not rely on it.",
+    );
+  }
+  if (stored !== sent) {
+    throw new Error(
+      "The backup was sent, but the stored copy does not match it. Do not rely on it; try again.",
+    );
+  }
+}
+
+async function downloadFromDropbox(path) {
+  const response = await fetch(
+    "https://content.dropboxapi.com/2/files/download",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${connectionState.dropbox.token}`,
+        "Dropbox-API-Arg": JSON.stringify({ path }),
+      },
+    },
+  );
+  if (!response.ok) throw new Error("Download failed");
+  return response;
+}
+
 /**
  * Save backup to Dropbox
  */
@@ -314,6 +345,7 @@ export const saveToDropbox = async (data, filename, passphrase = null) => {
   }
 
   // Upload to Dropbox
+  const body = JSON.stringify(encryptedPackage);
   const response = await fetch(
     "https://content.dropboxapi.com/2/files/upload",
     {
@@ -327,7 +359,7 @@ export const saveToDropbox = async (data, filename, passphrase = null) => {
           autorename: true,
         }),
       },
-      body: JSON.stringify(encryptedPackage),
+      body,
     },
   );
 
@@ -336,7 +368,9 @@ export const saveToDropbox = async (data, filename, passphrase = null) => {
     throw new Error(error.error_summary || "Upload failed");
   }
 
-  return await response.json();
+  const result = await response.json();
+  await checkStoredCopy(() => downloadFromDropbox(result.path_display), body);
+  return result;
 };
 
 /**
@@ -389,21 +423,7 @@ export const restoreFromDropbox = async (filePath, passphraseOrKey = null) => {
     throw new Error("Not connected to Dropbox");
   }
 
-  const response = await fetch(
-    "https://content.dropboxapi.com/2/files/download",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${state.token}`,
-        "Dropbox-API-Arg": JSON.stringify({ path: filePath }),
-      },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("Download failed");
-  }
-
+  const response = await downloadFromDropbox(filePath);
   const encryptedPackage = await response.json();
 
   // Check if it's encrypted
@@ -598,6 +618,17 @@ const exchangeOneDriveCode = async (code) => {
   return { connected: true, user: connectionState.onedrive.user };
 };
 
+async function downloadFromOneDrive(fileId) {
+  const response = await fetch(
+    `https://graph.microsoft.com/v1.0/me/drive/items/${fileId}/content`,
+    {
+      headers: { Authorization: `Bearer ${connectionState.onedrive.token}` },
+    },
+  );
+  if (!response.ok) throw new Error("Download failed");
+  return response;
+}
+
 /**
  * Save backup to OneDrive (AppFolder)
  */
@@ -630,6 +661,7 @@ export const saveToOneDrive = async (data, filename, passphrase = null) => {
   const folderPath = PROVIDERS.ONEDRIVE.folderName;
 
   // Upload to OneDrive special approot folder
+  const body = JSON.stringify(encryptedPackage);
   const response = await fetch(
     `https://graph.microsoft.com/v1.0/me/drive/special/approot:/${folderPath}/${filename}:/content`,
     {
@@ -638,7 +670,7 @@ export const saveToOneDrive = async (data, filename, passphrase = null) => {
         Authorization: `Bearer ${state.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(encryptedPackage),
+      body,
     },
   );
 
@@ -647,7 +679,9 @@ export const saveToOneDrive = async (data, filename, passphrase = null) => {
     throw new Error(error.error?.message || "Upload failed");
   }
 
-  return await response.json();
+  const result = await response.json();
+  await checkStoredCopy(() => downloadFromOneDrive(result.id), body);
+  return result;
 };
 
 /**
@@ -693,17 +727,7 @@ export const restoreFromOneDrive = async (fileId, passphraseOrKey = null) => {
     throw new Error("Not connected to OneDrive");
   }
 
-  const response = await fetch(
-    `https://graph.microsoft.com/v1.0/me/drive/items/${fileId}/content`,
-    {
-      headers: { Authorization: `Bearer ${state.token}` },
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("Download failed");
-  }
-
+  const response = await downloadFromOneDrive(fileId);
   const encryptedPackage = await response.json();
 
   if (isEncryptedBackup(encryptedPackage)) {
