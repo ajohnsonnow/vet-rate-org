@@ -172,3 +172,113 @@ for (const under of UNDER) {
     }
   });
 }
+
+// A shortcut does nothing while a dialog painted above (or level with) the one
+// it would open is up. Quick search and the bug reporter are painted at layer
+// 100: the crisis page (9999), another high dialog, the bug reporter itself and
+// the tour (100001) all block them.
+type Blocker = "crisis page" | "helper dialog" | "bug reporter" | "tour";
+const BLOCKERS: Blocker[] = [
+  "crisis page",
+  "helper dialog",
+  "bug reporter",
+  "tour",
+];
+
+async function reachTour(page: Page): Promise<void> {
+  await page.goto("/");
+  await dialog(page, "splash-title").waitFor({ timeout: 20_000 });
+  await dialog(page, "splash-title")
+    .getByRole("button", { name: /Enter Vet-Rate/ })
+    .click();
+  await dialog(page, "tos-title").waitFor();
+  const accept = dialog(page, "tos-title").getByRole("button", {
+    name: /I Understand/,
+  });
+  await expect(accept).toBeEnabled({ timeout: 15_000 });
+  await accept.click();
+  await dialog(page, "affiliation-prompt-title").waitFor();
+  await dialog(page, "affiliation-prompt-title")
+    .getByRole("button", { name: /Skip/ })
+    .click();
+  await dialog(page, "affiliation-prompt-title").waitFor({ state: "detached" });
+  await dialog(page, "whats-new-title")
+    .getByRole("button", { name: /^Close/ })
+    .click();
+  await page.locator(".driver-popover").waitFor({ timeout: 20_000 });
+}
+
+async function openBlocker(page: Page, blocker: Blocker): Promise<void> {
+  if (blocker === "tour") return reachTour(page);
+  await page.addInitScript((version) => {
+    localStorage.setItem("vet-rate-tos-accepted", "true");
+    localStorage.setItem("vetrate-tour-completed", "true");
+    localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+    localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+    localStorage.setItem("vet_rate_last_seen_version", version);
+  }, APP_VERSION);
+  await page.goto("/");
+  await page.locator("#main-content").waitFor({ state: "attached" });
+  await page.waitForTimeout(1500);
+  if (blocker === "crisis page") {
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("vetrate:crisis", { detail: { severity: "high" } }),
+      ),
+    );
+    await page.locator('[role="alertdialog"]').waitFor();
+  } else if (blocker === "bug reporter") {
+    await page.keyboard.press("Control+Shift+B");
+    await dialog(page, "bug-squasher-title").waitFor();
+  } else {
+    await page
+      .getByRole("button", { name: /Helping Caregiver/ })
+      .first()
+      .click();
+    await page.locator('[role="dialog"][aria-labelledby]').first().waitFor();
+  }
+  await page.waitForTimeout(500);
+}
+
+test.describe("global shortcuts under a higher dialog", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  for (const blocker of BLOCKERS) {
+    for (const keys of ["Control+k", "Control+Shift+B"]) {
+      test(`${keys} does nothing over the ${blocker}`, async ({ page }) => {
+        await openBlocker(page, blocker);
+        const before = await markTopDialog(page);
+        const focusBefore = await page.evaluate(
+          () => document.activeElement?.outerHTML.slice(0, 80) ?? "",
+        );
+
+        await page.keyboard.press(keys);
+        await page.waitForTimeout(700);
+
+        expect(await markTopDialog(page), "dialogs open").toBe(before);
+        await expect(page.getByLabel("Quick search")).toHaveCount(0);
+        if (blocker !== "bug reporter") {
+          await expect(dialog(page, "bug-squasher-title")).toHaveCount(0);
+        }
+        expect(
+          await page.evaluate(
+            () => document.activeElement?.outerHTML.slice(0, 80) ?? "",
+          ),
+          "focus did not move",
+        ).toBe(focusBefore);
+        if (blocker !== "tour") {
+          expect(await focusPlace(page), "focus place").toMatch(/top|body/);
+        }
+      });
+    }
+  }
+
+  test("Escape closes only the dialog painted on top", async ({ page }) => {
+    await openBlocker(page, "helper dialog");
+    await page.keyboard.press("Control+Shift+B");
+    await page.waitForTimeout(500);
+    const before = await markTopDialog(page);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => markTopDialog(page)).toBe(before - 1);
+  });
+});

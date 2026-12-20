@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { useRef, useState } from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { useFocusTrap } from "./useFocusTrap";
+import { useFocusTrap, isShortcutBlocked } from "./useFocusTrap";
 
 function Harness({ onEscape }) {
   const [open, setOpen] = useState(false);
@@ -486,5 +486,105 @@ describe("useFocusTrap reachSelector", () => {
   it("a dialog opened while the tour's popover is still up still takes focus", () => {
     render(<UnderTourHarness />);
     expect(document.activeElement).toBe(screen.getByTestId("crisis-call"));
+  });
+});
+
+describe("useFocusTrap: dialogs with the same paint order", () => {
+  function Dialog({ testId, children, onEscape }) {
+    const ref = useRef(null);
+    useFocusTrap(ref, { active: true, onEscape });
+    return (
+      <div ref={ref} role="dialog" data-testid={testId}>
+        {children}
+      </div>
+    );
+  }
+
+  it("leaves focus in the dialog mounted last when the content under it changes", async () => {
+    const both = (extra) => (
+      <>
+        <Dialog testId="outer">
+          <button>outer close</button>
+          {extra && <p>The list has loaded.</p>}
+        </Dialog>
+        <Dialog testId="inner">
+          <button data-testid="inner-button">inner</button>
+        </Dialog>
+      </>
+    );
+    const { rerender } = render(both(false));
+    expect(screen.getByTestId("inner-button")).toHaveFocus();
+    rerender(both(true));
+    await Promise.resolve();
+    expect(screen.getByTestId("inner-button")).toHaveFocus();
+  });
+
+  it("Escape closes only the dialog painted on top, not the one mounted last", () => {
+    const closeLower = vi.fn();
+    const closeUpper = vi.fn();
+    render(
+      <>
+        <div style={{ zIndex: 80 }}>
+          <Dialog testId="upper" onEscape={closeUpper}>
+            <button>upper</button>
+          </Dialog>
+        </div>
+        <div style={{ zIndex: 60 }}>
+          <Dialog testId="lower" onEscape={closeLower}>
+            <button>lower</button>
+          </Dialog>
+        </div>
+      </>,
+    );
+    fireEvent.keyDown(document.activeElement, { key: "Escape" });
+    expect(closeUpper).toHaveBeenCalledTimes(1);
+    expect(closeLower).not.toHaveBeenCalled();
+  });
+});
+
+describe("isShortcutBlocked", () => {
+  const dialogAt = (z, extra = {}) => {
+    const el = document.createElement("div");
+    el.setAttribute("role", "dialog");
+    el.style.zIndex = String(z);
+    el.style.position = "fixed";
+    Object.entries(extra).forEach(([k, v]) => el.setAttribute(k, v));
+    document.body.appendChild(el);
+    return el;
+  };
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("is free when nothing is open", () => {
+    expect(isShortcutBlocked(100)).toBe(false);
+  });
+
+  it("is free while only a dialog painted below is open", () => {
+    dialogAt(50);
+    dialogAt(80);
+    expect(isShortcutBlocked(100)).toBe(false);
+  });
+
+  it("is blocked by a dialog painted above or level with it", () => {
+    dialogAt(9999);
+    expect(isShortcutBlocked(100)).toBe(true);
+    document.body.innerHTML = "";
+    dialogAt(100);
+    expect(isShortcutBlocked(100)).toBe(true);
+  });
+
+  it("is blocked by the tour's popover and the crisis page", () => {
+    const popover = dialogAt(100001);
+    popover.className = "driver-popover";
+    expect(isShortcutBlocked(100)).toBe(true);
+    popover.remove();
+    dialogAt(9999, { role: "alertdialog" });
+    expect(isShortcutBlocked(100)).toBe(true);
+  });
+
+  it("ignores a dialog that is not shown", () => {
+    dialogAt(9999).style.display = "none";
+    expect(isShortcutBlocked(100)).toBe(false);
   });
 });

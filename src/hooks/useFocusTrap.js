@@ -78,7 +78,7 @@ function watchForFocusableContent(node, reachSelector) {
     // Focus the user moved to a reachable control (Quick Exit) stays there,
     // and a dialog painted over this one is not pulled under by it.
     if (reachSelector && document.activeElement?.matches(reachSelector)) return;
-    if (hasDialogAbove(node)) return;
+    if (hasDialogAbove(node) || hasLaterTrapAtOrAbove(node)) return;
     const items = getFocusables(node);
     if (items.length > 0) {
       items[0].focus();
@@ -159,9 +159,16 @@ const DIALOG_CONTAINER_SELECTOR = '[role="dialog"], [aria-modal="true"]';
 // of per-node — see the document-level listener below.
 const escapeTrapStack = [];
 
+// Escape belongs to the dialog painted on top: the highest layer, the one
+// mounted last on a tie. Mount order alone is wrong when a dialog opened later
+// is painted underneath.
 function handleTopmostEscape(e) {
   if (e.key !== "Escape") return;
-  escapeTrapStack.at(-1)?.onEscapeRef.current?.(e);
+  const top = escapeTrapStack.reduce(
+    (best, t) => (best && layerOf(t.node) < layerOf(best.node) ? best : t),
+    null,
+  );
+  top?.onEscapeRef.current?.(e);
 }
 
 // Dialogs of any kind can stack (a first-run dialog with the quick search, a
@@ -210,6 +217,29 @@ function hasDialogAbove(node) {
       isRendered(el, document.body) &&
       layerOf(el) > own,
   );
+}
+
+// Two dialogs with the same paint order: the one mounted last is the one in
+// use, so the other leaves focus alone.
+function hasLaterTrapAtOrAbove(node) {
+  const index = escapeTrapStack.findIndex((t) => t.node === node);
+  if (index === -1) return false;
+  const own = layerOf(node);
+  return escapeTrapStack.slice(index + 1).some((t) => layerOf(t.node) >= own);
+}
+
+// A global shortcut (quick search, the bug reporter) does nothing while a
+// dialog that would be painted above or level with the one it opens is up: a
+// dialog, the crisis page or the tour. It would open beneath them and take
+// focus there. Quick search and the bug reporter are both painted at
+// SHORTCUT_DIALOG_LAYER (z-[100] in GlobalCommandSearch, zIndex 100 in
+// BugSquasher).
+export const SHORTCUT_DIALOG_LAYER = 100;
+
+export function isShortcutBlocked(layer = SHORTCUT_DIALOG_LAYER) {
+  return Array.from(
+    document.querySelectorAll(`${ANY_DIALOG}, .driver-popover`),
+  ).some((el) => isRendered(el, document.body) && layerOf(el) >= layer);
 }
 
 function pushEscapeTrap(entry) {
