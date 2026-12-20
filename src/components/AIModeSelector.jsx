@@ -142,7 +142,7 @@ function AIStatusBadgeContent({ status, fullSearchOn }) {
           aria-label={
             fullSearchOn
               ? "Curated DKB (8K entries) plus VA's full source library, which you turned on in Settings."
-              : "Web-optimized DKB (8K entries) - the same set every AI mode currently uses. A larger 130K+ corpus downloads to your device for future use, but doesn't expand AI answers unless you turn on \"Search VA's full source library\" in Settings."
+              : "Web-optimized DKB (8K entries) - the same set every AI mode currently uses. A larger 130K+ corpus downloads to your device for future use, but doesn't expand AI answers unless you turn on the full source library switch in the Accessibility settings."
           }
         >
           {fullSearchOn ? "💎 DKB+" : "💎 DKB*"}

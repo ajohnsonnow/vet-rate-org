@@ -91,7 +91,7 @@ describe("KnowledgeBaseStatus with the switch off", () => {
 
     const text = document.body.textContent;
     expect(text).not.toContain("EXPANDED");
-    expect(text).not.toMatch(/Answers also draw passages/);
+    expect(text).not.toMatch(/Answers can also draw passages/);
     expect(text).not.toMatch(/General Counsel/);
     expect(text).toMatch(/Search VA's full source library/);
   });
@@ -118,7 +118,7 @@ describe("KnowledgeBaseStatus with the switch on", () => {
     const text = document.body.textContent.replace(/\s+/g, " ");
     expect(text).toContain("EXPANDED DKB");
     expect(text).toMatch(
-      /Answers also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions/,
+      /Answers can also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions/,
     );
     expect(text).toMatch(/General Counsel precedent opinion/);
     expect(text).toMatch(
@@ -172,7 +172,7 @@ describe("KnowledgeBaseStatus with the switch on", () => {
 
     const text = document.body.textContent;
     expect(text).not.toContain("EXPANDED");
-    expect(text).not.toMatch(/Answers also draw passages/);
+    expect(text).not.toMatch(/Answers can also draw passages/);
     expect(text).toMatch(/DKB: 1/);
   });
 });

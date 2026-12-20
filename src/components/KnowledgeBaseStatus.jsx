@@ -609,24 +609,27 @@ function useKnowledgeBaseStatus() {
   };
 }
 
-const SWITCH_POINTER =
-  "To search more VA sources, turn on \u201cSearch VA's full source library\u201d in Settings (AI Features).";
+// Names the switch by its label in the language on screen.
+function switchPointer(t) {
+  return `To search more VA sources, turn on \u201c${t("fullSearch", "label")}\u201d in the Accessibility settings (AI Features).`;
+}
 
 // What the answers search while the Settings switch is on, by the kind of AI
 // backend that answers (fullSearchIncludesCourtDecisions): true is Cloud AI or
 // a local server, false an on-device backend, null none ready yet.
 function fullSearchScopeText(courts) {
   if (courts === true) {
-    return "Answers also draw passages from the eCFR, M21-1, M21-5, CAVC and Federal Circuit sources, and from some VA General Counsel precedent opinions. BVA decisions and the M21-4 manual are not searched.";
+    return "Answers can also draw passages from the eCFR, M21-1, M21-5, CAVC and Federal Circuit sources, and from some VA General Counsel precedent opinions. BVA decisions and the M21-4 manual are not searched.";
   }
   const onDevice =
-    "Answers also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions. Court decisions, BVA decisions and the M21-4 manual are not searched.";
+    "Answers can also draw passages from the eCFR, M21-1 and M21-5 sources, and from some VA General Counsel precedent opinions. Court decisions, BVA decisions and the M21-4 manual are not searched.";
   return courts === false
     ? onDevice
     : `${onDevice} With Cloud AI or a local server, CAVC and Federal Circuit decisions are searched too.`;
 }
 
 function CompactBadgeLabel({ kbStatus }) {
+  const { t } = useLanguage();
   if (kbStatus.fullSearchOn && !kbStatus.loading) {
     return (
       <>
@@ -652,7 +655,7 @@ function CompactBadgeLabel({ kbStatus }) {
       {kbStatus.isWebOptimized && !kbStatus.loading && (
         <span
           className="text-amber-500 dark:text-amber-400 ml-1"
-          aria-label={`Web version (${kbStatus.dkbEntries.toLocaleString()} of ${kbStatus.fullDatabaseCount.toLocaleString()} entries). The larger database downloads to your device for future use, but AI answers currently use this same ${kbStatus.dkbEntries.toLocaleString()}-entry set regardless of AI mode. ${SWITCH_POINTER}`}
+          aria-label={`Web version (${kbStatus.dkbEntries.toLocaleString()} of ${kbStatus.fullDatabaseCount.toLocaleString()} entries). The larger database downloads to your device for future use, but AI answers currently use this same ${kbStatus.dkbEntries.toLocaleString()}-entry set regardless of AI mode. ${switchPointer(t)}`}
         >
           *
         </span>
@@ -695,6 +698,7 @@ function CompactWebOptimizedNotice({
   downloadProgress,
   handleDownloadFullDKB,
 }) {
+  const { t } = useLanguage();
   if (!kbStatus.isWebOptimized || kbStatus.loading || isFullCached) {
     return null;
   }
@@ -748,7 +752,7 @@ function CompactWebOptimizedNotice({
               <span>
                 The full database downloads for future use, but AI answers -
                 Local and Cloud alike - currently use this same curated set.{" "}
-                {SWITCH_POINTER}
+                {switchPointer(t)}
               </span>
             </div>
           )}
@@ -1064,6 +1068,7 @@ function FullKnowledgeBaseActiveNotice({ kbStatus }) {
 }
 
 function FullKnowledgeBaseWebNotice({ kbStatus }) {
+  const { t } = useLanguage();
   if (kbStatus.loading) return null;
   if (kbStatus.fullSearchOn) {
     return <FullKnowledgeBaseActiveNotice kbStatus={kbStatus} />;
@@ -1112,7 +1117,7 @@ function FullKnowledgeBaseWebNotice({ kbStatus }) {
             💡 The full 130K+ entry corpus downloads to your device for future
             use, but AI answers - Local and Cloud alike - currently draw from
             this same curated {kbStatus.dkbEntries.toLocaleString()}-entry set.
-            Loading Local AI does not expand it. {SWITCH_POINTER}
+            Loading Local AI does not expand it. {switchPointer(t)}
           </div>
         </div>
       </div>

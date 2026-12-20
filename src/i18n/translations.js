@@ -1841,11 +1841,11 @@ export const APP_TRANSLATIONS = {
       ko: "꺼짐",
     },
     announceOn: {
-      en: "Search of VA's full source library is on. The files download the next time you use the AI.",
-      es: "La búsqueda en la biblioteca completa de fuentes de VA está activada. Los archivos se descargan la próxima vez que use la IA.",
-      tl: "Naka-on ang paghahanap sa buong aklatan ng mga source ng VA. Magda-download ang mga file sa susunod na gamitin mo ang AI.",
-      vi: "Đã bật tìm trong toàn bộ thư viện nguồn của VA. Các tệp sẽ tải xuống vào lần tới bạn dùng AI.",
-      ko: "VA 전체 자료 라이브러리 검색이 켜졌습니다. 다음에 AI를 사용할 때 파일을 내려받습니다.",
+      en: "Search of VA's full source library is on. The files download while the AI assistant is open or when you ask the AI a question.",
+      es: "La búsqueda en la biblioteca completa de fuentes de VA está activada. Los archivos se descargan mientras el asistente de IA está abierto o cuando le hace una pregunta a la IA.",
+      tl: "Naka-on ang paghahanap sa buong aklatan ng mga source ng VA. Magda-download ang mga file habang nakabukas ang AI assistant o kapag nagtanong ka sa AI.",
+      vi: "Đã bật tìm trong toàn bộ thư viện nguồn của VA. Các tệp sẽ tải xuống khi trợ lý AI đang mở hoặc khi bạn hỏi AI một câu.",
+      ko: "VA 전체 자료 라이브러리 검색이 켜졌습니다. AI 도우미가 열려 있는 동안 또는 AI에게 질문할 때 파일을 내려받습니다.",
     },
     announceOff: {
       en: "Search of VA's full source library is off.",
@@ -1876,11 +1876,11 @@ export const APP_TRANSLATIONS = {
       ko: "자세히 보기",
     },
     moreBody: {
-      en: "Nothing downloads until the assistant is open or you ask the AI a question. Turning this off works right away: the AI stops using these sources and no further files are downloaded. Files already downloaded stay in your browser's cache until you clear this site's cached files in your browser settings. Clear All Data also turns this switch off.",
-      es: "No se descarga nada hasta que el asistente esté abierto o usted le haga una pregunta a la IA. Al desactivarlo, el cambio es inmediato: la IA deja de usar estas fuentes y no se descargan más archivos. Los archivos ya descargados permanecen en la caché de su navegador hasta que borre los archivos en caché de este sitio en la configuración del navegador. Borrar todos los datos (Clear All Data) también desactiva este ajuste.",
-      tl: "Walang ida-download hangga't hindi nakabukas ang assistant o hindi ka nagtatanong sa AI. Agad na gumagana ang pag-off: titigil ang AI sa paggamit ng mga source na ito at wala nang karagdagang file na ida-download. Mananatili sa cache ng browser mo ang mga file na na-download na hanggang i-clear mo ang mga naka-cache na file ng site na ito sa mga setting ng browser. Ino-off din ng Clear All Data ang switch na ito.",
-      vi: "Không có gì được tải xuống cho đến khi trợ lý đang mở hoặc bạn hỏi AI một câu. Tắt có hiệu lực ngay: AI ngừng dùng các nguồn này và không tải thêm tệp nào. Các tệp đã tải xuống vẫn nằm trong bộ nhớ đệm của trình duyệt cho đến khi bạn xóa các tệp đệm của trang này trong phần cài đặt trình duyệt. Clear All Data cũng tắt công tắc này.",
-      ko: "도우미가 열려 있거나 AI에게 질문하기 전에는 아무것도 내려받지 않습니다. 끄면 즉시 적용됩니다. AI가 이 자료를 더 이상 사용하지 않으며 추가 파일도 내려받지 않습니다. 이미 내려받은 파일은 브라우저 설정에서 이 사이트의 캐시 파일을 삭제할 때까지 브라우저 캐시에 남습니다. Clear All Data(모든 데이터 삭제)도 이 스위치를 끕니다.",
+      en: "Nothing downloads until the assistant is open or you ask the AI a question. Turning this off works right away: the AI stops using these sources and their downloads stop. The AI's search model, if it has started downloading, may still finish. Files already downloaded stay in your browser's cache until you clear this site's cached files in your browser settings. Clear All Data also turns this switch off.",
+      es: "No se descarga nada hasta que el asistente esté abierto o usted le haga una pregunta a la IA. Al desactivarlo, el cambio es inmediato: la IA deja de usar estas fuentes y sus descargas se detienen. El modelo de búsqueda de la IA, si ya empezó a descargarse, puede terminar. Los archivos ya descargados permanecen en la caché de su navegador hasta que borre los archivos en caché de este sitio en la configuración del navegador. Borrar todos los datos (Clear All Data) también desactiva este ajuste.",
+      tl: "Walang ida-download hangga't hindi nakabukas ang assistant o hindi ka nagtatanong sa AI. Agad na gumagana ang pag-off: titigil ang AI sa paggamit ng mga source na ito at hihinto ang pag-download ng mga ito. Maaari pa ring matapos ang search model ng AI kung nagsimula na itong ma-download. Mananatili sa cache ng browser mo ang mga file na na-download na hanggang i-clear mo ang mga naka-cache na file ng site na ito sa mga setting ng browser. Ino-off din ng Clear All Data ang switch na ito.",
+      vi: "Không có gì được tải xuống cho đến khi trợ lý đang mở hoặc bạn hỏi AI một câu. Tắt có hiệu lực ngay: AI ngừng dùng các nguồn này và việc tải chúng xuống dừng lại. Mô hình tìm kiếm của AI, nếu đã bắt đầu tải, có thể vẫn tải xong. Các tệp đã tải xuống vẫn nằm trong bộ nhớ đệm của trình duyệt cho đến khi bạn xóa các tệp đệm của trang này trong phần cài đặt trình duyệt. Clear All Data cũng tắt công tắc này.",
+      ko: "도우미가 열려 있거나 AI에게 질문하기 전에는 아무것도 내려받지 않습니다. 끄면 즉시 적용됩니다. AI가 이 자료를 더 이상 사용하지 않으며 자료 내려받기도 중단됩니다. AI 검색 모델은 이미 내려받기 시작했다면 끝까지 내려받을 수 있습니다. 이미 내려받은 파일은 브라우저 설정에서 이 사이트의 캐시 파일을 삭제할 때까지 브라우저 캐시에 남습니다. Clear All Data(모든 데이터 삭제)도 이 스위치를 끕니다.",
     },
   },
 
