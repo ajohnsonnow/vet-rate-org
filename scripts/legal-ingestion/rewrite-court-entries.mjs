@@ -229,6 +229,8 @@ function parseArgs(argv) {
   return opts;
 }
 
+const say = (line) => process.stdout.write(`${line}\n`);
+
 export function main(argv) {
   const opts = parseArgs(argv);
   const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -238,28 +240,29 @@ export function main(argv) {
     readJson(opts.cases),
     { generated: opts.generated, expectRemoved: opts.expectRemoved },
   );
-  console.log(`entries before:  ${counts.before}`);
-  console.log(
+  say(`entries before:  ${counts.before}`);
+  say(
     `court removed:   ${counts.removed} ` +
       `(${Object.entries(counts.removedBySource)
         .map(([s, n]) => `${s} ${n}`)
         .join(", ")})`,
   );
-  console.log(`cases added:     ${counts.added}`);
-  console.log(`other kept:      ${counts.kept}`);
-  console.log(`entries after:   ${counts.after}`);
-  console.log(`version:         ${dkb.version}  generated: ${dkb.generated}`);
+  say(`cases added:     ${counts.added}`);
+  say(`other kept:      ${counts.kept}`);
+  say(`entries after:   ${counts.after}`);
+  say(`version:         ${dkb.version}  generated: ${dkb.generated}`);
   if (!changed) {
-    console.log("no change: nothing written");
+    say("no change: nothing written");
     return counts;
   }
   if (opts.dryRun) {
-    console.log("dry run: nothing written");
+    say("dry run: nothing written");
     return counts;
   }
   writeFileSync(opts.dkb, JSON.stringify(dkb));
   writeFileSync(opts.index, JSON.stringify(index));
-  console.log(`wrote ${opts.dkb}\nwrote ${opts.index}`);
+  say(`wrote ${opts.dkb}`);
+  say(`wrote ${opts.index}`);
   return counts;
 }
 

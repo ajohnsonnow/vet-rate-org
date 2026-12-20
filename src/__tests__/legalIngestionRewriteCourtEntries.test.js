@@ -319,7 +319,9 @@ const args = (p, extra = []) => [
 
 describe("command line", () => {
   it("writes compact JSON, and nothing on a dry run", () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
     try {
       withTempCopies((p) => {
         const before = readFileSync(p.dkb, "utf8");
@@ -341,7 +343,9 @@ describe("command line", () => {
   });
 
   it("a second run prints no change and leaves both files as they are", () => {
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
     try {
       withTempCopies((p) => {
         main(args(p));
@@ -355,7 +359,7 @@ describe("command line", () => {
           "2027-01-01T00:00:00.000Z",
         ]);
 
-        const printed = log.mock.calls.map((c) => c[0]);
+        const printed = log.mock.calls.map((c) => String(c[0]).trimEnd());
         expect(printed).toContain("no change: nothing written");
         expect(printed.some((line) => String(line).startsWith("wrote "))).toBe(
           false,
