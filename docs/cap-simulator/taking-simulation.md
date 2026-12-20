@@ -169,7 +169,7 @@ For joint/muscle conditions, remember the DeLuca factors:
 - **Flare-ups** - Periodic worsening?
 
 !!! tip "Sharp v. Shulkin"
-The examiner MUST estimate additional range of motion loss during flare-ups, even if you're not currently having one. Answer flare-up questions based on your actual flare-up experiences.
+The exam does not have to happen during a flare-up. The examiner must try to learn about your flare-ups from the record and your own account, and estimate the extra functional loss. If the examiner says an estimate would be speculation, they must first do all that reasonably should be done and explain why. Answer flare-up questions based on your actual flare-up experiences.
 
 ### Symptom Examples (Mental Health)
 

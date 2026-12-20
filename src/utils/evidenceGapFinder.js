@@ -106,7 +106,8 @@ export const DTA_VIOLATIONS = {
     severity: "MEDIUM",
     description: "C&P exam was inadequate (missing nexus, incomplete)",
     cfrReference: "38 CFR § 3.159(c)(4)",
-    remedy: "Request new exam citing Barr v. Nicholson",
+    remedy:
+      "Ask for an adequate exam: once VA provides one, it must be adequate (Barr v. Nicholson, 21 Vet. App. 303 (2007)).",
   },
   MISSING_RECORDS: {
     code: "DTA-004",

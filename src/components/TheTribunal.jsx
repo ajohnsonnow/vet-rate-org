@@ -56,7 +56,7 @@ const TRIBUNAL_QUESTIONS = [
       "service treatment records",
     ],
     feedback:
-      "Good. Remember to cite Layno v. Brown - lay evidence of in-service incurrence can be sufficient for non-complex conditions.",
+      "Good. Remember that you can testify to what you saw and felt yourself, including symptoms in service (Layno v. Brown, 6 Vet. App. 465 (1994)).",
     correction:
       "You need to establish either: 1) Evidence of in-service occurrence, OR 2) Continuity of symptomatology post-service.",
   },
@@ -73,9 +73,9 @@ const TRIBUNAL_QUESTIONS = [
       "medication side effect",
     ],
     feedback:
-      "Excellent. You're using the 'intermediate step' argument (Walsh v. Wilkie, 32 Vet. App. 300 (2020)). That's exactly what I needed to hear.",
+      "Excellent. VA recognizes obesity caused or worsened by a service-connected condition as an 'intermediate step' to secondary service connection (VAOPGCPREC 1-2017; Walsh v. Wilkie, 32 Vet. App. 300 (2020)). That's exactly what I needed to hear.",
     correction:
-      "Reframe your argument. Say: 'My {primary} caused [intermediate condition], which in turn caused {secondary}.' VA can grant secondary service connection through an intermediate condition (Walsh v. Wilkie, 32 Vet. App. 300 (2020); VA General Counsel opinion VAOPGCPREC 1-2017).",
+      "Reframe your argument. Say: 'My {primary} caused [intermediate condition], which in turn caused {secondary}.' For obesity, VA recognizes obesity caused or worsened by a service-connected condition as an 'intermediate step' to secondary service connection (VAOPGCPREC 1-2017; Walsh v. Wilkie, 32 Vet. App. 300 (2020)).",
   },
   {
     id: "severity",

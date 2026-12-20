@@ -203,7 +203,7 @@ function _qPainMotion() {
     id: "q_pain_motion",
     question: "Does pain further limit your motion or function?",
     intent:
-      "Per DeLuca v. Brown and 38 CFR § 4.40, functional loss due to pain must be considered even if ROM appears adequate.",
+      "The examiner must also consider functional loss from pain, weakness, fatigability and flare-ups, not only measured motion (38 CFR §§ 4.40 and 4.45; DeLuca v. Brown, 8 Vet. App. 202 (1995)).",
     definition:
       "Functional loss includes pain on movement, weakness, fatigability, and incoordination. The examiner should document where pain begins during ROM testing.",
     options: [
@@ -2391,7 +2391,7 @@ const TERM_CATEGORIES = [
       {
         term: "Functional Loss",
         definition:
-          "Impairment beyond just limited motion - includes pain, weakness, fatigability, incoordination, and lack of endurance. Per DeLuca v. Brown, must be considered even if ROM appears adequate.",
+          "Impairment beyond just limited motion - includes pain, weakness, fatigability, incoordination, and lack of endurance. The examiner must also consider this loss, not only measured motion (38 CFR §§ 4.40 and 4.45; DeLuca v. Brown, 8 Vet. App. 202 (1995)).",
         example:
           "Even though my knee bends to 120 degrees, I have significant functional loss due to pain, giving way, and inability to stand for more than 10 minutes.",
       },
