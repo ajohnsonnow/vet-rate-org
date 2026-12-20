@@ -960,7 +960,7 @@ function renderResults({ results, onReset }) {
  */
 function renderModalHeader({ onClose, onReportBug }) {
   return (
-    <div className="flex-shrink-0 bg-gradient-to-r from-amber-600 to-orange-600 p-4 shadow-lg rounded-t-xl">
+    <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 to-orange-700 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
         close={
           <button
@@ -993,7 +993,7 @@ function renderModalHeader({ onClose, onReportBug }) {
               className="text-xl font-bold text-white"
             >
               PACT Act Navigator{" "}
-              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
+              <span className="px-1.5 py-0.5 bg-amber-900 text-white text-[10px] font-bold rounded align-middle">
                 BETA
               </span>
             </h2>

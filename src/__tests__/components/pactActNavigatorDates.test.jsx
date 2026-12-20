@@ -196,23 +196,6 @@ describe("PACT Act Navigator results", () => {
     expect(text).toMatch(/only if your service falls inside/);
   });
 
-  it("writes the header subtitle in white, not pale amber on orange", () => {
-    render(<PACTActNavigator onClose={() => {}} />);
-    const subtitle = screen.getByText("Presumptive Condition Checker");
-    expect(subtitle.className).toContain("text-white");
-    expect(subtitle.className).not.toContain("amber-100");
-  });
-
-  it("lets the From and To month boxes shrink so they fit a 390 px phone", () => {
-    render(<PACTActNavigator onClose={() => {}} />);
-    clickButton("Burn Pit");
-    clickButton("Iraq");
-    for (const input of document.querySelectorAll('input[type="month"]')) {
-      expect(input.className).toContain("min-w-0");
-      expect(input.parentElement.className).toContain("min-w-0");
-    }
-  });
-
   it("treats a From date after the To date as unchecked and says why", () => {
     const text = runNavigator({
       exposure: "Burn Pit",
@@ -372,5 +355,104 @@ describe("PACT Act Navigator results banner", () => {
     expect(banner()).toContain("2 Presumptive Conditions Found!");
     expect(banner()).toContain("The PACT Act added some of these conditions");
     expect(banner()).not.toContain("under the PACT Act");
+  });
+});
+
+describe("PACT Act Navigator at Enewetak Atoll", () => {
+  const enewetak = (dates) =>
+    runNavigator({
+      exposure: "Radiation",
+      place: "Enewetak Atoll",
+      dates,
+      conditions: ["Cancer of the Thyroid"],
+    });
+
+  it("finds a garrison veteran of 1952, whom a single 1977-1980 window refused", () => {
+    const text = enewetak({ start: "1952-01", end: "1952-06" });
+    expect(text).toMatch(/1 Presumptive Condition Found!/);
+    expect(text).toContain("Garrison or maintenance forces on Eniwetok");
+    expect(text).not.toMatch(/outside VA's dates/);
+  });
+
+  it("does not refuse a veteran who served during a test period", () => {
+    const text = enewetak({ start: "1952-11", end: "1952-12" });
+    expect(text).toContain("Operation IVY");
+    expect(text).toMatch(/VA decides this from your records/);
+    expect(text).not.toMatch(/No Presumptive Conditions Found/);
+    expect(text).not.toMatch(/Presumptive Condition Found!/);
+  });
+
+  it("sends a veteran whose dates match no listed activity to VA, not to 'not presumptive'", () => {
+    const text = enewetak({ start: "1965-01", end: "1965-12" });
+    expect(text).toMatch(/do not match the activities VA lists/);
+    expect(text).toMatch(/Ask VA or an accredited representative/);
+    expect(text).not.toMatch(/No Presumptive Conditions Found/);
+    expect(text).not.toMatch(/not presumptive/i);
+    expect(text).toMatch(/1 Condition on VA's Presumptive List/);
+  });
+
+  it("shows the gaseous diffusion plant limits on the card and in the result", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Radiation");
+    const card = findButton("Gaseous diffusion plants");
+    expect(card.textContent).toMatch(/250 days before February 1, 1992/);
+    expect(card.textContent).toMatch(/Special Exposure Cohort/);
+    expect(card.textContent).not.toMatch(/longshore/i);
+    fireEvent.click(card);
+    clickButton("Cancer of the Thyroid");
+    click("Check Presumptive Status");
+    const text = document.body.textContent.replace(/\s+/g, " ");
+    expect(text).toMatch(/250 days before February 1, 1992/);
+    expect(text).toMatch(/Special Exposure Cohort/);
+  });
+});
+
+describe("PACT Act Navigator layout and header", () => {
+  it("keeps white header text at 4.5:1 or better on both ends of the gradient", () => {
+    const tailwind = {
+      "amber-700": "#b45309",
+      "orange-700": "#c2410c",
+      "amber-600": "#d97706",
+      "orange-600": "#ea580c",
+    };
+    const channel = (v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (hex) => {
+      const n = parseInt(hex.slice(1), 16);
+      return (
+        0.2126 * channel(n >> 16) +
+        0.7152 * channel((n >> 8) & 255) +
+        0.0722 * channel(n & 255)
+      );
+    };
+    const againstWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
+
+    render(<PACTActNavigator onClose={() => {}} onReportBug={() => {}} />);
+    const title = document.getElementById("pact-act-navigator-title");
+    const header = title.closest(".bg-gradient-to-r");
+    const stops = [...header.className.matchAll(/(?:from|to)-([a-z]+-\d+)/g)];
+    expect(stops).toHaveLength(2);
+    for (const [, name] of stops) {
+      expect(tailwind[name], name).toBeDefined();
+      expect(againstWhite(tailwind[name]), name).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const text of [
+      screen.getByText("Presumptive Condition Checker"),
+      screen.getByText("Bug?").closest("button"),
+    ]) {
+      expect(text.className).toMatch(/\btext-white\b/);
+    }
+  });
+
+  it("lets the From and To month boxes shrink so they fit a 390 px phone", () => {
+    render(<PACTActNavigator onClose={() => {}} />);
+    clickButton("Burn Pit");
+    clickButton("Iraq");
+    for (const input of document.querySelectorAll('input[type="month"]')) {
+      expect(input.className).toContain("min-w-0");
+      expect(input.parentElement.className).toContain("min-w-0");
+    }
   });
 });
