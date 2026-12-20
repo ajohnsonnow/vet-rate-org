@@ -15973,12 +15973,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Requiring continuous medication for control",
-          "60": "With infections requiring hospitalization more than once per year",
-          "100": "Requiring bone marrow transplant"
-        }
+          "10": "Requiring continuous medication (e.g., antibiotics) for control; or requiring intermittent use of a myeloid growth factor to maintain ANC greater than or equal to 1500/µl",
+          "30": "Requiring intermittent myeloid growth factors to maintain ANC greater than 1000/µl; or infections recurring, on average, at least once per 12-month period but less than once every three months per 12-month period",
+          "60": "Requiring intermittent myeloid growth factors (granulocyte colony-stimulating factor (G-CSF) or granulocyte-macrophage colony-stimulating factor (GM-CSF) or continuous immunosuppressive therapy such as cyclosporine to maintain absolute neutrophil count (ANC) greater than 500/microliter (µl) but less than 1000/µl; or infections recurring, on average, at least once every three months per 12-month period",
+          "100": "Requiring bone marrow transplant; or infections recurring, on average, at least once every six weeks per 12-month period"
+        },
+        "notes": [
+          "A 100 percent evaluation for bone marrow transplant shall be assigned as of the date of hospital admission and shall continue with a mandatory VA examination six months following hospital discharge. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 510,
@@ -15993,11 +15997,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Active disease (includes residuals of treatment with less than complete remission or with chronic residuals) requiring continuous treatment with medication that has significant side effects"
+          "0": "Chronic lymphocytic leukemia or monoclonal B-cell lymphocytosis (MBL), asymptomatic, Rai Stage 0",
+          "100": "When there is active disease or during a treatment phase"
         },
-        "notes": "For six months after first hospital admission for initial treatment, then re-evaluate. Thereafter, rate on residuals."
+        "ratedUnder": "Otherwise rate residuals under the appropriate diagnostic code(s)",
+        "notes": [
+          "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, rate on residuals",
+          "Evaluate symptomatic chronic lymphocytic leukemia that is at Rai Stage I, II, III, or IV the same as any other leukemia evaluated under this diagnostic code",
+          "Evaluate residuals of leukemia or leukemia therapy under the appropriate diagnostic code(s)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 511,
@@ -16018,13 +16028,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "25": "Requiring phlebotomy no more than once per year, or; continuous medication(s) required to control symptoms or prevent complications",
-          "50": "Requiring phlebotomy 2-3 times per year, or; requiring myelosuppressive treatment or biologic therapy once per year",
-          "75": "Requiring phlebotomy 4 or more times per year, or; requiring myelosuppressive treatment or biologic therapy 2 or more times per year",
-          "100": "Requiring bone marrow transplant, or; continuous myelosuppressive treatment"
-        }
+          "10": "Requiring phlebotomy 3 or fewer times per 12-month period or if requiring biologic therapy or interferon on an intermittent basis as needed to maintain all blood values at reference range levels",
+          "30": "Requiring phlebotomy 4-5 times per 12-month period, or if requiring continuous biologic therapy or myelosuppressive agents, to include interferon, to maintain platelets <200,000 or white blood cells (WBC) <12,000",
+          "60": "Requiring phlebotomy 6 or more times per 12-month period or molecularly targeted therapy for the purpose of controlling RBC count",
+          "100": "Requiring peripheral blood or bone marrow stem-cell transplant or chemotherapy (including myelosuppressants) for the purpose of ameliorating the symptom burden"
+        },
+        "notes": [
+          "Rate complications such as hypertension, gout, stroke, or thrombotic disease separately",
+          "If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703",
+          "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 512,
@@ -16045,12 +16060,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "30": "Platelet count 70,000 to 100,000",
-          "70": "Platelet count 20,000 to 70,000",
-          "100": "Platelet count less than 20,000"
-        }
+          "0": "Platelet count above 50,000 and asymptomatic; or for immune thrombocytopenia in remission",
+          "10": "Platelet count higher than 30,000 but not higher than 50,000, not requiring treatment",
+          "30": "Platelet count higher than 30,000 but not higher than 50,000, with either immune thrombocytopenia or mild mucous membrane bleeding which requires oral corticosteroid therapy or intravenous immune globulin",
+          "70": "Requiring immunosuppressive therapy; or for a platelet count higher than 30,000 but not higher than 50,000, with history of hospitalization because of severe bleeding requiring intravenous immune globulin, high-dose parenteral corticosteroids, and platelet transfusions",
+          "100": "Requiring chemotherapy for chronic refractory thrombocytopenia; or a platelet count 30,000 or below despite treatment"
+        },
+        "notes": [
+          "Separately evaluate splenectomy under diagnostic code 7706 and combine with an evaluation under this diagnostic code",
+          "A 100 percent evaluation shall continue beyond the cessation of chemotherapy. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 513,
@@ -16065,10 +16086,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "50": "Splenectomy"
-        }
+          "20": "Splenectomy"
+        },
+        "notes": [
+          "Separately rate complications such as systemic infections with encapsulated bacteria"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 514,
@@ -16088,12 +16112,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "20": "Substantiated history of injury with debility"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate for any residuals."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 515,
@@ -16116,9 +16138,11 @@
         "ratings": {
           "100": "With active disease or during a treatment phase"
         },
-        "notes": "For six months after first hospital admission for initial treatment, then re-evaluate. Thereafter, rate on residuals."
+        "notes": [
+          "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals under the appropriate diagnostic code(s)"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 516,
@@ -16137,13 +16161,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "Healed or arrested adenitis",
-          "100": "Active tuberculous adenitis"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate under § 4.88c or 4.89 of this part, whichever is appropriate"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 517,
@@ -16164,11 +16185,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Active disease or during treatment phase"
+          "0": "Asymptomatic, smoldering, or monoclonal gammopathy of undetermined significance (MGUS)",
+          "100": "Symptomatic multiple myeloma"
         },
-        "notes": "Rate as 100 percent for six months after first hospital admission for initial treatment, then re-evaluate. Thereafter, rate on residuals."
+        "notes": [
+          "Current validated biomarkers of symptomatic multiple myeloma and asymptomatic multiple myeloma, smoldering, or monoclonal gammopathy of undetermined significance (MGUS) are acceptable for the diagnosis of multiple myeloma as defined by the American Society of Hematology (ASH) and International Myeloma Working Group (IMWG)",
+          "The 100 percent evaluation shall continue for five years after the diagnosis of symptomatic multiple myeloma, at which time the appropriate disability evaluation shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) and § 3.344 (a) and (b) of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 518,
@@ -16190,13 +16215,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Documented sickle cell trait without symptoms",
-          "30": "Moderate; hemoglobin 10 gm/100 ml or more with findings such as RBC abnormalities and reticulocytosis",
-          "70": "Moderately severe; hemoglobin 8 gm/100 ml to 10 gm/100 ml with findings such as RBC abnormalities and reticulocytosis",
-          "100": "Severe; hemoglobin 7 gm/100 ml or less, with findings such as RBC abnormalities and reticulocytosis"
-        }
+          "10": "Asymptomatic, established case in remission, but with identifiable organ impairment",
+          "30": "With 1 or 2 painful episodes per 12-month period",
+          "60": "With 3 painful episodes per 12-month period or with symptoms precluding other than light manual labor",
+          "100": "With at least 4 or more painful episodes per 12-month period, occurring in skin, joints, bones, or any major organs, caused by hemolysis and sickling of red blood cells, with anemia, thrombosis, and infarction, with residual symptoms precluding even light manual labor"
+        },
+        "notes": [
+          "Sickle cell trait alone, without a history of directly attributable pathological findings, is not a ratable disability. Cases of symptomatic sickle cell trait will be forwarded to the Director, Compensation Service, for consideration under § 3.321(b)(1) of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 519,
@@ -16217,11 +16245,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "With active disease or during a treatment phase"
+          "100": "When there is active disease, during treatment phase, or with indolent and non-contiguous phase of low grade NHL"
         },
-        "notes": "For six months after first hospital admission for initial treatment, then re-evaluate. Thereafter, rate on residuals."
+        "notes": [
+          "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures. Two years after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, rate on residuals under the appropriate diagnostic code(s)"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 520,
@@ -16242,13 +16272,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Requiring medication (e.g., immunosuppressive chemotherapy) for control or; requiring transfusion of platelets or red cells less often than once every 3 months",
-          "30": "Requiring transfusion of platelets or red cells at least once every 3 months or; infections requiring hospitalization at least once per year",
-          "60": "Requiring transfusion of platelets or red cells at least once every 6 weeks or; infections requiring hospitalization more than once per year",
-          "100": "Requiring bone marrow transplant"
-        }
+          "30": "Requiring transfusion of platelets or red cells, on average, at least once per 12-month period; or infections recurring, on average, at least once per 12-month period",
+          "60": "Requiring transfusion of platelets or red cells, on average, at least once every three months per 12-month period; or infections recurring, on average, at least once every three months per 12-month period; or using continuous therapy with immunosuppressive agent or newer platelet stimulating factors",
+          "100": "Requiring peripheral blood or bone marrow stem cell transplant; or requiring transfusion of platelets or red cells, on average, at least once every six weeks per 12-month period; or infections recurring, on average, at least once every six weeks per 12-month period"
+        },
+        "notes": [
+          "A 100 percent evaluation for peripheral blood or bone marrow stem cell transplant shall be assigned as of the date of hospital admission and shall continue with a mandatory VA examination six months following hospital discharge. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter",
+          "The term “newer platelet stimulating factors” includes medication, factors, or other agents approved by the United States Food and Drug Administration"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 521,
@@ -16273,11 +16306,10 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "60": "Generalized involvement with other organ systems",
-          "100": "Generalized involvement with predominant gastrointestinal or cardiac manifestations"
+          "100": "AL amyloidosis (primary amyloidosis)"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 522,
@@ -16304,14 +16336,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Requiring 1 or fewer blood or platelet transfusions per year, or; continuous medication required",
-          "20": "Requiring 2-3 blood or platelet transfusions per year",
-          "40": "Requiring 4-5 blood or platelet transfusions per year",
-          "60": "Requiring 6 or more blood or platelet transfusions per year, or; infections requiring hospitalization more than once per year",
-          "100": "Requiring bone marrow transplant, or; continuous myelosuppressive treatment"
-        }
+          "0": "Asymptomatic",
+          "30": "Requiring continuous or intermittent myelosuppressive therapy, or chemotherapy, or interferon treatment to maintain platelet count of 200,000-400,000, or white blood cell (WBC) count of 4,000-10,000",
+          "70": "Requiring continuous or intermittent myelosuppressive therapy, or chemotherapy, or interferon treatment to maintain platelet count <500 × 10^9/L",
+          "100": "Requiring either continuous myelosuppressive therapy, or, for six months following hospital admission for any of the following treatments: peripheral blood or bone marrow stem cell transplant, or chemotherapy, or interferon treatment"
+        },
+        "notes": [
+          "If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703.",
+          "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants) or interferon treatment. Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 523,
@@ -16337,12 +16372,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Chronic phase, in complete remission and off treatment",
-          "60": "Accelerated or blast phase",
-          "100": "Chronic phase requiring continuous myelosuppressive or biologic therapy"
-        }
+          "30": "In apparent remission on continuous molecularly targeted therapy with tyrosine kinase inhibitors",
+          "60": "Requiring intermittent myelosuppressive therapy, or molecularly targeted therapy with tyrosine kinase inhibitors, or interferon treatment when not in apparent remission",
+          "100": "Requiring peripheral blood or bone marrow stem cell transplant, or continuous myelosuppressive or immunosuppressive therapy treatment"
+        },
+        "notes": [
+          "If the condition undergoes leukemic transformation, evaluate as leukemia under diagnostic code 7703",
+          "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105 of this chapter"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 524,
@@ -16364,12 +16403,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "0": "Hemoglobin 10 gm/100 ml or more",
-          "10": "Hemoglobin 8 or 9 gm/100 ml with findings such as RBC abnormalities and reticulocytosis",
-          "30": "Hemoglobin 7 gm/100 ml or less"
-        }
+          "0": "Asymptomatic or requiring treatment only by dietary modification",
+          "10": "Requiring intravenous iron infusions at least 1 time but less than 4 times per 12-month period, or requiring continuous treatment with oral supplementation",
+          "30": "Requiring intravenous iron infusions 4 or more times per 12-month period"
+        },
+        "notes": [
+          "Do not evaluate iron deficiency anemia due to blood loss under this diagnostic code. Evaluate iron deficiency anemia due to blood loss under the criteria for the condition causing the blood loss"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 525,
@@ -16389,11 +16431,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7720",
-        "notes": "Folic acid deficiency is rated as iron deficiency anemia under diagnostic code 7720"
+        "type": "direct",
+        "ratings": {
+          "0": "Asymptomatic or requiring treatment only by dietary modification",
+          "10": "Requiring continuous treatment with high-dose oral supplementation"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 526,
@@ -16418,11 +16462,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7720",
-        "notes": "Pernicious anemia and Vitamin B12 deficiency are rated as iron deficiency anemia under diagnostic code 7720"
+        "type": "direct",
+        "ratings": {
+          "10": "Requiring continuous treatment with Vitamin B12 injections, Vitamin B12 sublingual or high-dose oral tablets, or Vitamin B12 nasal spray or gel",
+          "100": "For initial diagnosis requiring transfusion due to severe anemia, or if there are signs or symptoms related to central nervous system impairment, such as encephalopathy, myelopathy, or severe peripheral neuropathy, requiring parenteral B12 therapy"
+        },
+        "notes": [
+          "A 100 percent evaluation for pernicious anemia and Vitamin B12 deficiency shall be assigned as of the date of the initial diagnosis requiring transfusion due to severe anemia or parenteral B12 therapy and shall continue with a mandatory VA examination six months following hospital discharge or cessation of parenteral B12 therapy. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Thereafter, evaluate at 10 percent and separately evaluate any residual effects of pernicious anemia, such as neurologic involvement causing peripheral neuropathy, myelopathy, dementia, or related gastrointestinal residuals, under the most appropriate diagnostic code"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 527,
@@ -16444,14 +16493,18 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Hemoglobin 8 to 10 gm/100 ml, or; requiring transfusion of RBCs less often than once every 6 weeks, or; requiring continuous medication (e.g., immunosuppressive chemotherapy, corticosteroids) for control",
-          "30": "Hemoglobin 8 gm/100 ml or less, or; requiring transfusion of RBCs at least once every 6 weeks",
-          "50": "With splenectomy and; hemoglobin more than 10 gm/100ml, or; requiring transfusion of RBCs less often than once every 6 weeks",
-          "70": "With splenectomy and; hemoglobin 10 gm/100ml or less, or; requiring transfusion of RBCs at least once every 6 weeks",
-          "100": "Requiring bone marrow transplant"
-        }
+          "0": "Asymptomatic",
+          "10": "Requiring one course of immunosuppressive therapy per 12-month period",
+          "30": "Requiring at least 2 but less than 4 courses of immunosuppressive therapy per 12-month period",
+          "60": "Requiring immunosuppressive medication 4 or more times per 12-month period",
+          "100": "Requiring a bone marrow transplant or continuous intravenous or immunosuppressive therapy (e.g., prednisone, Cytoxan, azathioprine, or rituximab)"
+        },
+        "notes": [
+          "A 100 percent evaluation for bone marrow transplant shall be assigned as of the date of hospital admission and shall continue for six months after hospital discharge with a mandatory VA examination six months following hospital discharge. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter",
+          "Separately evaluate splenectomy under diagnostic code 7706 and combine with an evaluation under diagnostic code 7723"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 528,
@@ -16472,11 +16525,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Requiring bone marrow transplant, or; with systemic manifestations"
+          "100": "Solitary plasmacytoma, when there is active disease or during a treatment phase"
         },
-        "notes": "Rate as 100 percent for 1 year after diagnosis, then re-evaluate"
+        "notes": [
+          "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures (including autologous stem cell transplantation). Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, rate residuals under the appropriate diagnostic codes",
+          "Rate a solitary plasmacytoma that has developed into multiple myeloma as symptomatic multiple myeloma",
+          "Rate residuals of plasma cell dysplasia (e.g., thrombosis) and adverse effects of medical treatment (e.g., neuropathy) under the appropriate diagnostic codes"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 529,
@@ -16497,56 +16554,63 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Requiring 1 or fewer blood or platelet transfusions per year, or; continuous medication (e.g., erythropoietin) for control",
-          "30": "Requiring 2-3 blood or platelet transfusions per year",
-          "60": "Requiring 4 or more blood or platelet transfusions per year, or; requiring myelosuppressive therapy",
-          "100": "Requiring bone marrow transplant"
-        }
+          "30": "Requiring at least 1 but no more than 3 blood or platelet transfusions per 12-month period; infections requiring hospitalization at least 1 but no more than 2 times per 12-month period; or requiring biologic therapy on an ongoing basis or erythropoiesis stimulating agent (ESA) for 12 weeks or less per 12-month period",
+          "60": "Requiring 4 or more blood or platelet transfusions per 12-month period; or infections requiring hospitalization 3 or more times per 12-month period",
+          "100": "Requiring peripheral blood or bone marrow stem cell transplant; or requiring chemotherapy"
+        },
+        "notes": [
+          "If the condition progresses to leukemia, evaluate as leukemia under diagnostic code 7703",
+          "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant, or during the period of treatment with chemotherapy, and shall continue with a mandatory VA examination six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, residuals will be rated under the appropriate diagnostic codes"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 530,
       "diagnosticCode": "7800",
-      "conditionName": "Skin Conditions (Various)",
-      "aliases": ["skin disease", "dermatological condition", "skin disorder"],
+      "conditionName": "Scars or other disfigurement of the head, face, or neck",
+      "aliases": [
+        "facial scars",
+        "scars of the head, face, or neck",
+        "facial disfigurement",
+        "burn scars of the head, face, or neck"
+      ],
       "searchTerms": [
-        "skin condition",
-        "dermatological",
-        "rash",
-        "skin disease"
+        "facial scar",
+        "facial scars",
+        "disfigurement",
+        "neck scar",
+        "head scar",
+        "burn scar",
+        "7800",
+        "skin dermatologic"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.118",
       "ratingSchedule": "38 CFR § 4.118",
-      "documentationRequirements": "Documentation must include: dermatological examination, extent of involvement (body surface area), symptoms (itching, pain, disfigurement), treatment requirements, and functional/social impact.",
-      "relatedSecondaryConditions": [
-        {
-          "name": "Secondary Infection",
-          "diagnosticCode": "7800"
-        },
-        {
-          "name": "Scarring",
-          "diagnosticCode": "7800"
-        },
-        {
-          "name": "Social Limitations",
-          "diagnosticCode": "9440"
-        }
-      ],
+      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
+      "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Characteristic lesions of small areas of the exposed surfaces (head, face, hands) or; characteristic lesions of large areas of covered surfaces",
-          "30": "Characteristic lesions of large areas of the exposed surfaces (head, face, hands)",
-          "60": "Characteristic lesions of large areas of the body"
-        }
+          "10": "With one characteristic of disfigurement",
+          "30": "With visible or palpable tissue loss and either gross distortion or asymmetry of one feature or paired set of features (nose, chin, forehead, eyes (including eyelids), ears (auricles), cheeks, lips), or; with two or three characteristics of disfigurement",
+          "50": "With visible or palpable tissue loss and either gross distortion or asymmetry of two features or paired sets of features (nose, chin, forehead, eyes (including eyelids), ears (auricles), cheeks, lips), or; with four or five characteristics of disfigurement",
+          "80": "With visible or palpable tissue loss and either gross distortion or asymmetry of three or more features or paired sets of features (nose, chin, forehead, eyes (including eyelids), ears (auricles), cheeks, lips), or; with six or more characteristics of disfigurement"
+        },
+        "notes": [
+          "The 8 characteristics of disfigurement, for purposes of evaluation under § 4.118, are: Scar 5 or more inches (13 or more cm.) in length. Scar at least one-quarter inch (0.6 cm.) wide at widest part. Surface contour of scar elevated or depressed on palpation. Scar adherent to underlying tissue. Skin hypo-or hyper-pigmented in an area exceeding six square inches (39 sq. cm.). Skin texture abnormal (irregular, atrophic, shiny, scaly, etc.) in an area exceeding six square inches (39 sq. cm.). Underlying soft tissue missing in an area exceeding six square inches (39 sq. cm.). Skin indurated and inflexible in an area exceeding six square inches (39 sq. cm.).",
+          "Rate tissue loss of the auricle under DC 6207 (loss of auricle) and anatomical loss of the eye under DC 6061 (anatomical loss of both eyes) or DC 6063 (anatomical loss of one eye), as appropriate.",
+          "Take into consideration unretouched color photographs when evaluating under these criteria.",
+          "Separately evaluate disabling effects other than disfigurement that are associated with individual scar(s) of the head, face, or neck, such as pain, instability, and residuals of associated muscle or nerve injury, under the appropriate diagnostic code(s) and apply § 4.25 to combine the evaluation(s) with the evaluation assigned under this diagnostic code.",
+          "The characteristic(s) of disfigurement may be caused by one scar or by multiple scars; the characteristic(s) required to assign a particular evaluation need not be caused by a single scar in order to assign that evaluation."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 531,
       "diagnosticCode": "7801",
-      "conditionName": "Burn scars with underlying soft tissue damage",
+      "conditionName": "Burn scars or other scars, not of the head, face, or neck, with underlying soft tissue damage",
       "aliases": [
         "BSWUS",
         "burn scars underlying",
@@ -16571,20 +16635,22 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Deep scars with surface loss affecting less than 50 percent of one or both hands",
-          "30": "Deep scars with surface loss affecting more than 50 percent but less than 100 percent of one or both hands",
-          "40": "Deep scars affecting 20 percent or less of the entire body, except where a higher rating is warranted",
-          "50": "Deep scars affecting 20-40 percent of the entire body; or deep scars affecting 20-40 percent of an extremity",
-          "80": "Deep scars of the face, head, or neck; deep scars involving more than 40 percent of the entire body; or deep scars involving more than 40 percent of an extremity"
+          "10": "Area or areas of at least 6 square inches (39 sq. cm.) but less than 12 square inches (77 sq. cm.)",
+          "20": "Area or areas of at least 12 square inches (77 sq. cm.) but less than 72 square inches (465 sq. cm.)",
+          "30": "Area or areas of at least 72 square inches (465 sq. cm.) but less than 144 square inches (929 sq. cm.)",
+          "40": "Area or areas of 144 square inches (929 sq. cm.) or greater"
         },
-        "notes": "With impairment of underlying musculature, bones, joints, or nerve injury, ratings are combined."
+        "notes": [
+          "For the purposes of DCs 7801 and 7802, the six (6) zones of the body are defined as each extremity, anterior trunk, and posterior trunk. The midaxillary line divides the anterior trunk from the posterior trunk",
+          "A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 532,
       "diagnosticCode": "7802",
-      "conditionName": "Burn scars without underlying soft tissue damage",
+      "conditionName": "Burn scars or other scars, not of the head, face, or neck, without underlying soft tissue damage",
       "aliases": [
         "BSWUS",
         "burn scars without underlying soft tissue damage",
@@ -16609,10 +16675,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Superficial scars that are visible or disfiguring (Evaluate scars as much or as little disabling as the underlying condition warrants)"
-        }
+          "10": "Area or areas of 144 square inches (929 sq. cm.) or greater"
+        },
+        "notes": [
+          "For the purposes of DCs 7801 and 7802, the six (6) zones of the body are defined as each extremity, anterior trunk, and posterior trunk. The midaxillary line divides the anterior trunk from the posterior trunk",
+          "A separate evaluation may be assigned for each affected zone of the body under this diagnostic code if there are multiple scars, or a single scar, affecting multiple zones of the body. Combine the separate evaluations under § 4.25. Alternatively, if a higher evaluation would result from adding the areas affected from multiple zones of the body, a single evaluation may also be assigned under this diagnostic code"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 533,
@@ -16638,13 +16708,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Unstable or painful scars that are linear",
-          "20": "Unstable or painful scars that are superficial and nonlinear",
-          "30": "Unstable or painful scars that are deep and nonlinear",
-          "40": "Unstable or painful scars of extensive areas (that result in limitation of activity)"
-        }
+          "10": "One or two scars that are unstable or painful",
+          "20": "Three or four scars that are unstable or painful",
+          "30": "Five or more scars that are unstable or painful"
+        },
+        "notes": [
+          "An unstable scar is one where, for any reason, there is frequent loss of covering of skin over the scar.",
+          "If one or more scars are both unstable and painful, add 10 percent to the evaluation that is based on the total number of unstable or painful scars",
+          "Scars evaluated under diagnostic codes 7800, 7801, 7802, or 7805 may also receive an evaluation under this diagnostic code, when applicable"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 534,
@@ -16663,24 +16737,32 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Scars other than those listed under other diagnostic codes (Evaluate as much or as little disabling as the underlying condition warrants)"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate any disabling effect(s) not considered in a rating provided under diagnostic codes 7800-04 under an appropriate diagnostic code"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 535,
       "diagnosticCode": "7806",
       "conditionName": "Eczema (Atopic Dermatitis)",
-      "aliases": ["eczema", "atopic dermatitis", "dermatitis"],
+      "aliases": [
+        "eczema",
+        "atopic dermatitis",
+        "dermatitis",
+        "skin condition",
+        "rash"
+      ],
       "searchTerms": [
         "eczema",
         "atopic dermatitis",
         "dermatitis",
         "skin rash",
-        "itchy skin"
+        "itchy skin",
+        "skin condition",
+        "skin disease",
+        "skin disorder",
+        "rash"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.118",
       "ratingSchedule": "38 CFR § 4.118",
@@ -16700,14 +16782,17 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
         "ratings": {
-          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or; characteristic lesions involving at least 5 percent, but less than 20 percent, of exposed areas affected; or; intermittent systemic therapy including oral or injectable medication required for a total duration of less than 6 weeks over the past 12-month period",
-          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or; systemic therapy including oral or injectable medication required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
-          "60": "At least one of the following: Generalized lesions or lesions of more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or; constant or near-constant systemic therapy including oral or injectable medication required over the past 12-month period"
-        }
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 536,
@@ -16732,10 +16817,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "American (New World) Leishmaniasis is rated as general skin conditions under diagnostic code 7800"
+        "ratedUnder": "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disability",
+        "notes": [
+          "Evaluate non-cutaneous (visceral) leishmaniasis under DC 6301 (visceral leishmaniasis)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 537,
@@ -16755,10 +16842,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Old World Leishmaniasis is rated as general skin conditions under diagnostic code 7800"
+        "ratedUnder": "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's, 7801, 7802, 7803, 7804, or 7805), or dermatitis (DC 7806), depending upon the predominant disabililty",
+        "notes": [
+          "Evaluate non-cutaneous (visceral) leishmaniasis under DC 6301 (visceral leishmaniasis)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 538,
@@ -16778,11 +16867,18 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Discoid lupus erythematosus is rated as general skin conditions under diagnostic code 7800"
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
+        "ratings": {
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin",
+        "notes": ["Do not combine with ratings under DC 6350"]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 539,
@@ -16808,10 +16904,9 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Tuberculosis luposa (lupus vulgaris) is rated as general skin conditions under diagnostic code 7800"
+        "ratedUnder": "Rate under §§ 4.88c or 4.89, whichever is appropriate"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 540,
@@ -16824,13 +16919,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
         "ratings": {
-          "10": "Involvement of other exposed or intertriginous areas",
-          "30": "Involvement of beard area, or; involvement of the face, neck, or scalp in females"
-        }
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 541,
@@ -16849,14 +16948,20 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
         "ratings": {
-          "10": "At least 5 percent but less than 20 percent of the body affected; or; at least 5 percent but less than 20 percent of exposed areas affected",
-          "30": "At least 20 percent but not more than 40 percent of the body or 20 to 40 percent of exposed areas affected",
-          "60": "More than 40 percent of the body or more than 40 percent of exposed areas affected; or; requiring systemic immunosuppressive therapy"
-        }
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin",
+        "notes": [
+          "Rate complications and residuals of mucosal involvement (ocular, oral, gastrointestinal, respiratory, or genitourinary) separately under the appropriate diagnostic code"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 542,
@@ -16887,14 +16992,20 @@
         }
       ],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
         "ratings": {
-          "10": "At least one of the following: At least 5 percent but less than 20 percent of the entire body affected; or; at least 5 percent but less than 20 percent of exposed areas affected; or; intermittent systemic therapy such as corticosteroids or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
-          "30": "At least one of the following: 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or; systemic therapy such as PUVA, methotrexate, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
-          "60": "At least one of the following: More than 40 percent of the entire body or more than 40 percent of exposed areas affected; or; constant or near-constant systemic therapy such as therapeutic photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
-        }
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin",
+        "notes": [
+          "Rate complications such as psoriatic arthritis and other clinical manifestations (e.g., oral mucosa, nails) separately under the appropriate diagnostic code"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 543,
@@ -16909,12 +17020,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "At least one of the following: At least 5 percent but less than 20 percent of the entire body affected; or; at least 5 percent but less than 20 percent of exposed areas affected; or; intermittent systemic therapy required for a total duration of less than 6 weeks over the past 12-month period",
-          "30": "At least one of the following: 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or; systemic therapy required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
-          "60": "At least one of the following: More than 40 percent of the entire body or more than 40 percent of exposed areas affected; or; constant or near-constant systemic therapy required"
-        }
+          "0": "Any extent of involvement of the skin, and no more than topical therapy required over the past 12-month period",
+          "10": "Any extent of involvement of the skin, and any of the following therapies required for a total duration of less than 6 weeks over the past 12-month period: systemic therapy such as therapeutic doses of corticosteroids, other immunosuppressive drugs, retinoids, PUVA, UVB treatments, biologics, or electron beam therapy",
+          "30": "Any extent of involvement of the skin, and any of the following therapies required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period: systemic therapy such as therapeutic doses of corticosteroids, other immunosuppressive drugs, retinoids, PUVA, UVB treatments, biologics, or electron beam therapy",
+          "60": "Generalized involvement of the skin without systemic manifestations and one of the following Constant or near-constant systemic therapy such as therapeutic doses of corticosteroids, other immunosuppressive drugs, retinoids, PUVA, UVB treatments, biologics, or electron beam therapy required over the past 12-month period; or No current treatment due to a documented history of treatment failure with 1 treatment regimen",
+          "100": "Generalized involvement of the skin with systemic manifestations (such as fever, weight loss, or hypoproteinemia) AND one of the following: Constant or near-constant systemic therapy such as therapeutic doses of corticosteroids, other immunosuppressive drugs, retinoids, PUVA (psoralen with long-wave ultraviolet-A light), UVB (ultraviolet-B light) treatments, biologics, or electron beam therapy required over the past 12 month period; or No current treatment due to a documented history of treatment failure with 2 or more treatment regimens"
+        },
+        "notes": [
+          "Treatment failure is defined as either disease progression, or less than a 25 percent reduction in the extent and severity of disease after four weeks of prescribed therapy, as documented by medical records"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 544,
@@ -16934,13 +17050,13 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "100": "Malignant melanoma or other malignant skin neoplasm"
-        },
-        "notes": "Rate as 100 percent for 1 year following diagnosis. Thereafter, rate residuals under diagnostic codes 7800-7805 or other appropriate diagnostic code."
+        "type": "rated-as",
+        "ratedUnder": "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function",
+        "notes": [
+          "If a skin malignancy requires therapy that is comparable to that used for systemic malignancies, i.e., systemic chemotherapy, X-ray therapy more extensive than to the skin, or surgery more extensive than wide local excision, a 100-percent evaluation will be assigned from the date of onset of treatment, and will continue, with a mandatory VA examination six months following the completion of such antineoplastic treatment, and any change in evaluation based upon that or any subsequent examination will be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, evaluation will then be made on residuals. If treatment is confined to the skin, the provisions for a 100-percent evaluation do not apply."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 545,
@@ -16960,12 +17076,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "Benign skin neoplasms"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate as disfigurement of the head, face, or neck (DC 7800), scars (DC's 7801, 7802, 7803, 7804, or 7805), or impairment of function"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 546,
@@ -16984,13 +17098,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
         "ratings": {
-          "10": "Recurrent, requiring drainage of abscesses or other surgical debridement 1 to 3 times during the past 12 months",
-          "30": "Recurrent, requiring drainage of abscesses or other surgical debridement 4 or more times during the past 12 months"
-        }
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 547,
@@ -17015,11 +17133,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Cutaneous manifestations of collagen-vascular diseases are rated under diagnostic code 7800"
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
+        "ratings": {
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 548,
@@ -17038,11 +17162,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7816",
-        "notes": "Papulosquamous disorders are rated as psoriasis under diagnostic code 7816"
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin: Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability. This rating instruction does not apply to DC 7824",
+        "ratings": {
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 549,
@@ -17057,10 +17187,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Affecting exposed areas of face or hands"
+          "0": "With no exposed areas affected",
+          "10": "With exposed areas affected"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 550,
@@ -17083,11 +17214,17 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7806",
-        "notes": "Contact dermatitis is rated as eczema under diagnostic code 7806"
+        "type": "formula",
+        "formula": "General Rating Formula for the Skin",
+        "ratings": {
+          "0": "No more than topical therapy required over the past 12-month period and at least one of the following: Characteristic lesions involving less than 5 percent of the entire body affected; or Characteristic lesions involving less than 5 percent of exposed areas affected",
+          "10": "At least one of the following: Characteristic lesions involving at least 5 percent, but less than 20 percent, of the entire body affected; or At least 5 percent, but less than 20 percent, of exposed areas affected; or Intermittent systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of less than 6 weeks over the past 12-month period",
+          "30": "At least one of the following: Characteristic lesions involving 20 to 40 percent of the entire body or 20 to 40 percent of exposed areas affected; or Systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, PUVA, or other immunosuppressive drugs required for a total duration of 6 weeks or more, but not constantly, over the past 12-month period",
+          "60": "At least one of the following: Characteristic lesions involving more than 40 percent of the entire body or more than 40 percent of exposed areas affected; or Constant or near-constant systemic therapy including, but not limited to, corticosteroids, phototherapy, retinoids, biologics, photochemotherapy, psoralen with long-wave ultraviolet-A light (PUVA), or other immunosuppressive drugs required over the past 12-month period"
+        },
+        "ratedUnder": "Evaluate under the General Rating Formula for the Skin"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 551,
@@ -17108,11 +17245,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Affecting at least 5 percent but less than 20 percent of the entire body, or; affecting at least 5 percent but less than 20 percent of exposed areas",
-          "30": "Affecting at least 20 percent but less than 40 percent of the entire body, or; affecting at least 20 percent but less than 40 percent of exposed areas"
-        }
+          "10": "Chronic urticaria that requires first line treatment (antihistamines) for control",
+          "30": "Chronic urticaria that requires second line treatment (e.g., corticosteroids, sympathomimetics, leukotriene inhibitors, neutrophil inhibitors, thyroid hormone) for control",
+          "60": "Chronic refractory urticaria that requires third line treatment for control (e.g., plasmapheresis, immunotherapy, immunosuppressives) due to ineffectiveness with first and second line treatments"
+        },
+        "ratedUnder": "For the purposes of this diagnostic code, chronic urticaria is defined as continuous urticaria at least twice per week, off treatment, for a period of six weeks or more"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 552,
@@ -17138,10 +17277,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Acne with deep acne scarring of face, neck, or scalp"
-        }
+          "10": "At least one of the following: Recurrent documented vasculitic episodes occurring one to three times over the past 12-month period, and requiring intermittent systemic immunosuppressive therapy for control; or Without recurrent documented vasculitic episodes but requiring continuous systemic medication for control",
+          "30": "All of the following: Recurrent documented vasculitic episodes occurring four or more times over the past 12-month period; and Requiring intermittent systemic immunosuppressive therapy for control",
+          "60": "Persistent documented vasculitis episodes refractory to continuous immunosuppressive therapy"
+        },
+        "ratedUnder": "Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 553,
@@ -17162,11 +17304,16 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "One or two areas of the body affected; or; intermittent systemic medication required",
-          "30": "At least 3 areas of the body affected; or; constant or near-constant systemic medication required"
-        }
+          "10": "At least one of the following: One to three episodes of mucosal, palmar, or plantar involvement not impairing mastication, use of hands, or ambulation, occurring over the past 12-month period AND requiring intermittent systemic therapy; or Without recurrent episodes, but requiring continuous systemic medication for control",
+          "30": "All of the following: Recurrent mucosal, palmar, or plantar involvement not impairing mastication, use of hands, or ambulation, occurring four or more times over the past 12-month period; and requiring intermittent systemic therapy",
+          "60": "Recurrent mucosal, palmar, or plantar involvement impairing mastication, use of hands, or ambulation occurring four or more times over the past 12-month period despite ongoing immunosuppressive therapy"
+        },
+        "ratedUnder": "Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability",
+        "notes": [
+          "For the purposes of this DC only, systemic therapy may consist of one or more of the following treatment agents: immunosuppressives, antihistamines, or sympathomimetics"
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 554,
@@ -17179,11 +17326,15 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Chloracne is rated as general skin conditions under diagnostic code 7800"
+        "type": "direct",
+        "ratings": {
+          "0": "Superficial acne (comedones, papules, pustules) of any extent",
+          "10": "Deep acne (deep inflamed nodules and pus-filled cysts) affecting less than 40 percent of the face and neck, or deep acne other than on the face and neck",
+          "30": "Deep acne (deep inflamed nodules and pus-filled cysts) affecting 40 percent or more of the face and neck"
+        },
+        "ratedUnder": "Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 555,
@@ -17196,11 +17347,16 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Porphyria cutanea tarda is rated as general skin conditions under diagnostic code 7800"
+        "type": "direct",
+        "ratings": {
+          "0": "Superficial acne (comedones, papules, pustules) of any extent",
+          "10": "Deep acne (deep inflamed nodules and pus-filled cysts) affecting less than 40 percent of the face and neck; or deep acne affecting non-intertriginous areas of the body (other than the face and neck)",
+          "20": "Deep acne (deep inflamed nodules and pus-filled cysts) affecting the intertriginous areas (the axilla of the arm, the anogenital region, skin folds of the breasts, or between digits)",
+          "30": "Deep acne (deep inflamed nodules and pus-filled cysts) affecting 40 percent or more of the face and neck"
+        },
+        "ratedUnder": "Or rate as disfigurement of the head, face, or neck (DC 7800) or scars (DCs 7801, 7802, 7804, or 7805), depending upon the predominant disability"
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 556,
@@ -17219,11 +17375,14 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7800",
-        "notes": "Scleroderma is rated as general skin conditions under diagnostic code 7800, or separately evaluate limited or systemic scleroderma under DC 7346 if appropriate"
+        "type": "direct",
+        "ratings": {
+          "0": "Affecting less than 20 percent of the scalp",
+          "10": "Affecting 20 to 40 percent of the scalp",
+          "20": "Affecting more than 40 percent of the scalp"
+        }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 557,
@@ -17248,7 +17407,7 @@
           "10": "With loss of all body hair"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 558,
@@ -17267,7 +17426,7 @@
           "30": "Unable to handle paper or tools because of moisture, and unresponsive to therapy"
         }
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 559,
@@ -17287,9 +17446,12 @@
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Rate as scars (diagnostic codes 7801, 7802, 7804, or 7805), disfigurement of the head, face, or neck (diagnostic code 7800), or impairment of function. If therapy comparable to that for systemic malignancies is required, a 100-percent evaluation is assigned from onset of treatment, with a mandatory VA examination six months after completion (§ 3.105(e))."
+        "ratedUnder": "Rate as scars (DC's 7801, 7802, 7803, 7804, or 7805), disfigurement of the head, face, or neck (DC 7800), or impairment of function (under the appropriate body system)",
+        "notes": [
+          "If a skin malignancy requires therapy that is comparable to that used for systemic malignancies, i.e., systemic chemotherapy, X-ray therapy more extensive than to the skin, or surgery more extensive than wide local excision, a 100-percent evaluation will be assigned from the date of onset of treatment, and will continue, with a mandatory VA examination six months following the completion of such antineoplastic treatment, and any change in evaluation based upon that or any subsequent examination will be subject to the provisions of § 3.105(e). If there has been no local recurrence or metastasis, evaluation will then be made on residuals. If treatment is confined to the skin, the provisions for a 100-percent evaluation do not apply."
+        ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 560,
@@ -17340,13 +17502,13 @@
         "ratings": {
           "30": "For six months after initial diagnosis"
         },
+        "ratedUnder": "Thereafter, rate residuals of disease or complications of medical treatment within the appropriate diagnostic code(s) within the appropriate body system.",
         "notes": [
-          "Per 38 CFR § 4.119 DC 7900: After six months, rate residuals of disease or complications of medical treatment under the appropriate diagnostic code(s) within the appropriate body system.",
-          "Note (1): If hyperthyroid cardiovascular or cardiac disease is present, separately evaluate under DC 7008 (hyperthyroid heart disease).",
-          "Note (2): Separately evaluate eye involvement occurring as a manifestation of Graves' Disease as diplopia (DC 6090); impairment of central visual acuity (DCs 6061-6066); or under the most appropriate DCs in § 4.79."
+          "If hyperthyroid cardiovascular or cardiac disease is present, separately evaluate under DC 7008 (hyperthyroid heart disease).",
+          "Separately evaluate eye involvement occurring as a manifestation of Graves' Disease as diplopia (DC 6090); impairment of central visual acuity (DCs 6061-6066); or under the most appropriate DCs in § 4.79."
         ]
       },
-      "lastVerifiedDate": "2026-01-18",
+      "lastVerifiedDate": "2026-12-19",
       "ecfrLastAmended": "2017-11-02"
     },
     {
@@ -17384,12 +17546,9 @@
       ],
       "ratingCriteria": {
         "type": "rated-as",
-        "ratedUnder": "Evaluate as hyperthyroidism under diagnostic code 7900",
-        "notes": [
-          "Per 38 CFR § 4.119, DC 7901 (Thyroid enlargement, toxic) is rated as hyperthyroidism under DC 7900"
-        ]
+        "ratedUnder": "Evaluate symptoms of hyperthyroidism under DC 7900, hyperthyroidism, including, but not limited to, Graves' disease. If disfigurement of the neck is present due to thyroid disease or enlargement, separately evaluate under DC 7800 (burn scar(s) of the head, face, or neck; scar(s) of the head, face, or neck due to other causes; or other disfigurement of the head, face, or neck)."
       },
-      "lastVerifiedDate": "2026-01-19"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 562,
@@ -17413,13 +17572,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "With no symptoms or only mild symptoms",
-          "30": "With symptoms of pressure on adjacent organs; or; with disfigurement of the neck"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate symptoms due to pressure on adjacent organs (such as the trachea, larynx, or esophagus) under the appropriate diagnostic code(s) within the appropriate body system. If disfigurement of the neck is present due to thyroid disease or enlargement, separately evaluate under DC 7800 (burn scar(s) of the head, face, or neck; scar(s) of the head, face, or neck due to other causes; or other disfigurement of the head, face, or neck)."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 563,
@@ -17498,16 +17654,16 @@
         "type": "direct",
         "ratings": {
           "30": "Hypothyroidism without myxedema",
-          "100": "Hypothyroidism manifesting as myxedema (cold intolerance, muscular weakness, cardiovascular involvement including hypotension, bradycardia, and pericardial effusion, and mental disturbance including dementia, slowing of thought and depression)"
+          "100": "Hypothyroidism manifesting as myxedema (cold intolerance, muscular weakness, cardiovascular involvement (including, but not limited to hypotension, bradycardia, and pericardial effusion), and mental disturbance (including, but not limited to dementia, slowing of thought and depression))"
         },
         "notes": [
-          "Note (1): The 100% evaluation shall continue for six months beyond the date that an examining physician has determined crisis stabilization. Thereafter, the residual effects of hypothyroidism shall be rated under the appropriate diagnostic code(s) within the appropriate body system(s) (e.g., eye, digestive, and mental disorders).",
-          "Note (2): The 30% evaluation shall continue for six months after initial diagnosis. Thereafter, rate residuals of disease or medical treatment under the most appropriate diagnostic code(s) under the appropriate body system (e.g., eye, digestive, mental disorders).",
-          "Note (3): If eye involvement, such as exophthalmos, corneal ulcer, blurred vision, or diplopia, is also present due to thyroid disease, also separately evaluate under the appropriate diagnostic code(s) in § 4.79.",
-          "IMPORTANT: Hypothyroidism is presumptive for Agent Orange exposure (Blue Water Navy Act 2019), NOT the PACT Act. It is also a radiogenic disease under 38 CFR § 3.311. Additionally, as an endocrinopathy, it qualifies for one-year presumptive service connection under 38 CFR § 3.309(a) if manifested to compensable degree within one year of separation."
+          "For the 100 percent evaluation: This evaluation shall continue for six months beyond the date that an examining physician has determined crisis stabilization. Thereafter, the residual effects of hypothyroidism shall be rated under the appropriate diagnostic code(s) within the appropriate body system(s) (e.g., eye, digestive, and mental disorders).",
+          "For the 30 percent evaluation: This evaluation shall continue for six months after initial diagnosis. Thereafter, rate residuals of disease or medical treatment under the most appropriate diagnostic code(s) under the appropriate body system (e.g., eye, digestive, mental disorders).",
+          "If eye involvement, such as exophthalmos, corneal ulcer, blurred vision, or diplopia, is also present due to thyroid disease, also separately evaluate under the appropriate diagnostic code(s) in § 4.79, Schedule of Ratings - Eye (such as diplopia (DC 6090) or impairment of central visual acuity (DCs 6061-6066)).",
+          "Hypothyroidism is presumed to be caused by herbicide (Agent Orange) exposure under the National Defense Authorization Act for Fiscal Year 2021 (38 U.S.C. 1116)."
         ]
       },
-      "lastVerifiedDate": "2026-01-19",
+      "lastVerifiedDate": "2026-12-19",
       "ecfrLastAmended": "2017-11-02"
     },
     {
@@ -17523,12 +17679,19 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Mild symptoms such as weakness, easy fatigability, anorexia, or kidney stones",
-          "60": "Bone pain, kidney stones, nausea, vomiting, and/or other constitutional symptoms, with medication required",
-          "100": "Generalized decalcification of bones, kidney stones, and gastrointestinal symptoms such as nausea, vomiting, anorexia, constipation, and weight loss, with continuous medication required"
-        }
+          "0": "Asymptomatic",
+          "10": "Symptoms such as fatigue, anorexia, nausea, or constipation that occur despite surgery; or in individuals who are not candidates for surgery but require continuous medication for control",
+          "60": "Hypercalcemia (indicated by at least one of the following: Total Ca greater than 12 mg/dL (3-3.5 mmol/L), Ionized Ca greater than 5.6 mg/dL (2-2.5 mmol/L), creatinine clearance less than 60 mL/min, bone mineral density T-score less than 2.5 SD (below mean) at any site or previous fragility fracture)",
+          "100": "For six months from date of discharge following surgery"
+        },
+        "notes": [
+          "After six months, rate on residuals under the appropriate diagnostic code(s) within the appropriate body system(s) based on a VA examination.",
+          "For the 60 percent evaluation: Where surgical intervention is indicated, this evaluation shall continue until the day of surgery, at which time the provisions pertaining to a 100-percent evaluation shall apply.",
+          "For the 60 percent evaluation: Where surgical intervention is not indicated, this evaluation shall continue for six months after pharmacologic treatment begins. After six months, rate on residuals under the appropriate diagnostic code(s) within the appropriate body system(s) based on a VA examination.",
+          "Following surgery or other treatment, evaluate chronic residuals, such as nephrolithiasis (kidney stones), decreased renal function, fractures, vision problems, and cardiovascular complications, under the appropriate diagnostic codes."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 565,
@@ -17543,13 +17706,11 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Treated with continuous medication",
-          "30": "Mild, with paresthesias, muscular cramps, and some personality disturbances",
-          "60": "Moderate, manifested by irritability of the neuromuscular system such as paresthesias and carpopedal spasm, and with cataract formation",
-          "100": "Severe, with marked neuromuscular irritability such as convulsions or tetany"
-        }
+          "100": "For three months after initial diagnosis"
+        },
+        "ratedUnder": "Thereafter, evaluate chronic residuals, such as nephrolithiasis (kidney stones), cataracts, decreased renal function, and congestive heart failure under the appropriate diagnostic codes."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 566,
@@ -17562,11 +17723,15 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "rated-as",
-        "ratedUnder": "7900",
-        "notes": "Thyroiditis is rated as hypothyroidism or hyperthyroidism under diagnostic code 7900 or 7901"
+        "type": "direct",
+        "ratings": {
+          "0": "With normal thyroid function (euthyroid)"
+        },
+        "notes": [
+          "Manifesting as hyperthyroidism, evaluate as hyperthyroidism, including, but not limited to, Graves' disease (DC 7900); manifesting as hypothyroidism, evaluate as hypothyroidism (DC 7903)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 567,
@@ -17587,13 +17752,15 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Fatigability, occasional treatment",
-          "30": "Fatigability, with continuous medication required",
-          "60": "Weakness, easy fatigability, moon facies, obesity, or muscular weakness",
-          "100": "Loss of weight, generalized weakness, poor appetite, abdominal pain or distention, moon facies, hypertension, acne"
-        }
+          "30": "With striae, obesity, moon face, glucose intolerance, and vascular fragility",
+          "60": "Proximal upper or lower extremity muscle wasting that results in inability to rise from squatting position, climb stairs, rise from a deep chair without assistance, or raise arms",
+          "100": "As active, progressive disease, including areas of osteoporosis, hypertension, and proximal upper and lower extremity muscle wasting that results in inability to rise from squatting position, climb stairs, rise from a deep chair without assistance, or raise arms"
+        },
+        "notes": [
+          "The evaluations specifically indicated under this diagnostic code shall continue for six months following initial diagnosis. After six months, rate on residuals under the appropriate diagnostic code(s) within the appropriate body system(s)."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 568,
@@ -17608,13 +17775,12 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Enlarged acral parts with symptoms such as enlarged hands, feet, or facial features",
-          "30": "Enlargement of acral parts or overgrowth of long bones of the legs",
-          "60": "Arthropathy and glucose intolerance",
+          "30": "Enlargement of acral parts or overgrowth of long bones",
+          "60": "Arthropathy, glucose intolerance, and hypertension",
           "100": "Evidence of increased intracranial pressure (such as visual field defect), arthropathy, glucose intolerance, and either hypertension or cardiomegaly"
         }
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 569,
@@ -17635,12 +17801,14 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Polyuria with near-continuous thirst, but no more than one hospitalization per year for dehydration",
-          "20": "Polyuria with near-continuous thirst, and 1-2 hospitalizations per year for dehydration",
-          "40": "Polyuria with near-continuous thirst, and more than 2 hospitalizations per year for dehydration"
-        }
+          "10": "With persistent polyuria or requiring continuous hormonal therapy",
+          "30": "For three months after initial diagnosis"
+        },
+        "notes": [
+          "Thereafter, if diabetes insipidus has subsided, rate residuals under the appropriate diagnostic code(s) within the appropriate body system."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 570,
@@ -17667,13 +17835,17 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "20": "Requiring continuous medication for control",
-          "40": "One episode per year of adrenal crisis requiring hospitalization",
-          "60": "Two or three episodes per year of adrenal crisis requiring hospitalization",
-          "100": "Four or more episodes per year of adrenal crisis (with symptoms such as hypotension, dehydration, weakness, and vomiting) requiring hospitalization"
-        }
+          "20": "One or two crises during the past year, or; two to four episodes during the past year, or; weakness and fatigability, or; corticosteroid therapy required for control",
+          "40": "Three crises during the past year, or; five or more episodes during the past year",
+          "60": "Four or more crises during the past year"
+        },
+        "notes": [
+          "An Addisonian “crisis” consists of the rapid onset of peripheral vascular collapse (with acute hypotension and shock), with findings that may include: anorexia; nausea; vomiting; dehydration; profound weakness; pain in abdomen, legs, and back; fever; apathy, and depressed mentation with possible progression to coma, renal shutdown, and death.",
+          "An Addisonian “episode,” for VA purposes, is a less acute and less severe event than an Addisonian crisis and may consist of anorexia, nausea, vomiting, diarrhea, dehydration, weakness, malaise, orthostatic hypotension, or hypoglycemia, but no peripheral vascular collapse.",
+          "Tuberculous Addison's disease will be evaluated as active or inactive tuberculosis. If inactive, these evaluations are not to be combined with the graduated ratings of 50 percent or 30 percent for non-pulmonary tuberculosis specified under § 4.88b. Assign the higher rating."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 571,
@@ -17692,42 +17864,69 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "30": "One affected organ system",
-          "60": "Two affected organ systems",
-          "100": "Three or more affected organ systems"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate according to major manifestations to include, but not limited to, Type I diabetes mellitus, hyperthyroidism, hypothyroidism, hypoparathyroidism, or Addison's disease."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 572,
       "diagnosticCode": "7913",
       "conditionName": "Diabetes mellitus",
-      "aliases": ["diabetes mellitus"],
+      "aliases": [
+        "diabetes mellitus",
+        "diabetes",
+        "DM",
+        "type 1 diabetes",
+        "type 2 diabetes"
+      ],
       "searchTerms": [
         "7913",
         "mellitus",
         "diabetes",
         "diabetes mellitus",
-        "endocrine hormonal"
+        "endocrine hormonal",
+        "type 1 diabetes",
+        "type 2 diabetes",
+        "blood sugar",
+        "hyperglycemia"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
-      "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
-      "relatedSecondaryConditions": [],
+      "documentationRequirements": "Documentation must include: fasting glucose or HbA1c levels, current medication regimen (insulin, oral agents), frequency and severity of hypoglycemic episodes, complications (neuropathy, nephropathy, retinopathy), functional impairment from complications, and treatment adherence.",
+      "relatedSecondaryConditions": [
+        {
+          "name": "Diabetic Neuropathy",
+          "diagnosticCode": "8520"
+        },
+        {
+          "name": "Diabetic Retinopathy",
+          "diagnosticCode": "6006"
+        },
+        {
+          "name": "Chronic Kidney Disease",
+          "diagnosticCode": "7502"
+        },
+        {
+          "name": "Coronary Artery Disease",
+          "diagnosticCode": "7005"
+        }
+      ],
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "10": "Manageable by diet only",
-          "20": "Requiring insulin, or; oral hypoglycemic agent, or; restricted diet",
-          "40": "Requiring insulin, with restricted diet, or; oral hypoglycemic agent and restricted diet",
-          "60": "Requiring insulin, with restricted diet, and regulation of activities (avoidance of strenuous occupational and recreational activities)",
-          "100": "Requiring more than one daily injection of insulin, with episodes of ketoacidosis or hypoglycemic reactions requiring at least three hospitalizations per year or weekly visits to a diabetic care provider, plus progressive loss of weight and strength or; complications that would be compensable if separately evaluated"
-        }
+          "10": "Manageable by restricted diet only",
+          "20": "Requiring one or more daily injection of insulin and restricted diet, or; oral hypoglycemic agent and restricted diet",
+          "40": "Requiring one or more daily injection of insulin, restricted diet, and regulation of activities",
+          "60": "Requiring one or more daily injection of insulin, restricted diet, and regulation of activities with episodes of ketoacidosis or hypoglycemic reactions requiring one or two hospitalizations per year or twice a month visits to a diabetic care provider, plus complications that would not be compensable if separately evaluated",
+          "100": "Requiring more than one daily injection of insulin, restricted diet, and regulation of activities (avoidance of strenuous occupational and recreational activities) with episodes of ketoacidosis or hypoglycemic reactions requiring at least three hospitalizations per year or weekly visits to a diabetic care provider, plus either progressive loss of weight and strength or complications that would be compensable if separately evaluated"
+        },
+        "notes": [
+          "Evaluate compensable complications of diabetes separately unless they are part of the criteria used to support a 100-percent evaluation. Noncompensable complications are considered part of the diabetic process under DC 7913.",
+          "When diabetes mellitus has been conclusively diagnosed, do not request a glucose tolerance test solely for rating purposes."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 573,
@@ -17753,11 +17952,13 @@
       "ratingCriteria": {
         "type": "direct",
         "ratings": {
-          "100": "Malignant neoplasm of the endocrine system"
+          "100": "Neoplasm, malignant, any specified part of the endocrine system"
         },
-        "notes": "Rate as 100 percent for 1 year following diagnosis. Thereafter, rate residuals."
+        "notes": [
+          "A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
+        ]
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 574,
@@ -17781,12 +17982,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "Benign neoplasm of the endocrine system"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Rate as residuals of endocrine dysfunction."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 575,
@@ -17799,15 +17998,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Persistent headaches and either lethargy or increased fatigability",
-          "30": "Sustained hypertension, nephrocalcinosis or kidney stones, or serum prolactin over 200 ng/ml",
-          "60": "Sustained hypertension, nephrocalcinosis or kidney stones, and either serum prolactin over 200 ng/ml, visual field defect, or extraocular muscle palsy",
-          "100": "Sustained hypertension, nephrocalcinosis or kidney stones, and either pathologic fractures due to osteoporosis, loss of visual fields or acuity, or diabetes mellitus"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate as malignant or benign neoplasm, as appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 576,
@@ -17820,15 +18014,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Persistently elevated plasma or urinary aldosterone levels with hypertension or hypokalemia, and requiring continuous medication for control",
-          "30": "Persistently elevated plasma or urinary aldosterone levels with one hypokalemic episode per year requiring hospitalization",
-          "60": "Persistently elevated plasma or urinary aldosterone levels with two or three hypokalemic episodes per year requiring hospitalization",
-          "100": "Hypertension, hypokalemia, edema, and persistently elevated plasma or urinary aldosterone levels; or; four or more episodes per year of hypokalemic crisis requiring hospitalization"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate as malignant or benign neoplasm, as appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 577,
@@ -17841,14 +18030,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "10": "Continuous medication required",
-          "60": "Episodic hypertension or cardiac arrhythmias, and requiring continuous medication",
-          "100": "Pronounced; persistent or recurrent episodes of hypertension, cardiac arrhythmias, and headaches, and requiring continuous medication for control"
-        }
+        "type": "rated-as",
+        "ratedUnder": "Evaluate as malignant or benign neoplasm as appropriate."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 578,
@@ -17872,12 +18057,10 @@
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
       "relatedSecondaryConditions": [],
       "ratingCriteria": {
-        "type": "direct",
-        "ratings": {
-          "0": "C-cell hyperplasia of the thyroid"
-        }
+        "type": "rated-as",
+        "ratedUnder": "If antineoplastic therapy is required, evaluate as a malignant neoplasm under DC 7914. If a prophylactic thyroidectomy is performed (based upon genetic testing) and antineoplastic therapy is not required, evaluate as hypothyroidism under DC 7903."
       },
-      "lastVerifiedDate": "2026-01-18"
+      "lastVerifiedDate": "2026-12-19"
     },
     {
       "id": 579,
