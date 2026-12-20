@@ -1808,9 +1808,9 @@ const MobileMenuSettingsSection = ({ t, isDark, toggleTheme }) => (
         </div>
       </div>
 
-      <div className={SETTINGS_ROW}>
+      <div className={`${SETTINGS_ROW} relative`}>
         <span className="font-medium">{t("language", "selectLanguage")}</span>
-        <LanguageSelector variant="compact" />
+        <LanguageSelector variant="compact" fillRow />
       </div>
 
       <div className={SETTINGS_ROW}>

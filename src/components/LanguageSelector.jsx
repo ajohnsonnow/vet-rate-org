@@ -338,6 +338,11 @@ const CompactSearchInput = ({ searchTerm, setSearchTerm }) => (
   </div>
 );
 
+const compactListClass = (fillRow) =>
+  `absolute top-full mt-1 py-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 max-h-[min(36rem,calc(100dvh-6rem))] overflow-hidden flex flex-col ${
+    fillRow ? "left-0 right-0" : "right-0 min-w-[280px]"
+  }`;
+
 const CompactVariant = ({
   dropdownRef,
   className,
@@ -361,9 +366,13 @@ const CompactVariant = ({
   showTranslator,
   showLanguageTutor,
   onReportBug,
+  fillRow,
 }) => {
   return (
-    <div ref={dropdownRef} className={`relative ${className}`}>
+    <div
+      ref={dropdownRef}
+      className={`${fillRow ? "" : "relative"} ${className}`}
+    >
       <CompactToggleButton
         setIsOpen={setIsOpen}
         isOpen={isOpen}
@@ -374,10 +383,7 @@ const CompactVariant = ({
       />
 
       {isOpen && (
-        <div
-          className="absolute top-full right-0 mt-1 py-1 bg-gray-900 border border-gray-700
-                          rounded-lg shadow-xl z-50 min-w-[280px] max-h-[min(36rem,calc(100dvh-6rem))] overflow-hidden flex flex-col"
-        >
+        <div className={compactListClass(fillRow)}>
           {/* Search input */}
           <CompactSearchInput
             searchTerm={searchTerm}
@@ -800,6 +806,7 @@ function filterLanguagesBySearch(availableLanguages, searchTerm) {
  * @param {boolean} showNativeName - Show native language name
  * @param {boolean} groupByRegion - Group languages by region (default true for dropdown)
  * @param {string} className - Additional CSS classes
+ * @param {boolean} fillRow - Compact only: the list takes the width of the row it sits in, not the button's right edge
  * @param {function} onReportBug - Handler for bug reporting (passed to child modals)
  */
 function useLanguageSelectorState({ className, showFlag, onReportBug }) {
@@ -876,6 +883,7 @@ const LanguageSelector = ({
   groupByRegion = true,
   className = "",
   onReportBug,
+  fillRow = false,
 }) => {
   const { sharedVariantProps, language, handleLanguageChange } =
     useLanguageSelectorState({ className, showFlag, onReportBug });
@@ -883,7 +891,11 @@ const LanguageSelector = ({
 
   if (variant === "compact") {
     return (
-      <CompactVariant {...sharedVariantProps} groupByRegion={groupByRegion} />
+      <CompactVariant
+        {...sharedVariantProps}
+        groupByRegion={groupByRegion}
+        fillRow={fillRow}
+      />
     );
   }
 
