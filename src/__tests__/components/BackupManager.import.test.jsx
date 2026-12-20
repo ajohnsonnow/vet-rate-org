@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import BackupManager from "../../components/BackupManager";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { createFakeIndexedDB } from "../helpers/fakeIndexedDB";
-import { seedStores } from "../helpers/backupFixtures";
+import { STORES, seedStores } from "../helpers/backupFixtures";
 
 vi.mock("idb-keyval", () => import("../helpers/fakeKeyval"));
 vi.mock("../../utils/dbqOfflineStorage.js", () => ({
@@ -30,12 +30,24 @@ const chooseFile = (backup) => {
   });
 };
 
-const openBunker = () =>
+const openBunker = (onClose = () => {}) =>
   render(
     <ThemeProvider>
-      <BackupManager onClose={() => {}} />
+      <BackupManager onClose={onClose} />
     </ThemeProvider>,
   );
+
+const CLAIMS = "vet_rate_saved_claims";
+const CLEAN = { ...FILE, data: { [CLAIMS]: FILE.data[CLAIMS] } };
+
+const replaceWith = async (backup) => {
+  fireEvent.click(screen.getByRole("radio", { name: /^Replace/ }));
+  chooseFile(backup);
+  fireEvent.click(await screen.findByRole("button", { name: "Replace All" }));
+};
+
+const seedClaim = () =>
+  localStorage.setItem(CLAIMS, '[{"id":"a","conditionName":"Tinnitus"}]');
 
 let idb;
 
@@ -122,6 +134,115 @@ describe("import", () => {
     await waitFor(() =>
       expect(localStorage.getItem("vet_rate_pain_maps")).toBe('[{"id":"m"}]'),
     );
+  });
+});
+
+describe("after an import", () => {
+  const realLocation = window.location;
+  const reload = vi.fn();
+  const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
+
+  beforeEach(() => {
+    reload.mockClear();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...realLocation, reload },
+    });
+    seedClaim();
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: realLocation,
+    });
+  });
+
+  it("offers Undo at once, and Undo brings the old claims back", async () => {
+    openBunker();
+    await replaceWith(CLEAN);
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(
+      await screen.findByText(/your previous data is back/i),
+    ).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(CLAIMS))).toEqual([
+      { id: "a", conditionName: "Tinnitus" },
+    ]);
+    press("Reload Now");
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the veteran to read the result before it reloads", async () => {
+    openBunker();
+    await replaceWith(CLEAN);
+    await screen.findByRole("button", { name: "Reload Now" });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 2300);
+    });
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("reloads when the Bunker is closed, since the app still shows the old data", async () => {
+    const onClose = vi.fn();
+    openBunker(onClose);
+    await replaceWith(CLEAN);
+    await screen.findByRole("button", { name: "Reload Now" });
+    press("Close");
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("after an import, further down the Bunker", () => {
+  beforeEach(seedClaim);
+
+  it("offers the earlier data under Utilities without opening the Bunker again", async () => {
+    openBunker();
+    await replaceWith(CLEAN);
+    expect(
+      await screen.findByRole("button", { name: "Restore Previous Data" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says in plain words when the documents could not be written, and that nothing changed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await seedStores(idb, {
+      documents: [],
+      document_index: [],
+      knowledge_base: [],
+    });
+    const { open } = window.indexedDB;
+    window.indexedDB.open = (name, version) => {
+      const isWriting =
+        name === "VetRateVKB" &&
+        localStorage.getItem(CLAIMS)?.includes("Migraines");
+      if (isWriting) throw new Error("no room");
+      return open(name, version);
+    };
+    openBunker();
+    await replaceWith({ ...CLEAN, stores: STORES });
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/nothing was restored/i);
+    expect(JSON.parse(localStorage.getItem(CLAIMS))[0].id).toBe("a");
+    expect(idb.records("VetRateMyPacket", "documents")).toEqual([]);
+    expect(screen.getByRole("button", { name: "Reload Now" })).toBeVisible();
+  });
+});
+
+describe("what the last step promises", () => {
+  it("says what is saved first, that other tabs reload, and that Merge leaves display settings alone", async () => {
+    openBunker();
+    chooseFile(FILE);
+    await screen.findByRole("button", { name: "Merge New Items" });
+    expect(screen.getByText(/theme and text size/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/if that copy cannot be saved, nothing is changed/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/other open Vet-Rate tabs will reload/i),
+    ).toBeInTheDocument();
   });
 });
 

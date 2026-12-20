@@ -20,7 +20,6 @@ import {
   validateBackup,
   getStorageStats,
   getRestorePoint,
-  restoreFromRestorePoint,
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 import { downloadDossier, previewDossier } from "../utils/dossierExport";
@@ -30,7 +29,8 @@ import {
   ImportModeSelector,
   LastBackupLine,
   RestoreBackupDialog,
-  reloadWithRestoredData,
+  closeBackupScreen,
+  undoLastRestore,
 } from "./RestoreBackupDialog";
 import AtomicWipe, {
   performFullDataWipe,
@@ -38,6 +38,7 @@ import AtomicWipe, {
 } from "./AtomicWipe";
 import DbqBrowser from "./DbqBrowser";
 import { getCacheStats } from "../utils/dbqOfflineStorage";
+import { isRestoreRunning } from "../utils/restorePoint";
 
 // Handle export
 async function handleExport(setStatus) {
@@ -97,26 +98,6 @@ async function handleFileSelect(file, setStatus, setPendingImport) {
     setStatus({
       type: "error",
       message: "❌ Import failed: " + error.message,
-    });
-  }
-}
-
-// Roll back to the data saved before the last import
-async function handleRestorePrevious(setShowConfirmRestore, setStatus) {
-  setShowConfirmRestore(false);
-  setStatus({ type: "info", message: "Restoring previous data..." });
-
-  const result = await restoreFromRestorePoint();
-  if (result.success) {
-    setStatus({
-      type: "success",
-      message: "✅ Previous data restored. Page will reload.",
-    });
-    setTimeout(reloadWithRestoredData, 2000);
-  } else {
-    setStatus({
-      type: "error",
-      message: "❌ Restore failed: " + result.message,
     });
   }
 }
@@ -702,9 +683,10 @@ function ConfirmRestoreDialog({
             Cancel
           </button>
           <button
-            onClick={() =>
-              handleRestorePrevious(setShowConfirmRestore, setStatus)
-            }
+            onClick={() => {
+              setShowConfirmRestore(false);
+              undoLastRestore(setStatus);
+            }}
             className="flex-1 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Restore Previous Data
@@ -794,7 +776,7 @@ function BunkerModalBody({
 }) {
   return (
     <div className="space-y-6 text-gray-700 dark:text-gray-300">
-      <BackupStatus status={status} />
+      <BackupStatus status={status} setStatus={setStatus} />
       <LastBackupLine />
 
       {/* Cloud Sync Section - "The Off-Site Bunker" */}
@@ -928,11 +910,17 @@ export default function BackupManager({ onClose }) {
       }
     };
     loadDbqStats();
-    getRestorePoint().then(setRestorePoint);
   }, []);
+
+  // Not while one is running: reading the saved copy can take a while.
+  useEffect(() => {
+    if (!isRestoreRunning()) getRestorePoint().then(setRestorePoint);
+  }, [status]);
   const [showCloudSync, setShowCloudSync] = useState(false);
   const [importMode, setImportMode] = useState("merge"); // 'replace' or 'merge'
   const fileInputRef = useRef(null);
+
+  const close = closeBackupScreen(onClose);
 
   const onFileSelect = (file) =>
     handleFileSelect(file, setStatus, setPendingImport);
@@ -941,10 +929,10 @@ export default function BackupManager({ onClose }) {
     <>
       <ResponsiveModal
         isOpen
-        onClose={onClose}
+        onClose={close}
         size="xl"
         labelledBy="backup-manager-title"
-        header={<BunkerHeader onClose={onClose} />}
+        header={<BunkerHeader onClose={close} />}
       >
         <BunkerModalBody
           status={status}

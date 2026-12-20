@@ -131,6 +131,13 @@ describe.each(Object.entries(SCREENS))("%s", (name, { connect, create }) => {
     expect(
       JSON.parse(localStorage.getItem(CLAIMS)).map(({ id }) => id),
     ).toEqual(["b", "a"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(await screen.findByText(/previous data is back/i)).toBeVisible();
+    expect(
+      JSON.parse(localStorage.getItem(CLAIMS)).map(({ id }) => id),
+    ).toEqual(["b"]);
+    expect(screen.getByRole("button", { name: "Reload Now" })).toBeVisible();
   }, 40_000);
 
   it("shows an error, not a success, when the stored copy is damaged", async () => {

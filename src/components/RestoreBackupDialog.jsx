@@ -7,11 +7,17 @@
 
 import { useState, useEffect, useRef } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
-import { olderCopyLabels, restoreBackup } from "../utils/dataBackup";
+import {
+  olderCopyLabels,
+  restoreBackup,
+  restoreFromRestorePoint,
+} from "../utils/dataBackup";
 import {
   describeLastBackup,
   removeBeforeUnloadWarning,
 } from "../utils/dataPersistence";
+import { isPageStale } from "../utils/restoreGuard";
+import { isRestoreRunning } from "../utils/restorePoint";
 
 const COUNTED_KEYS = [
   { key: "vet_rate_saved_claims", label: "Claims" },
@@ -49,13 +55,31 @@ export function reloadWithRestoredData() {
   window.location.reload();
 }
 
+/**
+ * Closing a backup screen after a restore has to reload: the app behind it
+ * still shows, and would work with, the data from before. While a restore is
+ * running, closing waits.
+ */
+export const closeBackupScreen = (onClose) => () => {
+  if (isRestoreRunning()) return;
+  if (isPageStale()) reloadWithRestoredData();
+  else onClose();
+};
+
 /** The screen around it sets the text colour. */
 export function LastBackupLine() {
   return <p className="text-sm">🗓️ {describeLastBackup()}</p>;
 }
 
+const failedStatus = (result) => ({
+  type: "error",
+  message: "❌ " + result.message,
+  canUndo: result.canUndo,
+  reload: isPageStale(),
+});
+
 // Run the import after the user confirms. restoreBackup saves a restore point
-// first, so the previous data can always be brought back.
+// first, so the previous data can be brought back.
 async function handleConfirmImport(
   pendingImport,
   options,
@@ -65,16 +89,15 @@ async function handleConfirmImport(
   setPendingImport(null);
   setStatus({
     type: "info",
-    message: "Saving a restore point, then importing...",
+    message:
+      "Saving a copy of your current data, then importing. Please keep this page open...",
   });
   const result = await restoreBackup(pendingImport, options);
   if (!result.success) {
-    setStatus({ type: "error", message: "❌ " + result.message });
+    setStatus(failedStatus(result));
     return;
   }
 
-  // Nothing to read means nothing to wait for.
-  const needsReading = result.kept.length > 0 || result.skipped.length > 0;
   setStatus({
     type: "success",
     message: "✅ Backup imported and checked.",
@@ -88,12 +111,26 @@ async function handleConfirmImport(
       { title: "Your own version was kept", items: result.kept },
       { title: "Skipped", items: result.skipped },
     ],
-    reload: needsReading,
+    canUndo: result.canUndo,
+    reload: isPageStale(),
   });
-  if (!needsReading) setTimeout(reloadWithRestoredData, 2000);
 }
 
-export function BackupStatus({ status }) {
+/** Put back the data from before the last restore. */
+export async function undoLastRestore(setStatus) {
+  setStatus({
+    type: "info",
+    message: "Putting your previous data back. Please keep this page open...",
+  });
+  const result = await restoreFromRestorePoint();
+  setStatus(
+    result.success
+      ? { type: "success", message: "✅ " + result.message, reload: true }
+      : failedStatus(result),
+  );
+}
+
+export function BackupStatus({ status, setStatus }) {
   const box = useRef(null);
   // The button that led here is often a long scroll away, above all on a phone.
   useEffect(() => {
@@ -130,13 +167,29 @@ export function BackupStatus({ status }) {
           </div>
         ))}
       {status.reload && (
-        <button
-          onClick={reloadWithRestoredData}
-          className="mt-3 min-h-11 rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800"
-        >
-          Reload Now
-        </button>
+        <p className="mt-3 text-sm">
+          The page has to reload before you go on. Until then it shows the data
+          from before, and nothing you change is saved.
+        </p>
       )}
+      <div className="flex flex-wrap gap-3">
+        {status.reload && (
+          <button
+            onClick={reloadWithRestoredData}
+            className="mt-3 min-h-11 rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800"
+          >
+            Reload Now
+          </button>
+        )}
+        {status.canUndo && (
+          <button
+            onClick={() => undoLastRestore(setStatus)}
+            className="mt-3 min-h-11 rounded-lg border border-current px-4 py-2 font-semibold"
+          >
+            Undo
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -209,6 +262,26 @@ function ImportComparisonGrid({ pendingImport }) {
           </p>
         ))}
       </div>
+    </div>
+  );
+}
+
+function WhatImportDoes({ importMode }) {
+  return (
+    <div className="space-y-3 text-gray-700 dark:text-gray-300">
+      <p>
+        {importMode === "merge"
+          ? "Merge keeps your current data and only adds items that don't exist yet. Display settings you already have here, such as theme and text size, stay as they are."
+          : "Replace All overwrites your current data with the backup, including display settings. Anything the backup does not hold stays as it is."}
+      </p>
+      <p>
+        A copy of your current data is saved first. If that copy cannot be
+        saved, nothing is changed. You can undo the import right after it, or
+        later from Utilities in The Bunker, until your next import.
+      </p>
+      <p>
+        Other open Vet-Rate tabs will reload, so finish any typing there first.
+      </p>
     </div>
   );
 }
@@ -297,13 +370,7 @@ export function RestoreBackupDialog({
           setImportMode={setImportMode}
         />
       )}
-      <p className="text-gray-700 dark:text-gray-300">
-        {importMode === "merge"
-          ? "Merge keeps your current data and only adds items that don't exist yet."
-          : "Replace All overwrites your current data with the backup. Anything the backup does not hold stays as it is."}{" "}
-        A restore point of your current data is saved first, so you can undo
-        this from the Utilities section of The Bunker.
-      </p>
+      <WhatImportDoes importMode={importMode} />
       <OlderCopiesChoice
         labels={olderCopyLabels(pendingImport)}
         checked={withOlderCopies}

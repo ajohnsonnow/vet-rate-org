@@ -50,6 +50,7 @@ import {
   BackupStatus,
   LastBackupLine,
   RestoreBackupDialog,
+  closeBackupScreen,
 } from "./RestoreBackupDialog";
 
 const formatDate = (dateString) => {
@@ -1673,9 +1674,10 @@ const MultiCloudManager = ({ onClose }) => {
 
   const provider = getProvider(selectedProvider) || PROVIDERS.GOOGLE_DRIVE;
 
+  const close = closeBackupScreen(onClose);
   const header = (
     <MultiCloudHeader
-      onClose={onClose}
+      onClose={close}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
     />
@@ -1685,7 +1687,7 @@ const MultiCloudManager = ({ onClose }) => {
     <>
       <ResponsiveModal
         isOpen
-        onClose={onClose}
+        onClose={close}
         header={header}
         labelledBy="multicloud-title"
         size="2xl"
@@ -1693,7 +1695,7 @@ const MultiCloudManager = ({ onClose }) => {
       >
         <div>
           <StatusBanner status={status} error={error} />
-          <BackupStatus status={restoreStatus} />
+          <BackupStatus status={restoreStatus} setStatus={setRestoreStatus} />
 
           <MultiCloudTabContent
             activeTab={activeTab}

@@ -32,6 +32,7 @@ import {
   BackupStatus,
   LastBackupLine,
   RestoreBackupDialog,
+  closeBackupScreen,
 } from "./RestoreBackupDialog";
 
 const CloudSyncHeader = ({ onClose }) => (
@@ -270,6 +271,7 @@ const SignedInPanel = ({
   onSignOut,
   newPassphrase,
   restoreStatus,
+  setRestoreStatus,
   onCreateBackup,
   isLoading,
   status,
@@ -317,7 +319,7 @@ const SignedInPanel = ({
       </div>
     )}
 
-    <BackupStatus status={restoreStatus} />
+    <BackupStatus status={restoreStatus} setStatus={setRestoreStatus} />
 
     <BackupList
       backups={backups}
@@ -644,17 +646,18 @@ const CloudSyncManager = ({ onClose }) => {
   const sync = useCloudSync();
   const [restoreStatus, setRestoreStatus] = useState(null);
   const { isInitialized, isSignedIn, isLoading, status, error } = sync;
+  const close = closeBackupScreen(onClose);
 
   return (
     <>
       <ResponsiveModal
         isOpen
-        onClose={onClose}
+        onClose={close}
         size="xl"
         zIndex={70}
         labelledBy="cloud-sync-title"
         className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-green-500/30"
-        header={<CloudSyncHeader onClose={onClose} />}
+        header={<CloudSyncHeader onClose={close} />}
       >
         <div className="-mx-4 -my-4 p-6">
           <CloudSyncExplainer />
@@ -677,6 +680,7 @@ const CloudSyncManager = ({ onClose }) => {
               onSignOut={sync.handleSignOut}
               newPassphrase={sync.newPassphrase}
               restoreStatus={restoreStatus}
+              setRestoreStatus={setRestoreStatus}
               onCreateBackup={sync.handleCreateBackup}
               isLoading={isLoading}
               status={status}
