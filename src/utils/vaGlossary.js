@@ -139,7 +139,7 @@ export const VA_GLOSSARY = {
   "Burn Pit":
     "Open-air waste burning common in Iraq/Afghanistan; PACT Act establishes presumptive conditions",
   "Camp Lejeune":
-    "Marine base with contaminated water (1953-1987); presumptive conditions established by PACT Act",
+    "Marine base with contaminated water (1953-1987); presumptive conditions come from 38 CFR 3.309(f) (2017); the PACT Act of 2022 did not create them, it added the right to sue in federal court",
   "Radiation Exposure":
     "Exposure to ionizing radiation during service; certain conditions are presumptive",
   "Persian Gulf War":
