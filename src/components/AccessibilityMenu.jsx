@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
   useTheme,
@@ -135,6 +135,31 @@ function useLoadSavedApiKey(setApiKey, setApiKeySaved) {
       setApiKeySaved(true);
     }
   }, [setApiKey, setApiKeySaved]);
+}
+
+// From `sm` up the panel hangs under its button; it must not run past the
+// bottom of the screen (the page behind cannot scroll to it), so its height is
+// what is left below the button. Below `sm` it is pinned to the screen instead
+// (see AccessibilityDropdown).
+const PANEL_MIN_HEIGHT = 320;
+function usePanelMaxHeight(isOpen, buttonRef) {
+  const [maxHeight, setMaxHeight] = useState(undefined);
+  useLayoutEffect(() => {
+    if (!isOpen) return undefined;
+    const measure = () => {
+      const button = buttonRef.current;
+      if (!button || window.innerWidth < 640) {
+        setMaxHeight(undefined);
+        return;
+      }
+      const room = window.innerHeight - button.getBoundingClientRect().bottom;
+      setMaxHeight(Math.max(room - 16, PANEL_MIN_HEIGHT));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [isOpen, buttonRef]);
+  return maxHeight;
 }
 
 function AccessibilityToggleButton({ buttonRef, isOpen, onToggle }) {
@@ -295,8 +320,8 @@ function ThemeModeSection() {
       {isAaaContrast && (
         <div className="bg-gray-900 border border-yellow-400 rounded-lg p-2">
           <p className="text-xs text-yellow-400">
-            👁️ <strong>AAA High Contrast Active</strong> - Maximum 7:1 contrast
-            ratio for low vision. WCAG 2.2 AAA compliant.
+            👁️ <strong>AAA High Contrast Active</strong> - Aims for a 7:1
+            contrast ratio on text, for low vision.
           </p>
         </div>
       )}
@@ -727,10 +752,17 @@ function ResetSettingsButton() {
   );
 }
 
-function MenuFooter() {
+function MenuFooter({ onClose }) {
   const { t } = useLanguage();
   return (
     <div className="bg-gray-50 dark:bg-gray-900 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+      <button
+        type="button"
+        onClick={onClose}
+        className="mb-2 min-h-[44px] w-full rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-va-blue dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 sm:hidden"
+      >
+        {t("common", "close")}
+      </button>
       <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
         🏛️ {t("accessibility", "complianceFooter")}
       </p>
@@ -740,6 +772,8 @@ function MenuFooter() {
 
 function AccessibilityDropdown({
   menuRef,
+  maxHeight,
+  onClose,
   apiKey,
   setApiKey,
   showApiKey,
@@ -752,13 +786,16 @@ function AccessibilityDropdown({
   return (
     <section
       ref={menuRef}
-      className="fixed sm:absolute left-2 right-2 sm:left-auto sm:right-0 top-auto mt-2 sm:w-80 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden"
+      className="fixed inset-x-2 top-20 bottom-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden"
+      style={maxHeight ? { maxHeight } : undefined}
       aria-labelledby="accessibility-menu"
     >
-      <AccessibilityMenuHeader />
-      <FeaturesSummaryBanner />
+      <div className="shrink-0">
+        <AccessibilityMenuHeader />
+        <FeaturesSummaryBanner />
+      </div>
 
-      <div className="p-4 space-y-5 max-h-[70vh] overflow-y-auto">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
         <ThemeModeSection />
 
         <hr className="border-gray-200 dark:border-gray-600" />
@@ -792,7 +829,9 @@ function AccessibilityDropdown({
         <ResetSettingsButton />
       </div>
 
-      <MenuFooter />
+      <div className="shrink-0">
+        <MenuFooter onClose={onClose} />
+      </div>
     </section>
   );
 }
@@ -834,6 +873,7 @@ export default function AccessibilityMenu() {
   useCloseMenuOnOutsideClick(menuRef, buttonRef, setIsOpen);
   useCloseMenuOnEscape(isOpen, setIsOpen, buttonRef);
   useLoadSavedApiKey(setApiKey, setApiKeySaved);
+  const panelMaxHeight = usePanelMaxHeight(isOpen, buttonRef);
 
   return (
     <div className="relative sm:relative">
@@ -848,6 +888,11 @@ export default function AccessibilityMenu() {
       {isOpen && (
         <AccessibilityDropdown
           menuRef={menuRef}
+          maxHeight={panelMaxHeight}
+          onClose={() => {
+            setIsOpen(false);
+            buttonRef.current?.focus();
+          }}
           apiKey={apiKey}
           setApiKey={setApiKey}
           showApiKey={showApiKey}

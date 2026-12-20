@@ -1763,6 +1763,50 @@ const MobileMenuCoreNav = ({
   </>
 );
 
+// Below 768px the header's second row (language, accessibility, helper mode)
+// and the theme toggle are hidden, so the same components are offered here.
+const SETTINGS_ROW =
+  "flex items-center justify-between gap-3 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 min-h-[44px]";
+
+const MobileMenuSettingsSection = ({ t, isDark, toggleTheme }) => (
+  <div className="pt-4" data-testid="mobile-menu-settings">
+    <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-4 mb-2">
+      ♿ {t("header", "phoneSettingsTitle")}
+    </p>
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="w-full text-left px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors flex items-center gap-3 min-h-[44px]"
+      >
+        <span className="text-xl" aria-hidden="true">
+          {isDark ? "☀️" : "🌙"}
+        </span>
+        <span className="font-medium">
+          {isDark ? t("header", "switchToLight") : t("header", "switchToDark")}
+        </span>
+      </button>
+
+      <div className={SETTINGS_ROW}>
+        <span className="font-medium">{t("accessibility", "title")}</span>
+        <div className="rounded-lg bg-va-blue text-white dark:bg-gray-600">
+          <AccessibilityMenu />
+        </div>
+      </div>
+
+      <div className={SETTINGS_ROW}>
+        <span className="font-medium">{t("language", "selectLanguage")}</span>
+        <LanguageSelector variant="compact" />
+      </div>
+
+      <div className={SETTINGS_ROW}>
+        <span className="font-medium">{t("header", "helpingRowLabel")}</span>
+        <HelperModeToggle compact />
+      </div>
+    </div>
+  </div>
+);
+
 const MobileMenuToolsButtonsA = ({
   t,
   setShowMobileMenu,
@@ -2020,13 +2064,14 @@ const MobileMenuDrawer = (props) => {
         // siblings while open).
         data-vetrate-nav-menu="true"
         aria-labelledby="mobile-menu-title"
-        className="absolute right-0 top-0 bottom-0 w-[85vw] max-w-sm bg-white dark:bg-gray-800 shadow-2xl overflow-y-auto"
+        className="absolute right-0 top-0 bottom-0 w-[85vw] max-w-sm bg-white text-gray-900 dark:bg-gray-800 dark:text-white shadow-2xl overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <MobileMenuHeader setShowMobileMenu={props.setShowMobileMenu} />
 
         <div className="p-4 space-y-2" data-e2e-menu-panel="mobile-drawer">
           <MobileMenuCoreNav {...props} />
+          <MobileMenuSettingsSection {...props} />
           <MobileMenuToolsSection {...props} />
           <MobileMenuResourcesSection {...props} />
           <MobileMenuActionButtons {...props} />
@@ -2100,6 +2145,8 @@ function Header(props) {
         <MobileMenuDrawer
           {...props}
           t={t}
+          isDark={isDark}
+          toggleTheme={toggleTheme}
           showMobileMenu={showMobileMenu}
           setShowMobileMenu={setShowMobileMenu}
           mobileMenuRef={mobileMenuRef}
