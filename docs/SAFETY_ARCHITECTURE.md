@@ -27,6 +27,10 @@ Veterans discussing trauma and service-connected conditions may experience emoti
 
 Text a veteran sends to the AI is checked for crisis language **BEFORE** anything else happens to it, so the check also runs with no AI set up, with AI switched off, and while AI is paused after repeated failures. The English rules are in `src/utils/crisisPhrases.js`; the phrases for other languages are in `src/config/multilingualTone.json`.
 
+A line break can fall in the middle of a statement, so the text is read twice, line by line and with single line breaks joined, and the higher level counts. `src/utils/crisisFloor.js` holds the plain phrases that always get at least the card, with a short list of named exceptions. When the rules are unsure, the card is shown.
+
+Text boxes that are in none of the integration points below, such as the statement builders, are checked only when their text is sent to the AI.
+
 There are two levels:
 
 | Level  | Meaning                                                                                           | What happens                                                           |
@@ -52,7 +56,8 @@ One Escape does not close the page, so that three quick Escapes always leave the
 
 - **Every AI request**: `src/utils/unifiedAIService.js` - `generateAI()`, unless the caller passes `skipCrisisCheck` because it has already checked the text
 - **Statement tools** (Nexus Builder and others): `src/utils/aiStatementHelper.js`
-- **The Tribunal, VSO Finder, Ask the Regs**: `checkTypedText()` in `src/utils/crisisWatch.js`, when the veteran sends
+- **The Tribunal, VSO Finder, Ask the Regs, State Benefits question, Red Team**: `checkTypedText()` in `src/utils/crisisWatch.js`, when the veteran sends
+- **Tools that stop early when AI is not available**: `stopForDanger()` in `src/utils/crisisWatch.js` for typed text, and `scanLongDocumentForCrisis()` in `src/utils/crisisInterceptor.js` for uploaded documents, both before the early return
 - **Home search, quick search, Witness Bench answers, symptom notes**: `<CrisisWatch>` in `src/components/CrisisWatch.jsx`, shortly after typing stops
 - **App-level handler**: `src/features/crisis/CrisisListener.jsx` - listens for `vetrate:crisis` (page) and `vetrate:crisis-resources` (notice)
 
