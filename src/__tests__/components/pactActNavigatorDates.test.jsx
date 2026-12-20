@@ -227,7 +227,7 @@ describe("PACT Act Navigator other results", () => {
   it("does not compare dates for a place with no window and says so", () => {
     const text = runNavigator({
       exposure: "Radiation",
-      place: "Enewetak Atoll",
+      place: "Nevada Test Site",
       dates: { start: "1978-01", end: "1978-12" },
       conditions: ["Leukemia"],
     });

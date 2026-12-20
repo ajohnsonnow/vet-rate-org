@@ -39,7 +39,7 @@ export const PACTActBadge = ({ diagnosticCode, showTooltip = true }) => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <span
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-sm cursor-help"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-green-700 to-emerald-700 text-white shadow-sm cursor-help"
         aria-label={
           pactAdded ? "PACT Act presumptive condition" : "Presumptive condition"
         }
@@ -119,7 +119,7 @@ function PACTActInfoCardHeader({ isExpanded, setIsExpanded, pactAdded }) {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
-      className="px-4 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white cursor-pointer flex items-center justify-between"
+      className="px-4 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white cursor-pointer flex items-center justify-between"
       onClick={() => setIsExpanded(!isExpanded)}
     >
       <div className="flex items-center gap-2">
@@ -160,7 +160,9 @@ function PACTActSummary({ claimTip, exposures }) {
   return (
     <div className="px-4 py-3">
       <p className="text-gray-700 text-sm">
-        <span className="font-semibold text-green-700">Good news!</span>{" "}
+        <span className="font-semibold text-green-800">
+          Presumptive if you have qualifying service:
+        </span>{" "}
         {claimTip}
       </p>
 
@@ -327,7 +329,7 @@ function PACTActServiceRequirement({ expKey, expData, details }) {
 /**
  * PACTActFilingTips - Static filing guidance list
  */
-function PACTActFilingTips() {
+function PACTActFilingTips({ showBurnPitRegistry }) {
   return (
     <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
       <h4 className="font-semibold text-blue-800 mb-2 flex items-center gap-2">
@@ -344,17 +346,19 @@ function PACTActFilingTips() {
         <li>
           • Include your DD-214 showing qualifying service locations/dates
         </li>
-        <li>
-          • Consider registering for the{" "}
-          <a
-            href="https://www.publichealth.va.gov/exposures/burnpits/registry.asp"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
-          >
-            Airborne Hazards and Open Burn Pit Registry
-          </a>
-        </li>
+        {showBurnPitRegistry && (
+          <li>
+            • Consider registering for the{" "}
+            <a
+              href="https://www.publichealth.va.gov/exposures/burnpits/registry.asp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+            >
+              Airborne Hazards and Open Burn Pit Registry
+            </a>
+          </li>
+        )}
       </ul>
     </div>
   );
@@ -370,7 +374,7 @@ function PACTActResourceLink({ vaResourceUrl }) {
         href={vaResourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white font-medium rounded-lg transition-colors"
       >
         <svg
           className="w-4 h-4"
@@ -445,12 +449,16 @@ export const PACTActInfoCard = ({ diagnosticCode, _conditionName }) => {
           ))}
 
           {/* Filing tips */}
-          <PACTActFilingTips />
-
-          {/* VA Resource link */}
-          <PACTActResourceLink
-            vaResourceUrl={pactActData.pactActInfo.vaResourceUrl}
+          <PACTActFilingTips
+            showBurnPitRegistry={pactInfo.exposures.includes("burnPit")}
           />
+
+          {/* VA Resource link: only for a condition the PACT Act added */}
+          {isAddedByPactAct(diagnosticCode) && (
+            <PACTActResourceLink
+              vaResourceUrl={pactActData.pactActInfo.vaResourceUrl}
+            />
+          )}
         </div>
       )}
     </div>
@@ -466,6 +474,12 @@ export const PACTActAlert = ({ diagnosticCodes = [] }) => {
   );
 
   if (pactCodes.length === 0) return null;
+
+  const learnMoreUrl = pactCodes.some(isAddedByPactAct)
+    ? pactActData.pactActInfo.vaResourceUrl
+    : pactActData.exposureCategories[
+        pactActData.diagnosticCodePactMapping[pactCodes[0]].exposures[0]
+      ].vaUrl;
 
   return (
     <div className="mb-4 p-4 bg-gradient-to-r from-green-100 to-emerald-100 border-l-4 border-green-600 rounded-r-lg">
@@ -487,7 +501,7 @@ export const PACTActAlert = ({ diagnosticCodes = [] }) => {
           <h3 className="font-bold text-green-800">
             Presumptive Condition Found!
           </h3>
-          <p className="text-sm text-green-700 mt-1">
+          <p className="text-sm text-green-900 mt-1">
             This condition may qualify for presumptive service connection.
             Veterans with qualifying toxic exposure don&apos;t need to prove
             service causation.
@@ -495,10 +509,10 @@ export const PACTActAlert = ({ diagnosticCodes = [] }) => {
               " The PACT Act added some of these conditions."}
           </p>
           <a
-            href={pactActData.pactActInfo.vaResourceUrl}
+            href={learnMoreUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-green-700 hover:text-green-900 hover:underline"
+            className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-green-800 hover:text-green-900 underline"
           >
             Learn about eligibility on VA.gov →
           </a>

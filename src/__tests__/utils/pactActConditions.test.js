@@ -9,7 +9,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pactActData from "../../data/pactActData.json";
 import reference from "../../data/verifiedReference.json";
-import { getExposureConditions } from "../../utils/pactActWindows";
+import disabilityData from "../../data/disabilityData.json";
+import {
+  getExposureConditions,
+  getExposureLocations,
+} from "../../utils/pactActWindows";
 
 const ecfr = readFileSync(
   join(
@@ -121,8 +125,13 @@ const sourceLists = () => {
 };
 
 const conditionsOf = (key) => pactActData.presumptiveConditions[key];
+const VA_PAGE_ADDITIONS = {
+  burnPit: ["Breast Cancer", "Thyroid Cancer"],
+};
 const sourceTextsOf = (key) =>
-  conditionsOf(key).flatMap((c) => [].concat(c.sourceText).map(clean));
+  conditionsOf(key)
+    .filter((c) => !c.vaPage)
+    .flatMap((c) => [].concat(c.sourceText).map(clean));
 
 describe("each exposure's condition list equals the bundled text", () => {
   const lists = sourceLists();
@@ -267,6 +276,10 @@ const WRONG_CODES = [
 // disabilityData.json are not used: several of them are wrong.
 const REGULATION_NAMES = {
   5012: /^Bones, neoplasm, malignant/,
+  5025: /^Fibromyalgia/,
+  5329: /^Sarcoma, soft tissue/,
+  6354: /^Chronic fatigue syndrome/,
+  7319: /^Irritable bowel syndrome/,
   6510: /^Sinusitis, pansinusitis, chronic/,
   6511: /^Sinusitis, ethmoid, chronic/,
   6512: /^Sinusitis, frontal, chronic/,
@@ -281,6 +294,12 @@ const REGULATION_NAMES = {
   6825: /^Diffuse interstitial fibrosis/,
   6826: /^Desquamative interstitial pneumonitis/,
   6827: /^Pulmonary alveolar proteinosis/,
+  6828: /^Eosinophilic granuloma of lung/,
+  6829: /^Drug-induced pulmonary pneumonitis and fibrosis/,
+  6830: /^Radiation-induced pulmonary pneumonitis and fibrosis/,
+  6831: /^Hypersensitivity pneumonitis/,
+  6832: /^Pneumoconiosis/,
+  6833: /^Asbestosis/,
   6846: /^Sarcoidosis/,
   7005: /^Arteriosclerotic heart disease/,
   7006: /^Myocardial infarction/,
@@ -309,6 +328,63 @@ const REGULATION_NAMES = {
   8004: /^Paralysis agitans/,
 };
 
+// What the app shows for each code (conditionName in disabilityData.json).
+// A presumption is attached to a code, so a code the app names differently
+// must never carry one.
+const APP_NAMES = {
+  5012: /bone|bones/i,
+  5025: /fibromyalgia/i,
+  5329: /sarcoma, soft tissue/i,
+  6354: /chronic fatigue/i,
+  6510: /sinusitis/i,
+  6511: /sinusitis, ethmoid/i,
+  6512: /sinusitis, frontal/i,
+  6513: /sinusitis, maxillary/i,
+  6514: /sinusitis, sphenoid/i,
+  6522: /rhinitis/i,
+  6600: /bronchitis/i,
+  6602: /^asthma/i,
+  6603: /emphysema/i,
+  6604: /chronic obstructive pulmonary/i,
+  6819: /neoplasms, malignant, respiratory/i,
+  6825: /interstitial fibrosis/i,
+  6826: /desquamative interstitial/i,
+  6827: /alveolar proteinosis/i,
+  6828: /eosinophilic granuloma/i,
+  6829: /drug-induced/i,
+  6830: /radiation-induced/i,
+  6831: /hypersensitivity pneumonitis/i,
+  6832: /pneumoconiosis/i,
+  6833: /asbestosis/i,
+  6846: /sarcoidosis/i,
+  7005: /arteriosclerotic heart|coronary artery/i,
+  7006: /myocardial infarction/i,
+  7017: /coronary bypass/i,
+  7101: /hypertens/i,
+  7319: /irritable bowel/i,
+  7343: /neoplasms, malignant, digestive/i,
+  7528: /genitourinary/i,
+  7627: /gynecological/i,
+  7630: /breast/i,
+  7703: /^leukemia/i,
+  7709: /hodgkin/i,
+  7712: /multiple myeloma/i,
+  7715: /non-hodgkin/i,
+  7716: /aplastic anemia/i,
+  7717: /amyloidosis/i,
+  7718: /myelofibrosis/i,
+  7719: /chronic myelogenous/i,
+  7725: /myelodysplastic/i,
+  7815: /bullous/i,
+  7829: /chloracne/i,
+  7833: /melanoma/i,
+  7903: /hypothyroidism/i,
+  7913: /diabetes/i,
+  7914: /malignant neoplasm, endocrine/i,
+  8002: /brain, new growth of, malignant/i,
+  8004: /paralysis agitans/i,
+};
+
 const partFour = ecfr
   .filter((chunk) => /^38 CFR . 4\./.test(chunk.citation))
   .map((chunk) => chunk.text)
@@ -321,7 +397,13 @@ const regulationName = (code) => {
   return found ? found[1].trim() : null;
 };
 
-const PACT_EXPOSURES = ["burnPit", "agentOrange", "campLejeune", "radiation"];
+const PACT_EXPOSURES = [
+  "burnPit",
+  "agentOrange",
+  "campLejeune",
+  "radiation",
+  "gulfWar",
+];
 
 describe("diagnostic code mapping", () => {
   const mapping = pactActData.diagnosticCodePactMapping;
@@ -355,6 +437,27 @@ describe("diagnostic code mapping", () => {
 
 describe("diagnostic codes taken from the regulation", () => {
   const mapping = pactActData.diagnosticCodePactMapping;
+
+  it("is shown by the app under a name that fits the condition (a wrong name cannot carry a presumption)", () => {
+    const codes = new Set([
+      ...Object.keys(mapping),
+      ...Object.values(pactActData.presumptiveConditions)
+        .flat()
+        .flatMap((c) => c.diagnosticCodes),
+    ]);
+    for (const code of codes) {
+      expect(APP_NAMES[code], `${code} has no app name check`).toBeDefined();
+      const shown = disabilityData.disabilities
+        .filter((d) => d.diagnosticCode === code)
+        .map((d) => d.conditionName);
+      expect(shown.length, `${code} is not shown by the app`).toBeGreaterThan(
+        0,
+      );
+      for (const name of shown) {
+        expect(name, `${code}`).toMatch(APP_NAMES[code]);
+      }
+    }
+  });
 
   it("finds 8002 under 'Brain, new growth of' and 6827 under the Interstitial Lung Disease heading", () => {
     expect(partFour).toMatch(
@@ -404,6 +507,10 @@ describe("diagnostic codes taken from the regulation", () => {
     expect(regulationName("6845")).toMatch(/pleural effusion or fibrosis/);
     expect(partFour.toLowerCase()).not.toContain("pleuritis");
   });
+});
+
+describe("mapping tips and condition lists agree", () => {
+  const mapping = pactActData.diagnosticCodePactMapping;
 
   it("matches the condition lists in both directions", () => {
     for (const [code, info] of Object.entries(mapping)) {
@@ -476,5 +583,156 @@ describe("Gulf War illness: the regulation's older cutoff is not a condition", (
     }
     const mentions = JSON.stringify(pactActData).match(/December 31, 2026/g);
     expect(mentions).toHaveLength(4);
+  });
+});
+
+describe("more interstitial lung disease, soft tissue sarcoma and Gulf War direct matches", () => {
+  const mapping = pactActData.diagnosticCodePactMapping;
+  const ild = () =>
+    conditionsOf("burnPit").find((c) =>
+      c.condition.startsWith("Interstitial Lung Disease"),
+    );
+
+  it("lists 6825 to 6833 together, as the one Interstitial Lung Disease heading in 38 CFR 4.97", () => {
+    expect(ild().diagnosticCodes).toEqual([
+      "6825",
+      "6826",
+      "6827",
+      "6828",
+      "6829",
+      "6830",
+      "6831",
+      "6832",
+      "6833",
+    ]);
+    for (const code of ild().diagnosticCodes) {
+      expect(mapping[code].exposures, code).toContain("burnPit");
+    }
+  });
+
+  it("says VA can deny the presumption for drug-induced and radiation-induced lung disease when another cause is shown", () => {
+    for (const code of ["6829", "6830"]) {
+      expect(mapping[code].claimTip, code).toMatch(
+        /VA can deny the presumption when evidence shows another cause/,
+      );
+    }
+    expect(mapping["6828"].claimTip).not.toMatch(/another cause/);
+  });
+
+  it("maps soft tissue sarcoma to 5329 for Agent Orange with its exclusions", () => {
+    const sts = conditionsOf("agentOrange").find((c) =>
+      c.condition.startsWith("Soft Tissue"),
+    );
+    expect(sts.diagnosticCodes).toEqual(["5329"]);
+    expect(mapping["5329"].exposures).toEqual(["agentOrange"]);
+    expect(mapping["5329"].claimTip).toMatch(
+      /osteosarcoma, chondrosarcoma, Kaposi's sarcoma or mesothelioma/,
+    );
+  });
+
+  it.each([
+    ["Chronic Fatigue Syndrome", "6354"],
+    ["Fibromyalgia", "5025"],
+    ["Functional Gastrointestinal Disorders", "7319"],
+  ])("maps Gulf War %s to %s", (name, code) => {
+    const c = conditionsOf("gulfWar").find((x) => x.condition === name);
+    expect(c.diagnosticCodes).toEqual([code]);
+    expect(mapping[code].exposures).toEqual(["gulfWar"]);
+  });
+
+  it("keeps the Gulf War tips free of a deadline or a 10 percent minimum", () => {
+    for (const code of ["6354", "5025", "7319"]) {
+      expect(mapping[code].claimTip, code).not.toMatch(/2026|10 percent|10%/);
+    }
+  });
+});
+
+describe("radiation", () => {
+  it("explains a radiation-risk activity in the card tips", () => {
+    const tips = Object.values(pactActData.diagnosticCodePactMapping)
+      .map((m) => m.claimTip)
+      .filter((tip) => tip.includes("radiation-risk activity"));
+    expect(tips.length).toBeGreaterThan(5);
+    for (const tip of tips) {
+      expect(tip).toMatch(
+        /radiation-risk activity \(for example, a nuclear weapons test or the occupation of Hiroshima or Nagasaki\)/,
+      );
+    }
+  });
+
+  it("lists the Amchitka, Palomares and Thule activities of 38 CFR 3.309(d)(3)(ii), with the dates the text gives", () => {
+    const text = clean(section("3.309"));
+    expect(text).toContain("amchitka island, alaska");
+    expect(text).toContain("long shot, milrow, or cannikin");
+    const by = Object.fromEntries(
+      getExposureLocations("radiation").map((l) => [l.name, l]),
+    );
+    expect(by["Amchitka Island, Alaska"].windowText).toMatch(
+      /Before January 1, 1974.*Long Shot, Milrow or Cannikin/,
+    );
+    expect(by["Palomares, Spain"]).toMatchObject({
+      start: "1966-01-17",
+      end: "1967-03-31",
+    });
+    expect(by["Thule Air Force Base, Greenland"]).toMatchObject({
+      start: "1968-01-21",
+      end: "1968-09-25",
+    });
+  });
+});
+
+describe("burn pit cancers taken from VA's page, not the statute text", () => {
+  const url =
+    "https://www.va.gov/resources/presumptive-cancers-related-to-burn-pit-exposure/";
+
+  it("are exactly breast and thyroid cancer, each citing the page", () => {
+    const fromPage = conditionsOf("burnPit")
+      .filter((c) => c.vaPage)
+      .map((c) => c.condition);
+    expect(fromPage).toEqual(VA_PAGE_ADDITIONS.burnPit);
+    for (const c of conditionsOf("burnPit").filter((x) => x.vaPage)) {
+      expect(c.vaPage).toBe(url);
+      expect(c.addedBy).toMatch(/April 8, 2025/);
+      expect(c.addedBy).not.toBe("PACT Act");
+      expect(c.sourceText).toBeUndefined();
+    }
+    for (const key of ["agentOrange", "campLejeune", "radiation", "gulfWar"]) {
+      expect(
+        conditionsOf(key).some((c) => c.vaPage),
+        key,
+      ).toBe(false);
+    }
+  });
+
+  it("says the page does not settle breast cancer in a man", () => {
+    const breast = conditionsOf("burnPit").find(
+      (c) => c.condition === "Breast Cancer",
+    );
+    expect(breast.note).toMatch(/does not say whether this covers a man/);
+    expect(breast.note).toMatch(/ask VA or an accredited representative/);
+    expect(mapping7630().claimTip).toMatch(/female reproductive cancers/);
+    expect(mapping7630().exposures).toEqual(["burnPit", "radiation"]);
+  });
+
+  it("gives thyroid cancer both routes", () => {
+    const tip = pactActData.diagnosticCodePactMapping["7914"];
+    expect(tip.exposures).toEqual(["burnPit", "radiation"]);
+    expect(tip.claimTip).toMatch(
+      /anaplastic, follicular, medullary and papillary/,
+    );
+  });
+});
+
+const mapping7630 = () => pactActData.diagnosticCodePactMapping["7630"];
+
+describe("Enewetak cleanup", () => {
+  it("uses the dates in 38 CFR 3.309(d)(3)(ii)(F)", () => {
+    expect(clean(section("3.309"))).toContain(
+      "cleanup of enewetak atoll during the period beginning on january 1,1977, and ending on december 31, 1980",
+    );
+    const loc = getExposureLocations("radiation").find(
+      (l) => l.name === "Enewetak Atoll",
+    );
+    expect(loc).toMatchObject({ start: "1977-01-01", end: "1980-12-31" });
   });
 });

@@ -399,7 +399,7 @@ describe("checkServiceDates with missing or odd input", () => {
   });
 
   it("does not compare a location that has no window", () => {
-    const r = checkServiceDates(find("radiation", "Enewetak Atoll"), {
+    const r = checkServiceDates(find("radiation", "Nevada Test Site"), {
       start: "1978-01",
       end: "1978-12",
     });

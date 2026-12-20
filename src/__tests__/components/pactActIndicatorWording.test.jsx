@@ -4,7 +4,7 @@
  * 2022 Act added), not for original Agent Orange or Camp Lejeune conditions.
  */
 import { describe, it, expect, afterEach } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   PACTActAlert,
   PACTActBadge,
@@ -65,4 +65,40 @@ describe("several codes, or a code another law added", () => {
     render(<PACTActBadge diagnosticCode="7903" />);
     expect(text()).not.toContain("PACT Act");
   });
+});
+
+describe("cards do not assume the veteran's exposure", () => {
+  const open = (code) => {
+    render(<PACTActInfoCard diagnosticCode={code} />);
+    fireEvent.click(screen.getByText(/Presumptive Condition$/));
+    return text();
+  };
+
+  it("does not open with Good news", () => {
+    render(<PACTActInfoCard diagnosticCode="6602" />);
+    expect(text()).not.toContain("Good news");
+    expect(text()).toMatch(/Presumptive if you/);
+  });
+
+  it("shows the burn pit registry tip and the PACT Act link only for burn pit conditions", () => {
+    const burn = open("6602");
+    expect(burn).toContain("Airborne Hazards and Open Burn Pit Registry");
+    expect(burn).toContain("Learn More About the PACT Act on VA.gov");
+  });
+
+  it.each([
+    ["5012", "radiation"],
+    ["7913", "Agent Orange"],
+    ["8004", "Agent Orange and Camp Lejeune"],
+    ["6354", "Gulf War"],
+  ])(
+    "leaves the registry tip and the PACT Act link off a %s card (%s)",
+    (code) => {
+      const card = open(code);
+      expect(card).not.toMatch(/Burn Pit Registry/i);
+      expect(card).not.toContain("Open Burn Pit Registry");
+      expect(card).not.toContain("Learn More About the PACT Act");
+      expect(card).toContain("Learn more on VA.gov");
+    },
+  );
 });
