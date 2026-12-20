@@ -86,6 +86,7 @@ import {
   importClaimsData,
   getClaimStatistics,
 } from "../utils/claimNavigatorStorage";
+import { AUTOMATIC_COPY_NOTE } from "../utils/autoBackup";
 
 // Integration bridge - syncs with ClaimProgress & useClaimProgress
 import {
@@ -282,7 +283,7 @@ const useClaimMutations = ({
   const handleDeleteClaim = (claimId) => {
     if (
       window.confirm(
-        "Are you sure you want to delete this claim? This cannot be undone.",
+        `Are you sure you want to delete this claim? ${AUTOMATIC_COPY_NOTE}`,
       )
     ) {
       deleteClaim(claimId);

@@ -37,7 +37,9 @@ export const FULL_DATA_DELETE_CONFIRM_TEXT =
   "device: your records, profile, and service history; My Packet documents; " +
   "the knowledge base; your timeline; saved claims and conditions; local AI " +
   "models and vector databases; preferences and settings; and all cached or " +
-  "offline data. This does not redirect you anywhere and cannot be undone.";
+  "offline data. This does not redirect you anywhere and cannot be undone. " +
+  "Files you downloaded, such as backups and letters, are not deleted: they " +
+  "stay on this device and are not encrypted, so delete them yourself.";
 
 function clearLocalAndSessionStorage() {
   clearAllImportMarkers();
@@ -372,7 +374,7 @@ function AtomicWipeTrigger({ compact, isDark, isTbiComfort, onOpen }) {
           text-xs font-bold uppercase tracking-tight px-2 py-1 rounded border
           ${
             isDark || isTbiComfort
-              ? "text-red-400 border-red-800 hover:bg-red-900/30 hover:border-red-600"
+              ? "text-red-300 border-red-800 hover:bg-red-900/30 hover:border-red-600"
               : "text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
           }
           focus:outline-none focus:ring-2 focus:ring-red-500
@@ -506,8 +508,13 @@ function AtomicWipeBody() {
 
       <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800">
         <p className="text-xs text-amber-700 dark:text-amber-300">
-          <strong>Note:</strong> If you want to keep your data, use &quot;Export
-          Backup&quot; in The Bunker first.
+          <strong>Note:</strong> If you want to keep your data, use
+          &quot;Download Backup&quot; in The Bunker first.
+        </p>
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+          Files you downloaded, such as backups and letters, are not deleted.
+          They stay on this device and are not encrypted, so delete them
+          yourself.
         </p>
       </div>
     </>
@@ -562,8 +569,8 @@ export function BunkerPrivacyNotice() {
             className={`text-sm ${isDark || isTbiComfort ? "text-gray-400" : "text-slate-600"} mt-1`}
           >
             Your data is currently stored in your browser&apos;s local sandbox.
-            Exporting a backup creates a private file on your computer.
-            Vet-Rate.org never sees, stores, or transmits this data.
+            Exporting a backup creates a file on your computer that is not
+            encrypted. Vet-Rate.org never sees, stores, or transmits this data.
           </p>
         </div>
       </div>

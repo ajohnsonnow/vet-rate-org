@@ -16,6 +16,7 @@ import {
   saveBackup,
   listBackups,
   restoreBackup,
+  deleteBackup,
   PROVIDERS,
 } from "../utils/multiCloudStorage";
 import {
@@ -27,24 +28,32 @@ import {
   listBackupsFromGoogleDrive,
   restoreBackupFromGoogleDrive,
   deleteBackupFromGoogleDrive,
+  passphraseProblem,
 } from "../utils/cloudSync";
 import {
-  encryptForCloud,
-  decryptFromCloud,
-  isEncryptedBackup,
-  generateSecureBackupName,
-  storeLocalKey,
-  getLocalKey,
   isCryptoAvailable,
   unlockDeviceKeystore,
 } from "../utils/cloudEncryption";
-import { exportAllData, importAllData } from "../utils/storage";
+import {
+  createFullBackup,
+  normalizeBackup,
+  validateBackup,
+} from "../utils/dataBackup";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
+import { AFTER_DELETION } from "../utils/cloudMessages";
 
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import ToolCardButton from "./ToolCardButton";
 import DeviceKeystorePanel from "./DeviceKeystorePanel";
 import ScrollRegion from "./common/ScrollRegion";
+import { NewPassphraseFields, PassphraseRestoreModal } from "./CloudPassphrase";
+import {
+  BackupStatus,
+  LastBackupLine,
+  RestoreBackupDialog,
+  closeBackupScreen,
+} from "./RestoreBackupDialog";
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleString();
@@ -57,64 +66,31 @@ const formatSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-// Split out of handleCreateBackup purely to keep its cognitive complexity
-// under the lint threshold. Same validation, same messages, same order.
-function isPassphraseValid(usePassphrase, passphrase, confirmPassphrase) {
-  if (!usePassphrase) return { valid: true };
-  if (passphrase.length < 8) {
-    return { valid: false, error: "Passphrase must be at least 8 characters" };
-  }
-  if (passphrase !== confirmPassphrase) {
-    return { valid: false, error: "Passphrases do not match" };
-  }
-  return { valid: true };
-}
+// Google Drive always needs a passphrase. The other two can use a key kept on
+// this device instead.
+const needsPassphrase = (providerId, usePassphrase) =>
+  providerId === "google_drive" || usePassphrase;
 
-// Split out of handleCreateBackup purely to keep its cognitive complexity
-// under the lint threshold. Same branches, same comments, same order.
-async function uploadEncryptedBackup(
-  selectedProvider,
-  data,
-  usePassphrase,
-  passphrase,
-  setStatus,
-) {
-  setStatus("Encrypting data with AES-256...");
+const uploadBackup = (providerId, data, passphrase) =>
+  providerId === "google_drive"
+    ? saveBackupToGoogleDrive(data, passphrase)
+    : saveBackup(providerId, data, passphrase);
 
-  if (selectedProvider === "google_drive") {
-    // Drive: saveBackupToGoogleDrive uploads the package as-is, so the UI
-    // encrypts here and stores the local key (no-passphrase case).
-    const { encryptedPackage, keyExport } = await encryptForCloud(
-      data,
-      usePassphrase ? passphrase : null,
-    );
-    const filename = generateSecureBackupName();
-    if (keyExport) {
-      await storeLocalKey(`${selectedProvider}_${filename}`, keyExport);
-    }
-    setStatus("Uploading encrypted backup...");
-    await saveBackupToGoogleDrive(encryptedPackage, filename);
-  } else {
-    // D-H10: Dropbox/OneDrive encrypt once inside saveBackup → saveTo*.
-    // Passing a pre-encrypted package here double-encrypts it into an
-    // unrestorable backup, so hand saveBackup the RAW data + passphrase.
-    setStatus("Encrypting & uploading backup...");
-    await saveBackup(selectedProvider, data, usePassphrase ? passphrase : null);
-  }
-}
+const downloadBackup = async (providerId, backup, passphrase) =>
+  providerId === "google_drive"
+    ? restoreBackupFromGoogleDrive(backup.id, passphrase)
+    : {
+        data: await restoreBackup(
+          providerId,
+          backup.path || backup.id,
+          passphrase,
+        ),
+      };
 
-// Split out of handleCreateBackup purely to keep its cognitive complexity
-// under the lint threshold. Same branches, same order.
-async function uploadUnencryptedBackup(selectedProvider, data, setStatus) {
-  // Unencrypted backup (not recommended)
-  setStatus("Uploading backup...");
-
-  if (selectedProvider === "google_drive") {
-    await saveBackupToGoogleDrive(data);
-  } else {
-    await saveBackup(selectedProvider, data, null);
-  }
-}
+const deleteAtProvider = (providerId, backup) =>
+  providerId === "google_drive"
+    ? deleteBackupFromGoogleDrive(backup.id)
+    : deleteBackup(providerId, backup.path || backup.id);
 
 // Initialize Google Drive on mount.
 const useGoogleDriveInit = (setProviderStates) => {
@@ -193,6 +169,7 @@ function createConnectHandler({
 
     try {
       if (providerId === "google_drive") {
+        await initializeGoogleDrive();
         const user = await signInToGoogleDrive();
         setProviderStates((prev) => ({
           ...prev,
@@ -244,14 +221,11 @@ function createDisconnectHandler({
 }
 
 // Builds the "create a new backup" handler. Split out of the component
-// purely to keep its function body under the line-count limit; the encrypt/
-// upload branches are further split into uploadEncryptedBackup /
-// uploadUnencryptedBackup to keep cognitive complexity under the threshold.
+// purely to keep its function body under the line-count limit.
 function createCreateBackupHandler({
   usePassphrase,
   passphrase,
   confirmPassphrase,
-  encryptionEnabled,
   selectedProvider,
   setError,
   setIsLoading,
@@ -261,41 +235,35 @@ function createCreateBackupHandler({
   loadBackups,
 }) {
   return async () => {
-    const validation = isPassphraseValid(
-      usePassphrase,
-      passphrase,
-      confirmPassphrase,
-    );
-    if (!validation.valid) {
-      setError(validation.error);
+    const withPassphrase = needsPassphrase(selectedProvider, usePassphrase);
+    const problem = withPassphrase
+      ? passphraseProblem(passphrase, confirmPassphrase)
+      : null;
+    if (problem) {
+      setError(problem);
       return;
     }
 
     setIsLoading(true);
     setError(null);
-    setStatus("Gathering claim data...");
+    setStatus("Gathering your data...");
 
     try {
-      // Get all data
-      const data = await exportAllData();
-
-      if (encryptionEnabled) {
-        await uploadEncryptedBackup(
-          selectedProvider,
-          data,
-          usePassphrase,
-          passphrase,
-          setStatus,
-        );
-      } else {
-        await uploadUnencryptedBackup(selectedProvider, data, setStatus);
-      }
-
-      setStatus("✅ Backup created successfully!");
+      const hash = getDataHash();
+      const data = await createFullBackup();
+      setStatus("Encrypting, uploading and checking the backup...");
+      await uploadBackup(
+        selectedProvider,
+        data,
+        withPassphrase ? passphrase : null,
+      );
+      markBackupCreated(hash);
       setPassphrase("");
       setConfirmPassphrase("");
-      loadBackups();
+      await loadBackups();
+      setStatus("✅ Backup saved, and the stored copy was checked.");
     } catch (err) {
+      setStatus("");
       setError(`Backup failed: ${err.message}`);
     } finally {
       setIsLoading(false);
@@ -303,81 +271,46 @@ function createCreateBackupHandler({
   };
 }
 
-// Builds the "restore a backup" handler. Split out of the component purely
-// to keep its function body under the line-count limit.
+// Builds the "open a backup" handler: download, decrypt, then hand it to the
+// restore dialog. Split out of the component purely to keep its function body
+// under the line-count limit.
 function createRestoreHandler({
   selectedProvider,
   setIsLoading,
   setError,
   setStatus,
+  setPendingImport,
   setPendingRestore,
   setShowPassphraseModal,
   setPendingUnlock,
   setShowUnlockModal,
 }) {
-  return async (backup) => {
+  return async (backup, passphrase = null) => {
     setIsLoading(true);
     setError(null);
-    setStatus("Downloading backup...");
+    setStatus("Downloading and opening the backup...");
 
     try {
-      let data;
-
-      if (selectedProvider === "google_drive") {
-        data = await restoreBackupFromGoogleDrive(backup.id);
-      } else {
-        try {
-          data = await restoreBackup(
-            selectedProvider,
-            backup.path || backup.id,
-          );
-        } catch (err) {
-          if (err.message === "PASSPHRASE_REQUIRED") {
-            setPendingRestore(backup);
-            setShowPassphraseModal(true);
-            setIsLoading(false);
-            return;
-          }
-          throw err;
-        }
-      }
-
-      // Check if it's encrypted
-      if (isEncryptedBackup(data)) {
-        // Try local key first
-        const localKey = await getLocalKey(
-          `${selectedProvider}_${backup.name}`,
-        );
-
-        if (localKey) {
-          setStatus("Decrypting backup...");
-          data = await decryptFromCloud(data, localKey, false);
-        } else if (data.hasPassphrase) {
-          // Need passphrase from user
-          setPendingRestore({ ...backup, encryptedData: data });
-          setShowPassphraseModal(true);
-          setIsLoading(false);
-          return;
-        } else {
-          throw new Error(
-            "Encryption key not found. This backup cannot be restored on this device.",
-          );
-        }
-      }
-
-      setStatus("Restoring data...");
-      await importAllData(data);
-      setStatus("✅ Backup restored successfully! Refresh to see changes.");
+      const { data, hasGuessableKey } = await downloadBackup(
+        selectedProvider,
+        backup,
+        passphrase,
+      );
+      const validation = validateBackup(data);
+      if (!validation.success) throw new Error(validation.message);
+      setPendingImport({ ...normalizeBackup(data), hasGuessableKey });
+      setStatus("");
     } catch (err) {
-      // A wrapped backup key whose device keystore is locked: prompt for the
-      // device passphrase, then retry this same restore. Mirrors the
-      // PASSPHRASE_REQUIRED branch above. getLocalKey throws this bare sentinel.
-      if (err.message === "KEYSTORE_LOCKED") {
+      setStatus("");
+      if (err.message === "PASSPHRASE_REQUIRED") {
+        setPendingRestore(backup);
+        setShowPassphraseModal(true);
+      } else if (err.message === "KEYSTORE_LOCKED") {
         setPendingUnlock(backup);
         setShowUnlockModal(true);
-        return; // finally still clears the loading flag
+      } else {
+        setError(`Restore failed: ${err.message}`);
       }
-      setError(`Restore failed: ${err.message}`);
     } finally {
       setIsLoading(false);
     }
@@ -421,72 +354,21 @@ function createUnlockAndRestoreHandler({
   };
 }
 
-// Builds the "passphrase-protected restore" handler. Split out of the
-// component purely to keep its function body under the line-count limit.
+// Builds the "open with this passphrase" handler. Split out of the component
+// purely to keep its function body under the line-count limit.
 function createPassphraseRestoreHandler({
   restorePassphrase,
-  setError,
-  setIsLoading,
   setShowPassphraseModal,
   pendingRestore,
-  selectedProvider,
-  setStatus,
   setRestorePassphrase,
   setPendingRestore,
+  handleRestore,
 }) {
   return async () => {
-    if (!restorePassphrase) {
-      setError("Please enter the passphrase");
-      return;
-    }
-
-    setIsLoading(true);
-    setError(null);
     setShowPassphraseModal(false);
-
-    try {
-      let data = pendingRestore.encryptedData;
-
-      // If we don't have the encrypted data yet, download it
-      if (!data) {
-        if (selectedProvider === "google_drive") {
-          data = await restoreBackupFromGoogleDrive(pendingRestore.id);
-        } else {
-          data = await restoreBackup(
-            selectedProvider,
-            pendingRestore.path || pendingRestore.id,
-            restorePassphrase,
-          );
-          // If multiCloudStorage handled decryption
-          if (!isEncryptedBackup(data)) {
-            await importAllData(data);
-            setStatus("✅ Backup restored successfully!");
-            setRestorePassphrase("");
-            setPendingRestore(null);
-            setIsLoading(false);
-            return;
-          }
-        }
-      }
-
-      // Decrypt with passphrase
-      setStatus("Decrypting with passphrase...");
-      const decryptedData = await decryptFromCloud(
-        data,
-        restorePassphrase,
-        true,
-      );
-
-      setStatus("Restoring data...");
-      await importAllData(decryptedData);
-      setStatus("✅ Backup restored successfully! Refresh to see changes.");
-    } catch (err) {
-      setError(`Restore failed: ${err.message}`);
-    } finally {
-      setRestorePassphrase("");
-      setPendingRestore(null);
-      setIsLoading(false);
-    }
+    setRestorePassphrase("");
+    setPendingRestore(null);
+    await handleRestore(pendingRestore, restorePassphrase);
   };
 }
 
@@ -500,22 +382,16 @@ function createDeleteHandler({
   loadBackups,
 }) {
   return async (backup) => {
-    if (!confirm(`Delete backup "${backup.name}"? This cannot be undone.`)) {
-      return;
-    }
+    const from = getProvider(selectedProvider)?.name;
+    if (!confirm(`Delete the backup "${backup.name}" from ${from}?`)) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      if (selectedProvider === "google_drive") {
-        await deleteBackupFromGoogleDrive(backup.id);
-      }
-      // eslint-disable-next-line sonarjs/todo-tag -- tracked follow-up, not a lint-pass-sized change; only google_drive delete is implemented today
-      // TODO: Add delete for other providers
-
-      setStatus("Backup deleted");
-      loadBackups();
+      await deleteAtProvider(selectedProvider, backup);
+      await loadBackups();
+      setStatus(`✅ ${AFTER_DELETION[selectedProvider]}`);
     } catch (err) {
       setError(`Delete failed: ${err.message}`);
     } finally {
@@ -612,8 +488,7 @@ function useProviderConnection({
 // Split out of useBackupOperations purely to keep its function body under
 // the line-count limit.
 function useBackupOperationsState() {
-  const [encryptionEnabled, setEncryptionEnabled] = useState(true);
-  const [usePassphrase, setUsePassphrase] = useState(false);
+  const [usePassphrase, setUsePassphrase] = useState(true);
   const [passphrase, setPassphrase] = useState("");
   const [confirmPassphrase, setConfirmPassphrase] = useState("");
 
@@ -628,8 +503,6 @@ function useBackupOperationsState() {
   const [unlockPassphrase, setUnlockPassphrase] = useState("");
 
   return {
-    encryptionEnabled,
-    setEncryptionEnabled,
     usePassphrase,
     setUsePassphrase,
     passphrase,
@@ -656,13 +529,19 @@ function useBackupOperationsState() {
 // its function body under the line-count limit.
 function useBackupOperationsHandlers(
   state,
-  { selectedProvider, setIsLoading, setError, setStatus, loadBackups },
+  {
+    selectedProvider,
+    setIsLoading,
+    setError,
+    setStatus,
+    setPendingImport,
+    loadBackups,
+  },
 ) {
   const handleCreateBackup = createCreateBackupHandler({
     usePassphrase: state.usePassphrase,
     passphrase: state.passphrase,
     confirmPassphrase: state.confirmPassphrase,
-    encryptionEnabled: state.encryptionEnabled,
     selectedProvider,
     setError,
     setIsLoading,
@@ -677,6 +556,7 @@ function useBackupOperationsHandlers(
     setIsLoading,
     setError,
     setStatus,
+    setPendingImport,
     setPendingRestore: state.setPendingRestore,
     setShowPassphraseModal: state.setShowPassphraseModal,
     setPendingUnlock: state.setPendingUnlock,
@@ -696,14 +576,11 @@ function useBackupOperationsHandlers(
 
   const handlePassphraseRestore = createPassphraseRestoreHandler({
     restorePassphrase: state.restorePassphrase,
-    setError,
-    setIsLoading,
     setShowPassphraseModal: state.setShowPassphraseModal,
     pendingRestore: state.pendingRestore,
-    selectedProvider,
-    setStatus,
     setRestorePassphrase: state.setRestorePassphrase,
     setPendingRestore: state.setPendingRestore,
+    handleRestore,
   });
 
   const handleDelete = createDeleteHandler({
@@ -731,6 +608,7 @@ function useBackupOperations({
   setIsLoading,
   setError,
   setStatus,
+  setPendingImport,
   loadBackups,
 }) {
   const state = useBackupOperationsState();
@@ -739,6 +617,7 @@ function useBackupOperations({
     setIsLoading,
     setError,
     setStatus,
+    setPendingImport,
     loadBackups,
   });
 
@@ -855,14 +734,13 @@ const HipaaPrivacyWarningCard = () => (
       </p>
       <ul className="ml-2 list-inside list-disc space-y-1 text-xs text-gray-600 dark:text-gray-400">
         <li>Your cloud account&apos;s security settings (enable 2FA!)</li>
-        <li>Whether you enable encryption (strongly recommended)</li>
-        <li>Whether you use a passphrase (for cross-device access)</li>
+        <li>How strong your backup passphrase is, and who else knows it</li>
         <li>Your cloud provider&apos;s own security practices</li>
       </ul>
       <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-        💡 <strong>Recommendation:</strong> Always enable encryption with a
-        passphrase for sensitive medical data. Consider using Dropbox Business
-        or OneDrive for Business if you need HIPAA-compliant storage.
+        💡 <strong>Recommendation:</strong> Always use a passphrase for
+        sensitive medical data. Consider using Dropbox Business or OneDrive for
+        Business if you need HIPAA-compliant storage.
       </p>
     </div>
   </div>
@@ -1197,8 +1075,7 @@ const SelectedProviderStatusBar = ({
 );
 
 const EncryptionOptions = ({
-  encryptionEnabled,
-  setEncryptionEnabled,
+  selectedProvider,
   usePassphrase,
   setUsePassphrase,
   passphrase,
@@ -1207,23 +1084,13 @@ const EncryptionOptions = ({
   setConfirmPassphrase,
 }) => (
   <div className="mb-4 space-y-3">
-    <label className="flex items-center gap-2 cursor-pointer">
-      <input
-        type="checkbox"
-        checked={encryptionEnabled}
-        onChange={(e) => setEncryptionEnabled(e.target.checked)}
-        className="rounded text-cyan-500"
-      />
-      <span className="text-gray-700 dark:text-gray-300">
-        🔐 Encrypt backup (AES-256-GCM)
-      </span>
-      <span className="text-xs text-green-600 dark:text-green-400">
-        Recommended
-      </span>
-    </label>
+    <p className="text-sm text-gray-700 dark:text-gray-300">
+      🔐 Every backup is encrypted on this device before it is uploaded
+      (AES-256-GCM).
+    </p>
 
-    {encryptionEnabled && (
-      <label className="flex items-center gap-2 cursor-pointer ml-6">
+    {selectedProvider !== "google_drive" && (
+      <label className="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
           checked={usePassphrase}
@@ -1231,48 +1098,29 @@ const EncryptionOptions = ({
           className="rounded text-cyan-500"
         />
         <span className="text-gray-700 dark:text-gray-300">
-          🔑 Use passphrase protection
-        </span>
-        <span className="text-xs text-yellow-700 dark:text-yellow-400">
-          Extra security
+          🔑 Lock it with a passphrase, so you can restore on any device
         </span>
       </label>
     )}
 
-    {encryptionEnabled && usePassphrase && (
-      <div className="ml-6 space-y-2">
-        <input
-          type="password"
-          value={passphrase}
-          onChange={(e) => setPassphrase(e.target.value)}
-          placeholder="Enter passphrase (min 8 characters)"
-          className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-        />
-        <input
-          type="password"
-          value={confirmPassphrase}
-          onChange={(e) => setConfirmPassphrase(e.target.value)}
-          placeholder="Confirm passphrase"
-          className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-        />
-        <p className="text-xs text-yellow-700 dark:text-yellow-300">
-          ⚠️ If you forget this passphrase, your backup CANNOT be recovered!
-        </p>
-      </div>
-    )}
-
-    {encryptionEnabled && !usePassphrase && (
-      <p className="ml-6 text-xs text-gray-600 dark:text-gray-400">
-        ℹ️ Encryption key stored locally. Backup can only be restored on this
-        device.
+    {needsPassphrase(selectedProvider, usePassphrase) ? (
+      <NewPassphraseFields
+        passphrase={passphrase}
+        setPassphrase={setPassphrase}
+        confirmPassphrase={confirmPassphrase}
+        setConfirmPassphrase={setConfirmPassphrase}
+      />
+    ) : (
+      <p className="text-sm text-amber-700 dark:text-amber-300">
+        The key is kept only on this device. If you lose this device or clear
+        its data, this backup cannot be opened.
       </p>
     )}
   </div>
 );
 
 const CreateBackupCard = ({
-  encryptionEnabled,
-  setEncryptionEnabled,
+  selectedProvider,
   usePassphrase,
   setUsePassphrase,
   passphrase,
@@ -1282,14 +1130,14 @@ const CreateBackupCard = ({
   isLoading,
   handleCreateBackup,
 }) => (
-  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+  <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
     <h3 className="mb-3 font-semibold text-gray-900 dark:text-white">
       Create New Backup
     </h3>
+    <LastBackupLine />
 
     <EncryptionOptions
-      encryptionEnabled={encryptionEnabled}
-      setEncryptionEnabled={setEncryptionEnabled}
+      selectedProvider={selectedProvider}
       usePassphrase={usePassphrase}
       setUsePassphrase={setUsePassphrase}
       passphrase={passphrase}
@@ -1381,8 +1229,6 @@ const BackupsTabPanel = ({
   isLoading,
   handleConnect,
   backups,
-  encryptionEnabled,
-  setEncryptionEnabled,
   usePassphrase,
   setUsePassphrase,
   passphrase,
@@ -1405,8 +1251,7 @@ const BackupsTabPanel = ({
     {providerStates[selectedProvider]?.connected && (
       <>
         <CreateBackupCard
-          encryptionEnabled={encryptionEnabled}
-          setEncryptionEnabled={setEncryptionEnabled}
+          selectedProvider={selectedProvider}
           usePassphrase={usePassphrase}
           setUsePassphrase={setUsePassphrase}
           passphrase={passphrase}
@@ -1661,61 +1506,6 @@ const SettingsTabPanel = ({ setProviderStates, setBackups }) => (
   </div>
 );
 
-const PassphraseRestoreModal = ({
-  isOpen,
-  restorePassphrase,
-  setRestorePassphrase,
-  setShowPassphraseModal,
-  setPendingRestore,
-  handlePassphraseRestore,
-}) => (
-  <ResponsiveModal
-    isOpen={isOpen}
-    onClose={() => {
-      setShowPassphraseModal(false);
-      setPendingRestore(null);
-      setRestorePassphrase("");
-    }}
-    title="🔑 Enter Passphrase"
-    size="sm"
-    zIndex={70}
-    footer={
-      <div className="flex gap-3">
-        <button
-          onClick={() => {
-            setShowPassphraseModal(false);
-            setPendingRestore(null);
-            setRestorePassphrase("");
-          }}
-          className="flex-1 rounded-lg bg-gray-200 py-2 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handlePassphraseRestore}
-          disabled={!restorePassphrase}
-          className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
-        >
-          Decrypt & Restore
-        </button>
-      </div>
-    }
-  >
-    <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
-      This backup is protected with a passphrase. Enter it to restore.
-    </p>
-    <input
-      type="password"
-      value={restorePassphrase}
-      onChange={(e) => setRestorePassphrase(e.target.value)}
-      placeholder="Enter backup passphrase"
-      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-      /* eslint-disable-next-line jsx-a11y/no-autofocus */
-      autoFocus
-    />
-  </ResponsiveModal>
-);
-
 const KeystoreUnlockModal = ({
   isOpen,
   unlockPassphrase,
@@ -1783,9 +1573,12 @@ const MultiCloudRestoreModals = ({ backupOps, isLoading }) => (
       isOpen={backupOps.showPassphraseModal}
       restorePassphrase={backupOps.restorePassphrase}
       setRestorePassphrase={backupOps.setRestorePassphrase}
-      setShowPassphraseModal={backupOps.setShowPassphraseModal}
-      setPendingRestore={backupOps.setPendingRestore}
-      handlePassphraseRestore={backupOps.handlePassphraseRestore}
+      onCancel={() => {
+        backupOps.setShowPassphraseModal(false);
+        backupOps.setPendingRestore(null);
+        backupOps.setRestorePassphrase("");
+      }}
+      onSubmit={backupOps.handlePassphraseRestore}
     />
 
     <KeystoreUnlockModal
@@ -1833,8 +1626,6 @@ const MultiCloudTabContent = ({
         isLoading={isLoading}
         handleConnect={connection.handleConnect}
         backups={backups}
-        encryptionEnabled={backupOps.encryptionEnabled}
-        setEncryptionEnabled={backupOps.setEncryptionEnabled}
         usePassphrase={backupOps.usePassphrase}
         setUsePassphrase={backupOps.setUsePassphrase}
         passphrase={backupOps.passphrase}
@@ -1879,19 +1670,25 @@ const MultiCloudManager = ({ onClose }) => {
   const { selectedProvider, activeTab, setActiveTab, providerStates } =
     connection;
 
+  const [pendingImport, setPendingImport] = useState(null);
   const backupOps = useBackupOperations({
     selectedProvider,
     setIsLoading,
     setError,
     setStatus,
+    setPendingImport,
     loadBackups: connection.loadBackups,
   });
 
+  const [importMode, setImportMode] = useState("merge");
+  const [restoreStatus, setRestoreStatus] = useState(null);
+
   const provider = getProvider(selectedProvider) || PROVIDERS.GOOGLE_DRIVE;
 
+  const close = closeBackupScreen(onClose);
   const header = (
     <MultiCloudHeader
-      onClose={onClose}
+      onClose={close}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
     />
@@ -1901,7 +1698,7 @@ const MultiCloudManager = ({ onClose }) => {
     <>
       <ResponsiveModal
         isOpen
-        onClose={onClose}
+        onClose={close}
         header={header}
         labelledBy="multicloud-title"
         size="2xl"
@@ -1909,6 +1706,7 @@ const MultiCloudManager = ({ onClose }) => {
       >
         <div>
           <StatusBanner status={status} error={error} />
+          <BackupStatus status={restoreStatus} setStatus={setRestoreStatus} />
 
           <MultiCloudTabContent
             activeTab={activeTab}
@@ -1925,6 +1723,13 @@ const MultiCloudManager = ({ onClose }) => {
       </ResponsiveModal>
 
       <MultiCloudRestoreModals backupOps={backupOps} isLoading={isLoading} />
+      <RestoreBackupDialog
+        pendingImport={pendingImport}
+        setPendingImport={setPendingImport}
+        importMode={importMode}
+        setImportMode={setImportMode}
+        setStatus={setRestoreStatus}
+      />
     </>
   );
 };

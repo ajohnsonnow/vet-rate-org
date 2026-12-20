@@ -18,6 +18,7 @@ const SHARED_OPEN_SITES = [
 ];
 const PER_VETERAN_OPEN_SITES = [
   "utils/autoBackup.js",
+  "utils/backupStores.js",
   "utils/bugReportStorage.js",
   "utils/featureRequestStorage.js",
   "utils/myPacketManager.js",
@@ -33,6 +34,7 @@ const EXPLICIT_VETERAN_OPEN_SITES = [
 const KEYVAL_IMPORTERS = [
   "utils/aiAuditLog.js",
   "utils/logger.js",
+  "utils/restorePoint.js",
   "utils/storage.js",
 ];
 
@@ -118,7 +120,7 @@ describe("idb-keyval importers", () => {
     ]);
   });
 
-  it("the three keyval users go through siloKeyval.js", () => {
+  it("the keyval users go through siloKeyval.js", () => {
     expect(filesMatching(/from\s+["']\.\/siloKeyval["']/)).toEqual(
       [...KEYVAL_IMPORTERS, "utils/siloSwitch.js"].sort(),
     );

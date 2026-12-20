@@ -29,15 +29,10 @@ import {
   updateClaimStatus,
   getStatement,
   getClaimStats,
-  getAllStatements,
-  importClaims,
-  importStatements,
 } from "../utils/claimsStorage";
-import {
-  downloadPacketBackup,
-  exportCompletePacket,
-  importCompletePacket,
-} from "../utils/packetBackup";
+import { createFullBackup, downloadBackup } from "../utils/dataBackup";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
+import { AUTOMATIC_COPY_NOTE } from "../utils/autoBackup";
 import {
   getSavedForms,
   deleteSavedForm,
@@ -196,14 +191,6 @@ function getPainSeverityDotClass(severity) {
   if (severity === "severe") return "bg-red-500";
   if (severity === "moderate") return "bg-orange-500";
   return "bg-yellow-500";
-}
-
-function safeImportToStorage(key, value, label) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
-    console.error(`Error importing ${label}:`, e);
-  }
 }
 
 async function _fetchAllVaData(vaAccessToken, setVaImportStatus) {
@@ -378,136 +365,6 @@ async function _importVaData(vaAccessToken, ctx) {
   loadVkbEnrichment(); // Refresh Ratings/Service sections too
 
   setVaImportStatus(_buildVaImportStatusMessage(fetchedData, errors));
-}
-
-// Import saved forms if present, merging with existing forms (by id) when
-// `mergeMode === "merge"`, otherwise overwriting.
-function _importSavedForms(data, mergeMode, loadSavedForms) {
-  if (
-    !data.savedForms ||
-    !Array.isArray(data.savedForms) ||
-    data.savedForms.length === 0
-  ) {
-    return;
-  }
-
-  try {
-    if (mergeMode === "merge") {
-      const existingForms = getSavedForms();
-      const existingIds = new Set(existingForms.map((f) => f.id));
-      const newForms = data.savedForms.filter((f) => !existingIds.has(f.id));
-      localStorage.setItem(
-        "vet_rate_saved_forms",
-        JSON.stringify([...existingForms, ...newForms]),
-      );
-    } else {
-      localStorage.setItem(
-        "vet_rate_saved_forms",
-        JSON.stringify(data.savedForms),
-      );
-    }
-    loadSavedForms();
-  } catch (e) {
-    console.error("Error importing forms:", e);
-  }
-}
-
-function _importAllPacketData(data, mergeMode, ctx) {
-  const {
-    loadSavedForms,
-    loadVeteranProfile,
-    loadServiceHistory,
-    loadMyRatings,
-    loadTimelineEvents,
-    loadPainMaps,
-  } = ctx;
-
-  // Import veteran profile if present
-  if (data.veteranProfile && Object.keys(data.veteranProfile).length > 0) {
-    safeImportToStorage(
-      "vet_rate_veteran_profile",
-      data.veteranProfile,
-      "profile",
-    );
-  }
-
-  _importSavedForms(data, mergeMode, loadSavedForms);
-
-  // Import service history
-  if (data.serviceHistory) {
-    safeImportToStorage(
-      "vet_rate_service_history",
-      data.serviceHistory,
-      "service history",
-    );
-  }
-
-  // Import ratings
-  if (data.myRatings && Array.isArray(data.myRatings)) {
-    safeImportToStorage("vet_rate_my_ratings", data.myRatings, "ratings");
-  }
-
-  // Import timeline events
-  if (data.timelineEvents && Array.isArray(data.timelineEvents)) {
-    safeImportToStorage(
-      "vet_rate_timeline_events",
-      data.timelineEvents,
-      "timeline events",
-    );
-  }
-
-  // Import pain maps
-  if (data.painMaps && Array.isArray(data.painMaps)) {
-    safeImportToStorage("vet_rate_pain_maps", data.painMaps, "pain maps");
-  }
-
-  // Reload ALL state after import
-  loadVeteranProfile();
-  loadServiceHistory();
-  loadMyRatings();
-  loadTimelineEvents();
-  loadPainMaps();
-}
-
-function _buildImportSuccessMessage(data, mergeMode) {
-  const parts = [`${data.claims.length} claims`];
-  if (data.savedForms?.length) parts.push(`${data.savedForms.length} forms`);
-  if (data.veteranProfile && Object.keys(data.veteranProfile).length > 0)
-    parts.push("profile");
-  if (data.serviceHistory?.deployments?.length)
-    parts.push(`${data.serviceHistory.deployments.length} deployments`);
-  if (data.serviceHistory?.awards?.length)
-    parts.push(`${data.serviceHistory.awards.length} awards`);
-  if (data.myRatings?.length) parts.push(`${data.myRatings.length} ratings`);
-  if (data.timelineEvents?.length)
-    parts.push(`${data.timelineEvents.length} timeline events`);
-
-  return `Successfully ${mergeMode === "merge" ? "merged" : "restored"} ${parts.join(", ")}`;
-}
-
-function _confirmDataImport(mergeMode, data, ctx) {
-  const { loadClaims, setImportStatus, setShowImportConfirm } = ctx;
-
-  const claimSuccess = importClaims(data.claims, mergeMode);
-  const statementSuccess = importStatements(data.statements, mergeMode);
-
-  _importAllPacketData(data, mergeMode, ctx);
-
-  if (claimSuccess && statementSuccess) {
-    setImportStatus({
-      type: "success",
-      message: _buildImportSuccessMessage(data, mergeMode),
-    });
-    loadClaims();
-  } else {
-    setImportStatus({
-      type: "error",
-      message: "Import failed. Please try again.",
-    });
-  }
-
-  setShowImportConfirm(null);
-  setTimeout(() => setImportStatus(null), 4000);
 }
 
 function MyPacketHeader({ onClose, onReportBug, packetContentRef, t }) {
@@ -5064,124 +4921,6 @@ function StatementViewerModal({
   );
 }
 
-function ImportConfirmActionButtons({
-  handleConfirmImport,
-  setShowImportConfirm,
-  t,
-}) {
-  return (
-    <div className="space-y-3">
-      <button
-        type="button"
-        onClick={() => handleConfirmImport("replace")}
-        className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
-      >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-          />
-        </svg>
-        {t("myPacketSection.replaceAllFreshStart")}
-      </button>
-      <button
-        type="button"
-        onClick={() => handleConfirmImport("merge")}
-        className="w-full px-4 py-3 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
-      >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 4v16m8-8H4"
-          />
-        </svg>
-        {t("myPacketSection.mergeAddNewOnly")}
-      </button>
-      <button
-        type="button"
-        onClick={() => setShowImportConfirm(null)}
-        className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-      >
-        {t("myPacketSection.cancel")}
-      </button>
-    </div>
-  );
-}
-
-function ImportConfirmationModal({
-  showImportConfirm,
-  setShowImportConfirm,
-  handleConfirmImport,
-  t,
-}) {
-  return (
-    <ResponsiveModal
-      isOpen
-      onClose={() => setShowImportConfirm(null)}
-      size="sm"
-      zIndex={70}
-      labelledBy="import-confirm-title"
-      header={
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-4">
-          <h3 id="import-confirm-title" className="text-xl font-bold">
-            📥 {t("myPacketSection.confirmImport")}
-          </h3>
-        </div>
-      }
-    >
-      <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-4">
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-          {t("myPacketSection.backupDetails")}:
-        </p>
-        <ul className="text-sm text-gray-800 dark:text-gray-200 space-y-1">
-          <li>
-            • <strong>{showImportConfirm.meta.claimCount}</strong>{" "}
-            {t("myPacketSection.claimsFound")}
-          </li>
-          <li>
-            • <strong>{showImportConfirm.meta.statementCount}</strong>{" "}
-            {t("myPacketSection.statementsFound")}
-          </li>
-          {showImportConfirm.meta.exportDate && (
-            <li>
-              • {t("myPacketSection.backupDate")}:{" "}
-              {new Date(showImportConfirm.meta.exportDate).toLocaleDateString()}
-            </li>
-          )}
-        </ul>
-      </div>
-
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-        {t("myPacketSection.importQuestion")}
-      </p>
-
-      <ImportConfirmActionButtons
-        handleConfirmImport={handleConfirmImport}
-        setShowImportConfirm={setShowImportConfirm}
-        t={t}
-      />
-
-      <p className="text-xs text-gray-500 dark:text-gray-400 mt-4 text-center">
-        ⚠️ {t("myPacketSection.replaceAllWarning")}
-      </p>
-    </ResponsiveModal>
-  );
-}
-
 function PacketBuyMeCoffeeTriggers({
   claims,
   backupCreated,
@@ -5604,7 +5343,7 @@ function _removeClaimAndReload(claimId, ctx) {
   const { loadClaims } = ctx;
   if (
     window.confirm(
-      "Are you sure you want to remove this claim from your packet?",
+      `Are you sure you want to remove this claim from your packet? ${AUTOMATIC_COPY_NOTE}`,
     )
   ) {
     removeClaim(claimId);
@@ -5616,7 +5355,7 @@ function _clearAllClaimsAndReload(ctx) {
   const { loadClaims } = ctx;
   if (
     window.confirm(
-      "Are you sure you want to clear all saved claims? This cannot be undone.",
+      `Are you sure you want to clear all saved claims? ${AUTOMATIC_COPY_NOTE}`,
     )
   ) {
     clearAllClaims();
@@ -5857,30 +5596,29 @@ async function _processDD214Text(dd214Text, aiStatus, ctx) {
   }
 }
 
-function _createPacketBackup(claims, ctx) {
+async function _createPacketBackup(ctx) {
   const {
     setImportStatus,
     setBackupCreated,
     setHasExternalBackup,
     setShowBackupGuide,
   } = ctx;
-  const statements = getAllStatements();
-  const veteranProfile = getVeteranProfile();
-  const forms = getSavedForms();
-  const exportData = exportCompletePacket(
-    claims,
-    statements,
-    veteranProfile,
-    forms,
-  );
-  downloadPacketBackup(
-    exportData,
-    `vet-rate-complete-backup-${new Date().toISOString().split("T")[0]}.json`,
-  );
-  setImportStatus({
-    type: "success",
-    message: `Complete backup created with ${claims.length} claims, ${forms.length} forms, and your profile`,
-  });
+  try {
+    const hash = getDataHash();
+    const backup = await createFullBackup();
+    downloadBackup(backup);
+    markBackupCreated(hash);
+    setImportStatus({
+      type: "success",
+      message: `Full backup downloaded, with ${backup.metadata.documents} documents. The file is not encrypted, so keep it somewhere private.`,
+    });
+  } catch (error) {
+    setImportStatus({
+      type: "error",
+      message: `No backup was made. ${error.message}`,
+    });
+    return;
+  }
   setBackupCreated(true);
   setHasExternalBackup(true);
   setShowBackupGuide(false);
@@ -5888,55 +5626,18 @@ function _createPacketBackup(claims, ctx) {
     "vetrate_external_backup_created",
     Date.now().toString(),
   );
-  setTimeout(() => setImportStatus(null), 4000);
+  setTimeout(() => setImportStatus(null), 8000);
 }
 
-function _handleBackupFileSelect(event, ctx) {
-  const { setImportStatus, setShowImportConfirm } = ctx;
+// Every backup is restored in The Bunker, which saves a restore point first.
+function _handleBackupFileSelect(event) {
   const file = event.target.files?.[0];
-  if (!file) return;
-
-  // Validate file type
-  if (!file.name.endsWith(".json")) {
-    setImportStatus({
-      type: "error",
-      message: "Invalid file type. Please select a .json backup file.",
-    });
-    return;
-  }
-
-  // Validate file size (5MB max)
-  if (file.size > 5 * 1024 * 1024) {
-    setImportStatus({
-      type: "error",
-      message: "File too large. Maximum size is 5MB.",
-    });
-    return;
-  }
-
-  file
-    .text()
-    .then((text) => {
-      // Use complete import to handle profile and forms too
-      const result = importCompletePacket(text);
-
-      if (!result.success) {
-        setImportStatus({ type: "error", message: result.error });
-        return;
-      }
-
-      // Show confirmation dialog with preview
-      setShowImportConfirm({
-        data: result.data,
-        meta: result.meta,
-      });
-    })
-    .catch(() => {
-      setImportStatus({ type: "error", message: "Failed to read file." });
-    });
-
   // Reset input so same file can be selected again
   event.target.value = "";
+  if (!file) return;
+  window.dispatchEvent(
+    new CustomEvent("openBackupManager", { detail: { file } }),
+  );
 }
 
 function _downloadStatementForClaim(claim, format = "txt", ctx) {
@@ -6283,7 +5984,6 @@ function useMyPacketCoreState() {
   const [viewingClaimId, setViewingClaimId] = useState(null);
   const [showDownloadMenu, setShowDownloadMenu] = useState(null);
   const [importStatus, setImportStatus] = useState(null);
-  const [showImportConfirm, setShowImportConfirm] = useState(null);
   const [backupCreated, setBackupCreated] = useState(false);
   // D-10: keyed by claim id, not a single shared boolean - certifying one
   // claim's statement previously silently "certified" every other claim's
@@ -6328,8 +6028,6 @@ function useMyPacketCoreState() {
     setShowDownloadMenu,
     importStatus,
     setImportStatus,
-    showImportConfirm,
-    setShowImportConfirm,
     backupCreated,
     setBackupCreated,
     certifiedClaimIds,
@@ -6700,54 +6398,27 @@ function _buildPacketClaimsHandlers(ctx) {
 function _buildPacketBackupRestoreHandlers(ctx) {
   const {
     setShowBackupGuide,
-    claims,
     setImportStatus,
     setBackupCreated,
     setHasExternalBackup,
     fileInputRef,
-    setShowImportConfirm,
-    showImportConfirm,
-    loadSavedForms,
-    loadVeteranProfile,
-    loadServiceHistory,
-    loadMyRatings,
-    loadTimelineEvents,
-    loadPainMaps,
-    loadClaims,
   } = ctx;
 
   const dismissBackupGuide = (remindLater = true) =>
     _dismissBackupGuide(remindLater, { setShowBackupGuide });
   const handleBackupPacket = () =>
-    _createPacketBackup(claims, {
+    _createPacketBackup({
       setImportStatus,
       setBackupCreated,
       setHasExternalBackup,
       setShowBackupGuide,
     });
   const handleRestoreClick = () => _triggerRestoreClick({ fileInputRef });
-  const handleFileSelect = (event) =>
-    _handleBackupFileSelect(event, { setImportStatus, setShowImportConfirm });
-  const handleConfirmImport = (mergeMode) => {
-    _confirmDataImport(mergeMode, showImportConfirm.data, {
-      loadSavedForms,
-      loadVeteranProfile,
-      loadServiceHistory,
-      loadMyRatings,
-      loadTimelineEvents,
-      loadPainMaps,
-      loadClaims,
-      setImportStatus,
-      setShowImportConfirm,
-    });
-  };
-
   return {
     dismissBackupGuide,
     handleBackupPacket,
     handleRestoreClick,
-    handleFileSelect,
-    handleConfirmImport,
+    handleFileSelect: _handleBackupFileSelect,
   };
 }
 
@@ -6878,8 +6549,6 @@ function MyPacketExtraModals({ state, handlers }) {
     setViewingClaimId,
     certifiedClaimIds,
     setCertifiedClaimIds,
-    showImportConfirm,
-    setShowImportConfirm,
     claims,
     backupCreated,
     setBackupCreated,
@@ -6887,8 +6556,7 @@ function MyPacketExtraModals({ state, handlers }) {
     setShowVAGovPaster,
     t,
   } = state;
-  const { handleEditStatement, handleConfirmImport, handlePastedRatings } =
-    handlers;
+  const { handleEditStatement, handlePastedRatings } = handlers;
 
   return (
     <>
@@ -6902,16 +6570,6 @@ function MyPacketExtraModals({ state, handlers }) {
           handleEditStatement={handleEditStatement}
           certifiedClaimIds={certifiedClaimIds}
           setCertifiedClaimIds={setCertifiedClaimIds}
-          t={t}
-        />
-      )}
-
-      {/* Import Confirmation Modal */}
-      {showImportConfirm && (
-        <ImportConfirmationModal
-          showImportConfirm={showImportConfirm}
-          setShowImportConfirm={setShowImportConfirm}
-          handleConfirmImport={handleConfirmImport}
           t={t}
         />
       )}

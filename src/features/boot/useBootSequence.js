@@ -2,6 +2,7 @@ import { logger } from "../../utils/logger";
 import { useState, useEffect } from "react";
 import { migrateUserData } from "../../utils/migrationManager";
 import { needsMigration, migrateFromLocalStorage } from "../../utils/storage";
+import { findUnfinishedRestore } from "../../utils/restorePoint";
 import {
   checkMaintenanceMode,
   readCachedMaintenanceMode,
@@ -87,11 +88,47 @@ function finishMigrationInBackground(
     });
 }
 
-async function runStorageMigration(setIsMigrating, shouldAbort) {
+/**
+ * Was a restore cut off, here or in a tab that closed? Fails open after the
+ * same wait as the migration check, unless another tab is restoring right now:
+ * then this page has to wait, or it would open on half of each.
+ */
+function checkForUnfinishedRestore({
+  setUnfinishedRestore,
+  setIsWaitingForRestore,
+}) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(
+      () => resolve({ timedOut: true }),
+      MIGRATION_DECISION_TIMEOUT_MS,
+    );
+    findUnfinishedRestore(() => {
+      clearTimeout(timer);
+      setIsWaitingForRestore(true);
+    })
+      .catch((error) => {
+        console.warn("Could not check for a restore cut off:", error?.name);
+        return null;
+      })
+      .then((unfinished) => {
+        clearTimeout(timer);
+        setIsWaitingForRestore(false);
+        if (unfinished) setUnfinishedRestore(unfinished);
+        resolve({ unfinished });
+      });
+  });
+}
+
+async function runStorageMigration(setIsMigrating, shouldAbort, timedOut) {
   const pendingDecision = needsMigration().catch((error) => {
     console.error("❌ IndexedDB Migration: Critical error", error);
     return false;
   });
+
+  if (timedOut) {
+    finishMigrationInBackground(pendingDecision, setIsMigrating, shouldAbort);
+    return;
+  }
 
   const decision = await Promise.race([
     pendingDecision.then((shouldMigrate) => ({ shouldMigrate })),
@@ -173,6 +210,8 @@ async function initializeApp({
   setMaintenanceMessage,
   setIsMigrating,
   setIsBooting,
+  setUnfinishedRestore,
+  setIsWaitingForRestore,
 }) {
   const killSwitch = createMaintenanceKillSwitch();
 
@@ -188,6 +227,17 @@ async function initializeApp({
     killSwitch.trip,
   );
 
+  const restoreCheck = await checkForUnfinishedRestore({
+    setUnfinishedRestore,
+    setIsWaitingForRestore,
+  });
+  if (restoreCheck.unfinished) {
+    // Nothing may read, copy or save the data until the veteran has chosen
+    // which of the two to keep. Choosing reloads the page.
+    setIsBooting(false);
+    return;
+  }
+
   if (readCachedMaintenanceMode()) {
     // Last known state (cached from a previous successful fetch) is "on" -
     // the kill switch must be able to stop a migration from ever starting
@@ -196,7 +246,11 @@ async function initializeApp({
       "🚨 IndexedDB Migration: cached maintenance flag is ON - not starting a migration this boot",
     );
   } else {
-    await runStorageMigration(setIsMigrating, killSwitch.shouldAbort);
+    await runStorageMigration(
+      setIsMigrating,
+      killSwitch.shouldAbort,
+      restoreCheck.timedOut,
+    );
   }
 
   setIsBooting(false);
@@ -214,10 +268,12 @@ async function initializeApp({
  * App boot sequence — runs once on mount, in fixed order:
  *
  *   1. Maintenance-mode check (fail-open if /version.json unreachable)
- *   2. IndexedDB migration from localStorage (sets isMigrating)
- *   3. Persistent storage ("The Bunker") init
- *   4. Auto-backup ("Zero Data Loss Protocol") init
- *   5. User-data schema migrations
+ *   2. Check for a restore that was cut off (sets unfinishedRestore, and
+ *      then nothing below runs)
+ *   3. IndexedDB migration from localStorage (sets isMigrating)
+ *   4. Persistent storage ("The Bunker") init
+ *   5. Auto-backup ("Zero Data Loss Protocol") init
+ *   6. User-data schema migrations
  *
  * Plus three unconditional, synchronous inits that fire in parallel
  * with the async sequence above (B69 moved them out of App.jsx):
@@ -265,8 +321,10 @@ async function initializeApp({
  * needsMigration() still sees it as pending and finishes it once
  * maintenance is off again.
  *
- * Returns: { isBooting, isMigrating, maintenanceMode, maintenanceMessage }
+ * Returns: { isBooting, isMigrating, isWaitingForRestore, unfinishedRestore,
+ *            maintenanceMode, maintenanceMessage }
  *   - App.jsx renders a migration/boot screen while isBooting is true.
+ *   - App.jsx renders <UnfinishedRestoreScreen> when unfinishedRestore is set.
  *   - App.jsx renders <MaintenancePage> when maintenanceMode is true.
  *
  * Extracted from App.jsx (audit #35, B59; B70 absorbed the sync inits).
@@ -276,6 +334,8 @@ export function useBootSequence() {
   const [maintenanceMessage, setMaintenanceMessage] = useState("");
   const [isMigrating, setIsMigrating] = useState(false);
   const [isBooting, setIsBooting] = useState(true);
+  const [unfinishedRestore, setUnfinishedRestore] = useState(null);
+  const [isWaitingForRestore, setIsWaitingForRestore] = useState(false);
 
   useEffect(() => {
     initializeErrorCapture();
@@ -292,8 +352,17 @@ export function useBootSequence() {
       setMaintenanceMessage,
       setIsMigrating,
       setIsBooting,
+      setUnfinishedRestore,
+      setIsWaitingForRestore,
     });
   }, []);
 
-  return { isBooting, isMigrating, maintenanceMode, maintenanceMessage };
+  return {
+    isBooting,
+    isMigrating,
+    isWaitingForRestore,
+    unfinishedRestore,
+    maintenanceMode,
+    maintenanceMessage,
+  };
 }

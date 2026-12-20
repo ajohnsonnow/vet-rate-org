@@ -3,7 +3,8 @@
  * the order they were asked for and held until the callback's promise
  * settles. A shared request is granted alongside other shared holders; an
  * exclusive one waits until nothing is held, and whatever was asked for after
- * it waits behind it.
+ * it waits behind it. With ifAvailable a request that cannot be granted at once
+ * gets null instead of waiting.
  *
  * `owner` tags a request so a test can drop everything a "page" holds or has
  * queued, the way a browser does when that page unloads.
@@ -50,8 +51,13 @@ export function createFakeLocks() {
         const mode = maybeCallback
           ? (optionsOrCallback.mode ?? "exclusive")
           : "exclusive";
+        const state = stateOf(name);
+        const isFree = state.queue.length === 0 && canGrant(state, { mode });
+        if (maybeCallback && optionsOrCallback.ifAvailable && !isFree) {
+          return Promise.resolve(null).then(callback);
+        }
         return new Promise((resolve, reject) => {
-          stateOf(name).queue.push({ owner, mode, callback, resolve, reject });
+          state.queue.push({ owner, mode, callback, resolve, reject });
           pump(name);
         });
       },

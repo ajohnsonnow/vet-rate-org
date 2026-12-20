@@ -3,7 +3,10 @@
 Atomic Wipe - "The Panic Button" - is a single-click control that **permanently and immediately erases all local Vet-Rate.org data**: every saved claim, statement, symptom log, downloaded AI model, and app preference. It lives inside [Backup Manager](backup-manager.md)'s Utilities section.
 
 !!! danger "This Cannot Be Undone"
-Atomic Wipe clears localStorage, sessionStorage, cookies, IndexedDB (including any downloaded local AI models), the browser cache, and unregisters service workers - then force-reloads the app to a completely clean state. There is **no recovery** after confirming, unless you exported a backup beforehand.
+Atomic Wipe clears localStorage, sessionStorage, cookies, IndexedDB (including any downloaded local AI models), the browser cache, and unregisters service workers - then force-reloads the app to a completely clean state. There is **no recovery** after confirming, unless you downloaded a backup beforehand.
+
+!!! warning "Downloaded Files Stay"
+Files you downloaded from the app, such as backups, the dossier and letters, are not deleted. They stay on your device and are not encrypted, so delete them yourself.
 
 ---
 
@@ -20,6 +23,7 @@ _The Atomic Wipe confirmation screen - it lists exactly what will be deleted and
 - Local AI models and vector databases
 - All preferences and settings
 - Cached files and offline data
+- The app's automatic copies and the copy saved before your last import
 
 ---
 
@@ -31,7 +35,7 @@ Atomic Wipe exists for privacy-sensitive situations:
 - You want a clean slate and are certain you don't need the current data
 - You're troubleshooting and want to rule out corrupted local storage
 
-For routine "start over" needs where you might want the data back, Backup Manager's **"Clear All Data"** (with its own confirmation and restore point) is the less drastic option - see [Backup Manager](backup-manager.md).
+Backup Manager's **"Clear All Data"** deletes the same data, after its own confirmation. Neither can be undone, so if you might want the data back, download a backup first - see [Backup Manager](backup-manager.md).
 
 ---
 
@@ -57,7 +61,7 @@ For routine "start over" needs where you might want the data back, Backup Manage
 ## Before You Wipe
 
 !!! tip "Export First"
-If there's any chance you'll want this data again, use **"Export Backup"** in [The Bunker](backup-manager.md) before wiping. A backup file is the only way to recover data after an Atomic Wipe.
+If there's any chance you'll want this data again, use **"Download Backup"** in [The Bunker](backup-manager.md) before wiping. The wipe also deletes the app's automatic copies, so only a downloaded file or a backup in your own cloud can bring the data back. The wipe doesn't delete the downloaded file and the file is not encrypted, so on a shared computer move it somewhere private.
 
 ---
 

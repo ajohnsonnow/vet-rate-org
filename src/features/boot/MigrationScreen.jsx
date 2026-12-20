@@ -24,7 +24,10 @@ import QuickExitButton from "../../components/QuickExitButton";
  *
  * Extracted from App.jsx (audit #35, B79).
  */
-export default function MigrationScreen({ isMigrating = false }) {
+export default function MigrationScreen({
+  isMigrating = false,
+  isWaitingForRestore = false,
+}) {
   return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center">
       <div className="text-center">
@@ -37,6 +40,12 @@ export default function MigrationScreen({ isMigrating = false }) {
         {isMigrating && (
           <p className="text-gray-400 mt-4 text-sm">
             Upgrading your data storage. This only happens once.
+          </p>
+        )}
+        {isWaitingForRestore && (
+          <p className="text-gray-300 mt-4 px-4 text-sm">
+            A backup is being restored in another Vet-Rate tab. This page opens
+            when it has finished. If that takes very long, close the other tab.
           </p>
         )}
       </div>

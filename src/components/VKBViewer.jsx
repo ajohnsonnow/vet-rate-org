@@ -30,6 +30,8 @@ const CLEAR_ALL_DATA_CONFIRM_TEXT =
   "the knowledge base; your timeline; saved claims and conditions; local AI " +
   "models and vector databases; preferences and settings; and all cached or " +
   "offline data. This does not redirect you anywhere and cannot be undone. " +
+  "Files you downloaded, such as backups and letters, are not deleted: they " +
+  "stay on this device and are not encrypted, so delete them yourself. " +
   "Continue?";
 
 const SECTIONS = [

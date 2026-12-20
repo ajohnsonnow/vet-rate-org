@@ -130,8 +130,8 @@ Look for these indicators in My Packet:
 
 1. Click **"Restore"** button
 2. Select any Vet-Rate backup file (`.json`)
-3. Choose merge or replace mode
-4. Data is imported
+3. Choose Merge or Replace and confirm
+4. Press "Reload Now". You can undo the restore right after it
 
 ---
 

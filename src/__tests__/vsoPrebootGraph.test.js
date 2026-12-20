@@ -27,10 +27,15 @@ const PREBOOT_GRAPH = [
   "generated/palette-themes.css",
   "index.css",
   "utils/autoBackup.js",
+  // The list of what a backup holds: data and pure functions, no storage.
+  "utils/backupRegistry.js",
   "utils/beforeUnloadGuard.js",
   "utils/dataWipeChannel.js",
   "utils/importProgressMarker.js",
   "utils/nativeStorage.js",
+  // Drops a save from a page that loaded before a restore. Reads one number,
+  // and only once the app has started watching for restores.
+  "utils/restoreGuard.js",
   "utils/safetyRedirect.js",
   "utils/serviceWorkerRegistration.js",
   // The takeover rules: a closure over three flags, no storage, no imports.
@@ -150,6 +155,13 @@ describe("what loads before the pre-boot has finished", () => {
     expect(mainSource.indexOf("await prebootReady")).toBeLessThan(
       mainSource.indexOf('import("./appRoot")'),
     );
+  });
+
+  it("main.jsx notes which data this page starts with before the app reads any", () => {
+    const start = mainSource.indexOf("await prebootReady;");
+    expect(
+      mainSource.slice(start, mainSource.indexOf('import("./appRoot")')),
+    ).toContain("watchForRestores();");
   });
 
   // In the production bundle a chunk group also takes in the dependencies of

@@ -39,6 +39,7 @@
 import { cancelPendingBackup, stopAutoBackup } from "./autoBackup";
 import { clearBeforeUnloadWarning } from "./beforeUnloadGuard";
 import { nativeLocal, nativeSession } from "./nativeStorage";
+import { dropsStaleWrite } from "./restoreGuard";
 import { getLoadedScope } from "./siloDb";
 import { markSiloMigrated } from "./siloKeyval";
 import {
@@ -431,7 +432,9 @@ function guarded(original) {
   return function (...args) {
     if (this === storage && args.length > 0) {
       args[0] = String(args[0]);
-      if (dropsVeteranWrite(args[0])) return undefined;
+      if (dropsVeteranWrite(args[0]) || dropsStaleWrite(args[0])) {
+        return undefined;
+      }
     }
     return original.apply(this, args);
   };
@@ -441,7 +444,8 @@ function guarded(original) {
  * Wraps localStorage.setItem and removeItem so that a veteran key is dropped,
  * not written, while a switch journal exists or once another tab has made a
  * different veteran active. Device keys always pass, and with no registry
- * everything passes.
+ * everything passes. It also drops backed-up items that a page from before a
+ * restore tries to save (restoreGuard.js), registry or not.
  *
  * clear() is deliberately left alone: its only caller is the full data wipe
  * (AtomicWipe.jsx), which must never be droppable.

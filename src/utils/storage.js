@@ -358,59 +358,6 @@ function estimateLocalStorageSize() {
   return totalSize;
 }
 
-/**
- * Export all data from IndexedDB (for backup)
- * @returns {Promise<Object>} All data in a single object
- */
-export async function exportAllData() {
-  try {
-    const allKeys = await storage.getAllKeys();
-    const data = {};
-
-    for (const key of allKeys) {
-      data[key] = await storage.getItem(key);
-    }
-
-    return {
-      exportDate: new Date().toISOString(),
-      version: "1.0.0",
-      storageType: "IndexedDB",
-      data,
-    };
-  } catch (error) {
-    console.error("Error exporting data:", error);
-    throw error;
-  }
-}
-
-/**
- * Import data into IndexedDB (for restore)
- * @param {Object} exportedData - Data exported from exportAllData()
- * @returns {Promise<boolean>} Success status
- */
-export async function importAllData(exportedData) {
-  try {
-    if (!exportedData?.data) {
-      throw new Error("Invalid export data format");
-    }
-
-    // eslint-disable-next-line no-console
-    console.log("📥 Importing data into IndexedDB...");
-
-    const entries = Object.entries(exportedData.data);
-    for (const [key, value] of entries) {
-      await storage.setItem(key, value);
-    }
-
-    // eslint-disable-next-line no-console
-    console.log(`✅ Imported ${entries.length} keys`);
-    return true;
-  } catch (error) {
-    console.error("Error importing data:", error);
-    throw error;
-  }
-}
-
 const QUOTA_ESTIMATE_TIMEOUT_MS = 5000;
 
 /**

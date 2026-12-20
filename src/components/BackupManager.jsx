@@ -12,74 +12,63 @@
 import { useState, useRef, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import {
-  exportData,
+  createFullBackup,
   downloadBackup,
-  importData,
+  normalizeBackup,
+  olderCopyLabels,
   parseBackupFile,
   validateBackup,
   getStorageStats,
-  createRestorePoint,
   getRestorePoint,
-  restoreFromRestorePoint,
 } from "../utils/dataBackup";
-import { markBackupCreated } from "../utils/dataPersistence";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
 import { downloadDossier, previewDossier } from "../utils/dossierExport";
+import AutomaticCopiesSection from "./AutomaticCopiesSection";
 import CloudSyncManager from "./CloudSyncManager";
+import {
+  BackupStatus,
+  ImportModeSelector,
+  LastBackupLine,
+  RestoreBackupDialog,
+  closeBackupScreen,
+  undoLastRestore,
+} from "./RestoreBackupDialog";
 import AtomicWipe, {
   performFullDataWipe,
   FULL_DATA_DELETE_CONFIRM_TEXT,
 } from "./AtomicWipe";
 import DbqBrowser from "./DbqBrowser";
 import { getCacheStats } from "../utils/dbqOfflineStorage";
-
-const COUNTED_KEYS = [
-  { key: "vet_rate_saved_claims", label: "Claims" },
-  { key: "vet_rate_saved_forms", label: "Forms" },
-  { key: "vet_rate_my_ratings", label: "Ratings" },
-];
-
-export const countItems = (getValue) => {
-  const lengthOf = (key) => {
-    try {
-      const raw = getValue(key);
-      if (!raw) return 0;
-      const v = JSON.parse(raw);
-      return Array.isArray(v) ? v.length : 0;
-    } catch {
-      return 0;
-    }
-  };
-  return COUNTED_KEYS.map(({ key, label }) => ({
-    label,
-    count: lengthOf(key),
-  }));
-};
-
-const STATUS_STYLES = {
-  success: "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200",
-  error: "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200",
-};
-const DEFAULT_STATUS_STYLE =
-  "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200";
+import { canOpenDatabases } from "../utils/backupStores";
+import { isRestoreRunning } from "../utils/restorePoint";
 
 // Handle export
 async function handleExport(setStatus) {
   try {
     setStatus({ type: "info", message: "Preparing backup..." });
 
-    const backup = exportData();
+    const hash = getDataHash();
+    const backup = await createFullBackup();
     downloadBackup(backup);
 
     // Mark that a backup was created to stop pulse animation
-    markBackupCreated();
+    markBackupCreated(hash);
 
     setStatus({
       type: "success",
-      message: "✅ Backup downloaded successfully!",
+      message:
+        "✅ Backup downloaded. The file stays on this device and is not encrypted, so keep it somewhere private.",
       details: {
-        keys: backup.metadata.totalKeys,
+        items: backup.metadata.totalKeys,
+        documents: backup.metadata.documents,
         date: new Date().toLocaleDateString(),
       },
+      lists: [
+        {
+          title: "Also in the file, from an older copy on this device",
+          items: olderCopyLabels(backup),
+        },
+      ],
     });
   } catch (error) {
     setStatus({
@@ -106,91 +95,11 @@ async function handleFileSelect(file, setStatus, setPendingImport) {
     }
 
     setStatus(null);
-    setPendingImport(backup);
+    setPendingImport(normalizeBackup(backup));
   } catch (error) {
     setStatus({
       type: "error",
       message: "❌ Import failed: " + error.message,
-    });
-  }
-}
-
-// Run the import after the user confirms (restore point first, so the
-// previous data can always be brought back)
-async function handleConfirmImport(
-  pendingImport,
-  importMode,
-  setStatus,
-  setPendingImport,
-) {
-  const backup = pendingImport;
-  setPendingImport(null);
-
-  try {
-    setStatus({
-      type: "info",
-      message: "Saving a restore point of your current data...",
-    });
-    const restorePointSaved = await createRestorePoint();
-    if (!restorePointSaved) {
-      setStatus({
-        type: "error",
-        message:
-          "❌ Could not save a restore point, so the import was canceled. Download a backup of your current data first, then try again.",
-      });
-      return;
-    }
-
-    setStatus({ type: "info", message: "Importing data..." });
-    const result = importData(backup, importMode === "merge");
-
-    if (result.success) {
-      setStatus({
-        type: "success",
-        message: "✅ " + result.message,
-        details: {
-          imported: result.importedKeys,
-          skipped: result.skippedKeys,
-          exportDate: new Date(result.exportDate).toLocaleDateString(),
-        },
-      });
-
-      // Reload after 2 seconds to apply changes
-      setTimeout(() => {
-        window.location.reload();
-      }, 2000);
-    } else {
-      setStatus({
-        type: "error",
-        message: "❌ " + result.message,
-      });
-    }
-  } catch (error) {
-    setStatus({
-      type: "error",
-      message: "❌ Import failed: " + error.message,
-    });
-  }
-}
-
-// Roll back to the data saved before the last import
-async function handleRestorePrevious(setShowConfirmRestore, setStatus) {
-  setShowConfirmRestore(false);
-  setStatus({ type: "info", message: "Restoring previous data..." });
-
-  const result = await restoreFromRestorePoint();
-  if (result.success) {
-    setStatus({
-      type: "success",
-      message: "✅ Previous data restored. Page will reload.",
-    });
-    setTimeout(() => {
-      window.location.reload();
-    }, 2000);
-  } else {
-    setStatus({
-      type: "error",
-      message: "❌ Restore failed: " + result.message,
     });
   }
 }
@@ -230,6 +139,8 @@ function handleDrop(e, setIsDragging, onFileSelect, setStatus) {
 // File input change handler
 function handleFileInputChange(e, onFileSelect) {
   const file = e.target.files[0];
+  // Otherwise choosing the same file again does nothing.
+  e.target.value = "";
   if (file) {
     onFileSelect(file);
   }
@@ -281,31 +192,10 @@ function BunkerHeader({ onClose }) {
   );
 }
 
-function StatusMessage({ status }) {
-  if (!status) return null;
-
-  return (
-    <div
-      className={`p-4 rounded-lg ${STATUS_STYLES[status.type] || DEFAULT_STATUS_STYLE}`}
-    >
-      <p className="font-semibold">{status.message}</p>
-      {status.details && (
-        <div className="mt-2 text-sm space-y-1">
-          {Object.entries(status.details).map(([key, value]) => (
-            <p key={key}>
-              <span className="font-medium capitalize">{key}:</span> {value}
-            </p>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function CloudSyncSection({ onOpenCloudSync }) {
   return (
     <div className="border-2 border-blue-400 dark:border-blue-600 rounded-lg p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between mb-4">
         <div>
           <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
             ☁️ Google Drive Sync
@@ -317,7 +207,7 @@ function CloudSyncSection({ onOpenCloudSync }) {
         </div>
         <button
           onClick={onOpenCloudSync}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors shadow-lg flex items-center gap-2"
+          className="shrink-0 whitespace-nowrap bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors shadow-lg flex items-center gap-2"
         >
           <span>☁️</span> Connect Drive
         </button>
@@ -333,8 +223,9 @@ function CloudSyncSection({ onOpenCloudSync }) {
             Drive, not ours
           </li>
           <li>
-            🔄 <strong>Auto-Backup:</strong> Never lose progress again (computer
-            crashes, cache clears)
+            🔑 <strong>Your Passphrase:</strong> Each backup is locked with a
+            passphrase you choose. Nothing is uploaded until you press the
+            backup button
           </li>
           <li>
             📱 <strong>Cross-Device:</strong> Start on desktop, continue on
@@ -363,7 +254,12 @@ function ExportSection({ onExport }) {
             📦 Export Your Data
           </h3>
           <p className="text-gray-600 dark:text-gray-300">
-            Download a complete backup of all your claims, forms, and settings.
+            Download a backup of your claims, documents, and settings.
+          </p>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+            The file stays on your device until you delete it, even after you
+            clear your data here, and it is not encrypted. Anyone who can open
+            it can read it.
           </p>
         </div>
         <button
@@ -382,7 +278,14 @@ function ExportSection({ onExport }) {
           <li>✓ All saved claims and statements</li>
           <li>✓ Veteran profile and form data</li>
           <li>✓ Ratings and secondary conditions</li>
-          <li>✓ App settings and preferences</li>
+          <li>✓ Symptom log, pain maps, timeline and claim progress</li>
+          <li>
+            ✓ Documents in My Packet (the text and details read from them)
+          </li>
+          <li>✓ Display settings</li>
+          <li>
+            Not included: API keys, cloud sign-ins, and agreement to the Terms
+          </li>
         </ul>
       </div>
     </div>
@@ -423,8 +326,8 @@ function DossierExportSection({ setStatus }) {
             📋 Download Full Dossier (HTML)
           </h3>
           <p className="text-gray-600 dark:text-gray-300">
-            Export everything as a readable report you can open anywhere,
-            forever.
+            Export your main records as a readable report you can open anywhere,
+            forever. The file stays on your device and is not encrypted.
           </p>
         </div>
         <div className="flex gap-2">
@@ -557,43 +460,6 @@ function DbqLibrarySection({ dbqCacheStats, onOpenDbqBrowser }) {
   );
 }
 
-function ImportModeSelector({ importMode, setImportMode }) {
-  return (
-    <div className="mb-4 space-y-2">
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="font-semibold text-gray-700 dark:text-gray-300">
-        Import Mode:
-      </label>
-      <div className="flex gap-4">
-        <label className="flex items-center cursor-pointer">
-          <input
-            type="radio"
-            value="replace"
-            checked={importMode === "replace"}
-            onChange={(e) => setImportMode(e.target.value)}
-            className="mr-2"
-          />
-          <span className="text-gray-700 dark:text-gray-300">
-            Replace (Overwrite all existing data)
-          </span>
-        </label>
-        <label className="flex items-center cursor-pointer">
-          <input
-            type="radio"
-            value="merge"
-            checked={importMode === "merge"}
-            onChange={(e) => setImportMode(e.target.value)}
-            className="mr-2"
-          />
-          <span className="text-gray-700 dark:text-gray-300">
-            Merge (Keep existing, add new)
-          </span>
-        </label>
-      </div>
-    </div>
-  );
-}
-
 function ImportDropZone({
   isDragging,
   setIsDragging,
@@ -602,27 +468,31 @@ function ImportDropZone({
   fileInputRef,
 }) {
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-    <div
-      onDragOver={(e) => handleDragOver(e, setIsDragging)}
-      onDragLeave={(e) => handleDragLeave(e, setIsDragging)}
-      onDrop={(e) => handleDrop(e, setIsDragging, onFileSelect, setStatus)}
-      onClick={() => fileInputRef.current?.click()}
-      className={`border-4 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all ${
-        isDragging
-          ? "border-blue-600 bg-blue-100 dark:bg-blue-900/40"
-          : "border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500"
-      }`}
-    >
-      <div className="text-5xl mb-3">📂</div>
-      <p className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-        {isDragging
-          ? "Drop your backup file here!"
-          : "Drag & Drop backup file here"}
-      </p>
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        or click to browse (.json files only)
-      </p>
+    <div>
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        onDragOver={(e) => handleDragOver(e, setIsDragging)}
+        onDragLeave={(e) => handleDragLeave(e, setIsDragging)}
+        onDrop={(e) => handleDrop(e, setIsDragging, onFileSelect, setStatus)}
+        className={`w-full border-4 border-dashed rounded-lg p-8 text-center transition-all ${
+          isDragging
+            ? "border-blue-600 bg-blue-100 dark:bg-blue-900/40"
+            : "border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500"
+        }`}
+      >
+        <span aria-hidden="true" className="block text-5xl mb-3">
+          📂
+        </span>
+        <span className="block text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          {isDragging
+            ? "Drop your backup file here!"
+            : "Drag & Drop backup file here"}
+        </span>
+        <span className="block text-sm text-gray-600 dark:text-gray-300">
+          or press to choose one (.json files only)
+        </span>
+      </button>
       <input
         ref={fileInputRef}
         type="file"
@@ -775,6 +645,25 @@ function UtilitiesSection({
   );
 }
 
+function NoCopiesNotice() {
+  return (
+    <div
+      role="status"
+      className="rounded-lg border-2 border-amber-600 bg-amber-50 p-4 text-amber-900 dark:border-amber-500 dark:bg-amber-900/30 dark:text-amber-100"
+    >
+      <p className="font-semibold">
+        This browser does not let the app keep documents or safety copies.
+      </p>
+      <p className="mt-2 text-sm">
+        This happens in some private windows and in browsers built into other
+        apps. Nothing here can be undone, so importing a backup does not work
+        here. Open Vet-Rate in a normal window of your usual browser to import a
+        backup or to see your automatic copies.
+      </p>
+    </div>
+  );
+}
+
 function BunkerInfoBox() {
   return (
     <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 rounded">
@@ -783,101 +672,17 @@ function BunkerInfoBox() {
       </h4>
       <ul className="space-y-1 text-sm text-yellow-700 dark:text-yellow-300">
         <li>• Export your data regularly (weekly recommended)</li>
-        <li>• Store backups in cloud storage (Dropbox, Google Drive, etc.)</li>
+        <li>
+          • For a copy in the cloud, use Google Drive Sync above. It locks the
+          backup with your passphrase; a downloaded file is not encrypted
+        </li>
         <li>• You can transfer backups between computers and browsers</li>
         <li>
           • Your backup file is plain JSON - you can inspect it in any text
-          editor
+          editor, and so can anyone else who gets the file
         </li>
       </ul>
     </div>
-  );
-}
-
-function ImportComparisonGrid({ pendingImport }) {
-  return (
-    <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-      <div>
-        <p className="font-semibold text-gray-800 dark:text-white mb-1">
-          Backup file
-        </p>
-        {countItems((k) => pendingImport.data[k]).map(({ label, count }) => (
-          <p key={label} className="text-gray-600 dark:text-gray-300">
-            {label}: {count}
-          </p>
-        ))}
-        <p className="text-gray-600 dark:text-gray-300">
-          Total items: {Object.keys(pendingImport.data).length}
-        </p>
-      </div>
-      <div>
-        <p className="font-semibold text-gray-800 dark:text-white mb-1">
-          On this device
-        </p>
-        {countItems((k) => localStorage.getItem(k)).map(({ label, count }) => (
-          <p key={label} className="text-gray-600 dark:text-gray-300">
-            {label}: {count}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ConfirmImportDialog({
-  pendingImport,
-  importMode,
-  setPendingImport,
-  setStatus,
-}) {
-  if (!pendingImport) return null;
-
-  return (
-    <ResponsiveModal
-      isOpen
-      onClose={() => setPendingImport(null)}
-      size="sm"
-      zIndex={70}
-      labelledBy="backup-import-confirm-title"
-      footer={
-        <div className="flex gap-4">
-          <button
-            onClick={() => setPendingImport(null)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={() =>
-              handleConfirmImport(
-                pendingImport,
-                importMode,
-                setStatus,
-                setPendingImport,
-              )
-            }
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
-          >
-            {importMode === "merge" ? "Merge New Items" : "Replace All"}
-          </button>
-        </div>
-      }
-    >
-      <h3
-        id="backup-import-confirm-title"
-        className="text-xl font-bold text-gray-800 dark:text-white mb-4"
-      >
-        📥 Confirm Import
-      </h3>
-      <ImportComparisonGrid pendingImport={pendingImport} />
-      <p className="text-gray-700 dark:text-gray-300">
-        {importMode === "merge"
-          ? "Merge keeps your current data and only adds items that don't exist yet."
-          : "Replace All overwrites your current data with the backup."}{" "}
-        A restore point of your current data is saved first, so you can undo
-        this from the Utilities section.
-      </p>
-    </ResponsiveModal>
   );
 }
 
@@ -888,6 +693,7 @@ function ConfirmRestoreDialog({
   setStatus,
 }) {
   if (!showConfirmRestore || !restorePoint) return null;
+  const savedAt = new Date(restorePoint.savedAt).toLocaleString();
 
   return (
     <ResponsiveModal
@@ -900,14 +706,15 @@ function ConfirmRestoreDialog({
         <div className="flex gap-4">
           <button
             onClick={() => setShowConfirmRestore(false)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Cancel
           </button>
           <button
-            onClick={() =>
-              handleRestorePrevious(setShowConfirmRestore, setStatus)
-            }
+            onClick={() => {
+              setShowConfirmRestore(false);
+              undoLastRestore(setStatus);
+            }}
             className="flex-1 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Restore Previous Data
@@ -922,12 +729,12 @@ function ConfirmRestoreDialog({
         ↩️ Restore Previous Data?
       </h3>
       <p className="text-gray-700 dark:text-gray-300 mb-4">
-        This rolls your data back to the restore point saved on{" "}
-        {new Date(restorePoint.savedAt).toLocaleString()} - right before your
+        This puts your data back the way it was on {savedAt}, right before your
         last import.
       </p>
       <p className="text-gray-700 dark:text-gray-300 font-semibold">
-        Anything imported or changed since then will be replaced.
+        Anything you added or changed after {savedAt} is removed, not only what
+        that import brought in. To keep a copy of it, download a backup first.
       </p>
     </ResponsiveModal>
   );
@@ -947,7 +754,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
         <div className="flex gap-4">
           <button
             onClick={() => setShowConfirmClear(false)}
-            className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
             Cancel
           </button>
@@ -970,7 +777,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
         {FULL_DATA_DELETE_CONFIRM_TEXT}
       </p>
       <p className="text-gray-700 dark:text-gray-300 font-semibold">
-        Make sure you have exported a backup first!
+        Export a backup first if you may want this data again.
       </p>
     </ResponsiveModal>
   );
@@ -989,6 +796,8 @@ function BunkerModalBody({
   setIsDragging,
   onFileSelect,
   fileInputRef,
+  setPendingImport,
+  canSaveCopies,
   restorePoint,
   showStats,
   setShowStats,
@@ -996,8 +805,10 @@ function BunkerModalBody({
   setShowConfirmClear,
 }) {
   return (
-    <div className="space-y-6">
-      <StatusMessage status={status} />
+    <div className="space-y-6 text-gray-700 dark:text-gray-300">
+      <BackupStatus status={status} setStatus={setStatus} />
+      <LastBackupLine />
+      {canSaveCopies === false && <NoCopiesNotice />}
 
       {/* Cloud Sync Section - "The Off-Site Bunker" */}
       <CloudSyncSection onOpenCloudSync={onOpenCloudSync} />
@@ -1024,6 +835,13 @@ function BunkerModalBody({
         setStatus={setStatus}
         fileInputRef={fileInputRef}
       />
+
+      {canSaveCopies && (
+        <AutomaticCopiesSection
+          setStatus={setStatus}
+          setPendingImport={setPendingImport}
+        />
+      )}
 
       {/* Utilities Section */}
       <UtilitiesSection
@@ -1054,6 +872,8 @@ async function handleCloseDbqBrowser(setShowDbqBrowser, setDbqCacheStats) {
 function BunkerDialogs({
   pendingImport,
   importMode,
+  setImportMode,
+  offerMode,
   setPendingImport,
   setStatus,
   showConfirmRestore,
@@ -1070,9 +890,10 @@ function BunkerDialogs({
   return (
     <>
       {/* Confirm Import Dialog */}
-      <ConfirmImportDialog
+      <RestoreBackupDialog
         pendingImport={pendingImport}
         importMode={importMode}
+        setImportMode={offerMode ? setImportMode : null}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
       />
@@ -1108,7 +929,27 @@ function BunkerDialogs({
   );
 }
 
-export default function BackupManager({ onClose }) {
+// null until the browser has answered
+function useCanSaveCopies() {
+  const [canSaveCopies, setCanSaveCopies] = useState(null);
+  useEffect(() => {
+    canOpenDatabases().then(setCanSaveCopies);
+  }, []);
+  return canSaveCopies;
+}
+
+function useRestorePoint(status, canSaveCopies) {
+  const [restorePoint, setRestorePoint] = useState(null);
+  // Not while one is running: reading the saved copy can take a while.
+  useEffect(() => {
+    if (canSaveCopies && !isRestoreRunning()) {
+      getRestorePoint().then(setRestorePoint);
+    }
+  }, [status, canSaveCopies]);
+  return restorePoint;
+}
+
+export default function BackupManager({ onClose, file = null }) {
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState(null); // { type: 'success'|'error'|'info', message: '', details: {} }
   const [showStats, setShowStats] = useState(false);
@@ -1116,37 +957,37 @@ export default function BackupManager({ onClose }) {
   const [showDbqBrowser, setShowDbqBrowser] = useState(false);
   const [dbqCacheStats, setDbqCacheStats] = useState(null);
   const [pendingImport, setPendingImport] = useState(null); // parsed backup awaiting confirmation
-  const [restorePoint, setRestorePoint] = useState(null);
+  const canSaveCopies = useCanSaveCopies();
+  const restorePoint = useRestorePoint(status, canSaveCopies);
   const [showConfirmRestore, setShowConfirmRestore] = useState(false);
 
-  // Load DBQ cache stats and any existing restore point on mount
+  // Load DBQ cache stats on mount
   useEffect(() => {
-    const loadDbqStats = async () => {
-      try {
-        const stats = await getCacheStats();
-        setDbqCacheStats(stats);
-      } catch (e) {
-        console.error("Error loading DBQ stats:", e);
-      }
-    };
-    loadDbqStats();
-    getRestorePoint().then(setRestorePoint);
+    getCacheStats().then(setDbqCacheStats, (e) =>
+      console.error("Error loading DBQ stats:", e),
+    );
   }, []);
+
   const [showCloudSync, setShowCloudSync] = useState(false);
-  const [importMode, setImportMode] = useState("replace"); // 'replace' or 'merge'
+  const [importMode, setImportMode] = useState("merge"); // 'replace' or 'merge'
   const fileInputRef = useRef(null);
 
-  const onFileSelect = (file) =>
-    handleFileSelect(file, setStatus, setPendingImport);
+  const close = closeBackupScreen(onClose);
+
+  const onFileSelect = (chosen) =>
+    handleFileSelect(chosen, setStatus, setPendingImport);
+  useEffect(() => {
+    if (file) handleFileSelect(file, setStatus, setPendingImport);
+  }, [file]);
 
   return (
     <>
       <ResponsiveModal
         isOpen
-        onClose={onClose}
+        onClose={close}
         size="xl"
         labelledBy="backup-manager-title"
-        header={<BunkerHeader onClose={onClose} />}
+        header={<BunkerHeader onClose={close} />}
       >
         <BunkerModalBody
           status={status}
@@ -1161,6 +1002,8 @@ export default function BackupManager({ onClose }) {
           setIsDragging={setIsDragging}
           onFileSelect={onFileSelect}
           fileInputRef={fileInputRef}
+          setPendingImport={setPendingImport}
+          canSaveCopies={canSaveCopies}
           restorePoint={restorePoint}
           showStats={showStats}
           setShowStats={setShowStats}
@@ -1172,6 +1015,8 @@ export default function BackupManager({ onClose }) {
       <BunkerDialogs
         pendingImport={pendingImport}
         importMode={importMode}
+        setImportMode={setImportMode}
+        offerMode={Boolean(file) || pendingImport?.isAutomaticCopy}
         setPendingImport={setPendingImport}
         setStatus={setStatus}
         showConfirmRestore={showConfirmRestore}

@@ -3,7 +3,6 @@ import {
   migratePacket,
   CURRENT_PACKET_VERSION,
 } from "../../utils/migrationManager";
-import { importPacketData } from "../../utils/packetBackup";
 import { ensureQuota } from "../../utils/storage";
 
 const makeV1Packet = () => ({
@@ -106,18 +105,6 @@ describe("migratePacket", () => {
     expect(migratePacket(null)).toBeNull();
     expect(migratePacket(undefined)).toBeUndefined();
     expect(migratePacket([1, 2])).toEqual([1, 2]);
-  });
-});
-
-describe("importPacketData version-aware import", () => {
-  it("accepts a v1.0 backup and upgrades it in memory", () => {
-    const result = importPacketData(JSON.stringify(makeV1Packet()));
-
-    expect(result.success).toBe(true);
-    expect(result.meta.version).toBe("2.0.0");
-    expect(result.data.claims).toHaveLength(1);
-    expect(result.data.claims[0].conditionName).toBe("Tinnitus");
-    expect(Object.keys(result.data.statements)).toHaveLength(1);
   });
 });
 

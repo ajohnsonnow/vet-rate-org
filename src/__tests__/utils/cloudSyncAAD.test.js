@@ -1,10 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect } from "vitest";
 import {
   encryptData,
   decryptData,
   selectWriteKey,
-  selectRestoreKey,
-  isWeakWriteKey,
+  passphraseProblem,
+  restoreKeyCandidates,
   LEGACY_DEFAULT_KEY,
 } from "../../utils/cloudSync";
 
@@ -117,37 +117,76 @@ describe("cloudSync - VS3 magic + AAD-bound AES-GCM", () => {
   });
 });
 
-describe("cloudSync - key selection (S16 commit G, default-key retirement)", () => {
-  it("selectWriteKey prefers the passphrase, then the account email", () => {
-    expect(selectWriteKey("pp", { email: "vet@example.com" })).toBe("pp");
-    expect(selectWriteKey(null, { email: "vet@example.com" })).toBe(
-      "vet@example.com",
+describe("cloudSync - key selection", () => {
+  afterEach(() => localStorage.clear());
+
+  it("encrypts with the passphrase only", () => {
+    expect(selectWriteKey("a long passphrase")).toBe("a long passphrase");
+  });
+
+  it("refuses to encrypt without a usable passphrase, even when signed in", () => {
+    for (const passphrase of [null, undefined, "", "short", "         "]) {
+      expect(() =>
+        selectWriteKey(passphrase, { email: "vet@example.com" }),
+      ).toThrow(/passphrase of at least 8/i);
+    }
+  });
+
+  it.each([
+    "password",
+    "Password123!",
+    "P@ssw0rd",
+    "password password",
+    "aaaaaaaaaaaa",
+    "abababababab",
+    "12345678",
+    "87654321",
+    "qwertyuiop",
+    "abcdefgh",
+    "1990-01-31",
+    "pat@example.com",
+    " Pat@Example.com ",
+    "vet-rate.org",
+  ])("refuses %j, which others could guess", (passphrase) => {
+    expect(passphraseProblem(passphrase)).toMatch(/too easy to guess/i);
+    expect(() => selectWriteKey(passphrase)).toThrow(/too easy to guess/i);
+  });
+
+  it.each([
+    "made up words for a test",
+    "correct horse battery",
+    "my password is a secret one",
+    "banana-tractor-9",
+    "contraseña de mi abuelo",
+    "mật khẩu của tôi dài",
+    "열쇠 나무 구름 바다",
+  ])("accepts %j", (passphrase) => {
+    expect(passphraseProblem(passphrase)).toBeNull();
+  });
+
+  it("asks for the same passphrase twice", () => {
+    expect(passphraseProblem("a long passphrase", "a long passphrasf")).toMatch(
+      /do not match/,
     );
+    expect(
+      passphraseProblem("a long passphrase", "a long passphrase"),
+    ).toBeNull();
   });
 
-  it("selectWriteKey refuses the legacy default key (throws with no passphrase or email)", () => {
-    expect(() => selectWriteKey(null, null)).toThrow(/passphrase|sign in/i);
-    expect(() => selectWriteKey("", { email: "" })).toThrow();
-    expect(() => selectWriteKey(undefined, undefined)).toThrow();
-    // A user with no email must throw, never silently fall back to the constant.
-    expect(() => selectWriteKey(null, {})).toThrow();
+  it("tries only the passphrase when one is given", () => {
+    expect(restoreKeyCandidates("pp", { email: "vet@example.com" })).toEqual([
+      "pp",
+    ]);
   });
 
-  it("selectRestoreKey keeps the legacy default as a last resort", () => {
-    expect(selectRestoreKey("pp", { email: "vet@example.com" })).toBe("pp");
-    expect(selectRestoreKey(null, { email: "vet@example.com" })).toBe(
+  it("keeps every key older backups were made with", () => {
+    localStorage.setItem("vet_rate_backup_key_google_drive_old.enc.json", "k");
+    localStorage.setItem("vet_rate_backup_key_dropbox_other.enc.json", "k");
+    expect(restoreKeyCandidates(null, { email: "vet@example.com" })).toEqual([
       "vet@example.com",
-    );
-    expect(selectRestoreKey(null, null)).toBe(LEGACY_DEFAULT_KEY);
-    expect(selectRestoreKey(null, {})).toBe(LEGACY_DEFAULT_KEY);
-  });
-
-  it("isWeakWriteKey flags passphrase-less (email-derived) writes", () => {
-    // No passphrase → the write falls back to the email-derived key: weak.
-    expect(isWeakWriteKey(null)).toBe(true);
-    expect(isWeakWriteKey("")).toBe(true);
-    expect(isWeakWriteKey(undefined)).toBe(true);
-    // A real passphrase → strong.
-    expect(isWeakWriteKey("correct horse battery staple")).toBe(false);
+      LEGACY_DEFAULT_KEY,
+      "old.enc.json",
+    ]);
+    expect(restoreKeyCandidates(null, null)).toContain(LEGACY_DEFAULT_KEY);
   });
 });

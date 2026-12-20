@@ -184,6 +184,8 @@ Click <strong>"Remove"</strong> button
 
     Any nexus statement you already generated for it stays in browser storage but is no longer linked to a visible claim - it won't reappear if you re-save the same condition later.
 
+    Automatic copies made earlier can still hold the claim. You can restore or delete those copies in [The Bunker](../resources-tools/backup-manager.md#automatic-copies).
+
     **Backup first** if there's any chance you'll want that statement again.
 
 ---

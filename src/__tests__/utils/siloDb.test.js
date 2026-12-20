@@ -305,6 +305,7 @@ describe("PER_VETERAN_DB_BASES drift guard", () => {
   // one of the per-veteran and shared lists.
   const DECLARATIONS = {
     "src/utils/autoBackup.js": /DB_NAME:\s*"([^"]+)"/,
+    "src/utils/backupStores.js": /const PACKET_DB_NAME = "([^"]+)"/,
     "src/utils/bugReportStorage.js": /const DB_NAME = "([^"]+)"/,
     "src/utils/featureRequestStorage.js": /const DB_NAME = "([^"]+)"/,
     "src/utils/myPacketManager.js": /const PACKET_DB_NAME = "([^"]+)"/,

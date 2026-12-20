@@ -52,7 +52,7 @@ const compareVersions = (v1, v2) => {
 
 /**
  * Current packet backup format version.
- * Single source of truth shared by packetBackup.js and persistentStorage.js.
+ * persistentStorage.js stamps it on what it saves.
  */
 export const CURRENT_PACKET_VERSION = "2.0.0";
 

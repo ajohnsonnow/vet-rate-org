@@ -69,6 +69,7 @@ function installFakeIndexedDB() {
     transaction: () => ({ objectStore: () => makeObjectStore() }),
   };
 
+  globalThis.IDBKeyRange = { upperBound: (upper) => ({ upper }) };
   window.indexedDB = {
     open: () => {
       const request = {};
@@ -88,6 +89,7 @@ describe("stopAutoBackup", () => {
     stopAutoBackup();
     localStorage.clear();
     delete window.indexedDB;
+    delete globalThis.IDBKeyRange;
     vi.useRealTimers();
   });
 
@@ -150,6 +152,7 @@ describe("cancelPendingBackup", () => {
     stopAutoBackup();
     localStorage.clear();
     delete window.indexedDB;
+    delete globalThis.IDBKeyRange;
     vi.useRealTimers();
   });
 
@@ -299,6 +302,7 @@ describe("wipe stops autoBackup end-to-end", () => {
     stopAutoBackup();
     localStorage.clear();
     delete window.indexedDB;
+    delete globalThis.IDBKeyRange;
     vi.useRealTimers();
   });
 

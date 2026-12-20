@@ -16,6 +16,7 @@
 // Must stay the first import: see the note at the top of vsoPreboot.js.
 import { prebootReady } from "./vsoPreboot";
 import { isVaApiEnabled } from "./config/vaAuth";
+import { watchForRestores } from "./utils/restoreGuard";
 import { registerServiceWorkerAfter } from "./utils/serviceWorkerRegistration";
 import { isStorageBlocked } from "./utils/storageAvailability";
 import {
@@ -33,6 +34,7 @@ import "./generated/palette-themes.css";
 // import of any of it in this file would let it read storage too early.
 async function loadApp(route) {
   await prebootReady;
+  watchForRestores();
   const { renderApp } = await import("./appRoot");
   renderApp(document.getElementById("root"), route);
   initWebVitals();

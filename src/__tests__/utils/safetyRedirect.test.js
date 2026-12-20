@@ -127,7 +127,7 @@ describe("Safety Redirect", () => {
 describe("triggerPanicRedirect vs. the beforeunload unsaved-changes guard", () => {
   afterEach(() => {
     removeBeforeUnloadWarning();
-    localStorage.removeItem("saved_claims");
+    localStorage.removeItem("vet_rate_saved_claims");
     localStorage.removeItem("vetrate_data_hash");
   });
 
@@ -138,7 +138,7 @@ describe("triggerPanicRedirect vs. the beforeunload unsaved-changes guard", () =
   // unsaved changes pending, which is exactly when a veteran is most likely
   // to be mid-task when they need Quick Exit.
   it("removes the beforeunload guard before redirecting, even with unsaved changes pending", () => {
-    localStorage.setItem("saved_claims", '[{"id":1}]'); // never backed up - unsaved
+    localStorage.setItem("vet_rate_saved_claims", '[{"id":1}]'); // never backed up - unsaved
     setupBeforeUnloadWarning();
 
     // Sanity: the guard is really armed before the panic redirect runs.

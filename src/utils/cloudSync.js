@@ -15,6 +15,18 @@
  * We hold zero data. They have 100% redundancy. No server costs. No HIPAA compliance headaches.
  */
 
+import {
+  decryptFromCloud,
+  getLocalKey,
+  isEncryptedBackup,
+  listBackupKeyIds,
+} from "./cloudEncryption";
+import {
+  confirmDeletion,
+  damagedFile,
+  lockedByOlderVersion,
+} from "./cloudMessages";
+
 /**
  * Google Drive API Configuration
  */
@@ -30,6 +42,7 @@ const GDRIVE_CONFIG = {
 let accessToken = null;
 let currentUser = null;
 let tokenClient = null;
+let onSignInFailed = null;
 
 /**
  * RT8-7: Lazy-load the Google API scripts on first cloud-sync interaction
@@ -136,6 +149,7 @@ function initializeGisClient() {
           // eslint-disable-next-line no-console
           console.log("✅ Access token received");
         },
+        error_callback: (error) => onSignInFailed?.(error),
       });
 
       // eslint-disable-next-line no-console
@@ -190,6 +204,14 @@ export async function signInToGoogleDrive() {
       reject(new Error("Google Identity Services not initialized"));
       return;
     }
+
+    // A blocked or closed pop-up never reaches the callback below.
+    onSignInFailed = () =>
+      reject(
+        new Error(
+          "The Google sign-in window was blocked or closed. Allow pop-ups for this site, then try again.",
+        ),
+      );
 
     // Update callback to resolve promise
     tokenClient.callback = async (response) => {
@@ -397,7 +419,11 @@ export async function encryptData(text, password) {
   o += iv.length;
   out.set(new Uint8Array(encrypted), o);
 
-  return btoa(String.fromCodePoint(...out));
+  // One character at a time: spreading a large backup into one call overflows
+  // the stack.
+  let binary = "";
+  for (const byte of out) binary += String.fromCodePoint(byte);
+  return btoa(binary);
 }
 
 export async function decryptData(encryptedBase64, password) {
@@ -455,62 +481,170 @@ export async function decryptData(encryptedBase64, password) {
   return decoder.decode(plain);
 }
 
-// The hardcoded last-resort key older backups may have been encrypted under.
-// Retired for WRITES (it is low-entropy and shared across every install) but
-// kept for RESTORE so those existing backups still open. See the S16 design,
-// Q-LEGACY-DRIVE: "forbid new writes, keep last-resort decrypt indefinitely".
+// Keys older versions encrypted with when no passphrase was set. Anyone can
+// know or guess them, so they only ever open old backups, never make new ones.
 export const LEGACY_DEFAULT_KEY = "vet-rate-default-key";
+const DRIVE_KEY_PREFIX = "google_drive_";
 
-// Key for a NEW write: the user's passphrase, else their account email. The
-// shared default key is refused - a new backup must bind to something
-// user-specific, never the global constant - so a write with neither a
-// passphrase nor a signed-in email throws instead of silently using it.
-export function selectWriteKey(password, user) {
-  const key = password || user?.email;
-  if (!key) {
-    throw new Error(
-      "No encryption key available for this backup. Provide a passphrase or sign in before backing up.",
-    );
+export const MIN_PASSPHRASE_LENGTH = 8;
+
+const COMMON_WORDS = new Set([
+  "password",
+  "passphrase",
+  "passcode",
+  "letmein",
+  "welcome",
+  "iloveyou",
+  "changeme",
+  "trustno",
+  "sunshine",
+  "princess",
+  "football",
+  "baseball",
+  "superman",
+  "contrasena",
+  "matkhau",
+  "secret",
+  "admin",
+  "administrator",
+  "backup",
+  "veteran",
+  "vetrate",
+  "vetrateorg",
+]);
+const LOOKALIKES = { 0: "o", 1: "i", 3: "e", 5: "s", "@": "a", $: "s" };
+const RUNS = [
+  "01234567890",
+  "abcdefghijklmnopqrstuvwxyz",
+  "qwertyuiopasdfghjklzxcvbnm",
+].flatMap((run) => [run, [...run].reverse().join("")]);
+
+const isLetter = (character) => /\p{L}/u.test(character);
+
+// "abab" is "ab" twice; a text that does not repeat is its own unit.
+function repeatedUnit(text) {
+  for (let length = 1; length <= text.length / 2; length += 1) {
+    const unit = text.slice(0, length);
+    if (unit.repeat(Math.ceil(text.length / length)).startsWith(text)) {
+      return unit;
+    }
   }
-  return key;
+  return text;
 }
 
-// Key for RESTORE: the same preference, but fall back to the legacy default so a
-// backup written under it before the retirement still decrypts.
-export function selectRestoreKey(password, user) {
-  return password || user?.email || LEGACY_DEFAULT_KEY;
+function isEmailAddress(text) {
+  const [name, host, ...rest] = text.split("@");
+  return Boolean(name && host?.includes(".") && rest.length === 0);
 }
 
-// A passphrase-less write binds to the account email - user-specific but NOT
-// secret: it is low entropy and knowable by anyone, so the resulting backup is
-// only weakly protected. Callers must not present such a write as "secure";
-// surface a warning and recommend setting a passphrase. (A random DEK wrapped in
-// the device keystore would be stronger, but that is a new envelope format that
-// must coexist with V1/V2/V3 restore - deferred as a design decision.)
-export function isWeakWriteKey(password) {
-  return !password;
+// The word left once "P@ssw0rd123!" loses its decorations.
+function bareWord(text) {
+  const characters = [...text];
+  const end = characters.findLastIndex(isLetter) + 1;
+  return characters
+    .slice(characters.findIndex(isLetter), end)
+    .map((character) => LOOKALIKES[character] ?? character)
+    .filter(isLetter)
+    .join("");
+}
+
+function isGuessable(passphrase) {
+  const text = passphrase.toLowerCase().replace(/\s/g, "");
+  const hasSpaces = /\s/.test(passphrase.trim());
+  return (
+    (!hasSpaces && isEmailAddress(text)) ||
+    !/[^\d./-]/.test(text) ||
+    repeatedUnit(text).length <= 4 ||
+    RUNS.some((run) => run.includes(text)) ||
+    COMMON_WORDS.has(repeatedUnit(bareWord(text)))
+  );
 }
 
 /**
- * Save backup to Google Drive
+ * @returns {string|null} What is wrong with a new passphrase, or null
  */
-export async function saveBackupToGoogleDrive(data, password = null) {
+export function passphraseProblem(passphrase, confirmation = passphrase) {
+  if (!passphrase || passphrase.trim().length < MIN_PASSPHRASE_LENGTH) {
+    return `Choose a passphrase of at least ${MIN_PASSPHRASE_LENGTH} characters. The backup is locked with it before it leaves this device.`;
+  }
+  if (isGuessable(passphrase)) {
+    return "That passphrase is too easy to guess. Use a few words that only you would put together, not an email address, a common password, only numbers or a repeated character.";
+  }
+  if (passphrase !== confirmation) return "The two passphrases do not match.";
+  return null;
+}
+
+// Key for a new backup: the veteran's passphrase and nothing else.
+export function selectWriteKey(passphrase) {
+  const problem = passphraseProblem(passphrase);
+  if (problem) throw new Error(problem);
+  return passphrase;
+}
+
+// Keys to try on a backup. Without a passphrase these are the ones older
+// versions used: the account email, the shared default, and the file name a
+// later version passed by mistake, which survives in the name of its device key.
+export function restoreKeyCandidates(passphrase, user) {
+  if (passphrase) return [passphrase];
+  const fileNames = listBackupKeyIds()
+    .filter((id) => id.startsWith(DRIVE_KEY_PREFIX))
+    .map((id) => id.slice(DRIVE_KEY_PREFIX.length));
+  return [user?.email, LEGACY_DEFAULT_KEY, ...fileNames].filter(Boolean);
+}
+
+// Written on every file that is locked with the passphrase and nothing else.
+// Older versions wrote "Vet-Rate.org encrypted backup" whatever they did.
+const PASSPHRASE_ONLY = "Vet-Rate.org backup, locked with your passphrase";
+
+async function isLockedWithPassphraseOnly(fileId) {
+  try {
+    const response = await window.gapi.client.drive.files.get({
+      fileId,
+      fields: "description",
+    });
+    return response.result?.description === PASSPHRASE_ONLY;
+  } catch {
+    return false;
+  }
+}
+
+// The shortest envelope: 12 bytes of IV and a 16-byte tag around one character.
+const MIN_ENVELOPE_BYTES = 29;
+
+function isWholeEnvelope(text) {
+  try {
+    return atob(text).length >= MIN_ENVELOPE_BYTES;
+  } catch {
+    return false;
+  }
+}
+
+async function downloadFromDrive(fileId) {
+  const response = await window.gapi.client.drive.files.get({
+    fileId,
+    alt: "media",
+  });
+  return response.body;
+}
+
+/**
+ * Save backup to Google Drive, locked with the passphrase, then read it back.
+ * @param {Object} data - The backup
+ * @param {string} passphrase - Required; nothing is uploaded without one
+ * @returns {Promise<{fileId: string, fileName: string}>} Only once the stored
+ *   file matches what was sent
+ */
+export async function saveBackupToGoogleDrive(data, passphrase) {
+  const encryptionKey = selectWriteKey(passphrase);
   try {
     if (!accessToken) {
       throw new Error("Not signed in to Google Drive");
     }
 
-    const encryptionKey = selectWriteKey(password, currentUser);
-    const weakKey = isWeakWriteKey(password);
-    if (weakKey) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        "⚠️ Cloud backup encrypted with an email-derived key (no passphrase set). The email is not secret - set a passphrase for stronger protection.",
-      );
-    }
-
-    const jsonData = JSON.stringify(data);
-    const encryptedData = await encryptData(jsonData, encryptionKey);
+    const encryptedData = await encryptData(
+      JSON.stringify(data),
+      encryptionKey,
+    );
 
     const folderId = await getOrCreateBackupFolder();
 
@@ -520,7 +654,7 @@ export async function saveBackupToGoogleDrive(data, password = null) {
     const fileMetadata = {
       name: fileName,
       parents: [folderId],
-      description: "Vet-Rate.org encrypted backup",
+      description: PASSPHRASE_ONLY,
     };
 
     const fileContent = new Blob([encryptedData], { type: "application/json" });
@@ -540,13 +674,25 @@ export async function saveBackupToGoogleDrive(data, password = null) {
         body: form,
       },
     );
+    if (!response.ok) {
+      throw new Error(
+        `Google Drive did not accept the backup (error ${response.status}).`,
+      );
+    }
 
     const result = await response.json();
+    const stored = await downloadFromDrive(result.id).catch(() => {
+      throw new Error(
+        `The backup was sent, but it could not be read back to check it. Do not rely on ${fileName}.`,
+      );
+    });
+    if (stored !== encryptedData) {
+      throw new Error(
+        `The backup was sent, but the copy in Google Drive does not match it. Do not rely on ${fileName}; try again.`,
+      );
+    }
 
-    // eslint-disable-next-line no-console
-    console.log(`✅ Backup saved to Google Drive: ${fileName}`);
-
-    return { fileId: result.id, fileName, weakKey };
+    return { fileId: result.id, fileName };
   } catch (error) {
     console.error("Error saving backup to Google Drive:", error);
     throw error;
@@ -573,70 +719,87 @@ export async function listBackupsFromGoogleDrive() {
   }
 }
 
-/**
- * Restore backup from Google Drive
- */
-export async function restoreBackupFromGoogleDrive(fileId, password = null) {
-  try {
-    const encryptionKey = selectRestoreKey(password, currentUser);
-
-    const response = await window.gapi.client.drive.files.get({
-      fileId: fileId,
-      alt: "media",
-    });
-
-    const encryptedData = response.body;
-    const jsonData = await decryptData(encryptedData, encryptionKey);
-    const data = JSON.parse(jsonData);
-
-    // eslint-disable-next-line no-console
-    console.log(`✅ Backup restored from Google Drive`);
-
-    return data;
-  } catch (error) {
-    console.error("Error restoring backup:", error);
-    throw error;
+async function decryptWithAny(encryptedData, candidates) {
+  for (const key of candidates) {
+    try {
+      return { key, text: await decryptData(encryptedData, key) };
+    } catch {
+      // Not this key; the next one may fit.
+    }
   }
+  return null;
+}
+
+async function currentUserForRestore() {
+  if (currentUser || !accessToken) return currentUser;
+  try {
+    currentUser = await fetchUserInfo(accessToken);
+  } catch {
+    // Only older backups need the account email, and it can be typed in.
+  }
+  return currentUser;
 }
 
 /**
- * Delete a backup from Google Drive
+ * Download and decrypt a backup from Google Drive. Throws the bare message
+ * PASSPHRASE_REQUIRED when a passphrase is needed, and KEYSTORE_LOCKED when the
+ * device keystore has to be unlocked first.
+ * @returns {Promise<{data: Object, hasGuessableKey: boolean}>} hasGuessableKey
+ *   when someone else could open the stored file too
  */
-export async function deleteBackupFromGoogleDrive(fileId) {
-  try {
-    await window.gapi.client.drive.files.delete({ fileId });
-    // eslint-disable-next-line no-console
-    console.log(`✅ Backup deleted from Google Drive`);
-  } catch (error) {
-    console.error("Error deleting backup:", error);
-    throw error;
-  }
-}
-
-/**
- * Auto-backup on interval
- */
-export function setupAutoBackup(getDataCallback, intervalMinutes = 30) {
-  const intervalId = setInterval(
-    async () => {
-      try {
-        if (isSignedInToGoogleDrive()) {
-          const data = getDataCallback();
-          await saveBackupToGoogleDrive(data);
-          // eslint-disable-next-line no-console
-          console.log(
-            `✅ Auto-backup completed at ${new Date().toLocaleTimeString()}`,
-          );
-        }
-      } catch (error) {
-        console.error("Auto-backup failed:", error);
-      }
-    },
-    intervalMinutes * 60 * 1000,
+export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
+  const encryptedData = await downloadFromDrive(fileId);
+  if (!isWholeEnvelope(encryptedData)) throw damagedFile();
+  const user = passphrase ? null : await currentUserForRestore();
+  const opened = await decryptWithAny(
+    encryptedData,
+    restoreKeyCandidates(passphrase, user),
   );
+  if (!opened) {
+    if (!passphrase) throw new Error("PASSPHRASE_REQUIRED");
+    if (!(await isLockedWithPassphraseOnly(fileId))) {
+      throw lockedByOlderVersion();
+    }
+    throw new Error(
+      "That passphrase does not open this backup. Check it and try again. If you are sure of it, the file may be damaged: try another backup.",
+    );
+  }
 
-  return () => clearInterval(intervalId);
+  const data = JSON.parse(opened.text);
+  if (!isEncryptedBackup(data)) {
+    const hasGuessableKey =
+      !passphrase || passphraseProblem(passphrase) !== null;
+    return { data, hasGuessableKey };
+  }
+  // One older version locked the backup twice, the second time with a key kept
+  // on the device under the same file name.
+  const deviceKey = await getLocalKey(`${DRIVE_KEY_PREFIX}${opened.key}`);
+  if (!deviceKey) {
+    throw new Error(
+      "The key for this older backup is only on the device that made it, so it cannot be opened here.",
+    );
+  }
+  return {
+    data: await decryptFromCloud(data, deviceKey, false),
+    hasGuessableKey: false,
+  };
 }
+
+/**
+ * Delete a backup from Google Drive. Resolves only once Google confirms it.
+ */
+export const deleteBackupFromGoogleDrive = (fileId) =>
+  confirmDeletion("Google Drive", async () => {
+    try {
+      await window.gapi.client.drive.files.delete({ fileId });
+      return { ok: true };
+    } catch (error) {
+      // Google's client rejects with its response; anything else got no answer.
+      if (!error?.status) throw error;
+      const { status } = error;
+      return { ok: false, status, isGone: status === 404 };
+    }
+  });
 
 export default {
   initializeGoogleDrive,
@@ -648,5 +811,4 @@ export default {
   listBackupsFromGoogleDrive,
   restoreBackupFromGoogleDrive,
   deleteBackupFromGoogleDrive,
-  setupAutoBackup,
 };

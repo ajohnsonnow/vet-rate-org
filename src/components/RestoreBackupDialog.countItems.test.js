@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { countItems } from "./BackupManager";
+import { countItems } from "./RestoreBackupDialog";
 
-describe("BackupManager countItems", () => {
+describe("countItems", () => {
   it("counts arrays and treats a throwing read as zero", () => {
     const result = countItems((key) => {
       if (key === "vet_rate_saved_forms") throw new Error("storage blocked");
