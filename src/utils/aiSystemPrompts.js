@@ -148,7 +148,7 @@ export const VET_RATE_APP_CONTEXT = getVetRateAppContext();
 export const KEY_REGULATIONS_SUMMARY = `=== KEY 38 CFR REGULATIONS ===
 
 DATA SOURCE: All regulations are sourced from the official eCFR (Electronic Code of Federal Regulations).
-The rating criteria of Vet-Rate.org's ${getDisabilityCount()} entries were compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026. Part 3 was not part of that comparison.
+Criteria for ${getDisabilityCount()} entries compared with Part 4 (July 2026 text) on December 19, 2026. Part 3 was not compared.
 
 SERVICE CONNECTION (38 CFR Part 3):
 - 38 CFR § 3.303: Principles relating to service connection (direct)
