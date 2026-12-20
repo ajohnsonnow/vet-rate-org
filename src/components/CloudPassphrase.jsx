@@ -5,6 +5,7 @@
  * Passphrase fields shared by both cloud backup screens.
  */
 
+import { useEffect, useId, useRef } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { MIN_PASSPHRASE_LENGTH } from "../utils/cloudSync";
 
@@ -52,45 +53,63 @@ export const PassphraseRestoreModal = ({
   setRestorePassphrase,
   onCancel,
   onSubmit,
-}) => (
-  <ResponsiveModal
-    isOpen={isOpen}
-    onClose={onCancel}
-    title="🔑 Enter Passphrase"
-    size="sm"
-    zIndex={70}
-    footer={
-      <div className="flex gap-3">
-        <button
-          onClick={onCancel}
-          className="flex-1 rounded-lg bg-gray-200 py-2 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={onSubmit}
-          disabled={!restorePassphrase}
-          className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
-        >
-          Open Backup
-        </button>
-      </div>
-    }
-  >
-    <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
-      This backup is protected with a passphrase. Enter it to restore. If you
-      made it on Google Drive without setting a passphrase, enter the email
-      address of that Google account instead.
-    </p>
-    <input
-      type="password"
-      aria-label="Backup passphrase"
-      value={restorePassphrase}
-      onChange={(e) => setRestorePassphrase(e.target.value)}
-      placeholder="Enter backup passphrase"
-      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-      /* eslint-disable-next-line jsx-a11y/no-autofocus */
-      autoFocus
-    />
-  </ResponsiveModal>
-);
+}) => {
+  const formId = useId();
+  const box = useRef(null);
+  // Runs after the dialog has put focus on its first button.
+  useEffect(() => {
+    if (isOpen) box.current?.focus();
+  }, [isOpen]);
+
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onCancel}
+      title="🔑 Enter Passphrase"
+      size="sm"
+      zIndex={70}
+      footer={
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 rounded-lg bg-gray-200 py-2 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            disabled={!restorePassphrase}
+            className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
+          >
+            Open Backup
+          </button>
+        </div>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (restorePassphrase) onSubmit();
+        }}
+      >
+        <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
+          This backup is protected with a passphrase. Enter it to restore. If
+          you made it on Google Drive without setting a passphrase, enter the
+          email address of that Google account instead.
+        </p>
+        <input
+          ref={box}
+          type="password"
+          aria-label="Backup passphrase"
+          value={restorePassphrase}
+          onChange={(e) => setRestorePassphrase(e.target.value)}
+          placeholder="Enter backup passphrase"
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        />
+      </form>
+    </ResponsiveModal>
+  );
+};

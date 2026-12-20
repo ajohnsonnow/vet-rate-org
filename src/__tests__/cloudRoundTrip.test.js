@@ -70,10 +70,13 @@ afterEach(() => {
   delete window.google;
 });
 
+const openFromDrive = async (...args) =>
+  (await drive.restoreBackupFromGoogleDrive(...args)).data;
+
 const PROVIDERS = {
   google_drive: {
     save: (data) => drive.saveBackupToGoogleDrive(data, PASSPHRASE),
-    open: (id) => drive.restoreBackupFromGoogleDrive(id, PASSPHRASE),
+    open: (id) => openFromDrive(id, PASSPHRASE),
   },
   dropbox: {
     save: (data) => others.saveBackup("dropbox", data, PASSPHRASE),
@@ -159,7 +162,7 @@ describe("Google Drive passphrase", () => {
     const { fileId } = await drive.saveBackupToGoogleDrive(data, PASSPHRASE);
     expect(
       await drive.restoreBackupFromGoogleDrive(fileId, PASSPHRASE),
-    ).toEqual(data);
+    ).toEqual({ data, hasGuessableKey: false });
   });
 
   it("says so when the sign-in window is blocked", async () => {
@@ -181,7 +184,9 @@ describe("older Google Drive backups still open", () => {
     "locked with %s, without asking for anything",
     async (key) => {
       put(await drive.encryptData(JSON.stringify(OLD), key));
-      const data = await drive.restoreBackupFromGoogleDrive("old");
+      const { data, hasGuessableKey } =
+        await drive.restoreBackupFromGoogleDrive("old");
+      expect(hasGuessableKey).toBe(true);
       expect((await backupApi.restoreBackup(data)).success).toBe(true);
       expect(localStorage.getItem("vet_rate_saved_claims")).toBe(
         '[{"id":"old"}]',
@@ -197,7 +202,10 @@ describe("older Google Drive backups still open", () => {
     await expect(drive.restoreBackupFromGoogleDrive("old")).rejects.toThrow(
       "PASSPHRASE_REQUIRED",
     );
-    expect(await drive.restoreBackupFromGoogleDrive("old", EMAIL)).toEqual(OLD);
+    expect(await drive.restoreBackupFromGoogleDrive("old", EMAIL)).toEqual({
+      data: OLD,
+      hasGuessableKey: true,
+    });
   });
 
   it("locked twice, the second time with a key kept on this device", async () => {
@@ -206,6 +214,6 @@ describe("older Google Drive backups still open", () => {
       await encryption.encryptForCloud(OLD);
     await encryption.storeLocalKey(`google_drive_${name}`, keyExport);
     put(await drive.encryptData(JSON.stringify(encryptedPackage), name));
-    expect(await drive.restoreBackupFromGoogleDrive("old")).toEqual(OLD);
+    expect(await openFromDrive("old")).toEqual(OLD);
   });
 });

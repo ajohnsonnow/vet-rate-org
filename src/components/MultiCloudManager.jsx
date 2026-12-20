@@ -74,10 +74,16 @@ const uploadBackup = (providerId, data, passphrase) =>
     ? saveBackupToGoogleDrive(data, passphrase)
     : saveBackup(providerId, data, passphrase);
 
-const downloadBackup = (providerId, backup, passphrase) =>
+const downloadBackup = async (providerId, backup, passphrase) =>
   providerId === "google_drive"
     ? restoreBackupFromGoogleDrive(backup.id, passphrase)
-    : restoreBackup(providerId, backup.path || backup.id, passphrase);
+    : {
+        data: await restoreBackup(
+          providerId,
+          backup.path || backup.id,
+          passphrase,
+        ),
+      };
 
 // Initialize Google Drive on mount.
 const useGoogleDriveInit = (setProviderStates) => {
@@ -278,10 +284,14 @@ function createRestoreHandler({
     setStatus("Downloading and opening the backup...");
 
     try {
-      const data = await downloadBackup(selectedProvider, backup, passphrase);
+      const { data, hasGuessableKey } = await downloadBackup(
+        selectedProvider,
+        backup,
+        passphrase,
+      );
       const validation = validateBackup(data);
       if (!validation.success) throw new Error(validation.message);
-      setPendingImport(normalizeBackup(data));
+      setPendingImport({ ...normalizeBackup(data), hasGuessableKey });
       setStatus("");
     } catch (err) {
       setStatus("");

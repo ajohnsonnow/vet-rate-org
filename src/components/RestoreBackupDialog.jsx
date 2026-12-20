@@ -71,6 +71,9 @@ export function LastBackupLine() {
   return <p className="text-sm">🗓️ {describeLastBackup()}</p>;
 }
 
+const GUESSABLE_KEY_ADVICE =
+  "This older backup is locked with something other people could guess, such as your account's email address. Make a new backup with a passphrase of your own, check that it is in the list, then delete this older one.";
+
 const failedStatus = (result) => ({
   type: "error",
   message: "❌ " + result.message,
@@ -111,6 +114,7 @@ async function handleConfirmImport(
       { title: "Your own version was kept", items: result.kept },
       { title: "Skipped", items: result.skipped },
     ],
+    advice: pendingImport.hasGuessableKey ? GUESSABLE_KEY_ADVICE : null,
     canUndo: result.canUndo,
     reload: isPageStale(),
   });
@@ -166,6 +170,7 @@ export function BackupStatus({ status, setStatus }) {
             </ul>
           </div>
         ))}
+      {status.advice && <p className="mt-3 text-sm">{status.advice}</p>}
       {status.reload && (
         <p className="mt-3 text-sm">
           The page has to reload before you go on. Until then it shows the data
@@ -361,6 +366,11 @@ export function RestoreBackupDialog({
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
           This backup was made on{" "}
           {new Date(pendingImport.exportDate).toLocaleString()}.
+        </p>
+      )}
+      {pendingImport.hasGuessableKey && (
+        <p className="mb-4 rounded-lg border border-amber-500 p-3 text-sm text-gray-800 dark:text-gray-100">
+          {GUESSABLE_KEY_ADVICE}
         </p>
       )}
       <ImportComparisonGrid pendingImport={pendingImport} />

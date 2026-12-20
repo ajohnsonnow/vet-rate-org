@@ -375,13 +375,13 @@ const useOpenBackup = ({ setIsLoading, setError, setStatus }) => {
       setIsLoading(true);
       setError(null);
       setStatus("Downloading and opening the backup...");
-      const data = await restoreBackupFromGoogleDrive(
+      const { data, hasGuessableKey } = await restoreBackupFromGoogleDrive(
         backup.id,
         restorePassphrase,
       );
       const validation = validateBackup(data);
       if (!validation.success) throw new Error(validation.message);
-      setPendingImport(normalizeBackup(data));
+      setPendingImport({ ...normalizeBackup(data), hasGuessableKey });
     } catch (err) {
       if (err.message === "PASSPHRASE_REQUIRED") {
         setLockedBackup(backup);

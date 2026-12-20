@@ -132,6 +132,38 @@ describe("cloudSync - key selection", () => {
     }
   });
 
+  it.each([
+    "password",
+    "Password123!",
+    "P@ssw0rd",
+    "password password",
+    "aaaaaaaaaaaa",
+    "abababababab",
+    "12345678",
+    "87654321",
+    "qwertyuiop",
+    "abcdefgh",
+    "1990-01-31",
+    "pat@example.com",
+    " Pat@Example.com ",
+    "vet-rate.org",
+  ])("refuses %j, which others could guess", (passphrase) => {
+    expect(passphraseProblem(passphrase)).toMatch(/too easy to guess/i);
+    expect(() => selectWriteKey(passphrase)).toThrow(/too easy to guess/i);
+  });
+
+  it.each([
+    "made up words for a test",
+    "correct horse battery",
+    "my password is a secret one",
+    "banana-tractor-9",
+    "contraseña de mi abuelo",
+    "mật khẩu của tôi dài",
+    "열쇠 나무 구름 바다",
+  ])("accepts %j", (passphrase) => {
+    expect(passphraseProblem(passphrase)).toBeNull();
+  });
+
   it("asks for the same passphrase twice", () => {
     expect(passphraseProblem("a long passphrase", "a long passphrasf")).toMatch(
       /do not match/,

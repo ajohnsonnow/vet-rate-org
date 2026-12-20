@@ -483,12 +483,87 @@ const DRIVE_KEY_PREFIX = "google_drive_";
 
 export const MIN_PASSPHRASE_LENGTH = 8;
 
+const COMMON_WORDS = new Set([
+  "password",
+  "passphrase",
+  "passcode",
+  "letmein",
+  "welcome",
+  "iloveyou",
+  "changeme",
+  "trustno",
+  "sunshine",
+  "princess",
+  "football",
+  "baseball",
+  "superman",
+  "contrasena",
+  "matkhau",
+  "secret",
+  "admin",
+  "administrator",
+  "backup",
+  "veteran",
+  "vetrate",
+  "vetrateorg",
+]);
+const LOOKALIKES = { 0: "o", 1: "i", 3: "e", 5: "s", "@": "a", $: "s" };
+const RUNS = [
+  "01234567890",
+  "abcdefghijklmnopqrstuvwxyz",
+  "qwertyuiopasdfghjklzxcvbnm",
+].flatMap((run) => [run, [...run].reverse().join("")]);
+
+const isLetter = (character) => /\p{L}/u.test(character);
+
+// "abab" is "ab" twice; a text that does not repeat is its own unit.
+function repeatedUnit(text) {
+  for (let length = 1; length <= text.length / 2; length += 1) {
+    const unit = text.slice(0, length);
+    if (unit.repeat(Math.ceil(text.length / length)).startsWith(text)) {
+      return unit;
+    }
+  }
+  return text;
+}
+
+function isEmailAddress(text) {
+  const [name, host, ...rest] = text.split("@");
+  return Boolean(name && host?.includes(".") && rest.length === 0);
+}
+
+// The word left once "P@ssw0rd123!" loses its decorations.
+function bareWord(text) {
+  const characters = [...text];
+  const end = characters.findLastIndex(isLetter) + 1;
+  return characters
+    .slice(characters.findIndex(isLetter), end)
+    .map((character) => LOOKALIKES[character] ?? character)
+    .filter(isLetter)
+    .join("");
+}
+
+function isGuessable(passphrase) {
+  const text = passphrase.toLowerCase().replace(/\s/g, "");
+  const hasSpaces = /\s/.test(passphrase.trim());
+  return (
+    (!hasSpaces && isEmailAddress(text)) ||
+    !/[^\d./-]/.test(text) ||
+    repeatedUnit(text).length <= 4 ||
+    RUNS.some((run) => run.includes(text)) ||
+    COMMON_WORDS.has(repeatedUnit(bareWord(text)))
+  );
+}
+
 /**
  * @returns {string|null} What is wrong with a new passphrase, or null
  */
 export function passphraseProblem(passphrase, confirmation = passphrase) {
   if (!passphrase || passphrase.trim().length < MIN_PASSPHRASE_LENGTH) {
     return `Choose a passphrase of at least ${MIN_PASSPHRASE_LENGTH} characters. The backup is locked with it before it leaves this device.`;
+  }
+  if (isGuessable(passphrase)) {
+    return "That passphrase is too easy to guess. Use a few words that only you would put together, not an email address, a common password, only numbers or a repeated character.";
   }
   if (passphrase !== confirmation) return "The two passphrases do not match.";
   return null;
@@ -637,6 +712,8 @@ async function currentUserForRestore() {
  * Download and decrypt a backup from Google Drive. Throws the bare message
  * PASSPHRASE_REQUIRED when a passphrase is needed, and KEYSTORE_LOCKED when the
  * device keystore has to be unlocked first.
+ * @returns {Promise<{data: Object, hasGuessableKey: boolean}>} hasGuessableKey
+ *   when someone else could open the stored file too
  */
 export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
   const encryptedData = await downloadFromDrive(fileId);
@@ -654,7 +731,11 @@ export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
   }
 
   const data = JSON.parse(opened.text);
-  if (!isEncryptedBackup(data)) return data;
+  if (!isEncryptedBackup(data)) {
+    const hasGuessableKey =
+      !passphrase || passphraseProblem(passphrase) !== null;
+    return { data, hasGuessableKey };
+  }
   // One older version locked the backup twice, the second time with a key kept
   // on the device under the same file name.
   const deviceKey = await getLocalKey(`${DRIVE_KEY_PREFIX}${opened.key}`);
@@ -663,7 +744,10 @@ export async function restoreBackupFromGoogleDrive(fileId, passphrase = null) {
       "The key for this older backup is only on the device that made it, so it cannot be opened here.",
     );
   }
-  return decryptFromCloud(data, deviceKey, false);
+  return {
+    data: await decryptFromCloud(data, deviceKey, false),
+    hasGuessableKey: false,
+  };
 }
 
 /**

@@ -154,3 +154,57 @@ describe.each(Object.entries(SCREENS))("%s", (name, { connect, create }) => {
     expect(screen.queryByText(/was checked/i)).toBeNull();
   }, 20_000);
 });
+
+describe.each(Object.entries(SCREENS))(
+  "%s, opening a backup",
+  (name, { connect }) => {
+    it("advises a new backup when an older one opens with the account email", async () => {
+      const { encryptData } = await import("../../utils/cloudSync");
+      const old = {
+        exportDate: "2026-06-01T00:00:00.000Z",
+        storageType: "IndexedDB",
+        data: { [CLAIMS]: '[{"id":"old","conditionName":"Tinnitus"}]' },
+      };
+      cloud.files.set("old", {
+        name: "old.json",
+        text: await encryptData(JSON.stringify(old), "pat@example.com"),
+      });
+      await open(name);
+      await connect();
+      fireEvent.click(await screen.findByRole("button", { name: /restore$/i }));
+
+      const advice =
+        /make a new backup with a passphrase.*then delete this older one/i;
+      expect(await screen.findByText(advice, {}, SLOW)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Merge New Items" }));
+      await screen.findByText(/backup imported and checked/i);
+      expect(screen.getByText(advice)).toBeVisible();
+      expect(cloud.files.has("old")).toBe(true);
+    }, 40_000);
+
+    it("opens the passphrase box ready to type, and Enter submits it", async () => {
+      const { encryptData } = await import("../../utils/cloudSync");
+      const made = { schemaVersion: "1.1.0", data: { [CLAIMS]: "[]" } };
+      cloud.files.set("new", {
+        name: "new.json",
+        text: await encryptData(JSON.stringify(made), PASSPHRASE),
+      });
+      await open(name);
+      await connect();
+      fireEvent.click(await screen.findByRole("button", { name: /restore$/i }));
+
+      const box = await screen.findByPlaceholderText(
+        /enter backup passphrase/i,
+        {},
+        SLOW,
+      );
+      expect(box).toHaveFocus();
+      fireEvent.change(box, { target: { value: PASSPHRASE } });
+      fireEvent.submit(box.form);
+      expect(
+        await screen.findByRole("button", { name: "Merge New Items" }, SLOW),
+      ).toBeVisible();
+      expect(screen.queryByText(/make a new backup/i)).toBeNull();
+    }, 40_000);
+  },
+);
