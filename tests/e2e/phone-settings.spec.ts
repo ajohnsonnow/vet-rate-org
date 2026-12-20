@@ -31,7 +31,7 @@ const PANEL = 'section[aria-labelledby="accessibility-menu"]';
 async function lastControlOnScreen(page: Page) {
   return page.evaluate((panelSelector) => {
     const panel = document.querySelector(panelSelector) as HTMLElement;
-    const scroller = [...panel.querySelectorAll("*")].find((el) => {
+    const scroller = [panel, ...panel.querySelectorAll("*")].find((el) => {
       const style = getComputedStyle(el);
       return (
         /(auto|scroll)/.test(style.overflowY) &&
@@ -144,6 +144,100 @@ test.describe("Accessibility panel on a laptop", () => {
       const m = await lastControlOnScreen(page);
       expect(m.panelBottom).toBeLessThanOrEqual(m.innerHeight);
       expect(m.resetBottom).toBeLessThanOrEqual(m.innerHeight);
+    });
+  }
+});
+
+// Roles that fill the panel for a person at 200% text on a small phone.
+async function openPanelOnPhone(
+  page: Page,
+  width: number,
+  textScale: number,
+): Promise<void> {
+  await page.setViewportSize({ width, height: 844 });
+  await openApp(page);
+  await page.addStyleTag({
+    content: `html { font-size: ${textScale * 100}% !important; }`,
+  });
+  await page.locator('[data-e2e-menu-trigger="mobile-drawer"]').tap();
+  const drawer = page.locator('[data-e2e-menu-panel="mobile-drawer"]');
+  const toggle = drawer.getByRole("button", {
+    name: /accessibility settings menu/i,
+  });
+  await toggle.scrollIntoViewIfNeeded();
+  await toggle.tap();
+  await expect(page.locator(PANEL)).toBeVisible();
+}
+
+test.describe("phone menu at large text", () => {
+  test.use({ isMobile: true, hasTouch: true });
+
+  for (const width of [320, 390]) {
+    test(`the Accessibility panel's Close button stays on screen at 200% text, ${width}px wide`, async ({
+      page,
+    }) => {
+      await openPanelOnPhone(page, width, 2);
+      const close = page.locator(PANEL).getByRole("button", { name: /^Close/ });
+      const m = await close.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          r.left + r.width / 2,
+          r.top + r.height / 2,
+        );
+        return {
+          top: r.top,
+          bottom: r.bottom,
+          left: r.left,
+          right: r.right,
+          height: r.height,
+          tappable: !!hit && (hit === el || el.contains(hit)),
+          innerHeight: window.innerHeight,
+          innerWidth: window.innerWidth,
+        };
+      });
+      expect(m.top).toBeGreaterThanOrEqual(0);
+      expect(m.bottom).toBeLessThanOrEqual(m.innerHeight);
+      expect(m.left).toBeGreaterThanOrEqual(0);
+      expect(m.right).toBeLessThanOrEqual(m.innerWidth);
+      expect(m.height).toBeGreaterThanOrEqual(44);
+      expect(m.tappable, "the Close button can be tapped").toBe(true);
+      await close.tap();
+      await expect(page.locator(PANEL)).toBeHidden();
+    });
+  }
+
+  for (const textScale of [1, 2]) {
+    test(`the language list stays inside the menu at 320px, ${textScale * 100}% text`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 844 });
+      await openApp(page);
+      await page.addStyleTag({
+        content: `html { font-size: ${textScale * 100}% !important; }`,
+      });
+      await page.locator('[data-e2e-menu-trigger="mobile-drawer"]').tap();
+      const drawer = page.locator('[data-e2e-menu-panel="mobile-drawer"]');
+      const toggle = drawer.getByRole("button", { name: /select language/i });
+      await toggle.scrollIntoViewIfNeeded();
+      await toggle.tap();
+      const options = page.getByRole("button", { name: /Switch to / });
+      await expect(options.first()).toBeVisible();
+      const drawerBox = await drawer.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      });
+      const boxes = await options.evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right };
+        }),
+      );
+      expect(boxes.length).toBeGreaterThan(1);
+      for (const box of boxes) {
+        expect(box.left).toBeGreaterThanOrEqual(drawerBox.left);
+        expect(box.right).toBeLessThanOrEqual(drawerBox.right);
+        expect(box.right).toBeLessThanOrEqual(320);
+      }
     });
   }
 });

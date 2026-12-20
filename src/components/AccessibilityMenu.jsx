@@ -755,18 +755,22 @@ function ResetSettingsButton() {
 function MenuFooter({ onClose }) {
   const { t } = useLanguage();
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-      <button
-        type="button"
-        onClick={onClose}
-        className="mb-2 min-h-[44px] w-full rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-va-blue dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 sm:hidden"
-      >
-        {t("common", "close")}
-      </button>
-      <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-        🏛️ {t("accessibility", "complianceFooter")}
-      </p>
-    </div>
+    <>
+      <div className="shrink-0 bg-gray-50 dark:bg-gray-900 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+          🏛️ {t("accessibility", "complianceFooter")}
+        </p>
+      </div>
+      <div className="sticky bottom-0 shrink-0 border-t border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-900 sm:hidden">
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[44px] w-full rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-va-blue dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+        >
+          {t("common", "close")}
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -786,7 +790,7 @@ function AccessibilityDropdown({
   return (
     <section
       ref={menuRef}
-      className="fixed inset-x-2 top-20 bottom-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden"
+      className="fixed inset-x-2 top-20 bottom-2 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-50 overflow-y-auto sm:overflow-hidden"
       style={maxHeight ? { maxHeight } : undefined}
       aria-labelledby="accessibility-menu"
     >
@@ -795,7 +799,7 @@ function AccessibilityDropdown({
         <FeaturesSummaryBanner />
       </div>
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+      <div className="space-y-5 p-4 sm:min-h-0 sm:flex-1 sm:overflow-y-auto">
         <ThemeModeSection />
 
         <hr className="border-gray-200 dark:border-gray-600" />
@@ -829,9 +833,7 @@ function AccessibilityDropdown({
         <ResetSettingsButton />
       </div>
 
-      <div className="shrink-0">
-        <MenuFooter onClose={onClose} />
-      </div>
+      <MenuFooter onClose={onClose} />
     </section>
   );
 }
