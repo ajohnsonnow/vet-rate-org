@@ -52,6 +52,21 @@ const tourStyles = `
     max-width: 400px !important;
     z-index: 100001 !important;
     padding: 20px !important;
+    max-height: calc(100dvh - 8rem - 2 * env(safe-area-inset-top, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .driver-popover-title,
+  .driver-popover-footer {
+    flex: none !important;
+  }
+
+  .driver-popover-description {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
   }
   
   .driver-popover-title {
