@@ -20,6 +20,8 @@ import {
 } from "./rating-schedule.mjs";
 import { EXTRA_NOTES, GROUP_ENTRIES, NAMES, NOT_SHOWN } from "./exceptions.mjs";
 
+const print = (...parts) => process.stdout.write(`${parts.join(" ")}\n`);
+
 const read = (path) =>
   readFileSync(
     fileURLToPath(new URL(`../../${path}`, import.meta.url)),
@@ -35,8 +37,8 @@ const codes = args.filter((a) => /^\d{4}$/.test(a));
 if (codes.length) {
   for (const code of codes) {
     const title = schedule.codes.get(code)?.title ?? "";
-    console.log(`${code} ${title}`);
-    console.log(JSON.stringify(expectedCriteria(schedule, code), null, 2));
+    print(`${code} ${title}`);
+    print(JSON.stringify(expectedCriteria(schedule, code), null, 2));
   }
 } else {
   const { disabilities } = JSON.parse(read("src/data/disabilityData.json"));
@@ -55,14 +57,14 @@ if (codes.length) {
     for (const kind of new Set(problems.map((p) => p.kind)))
       kinds[kind] = (kinds[kind] ?? 0) + 1;
     if (!args.includes("--summary"))
-      for (const p of problems) console.log(p.code, p.kind, p.detail ?? "");
+      for (const p of problems) print(p.code, p.kind, p.detail ?? "");
   }
-  console.log(
+  print(
     `${compared.length} entries compared, ${matching} match, ${compared.length - matching} differ`,
   );
-  console.log("entries with each kind of difference:", kinds);
+  print("entries with each kind of difference:", JSON.stringify(kinds));
   const { unshown } = unshownText(schedule, disabilities, NOT_SHOWN);
-  for (const text of unshown) console.log("not shown or listed:", text);
-  console.log(`${unshown.length} sentences neither shown nor listed`);
+  for (const text of unshown) print("not shown or listed:", text);
+  print(`${unshown.length} sentences neither shown nor listed`);
   if (matching < compared.length || unshown.length) process.exitCode = 1;
 }
