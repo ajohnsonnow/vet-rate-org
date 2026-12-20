@@ -30,10 +30,10 @@ const chooseFile = (backup) => {
   });
 };
 
-const openBunker = (onClose = () => {}) =>
+const openBunker = (onClose = () => {}, file = null) =>
   render(
     <ThemeProvider>
-      <BackupManager onClose={onClose} />
+      <BackupManager onClose={onClose} file={file} />
     </ThemeProvider>,
   );
 
@@ -118,6 +118,15 @@ describe("import", () => {
       ),
     ).toEqual(["a", "b"]);
     expect(localStorage.getItem("vetrate_gemini_key")).toBeNull();
+  });
+
+  it("starts with a file another screen was given", async () => {
+    const file = new File(["{}"], "backup.json");
+    file.text = async () => JSON.stringify(FILE);
+    openBunker(() => {}, file);
+    expect(
+      await screen.findByRole("heading", { name: /confirm import/i }),
+    ).toBeInTheDocument();
   });
 
   it("offers older copies only when the file holds some, and off by default", async () => {

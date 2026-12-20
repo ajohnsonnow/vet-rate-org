@@ -9,7 +9,6 @@
  * to prevent code injection and ensure data integrity.
  */
 
-import { triggerBlobDownload } from "./sanitize.js";
 import { migratePacket, CURRENT_PACKET_VERSION } from "./migrationManager.js";
 
 // Valid field names that can exist in a claim object
@@ -366,103 +365,6 @@ export const importPacketData = (jsonString) => {
 };
 
 /**
- * Download packet data as a JSON file
- * @param {Object} exportData - The export data object
- * @param {string} filename - Optional custom filename
- */
-export const downloadPacketBackup = (exportData, filename = null) => {
-  const date = new Date().toISOString().split("T")[0];
-  const defaultFilename = `vet-rate-packet-backup-${date}.json`;
-  const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-    type: "application/json",
-  });
-  triggerBlobDownload(blob, filename || defaultFilename);
-};
-
-/**
- * Export COMPLETE packet with veteran profile and saved forms
- * This is the comprehensive backup that includes everything
- * @param {Array} claims - Array of claim objects
- * @param {Object} statements - Object mapping claim IDs to statements
- * @param {Object} veteranProfile - Veteran profile data
- * @param {Array} savedForms - Array of saved forms
- * @returns {Object} - Complete export object
- */
-export const exportCompletePacket = (
-  claims,
-  statements,
-  veteranProfile = null,
-  savedForms = [],
-) => {
-  // Read additional data from localStorage
-  let serviceHistory = { deployments: [], awards: [], dd214Data: null };
-  let myRatings = [];
-  let timelineEvents = [];
-  let painMaps = [];
-  try {
-    const sh = localStorage.getItem("vet_rate_service_history");
-    if (sh) serviceHistory = JSON.parse(sh);
-  } catch (e) {
-    // Non-fatal: keep the default service history if the stored copy is corrupt.
-    console.warn("Could not parse service history from localStorage", e);
-  }
-  try {
-    const mr = localStorage.getItem("vet_rate_my_ratings");
-    if (mr) myRatings = JSON.parse(mr);
-  } catch (e) {
-    // Non-fatal: keep the default ratings if the stored copy is corrupt.
-    console.warn("Could not parse saved ratings from localStorage", e);
-  }
-  try {
-    const te = localStorage.getItem("vet_rate_timeline_events");
-    if (te) timelineEvents = JSON.parse(te);
-  } catch (e) {
-    // Non-fatal: keep the default timeline events if the stored copy is corrupt.
-    console.warn("Could not parse timeline events from localStorage", e);
-  }
-  try {
-    const pm = localStorage.getItem("vet_rate_pain_maps");
-    if (pm) painMaps = JSON.parse(pm);
-  } catch (e) {
-    // Non-fatal: keep the default pain maps if the stored copy is corrupt.
-    console.warn("Could not parse pain maps from localStorage", e);
-  }
-
-  const exportData = {
-    version: CURRENT_PACKET_VERSION,
-    exportDate: new Date().toISOString(),
-    source: "Vet-Rate.org",
-    disclaimer:
-      "This backup contains personal claim data and sensitive information. Keep it secure and private. NEVER share this file.",
-    data: {
-      claims: claims.map((claim) => validateClaim(claim)).filter(Boolean),
-      statements: {},
-      veteranProfile: veteranProfile || null,
-      savedForms: savedForms || [],
-      serviceHistory: serviceHistory || {
-        deployments: [],
-        awards: [],
-        dd214Data: null,
-      },
-      myRatings: myRatings || [],
-      timelineEvents: timelineEvents || [],
-      painMaps: painMaps || [],
-    },
-  };
-
-  // Validate each statement
-  for (const [claimId, statement] of Object.entries(statements || {})) {
-    const sanitizedId = sanitizeString(String(claimId), MAX_ID_LENGTH);
-    const validatedStatement = validateStatement(statement);
-    if (validatedStatement) {
-      exportData.data.statements[sanitizedId] = validatedStatement;
-    }
-  }
-
-  return exportData;
-};
-
-/**
  * Import complete packet including veteran profile and saved forms
  * @param {string} jsonString - The JSON string to parse
  * @returns {Object} - Result object with success flag, data or error
@@ -519,7 +421,5 @@ export const importCompletePacket = (jsonString) => {
 export default {
   exportPacketData,
   importPacketData,
-  downloadPacketBackup,
-  exportCompletePacket,
   importCompletePacket,
 };

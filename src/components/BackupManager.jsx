@@ -888,7 +888,16 @@ function BunkerDialogs({
   );
 }
 
-export default function BackupManager({ onClose }) {
+function useRestorePoint(status) {
+  const [restorePoint, setRestorePoint] = useState(null);
+  // Not while one is running: reading the saved copy can take a while.
+  useEffect(() => {
+    if (!isRestoreRunning()) getRestorePoint().then(setRestorePoint);
+  }, [status]);
+  return restorePoint;
+}
+
+export default function BackupManager({ onClose, file = null }) {
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState(null); // { type: 'success'|'error'|'info', message: '', details: {} }
   const [showStats, setShowStats] = useState(false);
@@ -896,10 +905,10 @@ export default function BackupManager({ onClose }) {
   const [showDbqBrowser, setShowDbqBrowser] = useState(false);
   const [dbqCacheStats, setDbqCacheStats] = useState(null);
   const [pendingImport, setPendingImport] = useState(null); // parsed backup awaiting confirmation
-  const [restorePoint, setRestorePoint] = useState(null);
+  const restorePoint = useRestorePoint(status);
   const [showConfirmRestore, setShowConfirmRestore] = useState(false);
 
-  // Load DBQ cache stats and any existing restore point on mount
+  // Load DBQ cache stats on mount
   useEffect(() => {
     const loadDbqStats = async () => {
       try {
@@ -912,18 +921,17 @@ export default function BackupManager({ onClose }) {
     loadDbqStats();
   }, []);
 
-  // Not while one is running: reading the saved copy can take a while.
-  useEffect(() => {
-    if (!isRestoreRunning()) getRestorePoint().then(setRestorePoint);
-  }, [status]);
   const [showCloudSync, setShowCloudSync] = useState(false);
   const [importMode, setImportMode] = useState("merge"); // 'replace' or 'merge'
   const fileInputRef = useRef(null);
 
   const close = closeBackupScreen(onClose);
 
-  const onFileSelect = (file) =>
-    handleFileSelect(file, setStatus, setPendingImport);
+  const onFileSelect = (chosen) =>
+    handleFileSelect(chosen, setStatus, setPendingImport);
+  useEffect(() => {
+    if (file) handleFileSelect(file, setStatus, setPendingImport);
+  }, [file]);
 
   return (
     <>

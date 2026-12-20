@@ -17,7 +17,13 @@ import {
   findBackupEntry,
   isChangeToWork,
 } from "./backupRegistry";
-import { checkShape, isRecord, mergeText, parseJson } from "./backupItems";
+import {
+  checkShape,
+  isBlank,
+  isRecord,
+  mergeText,
+  parseJson,
+} from "./backupItems";
 import {
   checkStores,
   packetSummary,
@@ -231,6 +237,12 @@ export const downloadBackup = (backupData, filename = null) => {
   }
 };
 
+/** Whether a file's text is a full backup, the kind only The Bunker restores */
+export const isFullBackup = (text) => {
+  const parsed = parseJson(text);
+  return parsed.ok && typeof parsed.value?.schemaVersion === "string";
+};
+
 const INVALID_FILE =
   "Invalid backup file format. Please select a valid Vet-Rate backup file.";
 
@@ -244,16 +256,60 @@ const textValues = (data) =>
       ]),
   );
 
+const APP_NAME = "Vet-Rate.org";
+const PACKET_FILE_FIELDS = {
+  ...PACKET_FIELDS,
+  timelineEvents: "vet_rate_timeline_events",
+  painMaps: "vet_rate_pain_maps",
+};
+
+// An empty section is left out: My Packet wrote one for anything it did not
+// find, and Replace would empty the veteran's own.
+function fromPacketFile(sections, exportDate) {
+  const data = {};
+  for (const [field, key] of Object.entries(PACKET_FILE_FIELDS)) {
+    const value = sections[field];
+    if (value !== null && typeof value === "object" && !isBlank(value)) {
+      data[key] = JSON.stringify(value);
+    }
+  }
+  return { schemaVersion: "1.0.0", exportDate, data };
+}
+
+// The three files My Packet wrote: its "Local Backup", the file it saves to
+// directly, and its documents. Null when it is none of them.
+function readPacketFile(file) {
+  if (file.source === APP_NAME && isRecord(file.data)) {
+    return fromPacketFile(file.data, file.exportDate);
+  }
+  const meta = isRecord(file._meta) ? file._meta : {};
+  if (meta.savedBy === APP_NAME || meta.exportedBy === APP_NAME) {
+    return fromPacketFile(file, file.lastUpdated);
+  }
+  if (Array.isArray(file.documents) && "documentCount" in file) {
+    return {
+      schemaVersion: "1.0.0",
+      exportDate: file.exportDate,
+      data: {},
+      stores: { documents: file.documents },
+    };
+  }
+  return null;
+}
+
 /**
  * Bring every backup format the app has written to the current one:
  *   - files from the Bunker (schemaVersion 1.x)
+ *   - files from My Packet
  *   - cloud backups up to December 2026, a dump of the IndexedDB copies
  *   - the automatic daily download, whose values were already parsed
  * @returns {Object} The same backup when it is in the current format
  */
 export const normalizeBackup = (backup) => {
-  if (!isRecord(backup) || !isRecord(backup.data)) return backup;
-  if (backup.schemaVersion) return backup;
+  if (!isRecord(backup) || backup.schemaVersion) return backup;
+  const packet = readPacketFile(backup);
+  if (packet) return packet;
+  if (!isRecord(backup.data)) return backup;
   if (backup.storageType === "IndexedDB") {
     return {
       schemaVersion: "1.0.0",

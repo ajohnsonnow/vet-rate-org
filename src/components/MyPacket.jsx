@@ -29,15 +29,16 @@ import {
   updateClaimStatus,
   getStatement,
   getClaimStats,
-  getAllStatements,
   importClaims,
   importStatements,
 } from "../utils/claimsStorage";
 import {
-  downloadPacketBackup,
-  exportCompletePacket,
-  importCompletePacket,
-} from "../utils/packetBackup";
+  createFullBackup,
+  downloadBackup,
+  isFullBackup,
+} from "../utils/dataBackup";
+import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
+import { importCompletePacket } from "../utils/packetBackup";
 import {
   getSavedForms,
   deleteSavedForm,
@@ -5892,30 +5893,29 @@ Return ONLY the JSON object, no explanation.`,
   }
 }
 
-function _createPacketBackup(claims, ctx) {
+async function _createPacketBackup(ctx) {
   const {
     setImportStatus,
     setBackupCreated,
     setHasExternalBackup,
     setShowBackupGuide,
   } = ctx;
-  const statements = getAllStatements();
-  const veteranProfile = getVeteranProfile();
-  const forms = getSavedForms();
-  const exportData = exportCompletePacket(
-    claims,
-    statements,
-    veteranProfile,
-    forms,
-  );
-  downloadPacketBackup(
-    exportData,
-    `vet-rate-complete-backup-${new Date().toISOString().split("T")[0]}.json`,
-  );
-  setImportStatus({
-    type: "success",
-    message: `Complete backup created with ${claims.length} claims, ${forms.length} forms, and your profile`,
-  });
+  try {
+    const hash = getDataHash();
+    const backup = await createFullBackup();
+    downloadBackup(backup);
+    markBackupCreated(hash);
+    setImportStatus({
+      type: "success",
+      message: `Full backup downloaded, with ${backup.metadata.documents} documents. The file is not encrypted, so keep it somewhere private.`,
+    });
+  } catch (error) {
+    setImportStatus({
+      type: "error",
+      message: `No backup was made. ${error.message}`,
+    });
+    return;
+  }
   setBackupCreated(true);
   setHasExternalBackup(true);
   setShowBackupGuide(false);
@@ -5923,7 +5923,7 @@ function _createPacketBackup(claims, ctx) {
     "vetrate_external_backup_created",
     Date.now().toString(),
   );
-  setTimeout(() => setImportStatus(null), 4000);
+  setTimeout(() => setImportStatus(null), 8000);
 }
 
 function _handleBackupFileSelect(event, ctx) {
@@ -5940,18 +5940,16 @@ function _handleBackupFileSelect(event, ctx) {
     return;
   }
 
-  // Validate file size (5MB max)
-  if (file.size > 5 * 1024 * 1024) {
-    setImportStatus({
-      type: "error",
-      message: "File too large. Maximum size is 5MB.",
-    });
-    return;
-  }
-
   file
     .text()
     .then((text) => {
+      if (isFullBackup(text)) {
+        window.dispatchEvent(
+          new CustomEvent("openBackupManager", { detail: { file } }),
+        );
+        return;
+      }
+
       // Use complete import to handle profile and forms too
       const result = importCompletePacket(text);
 
@@ -6707,7 +6705,6 @@ function _buildPacketClaimsHandlers(ctx) {
 function _buildPacketBackupRestoreHandlers(ctx) {
   const {
     setShowBackupGuide,
-    claims,
     setImportStatus,
     setBackupCreated,
     setHasExternalBackup,
@@ -6726,7 +6723,7 @@ function _buildPacketBackupRestoreHandlers(ctx) {
   const dismissBackupGuide = (remindLater = true) =>
     _dismissBackupGuide(remindLater, { setShowBackupGuide });
   const handleBackupPacket = () =>
-    _createPacketBackup(claims, {
+    _createPacketBackup({
       setImportStatus,
       setBackupCreated,
       setHasExternalBackup,
