@@ -411,6 +411,67 @@ async function loadQueryShards({ seed, registry = REGISTRY, pointerUnder }) {
   return mod.queryShards;
 }
 
+describe("dkbShardedRag - one embedding for lookups of the same question", () => {
+  let originalFetch;
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.resetModules();
+  });
+
+  it("embeds a question once when two lookups for it run at the same time, and again for another question", async () => {
+    const eA = unitVecQ8(10),
+      eB = unitVecQ8(11),
+      pA = unitVecQ8(12);
+    mockShardFetch({ ecfrQ8s: [eA.q8, eB.q8], presumptiveQ8s: [pA.q8] });
+    const embedded = [];
+    vi.doMock("@huggingface/transformers", () => ({
+      pipeline: async () => async (text) => {
+        embedded.push(text);
+        return { data: toUnitFloat32(eA.q8) };
+      },
+    }));
+    const { queryShards, _resetForTesting } =
+      await import("../../services/dkbShardedRag.js");
+    _resetForTesting();
+    const opts = { threshold: 0, ignoreDeviceGate: true };
+    await Promise.all([
+      queryShards("agent orange", { ...opts, only: ["ecfr"] }),
+      queryShards("agent orange", { ...opts, only: ["presumptive"] }),
+    ]);
+    expect(embedded).toEqual(["agent orange"]);
+    await queryShards("hearing loss", { ...opts, only: ["ecfr"] });
+    expect(embedded).toEqual(["agent orange", "hearing loss"]);
+  });
+
+  it("does not keep a failed embedding: the same question is embedded again and answered", async () => {
+    const eA = unitVecQ8(10),
+      eB = unitVecQ8(11),
+      pA = unitVecQ8(12);
+    mockShardFetch({ ecfrQ8s: [eA.q8, eB.q8], presumptiveQ8s: [pA.q8] });
+    let calls = 0;
+    vi.doMock("@huggingface/transformers", () => ({
+      pipeline: async () => async () => {
+        calls += 1;
+        if (calls === 1) throw new Error("embedding failed");
+        return { data: toUnitFloat32(eA.q8) };
+      },
+    }));
+    const { queryShards, _resetForTesting } =
+      await import("../../services/dkbShardedRag.js");
+    _resetForTesting();
+    const opts = { threshold: 0, ignoreDeviceGate: true, only: ["ecfr"] };
+    await expect(queryShards("agent orange", opts)).rejects.toThrow(
+      /embedding failed/,
+    );
+    const res = await queryShards("agent orange", opts);
+    expect(res.chunks.length).toBeGreaterThan(0);
+    expect(calls).toBe(2);
+  });
+});
+
 describe("dkbShardedRag - a shard that cannot be loaded", () => {
   let originalFetch;
   beforeEach(() => {

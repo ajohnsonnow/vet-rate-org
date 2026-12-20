@@ -1,0 +1,348 @@
+{
+ "retrieved": "2026-12-19",
+ "pages": 30,
+ "no_index_for_years": [
+  1988,
+  2013,
+  2016,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "index_rows": 462,
+ "citation_mismatches": [
+  {
+   "key": "11-1993",
+   "printed": [
+    "11-1992"
+   ],
+   "file": "1993_PRC11-93.pdf"
+  }
+ ],
+ "citation_unverified": [],
+ "citation_verified_other_ways": [
+  {
+   "key": "2-2001",
+   "via": "no citation printed; subject line equals the index title and date line agrees"
+  }
+ ],
+ "privacy": {
+  "numbers_masked": [
+   {
+    "key": "50-1991",
+    "count": 0,
+    "lines_dropped": 1
+   }
+  ],
+  "names_to_review": [
+   {
+    "key": "62-1990",
+    "honorific": 3,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "79-1990",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "41-1991",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": false
+   },
+   {
+    "key": "69-1991",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "5-1995",
+    "honorific": 2,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "13-1995",
+    "honorific": 6,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "19-1995",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "5-1997",
+    "honorific": 10,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "12-1998",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "7-2001",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "5-2002",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "1-2004",
+    "honorific": 16,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "3-2004",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "4-2004",
+    "honorific": 14,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "7-2004",
+    "honorific": 14,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "3-2012",
+    "honorific": 1,
+    "role": 0,
+    "hasCourtCaption": true
+   },
+   {
+    "key": "3-2019",
+    "honorific": 3,
+    "role": 0,
+    "hasCourtCaption": true
+   }
+  ]
+ },
+ "hand_repairs": [
+  {
+   "key": "20-1997",
+   "page": 13,
+   "reason": "The last paragraph of the opinion (the end of conclusion c.(5)) runs across a page break; the text extraction put the right-hand words of its lines after the page marker, so the sentence read in the wrong order. A second reading of the PDF (pdftohtml -xml, which keeps each printed line whole) gives the lines as \"regulatory reference to “social customs of the community”\", \"in which an individual resides requires assessment of an\", \"individual’s conduct with regard to the contemporary values\" and \"and customs of the community at large.\". The repair keeps those lines in that order and drops the page marker; it adds and removes no word."
+  }
+ ],
+ "tables_unchecked": [],
+ "no_text": [
+  {
+   "key": "27-1992",
+   "reason": "the document has no text layer (scanned images only)"
+  },
+  {
+   "key": "28-1992",
+   "reason": "the document has no text layer (scanned images only)"
+  },
+  {
+   "key": "2-1999",
+   "reason": "the document has no text layer (scanned images only)"
+  },
+  {
+   "key": "1-2011",
+   "reason": "the linked document could not be obtained as a document (VA's file is corrupt or absent from the folder)"
+  }
+ ],
+ "unreadable": [
+  {
+   "key": "53-1991",
+   "weird": 0.047,
+   "singleton": 0.0335
+  }
+ ],
+ "undated": [
+  "55-1990",
+  "64-1990"
+ ],
+ "date_year_differs": [
+  {
+   "key": "22-1994",
+   "date": "1995-12-14"
+  },
+  {
+   "key": "1-1999",
+   "date": "2017-03-15"
+  },
+  {
+   "key": "5-2014",
+   "date": "2017-01-05"
+  },
+  {
+   "key": "3-2015",
+   "date": "2016-12-07"
+  }
+ ],
+ "garbled_worst": [
+  {
+   "key": "50-1991",
+   "words": 1652,
+   "weird": 0.0266,
+   "singleton": 0.0356,
+   "treatment": "full"
+  },
+  {
+   "key": "6-1987",
+   "words": 1866,
+   "weird": 0.022,
+   "singleton": 0.0553,
+   "treatment": "full"
+  },
+  {
+   "key": "52-1991",
+   "words": 2358,
+   "weird": 0.0208,
+   "singleton": 0.0168,
+   "treatment": "full"
+  },
+  {
+   "key": "1-1993",
+   "words": 1600,
+   "weird": 0.0187,
+   "singleton": 0.0043,
+   "treatment": "full"
+  },
+  {
+   "key": "51-1991",
+   "words": 1445,
+   "weird": 0.018,
+   "singleton": 0.0411,
+   "treatment": "full"
+  },
+  {
+   "key": "49-1991",
+   "words": 1910,
+   "weird": 0.0168,
+   "singleton": 0.0279,
+   "treatment": "full"
+  },
+  {
+   "key": "5-2003",
+   "words": 2793,
+   "weird": 0.0125,
+   "singleton": 0.0098,
+   "treatment": "full"
+  },
+  {
+   "key": "6-1993",
+   "words": 1393,
+   "weird": 0.0122,
+   "singleton": 0.009,
+   "treatment": "full"
+  },
+  {
+   "key": "2-2009",
+   "words": 3592,
+   "weird": 0.0114,
+   "singleton": 0.0264,
+   "treatment": "full"
+  },
+  {
+   "key": "69-1990",
+   "words": 2122,
+   "weird": 0.009,
+   "singleton": 0.0266,
+   "treatment": "full"
+  },
+  {
+   "key": "7-1992",
+   "words": 3219,
+   "weird": 0.0087,
+   "singleton": 0.0069,
+   "treatment": "full"
+  },
+  {
+   "key": "9-2004",
+   "words": 1484,
+   "weird": 0.0081,
+   "singleton": 0.0325,
+   "treatment": "full"
+  },
+  {
+   "key": "6-2000",
+   "words": 2480,
+   "weird": 0.0077,
+   "singleton": 0.0035,
+   "treatment": "full"
+  },
+  {
+   "key": "39-1997",
+   "words": 1765,
+   "weird": 0.0068,
+   "singleton": 0.0687,
+   "treatment": "full"
+  },
+  {
+   "key": "17-1992",
+   "words": 1919,
+   "weird": 0.0068,
+   "singleton": 0.0054,
+   "treatment": "full"
+  },
+  {
+   "key": "4-2000",
+   "words": 4760,
+   "weird": 0.0067,
+   "singleton": 0.012,
+   "treatment": "full"
+  },
+  {
+   "key": "14-1992",
+   "words": 1058,
+   "weird": 0.0066,
+   "singleton": 0.0097,
+   "treatment": "full"
+  },
+  {
+   "key": "11-1999",
+   "words": 2663,
+   "weird": 0.0064,
+   "singleton": 0.0143,
+   "treatment": "full"
+  },
+  {
+   "key": "5-1992",
+   "words": 1744,
+   "weird": 0.0063,
+   "singleton": 0.0329,
+   "treatment": "full"
+  },
+  {
+   "key": "8-1992",
+   "words": 1027,
+   "weird": 0.0058,
+   "singleton": 0.0123,
+   "treatment": "full"
+  }
+ ],
+ "counts": {
+  "full": 437,
+  "title_only": 5,
+  "left_out": 20
+ },
+ "words_in_full_text": 956619
+}

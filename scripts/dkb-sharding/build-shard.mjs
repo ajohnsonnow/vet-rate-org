@@ -140,6 +140,9 @@ export function entryToChunk(entry, { authority_tier, fallbackFetchedAt }) {
       // that don't tag (spread of {} is a no-op) — backward compatible.
       ...(entry.extra && typeof entry.extra === "object" ? entry.extra : {}),
     },
+    // Optional text the embedder reads instead of the chunk text (a citation
+    // and title in front of a fragment); it is never written to the shard.
+    embedText: typeof entry.embed_input === "string" ? entry.embed_input : null,
   };
 }
 
@@ -202,11 +205,15 @@ export async function buildShard({
 }) {
   const { authority_tier, tier_rank } = tierForSource(source);
   const chunks = [];
+  const embedTexts = [];
   const skips = { empty_content: 0, missing_url: 0 };
   for (const entry of entries) {
     const r = entryToChunk(entry, { authority_tier, fallbackFetchedAt });
     if (r.skip) skips[r.skip]++;
-    else chunks.push(r.chunk);
+    else {
+      chunks.push(r.chunk);
+      embedTexts.push(r.embedText ?? r.chunk.text);
+    }
   }
 
   mkdirSync(outDir, { recursive: true });
@@ -216,7 +223,7 @@ export async function buildShard({
     const slice = chunks.slice(start, start + maxChunksPerPart);
     const buf = new Int8Array(slice.length * EMBED_DIM);
     for (let i = 0; i < slice.length; i++) {
-      const vec = await embed(slice[i].text);
+      const vec = await embed(embedTexts[start + i]);
       buf.set(quantizeQ8(vec), i * EMBED_DIM);
     }
     const chunksFile = `chunks.part${partNo}.jsonl`;

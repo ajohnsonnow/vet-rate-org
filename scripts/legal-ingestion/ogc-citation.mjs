@@ -129,7 +129,7 @@ export function ogcKey(citation) {
  * The checked-in list of official VA titles (ogc-official-titles.json), as a
  * Map keyed by ogcKey. Each row was read from VA's own yearly index page.
  * @param {string} [location]
- * @returns {Map<string, {number:number, year:number, title:string, url:string, retrieved:string}>}
+ * @returns {Map<string, {number:number, year:number, title:string, url:string, retrieved:string, excluded?:string}>}
  */
 export function loadOgcOfficialTitles(location = OFFICIAL_TITLES_PATH) {
   const { opinions } = JSON.parse(readFileSync(location, "utf8"));
@@ -162,6 +162,7 @@ export function ogcUnsupportedReason(entry, official) {
   if (!key) return "no parseable citation";
   const row = official.get(key);
   if (!row) return "not in the official list of VA titles";
+  if (row.excluded) return `marked ${row.excluded} in VA's own notices`;
   const claim = plain(
     text
       .replace(/https?:\/\/\S+/g, " ")

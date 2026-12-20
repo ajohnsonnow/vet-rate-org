@@ -30,7 +30,7 @@ const disabilityData = getAllConditions();
  *
  * VERIFIED SOURCES IN DKB (as of 2026-01-27):
  * - eCFR_OFFICIAL, FEDERAL_REGISTER_OFFICIAL, M21-1_OFFICIAL
- * - BVA_DECISIONS, BVA_REPORTS_OFFICIAL, OGC_PRECEDENT_OPINION
+ * - BVA_DECISIONS, BVA_REPORTS_OFFICIAL
  * - CAVC (U.S. Court of Appeals for Veterans Claims)
  * - PACT_ACT_OFFICIAL, EAJA_STATISTICS_OFFICIAL, SECONDARY_CONDITIONS_MATRIX
  * - VA_OFFICIAL
@@ -133,14 +133,6 @@ const SOURCE_METADATA = {
     lastUpdated: "2026-01-18",
     authorityLevel: 4,
     icon: "📰",
-    color: "orange",
-  },
-  OGC_PRECEDENT_OPINION: {
-    displayName: "VA OGC Opinions",
-    description: "Office of General Counsel - Binding precedential opinions",
-    lastUpdated: "2026-01-15",
-    authorityLevel: 4,
-    icon: "⚡",
     color: "orange",
   },
   PRESUMPTIVE_CONDITIONS: {
@@ -807,9 +799,9 @@ function CompactFullDkbActiveNotice({ kbStatus }) {
             Expanded Knowledge Base Active
           </div>
           <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
-            Answers also draw passages from the eCFR, M21-1, M21-5, CAVC and
-            Federal Circuit sources. BVA decisions and the M21-4 manual are not
-            searched.
+            Answers also draw passages from the eCFR, M21-1, M21-5, CAVC,
+            Federal Circuit and VA General Counsel precedent opinion sources.
+            BVA decisions and the M21-4 manual are not searched.
           </div>
         </div>
       </div>

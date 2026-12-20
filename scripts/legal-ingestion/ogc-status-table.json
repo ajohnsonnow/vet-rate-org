@@ -1,0 +1,371 @@
+{
+  "source": "Statements VA itself made about the standing of its precedent opinions: notes on VA's yearly index pages, the withdrawal notices VA links from them, and sentences in the opinions. Nothing here comes from outside VA's text. effect: excluded = kept out of the searchable text; partial = stays in, the status is shown with every passage; amended = VA's amended text is the one indexed, the status is shown with every passage.",
+  "rows": [
+    {
+      "key": "66-1990",
+      "status": "overruled",
+      "effect": "excluded",
+      "label": "Overruled by a court decision (VA index)",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "66-1990",
+          "source": "VA's 1990 index page",
+          "text": "[overruled by Fugere v. Derwinski, 1 Vet. App. 103 (1990)"
+        }
+      ]
+    },
+    {
+      "key": "22-1990",
+      "status": "overruled",
+      "effect": "excluded",
+      "label": "Overturned by a court decision (VA index)",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "22-1990",
+          "source": "VA's 1990 index page",
+          "text": "[overturned by Franklin v. Brown, No. 91-2002 (U.S. Vet. App. June 4, 1993]"
+        }
+      ]
+    },
+    {
+      "key": "38-1991",
+      "status": "overruled",
+      "effect": "excluded",
+      "label": "Overruled by VAOPGCPREC 55-91",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "38-1991",
+          "source": "VA's 1991 index page",
+          "text": "Overruled by PREC 55-91"
+        },
+        {
+          "in": "document",
+          "file": "1991_PREC_38-91.pdf",
+          "source": "the opinion itself",
+          "text": "(This opinion was overruled by O.G.C. Prec. 55-91 issued 5-14-91.)"
+        },
+        {
+          "in": "document",
+          "file": "1991_PREC_55-91.pdf",
+          "source": "VAOPGCPREC 55-91",
+          "text": "The Opinion of the General Counsel 3-77, dated October 12, 1976 reissued as O.G.C.Precedent 38-91, is hereby overruled."
+        }
+      ]
+    },
+    {
+      "key": "55-1991",
+      "status": "conflicting",
+      "effect": "excluded",
+      "label": "VA's index says it was overruled by 38-91, but VA's text of 55-91 overrules 38-91",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "55-1991",
+          "source": "VA's 1991 index page",
+          "text": "Overruled by Prec 38-91"
+        },
+        {
+          "in": "document",
+          "file": "1991_PREC_55-91.pdf",
+          "source": "the opinion itself",
+          "text": "The Opinion of the General Counsel 3-77, dated October 12, 1976 reissued as O.G.C.Precedent 38-91, is hereby overruled."
+        }
+      ]
+    },
+    {
+      "key": "3-1992",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "3-1992",
+          "source": "VA's 1992 index page",
+          "text": "OPINION WITHDRAWN"
+        },
+        {
+          "in": "document",
+          "file": "1992_PREC03-92void.pdf",
+          "source": "the withdrawal memorandum",
+          "text": "I am hereby withdrawing the attached precedent opinion because of a recent change in the statute involved."
+        }
+      ]
+    },
+    {
+      "key": "12-1994",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "12-1994",
+          "source": "VA's 1994 index page",
+          "text": "WITHDRAWN"
+        },
+        {
+          "in": "document",
+          "file": "1993_WITHDRAW1294.pdf",
+          "source": "VA's withdrawal notice",
+          "text": "and our opinion in VAOPGCPREC 12-94 in its entirety"
+        }
+      ]
+    },
+    {
+      "key": "13-1994",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "13-1994",
+          "source": "VA's 1994 index page",
+          "text": "WITHDRAWN 3/13/2000"
+        }
+      ]
+    },
+    {
+      "key": "13-1996",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "13-1996",
+          "source": "VA's 1996 index page",
+          "text": "WITHDRAWN August 2010"
+        },
+        {
+          "in": "document",
+          "file": "1996_Prc13-96.pdf",
+          "source": "the opinion itself",
+          "text": "VAOPGCPREC 13-96 should no longer be followed, and is retained for historical reference purposes only."
+        }
+      ]
+    },
+    {
+      "key": "3-1998",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "3-1998",
+          "source": "VA's 1998 index page",
+          "text": "WITHDRAWN (3/25/2005)"
+        },
+        {
+          "in": "document",
+          "file": "1998_Withdraw398.pdf",
+          "source": "VA's withdrawal notice",
+          "text": "We are therefore withdrawing VAOPGPREC 3-98."
+        }
+      ]
+    },
+    {
+      "key": "1-1999",
+      "status": "revised",
+      "effect": "amended",
+      "label": "Revised; this is the 2017 amendment, which replaces Discussion paragraphs 3-16 and Held paragraph a. of the original",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "1-1999",
+          "source": "VA's 1999 index page",
+          "text": "(3/15/17) REVISED"
+        },
+        {
+          "in": "document",
+          "file": "1999_VAOPGCPREC1-1999R.pdf",
+          "source": "the amendment itself",
+          "text": "we hereby amend VAOPGCPREC 1-99 by replacing Discussion paragraphs 3-16 and Held paragraph a."
+        }
+      ]
+    },
+    {
+      "key": "4-1999",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "4-1999",
+          "source": "VA's 1999 index page",
+          "text": "WITHDRAWN"
+        }
+      ]
+    },
+    {
+      "key": "6-1999",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "6-1999",
+          "source": "VA's 1999 index page",
+          "text": "WITHDRAWN"
+        }
+      ]
+    },
+    {
+      "key": "11-2000",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn by VAOPGCPREC 7-2003",
+      "quotes": [
+        {
+          "in": "document",
+          "file": "2003_PREC7-2003.pdf",
+          "source": "VAOPGCPREC 7-2003",
+          "text": "Accordingly, VAOPGCPREC 11-2000 is hereby withdrawn."
+        }
+      ]
+    },
+    {
+      "key": "12-2001",
+      "status": "superseded",
+      "effect": "excluded",
+      "label": "Superseded by VAOPGCPREC 4-2004",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "12-2001",
+          "source": "VA's 2001 index page",
+          "text": "THIS OPINION WAS SUPERSEDED BY PREC 4-2004 (5/28/2004)."
+        },
+        {
+          "in": "document",
+          "file": "2004_PREC4-2004.pdf",
+          "source": "VAOPGCPREC 4-2004",
+          "text": "VAOPGCPREC 12-2001 is hereby superseded by this opinion."
+        }
+      ]
+    },
+    {
+      "key": "2-2008",
+      "status": "superseded",
+      "effect": "excluded",
+      "label": "Superseded by VAOPGCPREC 3-2008 (VA names it by date and subject)",
+      "quotes": [
+        {
+          "in": "document",
+          "file": "2008_Prec3_2008.pdf",
+          "source": "VAOPGCPREC 3-2008",
+          "text": "This opinion supersedes our opinion on this subject dated June 25, 2008."
+        },
+        {
+          "in": "document",
+          "file": "2008_PREC2_2008.pdf",
+          "source": "VAOPGCPREC 2-2008",
+          "text": "June 25, 2008 VAOPGCPREC 2-2008"
+        }
+      ]
+    },
+    {
+      "key": "3-2010",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Temporarily withdrawn from web publication",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "3-2010",
+          "source": "VA's 2010 index page",
+          "text": "Opinion temporarily withdrawn from web publication."
+        }
+      ]
+    },
+    {
+      "key": "5-2014",
+      "status": "revised",
+      "effect": "amended",
+      "label": "Revised; this is the 2017 version",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "5-2014",
+          "source": "VA's 2014 index page",
+          "text": "(1/5/17) REVISED (8/12/14)"
+        },
+        {
+          "in": "document",
+          "file": "2014_VAOPGCPREC5-2014R.pdf",
+          "source": "the opinion itself",
+          "text": "This opinion replaces a prior version of VAOPGCPREC 5-2014 issued on August 12, 2014."
+        }
+      ]
+    },
+    {
+      "key": "3-2015",
+      "status": "withdrawn",
+      "effect": "excluded",
+      "label": "Withdrawn",
+      "quotes": [
+        {
+          "in": "index",
+          "row": "3-2015",
+          "source": "VA's 2015 index page",
+          "text": "(12/07/2016) WITHDRAWN"
+        },
+        {
+          "in": "document",
+          "file": "2015_P0315001.pdf",
+          "source": "VA's withdrawal notice",
+          "text": "This is to inform you that VAOPGCPREC 3-2015 is being withdrawn."
+        }
+      ]
+    },
+    {
+      "key": "31-1990",
+      "status": "rejected_by_court",
+      "effect": "excluded",
+      "label": "Rejected by the court, as VAOPGCPREC 5-1995 paragraph 4 describes it",
+      "quotes": [
+        {
+          "in": "document",
+          "file": "1995_PRC05-95.pdf",
+          "source": "VAOPGCPREC 5-1995",
+          "text": "In O.G.C. Prec. 31-90, the General Counsel concluded that section 110 “protects against reduction only those ratings for compensation purposes which have been the foundation for the payment of awards for a period of at least 20 years.” The CVA rejected this conclusion in Salgado."
+        }
+      ]
+    },
+    {
+      "key": "12-1989",
+      "status": "later_opinion_says_overturn_intended",
+      "effect": "excluded",
+      "label": "VA's General Counsel later wrote in VAOPGCPREC 10-1997, paragraph 4; check the current law",
+      "quotes": [
+        {
+          "in": "document",
+          "file": "1997_Prc10-97.pdf",
+          "source": "VAOPGCPREC 10-1997",
+          "text": "The legislative history of this provision indicates that it was intended to overturn the conclusion reached in VAOPGCPREC 12-89 and VAOPGCPREC 4-93 that section 15 of Pub. L. No. 100-241 did not apply to income determinations."
+        }
+      ]
+    },
+    {
+      "key": "4-1993",
+      "status": "later_opinion_says_overturn_intended",
+      "effect": "excluded",
+      "label": "VA's General Counsel later wrote in VAOPGCPREC 10-1997, paragraph 4; check the current law",
+      "quotes": [
+        {
+          "in": "document",
+          "file": "1997_Prc10-97.pdf",
+          "source": "VAOPGCPREC 10-1997",
+          "text": "The legislative history of this provision indicates that it was intended to overturn the conclusion reached in VAOPGCPREC 12-89 and VAOPGCPREC 4-93 that section 15 of Pub. L. No. 100-241 did not apply to income determinations."
+        }
+      ]
+    }
+  ]
+}

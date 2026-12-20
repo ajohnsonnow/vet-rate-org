@@ -247,7 +247,6 @@ function detectQueryIntent(queryLower) {
 function applySourceBoost(score, source) {
   let boosted = score;
   if (source === "eCFR_OFFICIAL") boosted *= 1.3;
-  if (source === "OGC_PRECEDENT_OPINION") boosted *= 1.4;
   if (source === "BVA_DECISIONS" || source === "BVA_REPORTS_OFFICIAL") {
     boosted *= 1.2;
   }
@@ -261,7 +260,7 @@ function applyIntentBoost(score, source, type, intent) {
   }
   if (intent.isPACTQuery && source === "PACT_ACT_OFFICIAL") boosted *= 2.5;
   if (intent.isRatingQuery && type === "rating_criteria") boosted *= 2;
-  if (intent.isBVAQuery && (source.includes("BVA") || source.includes("OGC"))) {
+  if (intent.isBVAQuery && source.includes("BVA")) {
     boosted *= 2;
   }
   return boosted;

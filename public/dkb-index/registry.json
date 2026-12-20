@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "generated_at": "2026-07-20T21:19:57.420Z",
+  "generated_at": "2026-12-20T13:28:42.522Z",
   "embedding_model": "Xenova/bge-small-en-v1.5",
   "embedding_dim": 384,
-  "shard_count": 7,
+  "shard_count": 8,
   "shards": [
     {
       "id": "ecfr",
@@ -88,6 +88,26 @@
           "vectors": "vectors.part1.bin",
           "count": 47899,
           "bytes": 18393216
+        }
+      ]
+    },
+    {
+      "id": "ogc",
+      "layout": "shard",
+      "path": "/dkb-index/ogc",
+      "authority_tier": "policy",
+      "tier_rank": 5,
+      "embedding_model": "Xenova/bge-small-en-v1.5",
+      "embedding_dim": 384,
+      "entry_count": 470,
+      "bytes": 180480,
+      "min_device_tier": "mobile",
+      "parts": [
+        {
+          "chunks": "chunks.part0.jsonl",
+          "vectors": "vectors.part0.bin",
+          "count": 470,
+          "bytes": 180480
         }
       ]
     },

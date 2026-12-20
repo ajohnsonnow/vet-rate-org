@@ -22,7 +22,6 @@ BACKUP_DIR = WORKSPACE_ROOT / "public" / "data" / "backups"
 OFFICIAL_SOURCES = {
     'eCFR_OFFICIAL',
     'FEDERAL_REGISTER_OFFICIAL', 
-    'OGC_PRECEDENT_OPINION',
     'BVA_DECISIONS',
     'BVA_REPORTS_OFFICIAL',
     'M21-1_OFFICIAL',
@@ -31,6 +30,18 @@ OFFICIAL_SOURCES = {
     'SECONDARY_CONDITIONS_MATRIX',
     'EAJA_STATISTICS_OFFICIAL',
 }
+
+# General Counsel entries in the combined file are not VA's own text (invented
+# holdings and "could not be retrieved" placeholders), so they are refused, not
+# sorted into either file.
+REFUSED_SOURCES = {
+    'OGC_PRECEDENT_OPINION',
+}
+REFUSAL = (
+    "Refusing General Counsel entries: the ones in this file are not VA's own text. "
+    "The OGC shard is built only from VA's published opinions: run "
+    "scripts/legal-ingestion/ogc-ingest.mjs, then scripts/dkb-sharding/build-ogc-shard.mjs."
+)
 
 # Community sources (CKB) - NOT for training
 COMMUNITY_SOURCES = {
@@ -54,12 +65,15 @@ def main():
     dkb_entries = []
     ckb_entries = []
     source_stats = Counter()
+    refused_count = 0
     
     for entry in all_entries:
         source = entry.get('metadata', {}).get('source', 'UNKNOWN')
         source_stats[source] += 1
         
-        if source in OFFICIAL_SOURCES:
+        if source in REFUSED_SOURCES or 'OGC' in source.upper():
+            refused_count += 1
+        elif source in OFFICIAL_SOURCES:
             dkb_entries.append(entry)
         elif source in COMMUNITY_SOURCES:
             ckb_entries.append(entry)
@@ -74,9 +88,16 @@ def main():
     print()
     print("📊 Source Distribution:")
     for source, count in source_stats.most_common():
-        designation = "DKB" if source in OFFICIAL_SOURCES else "CKB"
+        designation = (
+            "REFUSED" if source in REFUSED_SOURCES
+            else "DKB" if source in OFFICIAL_SOURCES
+            else "CKB"
+        )
         print(f"   {source}: {count} → {designation}")
     
+    if refused_count:
+        print()
+        print(f"⛔ {refused_count} OGC entries left out. {REFUSAL}")
     print()
     print(f"💎 DKB (Diamond Knowledge Base): {len(dkb_entries)} entries")
     print(f"👥 CKB (Community Knowledge Base): {len(ckb_entries)} entries")
