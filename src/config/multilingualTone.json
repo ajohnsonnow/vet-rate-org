@@ -1083,31 +1083,53 @@
     "de": ["Selbstmord", "alles beenden"]
   },
 
-  "crisis_keywords_harmless_inside": {
-    "mutu": ["mutual", "mutuel", "mutuo", "mutua", "mutum", "mutun"],
-    "kufa": ["kufaa", "kufah", "kufai", "kufak", "kufan", "kufat", "kufau"],
-    "nataka kufa": [
-      "nataka kufaa",
-      "nataka kufah",
-      "nataka kufai",
-      "nataka kufak",
-      "nataka kufan",
-      "nataka kufat",
-      "nataka kufau"
-    ],
-    "ukufa": ["ukufak", "ukufan"],
-    "me matar": ["me mataron", "me mataram"]
-  },
-
-  "crisis_keywords_harmless_before": {
-    "terminar con todo": ["el", "la", "los", "las", "este", "esta", "esto"],
-    "no puedo más": [
-      "con este formulario",
-      "con este papeleo",
-      "con este proceso",
-      "con este trámite"
-    ]
-  },
+  "crisis_keywords_harmless_words": [
+    "mutual",
+    "mutually",
+    "mutuals",
+    "mutuality",
+    "mutuel",
+    "mutuelle",
+    "mutuels",
+    "mutuelles",
+    "mutuellement",
+    "mutuo",
+    "mutuos",
+    "mutuamente",
+    "mutum",
+    "mutumin",
+    "mutunci",
+    "tumutulong",
+    "tumutugtog",
+    "tumutugma",
+    "tumutukoy",
+    "tumutubo",
+    "tumutulo",
+    "tumutugon",
+    "kufanya",
+    "kufanyia",
+    "kufanyiwa",
+    "kufanyika",
+    "kufanywa",
+    "kufanana",
+    "kufanikiwa",
+    "kufanikisha",
+    "kufahamu",
+    "kufahamika",
+    "kufahamisha",
+    "kufaidi",
+    "kufaidika",
+    "kufafanua",
+    "kufaulu",
+    "kufariji",
+    "sikufanya",
+    "hakufanya",
+    "hawakufanya",
+    "hatukufanya",
+    "kufanele",
+    "ukufaka",
+    "ukufakaza"
+  ],
 
   "branch_greetings": {
     "Marine": {

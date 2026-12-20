@@ -307,8 +307,8 @@ const withoutAccents = (s) => s.normalize("NFD").replace(/\p{M}/gu, "");
 // type differently, without vowel marks.
 const plainLetters = (s) =>
   s
-    .normalize("NFKC")
     .toLowerCase()
+    .replace(/[\uFE0F\u20E3]/g, "") // the end of an emoji, not an accent
     .replace(/[\u064B-\u0652\u0640]/g, "")
     .replace(/[\u064A\u0649]/g, "\u06CC")
     .replace(/\u0643/g, "\u06A9")
@@ -331,46 +331,18 @@ function keywordPatterns(langCode, keyword, level) {
     /^\p{Script=Latin}/u.test(keyword) &&
     (keyword.length <= 5 ||
       (keyword.includes(" ") && WHOLE_WORD_LANGUAGES.has(langCode)));
-  const before = multilingualTone.crisis_keywords_harmless_before[keyword];
-  const harmlessBefore = (f) =>
-    before
-      ? `(?!${LETTER}*\\s+(?:${before.map((s) => spell(f(plainLetters(s)))).join("|")})(?!${LETTER}))`
-      : "";
-  const body = spell(fold(plainLetters(keyword)));
-  const inside = multilingualTone.crisis_keywords_harmless_inside[keyword];
-  const notInside = inside
-    ? `(?!${inside.map((s) => spell(plainLetters(s))).join("|")})`
-    : "";
-  if (!whole) {
-    return [
-      {
-        pattern: new RegExp(notInside + body + harmlessBefore(fold), "u"),
-        level,
-      },
-    ];
-  }
-  // With an ending, or a prefix on a single word, it may still be the same
-  // word ("me matare", "amekufa"), so it gets the card. Read with its accents:
-  // without them too many ordinary words look the same. Hausa adds endings
-  // only, and Tagalog "tumutulong" (helping) holds its word for dying.
-  const start =
-    keyword.includes(" ") || langCode === "ha" ? `(?<!${LETTER})` : "";
+  const typed = plainLetters(keyword.normalize("NFKC"));
+  const body = spell(fold(typed));
+  if (!whole) return [{ pattern: new RegExp(body, "u"), level }];
+  // With letters joined on it may still be the same word, or the same words
+  // typed without a space, so it gets the card. Read with its accents: without
+  // them too many ordinary words look the same.
   return [
     {
-      pattern: new RegExp(
-        `(?<!${LETTER})${body}(?!${LETTER})${harmlessBefore(fold)}`,
-        "u",
-      ),
+      pattern: new RegExp(`(?<!${LETTER})${body}(?!${LETTER})`, "u"),
       level,
     },
-    {
-      pattern: new RegExp(
-        `${start}${notInside}${spell(plainLetters(keyword))}${harmlessBefore(String)}`,
-        "u",
-      ),
-      level: "card",
-      accents: true,
-    },
+    { pattern: new RegExp(spell(typed), "u"), level: "card", accents: true },
   ];
 }
 
@@ -390,6 +362,13 @@ const CRISIS_KEYWORDS = Object.entries(multilingualTone.crisis_keywords).map(
       ),
     };
   },
+);
+
+// Ordinary words that hold a keyword: "mutual", Swahili "kufanya" (to do).
+// Whole words only. The start of one may be two words typed without a space.
+const HARMLESS_WORDS = new RegExp(
+  `(?<!${LETTER})(?:${multilingualTone.crisis_keywords_harmless_words.join("|")})(?!${LETTER})`,
+  "gu",
 );
 
 // Languages written without spaces: a wrapped line breaks inside a phrase.
@@ -412,16 +391,26 @@ export const detectMultilingualCrisis = (
   const none = { detected: false, language: null, level: null };
   if (!text) return none;
 
-  const plain = plainLetters(text).replace(WRAPPED, "");
-  const accentFree = withoutAccents(plain);
-  const matches = CRISIS_KEYWORDS.filter(
-    ({ language }) => includeUniversal || language !== "universal",
-  ).flatMap(({ language, patterns }) => {
-    const typed = ACCENT_FREE_LANGUAGES.has(language) ? accentFree : plain;
-    return patterns
-      .filter(({ pattern, accents }) => pattern.test(accents ? plain : typed))
-      .map(({ level }) => ({ detected: true, language, level }));
-  });
+  // Before and after styled letters are made plain: that also turns a symbol
+  // such as a trademark sign into letters joined to the keyword.
+  const matches = [...new Set([text.normalize("NFKC"), text])].flatMap(
+    (reading) => {
+      const plain = plainLetters(reading)
+        .replace(WRAPPED, "")
+        .replace(HARMLESS_WORDS, "|");
+      const accentFree = withoutAccents(plain);
+      return CRISIS_KEYWORDS.filter(
+        ({ language }) => includeUniversal || language !== "universal",
+      ).flatMap(({ language, patterns }) => {
+        const typed = ACCENT_FREE_LANGUAGES.has(language) ? accentFree : plain;
+        return patterns
+          .filter(({ pattern, accents }) =>
+            pattern.test(accents ? plain : typed),
+          )
+          .map(({ level }) => ({ detected: true, language, level }));
+      });
+    },
+  );
 
   return matches.find(({ level }) => level === "page") ?? matches[0] ?? none;
 };
