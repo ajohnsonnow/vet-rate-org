@@ -116,7 +116,8 @@ export async function runOneRestore(run) {
 
 /**
  * For the start of the app: the copy from a restore that was cut off, or null.
- * Waits for a restore that another tab is still running.
+ * Waits for a restore that another tab is still running, but not for other tabs
+ * that are starting too.
  * @param {() => void} [onWait] - Called when there is one to wait for
  */
 export async function findUnfinishedRestore(onWait) {
@@ -132,10 +133,10 @@ export async function findUnfinishedRestore(onWait) {
   const BUSY = Symbol("busy");
   const result = await navigator.locks.request(
     RESTORE_LOCK,
-    { ifAvailable: true },
+    { mode: "shared", ifAvailable: true },
     (lock) => (lock ? read() : BUSY),
   );
   if (result !== BUSY) return result;
   onWait?.();
-  return navigator.locks.request(RESTORE_LOCK, read);
+  return navigator.locks.request(RESTORE_LOCK, { mode: "shared" }, read);
 }
