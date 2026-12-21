@@ -32,7 +32,7 @@
         "id": "q2",
         "question": "How often do these PROSTRATING attacks happen?",
         "intent": "Determine frequency. 10% = avg 1 in 2 months. 30% = avg once a month. 50% = very frequent.",
-        "definition": "Frequency is measured over 'the last several months' according to 38 CFR § 4.124a. Count only attacks that are prostrating.",
+        "definition": "Frequency is measured over 'the last several months' according to 38 CFR § 4.124a. Count only attacks that are prostrating. The regulation does not define \"very frequent\"; this simulator reads it as more than once a month, which is an assumption.",
         "options": [
           {
             "value": "very_frequent",
@@ -85,7 +85,7 @@
         "id": "q4",
         "question": "How long do these prostrating attacks typically last?",
         "intent": "Determine if attacks are 'prolonged' (lasting hours to days). This is required for 50% rating.",
-        "definition": "Prolonged: Attacks lasting many hours or days. The 50% rating criteria specifically mentions 'prolonged' attacks.",
+        "definition": "Prolonged: Attacks lasting many hours or days. The 50% rating criteria specifically mentions 'prolonged' attacks. The regulation does not define \"prolonged\"; this simulator reads 4 hours or more as prolonged, which is an assumption.",
         "options": [
           {
             "value": "days",
@@ -128,7 +128,7 @@
       {
         "id": "q1",
         "question": "How often do you experience symptoms like panic attacks, severe anxiety, or flashbacks?",
-        "intent": "Differentiate 30% (Occasional decrease in work efficiency) vs 50% (Reduced reliability/productivity) vs 70% (Deficiencies in most areas).",
+        "intent": "Your answers about work (above) and relationships (below) set the level. This answer is compared with them: symptoms listed at a higher level than your work and relationships answers describe leave the level unsettled, and the simulator then shows the regulation's levels instead of a guess.",
         "definition": "Frequency and severity of symptoms determine the level of occupational and social impairment according to 38 CFR § 4.130. Panic attacks weekly or less often are listed at the 30% level; panic attacks more than once a week are listed at the 50% level.",
         "options": [
           {
@@ -192,7 +192,7 @@
         "id": "q3",
         "question": "How do your symptoms affect your relationships with family, friends, or coworkers?",
         "intent": "Determine social impairment. This is a key factor in mental health ratings.",
-        "definition": "Social impairment includes difficulty maintaining relationships, avoiding social situations, and inability to function in social settings.",
+        "definition": "Social impairment includes difficulty maintaining relationships, avoiding social situations, and inability to function in social settings. Each answer is read against the formula's wording: the first as 'inability to establish and maintain effective relationships' (70%), the second as 'difficulty in establishing and maintaining effective work and social relationships' (50%), the third as 30%, the fourth as 10%.",
         "options": [
           {
             "value": "total",
@@ -225,7 +225,7 @@
       {
         "id": "q4",
         "question": "Do you experience suicidal thoughts, severe depression, or inability to care for yourself?",
-        "intent": "Identify high-level symptoms. Suicidal ideation is listed at the 70% level; persistent danger of hurting self or others is listed at the 100% level.",
+        "intent": "Suicidal ideation is listed at the 70% level; persistent danger of hurting self or others is listed at the 100% level. This answer does not set a level by itself; it is compared with your work and relationships answers.",
         "definition": "Suicidal ideation is listed among the symptoms of the 70% level. The 100% level lists persistent danger of hurting self or others and intermittent inability to perform activities of daily living (including maintenance of minimal personal hygiene).",
         "options": [
           {
@@ -290,7 +290,7 @@
         "id": "segment",
         "question": "Which part of your spine are you preparing for?",
         "intent": "VA rates the neck (cervical spine) and the low back (thoracolumbar spine) as separate disabilities, each with its own motion measurements (38 CFR § 4.71a, General Rating Formula, Note 6).",
-        "definition": "If both the neck and the low back are service-connected, run the simulator once for each.",
+        "definition": "If both the neck and the low back are service-connected, run the simulator once for each, except when both are unfavorably fixed (ankylosis). Note 6: \"Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability.\"",
         "options": [
           {
             "value": "lumbar",
@@ -522,6 +522,26 @@
         "required": true
       },
       {
+        "id": "ivds",
+        "question": "Has a doctor diagnosed a disc herniation with compression or irritation of a nerve root (intervertebral disc syndrome)?",
+        "definition": "DC 5243: \"Assign this diagnostic code only when there is disc herniation with compression and/or irritation of the adjacent nerve root; assign diagnostic code 5242 for all other disc diagnoses.\" With that diagnosis VA evaluates under the General Rating Formula or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation when all disabilities are combined under § 4.25.",
+        "intent": "The incapacitating-episodes formula applies only with the DC 5243 diagnosis. Without it, or when you are not sure, a higher episodes level leaves the result unsettled.",
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, a doctor diagnosed a disc herniation affecting a nerve root"
+          },
+          {
+            "value": "no",
+            "label": "No, I have no such diagnosis"
+          },
+          {
+            "value": "not_sure",
+            "label": "I am not sure"
+          }
+        ]
+      },
+      {
         "id": "q2",
         "question": "In the past 12 months, how long in total did a physician prescribe bed rest, with treatment by a physician, for flare-ups of your back?",
         "intent": "Incapacitating episodes are an alternative formula under DC 5243 (intervertebral disc syndrome). VA evaluates under that formula or the General Rating Formula, whichever gives the higher evaluation.",
@@ -558,7 +578,7 @@
       {
         "id": "q3",
         "question": "Do you have radiating pain, numbness, or weakness in your legs?",
-        "intent": "Nerve symptoms are rated separately from the spine, under the nerve code (for the sciatic nerve, DC 8520): mild 10%, moderate 20%, moderately severe 40%, severe with marked muscular atrophy 60%. When the involvement is wholly sensory, the rating is for the mild, or at most the moderate, degree.",
+        "intent": "Nerve symptoms are rated separately from the spine, under the nerve code (for the sciatic nerve, DC 8520): mild 10%, moderate 20%, moderately severe 40%, severe with marked muscular atrophy 60%. When the involvement is wholly sensory, the rating is for the mild, or at most the moderate, degree. The regulation does not define mild, moderate, moderately severe or severe; this simulator reads your answer as the nearest degree, which is an assumption. The examiner and the rater decide the degree.",
         "definition": "Radiculopathy: Nerve damage causing pain, numbness, tingling, or weakness along a nerve path (e.g., down the leg in sciatica).",
         "options": [
           {
@@ -587,7 +607,29 @@
             "weight": 0
           }
         ],
-        "required": true
+        "required": true,
+        "showIf": {
+          "segment": "lumbar"
+        }
+      },
+      {
+        "id": "q3_arm",
+        "question": "Do you have radiating pain, numbness, or weakness into your arm or hand?",
+        "definition": "Radiculopathy: nerve damage causing pain, numbness, tingling, or weakness along a nerve path (for the neck, into the shoulder, arm, or hand).",
+        "intent": "Nerve symptoms that spread from the neck into the arm are rated separately from the spine, under the upper-extremity nerve codes of 38 CFR § 4.124a. Which code applies depends on the nerve group and on whether it is your major (dominant) or minor arm, which these answers do not settle, so the simulator lists the radicular-group levels (DC 8510 to 8513).",
+        "showIf": {
+          "segment": "neck"
+        },
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes, I have radiating pain, numbness or weakness into my arm or hand"
+          },
+          {
+            "value": "no",
+            "label": "No arm symptoms"
+          }
+        ]
       },
       {
         "id": "q4",
@@ -640,7 +682,7 @@
         "id": "q1",
         "question": "Do you experience ringing, buzzing, or other sounds in your ears that are not from an external source?",
         "intent": "Confirm tinnitus. DC 6260 rates 'Tinnitus, recurrent' at 10%.",
-        "definition": "Tinnitus: Perception of sound (ringing, buzzing, hissing, roaring) when no external sound is present. The regulation rates it when it is 'recurrent' and sets no minimum frequency. Only a single evaluation is assigned, whether the sound is in one ear, both ears, or the head.",
+        "definition": "Tinnitus: Perception of sound (ringing, buzzing, hissing, roaring) when no external sound is present. The regulation rates it when it is 'recurrent' and sets no minimum frequency. Only a single evaluation is assigned, whether the sound is in one ear, both ears, or the head. Note 3: objective tinnitus (the sound is audible to other people and has a definable cause) is not rated under this code.",
         "options": [
           {
             "value": "yes_constant",
@@ -656,6 +698,10 @@
             "value": "yes_recurrent",
             "label": "Yes, it comes and goes and keeps coming back",
             "weight": 1
+          },
+          {
+            "value": "objective",
+            "label": "Yes, but a doctor says other people can also hear the sound and it has a definable cause (objective tinnitus)"
           },
           {
             "value": "occasional",
@@ -674,7 +720,7 @@
     "rating_calculator": "calculateTinnitusRating",
     "exam_tips": [
       "Tinnitus is rated at a flat 10% if recurrent - there is no higher or lower rating",
-      "The VA does not require objective evidence of tinnitus (it's subjective)",
+      "Your own description of ringing in the ears is competent evidence (Charles v. Principi, 16 Vet. App. 370 (2002))",
       "Mention if it affects your sleep, concentration, or daily activities",
       "Mention if you use white noise machines, fans, or other coping mechanisms",
       "If you have hearing loss separately, that is rated under DC 6100 (hearing impairment)"

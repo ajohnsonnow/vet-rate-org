@@ -69,6 +69,44 @@ function addLevels(result, code) {
   result.levels = [...(result.levels ?? []), levelsFor(code)];
 }
 
+/**
+ * One line of the result for one diagnostic code: its own name, level and the
+ * words that matched. Quotes are recorded as claims for the tests to check.
+ */
+function addCodeLevel(result, diagnosticCode, percent, text, quotes) {
+  result.codeLevels = [
+    ...(result.codeLevels ?? []),
+    {
+      diagnosticCode,
+      name: getConditionByCode(diagnosticCode).conditionName,
+      percent,
+      text,
+    },
+  ];
+  for (const quote of [quotes].flat())
+    claim(result, diagnosticCode, percent, quote);
+}
+
+/**
+ * A single percentage is stated only when exactly one code produced a level and
+ * no other code is left unsettled. Otherwise there is no headline number.
+ */
+function setHeadline(result) {
+  const lines = result.codeLevels ?? [];
+  if (result.levels?.length) result.predictedRating = null;
+  else if (lines.length === 0) result.predictedRating = 0;
+  else result.predictedRating = lines.length === 1 ? lines[0].percent : null;
+}
+
+function codesTail(result, otherUnsettled) {
+  const lines = result.codeLevels?.length ?? 0;
+  if (lines > 1)
+    return ` Your answers reach levels under more than one diagnostic code${otherUnsettled ? ", and leave another code unsettled" : ""}, so no single percentage is shown. Each code's level is listed by code. Whether and how separate ratings combine is the rater's decision (38 CFR §§ 4.14, 4.25).`;
+  if (otherUnsettled)
+    return " Another code could not be settled from your answers, so no single percentage is shown; its levels are listed below.";
+  return "";
+}
+
 /** The 38 CFR § 4.71a rows of a degree-limit code: [{ percent, degrees }]. */
 function degreeRows(code) {
   return levelsFor(code).ratings.map(({ percent, text }) => ({
@@ -125,7 +163,7 @@ function _migraine50Percent(result, q1, q2, q3, q4) {
     "very frequent completely prostrating and prolonged attacks productive of severe economic inadaptability",
   );
   result.ratingRationale =
-    "Your answers align with the 50% rating criteria: very frequent (2+ per month), completely prostrating, prolonged attacks that are productive of severe economic inadaptability (missing work/losing job opportunities).";
+    'Your answers align with the 50% rating criteria: very frequent, completely prostrating, prolonged attacks that are productive of severe economic inadaptability (missing work/losing job opportunities). The regulation does not define "very frequent" or "prolonged"; this simulator reads very frequent as more than once a month and prolonged as lasting 4 hours or more. Those readings are assumptions, not regulation text.';
   result.actionItems.push(
     "Bring sick leave records showing missed work days due to migraines.",
     "Bring a letter from your employer documenting impact on work.",
@@ -164,16 +202,16 @@ function _migraine30Percent(result, q2, q3, q4) {
 
   if (q4 !== "days" && q4 !== "many_hours") {
     result.gaps.push(
-      '• The 50% rating requires attacks to be "prolonged" (lasting many hours or days).',
+      '• The 50% rating requires "prolonged" attacks. The regulation does not define the term; this simulator reads it as lasting 4 hours or more, which is an assumption.',
     );
     result.actionItems.push(
-      "Track how long your prostrating attacks last - if they last 4+ hours, document this.",
+      "Track how long your prostrating attacks last and write it down.",
     );
   }
 
   if (q2 !== "very_frequent") {
     result.gaps.push(
-      '• The 50% rating requires "very frequent" attacks (typically interpreted as 2+ per month).',
+      '• The 50% rating requires "very frequent" attacks. The regulation does not define the term; this simulator reads it as more than once a month, which is an assumption.',
     );
     result.actionItems.push(
       "Keep a detailed headache diary showing frequency.",
@@ -215,7 +253,7 @@ function _migraine10Percent(result, q2) {
   // Analyze gap to 50%
   result.gaps.push(
     "**Gap to 50% Rating:**",
-    "• Would require very frequent attacks (2+ per month), economic inadaptability, and prolonged duration.",
+    "• Would require very frequent attacks (which this simulator reads as more than once a month), economic inadaptability, and prolonged duration (read as 4 hours or more). The regulation does not define those two terms.",
   );
 
   result.actionItems.push(
@@ -272,18 +310,62 @@ export function calculateMigraineRating(answers) {
  * - 0%: Diagnosed, but no interference with functioning and no continuous
  *   medication
  */
-function _ptsdSeverityScore(q1, q2, q3, q4) {
-  const q1Weight =
-    { near_continuous: 3, weekly: 2, occasional: 1, rarely: 0 }[q1] || 0;
-  const q2Weight =
-    { severe: 3, reduced_reliability: 2, intermittent: 1, occasional: 0.5 }[
-      q2
-    ] || 0;
-  const q3Weight = { total: 3, severe: 2, moderate: 1, mild: 0.5 }[q3] || 0;
-  const q4Weight =
-    { yes_frequent: 3, yes_occasional: 2, past_not_current: 1, no: 0 }[q4] || 0;
+// The levels of the General Rating Formula that each answer about occupational
+// (q2) and social (q3) impairment quotes. The level comes from these answers
+// alone; the symptom answers (q1, q4) can only show that those answers and the
+// symptoms disagree, which leaves the level unsettled.
+const PTSD_WORK_LEVEL = {
+  severe: 70,
+  reduced_reliability: 50,
+  intermittent: 30,
+  occasional: 10,
+  none: 0,
+};
+const PTSD_SOCIAL_LEVEL = {
+  total: 70,
+  severe: 50,
+  moderate: 30,
+  mild: 10,
+  none: 0,
+};
 
-  return q1Weight + q2Weight + q3Weight + q4Weight;
+function _ptsdImpairment(answers) {
+  const work = PTSD_WORK_LEVEL[answers.q2] ?? 0;
+  const social = PTSD_SOCIAL_LEVEL[answers.q3] ?? 0;
+  if (answers.q2 === "severe" && answers.q3 === "total")
+    return { percent: 100, medicated: false, source: "work and relationships" };
+  const percent = Math.max(work, social);
+  if (percent === 0 && answers.medication === "continuous")
+    return { percent: 10, medicated: true, source: "continuous medication" };
+  let source = "work and relationships";
+  if (work > social) source = "work";
+  else if (social > work) source = "relationships";
+  return { percent, medicated: false, source };
+}
+
+const PTSD_SOURCE_NOTE = {
+  work: "Your answer about work sets this level.",
+  relationships: "Your answer about relationships sets this level.",
+  "work and relationships":
+    "Your answers about work and relationships set this level.",
+  "continuous medication":
+    "Your answer about continuous medication sets this level.",
+};
+
+/** The level the symptom answers are listed at, and which answers they are. */
+function _ptsdSymptomFloor(answers) {
+  const found = [];
+  if (answers.q1 === "near_continuous")
+    found.push([70, "near-continuous symptoms"]);
+  if (answers.q1 === "weekly")
+    found.push([50, "symptoms, such as panic attacks, more than once a week"]);
+  if (answers.q4 === "yes_frequent" || answers.q4 === "yes_occasional")
+    found.push([70, "suicidal ideation"]);
+  const percent = Math.max(0, ...found.map(([p]) => p));
+  return {
+    percent,
+    reasons: found.filter(([p]) => p === percent).map(([, why]) => why),
+  };
 }
 
 function _addSuicidalIdeationWarning(result, q4) {
@@ -298,8 +380,9 @@ function _addSuicidalIdeationWarning(result, q4) {
   );
 }
 
-function _applyPtsd70Or100(result, q2, q3) {
-  if (q2 === "severe" && q3 === "total") {
+function _applyPtsd70Or100(result, percent, answers) {
+  const { q2, q3 } = answers;
+  if (percent === 100) {
     result.predictedRating = 100;
     claim(result, "9411", 100, "Total occupational and social impairment");
     result.ratingRationale =
@@ -417,41 +500,35 @@ function _applyPtsd0(result) {
   );
 }
 
-function _applyPtsdRatingTier(result, totalScore, answers) {
-  const { q2, q3, q4, medication } = answers;
-  if (
-    totalScore >= 9 ||
-    q2 === "severe" ||
-    q3 === "total" ||
-    q4 === "yes_frequent"
-  ) {
-    _applyPtsd70Or100(result, q2, q3);
-  } else if (
-    totalScore >= 6 ||
-    q2 === "reduced_reliability" ||
-    q3 === "severe"
-  ) {
-    _applyPtsd50(result);
-  } else if (totalScore >= 3 || q2 === "intermittent" || q3 === "moderate") {
-    _applyPtsd30(result);
-  } else if (totalScore >= 1 || q2 === "occasional" || q3 === "mild") {
-    _applyPtsd10(result, false);
-  } else if (medication === "continuous") {
-    _applyPtsd10(result, true);
-  } else {
-    _applyPtsd0(result);
-  }
+function _applyPtsdLevel(result, impairment, answers) {
+  const { percent, medicated } = impairment;
+  if (percent >= 70) _applyPtsd70Or100(result, percent, answers);
+  else if (percent === 50) _applyPtsd50(result);
+  else if (percent === 30) _applyPtsd30(result);
+  else if (percent === 10) _applyPtsd10(result, medicated);
+  else _applyPtsd0(result);
+  result.ratingRationale = `${PTSD_SOURCE_NOTE[impairment.source]} ${result.ratingRationale}`;
+}
+
+function _applyPtsdDisagreement(result, impairment, floor) {
+  result.predictedRating = null;
+  result.ratingRationale = `Your answers do not settle one level. Your symptom answers (${floor.reasons.join("; ")}) are listed at the ${floor.percent}% level of the General Rating Formula for Mental Disorders (38 CFR § 4.130), while your answers about work and relationships describe ${impairment.percent}%. VA assigns the level that best fits your overall occupational and social impairment, so the regulation's levels are listed below instead of a guess.`;
+  addLevels(result, "9411");
+  result.gaps.push(
+    "• Describe to the examiner how your symptoms affect your work and your relationships on your worst days, so your answers about impairment and about symptoms can be compared.",
+  );
 }
 
 export function calculatePTSDRating(answers) {
   const result = newResult();
 
-  const { q1, q2, q3, q4 } = answers; // frequency, work, social, suicidal thoughts
+  const impairment = _ptsdImpairment(answers);
+  const floor = _ptsdSymptomFloor(answers);
 
-  const totalScore = _ptsdSeverityScore(q1, q2, q3, q4);
-
-  _addSuicidalIdeationWarning(result, q4);
-  _applyPtsdRatingTier(result, totalScore, answers);
+  _addSuicidalIdeationWarning(result, answers.q4);
+  if (floor.percent > impairment.percent)
+    _applyPtsdDisagreement(result, impairment, floor);
+  else _applyPtsdLevel(result, impairment, answers);
 
   // General action items for all PTSD claims
   result.actionItems.push(
@@ -566,6 +643,17 @@ const EPISODE_PERCENT = {
   yes_frequent_episodes: 60,
 };
 
+// 38 CFR § 4.71a, the instruction under DC 5243 (XML line 3342).
+const IVDS_EITHER_FORMULA =
+  "Evaluate intervertebral disc syndrome (preoperatively or postoperatively) either under the General Rating Formula for Diseases and Injuries of the Spine or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation when all disabilities are combined under § 4.25.";
+const IVDS_ASSIGNMENT =
+  "Assign this diagnostic code only when there is disc herniation with compression and/or irritation of the adjacent nerve root";
+// Note 6 (XML line 3300).
+const NOTE_6 =
+  "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability.";
+
+// The regulation names the degrees of paralysis but does not define them, so
+// each answer is the simulator's own reading of one.
 const NERVE_DEGREES = {
   yes_mild: ["mild", 10],
   yes_moderate: ["moderate", 20],
@@ -652,41 +740,125 @@ const EPISODE_QUOTE = {
   60: "at least 6 weeks",
 };
 
-function _spineEpisodesWarning(result, answers, spinePercent) {
-  const episodes = EPISODE_PERCENT[answers.q2];
-  if (!episodes) return;
-  claim(result, "5243", episodes, EPISODE_QUOTE[episodes]);
-  const formula =
-    spinePercent === null
-      ? "the General Rating Formula could not be settled from your answers"
-      : `the General Rating Formula gives ${spinePercent}% on your other answers`;
-  result.warnings.push(
-    `⚠️ IMPORTANT: Incapacitating episodes are rated under DC 5243 (intervertebral disc syndrome), which is assigned only for disc herniation with compression and/or irritation of the adjacent nerve root. VA evaluates it either under the General Rating Formula or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation. Your episodes answer matches ${episodes}% under the episodes formula; ${formula}.`,
+const SPINE_CODES_NOTE =
+  "The Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243) and the General Rating Formula are two methods for the same disability.";
+
+/** The spine formula settled at one level: states it, with a line by code. */
+function _spineFormulaLine(result, part, best) {
+  if (best.percent > 0) {
+    addCodeLevel(
+      result,
+      "5237",
+      best.percent,
+      best.why.join("; or "),
+      best.why,
+    );
+  }
+  return best.percent === 0
+    ? `Your answers for your ${part} do not meet any level of the ${SPINE_NAME} (38 CFR § 4.71a). The formula applies "with or without symptoms such as pain," and its lowest level, 10%, needs one of the findings listed under the gap below. A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).`
+    : `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a): ${best.why.join("; or ")}.`;
+}
+
+function _spineUnsettled(result, part, low, high, withEpisodes) {
+  addLevels(result, "5237");
+  if (withEpisodes) addLevels(result, "5243");
+  result.gaps.push(
+    "• Ask the examiner for the measured combined range of motion (forward flexion, extension, left and right lateral flexion, and left and right rotation, added together) and rerun the simulator.",
   );
-  result.actionItems.push(
-    "Bring documentation of incapacitating episodes: sick leave records, ER visits, bed rest periods.",
-    "An incapacitating episode is a period of acute signs and symptoms that requires bed rest prescribed by a physician and treatment by a physician.",
+  return `Your answers for your ${part} do not settle one level, because your combined range of motion could place you anywhere from ${low}% to ${high}% under the ${SPINE_NAME} (38 CFR § 4.71a). The regulation's levels are listed below instead of a guess.`;
+}
+
+function _spineEpisodesNotDiagnosed(result, part, best, episodes) {
+  addLevels(result, "5237");
+  addLevels(result, "5243");
+  result.gaps.push(
+    "• Ask your doctor whether your records show disc herniation with compression and/or irritation of the adjacent nerve root. If they do, answer yes to the disc question and rerun the simulator.",
+  );
+  return `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a), but your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243). DC 5243: "${IVDS_ASSIGNMENT}." You answered no or not sure to that diagnosis, so your answers do not settle one level. The regulation's levels for both are listed below instead of a guess.`;
+}
+
+function _spineWithDiagnosis(result, part, best, worst, episodes) {
+  const low = Math.max(worst.percent, episodes);
+  const high = Math.max(best.percent, episodes);
+  if (low !== high) return _spineUnsettled(result, part, low, high, true);
+  if (
+    episodes > best.percent ||
+    (episodes === high && best.percent !== worst.percent)
+  ) {
+    addCodeLevel(
+      result,
+      "5243",
+      episodes,
+      `Incapacitating episodes totaling ${EPISODE_QUOTE[episodes]}`,
+      EPISODE_QUOTE[episodes],
+    );
+    return `Your disc diagnosis lets VA use either method, and the higher one applies. Your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243), which is higher than the ${SPINE_NAME} gives on your answers for your ${part}. ${SPINE_CODES_NOTE}`;
+  }
+  return _spineFormulaLine(result, part, best);
+}
+
+function _spineSettle(result, part, segment, answers) {
+  const best = _spineLevel(segment, answers, 20);
+  const worst = _spineLevel(segment, answers, 0);
+  const episodes = EPISODE_PERCENT[answers.q2] ?? 0;
+  if (answers.ivds === "yes" && episodes > 0)
+    return _spineWithDiagnosis(result, part, best, worst, episodes);
+  if (episodes > best.percent)
+    return _spineEpisodesNotDiagnosed(result, part, best, episodes);
+  if (best.percent !== worst.percent)
+    return _spineUnsettled(result, part, worst.percent, best.percent, false);
+  const rationale = _spineFormulaLine(result, part, best);
+  _spineGaps(result, segment, best.percent);
+  return rationale;
+}
+
+function _spineEpisodesWarning(result, answers) {
+  const episodes = EPISODE_PERCENT[answers.q2];
+  if (answers.ivds === "yes") {
+    const matched = episodes
+      ? ` Your episodes answer matches ${episodes}% under the episodes formula.`
+      : "";
+    result.warnings.push(
+      `⚠️ IMPORTANT: DC 5243 (intervertebral disc syndrome) instruction: "${IVDS_EITHER_FORMULA}"${matched}`,
+    );
+    return;
+  }
+  if (!episodes) return;
+  result.warnings.push(
+    `⚠️ IMPORTANT: Your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, but DC 5243 is assigned only when there is disc herniation with compression and/or irritation of the adjacent nerve root. You answered no or not sure to that diagnosis.`,
   );
 }
 
-function _spineNerveWarning(result, q3) {
+function _spineNerveLine(result, q3) {
   const degree = NERVE_DEGREES[q3];
   if (!degree) return;
   const [name, percent] = degree;
-  claim(
-    result,
-    "8520",
-    percent,
-    `Incomplete: ${name[0].toUpperCase()}${name.slice(1)}`,
-  );
+  const level = `Incomplete: ${name[0].toUpperCase()}${name.slice(1)}`;
+  addCodeLevel(result, "8520", percent, level, level);
   result.warnings.push(
-    `⚠️ IMPORTANT: Nerve symptoms in the leg are rated separately from the spine, under the nerve code. For the sciatic nerve (DC 8520), incomplete paralysis rated ${name} is ${percent}%. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree.`,
+    `⚠️ IMPORTANT: Nerve symptoms in the leg are rated separately from the spine, under the nerve code. For the sciatic nerve (DC 8520), incomplete paralysis rated ${name} is ${percent}%. The regulation does not define mild, moderate, moderately severe or severe; this simulator reads your answer as ${name}, which is an assumption, and the examiner and the rater decide the degree. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree.`,
   );
   result.actionItems.push(
     "Bring EMG/NCS (nerve conduction study) results if available.",
     "Describe the nerve symptoms: where the pain radiates, numbness, tingling, weakness.",
     "If you have weakness, muscle wasting or loss of reflexes, make sure the examiner tests this.",
   );
+}
+
+// Radicular groups named for the cervical roots (XML lines 12504-12651).
+const ARM_NERVE_CODES = ["8510", "8511", "8512", "8513"];
+
+function _spineArmLevels(result, q3Arm) {
+  if (q3Arm !== "yes") return false;
+  for (const code of ARM_NERVE_CODES) addLevels(result, code);
+  result.warnings.push(
+    "⚠️ IMPORTANT: Nerve symptoms that spread from the neck into the arm are rated under the upper-extremity nerve codes of 38 CFR § 4.124a, separately from the spine: the radicular groups (DC 8510 to 8513, named for the cervical nerve roots) or a single peripheral nerve. Which code applies depends on which nerve group is affected and on whether it is your major (dominant) or minor arm, and your answers do not settle either, so the radicular-group levels are listed below instead of a guess. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree.",
+  );
+  result.actionItems.push(
+    "Bring EMG/NCS (nerve conduction study) results if available.",
+    "Tell the examiner which arm is your dominant arm, and describe where the pain, numbness or weakness is: shoulder, upper arm, forearm, or hand.",
+  );
+  return true;
 }
 
 function _spineGaitCheck(result, q4) {
@@ -701,41 +873,41 @@ function _spineGaitCheck(result, q4) {
   );
 }
 
+function _spineSegmentNote(result, answers) {
+  if (
+    answers.ankylosis_lumbar === "entire_spine" ||
+    answers.ankylosis_neck === "entire_spine"
+  ) {
+    result.warnings.push(
+      `ℹ️ You answered that the entire spine is unfavorably fixed. Note 6: "${NOTE_6}" Unfavorable ankylosis of both segments is one disability, so do not run the simulator again for the other part.`,
+    );
+    return;
+  }
+  result.warnings.push(
+    `ℹ️ Note 6: "${NOTE_6}" Run the simulator once for each part that is service-connected, unless both are unfavorably fixed.`,
+  );
+}
+
 export function calculateBackPainRating(answers) {
   const result = newResult();
+  result.codeLevels = [];
   const segment = answers.segment === "neck" ? "neck" : "lumbar";
   const part =
     segment === "neck"
       ? "neck (cervical spine)"
       : "low back (thoracolumbar spine)";
 
-  const best = _spineLevel(segment, answers, 20);
-  const worst = _spineLevel(segment, answers, 0);
-
-  if (best.percent === worst.percent) {
-    result.predictedRating = best.percent;
-    for (const text of best.why) claim(result, "5237", best.percent, text);
-    result.ratingRationale =
-      best.percent === 0
-        ? `Your answers for your ${part} do not meet any level of the ${SPINE_NAME} (38 CFR § 4.71a). The formula applies "with or without symptoms such as pain," and its lowest level, 10%, needs one of the findings listed under the gap below. A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).`
-        : `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a): ${best.why.join("; or ")}.`;
-    _spineGaps(result, segment, best.percent);
-  } else {
-    result.predictedRating = null;
-    result.ratingRationale = `Your answers for your ${part} do not settle one level, because your combined range of motion could place you anywhere from ${worst.percent}% to ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a). The regulation's levels are listed below instead of a guess.`;
-    addLevels(result, "5237");
-    result.gaps.push(
-      "• Ask the examiner for the measured combined range of motion (forward flexion, extension, left and right lateral flexion, and left and right rotation, added together) and rerun the simulator.",
-    );
-  }
-
-  _spineEpisodesWarning(result, answers, result.predictedRating);
-  _spineNerveWarning(result, answers.q3);
+  const spine = _spineSettle(result, part, segment, answers);
+  _spineEpisodesWarning(result, answers);
+  let armUnsettled = false;
+  if (segment === "neck")
+    armUnsettled = _spineArmLevels(result, answers.q3_arm);
+  else _spineNerveLine(result, answers.q3);
   _spineGaitCheck(result, answers.q4);
+  _spineSegmentNote(result, answers);
 
-  result.warnings.push(
-    "ℹ️ VA rates the neck and the thoracolumbar spine as separate disabilities (Note 6). Run the simulator once for each part that is service-connected.",
-  );
+  setHeadline(result);
+  result.ratingRationale = `${spine}${codesTail(result, armUnsettled)}`;
 
   // General action items
   result.actionItems.push(
@@ -753,7 +925,8 @@ export function calculateBackPainRating(answers) {
 /**
  * Calculate Tinnitus rating based on 38 CFR § 4.87 (DC 6260, "Tinnitus,
  * recurrent": 10%). The regulation sets no frequency that makes tinnitus
- * recurrent, so "only occasionally" cannot be settled from the answers.
+ * recurrent, so "only occasionally" cannot be settled from the answers, and
+ * Note 3 keeps objective tinnitus out of this code.
  */
 export function calculateTinnitusRating(answers) {
   const result = newResult();
@@ -771,7 +944,7 @@ export function calculateTinnitusRating(answers) {
       "Recurrent tinnitus is rated at a flat 10% under 38 CFR § 4.87, Diagnostic Code 6260. It is the only level for tinnitus, and only a single evaluation is assigned whether the sound is perceived in one ear, both ears, or in the head.";
 
     result.actionItems.push(
-      "The VA does not require objective evidence of tinnitus - your report of the symptom is sufficient.",
+      "Your own description of ringing in the ears is competent evidence (Charles v. Principi, 16 Vet. App. 370 (2002)).",
       "Describe how tinnitus affects you: sleep problems, concentration difficulties, need for white noise.",
       "If you also have hearing loss, that is rated separately under DC 6100 (hearing impairment). A separate tinnitus evaluation may be combined with it, except when the tinnitus supports the hearing evaluation.",
     );
@@ -779,6 +952,14 @@ export function calculateTinnitusRating(answers) {
     result.warnings.push(
       "ℹ️ NOTE: Tinnitus has only one rating level (10%). You cannot get a higher rating for more severe tinnitus.",
       "ℹ️ However, if tinnitus is caused by or causes mental health issues (anxiety, depression, sleep disorders), those can be claimed separately.",
+    );
+  } else if (q1 === "objective") {
+    result.predictedRating = null;
+    result.ratingRationale =
+      'DC 6260 does not rate objective tinnitus. Note 3 says: "Do not evaluate objective tinnitus (in which the sound is audible to other people and has a definable cause that may or may not be pathologic) under this diagnostic code, but evaluate it as part of any underlying condition causing it." The only level DC 6260 lists is shown below for comparison.';
+    addLevels(result, "6260");
+    result.actionItems.push(
+      "Ask the examiner or your doctor what is causing the sound, and have the cause written in your records.",
     );
   } else if (q1 === "occasional") {
     result.predictedRating = null;
@@ -800,11 +981,12 @@ export function calculateTinnitusRating(answers) {
 }
 
 /**
- * Calculate Knee rating based on 38 CFR § 4.71a. Flexion (DC 5260) and
- * extension (DC 5261) are read from the rating data; instability is DC 5257 and
- * locking with pain and effusion is DC 5258. The rating returned is the higher
- * of flexion and extension. The instability and locking levels are stated
- * beside it and are not added to it.
+ * Calculate Knee rating based on 38 CFR § 4.71a. Each code the answers reach is
+ * its own line: flexion (DC 5260) and extension (DC 5261), which VAOPGCPREC
+ * 9-2004 allows to be rated separately for the same joint, instability
+ * (DC 5257) and locking with pain and effusion (DC 5258). Degree limits are
+ * read from the rating data at run time. The calculator does not choose between
+ * the lines or add them: how separate ratings combine is the rater's decision.
  */
 const FLEXION_LIMIT = {
   "15_or_less": 15,
@@ -821,6 +1003,13 @@ const EXTENSION_LIMIT = {
   under_10: 5,
 };
 
+const PRECEDENT_9_2004 =
+  "VAOPGCPREC 9-2004 (69 Fed. Reg., Oct. 6, 2004, https://www.govinfo.gov/content/pkg/FR-2004-10-06/html/04-22436.htm)";
+
+// 38 CFR § 4.59 (XML line 1305), as written.
+const PAINFUL_MOTION_QUOTE =
+  "The intent of the schedule is to recognize painful motion with joint or periarticular pathology as productive of disability. It is the intention to recognize actually painful, unstable, or malaligned joints, due to healed injury, as entitled to at least the minimum compensable rating for the joint.";
+
 function _kneeMotion(code, limits, answer, word) {
   const degrees = limits[answer];
   const percent = degrees === undefined ? 0 : percentAtDegrees(code, degrees);
@@ -832,14 +1021,15 @@ function _kneeMotion(code, limits, answer, word) {
 
 function _kneeMotionLines(result, motion) {
   const { percent, next, word, code, degrees } = motion;
-  if (degrees !== undefined)
-    claim(
+  const name = `${word[0].toUpperCase()}${word.slice(1)}`;
+  if (degrees !== undefined && percent > 0)
+    addCodeLevel(
       result,
       code,
       percent,
-      `${word[0].toUpperCase()}${word.slice(1)} limited to ${degrees}°`,
+      `${name} limited to ${degrees} degrees`,
+      `${name} limited to ${degrees}°`,
     );
-  result.ratingRationale += ` ${word[0].toUpperCase()}${word.slice(1)} (DC ${code}): ${percent}%.`;
   if (!next) return;
   result.gaps.push(
     `**Gap to ${next.percent}% Rating (${word}, DC ${code}):**`,
@@ -914,23 +1104,36 @@ function _kneeInstability(q2, cause) {
 }
 
 function _kneeInstabilityLines(result, instability) {
-  if (!instability) return;
+  if (!instability) return false;
   if (instability.percent === null) {
     result.warnings.push(
       "⚠️ IMPORTANT: Instability (DC 5257): your answers do not settle one level, so none is guessed. DC 5257 lists 10%, 20% and 30%, by the type of injury and by the brace or assistive device a provider prescribes. The regulation's levels are listed below.",
     );
     addLevels(result, "5257");
-    return;
+    return true;
   }
-  claim(result, "5257", instability.percent, instability.quote);
-  result.warnings.push(
-    `⚠️ IMPORTANT: Instability (DC 5257) is rated under its own code, not under DC 5260. Your answers match ${instability.percent}%: ${instability.why}. This is stated beside the motion rating, not added to it; VA rates separate disabilities separately and combines them (38 CFR § 4.25), but avoids rating the same disability under different codes (§ 4.14).`,
+  addCodeLevel(
+    result,
+    "5257",
+    instability.percent,
+    instability.why,
+    instability.quote,
   );
+  result.warnings.push(
+    `⚠️ IMPORTANT: Instability (DC 5257) is rated under its own code, not under DC 5260. Your answers match ${instability.percent}%: ${instability.why}. VA combines separate ratings under 38 CFR § 4.25 and avoids evaluating the same disability under different diagnoses (§ 4.14); whether instability can be rated beside a limitation-of-motion rating is for the rater.`,
+  );
+  return false;
 }
 
 function _kneeLockingLines(result, q3) {
   if (q3 === "frequent_locking_pain_effusion") {
-    claim(result, "5258", 20, "pain, and effusion into the joint");
+    addCodeLevel(
+      result,
+      "5258",
+      20,
+      "Frequent episodes of locking, pain, and effusion into the joint",
+      "pain, and effusion into the joint",
+    );
     result.warnings.push(
       "⚠️ IMPORTANT: DC 5258 (dislocated semilunar cartilage) is 20% for frequent episodes of locking, pain, and effusion into the joint. Whether it can be rated beside a limitation-of-motion rating is for the rater; 38 CFR § 4.14 avoids rating the same disability under different codes.",
     );
@@ -944,8 +1147,35 @@ function _kneeLockingLines(result, q3) {
   }
 }
 
+function _kneeRationale(result, otherUnsettled) {
+  const codes = (result.codeLevels ?? []).map((line) => line.diagnosticCode);
+  let rationale;
+  if (codes.length === 0 && !otherUnsettled)
+    rationale =
+      "None of your knee answers reaches a level above 0% under DC 5260 (flexion), DC 5261 (extension), DC 5257 (instability) or DC 5258 (locking). A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).";
+  else if (codes.length === 1 && !otherUnsettled)
+    rationale = `Your answers reach ${result.codeLevels[0].percent}% under DC ${codes[0]}, and under no other knee code.`;
+  else
+    rationale =
+      "Your answers for your knee are listed by diagnostic code below.";
+  if (codes.includes("5260") && codes.includes("5261"))
+    rationale += ` Flexion (DC 5260) and extension (DC 5261) may be rated separately for the same knee (${PRECEDENT_9_2004}).`;
+  return `${rationale}${codesTail(result, otherUnsettled)}`;
+}
+
+function _kneePainfulMotionNote(result, flexion) {
+  if (flexion.degrees === undefined || flexion.percent !== 0) return;
+  result.warnings.push(
+    `ℹ️ Painful motion: 38 CFR § 4.59 says "${PAINFUL_MOTION_QUOTE}" Under Burton v. Shinseki, 25 Vet. App. 1, 5 (2011), § 4.59 is not limited to arthritis, so painful motion of a joint may support the minimum compensable rating for it (Southall-Norman v. McDonald, 28 Vet. App. 346 (2016), applies it to musculoskeletal disabilities whether or not the code is based on range of motion). Whether it applies to your knee is for the rater. This simulator keeps your DC 5260 result at the literal level for ${flexion.degrees} degrees and does not raise it.`,
+  );
+  result.actionItems.push(
+    "Tell the examiner exactly where in the bend your knee starts to hurt, and ask that the point where pain begins be written in the report.",
+  );
+}
+
 export function calculateKneePainRating(answers) {
   const result = newResult();
+  result.codeLevels = [];
 
   const flexion = _kneeMotion("5260", FLEXION_LIMIT, answers.q1, "flexion");
   const extension = _kneeMotion(
@@ -955,15 +1185,17 @@ export function calculateKneePainRating(answers) {
     "extension",
   );
 
-  result.predictedRating = Math.max(flexion.percent, extension.percent);
-  result.ratingRationale = `Your answers reach ${result.predictedRating}% for knee motion under 38 CFR § 4.71a, the higher of flexion and extension.`;
   _kneeMotionLines(result, flexion);
   _kneeMotionLines(result, extension);
-  result.ratingRationale +=
-    " DC 5260 and DC 5261 are separate codes. This simulator shows the higher and does not add them; how VA combines them is the rater's decision (38 CFR §§ 4.14, 4.25).";
-
-  _kneeInstabilityLines(result, _kneeInstability(answers.q2, answers.q_cause));
+  const unsettled = _kneeInstabilityLines(
+    result,
+    _kneeInstability(answers.q2, answers.q_cause),
+  );
   _kneeLockingLines(result, answers.q3);
+  _kneePainfulMotionNote(result, flexion);
+
+  setHeadline(result);
+  result.ratingRationale = _kneeRationale(result, unsettled);
 
   // General action items
   result.actionItems.push(

@@ -68,7 +68,7 @@ function _pdfAddWrappedText(
   return lines.length;
 }
 
-function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode) {
+function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCodes) {
   doc.setFillColor(45, 80, 22); // VA Green
   doc.rect(0, 0, layout.pageWidth, 45, "F");
   doc.setTextColor(255, 255, 255);
@@ -81,7 +81,11 @@ function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode) {
   doc.text(conditionName || "Disability Condition", layout.margin, 30);
 
   doc.setFontSize(10);
-  const dcText = diagnosticCode ? `Diagnostic Code: ${diagnosticCode}` : "";
+  const label =
+    diagnosticCodes.length > 1 ? "Diagnostic Codes" : "Diagnostic Code";
+  const dcText = diagnosticCodes.length
+    ? `${label}: ${diagnosticCodes.join(", ")}`
+    : "";
   const dateText = `Report Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`;
   doc.text(`${dcText}${dcText ? "  |  " : ""}${dateText}`, layout.margin, 40);
 
@@ -122,21 +126,44 @@ function pdfAddPredictedRatingBox(
       layout.margin + layout.contentWidth - 35,
       pos.y + 20,
     );
+  } else {
+    doc.setFontSize(12);
+    doc.text(
+      "No single level - see below",
+      layout.margin + layout.contentWidth - 70,
+      pos.y + 20,
+    );
   }
-
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  const rationaleLines = doc.splitTextToSize(
-    ratingRationale || "",
-    layout.contentWidth - 60,
-  );
-  rationaleLines.slice(0, 2).forEach((line, i) => {
-    doc.text(line, layout.margin, pos.y + 15 + i * 5);
-  });
 
   doc.setTextColor(0, 0, 0);
   pos.y += 45;
+  _pdfAddWrappedText(doc, layout, pos, ratingRationale || "", 10, "normal");
+  pos.y += 8;
+}
+
+function pdfAddCodeLevelsSection(doc, layout, pos, codeLevels) {
+  if (!codeLevels || codeLevels.length === 0) return;
+
+  pdfAddSectionHeader(
+    doc,
+    layout,
+    pos,
+    "LEVELS BY DIAGNOSTIC CODE",
+    [30, 64, 175],
+  );
+  codeLevels.forEach(({ diagnosticCode, name, percent, text }) => {
+    pdfCheckPageBreak(doc, layout, pos, 20);
+    _pdfAddWrappedText(
+      doc,
+      layout,
+      pos,
+      `${percent}%  DC ${diagnosticCode} - ${name}`,
+      10,
+      "bold",
+    );
+    _pdfAddWrappedText(doc, layout, pos, text, 10, "normal", 5);
+    pos.y += 3;
+  });
 }
 
 function pdfAddLevelsSection(doc, layout, pos, levels) {
@@ -396,6 +423,22 @@ function pdfSaveFile(doc, conditionName) {
   doc.save(fileName);
 }
 
+/**
+ * Why the result cannot go to the Tactical Calculator, or null when it can. A
+ * result is sent only when exactly one diagnostic code produced a level, so the
+ * calculator never gets a level under a code that did not give it.
+ */
+export function handOffBlockedReason(result) {
+  const { predictedRating, codeLevels } = result;
+  if (predictedRating === null && codeLevels?.length > 1)
+    return "Not sent to the Tactical Calculator: your answers reach levels under more than one diagnostic code, and this simulator does not choose between them.";
+  if (predictedRating === null)
+    return "Not sent to the Tactical Calculator: your answers do not settle one level.";
+  if (codeLevels && codeLevels.length !== 1)
+    return "Not sent to the Tactical Calculator: none of your answers reached a level under any diagnostic code.";
+  return null;
+}
+
 // Color scheme based on rating level
 function getRatingColor(rating) {
   if (rating === 0) return "text-gray-600 bg-gray-100";
@@ -458,6 +501,34 @@ const PredictedRatingCard = ({
     </div>
   </div>
 );
+
+const CodeLevelsSection = ({ codeLevels }) => {
+  if (!codeLevels || codeLevels.length === 0) return null;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md border-2 border-amber-200 p-6">
+      <h3 className="text-xl font-bold text-gray-900 mb-4">
+        Levels by diagnostic code
+      </h3>
+      <ul className="space-y-3">
+        {codeLevels.map(({ diagnosticCode, name, percent, text }) => (
+          <li key={diagnosticCode} className="flex items-start gap-3">
+            <span
+              className={`shrink-0 font-bold px-3 py-1 rounded-lg ${getRatingColor(percent)}`}
+            >
+              {`${percent}%`}
+            </span>
+            <span className="text-gray-700 min-w-0 break-words">
+              <strong>{`DC ${diagnosticCode} - ${name}`}</strong>
+              <br />
+              {text}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const RegulationLevelsSection = ({ levels }) => {
   if (!levels || levels.length === 0) return null;
@@ -608,6 +679,7 @@ const EducationalNote = () => (
 const ActionButtons = ({
   feedbackContentRef,
   onSendToCalculator,
+  blockedReason,
   onRestart,
   downloadPDF,
   onClose,
@@ -618,7 +690,12 @@ const ActionButtons = ({
       filename="cap-simulator-results"
       variant="button"
     />
-    {onSendToCalculator && (
+    {blockedReason && (
+      <p className="w-full text-center text-sm text-gray-600">
+        {blockedReason}
+      </p>
+    )}
+    {onSendToCalculator && !blockedReason && (
       <button
         onClick={onSendToCalculator}
         className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-md flex items-center gap-2"
@@ -692,7 +769,9 @@ const SimulatorFeedback = ({
     actionItems,
     warnings,
     levels,
+    codeLevels,
   } = result;
+  const blockedReason = handOffBlockedReason(result);
 
   // Generate PDF download
   const downloadPDF = () => {
@@ -700,7 +779,10 @@ const SimulatorFeedback = ({
     const layout = buildPdfLayout(doc);
     const pos = { y: 20 };
 
-    pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode);
+    const codes = codeLevels?.length
+      ? codeLevels.map((line) => line.diagnosticCode)
+      : [diagnosticCode].filter(Boolean);
+    pdfAddTitleHeader(doc, layout, pos, conditionName, codes);
     pdfAddPredictedRatingBox(
       doc,
       layout,
@@ -708,6 +790,7 @@ const SimulatorFeedback = ({
       predictedRating,
       ratingRationale,
     );
+    pdfAddCodeLevelsSection(doc, layout, pos, codeLevels);
     pdfAddLevelsSection(doc, layout, pos, levels);
     pdfAddResponsesSection(doc, layout, pos, questions, answers);
     pdfAddWarningsSection(doc, layout, pos, warnings);
@@ -728,6 +811,7 @@ const SimulatorFeedback = ({
         ratingRationale={ratingRationale}
         ratingColor={ratingColor}
       />
+      <CodeLevelsSection codeLevels={codeLevels} />
       <RegulationLevelsSection levels={levels} />
       <WarningsSection warnings={warnings} />
       <GapAnalysisSection gaps={gaps} />
@@ -735,9 +819,8 @@ const SimulatorFeedback = ({
       <EducationalNote />
       <ActionButtons
         feedbackContentRef={feedbackContentRef}
-        onSendToCalculator={
-          predictedRating === null ? null : onSendToCalculator
-        }
+        onSendToCalculator={onSendToCalculator}
+        blockedReason={blockedReason}
         onRestart={onRestart}
         downloadPDF={downloadPDF}
         onClose={onClose}
