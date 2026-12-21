@@ -373,6 +373,7 @@ jobs:
           tests/e2e/ask-the-regs.spec.ts
           tests/e2e/boot-migration.spec.ts
           tests/e2e/cfile-canonical-dataflow.spec.ts
+          tests/e2e/crisis-every-text-box.spec.ts
           tests/e2e/crisis-notice-every-tool.spec.ts
           tests/e2e/dialog-stacking.spec.ts
           tests/e2e/duty-station-map.spec.ts
