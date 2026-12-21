@@ -66,7 +66,17 @@ describe("searching for cancer of a body site", () => {
 
   it("still lists the oral tumor code after the digestive code for salivary gland cancer", () => {
     const found = searchDisabilityData("salivary gland cancer", disabilityData);
-    expect(found.map((d) => d.diagnosticCode)).toContain("9918");
+    expect(found.map((d) => d.diagnosticCode).slice(0, 2)).toEqual([
+      "7343",
+      "9918",
+    ]);
+  });
+
+  it("does not list the oral tumor code for the bare word gland", () => {
+    const found = searchDisabilityData("gland", disabilityData);
+    expect(found.slice(0, 3).map((d) => d.diagnosticCode)).not.toContain(
+      "9918",
+    );
   });
 
   it.each([["intestine cancer"], ["intestinal cancer"]])(
@@ -131,6 +141,7 @@ describe("terms that already worked keep their first hit", () => {
     ["neoplasm", "7914"],
     ["bladder cancer", "7528"],
     ["pituitary", "7916"],
+    ["salivary", "7724"],
   ])("%s -> %s", (term, code) => {
     const found = searchDisabilityData(term, disabilityData);
     expect(found[0]?.diagnosticCode).toBe(code);

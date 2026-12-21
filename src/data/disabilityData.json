@@ -24662,6 +24662,7 @@
         "NHAST",
         "neoplasm, hard and soft tissue, malignant"
       ],
+      "exactAliases": ["salivary gland cancer"],
       "searchTerms": [
         "dental oral mouth",
         "hard",
@@ -24670,8 +24671,7 @@
         "malignant",
         "tissue",
         "9918",
-        "neoplasm",
-        "salivary gland cancer"
+        "neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.150",
