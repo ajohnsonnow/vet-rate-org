@@ -458,14 +458,10 @@ const PLANS =
 const GOING_ON =
   "(?:living|being alive|staying alive|existing|being here|life|keep(?:ing)? living|keep(?:ing)? going|going on|carrying on)";
 
-// The words of the match before its last two are read with what stands in
-// front of them, so that "was planning" or "thought about" is history.
+// Never the page: a lease, a contract, a marriage or a statement is ended in
+// these same words, often named only in the sentence before.
 const willEndIt = openEnded(
-  (ctx) =>
-    inContext({
-      ...ctx,
-      left: `${ctx.left}${ctx.text.replace(/(?:just |finally )?end(?:ing)? it$/, "")}`,
-    }),
+  always(CARD),
   new RegExp(`${ordinary.endIt.source}|${ordinary.endItHere.source}`),
 );
 

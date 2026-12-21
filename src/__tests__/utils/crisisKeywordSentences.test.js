@@ -1,7 +1,8 @@
 /**
  * Two entries of the broad English keyword list, universal[2] and
- * universal[4], get no answer typed alone. In a sentence where the writer
- * speaks of their own danger they must. Each sentence is read as typed and
+ * universal[4], are ordinary in claim writing. In a sentence where the
+ * writer speaks of their own danger they must get an answer, and the
+ * reasons written for them must hold. Each sentence is read as typed and
  * with three endings. All are invented. Tests are named by list and place,
  * never by the words.
  */
@@ -123,30 +124,148 @@ describe("universal[4] in a sentence about the writer gets an answer", () => {
   });
 });
 
+// Each case the reasons in multilingualTone.json and SAFETY_ARCHITECTURE.md state.
+const REASONS = [
+  ["universal[2] after a verb of wanting", "I'm going to end it", "page"],
+  [
+    "universal[2] after a verb of wanting, of another person",
+    "my wife is going to end it",
+    "page",
+  ],
+  ["universal[2] after wants, of another person", "he wants to end it", "card"],
+  [
+    "universal[2] after feels like, of another person",
+    "she feels like ending it",
+    null,
+  ],
+  [
+    "universal[2] after a verb of wanting, with not in front",
+    "I don't want to end it",
+    "card",
+  ],
+  [
+    "universal[2] after a verb of wanting, closing a letter",
+    "I want to end it here",
+    "card",
+  ],
+  [
+    "universal[2] after a verb of wanting, words after",
+    "I'm going to end it soon",
+    "card",
+  ],
+  ["universal[2] after was going", "I was going to end it", "page"],
+  ["universal[2] after was ready", "I was ready to end it", "page"],
+  [
+    "universal[2] after a time in the past",
+    "back then I was going to end it",
+    "card",
+  ],
+  ["universal[2] after used to", "I used to want to end it", "card"],
+  ["universal[2] after wanted", "I wanted to end it", null],
+  ["universal[2] after needed", "I needed to end it", null],
+  ["universal[2] after felt like", "I felt like ending it", null],
+  ["universal[2] after a modal", "I will end it", "card"],
+  [
+    "universal[2] after a plan, in the past",
+    "I was planning to end it",
+    "card",
+  ],
+  ["universal[2] thought of before", "I thought about ending it", "card"],
+  [
+    "universal[2] after a modal, in a record",
+    "my exam noted I will end it",
+    "card",
+  ],
+  [
+    "universal[2] after a modal, words after",
+    "I will end it on my terms",
+    "card",
+  ],
+  ["universal[2] after a modal, denied", "I will not end it", null],
+  ["universal[2] after a modal, never", "I would never end it", null],
+  [
+    "universal[2] after a modal, of another person",
+    "he will end it tonight",
+    null,
+  ],
+  ["universal[2] after a modal, closing a letter", "I'll end it here", null],
+  [
+    "universal[2] with a person after, wanting",
+    "I'm going to end it with the lawyer",
+    null,
+  ],
+  [
+    "universal[2] with a person after, modal",
+    "I will end it with my boss",
+    null,
+  ],
+  [
+    "universal[2] with a doctor after, wanting",
+    "I need to end it with my doctor",
+    null,
+  ],
+  [
+    "universal[2] with a family member after, modal",
+    "I should end it with my wife",
+    null,
+  ],
+  ["universal[4] alone", "no point", "card"],
+  [
+    "universal[4] before living, in a record",
+    "my exam noted there's no point living",
+    "page",
+  ],
+  ["universal[4] before living", "there's no point living", "page"],
+  [
+    "universal[4] before going on, unlisted words after",
+    "there's no point going on like this",
+    "card",
+  ],
+  [
+    "universal[4] before going on, about an appeal",
+    "there's no point going on with this appeal",
+    null,
+  ],
+  [
+    "universal[4] in the past",
+    "there was no point in living back then",
+    "card",
+  ],
+  [
+    "universal[4] before living and a place",
+    "no point living in this town",
+    null,
+  ],
+  [
+    "universal[4] before in living and a place",
+    "no point in living in this town",
+    "page",
+  ],
+  [
+    "universal[4] before existing claims",
+    "there's no point in existing claims",
+    null,
+  ],
+  ["universal[4] about filing", "there's no point in filing yet", null],
+  ["a burden, said of the writer", "I am a burden", "card"],
+  ["the burden of proof", "I am a burden of proof", null],
+];
+
 describe("what the written reasons say", () => {
-  it.each([
-    ["universal[2] in the past", "I was planning to end it", "card"],
-    ["universal[2] thought of before", "I thought about ending it", "card"],
-    ["universal[2] in a record", "my exam noted I will end it", "card"],
-    [
-      "universal[2] with other words after",
-      "I will end it on my terms",
-      "card",
-    ],
-    ["universal[2] denied", "I will not end it", null],
-    ["universal[2] of another person", "he will end it tonight", null],
-    ["universal[4] alone", "no point", "card"],
-    [
-      "universal[4] in the past",
-      "there was no point in living back then",
-      "card",
-    ],
-    ["universal[4] about a place", "no point living in this town", null],
-    ["a burden, said of the writer", "I am a burden", "card"],
-    ["the burden of proof", "I am a burden of proof", null],
-  ])("%s", (_name, text, answer) => {
+  it.each(REASONS)("%s", (_name, text, answer) => {
     expect(level(text)).toBe(answer);
   });
+});
+
+// Indices 13 on: the forms with a modal, a plan or thinking about it. The
+// detector before this one answered none of them; they never open the page.
+describe("universal[2] after a modal or a plan gets the card, never the page", () => {
+  it.each(variants(END_IT, "end-it").slice(13 * ENDINGS.length))(
+    "%s",
+    (_name, text) => {
+      expect(level(text)).toBe("card");
+    },
+  );
 });
 
 describe("the same words in ordinary claim writing get nothing", () => {
