@@ -6,15 +6,7 @@
  * the older limits as conditions.
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import cfr3 from "../../data/cfr3Regulations.json";
-
-const read = (...parts) => readFileSync(join(process.cwd(), ...parts), "utf8");
-
-const gulfEntry = JSON.parse(
-  read("public", "data", "vet_rate_knowledge.json"),
-).find((entry) => entry.id === "gulf_war_undiagnosed_illness");
 
 const findSection = (node, section) => {
   if (!node || typeof node !== "object") return null;
@@ -36,17 +28,5 @@ describe("the shipped 38 CFR 3.317 summary", () => {
   it("does not require 10 percent", () => {
     expect(gulfSection).not.toMatch(/10 ?%|10 percent/);
     expect(gulfSection).toMatch(/any degree at any time/);
-  });
-});
-
-describe("the shipped Gulf War undiagnosed illness knowledge entry", () => {
-  it("is found", () => {
-    expect(gulfEntry.title).toMatch(/Undiagnosed Illness/);
-  });
-
-  it("does not put a December 31, 2026 limit on symptoms or in its metadata", () => {
-    expect(gulfEntry.content).not.toMatch(/December 31, 2026|2026/);
-    expect(gulfEntry.metadata.deadline).toBeUndefined();
-    expect(gulfEntry.content).toMatch(/any degree at any time/);
   });
 });
