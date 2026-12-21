@@ -1722,10 +1722,12 @@ export const stripIdentifiersFromFormationResult = (result) => {
 // could not read. It is VA's own authoritative list, so it is written by the
 // ingest-side upsert without a review (see formationTours.js for the tours a
 // veteran is asked about). Returns how many tours saved before it were given
-// different dates.
+// different dates (moved) and how many it added (added).
 export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
   const periods = result.extractedData?.servicePeriods;
-  if (result.extractedData?.ratingSource !== "code_sheet") return 0;
+  if (result.extractedData?.ratingSource !== "code_sheet") {
+    return { moved: 0, added: 0 };
+  }
   const datesOf = (p) => `${p.serviceStartDate}|${p.serviceEndDate}`;
   const before = new Map(savedTourSnapshot().map((p) => [p.id, datesOf(p)]));
   for (const p of periods || []) {
@@ -1748,16 +1750,23 @@ export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
       { sourceDocument: file.name, confidence: 100, authoritativeDates: true },
     );
   }
-  return savedTourSnapshot().filter(
-    (p) => before.has(p.id) && before.get(p.id) !== datesOf(p),
-  ).length;
+  const after = savedTourSnapshot();
+  return {
+    moved: after.filter(
+      (p) => before.has(p.id) && before.get(p.id) !== datesOf(p),
+    ).length,
+    added: after.filter((p) => !before.has(p.id)).length,
+  };
 };
 
-const codeSheetNotice = (changed) => {
-  if (changed === 0) return null;
-  const tours = changed === 1 ? "tour" : "tours";
-  return `VA's code sheet updated ${changed} saved ${tours}: it settled the dates VA has on record.`;
-};
+const toursWord = (count) => (count === 1 ? "tour" : "tours");
+
+const codeSheetNotices = ({ moved, added }) => [
+  moved > 0
+    ? `VA's code sheet updated ${moved} saved ${toursWord(moved)}: it settled the dates VA has on record.`
+    : null,
+  added > 0 ? `VA's code sheet added ${added} ${toursWord(added)}.` : null,
+];
 
 // The service periods (tours) a document holds are written only when the
 // caller says the veteran has been shown them (writeServicePeriods, with
@@ -1791,12 +1800,12 @@ export const persistFormationDocument = async (
   saveAwardsToProfile(file, result);
   saveDeploymentsToProfile(file, result);
   saveRatingDecisionToProfile(file, result);
-  const codeSheetChanged = writeCodeSheetPeriods
+  const codeSheet = writeCodeSheetPeriods
     ? saveCodeSheetServicePeriodsToProfile(file, result)
-    : 0;
+    : { moved: 0, added: 0 };
   const notices = [
     ...(tours?.notices ?? []),
-    codeSheetNotice(codeSheetChanged),
+    ...codeSheetNotices(codeSheet),
   ].filter(Boolean);
   await run("timeline entry", () =>
     appendMusterCallTimelineEntry(file, result),

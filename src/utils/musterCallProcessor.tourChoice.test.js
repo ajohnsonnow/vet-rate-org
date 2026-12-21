@@ -293,7 +293,19 @@ describe("the VA code sheet and the dates of saved tours", () => {
     ]);
   });
 
-  it("says nothing when the code sheet only adds a tour or leaves the saved ones as they are", async () => {
+  it("says it added a tour when no saved tour matches", async () => {
+    const done = await persistFormationDocument(
+      CODE_SHEET_FILE,
+      codeSheetResult(),
+    );
+
+    expect(getServicePeriods()).toHaveLength(1);
+    expect(done.notices).toEqual(["VA's code sheet added 1 tour."]);
+  });
+
+  it("says nothing when the code sheet leaves the saved tours as they are", async () => {
+    await persistFormationDocument(CODE_SHEET_FILE, codeSheetResult());
+
     const done = await persistFormationDocument(
       CODE_SHEET_FILE,
       codeSheetResult(),

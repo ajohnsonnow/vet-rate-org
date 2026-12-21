@@ -249,6 +249,12 @@ describe("a VA code sheet confirmed in the DD-214 Analyzer", () => {
     expect(getServiceHistory().servicePeriods).toHaveLength(1);
   });
 
+  it("hands back that it added a tour, so a failed import does not say nothing changed", async () => {
+    const done = await _persistDeferredFormationResults([codeSheetItem()]);
+
+    expect(done.notices).toEqual(["VA's code sheet added 1 tour."]);
+  });
+
   it("hands back what it did to saved tours, for the confirmation message", async () => {
     addImportedServicePeriod(
       {
