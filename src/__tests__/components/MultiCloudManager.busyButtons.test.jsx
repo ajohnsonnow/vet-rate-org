@@ -1,0 +1,122 @@
+/**
+ * While a cloud request is running, the backup list's Refresh, Restore and
+ * Delete buttons stay in the keyboard's reach (aria-disabled, not disabled,
+ * which would drop focus to the page) and do nothing when pressed.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { ThemeProvider } from "../../contexts/ThemeContext";
+import { createFakeCloud } from "../helpers/fakeCloud";
+import { createFakeIndexedDB } from "../helpers/fakeIndexedDB";
+
+vi.mock("idb-keyval", () => import("../helpers/fakeKeyval"));
+
+let cloud;
+let confirmSpy;
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv("VITE_GOOGLE_DRIVE_CLIENT_ID", "fake-client");
+  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  localStorage.clear();
+  sessionStorage.clear();
+  window.matchMedia = () => ({
+    matches: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  window.indexedDB = createFakeIndexedDB().indexedDB;
+  cloud = createFakeCloud();
+  cloud.files.set("file_a", { name: "backup-a.json", text: "{}" });
+  window.gapi = cloud.gapi;
+  window.google = cloud.google;
+  vi.stubGlobal("fetch", cloud.fetch);
+  confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  localStorage.clear();
+  sessionStorage.clear();
+  delete window.indexedDB;
+  delete window.matchMedia;
+  delete window.gapi;
+  delete window.google;
+});
+
+async function openBackupsTabWithOneBackup() {
+  const { default: Screen } =
+    await import("../../components/MultiCloudManager.jsx");
+  render(
+    <ThemeProvider>
+      <Screen onClose={() => {}} />
+    </ThemeProvider>,
+  );
+  fireEvent.click(screen.getAllByRole("button", { name: /^connect/i })[0]);
+  await screen.findByText(/connected!|found 1 backup/i);
+  fireEvent.click(screen.getByRole("button", { name: /backups/i }));
+  await screen.findByText("backup-a.json");
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /refresh/i })).toBeEnabled(),
+  );
+}
+
+// Make the next list request hang so the screen stays busy.
+function holdNextListRequest() {
+  const { list } = cloud.gapi.client.drive.files;
+  const listSpy = vi.fn();
+  cloud.gapi.client.drive.files.list = (...args) => {
+    listSpy();
+    return new Promise(() => {}).then(() => list(...args));
+  };
+  return listSpy;
+}
+
+describe("MultiCloudManager backup list while busy", () => {
+  it("keeps Refresh focusable and ignores a second press", async () => {
+    await openBackupsTabWithOneBackup();
+    const listSpy = holdNextListRequest();
+    const refresh = screen.getByRole("button", { name: /refresh/i });
+    fireEvent.click(refresh);
+    await waitFor(() =>
+      expect(refresh).toHaveAttribute("aria-disabled", "true"),
+    );
+    expect(refresh).not.toBeDisabled();
+    expect(listSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(refresh);
+    expect(listSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps Delete and Restore focusable and ignores a press", async () => {
+    await openBackupsTabWithOneBackup();
+    holdNextListRequest();
+    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    const del = screen.getByRole("button", { name: "Delete" });
+    const restore = screen.getByRole("button", { name: "Restore" });
+    await waitFor(() => expect(del).toHaveAttribute("aria-disabled", "true"));
+    expect(del).not.toBeDisabled();
+    expect(restore).toHaveAttribute("aria-disabled", "true");
+    expect(restore).not.toBeDisabled();
+
+    fireEvent.click(del);
+    fireEvent.click(restore);
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(cloud.deletes).toEqual([]);
+    expect(
+      screen.queryByPlaceholderText(/enter backup passphrase/i),
+    ).toBeNull();
+  });
+
+  it("deletes normally when idle", async () => {
+    await openBackupsTabWithOneBackup();
+    const del = screen.getByRole("button", { name: "Delete" });
+    expect(del).not.toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(del);
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(cloud.files.size).toBe(0));
+  });
+});

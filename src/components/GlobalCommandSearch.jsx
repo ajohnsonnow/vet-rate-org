@@ -510,7 +510,7 @@ function _handleCommandSearchKeyDown(e, ctx) {
       break;
     case "Enter":
       e.preventDefault();
-      onSelect(selectedIndex);
+      if (totalResults > 0) onSelect(selectedIndex);
       break;
     // Escape is handled by useFocusTrap (onEscape) so it also closes the
     // palette when focus has moved off the input to a result row.
