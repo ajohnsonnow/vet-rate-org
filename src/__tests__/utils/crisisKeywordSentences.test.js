@@ -211,9 +211,69 @@ const REASONS = [
   ],
   ["universal[4] alone", "no point", "card"],
   [
-    "universal[4] before living, in a record",
+    "universal[4] before living, after a record framing the rules miss",
     "my exam noted there's no point living",
     "page",
+  ],
+  [
+    "universal[4] before going on, after a record framing the rules miss",
+    "the doctor noted there is no point in going on",
+    "page",
+  ],
+  [
+    "universal[4] before in living, in a record the rules know",
+    "my exam noted no point in living",
+    "card",
+  ],
+  [
+    "universal[4] before in living, in a report the rules know",
+    "per the report I see no point in living",
+    "card",
+  ],
+  [
+    "universal[4] before living, in a record the rules know",
+    "my exam noted no point living",
+    "card",
+  ],
+  [
+    "universal[4] before in going on, in a record the rules know",
+    "my exam noted no point in going on",
+    "card",
+  ],
+  [
+    "universal[4] before in living, a manner after",
+    "there's no point in living like this",
+    "page",
+  ],
+  [
+    "universal[4] before in living, a place after",
+    "no point in living near the base",
+    "page",
+  ],
+  [
+    "universal[4] before to life, a person after",
+    "no point to life without my wife",
+    "page",
+  ],
+  [
+    "universal[4] before of being alive, a pain after",
+    "there's no point of being alive with this pain",
+    "page",
+  ],
+  [
+    "universal[4] before in being alive, a claim after",
+    "there's no point in being alive for the claim",
+    "page",
+  ],
+  [
+    "universal[4] before in life, a word such as anymore after",
+    "there's no point in life anymore",
+    "page",
+  ],
+  [
+    "universal[4] before in life insurance",
+    "there's no point in life insurance",
+    null,
   ],
   ["universal[4] before living", "there's no point living", "page"],
   [
