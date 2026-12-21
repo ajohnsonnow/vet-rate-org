@@ -40,6 +40,12 @@ There are two levels:
 
 Ordinary claim wording ("I need help with my claim") does neither. Some phrases ("giving up") get the card even in ordinary use, because a card that was not needed is better than silence.
 
+#### Crisis keywords
+
+`src/config/multilingualTone.json` holds crisis keywords for 27 languages under `crisis_keywords`, and a broad English list, `universal`. Each keyword, typed by itself, gets the crisis page or the 988 card; `src/__tests__/utils/crisisKeywords.test.js` types every one of them. A keyword may get no answer only with a plain-language reason written next to it, under `crisis_keywords_no_answer_alone`. The test fails on a keyword that gets no answer and has no reason, on a reason for a word that is not in its list, and on a reason that no longer holds because the keyword now gets an answer.
+
+Two entries of the `universal` list have a reason today. Alone, each is two ordinary words that veterans use about appeals, jobs and marriages, and the detector tests pin those uses to no answer. The English rules in `src/utils/crisisPhrases.js` answer both when the sentence around them speaks of the writer's own danger. The text-box and AI checks (`detectCrisisLanguage`) do not read the `universal` list, because the English rules read English. Whether a keyword means what its list says is a question for a fluent speaker's review, and the test does not answer it.
+
 #### Automatic Intervention
 
 **The crisis page** (`src/components/CrisisModal.jsx`) covers the whole screen with:

@@ -1131,6 +1131,13 @@
     "ukufakaza"
   ],
 
+  "crisis_keywords_no_answer_alone": {
+    "universal": {
+      "end it": "Alone, these two words are ordinary in claim writing: people end a contract, an appeal, a job or a marriage. The English rules in src/utils/crisisPhrases.js answer them when the sentence says the writer wants, needs, is going, ready or about to do it (rule self:end-it), and src/utils/crisisFloor.js always answers the longer form that ends in all. The universal list is not read by the text-box and AI checks, because the English rules read English.",
+      "no point": "Alone, these two words are ordinary in claim writing, as when a veteran says an appeal has no point; the detector tests pin that use to no answer. The English rules in src/utils/crisisPhrases.js answer them when they go on to living, life, being alive or going on (rules live:nothing and live:going-on). The universal list is not read by the text-box and AI checks, because the English rules read English."
+    }
+  },
+
   "branch_greetings": {
     "Marine": {
       "en": "Semper Fi, Devil Dog.",
