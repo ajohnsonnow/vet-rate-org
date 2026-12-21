@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useHeaderRowFit } from "./useHeaderRowFit";
 
 // jsdom does no layout, so the boxes the hook reads are set by hand: a row of
-// two children whose ends sit at `left` and `right`.
+// two children, one from `childLeft` to 50 and one from 60 to `childRight`.
 function boxAt(left, right) {
   return { left, right, top: 0, bottom: 10, width: right - left, height: 10 };
 }
@@ -13,14 +13,13 @@ const VIEWPORT = 1000;
 let childLeft = 10;
 let childRight = 100;
 
-function Row({ onCompact, popupOpen = false }) {
+function Row({ onCompact, onGiveWay, popupOpen = false }) {
   const rowRef = useRef(null);
-  const compact = useHeaderRowFit(rowRef);
+  const compact = useHeaderRowFit(rowRef, onGiveWay);
   onCompact(compact);
-  if (compact) return null;
   return (
     <div ref={rowRef} data-testid="row">
-      <button type="button" aria-expanded={popupOpen}>
+      <button type="button" aria-expanded={popupOpen} data-testid="menu">
         menu
       </button>
       <span />
@@ -38,6 +37,11 @@ function stubBoxes() {
     },
   );
 }
+
+const resize = () =>
+  act(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
 
 describe("useHeaderRowFit", () => {
   beforeEach(() => {
@@ -60,68 +64,106 @@ describe("useHeaderRowFit", () => {
     expect(seen.at(-1)).toBe(false);
   });
 
-  it("steps aside when the row runs off the right edge", () => {
+  it("steps aside when the row is wider than the window, and stays mounted to be measured", () => {
     stubBoxes();
     childRight = VIEWPORT + 40;
     const seen = [];
     const { queryByTestId } = render(<Row onCompact={(c) => seen.push(c)} />);
     expect(seen.at(-1)).toBe(true);
-    expect(queryByTestId("row")).toBeNull();
+    expect(queryByTestId("row")).not.toBeNull();
   });
 
-  it("steps aside when the row runs off the left edge", () => {
+  it("goes by the row's width, not where it sits: a row pushed left still fits if it is narrow enough", () => {
     stubBoxes();
     childLeft = -30;
+    childRight = 100;
+    const seen = [];
+    render(<Row onCompact={(c) => seen.push(c)} />);
+    expect(seen.at(-1)).toBe(false);
+  });
+
+  it("takes the row back when its content gets narrower at the same window width", () => {
+    stubBoxes();
+    childRight = VIEWPORT + 40;
     const seen = [];
     render(<Row onCompact={(c) => seen.push(c)} />);
     expect(seen.at(-1)).toBe(true);
-  });
 
-  it("brings the row back once the window is wider", () => {
-    stubBoxes();
-    childRight = VIEWPORT + 40;
-    const seen = [];
-    const { queryByTestId } = render(<Row onCompact={(c) => seen.push(c)} />);
-    expect(seen.at(-1)).toBe(true);
-
-    childRight = 100;
-    const wider = window.innerWidth + 200;
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: wider,
-    });
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
+    // "DKB: Loading..." became its short text: same window, narrower row.
+    childRight = 900;
+    resize();
     expect(seen.at(-1)).toBe(false);
-    expect(queryByTestId("row")).not.toBeNull();
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: wider - 200,
-    });
   });
 
-  it("keeps the row while a menu in it is open, even when it is too wide", () => {
+  it("steps aside when the content grows wider at the same window width", () => {
+    stubBoxes();
+    const seen = [];
+    render(<Row onCompact={(c) => seen.push(c)} />);
+    expect(seen.at(-1)).toBe(false);
+
+    childRight = VIEWPORT + 400;
+    resize();
+    expect(seen.at(-1)).toBe(true);
+  });
+});
+
+describe("useHeaderRowFit, menus and focus", () => {
+  beforeEach(() => {
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: VIEWPORT,
+    });
+  });
+  afterEach(() => {
+    delete document.documentElement.clientWidth;
+    vi.restoreAllMocks();
+    childLeft = 10;
+    childRight = 100;
+  });
+
+  it("keeps the row while a menu in it is open, then steps aside once it closes", async () => {
     stubBoxes();
     childRight = VIEWPORT + 40;
     const seen = [];
-    const { queryByTestId } = render(
+    const { getByTestId } = render(
       <Row popupOpen onCompact={(c) => seen.push(c)} />,
     );
     expect(seen.at(-1)).toBe(false);
-    expect(queryByTestId("row")).not.toBeNull();
+
+    await act(async () => {
+      getByTestId("menu").setAttribute("aria-expanded", "false");
+      await Promise.resolve();
+    });
+    expect(seen.at(-1)).toBe(true);
   });
 
-  it("does not bring the row back at the same width while it still does not fit", () => {
+  it("says so when it steps aside while focus is in the row, and not otherwise", () => {
+    stubBoxes();
+    childRight = VIEWPORT + 40;
+    const onGiveWay = vi.fn();
+    const { getByTestId, rerender } = render(
+      <Row onCompact={() => {}} onGiveWay={onGiveWay} />,
+    );
+    expect(onGiveWay).not.toHaveBeenCalled();
+
+    childRight = 100;
+    resize();
+    act(() => getByTestId("menu").focus());
+    childRight = VIEWPORT + 40;
+    resize();
+    expect(onGiveWay).toHaveBeenCalledTimes(1);
+    rerender(<Row onCompact={() => {}} onGiveWay={onGiveWay} />);
+  });
+
+  it("settles on one answer: a resize at an unchanged width renders nothing new", () => {
     stubBoxes();
     childRight = VIEWPORT + 40;
     const seen = [];
     render(<Row onCompact={(c) => seen.push(c)} />);
     const renders = seen.length;
-    act(() => {
-      window.dispatchEvent(new Event("resize"));
-    });
+    resize();
+    resize();
     expect(seen.at(-1)).toBe(true);
-    expect(seen.length - renders).toBeLessThanOrEqual(1);
+    expect(seen.length - renders).toBeLessThanOrEqual(2);
   });
 });

@@ -92,7 +92,9 @@ const ChangelogItem = ({ item }) => (
   </div>
 );
 
-const VersionDropdown = () => {
+// `inline`: the menu drawer's own row, whose list opens in the flow under the
+// button instead of floating beside it.
+const VersionDropdown = ({ inline = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [changelogData, setChangelogData] = useState(null);
   const dropdownRef = useRef(null);
@@ -132,11 +134,17 @@ const VersionDropdown = () => {
   const { version, changelog } = changelogData;
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className={inline ? "w-full" : "relative"} ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors flex items-center gap-1"
+        className={
+          inline
+            ? "flex w-full items-center justify-between gap-3 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 min-h-[44px] text-sm font-medium text-left"
+            : "px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors flex items-center gap-1"
+        }
         aria-label={`v${version} - View version changelog`}
+        aria-expanded={isOpen}
       >
         v{version}
         <ChevronDown
@@ -145,7 +153,13 @@ const VersionDropdown = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-50 max-h-[500px] overflow-y-auto">
+        <div
+          className={
+            inline
+              ? "mt-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700"
+              : "absolute top-full left-0 mt-2 w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-50 max-h-[500px] overflow-y-auto"
+          }
+        >
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-t-lg sticky top-0">
             <h3 className="font-bold text-lg">What&apos;s New</h3>

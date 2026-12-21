@@ -5,80 +5,115 @@
  * The header's second row (status badges, Accessibility, language, Roadmap)
  * is one line. With large text or a long translation it is wider than the
  * window and its ends run off both sides, out of reach. When it does not fit,
- * the row steps aside and the menu drawer, which holds all of it, takes over;
- * the row comes back once the window is wider or the text smaller.
+ * the row steps aside and the menu drawer takes over (the drawer holds the
+ * settings, the changelog and the roadmap; the status chips stay in the row).
+ *
+ * The row stays mounted, out of sight and out of reach, so its real width is
+ * always there to be read: the decision depends only on that width and the
+ * window's, never on which of the two modes the row is in, so it cannot flip
+ * back and forth on its own.
  */
 
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-const rootFontPx = () =>
-  parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+// A pixel or two of rounding is not a row that does not fit.
+const TOLERANCE_PX = 2;
 
-// The row's children are centred in it, so a row that is too wide runs off
-// both sides of the window: look at both.
-function overflows(row) {
-  const kids = [...row.children].map((child) => child.getBoundingClientRect());
-  if (kids.length === 0) return false;
-  const width = document.documentElement.clientWidth;
-  const left = Math.min(...kids.map((k) => k.left));
-  const right = Math.max(...kids.map((k) => k.right));
-  return left < -1 || right > width + 1;
+// The span from the leftmost to the rightmost thing drawn in the row. Children
+// shrink to fit the room they are given only as far as their text allows, so
+// this is more than the window only when the content cannot be made to fit, in
+// either mode of the row (a row given the whole window is never narrower than
+// one given less). Everything inside is read, not only the row's children: a
+// label can run a few pixels past the button around it. Below `md` the row is
+// `display: none` and needs none.
+function naturalWidth(row) {
+  const boxes = [...row.querySelectorAll("*")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 1 && r.height > 1);
+  if (boxes.length === 0) return 0;
+  return (
+    Math.max(...boxes.map((r) => r.right)) -
+    Math.min(...boxes.map((r) => r.left))
+  );
 }
 
 // A menu or dialog opened from the row (Accessibility, language) is part of
 // it; taking the row away would close it under the veteran's hand, as when its
-// own text-size buttons are what made the row too wide.
+// own text-size buttons are what made the row too wide. The row is measured
+// again when the popup closes.
 const hasOpenPopup = (row) =>
   !!row.querySelector('[aria-expanded="true"], [role="dialog"]');
 
 /**
- * @param {{current: HTMLElement | null}} rowRef The row, while it is shown.
+ * @param {{current: HTMLElement | null}} rowRef The row, mounted at all times.
+ * @param {() => void} [onGiveWay] Called when the row steps aside while focus
+ *   is inside it, so the caller can put focus somewhere that still exists.
  * @returns {boolean} True while the row is stepping aside for the drawer.
  */
-export function useHeaderRowFit(rowRef) {
+export function useHeaderRowFit(rowRef, onGiveWay) {
   const [compact, setCompact] = useState(false);
-  const [, setLook] = useState(0);
-  const gaveUpAt = useRef(null);
+  const giveWay = useRef(onGiveWay);
+  giveWay.current = onGiveWay;
 
-  // After every render: a row that is on screen and too wide steps aside
-  // before the browser paints; one that is hidden comes back to be measured
-  // when the window is wider or the text smaller than when it left.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every render on purpose: what fits depends on the content, not on a prop
-  useLayoutEffect(() => {
+  const evaluate = useRef(() => {});
+  evaluate.current = () => {
     const row = rowRef.current;
-    if (row) {
-      if (!overflows(row)) {
-        gaveUpAt.current = null;
-      } else if (!hasOpenPopup(row)) {
-        gaveUpAt.current = { width: window.innerWidth, rem: rootFontPx() };
-        setCompact(true);
-      }
-      return;
-    }
-    const at = gaveUpAt.current;
-    if (at && (window.innerWidth > at.width || rootFontPx() < at.rem)) {
-      setCompact(false);
-    }
+    if (!row) return;
+    const tooWide =
+      naturalWidth(row) > document.documentElement.clientWidth + TOLERANCE_PX;
+    if (tooWide === compact) return;
+    if (tooWide && hasOpenPopup(row)) return;
+    if (tooWide && row.contains(document.activeElement)) giveWay.current?.();
+    setCompact(tooWide);
+  };
+
+  // After every render: what fits depends on the content (translations, the
+  // badges' text), not on a prop. Settles before the browser paints.
+  useLayoutEffect(() => {
+    evaluate.current();
   });
 
   useEffect(() => {
-    const lookAgain = () => setLook((n) => n + 1);
+    const row = rowRef.current;
+    if (!row) return undefined;
+    const look = () => evaluate.current();
     // Flushed so the DOM is settled when the next resize listener runs (the
     // guided tour reads what the header shows).
-    const onResize = () => flushSync(lookAgain);
+    const onResize = () => flushSync(look);
     window.addEventListener("resize", onResize);
-    // The text-size setting changes the root element's style or class.
-    const watcher = new MutationObserver(lookAgain);
-    watcher.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style"],
+
+    // Each child, not the row: the row's own box is what a decision changes.
+    const sizes =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
+    const watchChildren = () => {
+      if (!sizes) return;
+      sizes.disconnect();
+      [...row.children].forEach((child) => sizes.observe(child));
+    };
+    watchChildren();
+
+    // A popup closing (aria-expanded going false, a dialog leaving) gives the
+    // row back its say; children coming and going are watched afresh.
+    const changes = new MutationObserver((records) => {
+      if (records.some((r) => r.target === row && r.type === "childList")) {
+        watchChildren();
+      }
+      look();
     });
+    changes.observe(row, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-expanded"],
+    });
+
     return () => {
       window.removeEventListener("resize", onResize);
-      watcher.disconnect();
+      sizes?.disconnect();
+      changes.disconnect();
     };
-  }, []);
+  }, [rowRef]);
 
   return compact;
 }
