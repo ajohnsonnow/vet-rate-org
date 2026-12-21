@@ -455,7 +455,7 @@ const LETTER_TEXT =
   "Service connection for tinnitus is denied. You can appeal this decision.";
 
 describe("veteranKnowledgeBase: the same denial from two file names", () => {
-  it("records a denial once when the dates are within 14 days, and adds what the first lacks", () => {
+  it("records a denial once when the dates are within 14 days, and never fills a claim number from the match", () => {
     const denials = merge(
       { decisionDate: "2022-02-04", deniedConditions: ["Tinnitus"] },
       {
@@ -466,7 +466,7 @@ describe("veteranKnowledgeBase: the same denial from two file names", () => {
     );
     expect(denials).toHaveLength(1);
     expect(denials[0].source).toBe("one.pdf");
-    expect(denials[0].claimNumber).toBe("333");
+    expect(denials[0].claimNumber).toBeNull();
     expect(denials[0].decisionDate).toBe("2022-02-04");
   });
 
@@ -504,6 +504,92 @@ describe("veteranKnowledgeBase: the same denial from two file names", () => {
       { documentText: `${LETTER_TEXT} A later letter says the same.` },
     ]);
     expect(denials).toHaveLength(2);
+  });
+});
+
+describe("veteranKnowledgeBase: a text fingerprint decides whether two scans are one letter", () => {
+  const letterText = (date) =>
+    `Department of Veterans Affairs. ${date}. We made a decision on your claim. ` +
+    "Service connection for tinnitus is denied. You can appeal this decision.";
+
+  it("keeps two different letters that share a reused scanner file name", () => {
+    const denials = mergeAs(
+      ["Scanned Document.pdf", "Scanned Document.pdf"],
+      { decisionDate: "2015-03-02", deniedConditions: ["Tinnitus"] },
+      { decisionDate: "2021-06-10", deniedConditions: ["Tinnitus"] },
+      [
+        { documentText: letterText("March 2, 2015") },
+        { documentText: letterText("June 10, 2021") },
+      ],
+    );
+    expect(denials).toHaveLength(2);
+  });
+
+  it("still treats one real file name as one file when neither side has a fingerprint", () => {
+    const letter = { deniedConditions: ["Tinnitus"] };
+    expect(mergeAs(["a.pdf", "a.pdf"], letter, letter)).toHaveLength(1);
+  });
+
+  it("keeps two letters whose texts differ only in the date they print", () => {
+    const letter = { deniedConditions: ["Tinnitus"] };
+    const denials = mergeAs(["a.pdf", "b.pdf"], letter, letter, [
+      { documentText: letterText("March 2, 2015") },
+      { documentText: letterText("June 10, 2021") },
+    ]);
+    expect(denials).toHaveLength(2);
+  });
+
+  it("fills a date on the second pass of the same document, never a claim number", () => {
+    const text = letterText("March 2, 2015");
+    const denials = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "999",
+        decisionDate: "2015-03-02",
+        deniedConditions: ["Tinnitus"],
+      },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].decisionDate).toBe("2015-03-02");
+    expect(denials[0].claimNumber).toBeNull();
+  });
+
+  it("does not change a date the first pass already read", () => {
+    const text = letterText("March 2, 2015");
+    const [denial] = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { decisionDate: "2015-03-02", deniedConditions: ["Tinnitus"] },
+      { decisionDate: "2016-01-01", deniedConditions: ["Tinnitus"] },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denial.decisionDate).toBe("2015-03-02");
+  });
+
+  it("keeps a denial the second pass adds to a document already on file", () => {
+    const text = letterText("March 2, 2015");
+    const denials = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: ["Tinnitus", "Sinusitis"] },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denials.map((d) => d.conditions[0])).toEqual([
+      "Tinnitus",
+      "Sinusitis",
+    ]);
+  });
+
+  it("stores the fingerprint under its own name, not the document id", () => {
+    const [denial] = mergeAs(
+      ["a.pdf", "b.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: [] },
+      [{ documentText: letterText("March 2, 2015") }, {}],
+    );
+    expect(denial.textFingerprint).toMatch(/^\d+-[0-9a-z]+$/);
+    expect(denial).not.toHaveProperty("documentId");
   });
 });
 

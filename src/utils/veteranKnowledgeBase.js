@@ -2508,8 +2508,11 @@ const GENERIC_RATING_SOURCE = "Rating Decision";
 // from the code sheet (dated when decided), a few days apart. A denial of the
 // same condition years later is a separate decision and is kept, and so is any
 // denial that cannot be placed in time: a lost decision cannot be recovered,
-// a duplicate can. The generic fallback name is never "the same file".
-function _matchKnownDenial(known, decisionDate, source) {
+// a duplicate can. A file name stands for "the same file" only when it is a
+// real one and neither record has a text fingerprint: with a fingerprint, the
+// text says whether it is the same letter, and a name such as "Scanned
+// Document.pdf" is reused by unrelated scans.
+function _matchKnownDenial(known, decisionDate, source, textFingerprint) {
   const day = Date.parse(calendarDay(decisionDate) ?? "");
   const other = Date.parse(calendarDay(known.decisionDate) ?? "");
   if (
@@ -2519,19 +2522,21 @@ function _matchKnownDenial(known, decisionDate, source) {
   ) {
     return "dated";
   }
-  return source !== GENERIC_RATING_SOURCE && known.source === source
-    ? "source"
-    : null;
+  const nameCounts =
+    source !== GENERIC_RATING_SOURCE &&
+    !textFingerprint &&
+    !known.textFingerprint;
+  return nameCounts && known.source === source ? "source" : null;
 }
 
-function _findKnownDenial(vkb, name, decisionDate, source) {
+function _findKnownDenial(vkb, name, decisionDate, source, textFingerprint) {
   const key = normalizeConditionName(name);
   for (const cl of vkb.vaClaimsHistory.claims) {
     if (cl.status !== "denied") continue;
     if (!(cl.conditions || []).some((n) => normalizeConditionName(n) === key)) {
       continue;
     }
-    const match = _matchKnownDenial(cl, decisionDate, source);
+    const match = _matchKnownDenial(cl, decisionDate, source, textFingerprint);
     if (match) return { known: cl, match };
   }
   return null;
@@ -2539,8 +2544,11 @@ function _findKnownDenial(vkb, name, decisionDate, source) {
 
 // cyrb53: a small non-cryptographic 53-bit hash. It names a document by its
 // words so a copy of it under another file name is recognised; it is not
-// used for anything secret.
-function _documentIdentity(text) {
+// used for anything secret. Only the printed text goes in: every date the
+// letter carries is already in it, while the extracted dates can be corrected
+// on the Verify & Save screen, and a correction must not make the same
+// document look like a new one.
+function _textFingerprint(text) {
   const words = String(text ?? "")
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
@@ -2563,12 +2571,6 @@ function _documentIdentity(text) {
   return `${words.length}-${hash}`;
 }
 
-// The first record stays; it only gains what it lacks.
-function _fillMissingDenialFields(known, claimNumber, decisionDate) {
-  known.claimNumber ||= claimNumber;
-  known.decisionDate ||= decisionDate;
-}
-
 function _deniedEntries(decisionData) {
   const decisions = Array.isArray(decisionData.decisions)
     ? decisionData.decisions
@@ -2580,16 +2582,23 @@ function _deniedEntries(decisionData) {
         .map((d) => d.condition);
 }
 
+// The same document again (Verify & Save, or a copy under another file name)
+// adds no record. A date the first pass could not read may be filled in from
+// the second; a claim number never is, because it is not a safe identity.
+function _knownFromSameDocument(vkb, name, textFingerprint) {
+  if (!textFingerprint) return undefined;
+  const key = normalizeConditionName(name);
+  return vkb.vaClaimsHistory.claims.find(
+    (cl) =>
+      cl.status === "denied" &&
+      cl.textFingerprint === textFingerprint &&
+      (cl.conditions || []).some((n) => normalizeConditionName(n) === key),
+  );
+}
+
 function _recordDenials(vkb, decisionData, source, documentText) {
   const claimNumber = decisionData.claimNumber || null;
-  const documentId = _documentIdentity(documentText);
-  // The same document again, under another file name, adds nothing.
-  if (
-    documentId &&
-    vkb.vaClaimsHistory.claims.some((cl) => cl.documentId === documentId)
-  ) {
-    return;
-  }
+  const textFingerprint = _textFingerprint(documentText);
   // A code sheet lists each denial with its own original denial date.
   for (const entry of _deniedEntries(decisionData)) {
     const name = typeof entry === "string" ? entry : entry?.name;
@@ -2598,11 +2607,12 @@ function _recordDenials(vkb, decisionData, source, documentText) {
       (typeof entry === "string" ? null : entry.decisionDate) ||
       decisionData.decisionDate ||
       null;
-    const found = _findKnownDenial(vkb, name, decisionDate, source);
-    if (found) {
-      if (found.match === "dated") {
-        _fillMissingDenialFields(found.known, claimNumber, decisionDate);
-      }
+    const sameDocument = _knownFromSameDocument(vkb, name, textFingerprint);
+    if (sameDocument) {
+      sameDocument.decisionDate ||= decisionDate;
+      continue;
+    }
+    if (_findKnownDenial(vkb, name, decisionDate, source, textFingerprint)) {
       continue;
     }
     vkb.vaClaimsHistory.claims.push({
@@ -2613,7 +2623,7 @@ function _recordDenials(vkb, decisionData, source, documentText) {
       decisionDate,
       conditions: [name],
       source,
-      ...(documentId && { documentId }),
+      ...(textFingerprint && { textFingerprint }),
     });
   }
 }
