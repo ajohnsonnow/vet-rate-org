@@ -35,7 +35,7 @@ function ReportBugLink({ onClick, variant = "light", moduleName = "" }) {
 
   const variantStyles =
     variant === "light"
-      ? "text-white hover:bg-white/10"
+      ? "text-white bg-slate-900 hover:bg-slate-700"
       : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-gray-100 dark:hover:bg-gray-700";
 
   const ariaLabel = moduleName
