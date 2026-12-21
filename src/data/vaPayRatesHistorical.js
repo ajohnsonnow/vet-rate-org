@@ -15,7 +15,10 @@
  * 2017 and earlier are not on va.gov, so the table cannot go further back.
  */
 
-import { parseExplicitDate } from "../utils/dateUtils";
+import {
+  EFFECTIVE_DATE_FUTURE_YEARS,
+  parseExplicitDate,
+} from "../utils/dateUtils";
 // BEGIN GENERATED: VA pay tables
 export const VA_PAY_RATES_HISTORICAL = {
   2018: {
@@ -1791,12 +1794,20 @@ export const getRateForMonth = (year, monthIndex, rating, dependents = {}) => {
 // A date means the calendar day it names where the veteran is: new Date()
 // reads YYYY-MM-DD as midnight UTC (the day before in the Americas), moves
 // February 30 to March 2, and reads a typed "3/4/48" as 2048. parseExplicitDate
-// takes only the shapes the app itself produces, refuses a day that is not on
-// the calendar and reads a two-digit year as a past date. Anything it does not
-// read is an Invalid Date.
-const parseDateInput = (value) => {
+// takes only the shapes the app itself produces and refuses a day that is not
+// on the calendar. An effective date can be a few months ahead, so a two-digit
+// year stays 20xx up to EFFECTIVE_DATE_FUTURE_YEARS ahead of `now` and is 19xx
+// beyond that, as for a rating decision. Anything it does not read is an
+// Invalid Date.
+const readEffectiveDay = (value, now) =>
+  parseExplicitDate(value, { futureYears: EFFECTIVE_DATE_FUTURE_YEARS, now });
+
+const localIsoDay = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const parseDateInput = (value, now = new Date()) => {
   if (value instanceof Date) return value;
-  const day = parseExplicitDate(value);
+  const day = readEffectiveDay(value, now);
   if (!day) return new Date(Number.NaN);
   const [year, month, date] = day.split("-").map(Number);
   return new Date(year, month - 1, date);
@@ -1818,7 +1829,7 @@ export const paymentStartDate = (effectiveDate) => {
  */
 export const effectiveDateProblem = (value, now = new Date()) => {
   if (!value) return null;
-  const date = parseDateInput(value);
+  const date = parseDateInput(value, now);
   if (Number.isNaN(date.getTime())) {
     return "That is not a date. Enter the effective date printed on your VA decision letter.";
   }
@@ -1886,9 +1897,14 @@ export const analyzeRetroactivePay = (ratingHistory, now = new Date()) => {
 
   // A malformed effectiveDate would poison the sort and the month iteration
   // below (Invalid Date compares as NaN) - drop those entries up front.
-  const validHistory = ratingHistory.filter(
-    (p) => p && !Number.isNaN(parseDateInput(p.effectiveDate).getTime()),
-  );
+  // A two-digit year is read once, against `now`, so everything below sees a
+  // YYYY-MM-DD day.
+  const validHistory = ratingHistory.flatMap((p) => {
+    const date = p && parseDateInput(p.effectiveDate, now);
+    return date && !Number.isNaN(date.getTime())
+      ? [{ ...p, effectiveDate: localIsoDay(date) }]
+      : [];
+  });
   if (validHistory.length === 0) {
     return { periods: [], totalPotentialUnderpayment: 0 };
   }

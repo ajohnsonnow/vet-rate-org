@@ -69,9 +69,8 @@ const MONTH_ABBREVIATIONS = {
   DEC: "12",
 };
 
-// Local calendar day `futureYears` years from today, as "YYYY-MM-DD".
-function _localDayIso(futureYears) {
-  const now = new Date();
+// Local calendar day `futureYears` years from `now`, as "YYYY-MM-DD".
+function _localDayIso(futureYears, now) {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${now.getFullYear() + futureYears}-${month}-${day}`;
@@ -81,11 +80,11 @@ function _localDayIso(futureYears) {
 // the past, so a two-digit year whose 20xx reading would fall after the limit
 // is the 19xx one ("3/4/48" is 1948, not 2048). A four-digit year is never
 // changed.
-const _expandTwoDigitYear = (year, month, day, futureYears) => {
+const _expandTwoDigitYear = (year, month, day, futureYears, now) => {
   if (year.length !== 2) return year;
   const twentyFirst = `20${year}`;
   const candidate = `${twentyFirst}-${month}-${day}`;
-  return candidate > _localDayIso(futureYears) ? `19${year}` : twentyFirst;
+  return candidate > _localDayIso(futureYears, now) ? `19${year}` : twentyFirst;
 };
 
 /** Years ahead a rating decision's effective date may legitimately be. */
@@ -157,10 +156,14 @@ function _validCandidate(candidate) {
  * year stays 20xx while the day is no more than that many years after today.
  * A four-digit year is never changed.
  * @param {string} value
- * @param {{futureYears?: number}} [options] default 0 = past dates only
+ * @param {{futureYears?: number, now?: Date}} [options] futureYears default 0 =
+ *   past dates only; `now` is the day a two-digit year is judged against
  * @returns {string|null}
  */
-export function parseExplicitDate(value, { futureYears = 0 } = {}) {
+export function parseExplicitDate(
+  value,
+  { futureYears = 0, now = new Date() } = {},
+) {
   if (!value) return null;
   const text = String(value).trim();
 
@@ -173,7 +176,7 @@ export function parseExplicitDate(value, { futureYears = 0 } = {}) {
     const mm = month.padStart(2, "0");
     const dd = day.padStart(2, "0");
     return _validCandidate(
-      `${_expandTwoDigitYear(year, mm, dd, futureYears)}-${mm}-${dd}`,
+      `${_expandTwoDigitYear(year, mm, dd, futureYears, now)}-${mm}-${dd}`,
     );
   }
 
