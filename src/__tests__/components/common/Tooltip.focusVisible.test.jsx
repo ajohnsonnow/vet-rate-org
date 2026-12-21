@@ -36,7 +36,7 @@ describe("Tooltip: when it opens, and what it catches", () => {
     );
   });
 
-  it("opens on hover and lets a tap through to what is under it", async () => {
+  it("opens on hover, and a touch screen never lands a tap on it", async () => {
     render(
       <Tooltip content="No AI configured" placement="bottom">
         <button>badge</button>
@@ -44,7 +44,32 @@ describe("Tooltip: when it opens, and what it catches", () => {
     );
     fireEvent.mouseEnter(screen.getByRole("button", { name: "badge" }));
     const tip = await screen.findByRole("tooltip");
-    expect(tip.className).toContain("pointer-events-none");
-    expect(tip.className).not.toContain("pointer-events-auto");
+    // None by default (touch); a mouse can move onto it (see the next test).
+    expect(tip.className).toMatch(/(^|\s)pointer-events-none(\s|$)/);
+    expect(tip.className).toContain(
+      "[@media(hover:hover)_and_(pointer:fine)]:pointer-events-auto",
+    );
+    expect(tip.className).not.toMatch(/(^|\s)pointer-events-auto(\s|$)/);
+  });
+
+  it("stays open while the pointer is on the tip itself, and closes when it leaves", async () => {
+    render(
+      <Tooltip content="No AI configured" placement="bottom">
+        <button>badge</button>
+      </Tooltip>,
+    );
+    const trigger = screen.getByRole("button", { name: "badge" });
+    fireEvent.mouseEnter(trigger);
+    const tip = await screen.findByRole("tooltip");
+
+    // Off the badge and onto the tip, as a hand does (WCAG 1.4.13, hoverable).
+    fireEvent.mouseLeave(trigger);
+    fireEvent.mouseEnter(tip);
+    await act(() => wait(400));
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+
+    fireEvent.mouseLeave(tip);
+    await act(() => wait(400));
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

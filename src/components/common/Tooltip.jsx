@@ -209,7 +209,7 @@ function useTooltipVisibility(delay) {
 
   useEffect(() => () => clearTimers(), []);
 
-  return { open, show, hide, hideImmediate };
+  return { open, show, hide, hideImmediate, clearTimers };
 }
 
 export function Tooltip({
@@ -222,7 +222,8 @@ export function Tooltip({
   const id = useId();
   const wrapperRef = useRef(null);
   const tooltipRef = useRef(null);
-  const { open, show, hide, hideImmediate } = useTooltipVisibility(delay);
+  const { open, show, hide, hideImmediate, clearTimers } =
+    useTooltipVisibility(delay);
 
   useLayoutEffect(() => {
     if (!open) return undefined;
@@ -272,11 +273,16 @@ export function Tooltip({
     <span ref={wrapperRef} className="relative inline-flex">
       {trigger}
       {open && (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- WCAG 1.4.13 (hoverable): a pointer that moves onto the tip keeps it open; keyboard users get show/hide via the trigger's onFocus/onBlur and Escape (hideImmediate above)
         <span
           ref={tooltipRef}
           id={id}
           role="tooltip"
-          className={`pointer-events-none absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded shadow-lg whitespace-nowrap ${placementClasses[placement]} ${className}`}
+          onMouseEnter={clearTimers}
+          onMouseLeave={hide}
+          // Only a mouse can move onto the tip; on touch it never takes a tap
+          // meant for what is under it.
+          className={`pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:pointer-events-auto absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded shadow-lg whitespace-nowrap ${placementClasses[placement]} ${className}`}
         >
           {content}
         </span>
