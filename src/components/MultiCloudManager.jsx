@@ -206,7 +206,6 @@ function createConnectHandler({
 function createDisconnectHandler({
   loadGeneration,
   setProviderStates,
-  setIsLoading,
   setBackups,
   setStatus,
   setError,
@@ -214,7 +213,6 @@ function createDisconnectHandler({
   return async (providerId) => {
     // A list still on its way belongs to the account being left.
     loadGeneration.current += 1;
-    setIsLoading(false);
     try {
       if (providerId === "google_drive") {
         await signOutOfGoogleDrive();
@@ -483,7 +481,6 @@ function useProviderConnection({
   const handleDisconnect = createDisconnectHandler({
     loadGeneration,
     setProviderStates,
-    setIsLoading,
     setBackups,
     setStatus,
     setError,
@@ -827,6 +824,7 @@ const GoogleDriveProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("google_drive")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect
@@ -903,6 +901,7 @@ const DropboxProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("dropbox")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect
@@ -980,6 +979,7 @@ const OneDriveProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("onedrive")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect

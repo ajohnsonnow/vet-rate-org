@@ -182,7 +182,33 @@ describe("MultiCloudManager backup list when a load is superseded", () => {
   });
 });
 
-describe("MultiCloudManager backup list when the account is disconnected", () => {
+describe("MultiCloudManager Disconnect while a request is running", () => {
+  const openProviders = () =>
+    fireEvent.click(screen.getByRole("button", { name: /connect accounts/i }));
+
+  it("is disabled while a delete is in flight and back when it is done", async () => {
+    await openBackupsTabWithOneBackup();
+    const realDelete = cloud.gapi.client.drive.files.delete;
+    let finishDelete;
+    cloud.gapi.client.drive.files.delete = (...args) =>
+      new Promise((resolve) => {
+        finishDelete = () => resolve(realDelete(...args));
+      });
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(finishDelete).toBeTypeOf("function"));
+
+    openProviders();
+    const disconnect = screen.getAllByRole("button", {
+      name: /disconnect/i,
+    })[0];
+    expect(disconnect).toBeDisabled();
+    fireEvent.click(disconnect);
+    expect(screen.queryByText("Disconnected")).toBeNull();
+
+    await act(async () => finishDelete());
+    await waitFor(() => expect(disconnect).toBeEnabled());
+  });
+
   it("ignores a list that answers after Disconnect", async () => {
     await openBackupsTabWithOneBackup();
     const { list } = cloud.gapi.client.drive.files;
@@ -194,21 +220,34 @@ describe("MultiCloudManager backup list when the account is disconnected", () =>
         answerLate = () => resolve(answer);
       });
     };
-    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
-    await waitFor(() => expect(answerLate).toBeTypeOf("function"));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+      await vi.advanceTimersByTimeAsync(100);
+      expect(answerLate).toBeTypeOf("function");
+      openProviders();
+      const disconnect = screen.getAllByRole("button", {
+        name: /disconnect/i,
+      })[0];
+      expect(disconnect).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /connect accounts/i }));
-    fireEvent.click(screen.getAllByRole("button", { name: /disconnect/i })[0]);
-    await screen.findByText("Disconnected");
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(disconnect).toBeEnabled();
+      fireEvent.click(disconnect);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(
+        screen.getAllByRole("button", { name: /^connect$/i })[0],
+      ).toBeInTheDocument();
 
-    await act(async () => {
       answerLate();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
+      await vi.advanceTimersByTimeAsync(100);
+      fireEvent.click(screen.getByRole("button", { name: /backups/i }));
 
-    expect(screen.getByText("Disconnected")).toBeInTheDocument();
-    expect(screen.queryByText(/found \d+ backup/i)).toBeNull();
-    expect(screen.queryByText("backup-a.json")).toBeNull();
+      expect(screen.queryByText(/found \d+ backup/i)).toBeNull();
+      expect(screen.queryByText("backup-a.json")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
