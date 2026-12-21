@@ -150,6 +150,55 @@ describe("a future effective date is refused", () => {
   });
 });
 
+describe("a day that is not on the calendar is refused, not moved to another day", () => {
+  it.each([
+    ["2025-02-30", "February has no 30th"],
+    ["2025-02-29", "2025 is not a leap year"],
+    ["2025-04-31", "April has 30 days"],
+    ["2025-13-01", "there is no month 13"],
+    ["2025-00-10", "there is no month 0"],
+    ["2025-02-30T00:00:00", "a timestamp carries the same calendar"],
+    ["Feb 30, 2025", "prose dates are held to the calendar too"],
+  ])("%s gets the not-a-date message (%s)", (value) => {
+    expect(effectiveDateProblem(value, NOW)).toMatch(/not a date/);
+    expect(months([entry(value, 100)])).toEqual([]);
+  });
+
+  it("a real leap day is still accepted", () => {
+    expect(effectiveDateProblem("2024-02-29", NOW)).toBeNull();
+    expect(months([entry("2024-02-29", 100)])[0]).toBe("2024-03");
+  });
+
+  it("a two-digit year is read as a past date, never as 2048", () => {
+    expect(effectiveDateProblem("3/4/48", NOW)).toBeNull();
+    expect(effectiveDateProblem("3/4/2048", NOW)).toMatch(
+      /has not happened yet/,
+    );
+  });
+
+  it.each(["12/25/26", "1/5/27", "03/01/28"])(
+    "a two-digit year within two years ahead is read as 20xx: %s has not happened yet",
+    (value) => {
+      expect(effectiveDateProblem(value, NOW)).toMatch(/has not happened yet/);
+      expect(months([entry(value, 100)])).toEqual([]);
+    },
+  );
+
+  it("a two-digit year that is today or earlier is accepted as 20xx", () => {
+    expect(effectiveDateProblem("12/19/26", NOW)).toBeNull();
+    expect(months([entry("3/4/26", 100)])[0]).toBe("2026-04");
+  });
+
+  it("a two-digit year is judged against the date given, not the real clock", () => {
+    const later = new Date(2040, 0, 1);
+    expect(effectiveDateProblem("1/5/41", later)).toMatch(
+      /has not happened yet/,
+    );
+    expect(effectiveDateProblem("1/5/41", NOW)).toBeNull();
+    expect(months([entry("1/5/41", 100)], later)).toEqual([]);
+  });
+});
+
 describe("the current month is not counted", () => {
   it("70% alone paid in full shows no missed payment on 2026-12-19", () => {
     const result = analyzeRetroactivePay(

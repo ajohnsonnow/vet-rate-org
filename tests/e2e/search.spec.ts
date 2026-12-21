@@ -39,6 +39,20 @@ test.describe("Search", () => {
     await expect(results).toBeVisible({ timeout: 5_000 });
   });
 
+  test("a CRPS search card says CRPS has no diagnostic code of its own", async ({
+    page,
+  }) => {
+    const input = page.locator(searchInput()).first();
+    await expect(input).toBeVisible({ timeout: 10_000 });
+    await input.fill("CRPS");
+
+    const card = page.getByRole("button", { name: /View details for/ }).first();
+    await expect(card).toBeVisible({ timeout: 5_000 });
+    await expect(card).toContainText("How VA rates it:");
+    await expect(card).toContainText("has no diagnostic code of its own");
+    await expect(card).toContainText("38 CFR § 4.20");
+  });
+
   test("clearing search resets results", async ({ page }) => {
     const input = page.locator(searchInput()).first();
     await expect(input).toBeVisible({ timeout: 10_000 });

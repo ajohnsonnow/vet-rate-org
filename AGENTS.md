@@ -21,7 +21,7 @@ All four files mirror the same rules. When you change one, change all.
 ## What this codebase is
 
 `vet-rate.org` is a privacy-first, browser-only React + Vite single-page app
-giving U.S. military veterans 42 free tools for navigating the VA disability
+giving U.S. military veterans free tools for navigating the VA disability
 claims process. No accounts, no tracking by default, no server-side storage —
 all data stays in the user's browser unless they explicitly opt into Gemini AI,
 Google Drive sync, or local-LLM model downloads.
@@ -29,7 +29,7 @@ Google Drive sync, or local-LLM model downloads.
 ## Where to start
 
 - **App entry / routing:** [src/App.jsx](./src/App.jsx)
-- **Tool catalogue (single source of truth for the 42 tools):**
+- **Tool catalogue (single source of truth for the tools):**
   [src/data/toolkitData.js](./src/data/toolkitData.js)
 - **Combined-rating calculator (production):**
   [src/utils/vaCalculator.js](./src/utils/vaCalculator.js)

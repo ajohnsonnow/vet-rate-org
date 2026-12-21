@@ -340,11 +340,6 @@ export const NOT_SHOWN = [
     "Anterior crural nerve (femoral)",
     "The Epilepsies",
   ]),
-  ...each(
-    "4.124a",
-    `${UNCLEAR}it is printed after the last arm nerve and may or may not cover the leg nerves.`,
-    ["Combined nerve injuries should be rated by reference to the major"],
-  ),
   ...each("4.124a", "Tells VA staff what to read. It sets no rating.", [
     "A thorough study of all material in §§ 4.121 and 4.122",
   ]),

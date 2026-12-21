@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
-import { CODES_WITHOUT_ENTRY } from "../../scripts/rating-criteria/exceptions.mjs";
+import {
+  CODES_WITHOUT_ENTRY,
+  GROUP_ENTRIES,
+} from "../../scripts/rating-criteria/exceptions.mjs";
+import disabilityData from "../data/disabilityData.json";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import {
   KEY_REGULATIONS_SUMMARY,
@@ -46,6 +50,22 @@ describe("About page: what was checked in the rating criteria", () => {
     );
   });
 
+  it.each(LANGUAGES)(
+    "%s says the date is the day of the comparison, not of a validation",
+    (lang) => {
+      expect(about.lastValidated[lang]).not.toMatch(
+        /validated|validación|validate|xác thực|검증/i,
+      );
+      expect(about.lastValidated[lang]).toMatch(/19/);
+      expect(about.lastValidated[lang]).toMatch(/2026/);
+    },
+  );
+
+  it("the cost breakdown and the hours line say compared, not validated", () => {
+    const source = readFileSync("src/components/AboutUs.jsx", "utf8");
+    expect(source).not.toMatch(/data validation|validating/i);
+  });
+
   it("shows the date of the comparison with Part 4 only", () => {
     window.matchMedia = () => ({
       matches: false,
@@ -60,7 +80,7 @@ describe("About page: what was checked in the rating criteria", () => {
       </ThemeProvider>,
     );
     expect(container.ownerDocument.body.textContent).toContain(
-      "Last validated: December 19, 2026 against eCFR Title 38, Part 4",
+      "Last compared: December 19, 2026 against eCFR Title 38, Part 4",
     );
   });
 });
@@ -83,5 +103,64 @@ describe("other places that say what was checked", () => {
       /fully validated|100% Rating Criteria|validated:?\*{0,2} January 2026|validation:?\*{0,2} January 2026/i,
     );
     expect(texts[name]).toContain("December 19, 2026");
+  });
+});
+
+describe("every other page that counts the conditions says what was compared", () => {
+  const SAYS_VALIDATED =
+    /validated (conditions|VA |against|rating)|ecfr validated|verified against 38|validating|Validated Conditions|\*\*Data Validation\*\*/i;
+  const pages = [
+    "README.md",
+    "AGENTIC_VALUE_PROPOSITION.md",
+    "docs/AI_ASSISTANT_NAVIGATOR.md",
+    "public/faq.html",
+    "public/support.html",
+    "src/components/AIAssistant.jsx",
+    "src/data/dynamicCopy.json",
+    "src/utils/changelogGenerator.js",
+    "scripts/update-docs.js",
+    "scripts/update-stats.js",
+  ];
+
+  it.each(pages)("%s does not call the conditions validated", (page) => {
+    expect(readFileSync(page, "utf8")).not.toMatch(SAYS_VALIDATED);
+  });
+
+  it.each([
+    "README.md",
+    "AGENTIC_VALUE_PROPOSITION.md",
+    "docs/AI_ASSISTANT_NAVIGATOR.md",
+    "public/faq.html",
+    "public/support.html",
+  ])("%s gives the date of the comparison", (page) => {
+    expect(readFileSync(page, "utf8")).toMatch(
+      /(July 2026 text|2026-12-19|December 19, 2026)/,
+    );
+  });
+});
+
+describe("a page that counts the entries compared gives the number check.mjs compares", () => {
+  const COMPARED = disabilityData.disabilities.filter(
+    (e) => !(e.diagnosticCode in GROUP_ENTRIES),
+  ).length;
+
+  it("the group entries without percentages are the ones left out", () => {
+    expect(COMPARED).toBe(disabilityData.disabilities.length - 4);
+    expect(Object.keys(GROUP_ENTRIES)).toHaveLength(4);
+  });
+
+  it.each([
+    "README.md",
+    "AGENTIC_VALUE_PROPOSITION.md",
+    "public/faq.html",
+    "public/support.html",
+  ])("%s", (page) => {
+    const counts = [
+      ...readFileSync(page, "utf8").matchAll(
+        /criteria of ([\d,]+)(?: \w+)? compared/gi,
+      ),
+    ].map((m) => Number(m[1].replaceAll(",", "")));
+    expect(counts.length).toBeGreaterThan(0);
+    expect(counts.filter((n) => n !== COMPARED)).toEqual([]);
   });
 });

@@ -11,9 +11,9 @@ const BRAND_CONFIGS = {
     appName: "Vet-Rate.org",
     url: "https://vet-rate.org",
     title:
-      "Vet-Rate.org | Complete VA Claims Arsenal - 39 Pro Tools · Rating Calculator · AI Analysis · FREE",
+      "Vet-Rate.org | Complete VA Claims Arsenal - Pro Tools · Rating Calculator · AI Analysis · FREE",
     description:
-      "Vet-Rate.org - Your complete VA claims arsenal. 39 professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. What claim sharks charge $1000s for, FREE. Built by a veteran for veterans.",
+      "Vet-Rate.org - Your complete VA claims arsenal. Professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. What claim sharks charge $1000s for, FREE. Built by a veteran for veterans.",
     logo: "/images/Vet-Rate-org-logo-official.png",
     themeColor: "#003f87",
     analytics: "https://vet-rate-org.goatcounter.com/count",
@@ -22,9 +22,9 @@ const BRAND_CONFIGS = {
     appName: "Supply Locker",
     url: "https://supplylocker.vet",
     title:
-      "Supply Locker | Premium VA Claims Toolkit - 39 Pro Tools · Rating Calculator · AI Analysis",
+      "Supply Locker | Premium VA Claims Toolkit - Pro Tools · Rating Calculator · AI Analysis",
     description:
-      "Supply Locker - Your premium VA claims toolkit. 39 professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. Supporting veterans who support us.",
+      "Supply Locker - Your premium VA claims toolkit. Professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. Supporting veterans who support us.",
     logo: "/images/supply-locker-logo.png",
     themeColor: "#065f46",
     analytics: "https://supply-locker.goatcounter.com/count",
