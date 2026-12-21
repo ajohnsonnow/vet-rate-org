@@ -38,7 +38,11 @@ async function lastControlOnScreen(page: Page) {
         el.scrollHeight > el.clientHeight
       );
     }) as HTMLElement | undefined;
-    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    // The app sets scroll-behavior: smooth, so assigning scrollTop animates on
+    // a machine with animations on (the Linux CI runner) and the rectangles
+    // read below would still be at the start of the scroll.
+    if (scroller)
+      scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
     const reset = [...panel.querySelectorAll("button")].find((b) =>
       /reset to defaults/i.test(b.textContent || ""),
     ) as HTMLElement;

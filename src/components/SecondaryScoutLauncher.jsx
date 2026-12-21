@@ -903,7 +903,7 @@ export function parseConditionsFromText(text) {
     // "Your [condition] is rated at XX%"
     /your\s{1,10}([^,\n]{1,150}?)\s{1,10}is\s{1,10}rated\s{1,10}at\s{1,10}(\d{1,3})%/gi,
     // Diagnostic Code patterns: "[Condition], Diagnostic Code XXXX"
-    // eslint-disable-next-line sonarjs/slow-regex -- all quantifiers bounded ({1,80}/{1,40}/{0,5}); measured 93ms at 500k chars (worst-case shape), not a real DoS
+    // eslint-disable-next-line sonarjs/super-linear-regex -- all quantifiers bounded ({1,80}/{1,40}/{0,5}); measured 93ms at 500k chars (worst-case shape), not a real DoS
     /([A-Z][a-z\s]{1,80}(?:,\s*[a-z]{1,40}){0,5}),?\s+(?:DC|Diagnostic Code)\s*\d{4}/gi,
     // "[Condition] (DC XXXX)" format
     /([A-Z][a-z\s,]{1,100}?)\s*\((?:DC|Diagnostic Code)\s*\d{4}\)/gi,

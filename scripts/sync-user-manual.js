@@ -213,7 +213,7 @@ function normalizeToolName(name) {
       .toLowerCase()
       .replace(/c&p/g, "cap")
       .replace(/[^a-z0-9]+/g, "-")
-      // eslint-disable-next-line sonarjs/slow-regex -- both alternation branches are anchored (^/$), no ambiguity possible; verified 0ms at 400k chars; operates on short internal tool-name strings
+      // eslint-disable-next-line sonarjs/super-linear-regex -- both alternation branches are anchored (^/$), no ambiguity possible; verified 0ms at 400k chars; operates on short internal tool-name strings
       .replace(/^-+|-+$/g, "")
   );
 }

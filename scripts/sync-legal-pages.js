@@ -701,7 +701,7 @@ function convertSectionToHTML(jsxSection) {
   html = html.replaceAll("<>", "").replaceAll("</>", "");
 
   // Convert self-closing JSX tags
-  // eslint-disable-next-line sonarjs/slow-regex, sonarjs/super-linear-regex -- fuzz-tested: `\s*` after `[^>]*` was redundant ambiguity (both can match whitespace), a confirmed 13.5s hang at 80k adversarial chars; removing it is a no-op on matched content (verified) and drops it to 0ms
+  // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested: `\s*` after `[^>]*` was redundant ambiguity (both can match whitespace), a confirmed 13.5s hang at 80k adversarial chars; removing it is a no-op on matched content (verified) and drops it to 0ms
   html = html.replace(/<(\w+)([^>]*)\/>/g, "<$1$2></$1>");
 
   // Remove React-specific attributes (bounded: fuzz-tested, unbounded leading
@@ -732,7 +732,7 @@ function convertSectionToHTML(jsxSection) {
   }
 
   // Remove empty class attributes
-  // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested: unbounded leading `\s+` confirmed 4.3s at 80k adversarial whitespace-only chars; bounded drops it to 9ms
+  // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested: unbounded leading `\s+` confirmed 4.3s at 80k adversarial whitespace-only chars; bounded drops it to 9ms
   html = html.replace(/\s{1,50}class=""/g, "");
 
   // Clean up whitespace
