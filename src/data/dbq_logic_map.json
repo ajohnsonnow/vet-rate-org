@@ -525,7 +525,7 @@
         "id": "ivds",
         "question": "Has a doctor diagnosed a disc herniation with compression or irritation of a nerve root (intervertebral disc syndrome)?",
         "definition": "DC 5243: \"Assign this diagnostic code only when there is disc herniation with compression and/or irritation of the adjacent nerve root; assign diagnostic code 5242 for all other disc diagnoses.\" With that diagnosis VA evaluates under the General Rating Formula or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation when all disabilities are combined under § 4.25.",
-        "intent": "The incapacitating-episodes formula applies only with the DC 5243 diagnosis. Without it, or when you are not sure, a higher episodes level leaves the result unsettled.",
+        "intent": "The incapacitating-episodes formula applies only with the DC 5243 diagnosis. Without it that formula does not apply and the General Rating Formula sets the level. When you are not sure, a higher episodes level leaves the result unsettled.",
         "options": [
           {
             "value": "yes",

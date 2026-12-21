@@ -1201,31 +1201,19 @@ describe("fix round F-4: disc episodes need the disc diagnosis", () => {
     expect(formula.predictedRating).toBe(20);
     expect(formula.codeLevels[0].diagnosticCode).toBe("5237");
   });
-  it.each(["no", "not_sure"])(
-    "answer %s with a higher episodes level shows both formulas' levels, not the lower one",
-    (ivds) => {
-      const result = back({
-        ivds,
-        q2: "yes_frequent_episodes",
-        spasm: "spasm_only",
-      });
-      expect(result.predictedRating).toBeNull();
-      expect(result.levels.map((g) => g.diagnosticCode)).toEqual([
-        "5237",
-        "5243",
-      ]);
-      expect(result.ratingRationale).toContain(IVDS_ASSIGNMENT);
-      expect(handOffBlockedReason(result)).toMatch(/do not settle one level/);
-    },
-  );
-  it("without the diagnosis, episodes that do not beat the formula leave the formula level", () => {
+  it("not sure with a higher episodes level shows both formulas' levels, not the lower one", () => {
     const result = back({
-      ivds: "no",
-      q2: "episodes_1_to_2",
-      combined_lumbar: "120_or_less",
+      ivds: "not_sure",
+      q2: "yes_frequent_episodes",
+      spasm: "spasm_only",
     });
-    expect(result.predictedRating).toBe(20);
-    expect(textOf(result)).toMatch(/no or not sure/);
+    expect(result.predictedRating).toBeNull();
+    expect(result.levels.map((g) => g.diagnosticCode)).toEqual([
+      "5237",
+      "5243",
+    ]);
+    expect(result.ratingRationale).toContain(IVDS_ASSIGNMENT);
+    expect(handOffBlockedReason(result)).toMatch(/do not settle one level/);
   });
   it("an unknown combined motion that the episodes level covers settles at the episodes level", () => {
     const result = back({
@@ -1235,6 +1223,41 @@ describe("fix round F-4: disc episodes need the disc diagnosis", () => {
     });
     expect(result.predictedRating).toBe(20);
     expect(result.codeLevels[0].diagnosticCode).toBe("5243");
+  });
+});
+
+describe("fix round F-4, corrected: no disc diagnosis leaves the formula level", () => {
+  it("no diagnosis: DC 5243 does not apply, so the General Rating Formula level stands, with a note naming the episodes formula", () => {
+    const result = back({
+      ivds: "no",
+      q2: "yes_frequent_episodes",
+      spasm: "spasm_only",
+    });
+    expect(result.predictedRating).toBe(10);
+    expect(result.levels).toBeUndefined();
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [["5237", 10]],
+    );
+    expect(handOffBlockedReason(result)).toBeNull();
+    const note = result.warnings.join("\n");
+    expect(note).toMatch(/DC 5243 does not apply/);
+    expect(note).toContain(
+      "Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes",
+    );
+    expect(note).toMatch(
+      /If a doctor diagnoses intervertebral disc syndrome, the episodes formula could give a higher level than the 10%/,
+    );
+    expect(textOf(result)).not.toMatch(/aligns|episodes formula gives 60/);
+  });
+  it("no diagnosis with episodes that do not beat the formula keeps the formula level", () => {
+    const result = back({
+      ivds: "no",
+      q2: "episodes_1_to_2",
+      combined_lumbar: "120_or_less",
+    });
+    expect(result.predictedRating).toBe(20);
+    expect(textOf(result)).toMatch(/DC 5243 does not apply/);
+    expect(result.warnings.join("\n")).toMatch(/higher method would apply/);
   });
 });
 
@@ -1292,6 +1315,10 @@ describe("fix round F-7, F-8 and F-11: notes and assumptions", () => {
     expect(note).toContain(PAINFUL_MOTION);
     expect(note).toContain(BURTON);
     expect(note).toContain(SOUTHALL_NORMAN);
+    expect(note).toContain(
+      "§ 4.59 is applicable to the evaluation of musculoskeletal disabilities, whether or not the diagnostic code is based on range-of-motion measurements",
+    );
+    expect(note).not.toMatch(/must consider|required to consider/);
     expect(note).toMatch(/not limited to arthritis/);
     expect(note).toMatch(/for the rater/);
     expect(note).toMatch(/does not raise it/);

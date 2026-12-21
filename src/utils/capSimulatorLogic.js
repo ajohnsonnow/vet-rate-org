@@ -774,7 +774,7 @@ function _spineEpisodesNotDiagnosed(result, part, best, episodes) {
   result.gaps.push(
     "• Ask your doctor whether your records show disc herniation with compression and/or irritation of the adjacent nerve root. If they do, answer yes to the disc question and rerun the simulator.",
   );
-  return `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a), but your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243). DC 5243: "${IVDS_ASSIGNMENT}." You answered no or not sure to that diagnosis, so your answers do not settle one level. The regulation's levels for both are listed below instead of a guess.`;
+  return `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a), but your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243). DC 5243: "${IVDS_ASSIGNMENT}." You answered not sure to that diagnosis, so your answers do not settle one level. The regulation's levels for both are listed below instead of a guess.`;
 }
 
 function _spineWithDiagnosis(result, part, best, worst, episodes) {
@@ -803,7 +803,7 @@ function _spineSettle(result, part, segment, answers) {
   const episodes = EPISODE_PERCENT[answers.q2] ?? 0;
   if (answers.ivds === "yes" && episodes > 0)
     return _spineWithDiagnosis(result, part, best, worst, episodes);
-  if (episodes > best.percent)
+  if (episodes > best.percent && answers.ivds !== "no")
     return _spineEpisodesNotDiagnosed(result, part, best, episodes);
   if (best.percent !== worst.percent)
     return _spineUnsettled(result, part, worst.percent, best.percent, false);
@@ -812,7 +812,7 @@ function _spineSettle(result, part, segment, answers) {
   return rationale;
 }
 
-function _spineEpisodesWarning(result, answers) {
+function _spineEpisodesWarning(result, answers, segment) {
   const episodes = EPISODE_PERCENT[answers.q2];
   if (answers.ivds === "yes") {
     const matched = episodes
@@ -824,8 +824,19 @@ function _spineEpisodesWarning(result, answers) {
     return;
   }
   if (!episodes) return;
+  if (answers.ivds === "no") {
+    const formula = _spineLevel(segment, answers, 20).percent;
+    const higher =
+      episodes > formula
+        ? `the episodes formula could give a higher level than the ${formula}% the General Rating Formula gives on your answers`
+        : "the episodes formula would be compared with the General Rating Formula, and the higher method would apply";
+    result.warnings.push(
+      `ℹ️ Your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243), but you answered that you have no diagnosis of disc herniation with compression and/or irritation of the adjacent nerve root, so DC 5243 does not apply and your level is the General Rating Formula's. If a doctor diagnoses intervertebral disc syndrome, ${higher}.`,
+    );
+    return;
+  }
   result.warnings.push(
-    `⚠️ IMPORTANT: Your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, but DC 5243 is assigned only when there is disc herniation with compression and/or irritation of the adjacent nerve root. You answered no or not sure to that diagnosis.`,
+    `⚠️ IMPORTANT: Your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, but DC 5243 is assigned only when there is disc herniation with compression and/or irritation of the adjacent nerve root. You answered not sure to that diagnosis.`,
   );
 }
 
@@ -898,7 +909,7 @@ export function calculateBackPainRating(answers) {
       : "low back (thoracolumbar spine)";
 
   const spine = _spineSettle(result, part, segment, answers);
-  _spineEpisodesWarning(result, answers);
+  _spineEpisodesWarning(result, answers, segment);
   let armUnsettled = false;
   if (segment === "neck")
     armUnsettled = _spineArmLevels(result, answers.q3_arm);
@@ -1166,7 +1177,7 @@ function _kneeRationale(result, otherUnsettled) {
 function _kneePainfulMotionNote(result, flexion) {
   if (flexion.degrees === undefined || flexion.percent !== 0) return;
   result.warnings.push(
-    `ℹ️ Painful motion: 38 CFR § 4.59 says "${PAINFUL_MOTION_QUOTE}" Under Burton v. Shinseki, 25 Vet. App. 1, 5 (2011), § 4.59 is not limited to arthritis, so painful motion of a joint may support the minimum compensable rating for it (Southall-Norman v. McDonald, 28 Vet. App. 346 (2016), applies it to musculoskeletal disabilities whether or not the code is based on range of motion). Whether it applies to your knee is for the rater. This simulator keeps your DC 5260 result at the literal level for ${flexion.degrees} degrees and does not raise it.`,
+    `ℹ️ Painful motion: 38 CFR § 4.59 says "${PAINFUL_MOTION_QUOTE}" Under Burton v. Shinseki, 25 Vet. App. 1, 5 (2011), § 4.59 is not limited to arthritis, so painful motion of a joint may support the minimum compensable rating for it (Southall-Norman v. McDonald, 28 Vet. App. 346 (2016): § 4.59 is applicable to the evaluation of musculoskeletal disabilities, whether or not the diagnostic code is based on range-of-motion measurements). Whether it applies to your knee is for the rater. This simulator keeps your DC 5260 result at the literal level for ${flexion.degrees} degrees and does not raise it.`,
   );
   result.actionItems.push(
     "Tell the examiner exactly where in the bend your knee starts to hurt, and ask that the point where pain begins be written in the report.",
