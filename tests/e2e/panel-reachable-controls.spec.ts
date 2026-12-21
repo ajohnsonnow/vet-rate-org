@@ -80,3 +80,40 @@ for (const size of SIZES) {
     });
   }
 }
+
+// The tab strip of My Packet is a row that scrolls sideways. Its tabs were
+// squeezed narrower than their own label and count, so the count of one tab
+// hung over its neighbour and took the taps meant for it (768x1024, 844x390).
+for (const size of SIZES) {
+  test(`My Packet at ${size.width}x${size.height}: each tab is what is drawn at its own centre`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await bootForSweep(page);
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("openMyPacket")),
+    );
+    await expect(page.locator(PANEL).last()).toBeVisible();
+    await page.waitForTimeout(500);
+
+    const tabs = page.getByRole("tab");
+    const count = await tabs.count();
+    expect(count).toBeGreaterThan(5);
+    const stuck: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      await tabs.nth(i).click();
+      await page.waitForTimeout(400);
+      const probes = await probeControls(
+        page,
+        '[role="tablist"]',
+        '[role="tab"]',
+      );
+      expect(probes.length).toBe(count);
+      for (const probe of probes.filter((p) => p.problem)) {
+        stuck.push(`after tab ${i + 1}: ${probe.name} ${probe.problem}`);
+      }
+    }
+    await clearProbes(page);
+    expect(stuck).toEqual([]);
+  });
+}
