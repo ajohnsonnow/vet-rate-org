@@ -31,12 +31,33 @@ const ANSWER_LIMIT_MS = 30_000;
 async function answerInTime(send) {
   let timer;
   const limit = new Promise((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("no answer")), ANSWER_LIMIT_MS);
+    timer = setTimeout(
+      () => reject(namedError("NoAnswerError", "no answer")),
+      ANSWER_LIMIT_MS,
+    );
   });
   try {
     return await Promise.race([send(), limit]);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * Ask a provider for its list of backups. Waits 30 seconds for an answer, like
+ * a delete does, so a request that never comes back ends in a message and not
+ * in a screen that stays busy. Any other failure passes through unchanged.
+ * @param {string} provider - Name for the veteran
+ * @param {() => Promise<Array>} send
+ */
+export async function listInTime(provider, send) {
+  try {
+    return await answerInTime(send);
+  } catch (error) {
+    if (error?.name !== "NoAnswerError") throw error;
+    throw new Error(
+      `${provider} did not answer, so the list of backups may be out of date. Check your connection and press Refresh.`,
+    );
   }
 }
 

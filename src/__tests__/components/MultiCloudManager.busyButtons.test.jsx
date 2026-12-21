@@ -111,6 +111,24 @@ describe("MultiCloudManager backup list while busy", () => {
     ).toBeNull();
   });
 
+  it("drops the hover colour while busy and has it back when idle", async () => {
+    await openBackupsTabWithOneBackup();
+    const names = ["Delete", "Restore", /refresh/i];
+    const buttons = () =>
+      names.map((name) => screen.getByRole("button", { name }));
+    buttons().forEach((button) => expect(button.className).toContain("hover:"));
+
+    holdNextListRequest();
+    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    await waitFor(() =>
+      expect(buttons()[0]).toHaveAttribute("aria-disabled", "true"),
+    );
+    buttons().forEach((button) => {
+      expect(button.className).not.toContain("hover:");
+      expect(button).toHaveAttribute("aria-disabled", "true");
+    });
+  });
+
   it("deletes normally when idle", async () => {
     await openBackupsTabWithOneBackup();
     const del = screen.getByRole("button", { name: "Delete" });
@@ -118,5 +136,35 @@ describe("MultiCloudManager backup list while busy", () => {
     fireEvent.click(del);
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(cloud.files.size).toBe(0));
+  });
+});
+
+describe("MultiCloudManager backup list after a delete, and its buttons' look", () => {
+  it("stops waiting for the list after a delete and says so, never a spinner forever", async () => {
+    await openBackupsTabWithOneBackup();
+    holdNextListRequest();
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout"],
+      shouldAdvanceTime: true,
+    });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+      await waitFor(() => expect(cloud.files.size).toBe(0));
+      const refresh = screen.getByRole("button", { name: /refresh/i });
+      await waitFor(() =>
+        expect(refresh).toHaveAttribute("aria-disabled", "true"),
+      );
+
+      await vi.advanceTimersByTimeAsync(31_000);
+
+      await waitFor(() =>
+        expect(refresh).not.toHaveAttribute("aria-disabled", "true"),
+      );
+      expect(
+        screen.getByText(/did not answer.*(list|refresh)/i),
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

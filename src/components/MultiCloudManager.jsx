@@ -40,7 +40,7 @@ import {
   validateBackup,
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
-import { AFTER_DELETION } from "../utils/cloudMessages";
+import { AFTER_DELETION, listInTime } from "../utils/cloudMessages";
 
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
@@ -134,13 +134,13 @@ function createLoadBackups({
     setError(null);
 
     try {
-      let backupList = [];
-
-      if (selectedProvider === "google_drive") {
-        backupList = await listBackupsFromGoogleDrive();
-      } else {
-        backupList = await listBackups(selectedProvider);
-      }
+      const backupList = await listInTime(
+        getProvider(selectedProvider)?.name,
+        () =>
+          selectedProvider === "google_drive"
+            ? listBackupsFromGoogleDrive()
+            : listBackups(selectedProvider),
+      );
 
       setBackups(backupList);
       setStatus(`Found ${backupList.length} backup(s)`);
@@ -1163,6 +1163,9 @@ const CreateBackupCard = ({
 const busyClass = (isLoading) =>
   isLoading ? "cursor-not-allowed opacity-50" : "";
 
+// A busy button must not light up under the pointer as if it would act.
+const hoverClass = (isLoading, classes) => (isLoading ? "" : classes);
+
 const BackupListCard = ({
   backups,
   isLoading,
@@ -1180,7 +1183,7 @@ const BackupListCard = ({
           if (!isLoading) loadBackups();
         }}
         aria-disabled={isLoading}
-        className={`rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 ${busyClass(isLoading)}`}
+        className={`rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 dark:bg-gray-700 dark:text-white ${hoverClass(isLoading, "hover:bg-gray-300 dark:hover:bg-gray-600")} ${busyClass(isLoading)}`}
       >
         🔄 Refresh
       </button>
@@ -1212,7 +1215,7 @@ const BackupListCard = ({
                   if (!isLoading) handleRestore(backup);
                 }}
                 aria-disabled={isLoading}
-                className={`px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs rounded ${busyClass(isLoading)}`}
+                className={`px-3 py-1 bg-blue-600 text-white text-xs rounded ${hoverClass(isLoading, "hover:bg-blue-500")} ${busyClass(isLoading)}`}
               >
                 Restore
               </button>
@@ -1221,7 +1224,7 @@ const BackupListCard = ({
                   if (!isLoading) handleDelete(backup);
                 }}
                 aria-disabled={isLoading}
-                className={`px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs rounded ${busyClass(isLoading)}`}
+                className={`px-3 py-1 bg-red-600 text-white text-xs rounded ${hoverClass(isLoading, "hover:bg-red-500")} ${busyClass(isLoading)}`}
               >
                 Delete
               </button>
