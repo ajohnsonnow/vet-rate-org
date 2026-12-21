@@ -1995,6 +1995,9 @@ function _sanitizeServicePeriodMetadata(p) {
     periodScope: p.periodScope === "window" ? "window" : null,
     confidence: typeof p.confidence === "number" ? p.confidence : null,
     userEdited: !!p.userEdited,
+    ...(p.userEdited && p.editedByDocument === true
+      ? { editedByDocument: true }
+      : {}),
     incomplete: !!p.incomplete,
     notes: sanitizeString(p.notes || "", 1000),
     fieldConflicts: _sanitizeFieldConflicts(p.fieldConflicts),
@@ -3220,8 +3223,17 @@ export const addServicePeriod = (period) => {
  * setServiceEntryDate uses) rather than being spread in generically, so it
  * always gets real provenance instead of silently becoming an unmarked
  * "printed" value.
+ * An update the veteran chose in an import review passes `byDocument`: the
+ * period is protected the same way, but it is recorded as changed by a
+ * document, so it is never described as the veteran's own hand edit. A period
+ * the veteran already edited by hand stays a hand edit, and any later edit
+ * without `byDocument` makes it one.
  */
-export const updateServicePeriod = (periodId, updates) => {
+export const updateServicePeriod = (
+  periodId,
+  updates,
+  { byDocument = false } = {},
+) => {
   try {
     const history = getServiceHistory();
     const index = history.servicePeriods.findIndex((p) => p.id === periodId);
@@ -3232,10 +3244,13 @@ export const updateServicePeriod = (periodId, updates) => {
     delete rest.serviceStartDateSource;
     delete rest.startDateCorrection;
 
+    const before = history.servicePeriods[index];
+    const wasHandEdited = before.userEdited && before.editedByDocument !== true;
     let period = {
-      ...history.servicePeriods[index],
+      ...before,
       ...rest,
       userEdited: true,
+      editedByDocument: byDocument && !wasHandEdited,
     };
     let supersededValue;
 

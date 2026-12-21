@@ -192,6 +192,13 @@ export function resultingTour(savedPeriod, incomingTour) {
   };
 }
 
+/**
+ * A saved tour that an import review updated at the veteran's choice is
+ * protected like a hand edit, but it was not the veteran's own hand edit.
+ */
+export const isEditedByDocument = (period) =>
+  period?.userEdited === true && period?.editedByDocument === true;
+
 export const ENTRY_AFTER_SEPARATION_MESSAGE =
   "With these dates the saved tour would start after it ends. Check both dates, or add this as a separate tour.";
 

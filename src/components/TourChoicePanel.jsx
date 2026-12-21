@@ -6,7 +6,12 @@
  * it.
  */
 import { useId } from "react";
-import { describeTour, longDay, tourFacts } from "../utils/tourReview";
+import {
+  describeTour,
+  isEditedByDocument,
+  longDay,
+  tourFacts,
+} from "../utils/tourReview";
 
 const ROWS = [
   ["Start date", (f) => (f.start ? longDay(f.start) : "not given")],
@@ -68,6 +73,9 @@ function FillSentence({ plan }) {
   const lacking = detailsTheSavedTourLacks(plan);
   if (lacking.length === 0) return null;
   const list = lacking.join(" and ");
+  if (isEditedByDocument(plan.same)) {
+    return ` You updated it from a document earlier, so its missing ${list} will not be filled in.`;
+  }
   return plan.same.userEdited
     ? ` You edited it yourself, so its missing ${list} will not be filled in.`
     : ` Its missing ${list} will be filled in from this review. A saved value is never changed.`;
