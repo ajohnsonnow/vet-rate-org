@@ -7,7 +7,8 @@
  * moves to the first choice, which is always the one that keeps their
  * words; Tab goes around everything inside the dialog, both choices and
  * whatever else is in it, such as the 988 notice; Escape takes the first
- * choice. When the dialog closes, focus goes to the element named by
+ * choice. A click on its words leaves focus on the dialog itself, so Tab and
+ * Escape still work. When the dialog closes, focus goes to the element named by
  * `returnFocusTo` (the draft the question was about) or, when none is named,
  * back to the control that opened the dialog. It never drops to the page body.
  */
@@ -23,8 +24,9 @@ function goRound(dialog, backwards) {
   const ring = getFocusables(dialog);
   const at = ring.indexOf(document.activeElement);
   const step = backwards ? -1 : 1;
+  const start = backwards ? ring.length - 1 : 0;
   const next =
-    at === -1 ? ring[0] : ring[(at + step + ring.length) % ring.length];
+    at === -1 ? ring[start] : ring[(at + step + ring.length) % ring.length];
   next?.focus();
 }
 
@@ -72,8 +74,9 @@ export default function ChoiceDialog({
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-body`}
+        tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-xl bg-white dark:bg-gray-800 p-5 shadow-2xl border border-gray-300 dark:border-gray-600"
+        className="w-full max-w-md focus:outline-none rounded-xl bg-white dark:bg-gray-800 p-5 shadow-2xl border border-gray-300 dark:border-gray-600"
       >
         <h2
           id={`${id}-title`}

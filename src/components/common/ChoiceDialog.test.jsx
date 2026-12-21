@@ -176,3 +176,28 @@ describe("ChoiceDialog with more in it", () => {
     }
   });
 });
+
+describe("ChoiceDialog after a click on its words", () => {
+  it("holds focus itself, so Tab stays inside and Escape still keeps the words", () => {
+    const { onKeep } = open();
+    const dialog = screen.getByRole("alertdialog");
+    // A click on text moves focus to the nearest focusable ancestor.
+    dialog.focus();
+    expect(dialog).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(
+      screen.getByRole("button", { name: "Keep my edited draft" }),
+    ).toHaveFocus();
+
+    dialog.focus();
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(
+      screen.getByRole("button", { name: "Rebuild from my answers" }),
+    ).toHaveFocus();
+
+    dialog.focus();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onKeep).toHaveBeenCalledTimes(1);
+  });
+});
