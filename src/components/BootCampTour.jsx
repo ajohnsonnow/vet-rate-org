@@ -7,7 +7,7 @@
  * "The First Five Minutes" - Ensures new users aren't overwhelmed
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
@@ -16,6 +16,7 @@ import { PROJECT_STATS } from "../data/projectStats";
 import { useFirstRunSafetyBar } from "../utils/firstRunSafety";
 import { getReachable, handleReachTab, topDialog } from "../hooks/useFocusTrap";
 import { keepTourPopoverClear } from "../utils/tourPlacement";
+import { isPhoneHeader, setPhoneMenuOpen } from "../utils/phoneTour";
 
 const TOUR_SEEN_KEY = "vetrate-tour-completed";
 
@@ -307,6 +308,10 @@ function buildWelcomeStep(t) {
   };
 }
 
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
 // Search Bar
 function buildSearchStep(t) {
   return {
@@ -371,10 +376,23 @@ function buildQuickPickerStep(t) {
   };
 }
 
+// The phone's own copy of a header entry lives in the menu drawer.
+const PHONE_MENU_TARGETS = {
+  myPacket: "#tour-phone-my-packet-btn",
+  workflow: "#tour-phone-workflow-btn",
+  tools: "#tour-phone-tools",
+  help: "#tour-phone-help-btn",
+};
+
+const phoneMenuHint = (t) => `
+      <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 10px;">
+        ${t("bootCampTour", "phoneMenuHint")}
+      </p>`;
+
 // My Packet Button
-function buildMyPacketStep(t) {
+function buildMyPacketStep(t, phone) {
   return {
-    element: "#tour-my-packet-btn",
+    element: phone ? PHONE_MENU_TARGETS.myPacket : "#tour-my-packet-btn",
     popover: {
       title: t("bootCampTour", "myPacketTitle"),
       description: `
@@ -388,21 +406,19 @@ function buildMyPacketStep(t) {
       </ul>
       <p style="color: var(--va-gold, #c8a961); margin-top: 10px;">
         <strong>${t("bootCampTour", "myPacketHomeBase")}</strong>
-      </p>
+      </p>${phone ? phoneMenuHint(t) : ""}
     `,
       side: "bottom",
       align: "start",
     },
-    onHighlightStarted: () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
+    onHighlightStarted: phone ? undefined : scrollToTop,
   };
 }
 
 // Workflow Guide
-function buildWorkflowStep(t) {
+function buildWorkflowStep(t, phone) {
   return {
-    element: "#tour-workflow-guide-btn",
+    element: phone ? PHONE_MENU_TARGETS.workflow : "#tour-workflow-guide-btn",
     popover: {
       title: t("bootCampTour", "workflowTitle"),
       description: `
@@ -416,24 +432,30 @@ function buildWorkflowStep(t) {
       </ul>
       <p style="color: var(--va-gold, #c8a961); font-weight: 600; margin-top: 10px;">
         ${t("bootCampTour", "workflowLost")} <strong>${t("bootCampTour", "workflowStartHere")}</strong>
-      </p>
+      </p>${phone ? phoneMenuHint(t) : ""}
     `,
       side: "bottom",
       align: "center",
     },
-    onHighlightStarted: () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
+    onHighlightStarted: phone ? undefined : scrollToTop,
   };
 }
 
-// Tools Menu
-function buildToolsMenuStep(t) {
-  return {
-    element: "#tour-tools-dropdown",
-    popover: {
-      title: t("bootCampTour", "toolsTitle"),
-      description: `
+// Tools Menu. The phone menu lists some of the tools named here, not the whole
+// set, so its step names the three it has and gives no count.
+function buildToolsMenuStep(t, phone) {
+  const toolsList = phone
+    ? `
+      <p><strong>${t("bootCampTour", "toolsIntro")}</strong> ${t("bootCampTour", "toolsPhoneIntro")}</p>
+      <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>${t("bootCampTour", "toolsSecondaryScout")}</li>
+        <li>${t("bootCampTour", "toolsCPSimulator")}</li>
+        <li>${t("bootCampTour", "toolsCalculator")}</li>
+      </ul>
+      <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 10px;">
+        ${t("bootCampTour", "toolsPhoneClickAnytime")}
+      </p>`
+    : `
       <p><strong>${t("bootCampTour", "toolsIntro")}</strong> ${t("bootCampTour", "toolsCount").replace("{count}", getTotalToolCount())}</p>
       <ul style="margin: 10px 0; padding-left: 20px;">
         <li>${t("bootCampTour", "toolsSecondaryScout")}</li>
@@ -444,14 +466,16 @@ function buildToolsMenuStep(t) {
       </ul>
       <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 10px;">
         ${t("bootCampTour", "toolsClickAnytime")}
-      </p>
-    `,
+      </p>`;
+  return {
+    element: phone ? PHONE_MENU_TARGETS.tools : "#tour-tools-dropdown",
+    popover: {
+      title: t("bootCampTour", "toolsTitle"),
+      description: toolsList,
       side: "bottom",
       align: "center",
     },
-    onHighlightStarted: () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
+    onHighlightStarted: phone ? undefined : scrollToTop,
   };
 }
 
@@ -486,9 +510,9 @@ function buildNavigatorStep(t) {
 }
 
 // Help Button
-function buildHelpStep(t) {
+function buildHelpStep(t, phone) {
   return {
-    element: "#tour-help-btn",
+    element: phone ? PHONE_MENU_TARGETS.help : "#tour-help-btn",
     popover: {
       title: t("bootCampTour", "helpTitle"),
       description: `
@@ -502,14 +526,12 @@ function buildHelpStep(t) {
       </ul>
       <p style="color: var(--va-gold, #c8a961); margin-top: 10px;">
         <strong>${t("bootCampTour", "helpBackup")}</strong>
-      </p>
+      </p>${phone ? phoneMenuHint(t) : ""}
     `,
       side: "bottom",
       align: "center",
     },
-    onHighlightStarted: () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
+    onHighlightStarted: phone ? undefined : scrollToTop,
   };
 }
 
@@ -551,24 +573,58 @@ function buildFinalStep(t) {
   };
 }
 
-function buildTourSteps(t) {
+// A step that points into the phone menu opens it; every other step closes
+// it. The element is looked up as the step starts, after the menu is open.
+function openingPhoneMenu(step) {
+  const target = step.element;
+  const inMenu = Object.values(PHONE_MENU_TARGETS).includes(target);
+  return {
+    ...step,
+    element: () => {
+      setPhoneMenuOpen(inMenu);
+      return target ? document.querySelector(target) : null;
+    },
+  };
+}
+
+function buildTourSteps(t, phone) {
   return [
     buildWelcomeStep(t),
     buildSearchStep(t),
     buildQuickPickerStep(t),
-    buildMyPacketStep(t),
-    buildWorkflowStep(t),
-    buildToolsMenuStep(t),
+    buildMyPacketStep(t, phone),
+    buildWorkflowStep(t, phone),
+    buildToolsMenuStep(t, phone),
     buildNavigatorStep(t),
-    buildHelpStep(t),
+    buildHelpStep(t, phone),
     buildFinalStep(t),
-  ];
+  ].map(openingPhoneMenu);
+}
+
+// Crossing the phone breakpoint with the tour open (rotating the device,
+// resizing a window) points the current step at what is now on screen.
+function useRepointOnResize(tourActive, driverRef, phoneRef, t) {
+  useEffect(() => {
+    if (!tourActive) return undefined;
+    const repoint = () => {
+      const driverObj = driverRef.current;
+      const phone = isPhoneHeader();
+      if (!driverObj || phone === phoneRef.current) return;
+      phoneRef.current = phone;
+      const at = driverObj.getActiveIndex();
+      driverObj.setSteps(buildTourSteps(t, phone));
+      driverObj.moveTo(at ?? 0);
+    };
+    window.addEventListener("resize", repoint);
+    return () => window.removeEventListener("resize", repoint);
+  }, [tourActive, driverRef, phoneRef, t]);
 }
 
 const BootCampTour = ({ forceShow = false, onComplete }) => {
   const { t } = useLanguage();
-  const [, setTourDriver] = useState(null);
   const [tourActive, setTourActive] = useState(false);
+  const driverRef = useRef(null);
+  const phoneRef = useRef(false);
 
   useFirstRunSafetyBar(tourActive);
 
@@ -585,6 +641,8 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
       window.removeEventListener("keyup", ignoreEscape, true);
     };
   }, [tourActive]);
+
+  useRepointOnResize(tourActive, driverRef, phoneRef, t);
 
   useEffect(() => {
     // Inject custom styles
@@ -625,6 +683,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
 
     // Small delay to ensure Navigator is closed before tour starts
     setTimeout(() => {
+      phoneRef.current = isPhoneHeader();
       const driverObj = driver({
         showProgress: true,
         animate: true,
@@ -645,15 +704,16 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
             footer.style.display = "";
           }
           setTourActive(false);
+          setPhoneMenuOpen(false);
           // Mark tour as completed
           localStorage.setItem(TOUR_SEEN_KEY, "true");
           if (onComplete) onComplete();
           driverObj.destroy();
         },
-        steps: buildTourSteps(t),
+        steps: buildTourSteps(t, phoneRef.current),
       });
 
-      setTourDriver(driverObj);
+      driverRef.current = driverObj;
       setTourActive(true);
       driverObj.drive();
     }, 100); // End of setTimeout delay
