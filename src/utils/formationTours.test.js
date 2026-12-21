@@ -587,3 +587,468 @@ describe("a tour that is already saved when the veteran had chosen something for
     expect(saved.find((p) => p.id === oldId).serviceEndDate).toBe("2016-01-01");
   });
 });
+
+// Every shape that earlier review rounds found broken, run end to end. Each
+// shape says the rows left, what was left unresolved at each save, and which
+// saved enlistments the veteran's own choice turned into windows. No other
+// saved enlistment may change scope.
+const rowText = (p) => {
+  const scope = p.periodScope === "window" ? "window" : "tour";
+  const sources = (p.sources ?? []).map((x) => x.sourceDocument).sort();
+  return `${p.serviceStartDate}..${p.serviceEndDate} ${scope} [${sources.join("+")}]`;
+};
+const rowsNow = () => getServicePeriods().map(rowText).sort();
+
+const NGB_DATES = ["2010-01-01", "2016-01-01"];
+const ngbItems = (fileName, { primary, windows }) =>
+  documentTourItems(fileName, {
+    classification: { confidence: 90 },
+    extractedData: {
+      type: "service_record",
+      formType: "NGB22",
+      branch: "Army",
+      serviceStartDate: primary?.[0],
+      serviceEndDate: primary?.[1],
+      rank: "SSG",
+      dischargeType: "Honorable",
+      additionalPeriods: windows.map(([start, end]) => ({
+        serviceStartDate: start,
+        serviceEndDate: end,
+        component: "Active Duty",
+      })),
+    },
+  });
+const sameDatesNgb = (fileName = "ngb.pdf") =>
+  ngbItems(fileName, { primary: NGB_DATES, windows: [NGB_DATES] });
+
+const seedRow = (over, sources = ["old.pdf"]) => {
+  const [first, ...more] = sources;
+  const data = {
+    serviceStartDate: "2010-01-01",
+    serviceEndDate: "2012-06-01",
+    branch: "Army",
+    formType: "DD214",
+    ...over,
+  };
+  const id = addImportedServicePeriod(data, {
+    sourceDocument: first,
+    confidence: 50,
+  });
+  more.forEach((doc) =>
+    recordServicePeriodSupport(id, data, {
+      sourceDocument: doc,
+      confidence: 50,
+    }),
+  );
+  return id;
+};
+
+const savedTourSnapshotOf = () => getServicePeriods();
+const run = (items, tourChoices = {}, savedPeriods = undefined) =>
+  saveFormationTours(items, { tourChoices, savedPeriods }).unresolved;
+
+const SEEDED_LEGACY_KEY = "vet_rate_service_history";
+const seedLegacyRows = () => {
+  const row = (id, start, end) => ({
+    id,
+    serviceStartDate: start,
+    serviceEndDate: end,
+    formType: "NGB22",
+    sourceDocument: "ngb.pdf",
+    confidence: 70,
+  });
+  localStorage.setItem(
+    SEEDED_LEGACY_KEY,
+    JSON.stringify({
+      deployments: [],
+      awards: [],
+      dd214Data: null,
+      serviceInfo: null,
+      servicePeriods: [
+        row("legacy-primary", "2000-03-01", "2008-03-01"),
+        row("legacy-iadt", "2000-06-01", "2000-08-01"),
+      ],
+      unmatchedServiceRecords: [],
+      dutyStations: [],
+      documentPeriodCounts: {},
+      schemaVersion: 4,
+    }),
+  );
+};
+
+const OLD_ROW = "2010-01-01..2012-06-01 tour [old.pdf]";
+const NGB_WINDOW = "2010-01-01..2016-01-01 window [ngb.pdf]";
+const NGB_TOUR = "2010-01-01..2016-01-01 tour [ngb.pdf]";
+const ADD_ADD = { "window:0": { action: "add" }, primary: { action: "add" } };
+
+// A different NGB-22 and an earlier tour whose source has the same file name.
+function scanNameShapes() {
+  const ngbScan = () =>
+    ngbItems("scan.pdf", {
+      primary: ["2010-01-01", "2020-01-01"],
+      windows: [["2015-01-01", "2016-01-01"]],
+    });
+  const enlistment = {
+    serviceStartDate: "2015-01-01",
+    serviceEndDate: "2016-01-01",
+  };
+  const window = {
+    ...enlistment,
+    formType: "NGB22",
+    periodScope: "window",
+    rank: "SGT",
+    characterOfService: "General",
+  };
+  const ddItems = () =>
+    documentTourItems(
+      "scan.pdf",
+      record({
+        formType: "DD214",
+        serviceStartDate: "2015-01-01",
+        serviceEndDate: "2016-01-01",
+        rank: "SSG",
+        dischargeType: "Honorable",
+      }),
+    ).slice(-1);
+  return [
+    {
+      name: "C1: a window of a document with the same name as a one-source enlistment's",
+      steps: ({ mark }) => {
+        seedRow(enlistment, ["scan.pdf"]);
+        mark();
+        return [run(ngbScan())];
+      },
+      rows: [
+        "2015-01-01..2016-01-01 tour [scan.pdf]",
+        "2015-01-01..2016-01-01 window [scan.pdf]",
+      ],
+      unresolved: [["primary"]],
+    },
+    {
+      name: "C1: the same with a two-source enlistment",
+      steps: ({ mark }) => {
+        seedRow(enlistment, ["scan.pdf", "codesheet.pdf"]);
+        mark();
+        return [run(ngbScan())];
+      },
+      rows: ["2015-01-01..2016-01-01 tour [codesheet.pdf+scan.pdf]"],
+      unresolved: [["window:0", "primary"]],
+    },
+    {
+      name: "C2: a DD-214 with the name of a one-source window's document",
+      steps: ({ mark }) => {
+        seedRow(window, ["scan.pdf"]);
+        mark();
+        return [run(ddItems())];
+      },
+      rows: [
+        "2015-01-01..2016-01-01 window [scan.pdf]",
+        "2015-01-01..2016-01-01 tour [scan.pdf]",
+      ],
+      unresolved: [[]],
+      details: { rank: "SGT", characterOfService: "General" },
+    },
+    {
+      name: "C2: the same with a two-source window",
+      steps: ({ mark }) => {
+        seedRow(window, ["scan.pdf", "codesheet.pdf"]);
+        mark();
+        return [run(ddItems())];
+      },
+      rows: ["2015-01-01..2016-01-01 window [codesheet.pdf+scan.pdf]"],
+      unresolved: [["primary"]],
+      details: { rank: "SGT", characterOfService: "General" },
+    },
+  ];
+}
+
+const codeSheet = (start, end, doc = "codes.pdf") =>
+  upsertServicePeriod(
+    {
+      serviceStartDate: start,
+      serviceEndDate: end,
+      branch: "Army",
+      formType: "Code Sheet",
+    },
+    { sourceDocument: doc, confidence: 100, authoritativeDates: true },
+  );
+const SHORT_WINDOW = ["2012-01-01", "2012-06-01"];
+const ngbWithShortWindow = (primary = NGB_DATES) =>
+  ngbItems("ngb.pdf", { primary, windows: [SHORT_WINDOW] });
+
+function savedElsewhereShapes() {
+  const ddNew = () => ({
+    serviceStartDate: "2010-01-01",
+    serviceEndDate: "2016-01-01",
+    rank: "SGT",
+  });
+  const reupload = ["ngb.pdf", "ngb (1).pdf", "ngb.pdf"];
+  const allSame = (names) => names.map((name) => run(sameDatesNgb(name)));
+  return [
+    {
+      name: "F-21: a DD-214 saved elsewhere before Save, add and add",
+      steps: ({ mark }) => {
+        seedRow({});
+        const items = sameDatesNgb();
+        seedRow(ddNew(), ["dd.pdf"]);
+        mark();
+        return [run(items, ADD_ADD, savedTourSnapshotOf())];
+      },
+      rows: [
+        OLD_ROW,
+        "2010-01-01..2016-01-01 tour [dd.pdf+ngb.pdf]",
+        NGB_WINDOW,
+      ],
+      unresolved: [[]],
+    },
+    {
+      name: "F-21: the same, with the veteran's update aimed at the saved tour",
+      steps: ({ mark }) => {
+        seedRow({});
+        const items = sameDatesNgb();
+        const ddId = seedRow(ddNew(), ["dd.pdf"]);
+        mark();
+        const choices = {
+          "window:0": { action: "update", periodId: ddId },
+          primary: { action: "add" },
+        };
+        return [run(items, choices, savedTourSnapshotOf())];
+      },
+      rows: [OLD_ROW, "2010-01-01..2016-01-01 tour [dd.pdf]"],
+      unresolved: [[]],
+    },
+    {
+      name: "F-22: the same NGB-22 uploaded again under its own name",
+      steps: () => allSame(reupload),
+      rows: [
+        "2010-01-01..2016-01-01 window [ngb (1).pdf+ngb.pdf]",
+        "2010-01-01..2016-01-01 tour [ngb (1).pdf+ngb.pdf]",
+      ],
+      unresolved: [[], [], []],
+    },
+    {
+      name: "F-22: the same NGB-22 uploaded again under a new name",
+      steps: () => allSame(reupload.slice(0, 2)),
+      rows: [
+        "2010-01-01..2016-01-01 window [ngb (1).pdf+ngb.pdf]",
+        "2010-01-01..2016-01-01 tour [ngb (1).pdf+ngb.pdf]",
+      ],
+      unresolved: [[], []],
+    },
+  ];
+}
+
+function laterShapes() {
+  return [
+    {
+      name: "legacy rows saved before sources and scopes were kept, read again",
+      steps: ({ mark }) => {
+        seedLegacyRows();
+        mark();
+        return [
+          run(
+            ngbItems("ngb.pdf", {
+              primary: ["2000-03-01", "2008-03-01"],
+              windows: [["2000-06-01", "2000-08-01"]],
+            }),
+          ),
+        ];
+      },
+      rows: [
+        "2000-03-01..2008-03-01 tour [ngb.pdf]",
+        "2000-06-01..2000-08-01 window [ngb.pdf]",
+      ],
+      unresolved: [[]],
+      relabeled: ["2000-06-01..2000-08-01 tour [ngb.pdf]"],
+    },
+    {
+      name: "a code sheet first, then the NGB-22, then the NGB-22 again",
+      steps: ({ mark }) => {
+        codeSheet("2010-01-01", "2016-01-01");
+        codeSheet("2012-01-01", "2012-06-01");
+        mark();
+        return [run(ngbWithShortWindow()), run(ngbWithShortWindow())];
+      },
+      rows: [
+        "2010-01-01..2016-01-01 tour [codes.pdf+ngb.pdf]",
+        "2012-01-01..2012-06-01 window [codes.pdf+ngb.pdf]",
+      ],
+      unresolved: [[], []],
+      relabeled: ["2012-01-01..2012-06-01 tour [codes.pdf]"],
+    },
+  ];
+}
+
+function reuploadShapes() {
+  return [
+    {
+      name: "a re-upload of an NGB-22 whose window has the primary's dates",
+      steps: () => [run(sameDatesNgb()), run(sameDatesNgb())],
+      rows: [NGB_WINDOW, NGB_TOUR],
+      unresolved: [[], []],
+    },
+    {
+      name: "a re-upload after the code sheet alone had saved the enlistment",
+      steps: ({ mark }) => {
+        codeSheet("2010-01-01", "2016-01-01");
+        mark();
+        return [run(sameDatesNgb()), run(sameDatesNgb())];
+      },
+      rows: [
+        "2010-01-01..2016-01-01 tour [codes.pdf+ngb.pdf]",
+        "2010-01-01..2016-01-01 window [ngb.pdf]",
+      ],
+      unresolved: [[], []],
+    },
+    {
+      name: "a re-upload of a code-sheet-first NGB-22 asks nothing about its window",
+      steps: ({ mark }) => {
+        seedRow(
+          { serviceStartDate: "2012-01-01", serviceEndDate: "2012-06-01" },
+          ["codes.pdf", "ngb.pdf"],
+        );
+        seedRow(
+          {
+            serviceStartDate: "2012-01-01",
+            serviceEndDate: "2012-06-01",
+            formType: "NGB22",
+            periodScope: "window",
+          },
+          ["ngb.pdf"],
+        );
+        mark();
+        return [
+          run(
+            ngbItems("ngb.pdf", {
+              primary: null,
+              windows: [["2012-01-01", "2012-06-01"]],
+            }),
+          ),
+        ];
+      },
+      rows: [
+        "2012-01-01..2012-06-01 tour [codes.pdf+ngb.pdf]",
+        "2012-01-01..2012-06-01 window [ngb.pdf]",
+      ],
+      unresolved: [[]],
+    },
+    {
+      name: "a plain re-upload after a complete save asks nothing",
+      steps: () => {
+        return [run(ngbWithShortWindow()), run(ngbWithShortWindow())];
+      },
+      rows: [
+        "2010-01-01..2016-01-01 tour [ngb.pdf]",
+        "2012-01-01..2012-06-01 window [ngb.pdf]",
+      ],
+      unresolved: [[], []],
+    },
+  ];
+}
+
+const SHAPES = [
+  {
+    name: "F-13: add both beside a saved tour",
+    steps: ({ mark }) => {
+      seedRow({});
+      mark();
+      return [run(sameDatesNgb(), ADD_ADD)];
+    },
+    rows: [OLD_ROW, NGB_WINDOW, NGB_TOUR],
+    unresolved: [[]],
+  },
+  {
+    name: "F-16: update for the enlistment, window added, save stopped after the window",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "add" },
+        primary: { action: "update", periodId: oldId },
+      };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_WINDOW],
+    unresolved: [[], []],
+  },
+  {
+    name: "F-16 control: the same choices, saved once",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      return [
+        run(sameDatesNgb(), {
+          "window:0": { action: "add" },
+          primary: { action: "update", periodId: oldId },
+        }),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_WINDOW],
+    unresolved: [[]],
+  },
+  {
+    name: "F-20: update for the window, add for the enlistment, saved twice",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      return [run(sameDatesNgb(), choices), run(sameDatesNgb(), choices)];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
+    unresolved: [[], []],
+  },
+  {
+    name: "two identical windows, save stopped after the first",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const items = ngbItems("ngb.pdf", {
+        primary: null,
+        windows: [NGB_DATES, NGB_DATES],
+      });
+      const choices = {
+        "window:0": { action: "add" },
+        "window:1": { action: "update", periodId: oldId },
+      };
+      return [run(items.slice(0, 1), choices), run(items, choices)];
+    },
+    rows: ["2010-01-01..2016-01-01 window [old.pdf]", NGB_WINDOW],
+    unresolved: [[], []],
+    relabeled: [OLD_ROW],
+  },
+  ...scanNameShapes(),
+  ...savedElsewhereShapes(),
+  ...laterShapes(),
+  ...reuploadShapes(),
+];
+
+describe("matrix: every shape earlier review rounds found broken", () => {
+  it.each(SHAPES)("$name", (shape) => {
+    let before = new Map();
+    const mark = () => {
+      before = new Map(
+        getServicePeriods()
+          .filter((p) => p.periodScope !== "window")
+          .map((p) => [p.id, rowText(p)]),
+      );
+    };
+
+    const unresolved = shape.steps({ mark });
+
+    expect(rowsNow()).toEqual([...shape.rows].sort());
+    expect(unresolved).toEqual(shape.unresolved);
+    Object.entries(shape.details ?? {}).forEach(([key, value]) =>
+      expect(getServicePeriods().map((p) => p[key])).toContain(value),
+    );
+    const relabeled = getServicePeriods()
+      .filter((p) => p.periodScope === "window" && before.has(p.id))
+      .map((p) => before.get(p.id));
+    expect(relabeled.sort()).toEqual([...(shape.relabeled ?? [])].sort());
+  });
+});

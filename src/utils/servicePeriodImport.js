@@ -209,7 +209,7 @@ function addTour(periodData, options, hadSavedTours) {
 // training stretch is never counted as a second enlistment. A window that
 // shares dates with its own document's primary tour never turns a saved tour
 // into a window (see mayCollideWithOwnPrimary in formationTours).
-const makesSavedTourAWindow = (saved, periodData, options) =>
+export const makesSavedTourAWindow = (saved, periodData, options) =>
   periodData.periodScope === "window" &&
   !saved?.periodScope &&
   !options?.mayCollideWithOwnPrimary;

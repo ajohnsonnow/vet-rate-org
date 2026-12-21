@@ -20,7 +20,11 @@ import {
   problemWithChoice,
   sameSourceDocument,
 } from "./tourReview";
-import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
+import {
+  BECAME_WINDOW_SENTENCE,
+  makesSavedTourAWindow,
+  saveTourForPlan,
+} from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
 // parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
@@ -358,12 +362,14 @@ const upsertTarget = (item, savedPeriods) =>
 // so the veteran is asked first.
 function planIdentically(item, savedPeriods) {
   const plan = planIncomingTour(item.tour, savedPeriods);
+  if (plan.kind !== "skip") return plan;
   const isWindow = item.periodData.periodScope === "window";
-  if (plan.kind !== "skip" || !isWindow || plan.same.periodScope) return plan;
-  const sameScope = savedPeriods.filter((p) => p.periodScope === "window");
-  const better = planIncomingTour(item.tour, sameScope);
+  const ownScope = (p) => (p.periodScope === "window") === isWindow;
+  if (ownScope(plan.same)) return plan;
+  const better = planIncomingTour(item.tour, savedPeriods.filter(ownScope));
   if (better.kind === "skip") return better;
   const wouldRelabel =
+    isWindow &&
     !plan.same.__seededSources &&
     sameSourceDocument(plan.same, item.options.sourceDocument);
   return wouldRelabel
@@ -484,10 +490,14 @@ function skipSavedTour(item, plan, savedPeriods) {
 // beside it (a window with the dates of a saved enlistment).
 function writeSkippedTour(item, plan, choice, savedPeriods) {
   const chosen =
-    choice?.action === "update" && choice.periodId !== plan.same.id
+    choice?.action === "update"
       ? savedPeriods.find((saved) => saved.id === choice.periodId)
       : null;
-  if (chosen) {
+  if (
+    chosen &&
+    (chosen.id !== plan.same.id ||
+      !makesSavedTourAWindow(chosen, item.periodData, item.options))
+  ) {
     const asked = {
       kind: "ask",
       incoming: plan.incoming,
@@ -502,7 +512,7 @@ function writeSkippedTour(item, plan, choice, savedPeriods) {
       savedPeriods,
     );
   }
-  if (choice || upsertTarget(item, savedPeriods)) {
+  if (upsertTarget(item, savedPeriods)) {
     return { notice: skipSavedTour(item, plan, savedPeriods) };
   }
   addTour(item);
