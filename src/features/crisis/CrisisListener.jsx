@@ -30,8 +30,8 @@ export default function CrisisListener() {
 
   useEffect(() => {
     const handler = (event) => {
-      const { severity: s, source } = event.detail || {};
-      console.warn("🚨 Crisis detected:", { severity: s, source });
+      // Nothing is logged: the bug report a veteran sends carries the console.
+      const { severity: s } = event.detail || {};
       endTour();
       setSeverity(s || "high");
       setOpen(true);

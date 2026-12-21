@@ -115,6 +115,10 @@ async function handleConfirmImport(
     },
     lists: [
       { title: "Added or updated", items: result.changed ? result.added : [] },
+      {
+        title: "Emptied, because the backup holds nothing there",
+        items: result.changed ? result.emptied : [],
+      },
       { title: "Your own version was kept", items: result.kept },
       {
         title: "Not in the backup, so still on this device",

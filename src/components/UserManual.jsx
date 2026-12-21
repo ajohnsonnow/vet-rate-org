@@ -4279,6 +4279,8 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
         className="p-2 hover:bg-white/20 rounded-lg"
+        aria-label="Field Manual menu"
+        aria-expanded={sidebarOpen}
       >
         <svg
           className="w-6 h-6"

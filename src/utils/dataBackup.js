@@ -419,7 +419,14 @@ function planOneItem(plan, entry, key, text, merge) {
       : replaceText(mine, checked.text);
   if (merged.text !== null) plan.writes.set(key, merged.text);
   if (entry.summary) return;
-  if (merged.added > 0) plan.added.push(entry.label);
+  if (merged.added > 0) {
+    const emptiesIt =
+      merged.text !== null &&
+      holdsNothing(merged.text) &&
+      mine !== null &&
+      !holdsNothing(mine);
+    (emptiesIt ? plan.emptied : plan.added).push(entry.label);
+  }
   if (merged.kept > 0 && entry.kind === "work") plan.kept.push(entry.label);
 }
 
@@ -476,6 +483,7 @@ function planLocalItems(data, merge) {
   const plan = {
     writes: new Map(),
     added: [],
+    emptied: [],
     kept: [],
     skipped: [],
     damaged: 0,
@@ -518,13 +526,19 @@ const unique = (lines) => [...new Set(lines)];
 
 function describeResult(plan, exportDate, totalKeys) {
   const added = unique(plan.added);
+  const emptied = unique(plan.emptied);
   const kept = unique(plan.kept);
   const skipped = unique(plan.skipped);
-  const parts = [
-    added.length > 0
-      ? `Added or updated: ${added.join(", ")}.`
-      : "Everything in this backup is already on this device.",
-  ];
+  const parts = [];
+  if (added.length > 0) parts.push(`Added or updated: ${added.join(", ")}.`);
+  if (emptied.length > 0) {
+    parts.push(
+      `Emptied, because the backup holds nothing there: ${emptied.join(", ")}.`,
+    );
+  }
+  if (parts.length === 0) {
+    parts.push("Everything in this backup is already on this device.");
+  }
   if (kept.length > 0) {
     parts.push(`Your own version was kept for: ${kept.join(", ")}.`);
   }
@@ -543,6 +557,7 @@ function describeResult(plan, exportDate, totalKeys) {
     totalKeys,
     exportDate,
     added,
+    emptied,
     kept,
     stayed: plan.stayed,
     skipped,

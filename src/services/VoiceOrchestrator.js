@@ -193,8 +193,6 @@ class VoiceOrchestrator {
     if (this.onCrisisCallback) {
       this.onCrisisCallback({ severity, language });
     }
-
-    console.warn("🆘 Crisis detected in voice output");
   }
 
   /**

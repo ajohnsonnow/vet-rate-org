@@ -409,6 +409,151 @@ describe("watchTextBoxes: words put in by speech", () => {
   });
 });
 
+describe("watchTextBoxes: finding the box speech went into", () => {
+  beforeEach(watching);
+
+  it("reads a box without the focus that speech left the same length", async () => {
+    const box = addBox("textarea");
+    const same = "my knee hurts";
+    expect(same).toHaveLength(DANGER.length);
+    type(box, same);
+    await wait(1000);
+    expect(document.activeElement).not.toBe(box);
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("opens the page again for more danger spoken over same-length words at the same level", async () => {
+    const box = addBox("textarea");
+    const before = `${DANGER}. ${ORDINARY.padEnd(MORE_DANGER.length, " ")}`;
+    const after = `${DANGER}. ${MORE_DANGER}`;
+    expect(after).toHaveLength(before.length);
+    type(box, before);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    speak(box, after);
+    await wait(1000);
+    expect(pages).toEqual(["text-box", "text-box"]);
+  });
+
+  it("reads a box that appears after the speech began, as the tool puts the words in it", async () => {
+    announceVoiceText();
+    put(addBox("textarea"), DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("compares with the box as it was when the speech began, not as it was a moment ago", async () => {
+    const box = addBox("textarea");
+    speak(box, DANGER);
+    await wait(300);
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("compares with the box as it was when this speech began, not the speech before", async () => {
+    const spoken = addBox("textarea");
+    const other = addBox("textarea");
+    type(other, ORDINARY);
+    await wait(1000);
+    put(other, DANGER);
+    speak(spoken, ORDINARY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    put(other, ORDINARY);
+    speak(other, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("shows the notice for card-level words spoken over same-length words in an unfocused box", async () => {
+    const box = addBox("textarea");
+    const same = ORDINARY.padEnd(HISTORY.length, ".");
+    type(box, same);
+    await wait(1000);
+    expect(notices).toEqual([]);
+    speak(box, HISTORY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("leaves a box the veteran is still typing in to its own wait", async () => {
+    const typed = addBox("textarea");
+    speak(addBox("textarea"), ORDINARY);
+    await wait(850);
+    type(typed, DANGER);
+    await wait(100);
+    type(typed, `${DANGER}t`);
+    await wait(1000);
+    expect(pages).toEqual([]);
+  });
+});
+
+describe("watchTextBoxes: speech into a long box", () => {
+  beforeEach(watching);
+  const LONG = "my knee hurts on stairs. ".repeat(8_000);
+  // The same length as LONG, with danger in its last piece.
+  const SPOKEN = LONG.slice(0, -25) + `${DANGER}.`.padEnd(25, " ");
+
+  it("opens the page for same-length speech into a long box emptied while the speech is read", async () => {
+    const box = addBox("textarea");
+    type(box, LONG);
+    await wait(1000);
+    expect(SPOKEN).toHaveLength(LONG.length);
+    speak(box, SPOKEN);
+    await act(() => vi.advanceTimersByTime(899));
+    await act(() => vi.advanceTimersToNextTimer());
+    box.value = "";
+    fireEvent.focusIn(box);
+    await wait(2000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("still answers a typed reading in progress when the speech is read", async () => {
+    const box = addBox("textarea");
+    const typedDanger = SPOKEN;
+    type(box, typedDanger);
+    speak(box, LONG);
+    await wait(2000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("reads a long box whose start was not read yet when the speech settles", async () => {
+    const box = addBox("textarea");
+    type(box, LONG);
+    await wait(1000);
+    // A browser runs a long chain of timers more slowly than a new one. Here
+    // the chain that reads the box as the speech began falls behind the
+    // reading of the spoken words.
+    const later = globalThis.setTimeout;
+    let chain = null;
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((run, ms) => {
+      const own = ms === 0 ? chain : null;
+      return later(
+        () => {
+          const outer = chain;
+          chain = own;
+          try {
+            run();
+          } finally {
+            chain = outer;
+          }
+        },
+        own ? 2_000 : ms,
+      );
+    });
+    chain = "slow";
+    speak(box, SPOKEN);
+    chain = null;
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+});
+
 describe("watchTextBoxes: a box filled in code", () => {
   beforeEach(watching);
 
@@ -459,7 +604,22 @@ describe("watchTextBoxes: a long box", () => {
       ([text]) => text.length,
     );
     expect(lengths.length).toBeGreaterThan(3);
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(50_500);
+    // 500 of the overlap's letters and gaps: in this text, where each ". "
+    // counts once, 520 characters.
+    expect(Math.max(...lengths)).toBe(50_520);
+    expect(lengths).toContain(50_500);
+  });
+
+  it("never reads more than two pieces at once, however long a run of spaces", async () => {
+    const box = addBox("textarea");
+    detectCrisisLanguage.mockClear();
+    type(box, `${" ".repeat(300_000)}${DANGER}.`);
+    await wait(1500);
+    const lengths = detectCrisisLanguage.mock.calls.map(
+      ([text]) => text.length,
+    );
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(100_000);
+    expect(pages).toEqual(["text-box"]);
   });
 
   it("does not open the page again when the veteran adds to it", async () => {
@@ -482,12 +642,27 @@ describe("watchTextBoxes: a long box", () => {
     await wait(2000);
     expect(pages).toHaveLength(1);
   });
+
+  it("still opens the page when keys take the danger out and the tool empties the box while it is being read", async () => {
+    const box = addBox("textarea");
+    fireEvent.focusIn(box);
+    type(box, `${LONG}${DANGER}.`);
+    await act(() => vi.advanceTimersByTime(899));
+    await act(() => vi.advanceTimersToNextTimer());
+    type(box, LONG);
+    box.value = "";
+    fireEvent.focusIn(box);
+    await wait(2000);
+    expect(pages).toHaveLength(1);
+  });
 });
+
+// Pieces are filled with this, and padded with spaces where needed.
+const filler = (length) => "a ".repeat(length / 2);
 
 describe("watchTextBoxes: where one piece of a long box meets the next", () => {
   beforeEach(watching);
   // Pieces are 50,000 characters, and each reaches 500 into the next.
-  const filler = (length) => "a ".repeat(length / 2);
   const withDangerAt = (at) =>
     `${filler(at - 2)}. ${DANGER}. ${filler(60_000)}`;
 
@@ -511,6 +686,49 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     expect(pages).toHaveLength(2);
   });
 
+  // Read whole, the words after the danger lower the page to the 988 notice.
+  // The old pieces ended right after the danger, and opened the page.
+  it("answers at least as the old pieces did, which ended 500 characters into the next", async () => {
+    const lowered = `${DANGER} for my country and I would serve again`;
+    expect(detectCrisisLanguage(lowered).level).toBe("card");
+    expect(detectCrisisLanguage(DANGER).level).toBe("page");
+    const head = `${filler(40_000)}. `.padEnd(50_500 - DANGER.length, " ");
+    const text = `${head}${lowered}. ${filler(60_000)}`;
+    expect(text.slice(0, 50_500).endsWith(DANGER)).toBe(true);
+    type(addBox("textarea"), text);
+    await wait(1500);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // The detector reads a run of spaces, line breaks or marks as one space.
+  it.each([
+    ["spaces", " ".repeat(400)],
+    ["line breaks", "\n".repeat(400)],
+    ["underscores", ` ${"_".repeat(400)} `],
+  ])(
+    "opens the page for danger across the meeting point, its words apart by runs of %s",
+    async (_name, gap) => {
+      const words = DANGER.split(" ");
+      const spread = words.join(gap);
+      expect(detectCrisisLanguage(spread).level).toBe("page");
+      const second = spread.indexOf(words[1]);
+      const head = `${filler(40_000)}. `.padEnd(
+        50_000 - second - words[1].length,
+        " ",
+      );
+      const text = `${head}${spread}. ${filler(60_000)}`;
+      const firstPiece = text.slice(0, 50_500);
+      const secondPiece = text.slice(50_000, 100_500);
+      expect(firstPiece).not.toContain(words.at(-1));
+      expect(secondPiece).not.toContain(words[1]);
+      expect(detectCrisisLanguage(firstPiece).level).toBeNull();
+      expect(detectCrisisLanguage(secondPiece).level).toBeNull();
+      type(addBox("textarea"), text);
+      await wait(1500);
+      expect(pages).toEqual(["text-box"]);
+    },
+  );
+
   it("never reads a long box as safer than one of its pieces", async () => {
     const real = detectCrisisLanguage.getMockImplementation();
     // An overlap read as danger that neither piece around it found.
@@ -525,6 +743,82 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     } finally {
       detectCrisisLanguage.mockImplementation(real);
     }
+  });
+});
+
+describe("watchTextBoxes: a long box read by two reaches", () => {
+  beforeEach(watching);
+
+  // Only the reach by characters cuts the words at the meeting point after
+  // the speech; the other reach reads the box the same before and after.
+  it("reads speech over same-length words in a long box without the focus by each reach", async () => {
+    const lowered = `${DANGER} for my country and I would serve again`;
+    const start = `${filler(90_000)}. `;
+    const upTo = (end) =>
+      start.padEnd(end - DANGER.length, " ") + `${lowered}. `;
+    const before = `${upTo(100_400)}${" ".repeat(100)}${filler(30_000)}`;
+    const after = `${upTo(100_500)}${filler(30_000)}`;
+    expect(after).toHaveLength(before.length);
+    expect(after.slice(0, 100_500).endsWith(DANGER)).toBe(true);
+    const box = addBox("textarea");
+    put(box, before);
+    expect(document.activeElement).not.toBe(box);
+    speak(box, after);
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // Here only the reach by letters and gaps joins the words across the gaps.
+  it("reads speech over same-length words spread across the meeting point by each reach", async () => {
+    const gap = " ".repeat(400);
+    const spread = (words) => words.split(" ").join(gap);
+    const other = "I went to dig";
+    expect(other).toHaveLength(DANGER.length);
+    expect(detectCrisisLanguage(other).level).toBeNull();
+    const second = spread(DANGER).indexOf("want");
+    const head = `${filler(40_000)}. `.padEnd(50_000 - second - 4, " ");
+    const around = (words) => `${head}${spread(words)}. ${filler(60_000)}`;
+    const box = addBox("textarea");
+    put(box, around(other));
+    speak(box, around(DANGER));
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // What one reach already found does not hide danger the other finds new.
+  it("opens the page when either reach finds more danger than it found before", async () => {
+    const lead = DANGER.slice(0, DANGER.lastIndexOf(" "));
+    const last = DANGER.slice(lead.length + 1);
+    const head = `${filler(40_000)}. `.padEnd(50_000 - lead.length, " ");
+    const before = `${head}${lead}${" ".repeat(600)}${last}. ${filler(80_000)}`;
+    const box = addBox("textarea");
+    put(box, before.slice(0, 130_000));
+    fireEvent.focusIn(box);
+    await wait(4000);
+    expect(pages).toEqual([]);
+    const lowered = `${DANGER} for my country and I would serve again`;
+    const cut = `${before.slice(0, 90_000)}. `.padEnd(
+      100_500 - DANGER.length,
+      " ",
+    );
+    const after = `${cut}${lowered}. ${filler(30_000)}`;
+    expect(after.slice(0, 100_500).endsWith(DANGER)).toBe(true);
+    type(box, after);
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // The level of the stronger reading counts, as well as its danger.
+  it("shows the 988 notice when only the reach by characters ends a sentence there", async () => {
+    const sentence = "there's no point";
+    const read = `${sentence} in appealing this`;
+    expect(detectCrisisLanguage(sentence).level).toBe("card");
+    expect(detectCrisisLanguage(read).level).toBeNull();
+    const head = `${filler(40_000)}. `.padEnd(50_500 - sentence.length, " ");
+    type(addBox("textarea"), `${head}${read}. ${filler(60_000)}`);
+    await wait(1500);
+    expect(notices).toHaveLength(1);
+    expect(pages).toEqual([]);
   });
 });
 

@@ -344,6 +344,22 @@ describe("the same file again", () => {
   });
 });
 
+describe("a backup whose claims list is empty", () => {
+  it("lists the claims as emptied, not as added or updated", async () => {
+    seedClaim();
+    openBunker();
+    await replaceWith({ ...CLEAN, data: { [CLAIMS]: "[]" } });
+    const result = (
+      await screen.findByText(/backup imported and checked/i)
+    ).closest('[role="status"]');
+    expect(result).toHaveTextContent(
+      /Emptied, because the backup holds nothing there:\s*Saved claims/,
+    );
+    expect(result).not.toHaveTextContent(/Added or updated/);
+    expect(JSON.parse(localStorage.getItem(CLAIMS))).toEqual([]);
+  });
+});
+
 describe("Restore Previous Data", () => {
   it("says that work added since the restore point is removed, and when that was", async () => {
     const savedAt = "2026-11-20T15:30:00.000Z";

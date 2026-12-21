@@ -394,6 +394,7 @@ jobs:
           tests/e2e/storage-blocked.spec.ts
           tests/e2e/tool-header-reflow.spec.ts
           tests/e2e/tour-buttons.spec.ts
+          tests/e2e/tour-tools-axe.spec.ts
           tests/e2e/tour-uncovered.spec.ts
           tests/e2e/vso-preboot-safety.spec.ts
 
