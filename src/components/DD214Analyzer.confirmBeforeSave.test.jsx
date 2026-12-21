@@ -214,6 +214,32 @@ describe("D21-4: confirming stores the service data but never the name or DOB", 
     expect(wholeStore()).not.toMatch(/123456789|600123456/);
   });
 
+  it("still files the periods of a VA code sheet when the veteran confirms", async () => {
+    await _persistDeferredFormationResults([
+      {
+        filename: "va-code-sheet.pdf",
+        deferredResult: {
+          filename: "va-code-sheet.pdf",
+          size: 10,
+          classification: { type: "rating_decision", confidence: 90 },
+          extractedData: {
+            type: "rating_decision",
+            ratingSource: "code_sheet",
+            servicePeriods: [
+              {
+                entryDate: "2004-04-14",
+                separationDate: "2008-04-11",
+                branch: "Army",
+              },
+            ],
+          },
+        },
+      },
+    ]);
+
+    expect(getServiceHistory().servicePeriods).toHaveLength(1);
+  });
+
   it("does nothing for a pasted text with no scan", async () => {
     await _persistDeferredFormationResults([
       { filename: "x", deferredResult: null },

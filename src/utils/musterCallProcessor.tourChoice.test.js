@@ -198,6 +198,28 @@ describe("reading a document in Muster Call", () => {
   });
 });
 
+describe("saving a tour the veteran chose to add, more than once", () => {
+  const options = { tourChoices: { primary: { action: "add" } } };
+
+  it("adds one tour when two saves with the same add choice overlap", async () => {
+    saveHandEditedTour();
+    await Promise.all([
+      persistFormationDocument(FILE, documentResult(), options),
+      persistFormationDocument(FILE, documentResult(), options),
+    ]);
+    expect(getServicePeriods()).toHaveLength(2);
+  });
+
+  it("adds one tour when the same save is replayed", async () => {
+    saveHandEditedTour();
+    await persistFormationDocument(FILE, documentResult(), options);
+    await persistFormationDocument(FILE, documentResult(), options).catch(
+      () => {},
+    );
+    expect(getServicePeriods()).toHaveLength(2);
+  });
+});
+
 describe("a save that did not finish after a tour was written", () => {
   it("still tells which tours were added, on the error it throws", async () => {
     saveHandEditedTour();
@@ -279,5 +301,24 @@ describe("the VA code sheet and the dates of saved tours", () => {
 
     expect(getServicePeriods()).toHaveLength(1);
     expect(done.notices).toEqual([]);
+  });
+});
+
+describe("which callers write the code sheet's periods", () => {
+  const CODE_SHEET_FILE = { name: "va-code-sheet.pdf", size: 2048 };
+
+  it("writes them for a caller that was shown the tours and asks for them separately", async () => {
+    await persistFormationDocument(CODE_SHEET_FILE, codeSheetResult(), {
+      writeServicePeriods: false,
+      writeCodeSheetPeriods: true,
+    });
+    expect(getServicePeriods()).toHaveLength(1);
+  });
+
+  it("does not write them for a caller that only reads the document", async () => {
+    await persistFormationDocument(CODE_SHEET_FILE, codeSheetResult(), {
+      writeServicePeriods: false,
+    });
+    expect(getServicePeriods()).toHaveLength(0);
   });
 });

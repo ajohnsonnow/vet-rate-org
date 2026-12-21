@@ -3364,7 +3364,7 @@ export async function _persistDeferredFormationResults(
     await persistFormationDocument(
       { name: result.filename, size: result.size },
       result,
-      { writeServicePeriods: false },
+      { writeServicePeriods: false, writeCodeSheetPeriods: true },
     );
     filed += 1;
   }

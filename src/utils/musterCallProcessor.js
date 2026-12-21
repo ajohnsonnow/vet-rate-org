@@ -1775,6 +1775,7 @@ export const persistFormationDocument = async (
   {
     stepTimeoutMs = PERSIST_STEP_TIMEOUT_MS,
     writeServicePeriods = true,
+    writeCodeSheetPeriods = writeServicePeriods,
     tourChoices,
   } = {},
 ) => {
@@ -1790,7 +1791,7 @@ export const persistFormationDocument = async (
   saveAwardsToProfile(file, result);
   saveDeploymentsToProfile(file, result);
   saveRatingDecisionToProfile(file, result);
-  const codeSheetChanged = writeServicePeriods
+  const codeSheetChanged = writeCodeSheetPeriods
     ? saveCodeSheetServicePeriodsToProfile(file, result)
     : 0;
   const notices = [
