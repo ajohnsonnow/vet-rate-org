@@ -393,6 +393,7 @@
         "BNMPS",
         "bones neoplasm malignant"
       ],
+      "exactAliases": ["bone cancer"],
       "searchTerms": [
         "musculoskeletal",
         "primary",
@@ -10334,6 +10335,7 @@
         "NMR",
         "neoplasms, malignant, respiratory"
       ],
+      "exactAliases": ["lung cancer", "laryngeal cancer", "throat cancer"],
       "searchTerms": [
         "malignant",
         "neoplasms",
@@ -13856,6 +13858,21 @@
         "NMD",
         "neoplasms malignant digestive",
         "neoplasms, malignant, digestive"
+      ],
+      "exactAliases": [
+        "colon cancer",
+        "liver cancer",
+        "hepatocellular carcinoma",
+        "pancreatic cancer",
+        "esophageal cancer",
+        "stomach cancer",
+        "gastric cancer",
+        "bile duct cancer",
+        "gallbladder cancer",
+        "small intestine cancer",
+        "salivary gland cancer",
+        "intestine cancer",
+        "intestinal cancer"
       ],
       "searchTerms": [
         "7343",
@@ -17793,6 +17810,7 @@
       "diagnosticCode": "7818",
       "conditionName": "Malignant skin neoplasms",
       "aliases": ["malignant skin neoplasms", "MSN"],
+      "exactAliases": ["skin cancer"],
       "searchTerms": [
         "7818",
         "skin",
@@ -18748,7 +18766,8 @@
         "endocrine",
         "neoplasm",
         "thyroid cancer",
-        "thyroid malignancy"
+        "thyroid malignancy",
+        "pituitary cancer"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18780,7 +18799,8 @@
         "endocrine",
         "benign",
         "7915",
-        "neoplasm"
+        "neoplasm",
+        "pituitary tumor"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18797,7 +18817,12 @@
       "diagnosticCode": "7916",
       "conditionName": "Hyperpituitarism",
       "aliases": ["hyperpituitarism"],
-      "searchTerms": ["7916", "endocrine hormonal", "hyperpituitarism"],
+      "searchTerms": [
+        "7916",
+        "endocrine hormonal",
+        "hyperpituitarism",
+        "pituitary"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -24637,6 +24662,7 @@
         "NHAST",
         "neoplasm, hard and soft tissue, malignant"
       ],
+      "exactAliases": ["salivary gland cancer"],
       "searchTerms": [
         "dental oral mouth",
         "hard",
