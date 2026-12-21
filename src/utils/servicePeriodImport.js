@@ -14,6 +14,7 @@ import { hasReadValue } from "./dd214ValueSources";
 import {
   branchKey,
   describeTour,
+  isEditedByDocument,
   planIncomingTour,
   problemWithChoice,
   sameSourceDocument,
@@ -100,6 +101,41 @@ const listDetails = (items, say) => items.map((item) => say(item)).join(", ");
 
 const withValue = ({ field, value }) => `${DETAIL_LABELS[field]} (${value})`;
 
+const whoEdited = (stored) =>
+  isEditedByDocument(stored)
+    ? "You updated this service period from a document earlier"
+    : "You edited this service period yourself";
+
+const noteKey = (note) =>
+  [
+    note.field,
+    note.conflictingValue,
+    note.conflictingSourceDocument,
+    note.recordedAt,
+  ].join("|");
+
+// A disagreeing date can be noted on a tour after this step has looked at it
+// (the review's start date, the flat DD-214 record), so what was noted at that
+// point is kept to tell what was noted since.
+const notesSince = (outcome, stored) =>
+  (stored.fieldConflicts ?? []).filter(
+    (note) => !outcome.notesBefore.includes(noteKey(note)),
+  );
+
+const notesNow = (savedPeriod) =>
+  (
+    savedTours().find((p) => p.id === savedPeriod.id) ?? savedPeriod
+  ).fieldConflicts?.map(noteKey) ?? [];
+
+function leftAloneSentence(outcome, stored) {
+  const added = notesSince(outcome, stored);
+  if (added.length === 0) return "Nothing was changed.";
+  const what = added.every((note) => note.field === "serviceStartDate")
+    ? "a start date that disagrees"
+    : "a value that disagrees";
+  return `A note about ${what} was added to it, and nothing else was changed.`;
+}
+
 function skipNotice(outcome, stored) {
   const parts = [
     `This service period (${describeTour(tourFacts(stored))}) is already saved, so it was not added again.`,
@@ -111,7 +147,7 @@ function skipNotice(outcome, stored) {
   }
   if (outcome.lackingNotFilled.length > 0) {
     parts.push(
-      `You edited this service period yourself, so nothing was filled in. This document also has ${listDetails(outcome.lackingNotFilled, withValue)}, which the saved one does not. Nothing was changed. Add them in the Service tab if they are right.`,
+      `${whoEdited(stored)}, so nothing was filled in. This document also has ${listDetails(outcome.lackingNotFilled, withValue)}, which the saved one does not. ${leftAloneSentence(outcome, stored)} Add them in the Service tab if they are right.`,
     );
   }
   if (outcome.differs.length > 0) {
@@ -223,7 +259,10 @@ function updateTour(periodId, periodData, options) {
   if (makesSavedTourAWindow(before, periodData, options)) {
     updates.periodScope = "window";
   }
-  const done = updateServicePeriod(periodId, updates);
+  const done = updateServicePeriod(periodId, updates, {
+    byDocument: true,
+    sourceDocument: options?.sourceDocument,
+  });
   const after = savedTours().find((p) => p.id === periodId);
   const took =
     done &&
@@ -255,6 +294,7 @@ function skipTour(savedPeriod, periodData) {
     filled: [],
     lackingNotFilled: [],
     differs,
+    notesBefore: notesNow(savedPeriod),
   };
   if (lacking.length === 0) return finished(outcome, false);
   if (savedPeriod.userEdited) {
@@ -275,7 +315,10 @@ function skipTour(savedPeriod, periodData) {
 export function reviewTourChoice(tour, choice) {
   const saved = savedTours();
   const plan = planIncomingTour(tour, saved);
-  return { plan, problem: problemWithChoice(plan, choice, tour, saved) };
+  return {
+    plan,
+    problem: problemWithChoice(plan, choice, tour, saved, { canUntick: true }),
+  };
 }
 
 /**
@@ -291,12 +334,15 @@ export function reviewTourChoice(tour, choice) {
 export function saveReviewedTour(tour, periodData, choice, options) {
   const saved = savedTours();
   const plan = planIncomingTour(tour, saved);
-  return saveTourForPlan(plan, tour, periodData, choice, options, saved);
+  return saveTourForPlan(plan, tour, periodData, choice, options, saved, {
+    canUntick: true,
+  });
 }
 
 /**
  * Save a tour whose plan the caller has already made (against `saved`, the
  * tours as they were before the review). Same result as saveReviewedTour.
+ * `wording.canUntick` is for a review where unticking a row changes the tour.
  */
 export function saveTourForPlan(
   plan,
@@ -305,8 +351,9 @@ export function saveTourForPlan(
   choice,
   options,
   saved = savedTours(),
+  wording = {},
 ) {
-  const problem = problemWithChoice(plan, choice, tour, saved);
+  const problem = problemWithChoice(plan, choice, tour, saved, wording);
   if (problem) {
     return {
       ok: false,

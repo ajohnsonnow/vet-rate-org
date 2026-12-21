@@ -947,6 +947,160 @@ function reuploadShapes() {
   ];
 }
 
+// F-2: the veteran's update landed on the old tour, and an unedited
+// enlistment with the same dates was saved from another document before the
+// retry. Whichever of the two comes first in the saved list, no third
+// enlistment is added.
+function otherSavedElsewhereShapes() {
+  const shape = (name, otherFirst) => ({
+    name,
+    steps: ({ mark }) => {
+      const other = () =>
+        seedRow(
+          { serviceStartDate: "2010-01-01", serviceEndDate: "2016-01-01" },
+          ["other.pdf"],
+        );
+      if (otherFirst) other();
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      const first = run(sameDatesNgb().slice(0, 1), choices);
+      if (!otherFirst) other();
+      return [first, run(sameDatesNgb(), choices)];
+    },
+    rows: [
+      "2010-01-01..2016-01-01 tour [old.pdf]",
+      "2010-01-01..2016-01-01 tour [ngb.pdf+other.pdf]",
+    ],
+    unresolved: [[], []],
+  });
+  return [
+    shape(
+      "F-31 elsewhere: an unedited identical tour saved after the old one",
+      false,
+    ),
+    shape("F-31 elsewhere: the same, saved before the old one", true),
+  ];
+}
+
+const TWO_WINDOWS = () =>
+  ngbItems("ngb.pdf", { primary: NGB_DATES, windows: [NGB_DATES, NGB_DATES] });
+
+function twoWindowsShapes() {
+  const choicesFor = (oldId) => ({
+    "window:0": { action: "update", periodId: oldId },
+    "window:1": { action: "add" },
+    primary: { action: "add" },
+  });
+  const rows = ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR, NGB_WINDOW];
+  return [
+    {
+      name: "F-8: two identical windows and the primary, save stopped after the windows",
+      steps: ({ mark }) => {
+        const oldId = seedRow({});
+        mark();
+        const items = TWO_WINDOWS();
+        return [
+          run(items.slice(0, 2), choicesFor(oldId)),
+          run(items, choicesFor(oldId)),
+        ];
+      },
+      rows,
+      unresolved: [[], []],
+    },
+    {
+      name: "F-8 control: the same choices, saved once",
+      steps: ({ mark }) => {
+        const oldId = seedRow({});
+        mark();
+        return [run(TWO_WINDOWS(), choicesFor(oldId))];
+      },
+      rows,
+      unresolved: [[]],
+    },
+  ];
+}
+
+function handEditedShapes() {
+  const choices = (oldId) => ({
+    "window:0": { action: "update", periodId: oldId },
+    primary: { action: "add" },
+  });
+  return [
+    {
+      name: "F-9: a hand edit made the saved tour identical before the save was tried, the recorded add is not owed",
+      steps: ({ mark }) => {
+        const oldId = seedRow({});
+        mark();
+        const picked = choices(oldId);
+        const first = run([], picked);
+        updateServicePeriod(oldId, { serviceEndDate: "2016-01-01" });
+        return [first, run(sameDatesNgb(), picked)];
+      },
+      rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+      unresolved: [[], []],
+    },
+    {
+      name: "F-9: an update from another document landed on the identical tour, so this document's recorded add is not owed",
+      steps: ({ mark }) => {
+        const oldId = seedRow({});
+        mark();
+        const first = run(sameDatesNgb("other.pdf").slice(0, 1), {
+          "window:0": { action: "update", periodId: oldId },
+        });
+        return [first, run(sameDatesNgb(), choices(oldId))];
+      },
+      rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+      unresolved: [[], []],
+    },
+    {
+      name: "F-10: an unedited identical tour of the other scope takes no support from an edited one",
+      steps: ({ mark }) => {
+        seedRow(
+          {
+            serviceStartDate: "2010-01-01",
+            serviceEndDate: "2016-01-01",
+            periodScope: "window",
+            formType: "NGB22",
+          },
+          ["win.pdf"],
+        );
+        const handId = seedRow({
+          serviceStartDate: "2010-01-01",
+          serviceEndDate: "2016-01-01",
+        });
+        updateServicePeriod(handId, { component: "Army Reserve" });
+        mark();
+        const items = ngbItems("ngb.pdf", { primary: NGB_DATES, windows: [] });
+        return [run(items)];
+      },
+      rows: [
+        "2010-01-01..2016-01-01 tour [old.pdf]",
+        "2010-01-01..2016-01-01 window [win.pdf]",
+      ],
+      unresolved: [[]],
+    },
+    {
+      name: "F-9: a tour that was identical and hand edited, with a choice left from another save, is not given an add",
+      steps: ({ mark }) => {
+        const oldId = seedRow({
+          serviceStartDate: "2010-01-01",
+          serviceEndDate: "2016-01-01",
+        });
+        updateServicePeriod(oldId, { component: "Army Reserve" });
+        mark();
+        const items = ngbItems("ngb.pdf", { primary: NGB_DATES, windows: [] });
+        return [run(items, choices(oldId))];
+      },
+      rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+      unresolved: [[]],
+    },
+  ];
+}
+
 const SHAPES = [
   {
     name: "F-13: add both beside a saved tour",
@@ -1005,6 +1159,120 @@ const SHAPES = [
     unresolved: [[], []],
   },
   {
+    name: "F-31: update for the window, add for the enlistment, save stopped after the window",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
+    unresolved: [[], []],
+  },
+  {
+    name: "F-31: the same, tried a third time",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
+    unresolved: [[], [], []],
+  },
+  {
+    name: "F-31 control: an identical tour with no update aimed at it never gets an add beside it",
+    steps: ({ mark }) => {
+      seedRow({});
+      const items = sameDatesNgb();
+      seedRow(
+        { serviceStartDate: "2010-01-01", serviceEndDate: "2016-01-01" },
+        ["hand.pdf"],
+      );
+      const handId = getServicePeriods().find(
+        (p) => p.serviceEndDate === "2016-01-01",
+      ).id;
+      updateServicePeriod(handId, { component: "Army Reserve" });
+      mark();
+      return [
+        run(items, { primary: { action: "add" } }, savedTourSnapshotOf()),
+      ];
+    },
+    rows: [OLD_ROW, "2010-01-01..2016-01-01 tour [hand.pdf]", NGB_WINDOW],
+    unresolved: [[]],
+  },
+  {
+    name: "F-31 no choice: the retry adds nothing for an enlistment with no recorded choice",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = { "window:0": { action: "update", periodId: oldId } };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+    unresolved: [[], []],
+  },
+  {
+    name: "F-31 control: an update named for an identical tour that nothing landed on adds nothing",
+    steps: ({ mark }) => {
+      const ddId = seedRow(
+        { serviceStartDate: "2010-01-01", serviceEndDate: "2016-01-01" },
+        ["dd.pdf"],
+      );
+      mark();
+      const items = ngbItems("ngb.pdf", { primary: NGB_DATES, windows: [] });
+      const choices = {
+        "window:0": { action: "update", periodId: ddId },
+        primary: { action: "add" },
+      };
+      return [run(items, choices)];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [dd.pdf+ngb.pdf]"],
+    unresolved: [[]],
+  },
+  {
+    name: "F-31 control: a tour the veteran corrected the start of, matched through its printed date, gets no add beside it",
+    steps: ({ mark }) => {
+      const id = seedRow({
+        serviceStartDate: "2010-01-01",
+        serviceEndDate: "2016-01-01",
+      });
+      setServiceEntryDate({
+        date: "2010-03-01",
+        via: "my_packet",
+        periodId: id,
+      });
+      mark();
+      const items = ngbItems("ngb.pdf", { primary: NGB_DATES, windows: [] });
+      const choices = {
+        "window:0": { action: "update", periodId: id },
+        primary: { action: "add" },
+      };
+      return [run(items, choices)];
+    },
+    rows: ["2010-03-01..2016-01-01 tour [ngb.pdf+old.pdf]"],
+    unresolved: [[]],
+  },
+  ...otherSavedElsewhereShapes(),
+  ...twoWindowsShapes(),
+  ...handEditedShapes(),
+  {
     name: "two identical windows, save stopped after the first",
     steps: ({ mark }) => {
       const oldId = seedRow({});
@@ -1036,7 +1304,7 @@ const SHAPES = [
       updateServicePeriod(oldId, { component: "Army Reserve" });
       return [first, run(sameDatesNgb(), choices)];
     },
-    rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
     unresolved: [[], []],
     details: { component: "Army Reserve" },
   },

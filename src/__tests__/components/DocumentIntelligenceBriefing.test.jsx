@@ -504,3 +504,73 @@ describe("formatArrayItem", () => {
     expect(formatArrayItem("Hearing loss")).toBe("Hearing loss");
   });
 });
+
+describe("DocumentIntelligenceBriefing - a slow save", () => {
+  it("shows a working, disabled Verify & Save and says a started save cannot be stopped", async () => {
+    let finishSave;
+    const onVerify = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finishSave = resolve;
+        }),
+    );
+    const onSkip = vi.fn();
+    render(
+      <DocumentIntelligenceBriefing
+        conflicts={[]}
+        extractionResult={{
+          filename: "dd214.pdf",
+          size: 1024,
+          classification: { type: "dd214", confidence: 90 },
+          extractedData: { firstName: "John" },
+          pageCount: 1,
+          method: "vision",
+          visionUsed: true,
+          confidence: 90,
+        }}
+        onVerify={onVerify}
+        onSkip={onSkip}
+        onClose={vi.fn()}
+      />,
+    );
+    const saveBtn = await screen.findByRole("button", {
+      name: /Verify & Save/,
+    });
+    await waitFor(() =>
+      expect(screen.getAllByRole("checkbox").length).toBeGreaterThanOrEqual(1),
+    );
+    for (const cb of screen
+      .getAllByRole("checkbox")
+      .filter((box) => !box.checked)) {
+      fireEvent.click(cb);
+    }
+    await waitFor(() => expect(saveBtn).toBeEnabled());
+
+    const note = screen.getByTestId("briefing-saving-note");
+    expect(note).toHaveAttribute("role", "status");
+    expect(note).toBeEmptyDOMElement();
+
+    fireEvent.click(saveBtn);
+
+    const working = await screen.findByRole("button", {
+      name: "Saving, please wait",
+    });
+    expect(working).toBeDisabled();
+    expect(working).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByTestId("briefing-saving-note")).toBe(note);
+    expect(note.textContent).toMatch(/cannot be stopped/);
+    const skip = screen.getByRole("button", { name: /Skip This Document/ });
+    expect(skip).toBeDisabled();
+    fireEvent.click(skip);
+    expect(onSkip).not.toHaveBeenCalled();
+
+    await act(async () => {
+      finishSave();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(note).toBeEmptyDOMElement());
+    expect(
+      screen.getByRole("button", { name: /Skip This Document/ }),
+    ).toBeEnabled();
+  });
+});

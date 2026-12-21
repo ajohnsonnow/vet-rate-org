@@ -215,6 +215,9 @@ describe("a saved tour that resembles the one on the DD-214", () => {
     fireEvent.click(importButton);
     const problem = await screen.findByTestId("tour-choice-problem");
     expect(problem.textContent).toMatch(/would start after it ends/i);
+    expect(problem.textContent).toMatch(
+      /add this as a separate tour, or untick a row\./i,
+    );
     expect(document.activeElement).toBe(problem);
     expect(window.alert).not.toHaveBeenCalled();
     expect(tours()).toEqual([["Army", "2012-01-01", "2015-01-01"]]);

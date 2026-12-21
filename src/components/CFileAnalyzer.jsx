@@ -403,6 +403,7 @@ export function CFileSaveToRecords({ file, extractedText, analysisResult }) {
         type="button"
         onClick={handleSave}
         disabled={status.phase === "saving"}
+        aria-busy={status.phase === "saving"}
         className="mt-3 min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
       >
         {status.phase === "saving" ? "Saving..." : "Save to my records"}

@@ -482,14 +482,54 @@ function skipSavedTour(item, plan, savedPeriods, { keepScope = false } = {}) {
   return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
+// The saved tours this tour is identical to, as planning sees them.
+const identicalSaved = (item, savedPeriods) =>
+  withoutOwnSiblings(item, savedPeriods).filter(
+    (saved) => planIncomingTour(item.tour, [saved]).kind === "skip",
+  );
+
+// Saved tours that look identical to this one are not all the veteran's doing.
+// An "add" for it was about a tour that resembled it before an update chosen
+// for another tour of the same save landed; that add is still owed, but only
+// when every identical saved tour is such a tour, one this document's own
+// update landed on (it says so in updatedFrom, which a later hand edit does
+// not clear). Any other identical tour (saved elsewhere meanwhile, a hand edit
+// that made it identical, this document's own earlier add) already is the
+// tour, and is where the no-choice path records support instead.
+const addIsStillOwed = (item, choice, savedPeriods) => {
+  const source = item.options.sourceDocument;
+  if (choice?.action !== "add") return false;
+  const identical = identicalSaved(item, savedPeriods);
+  return (
+    identical.length > 0 &&
+    identical.every((saved) => saved.updatedFrom?.includes(source))
+  );
+};
+
+// An edited tour takes no support, so when the identical tour the plan found
+// is one, the document is recorded on an unedited identical tour of its own
+// scope instead, whatever order the saved tours are in.
+function supportingTour(item, same, savedPeriods) {
+  if (!same.userEdited) return same;
+  const isWindow = item.periodData.periodScope === "window";
+  return (
+    identicalSaved(item, savedPeriods).find(
+      (saved) =>
+        !saved.userEdited && (saved.periodScope === "window") === isWindow,
+    ) ?? same
+  );
+}
+
 // A tour that is already saved as it is. A choice recorded for it (the save
 // was tried before, and the tour it was about is saved now) is honoured: an
 // update goes to the tour the veteran chose, and nothing is added again. When
 // that tour is the saved tour the plan already matched, the update has landed
 // (or has nothing to change), so only the document is recorded as supporting
-// it: writing the update again would undo a detail edited since. With no
-// choice, a tour the upsert would not merge into a saved one is still added
-// beside it (a window with the dates of a saved enlistment).
+// it: writing the update again would undo a detail edited since. A recorded
+// "add" is honoured only when addIsStillOwed; otherwise the document is
+// recorded on the tour supportingTour finds. With no choice, a tour the
+// upsert would not merge into a saved one is still added beside it (a window
+// with the dates of a saved enlistment).
 function writeSkippedTour(item, plan, choice, savedPeriods) {
   const chosen =
     choice?.action === "update"
@@ -516,7 +556,23 @@ function writeSkippedTour(item, plan, choice, savedPeriods) {
     );
   }
   if (upsertTarget(item, savedPeriods)) {
-    return { notice: skipSavedTour(item, plan, savedPeriods) };
+    if (addIsStillOwed(item, choice, savedPeriods)) {
+      const asked = {
+        kind: "ask",
+        incoming: plan.incoming,
+        candidates: [plan.same],
+      };
+      return saveTourForPlan(
+        asked,
+        item.tour,
+        item.periodData,
+        choice,
+        item.options,
+        savedPeriods,
+      );
+    }
+    const same = supportingTour(item, plan.same, savedPeriods);
+    return { notice: skipSavedTour(item, { ...plan, same }, savedPeriods) };
   }
   addTour(item);
   return {};
