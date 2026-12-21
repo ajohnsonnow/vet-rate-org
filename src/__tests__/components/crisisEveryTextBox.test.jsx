@@ -60,11 +60,15 @@ const speak = (box, value) => {
   put(box, value);
 };
 
-function addBox(html) {
+function addBox(tag, attributes = {}) {
+  const box = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    box.setAttribute(name, value);
+  }
   const holder = document.createElement("div");
-  holder.innerHTML = html;
-  document.body.appendChild(holder);
-  return holder.firstElementChild;
+  holder.append(box);
+  document.body.append(holder);
+  return box;
 }
 
 beforeEach(() => {
@@ -87,13 +91,13 @@ afterEach(() => {
 
 describe("which boxes are checked", () => {
   it.each([
-    ["a textarea", "<textarea></textarea>"],
-    ["a text input", '<input type="text">'],
-    ["an input with no type", "<input>"],
-    ["a search input", '<input type="search">'],
-    ["an editable region", '<div contenteditable="true"></div>'],
-  ])("checks %s", (_name, html) => {
-    expect(isFreeTextBox(addBox(html))).toBe(true);
+    ["a textarea", "textarea"],
+    ["a text input", "input", { type: "text" }],
+    ["an input with no type", "input"],
+    ["a search input", "input", { type: "search" }],
+    ["an editable region", "div", { contenteditable: "true" }],
+  ])("checks %s", (_name, tag, attributes) => {
+    expect(isFreeTextBox(addBox(tag, attributes))).toBe(true);
   });
 
   it.each([
@@ -116,21 +120,23 @@ describe("which boxes are checked", () => {
     "submit",
     "button",
   ])("leaves out an input of type %s", (inputType) => {
-    expect(isFreeTextBox(addBox(`<input type="${inputType}">`))).toBe(false);
+    expect(isFreeTextBox(addBox("input", { type: inputType }))).toBe(false);
   });
 
   it("leaves out a box with its own check, and a key shown as text", () => {
     expect(
-      isFreeTextBox(addBox('<textarea data-crisis-check="own"></textarea>')),
+      isFreeTextBox(addBox("textarea", { "data-crisis-check": "own" })),
     ).toBe(false);
     expect(
-      isFreeTextBox(addBox('<input type="text" data-crisis-check="secret">')),
+      isFreeTextBox(
+        addBox("input", { type: "text", "data-crisis-check": "secret" }),
+      ),
     ).toBe(false);
   });
 
   it("leaves out everything that is not a box", () => {
-    expect(isFreeTextBox(addBox("<select></select>"))).toBe(false);
-    expect(isFreeTextBox(addBox("<div></div>"))).toBe(false);
+    expect(isFreeTextBox(addBox("select"))).toBe(false);
+    expect(isFreeTextBox(addBox("div"))).toBe(false);
     expect(isFreeTextBox(document)).toBe(false);
   });
 });
@@ -143,25 +149,28 @@ describe("watchTextBoxes: what it answers", () => {
   beforeEach(watching);
 
   it.each([
-    ["a textarea", "<textarea></textarea>"],
-    ["a text input", '<input type="text">'],
-    ["an editable region", '<div contenteditable="true"></div>'],
-  ])("opens the crisis page for danger typed in %s", async (_name, html) => {
-    type(addBox(html), DANGER);
-    await wait(1000);
-    expect(pages).toEqual(["text-box"]);
-    expect(notices).toHaveLength(1);
-  });
+    ["a textarea", "textarea"],
+    ["a text input", "input", { type: "text" }],
+    ["an editable region", "div", { contenteditable: "true" }],
+  ])(
+    "opens the crisis page for danger typed in %s",
+    async (_name, tag, attributes) => {
+      type(addBox(tag, attributes), DANGER);
+      await wait(1000);
+      expect(pages).toEqual(["text-box"]);
+      expect(notices).toHaveLength(1);
+    },
+  );
 
   it("shows the 988 notice, and no page, for history", async () => {
-    type(addBox("<textarea></textarea>"), HISTORY);
+    type(addBox("textarea"), HISTORY);
     await wait(1000);
     expect(pages).toEqual([]);
     expect(notices).toHaveLength(1);
   });
 
   it("does nothing for ordinary words", async () => {
-    type(addBox("<textarea></textarea>"), ORDINARY);
+    type(addBox("textarea"), ORDINARY);
     await wait(1000);
     expect(pages).toEqual([]);
     expect(notices).toEqual([]);
@@ -170,7 +179,7 @@ describe("watchTextBoxes: what it answers", () => {
   it.each(["password", "email", "tel"])(
     "does not read an input of type %s",
     async (inputType) => {
-      type(addBox(`<input type="${inputType}">`), DANGER);
+      type(addBox("input", { type: inputType }), DANGER);
       await wait(1000);
       expect(pages).toEqual([]);
       expect(notices).toEqual([]);
@@ -178,7 +187,7 @@ describe("watchTextBoxes: what it answers", () => {
   );
 
   it("does not read a box that checks itself", async () => {
-    type(addBox('<input type="text" data-crisis-check="own">'), DANGER);
+    type(addBox("input", { type: "text", "data-crisis-check": "own" }), DANGER);
     await wait(1000);
     expect(pages).toEqual([]);
     expect(notices).toEqual([]);
@@ -189,7 +198,7 @@ describe("watchTextBoxes: when it answers", () => {
   beforeEach(watching);
 
   it("waits for the veteran to stop typing", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, DANGER);
     await wait(500);
     type(box, `${DANGER}t`);
@@ -202,7 +211,7 @@ describe("watchTextBoxes: when it answers", () => {
   });
 
   it("gives one notice while the veteran writes on, and the page again only for new danger", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, DANGER);
     await wait(1000);
     type(box, `${DANGER}. My knee hurts too.`);
@@ -217,7 +226,7 @@ describe("watchTextBoxes: when it answers", () => {
   });
 
   it("starts again when the words are taken out and typed again", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     for (const text of [HISTORY, "", HISTORY]) {
       type(box, text);
       await wait(1000);
@@ -230,7 +239,7 @@ describe("watchTextBoxes: a box that is emptied", () => {
   beforeEach(watching);
 
   it("starts again when the tool empties the box itself, as a chat box does on Send", async () => {
-    const box = addBox('<input type="text">');
+    const box = addBox("input", { type: "text" });
     type(box, DANGER);
     await wait(1000);
     box.value = "";
@@ -241,7 +250,7 @@ describe("watchTextBoxes: a box that is emptied", () => {
   });
 
   it("still checks what was sent when the tool empties the box before the wait is over", async () => {
-    const box = addBox('<input type="text">');
+    const box = addBox("input", { type: "text" });
     type(box, DANGER);
     await wait(100);
     box.value = "";
@@ -259,8 +268,8 @@ describe("watchTextBoxes: each box by itself", () => {
   beforeEach(watching);
 
   it("keeps each box apart", async () => {
-    const first = addBox("<textarea></textarea>");
-    const second = addBox('<input type="text">');
+    const first = addBox("textarea");
+    const second = addBox("input", { type: "text" });
     type(first, DANGER);
     await wait(1000);
     type(second, DANGER);
@@ -269,7 +278,7 @@ describe("watchTextBoxes: each box by itself", () => {
   });
 
   it("shows the notice, not the page, for words that were there already", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     box.value = DANGER;
     fireEvent.focusIn(box);
     type(box, `${DANGER}. My knee hurts.`);
@@ -279,7 +288,7 @@ describe("watchTextBoxes: each box by itself", () => {
   });
 
   it("still checks a box that is emptied before the wait is over", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, DANGER);
     await wait(100);
     type(box, "");
@@ -289,7 +298,7 @@ describe("watchTextBoxes: each box by itself", () => {
   });
 
   it("still checks a box whose tool closes before the wait is over", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, DANGER);
     await wait(100);
     box.remove();
@@ -307,7 +316,7 @@ describe("watchTextBoxes: what it keeps", () => {
     );
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, `${HISTORY}. ${DANGER}`);
     await wait(1000);
     expect(pages).toHaveLength(1);
@@ -322,7 +331,7 @@ describe("watchTextBoxes: what it keeps", () => {
   it("stops listening when stopped", async () => {
     stop();
     stop = undefined;
-    type(addBox("<textarea></textarea>"), DANGER);
+    type(addBox("textarea"), DANGER);
     await wait(1000);
     expect(pages).toEqual([]);
   });
@@ -332,14 +341,14 @@ describe("watchTextBoxes: words put in by speech", () => {
   beforeEach(watching);
 
   it("opens the crisis page for danger spoken into an empty box", async () => {
-    speak(addBox("<textarea></textarea>"), DANGER);
+    speak(addBox("textarea"), DANGER);
     await wait(1000);
     expect(pages).toEqual(["text-box"]);
     expect(notices).toHaveLength(1);
   });
 
   it("opens the page for danger spoken after the tool emptied the box", async () => {
-    const box = addBox('<input type="text">');
+    const box = addBox("input", { type: "text" });
     type(box, DANGER);
     await wait(1000);
     box.value = "";
@@ -349,24 +358,24 @@ describe("watchTextBoxes: words put in by speech", () => {
   });
 
   it("shows the 988 notice, and no page, for history spoken", async () => {
-    speak(addBox("<textarea></textarea>"), HISTORY);
+    speak(addBox("textarea"), HISTORY);
     await wait(1000);
     expect(pages).toEqual([]);
     expect(notices).toHaveLength(1);
   });
 
   it("leaves alone words already in a box the veteran never touched", async () => {
-    const untouched = addBox("<textarea></textarea>");
+    const untouched = addBox("textarea");
     put(untouched, `${DANGER}. ${HISTORY}`);
-    speak(addBox("<textarea></textarea>"), ORDINARY);
+    speak(addBox("textarea"), ORDINARY);
     await wait(1000);
     expect(pages).toEqual([]);
     expect(notices).toEqual([]);
   });
 
   it("does not read another box, whose words code changed, while the veteran speaks", async () => {
-    const spoken = addBox("<textarea></textarea>");
-    const other = addBox('<input type="text">');
+    const spoken = addBox("textarea");
+    const other = addBox("input", { type: "text" });
     type(other, ORDINARY);
     await wait(1000);
     put(other, DANGER);
@@ -377,7 +386,7 @@ describe("watchTextBoxes: words put in by speech", () => {
   });
 
   it("reads the box with the focus, though speech left it the same length", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     box.focus();
     const same = "my knee hurts";
     expect(same).toHaveLength(DANGER.length);
@@ -389,7 +398,7 @@ describe("watchTextBoxes: words put in by speech", () => {
   });
 
   it("reads once the veteran stops speaking", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     speak(box, "I want");
     await wait(500);
     speak(box, DANGER);
@@ -404,7 +413,7 @@ describe("watchTextBoxes: a box filled in code", () => {
   beforeEach(watching);
 
   it("opens the page for danger put back in code, with no beforeinput", async () => {
-    const box = addBox('<input type="text">');
+    const box = addBox("input", { type: "text" });
     type(box, DANGER);
     await wait(1000);
     box.value = "";
@@ -415,7 +424,7 @@ describe("watchTextBoxes: a box filled in code", () => {
   });
 
   it("starts again when the veteran comes back to a box the tool emptied", async () => {
-    const box = addBox('<input type="text">');
+    const box = addBox("input", { type: "text" });
     type(box, HISTORY);
     await wait(1000);
     box.value = "";
@@ -434,7 +443,7 @@ describe("watchTextBoxes: a long box", () => {
   const LONG = "my knee hurts on stairs. ".repeat(8_000);
 
   it("catches danger at the end of a 200,000-character paste", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, `${LONG}${DANGER}.`);
     expect(box.value.length).toBeGreaterThan(200_000);
     await wait(1500);
@@ -442,7 +451,7 @@ describe("watchTextBoxes: a long box", () => {
   });
 
   it("reads it a piece at a time", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     detectCrisisLanguage.mockClear();
     type(box, `${LONG}${DANGER}.`);
     await wait(1500);
@@ -454,7 +463,7 @@ describe("watchTextBoxes: a long box", () => {
   });
 
   it("does not open the page again when the veteran adds to it", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     type(box, `${DANGER}. ${LONG}`);
     await wait(1500);
     type(box, `${DANGER}. ${LONG}More.`);
@@ -463,7 +472,7 @@ describe("watchTextBoxes: a long box", () => {
   });
 
   it("still opens the page for a long box emptied while it is being read", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     fireEvent.focusIn(box);
     type(box, `${LONG}${DANGER}.`);
     await act(() => vi.advanceTimersByTime(899));
@@ -483,7 +492,7 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     `${filler(at - 2)}. ${DANGER}. ${filler(60_000)}`;
 
   it("does not open the page again when text added at the start moves danger into the overlap", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     const text = withDangerAt(49_700);
     type(box, text);
     await wait(1500);
@@ -493,7 +502,7 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
   });
 
   it("opens the page for new danger after danger moves out of the overlap", async () => {
-    const box = addBox("<textarea></textarea>");
+    const box = addBox("textarea");
     const text = withDangerAt(50_100);
     type(box, text);
     await wait(1500);
@@ -509,7 +518,7 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
       text.length === 500 ? { ...real(DANGER), danger: 1 } : real(text),
     );
     try {
-      const box = addBox("<textarea></textarea>");
+      const box = addBox("textarea");
       type(box, withDangerAt(1_000));
       await wait(1500);
       expect(pages).toHaveLength(1);
