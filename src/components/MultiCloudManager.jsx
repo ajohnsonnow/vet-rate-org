@@ -7,7 +7,7 @@
  * Secure backup to multiple cloud providers with AES-256 encryption
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   getProvider,
   getProviderState,
@@ -40,7 +40,7 @@ import {
   validateBackup,
 } from "../utils/dataBackup";
 import { getDataHash, markBackupCreated } from "../utils/dataPersistence";
-import { AFTER_DELETION } from "../utils/cloudMessages";
+import { AFTER_DELETION, listInTime } from "../utils/cloudMessages";
 
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
@@ -122,33 +122,41 @@ const useGoogleDriveInit = (setProviderStates) => {
 
 // Builds the "list backups for the selected provider" handler. Split out of
 // the component purely to keep its function body under the line-count limit.
+// Connecting starts two loads; only the newest may change the screen, so an
+// older one that answers or runs out of time later cannot undo the newer list.
 function createLoadBackups({
   selectedProvider,
+  loadGeneration,
   setIsLoading,
   setError,
   setBackups,
   setStatus,
 }) {
   return async () => {
+    loadGeneration.current += 1;
+    const mine = loadGeneration.current;
+    const isLatest = () => mine === loadGeneration.current;
     setIsLoading(true);
     setError(null);
 
     try {
-      let backupList = [];
+      const backupList = await listInTime(
+        getProvider(selectedProvider)?.name,
+        () =>
+          selectedProvider === "google_drive"
+            ? listBackupsFromGoogleDrive()
+            : listBackups(selectedProvider),
+      );
 
-      if (selectedProvider === "google_drive") {
-        backupList = await listBackupsFromGoogleDrive();
-      } else {
-        backupList = await listBackups(selectedProvider);
-      }
-
+      if (!isLatest()) return;
       setBackups(backupList);
       setStatus(`Found ${backupList.length} backup(s)`);
     } catch (err) {
+      if (!isLatest()) return;
       setError(`Failed to load backups: ${err.message}`);
       setBackups([]);
     } finally {
-      setIsLoading(false);
+      if (isLatest()) setIsLoading(false);
     }
   };
 }
@@ -196,12 +204,15 @@ function createConnectHandler({
 // Builds the "disconnect from a provider" handler. Split out of the
 // component purely to keep its function body under the line-count limit.
 function createDisconnectHandler({
+  loadGeneration,
   setProviderStates,
   setBackups,
   setStatus,
   setError,
 }) {
   return async (providerId) => {
+    // A list still on its way belongs to the account being left.
+    loadGeneration.current += 1;
     try {
       if (providerId === "google_drive") {
         await signOutOfGoogleDrive();
@@ -440,8 +451,11 @@ function useProviderConnection({
 
   useGoogleDriveInit(setProviderStates);
 
+  const loadGeneration = useRef(0);
+
   const loadBackups = createLoadBackups({
     selectedProvider,
+    loadGeneration,
     setIsLoading,
     setError,
     setBackups,
@@ -465,6 +479,7 @@ function useProviderConnection({
   });
 
   const handleDisconnect = createDisconnectHandler({
+    loadGeneration,
     setProviderStates,
     setBackups,
     setStatus,
@@ -809,6 +824,7 @@ const GoogleDriveProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("google_drive")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect
@@ -885,6 +901,7 @@ const DropboxProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("dropbox")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect
@@ -962,6 +979,7 @@ const OneDriveProviderCard = ({
             </span>
             <button
               onClick={() => handleDisconnect("onedrive")}
+              disabled={isLoading}
               className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
             >
               Disconnect
@@ -1163,6 +1181,9 @@ const CreateBackupCard = ({
 const busyClass = (isLoading) =>
   isLoading ? "cursor-not-allowed opacity-50" : "";
 
+// A busy button must not light up under the pointer as if it would act.
+const hoverClass = (isLoading, classes) => (isLoading ? "" : classes);
+
 const BackupListCard = ({
   backups,
   isLoading,
@@ -1180,7 +1201,7 @@ const BackupListCard = ({
           if (!isLoading) loadBackups();
         }}
         aria-disabled={isLoading}
-        className={`rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 ${busyClass(isLoading)}`}
+        className={`rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 dark:bg-gray-700 dark:text-white ${hoverClass(isLoading, "hover:bg-gray-300 dark:hover:bg-gray-600")} ${busyClass(isLoading)}`}
       >
         🔄 Refresh
       </button>
@@ -1212,7 +1233,7 @@ const BackupListCard = ({
                   if (!isLoading) handleRestore(backup);
                 }}
                 aria-disabled={isLoading}
-                className={`px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs rounded ${busyClass(isLoading)}`}
+                className={`px-3 py-1 bg-blue-600 text-white text-xs rounded ${hoverClass(isLoading, "hover:bg-blue-500")} ${busyClass(isLoading)}`}
               >
                 Restore
               </button>
@@ -1221,7 +1242,7 @@ const BackupListCard = ({
                   if (!isLoading) handleDelete(backup);
                 }}
                 aria-disabled={isLoading}
-                className={`px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs rounded ${busyClass(isLoading)}`}
+                className={`px-3 py-1 bg-red-600 text-white text-xs rounded ${hoverClass(isLoading, "hover:bg-red-500")} ${busyClass(isLoading)}`}
               >
                 Delete
               </button>

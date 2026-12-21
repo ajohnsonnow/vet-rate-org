@@ -190,11 +190,57 @@
 
     <script>
       // Auto-retry once the browser tells us we're back online. Chromium can
-      // fire "online" at a page it is navigating away from while still
-      // offline, and reloading then would cancel that navigation.
-      window.addEventListener("online", () => {
-        if (navigator.onLine) window.location.reload();
-      });
+      // fire "online" at a page it is navigating away from, with
+      // navigator.onLine already true, and a reload then cancels that
+      // navigation and puts this page back over the app. So wait, look again,
+      // and never reload a page that has been left or is not on screen.
+      (function () {
+        var timer = null;
+        var left = false;
+        var pending = false;
+
+        function check() {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            timer = null;
+            if (left || document.visibilityState !== "visible") return;
+            pending = false;
+            if (navigator.onLine) window.location.reload();
+          }, 500);
+        }
+
+        // beforeunload fires when a navigation starts, and a slow one can take
+        // longer than any timer we could pick. A cancelled one (Stop, a
+        // download, a 204) leaves this page in place and fires nothing, so the
+        // flag only ends on a sign that the person is still here.
+        function stillHere() {
+          if (!left) return;
+          left = false;
+          if (pending && navigator.onLine) check();
+        }
+
+        window.addEventListener("beforeunload", function () {
+          left = true;
+        });
+        window.addEventListener("pagehide", function () {
+          left = true;
+        });
+        window.addEventListener("pageshow", function (event) {
+          stillHere();
+          if (event.persisted && navigator.onLine) check();
+        });
+        window.addEventListener("online", function () {
+          pending = true;
+          check();
+        });
+        document.addEventListener("pointerdown", stillHere);
+        document.addEventListener("keydown", stillHere);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState !== "visible") return;
+          stillHere();
+          if (pending || navigator.onLine) check();
+        });
+      })();
     </script>
   </body>
 </html>
