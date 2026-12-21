@@ -12,6 +12,7 @@ import {
   addImportedServicePeriod,
   getServicePeriods,
   setServiceEntryDate,
+  recordServicePeriodSupport,
   upsertServicePeriod,
 } from "./veteranProfile";
 
@@ -37,6 +38,12 @@ const saveTour = (over = {}, sourceDocument = "first.pdf") =>
       ...over,
     },
     { sourceDocument, confidence: 0.9 },
+  );
+
+const saveOldTour = () =>
+  saveTour(
+    { serviceStartDate: "2010-01-01", serviceEndDate: "2012-06-01" },
+    "old.pdf",
   );
 
 const planOf = (result, fileName = "second.pdf") => {
@@ -403,11 +410,6 @@ describe("an NGB-22 whose training window has the dates of its own enlistment", 
         ],
       },
     });
-  const saveOldTour = () =>
-    saveTour(
-      { serviceStartDate: "2010-01-01", serviceEndDate: "2012-06-01" },
-      "old.pdf",
-    );
 
   it("adds a window row and an enlistment row when the veteran chooses to add both", () => {
     saveOldTour();
@@ -441,6 +443,145 @@ describe("an NGB-22 whose training window has the dates of its own enlistment", 
     const done = saveFormationTours(ngbItems(), { tourChoices });
 
     expect(done.unresolved).toEqual([]);
+    const saved = getServicePeriods();
+    expect(saved).toHaveLength(2);
+    expect(saved.find((p) => p.id === oldId).serviceEndDate).toBe("2016-01-01");
+  });
+});
+
+describe("a tour of a different document that has the same file name as a saved tour's source", () => {
+  const supportedByTwo = (periodData, scan = "scan.pdf") => {
+    const id = addImportedServicePeriod(periodData, {
+      sourceDocument: scan,
+      confidence: 50,
+    });
+    recordServicePeriodSupport(id, periodData, {
+      sourceDocument: "codesheet.pdf",
+      confidence: 50,
+    });
+    expect(getServicePeriods().find((p) => p.id === id).sources).toHaveLength(
+      2,
+    );
+    return id;
+  };
+
+  it("asks before a training window of it takes over a saved enlistment", () => {
+    const id = supportedByTwo({
+      serviceStartDate: "2015-01-01",
+      serviceEndDate: "2016-01-01",
+      branch: "Army",
+      formType: "DD214",
+    });
+    const items = documentTourItems("scan.pdf", {
+      classification: { confidence: 90 },
+      extractedData: {
+        type: "service_record",
+        formType: "NGB22",
+        branch: "Army",
+        serviceStartDate: "2010-01-01",
+        serviceEndDate: "2020-01-01",
+        additionalPeriods: [
+          {
+            serviceStartDate: "2015-01-01",
+            serviceEndDate: "2016-01-01",
+            component: "Active Duty",
+          },
+        ],
+      },
+    });
+
+    const done = saveFormationTours(items);
+
+    expect(done.unresolved).toContain("window:0");
+    expect(
+      getServicePeriods().find((p) => p.id === id).periodScope ?? null,
+    ).toBeNull();
+  });
+
+  it("does not overwrite the rank and character of a saved window without a choice", () => {
+    const id = supportedByTwo({
+      serviceStartDate: "2015-01-01",
+      serviceEndDate: "2016-01-01",
+      branch: "Army",
+      formType: "NGB22",
+      periodScope: "window",
+      rank: "SGT",
+      characterOfService: "General",
+    });
+    const items = documentTourItems(
+      "scan.pdf",
+      record({
+        serviceStartDate: "2015-01-01",
+        serviceEndDate: "2016-01-01",
+        rank: "SSG",
+        dischargeType: "Honorable",
+        confidence: 99,
+      }),
+    );
+
+    const done = saveFormationTours(items.slice(-1));
+
+    expect(done.unresolved).toEqual(["primary"]);
+    expect(getServicePeriods().find((p) => p.id === id)).toMatchObject({
+      rank: "SGT",
+      characterOfService: "General",
+    });
+  });
+});
+
+describe("a tour that is already saved when the veteran had chosen something for it", () => {
+  const ngb = (windows) =>
+    documentTourItems("ngb.pdf", {
+      classification: { confidence: 90 },
+      extractedData: {
+        type: "service_record",
+        formType: "NGB22",
+        branch: "Army",
+        ...windows.primary,
+        additionalPeriods: windows.list.map((w) => ({
+          serviceStartDate: w[0],
+          serviceEndDate: w[1],
+          component: "Active Duty",
+        })),
+      },
+    });
+
+  it("saved twice with an update for the window and an add for the enlistment, leaves two tours", () => {
+    const oldId = saveOldTour();
+    const items = ngb({
+      primary: { serviceStartDate: "2010-01-01", serviceEndDate: "2016-01-01" },
+      list: [["2010-01-01", "2016-01-01"]],
+    });
+    const tourChoices = {
+      "window:0": { action: "update", periodId: oldId },
+      primary: { action: "add" },
+    };
+
+    saveFormationTours(items, { tourChoices });
+    saveFormationTours(items, { tourChoices });
+
+    const saved = getServicePeriods();
+    expect(saved).toHaveLength(2);
+    expect(saved.find((p) => p.id === oldId).serviceEndDate).toBe("2016-01-01");
+  });
+
+  it("tried again after a save that stopped, applies the update chosen for the second of two identical windows", () => {
+    const oldId = saveOldTour();
+    const items = ngb({
+      primary: {},
+      list: [
+        ["2010-01-01", "2016-01-01"],
+        ["2010-01-01", "2016-01-01"],
+      ],
+    });
+    const tourChoices = {
+      "window:0": { action: "add" },
+      "window:1": { action: "update", periodId: oldId },
+    };
+
+    saveFormationTours(items.slice(0, 1), { tourChoices });
+    saveFormationTours(items, { tourChoices });
+
     const saved = getServicePeriods();
     expect(saved).toHaveLength(2);
     expect(saved.find((p) => p.id === oldId).serviceEndDate).toBe("2016-01-01");

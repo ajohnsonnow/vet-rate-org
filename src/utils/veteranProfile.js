@@ -2334,7 +2334,7 @@ function _scopeCompatible(existingScope, incomingScope) {
 // the bug) leaves `__seededSources` and the 1-length array exactly as they
 // were, so the exclusion below only ever needs to run once, on the very
 // next distinct document.
-function _isSoleFreshSibling(existing, incomingSourceDocument) {
+export function _isSoleFreshSibling(existing, incomingSourceDocument) {
   if (existing.__seededSources) return false;
   const sources = Array.isArray(existing.sources) ? existing.sources : [];
   return (

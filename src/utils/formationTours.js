@@ -8,6 +8,7 @@
  */
 import { parseExplicitDate, isSameServicePeriod } from "./dateUtils";
 import {
+  _isSoleFreshSibling,
   findSavedPeriodAnUpsertWouldTouch,
   recordServicePeriodSupport,
   getServiceHistory,
@@ -326,22 +327,49 @@ function correctedTourOf(incoming, savedPeriods) {
 
 // An enlistment and a training window of the same document are two tours even
 // when their dates are the same (see mayCollideWithOwnPrimary), so neither is
-// ever planned against the other, whichever was written first.
+// ever planned against the other, whichever was written first. Only a tour
+// that document alone created counts (the same test the upsert uses): file
+// names collide, and a tour other documents also support, or one saved before
+// sources were kept, is an ordinary match.
 const withoutOwnSiblings = (item, savedPeriods) => {
   const isWindow = item.periodData.periodScope === "window";
+  const source = item.options.sourceDocument;
   return savedPeriods.filter(
     (saved) =>
       (saved.periodScope === "window") === isWindow ||
-      !sameSourceDocument(saved, item.options.sourceDocument),
+      !sameSourceDocument(saved, source) ||
+      !_isSoleFreshSibling(saved, source),
   );
 };
 
+// The upsert looks at every saved tour, including a sibling of the opposite
+// scope whose source has the same file name, so what it would touch is looked
+// up among all of them.
 const upsertTarget = (item, savedPeriods) =>
   findSavedPeriodAnUpsertWouldTouch(
     item.periodData,
     item.options,
-    withoutOwnSiblings(item, savedPeriods),
+    savedPeriods,
   );
+
+// An identical tour of the same scope is preferred. A window whose only
+// identical match is an enlistment (not a legacy row, which has no scope yet)
+// that the same file name supports would turn that enlistment into a window,
+// so the veteran is asked first.
+function planIdentically(item, savedPeriods) {
+  const plan = planIncomingTour(item.tour, savedPeriods);
+  const isWindow = item.periodData.periodScope === "window";
+  if (plan.kind !== "skip" || !isWindow || plan.same.periodScope) return plan;
+  const sameScope = savedPeriods.filter((p) => p.periodScope === "window");
+  const better = planIncomingTour(item.tour, sameScope);
+  if (better.kind === "skip") return better;
+  const wouldRelabel =
+    !plan.same.__seededSources &&
+    sameSourceDocument(plan.same, item.options.sourceDocument);
+  return wouldRelabel
+    ? { kind: "ask", incoming: plan.incoming, candidates: [plan.same] }
+    : plan;
+}
 
 /**
  * What may be done with one tour, against the tours saved before this
@@ -357,7 +385,7 @@ const upsertTarget = (item, savedPeriods) =>
  */
 export function planFormationTour(item, allSavedPeriods) {
   const savedPeriods = withoutOwnSiblings(item, allSavedPeriods);
-  let plan = planIncomingTour(item.tour, savedPeriods);
+  let plan = planIdentically(item, savedPeriods);
   if (plan.kind === "ask") {
     const alias = correctedTourOf(plan.incoming, savedPeriods);
     if (alias) plan = { kind: "skip", incoming: plan.incoming, same: alias };
@@ -449,6 +477,38 @@ function skipSavedTour(item, plan, savedPeriods) {
   return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
+// A tour that is already saved as it is. A choice recorded for it (the save
+// was tried before, and the tour it was about is saved now) is honoured: an
+// update goes to the tour the veteran chose, and nothing is added again. With
+// no choice, a tour the upsert would not merge into a saved one is still added
+// beside it (a window with the dates of a saved enlistment).
+function writeSkippedTour(item, plan, choice, savedPeriods) {
+  const chosen =
+    choice?.action === "update" && choice.periodId !== plan.same.id
+      ? savedPeriods.find((saved) => saved.id === choice.periodId)
+      : null;
+  if (chosen) {
+    const asked = {
+      kind: "ask",
+      incoming: plan.incoming,
+      candidates: [chosen],
+    };
+    return saveTourForPlan(
+      asked,
+      item.tour,
+      item.periodData,
+      choice,
+      item.options,
+      savedPeriods,
+    );
+  }
+  if (choice || upsertTarget(item, savedPeriods)) {
+    return { notice: skipSavedTour(item, plan, savedPeriods) };
+  }
+  addTour(item);
+  return {};
+}
+
 // One tour, written as its plan allows. A tour with no choice yet comes back
 // with needsChoice and is not written.
 function writeTour(item, plan, choice, savedPeriods) {
@@ -457,10 +517,7 @@ function writeTour(item, plan, choice, savedPeriods) {
   } else if (plan.kind === "none") {
     addUndatedTour(item, savedPeriods);
   } else if (plan.kind === "skip") {
-    if (upsertTarget(item, savedPeriods)) {
-      return { notice: skipSavedTour(item, plan, savedPeriods) };
-    }
-    addTour(item);
+    return writeSkippedTour(item, plan, choice, savedPeriods);
   } else {
     return saveTourForPlan(
       plan,
