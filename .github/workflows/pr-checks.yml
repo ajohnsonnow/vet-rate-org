@@ -382,11 +382,14 @@ jobs:
           tests/e2e/my-packet-summary.spec.ts
           tests/e2e/palette-axe.spec.ts
           tests/e2e/panic-escape.spec.ts
+          tests/e2e/phone-focus-not-obscured.spec.ts
+          tests/e2e/phone-settings.spec.ts
           tests/e2e/rtl-home-width.spec.ts
           tests/e2e/shard-warmup.spec.ts
           tests/e2e/simulators-a11y.spec.ts
           tests/e2e/skip-link-history.spec.ts
           tests/e2e/storage-blocked.spec.ts
+          tests/e2e/tool-header-reflow.spec.ts
           tests/e2e/tour-buttons.spec.ts
           tests/e2e/tour-uncovered.spec.ts
           tests/e2e/vso-preboot-safety.spec.ts

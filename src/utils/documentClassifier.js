@@ -636,7 +636,7 @@ const CONSOLIDATED_FILE_MIN_PAGES = 100;
 // alongside the RATING DECISION heading the document is a rating decision
 // whatever the pattern tally says.
 const DECISION_OUTCOME_MARKER =
-  // eslint-disable-next-line sonarjs/slow-regex, sonarjs/regex-complexity -- literal-prefix alternation then a lazy skip bounded to 300 non-period chars; runs on the <=30KB classification sample. The complexity is the count of decision verbs VA actually uses, not nesting.
+  // eslint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- literal-prefix alternation then a lazy skip bounded to 300 non-period chars; runs on the <=30KB classification sample. The complexity is the count of decision verbs VA actually uses, not nesting.
   /\b(?:service connection for|evaluation of|entitlement to)\b[^.]{0,300}?\b(?:is|are|remains?)\s+(?:granted|denied|continued|increased|decreased|reduced)\b|service connection (?:has been|is) granted|Medical Description\s+Percent\s*\(%\)\s*Assigned/i;
 const COMBINED_RATING_MARKER =
   /combined\s+rating\s+evaluation|(?:overall or )?combined rating is\s+\d{1,3}%/i;

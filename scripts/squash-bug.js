@@ -150,7 +150,7 @@ function parseBugReportText(text) {
 
   // Extract User Description
   const descMatch = text.match(
-    // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested: `$` guarantees the lookahead always eventually matches, so the lazy scan can't get stuck; 0ms at 200k adversarial chars
+    // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested: `$` guarantees the lookahead always eventually matches, so the lazy scan can't get stuck; 0ms at 200k adversarial chars
     /USER DESCRIPTION[\s─]*\n([\s\S]*?)(?=─|STEPS TO|EXPECTED|$)/i,
   );
   if (descMatch) {
