@@ -444,16 +444,19 @@ function buildWorkflowStep(t, phone) {
 // Tools Menu. The phone menu lists some of the tools named here, not the whole
 // set, so its step names the three it has and gives no count.
 function buildToolsMenuStep(t, phone) {
+  // The same label the header button and the menu drawer show.
+  const withLabel = (key) =>
+    t("bootCampTour", key).replace("{tools}", t("common", "tools"));
   const toolsList = phone
     ? `
-      <p><strong>${t("bootCampTour", "toolsIntro")}</strong> ${t("bootCampTour", "toolsPhoneIntro")}</p>
+      <p><strong>${t("bootCampTour", "toolsIntro")}</strong> ${withLabel("toolsPhoneIntro")}</p>
       <ul style="margin: 10px 0; padding-left: 20px;">
         <li>${t("bootCampTour", "toolsSecondaryScout")}</li>
         <li>${t("bootCampTour", "toolsCPSimulator")}</li>
         <li>${t("bootCampTour", "toolsCalculator")}</li>
       </ul>
       <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 10px;">
-        ${t("bootCampTour", "toolsPhoneClickAnytime")}
+        ${withLabel("toolsPhoneClickAnytime")}
       </p>`
     : `
       <p><strong>${t("bootCampTour", "toolsIntro")}</strong> ${t("bootCampTour", "toolsCount").replace("{count}", getTotalToolCount())}</p>
@@ -465,7 +468,7 @@ function buildToolsMenuStep(t, phone) {
         <li>${t("bootCampTour", "toolsMore")}</li>
       </ul>
       <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 10px;">
-        ${t("bootCampTour", "toolsClickAnytime")}
+        ${withLabel("toolsClickAnytime")}
       </p>`;
   return {
     element: phone ? PHONE_MENU_TARGETS.tools : "#tour-tools-dropdown",
