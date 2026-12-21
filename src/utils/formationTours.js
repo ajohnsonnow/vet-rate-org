@@ -20,11 +20,7 @@ import {
   problemWithChoice,
   sameSourceDocument,
 } from "./tourReview";
-import {
-  BECAME_WINDOW_SENTENCE,
-  makesSavedTourAWindow,
-  saveTourForPlan,
-} from "./servicePeriodImport";
+import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
 // parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
@@ -459,8 +455,11 @@ function addUndatedTour(item, savedPeriods) {
 // a saved value is never changed, and the document is recorded as supporting
 // the tour. The notice is kept for what changed or differs, so a document read
 // again says nothing.
-function skipSavedTour(item, plan, savedPeriods) {
-  recordServicePeriodSupport(plan.same.id, item.periodData, item.options);
+function skipSavedTour(item, plan, savedPeriods, { keepScope = false } = {}) {
+  const supportData = keepScope
+    ? { ...item.periodData, periodScope: undefined }
+    : item.periodData;
+  recordServicePeriodSupport(plan.same.id, supportData, item.options);
   const done = saveTourForPlan(
     plan,
     item.tour,
@@ -485,19 +484,23 @@ function skipSavedTour(item, plan, savedPeriods) {
 
 // A tour that is already saved as it is. A choice recorded for it (the save
 // was tried before, and the tour it was about is saved now) is honoured: an
-// update goes to the tour the veteran chose, and nothing is added again. With
-// no choice, a tour the upsert would not merge into a saved one is still added
+// update goes to the tour the veteran chose, and nothing is added again. When
+// that tour is the saved tour the plan already matched, the update has landed
+// (or has nothing to change), so only the document is recorded as supporting
+// it: writing the update again would undo a detail edited since. With no
+// choice, a tour the upsert would not merge into a saved one is still added
 // beside it (a window with the dates of a saved enlistment).
 function writeSkippedTour(item, plan, choice, savedPeriods) {
   const chosen =
     choice?.action === "update"
       ? savedPeriods.find((saved) => saved.id === choice.periodId)
       : null;
-  if (
-    chosen &&
-    (chosen.id !== plan.same.id ||
-      !makesSavedTourAWindow(chosen, item.periodData, item.options))
-  ) {
+  if (chosen?.id === plan.same.id) {
+    return {
+      notice: skipSavedTour(item, plan, savedPeriods, { keepScope: true }),
+    };
+  }
+  if (chosen) {
     const asked = {
       kind: "ask",
       incoming: plan.incoming,

@@ -13,6 +13,7 @@ import {
   getServicePeriods,
   setServiceEntryDate,
   recordServicePeriodSupport,
+  updateServicePeriod,
   upsertServicePeriod,
 } from "./veteranProfile";
 
@@ -814,7 +815,7 @@ function savedElsewhereShapes() {
         };
         return [run(items, choices, savedTourSnapshotOf())];
       },
-      rows: [OLD_ROW, "2010-01-01..2016-01-01 tour [dd.pdf]"],
+      rows: [OLD_ROW, "2010-01-01..2016-01-01 tour [dd.pdf+ngb.pdf]"],
       unresolved: [[]],
     },
     {
@@ -1022,6 +1023,23 @@ const SHAPES = [
     unresolved: [[], []],
     relabeled: [OLD_ROW],
   },
+  {
+    name: "F-26: saved again after the veteran edited the tour the update had landed on",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      const first = run(sameDatesNgb().slice(0, 1), choices);
+      updateServicePeriod(oldId, { component: "Army Reserve" });
+      return [first, run(sameDatesNgb(), choices)];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+    unresolved: [[], []],
+    details: { component: "Army Reserve" },
+  },
   ...scanNameShapes(),
   ...savedElsewhereShapes(),
   ...laterShapes(),
@@ -1050,5 +1068,83 @@ describe("matrix: every shape earlier review rounds found broken", () => {
       .filter((p) => p.periodScope === "window" && before.has(p.id))
       .map((p) => before.get(p.id));
     expect(relabeled.sort()).toEqual([...(shape.relabeled ?? [])].sort());
+  });
+});
+
+describe("saving again after an update has landed", () => {
+  it("saving again keeps a detail the veteran edited after the update landed", () => {
+    const oldId = seedRow({});
+    const choices = {
+      "window:0": { action: "update", periodId: oldId },
+      primary: { action: "add" },
+    };
+    run(sameDatesNgb().slice(0, 1), choices);
+    updateServicePeriod(oldId, { component: "Army Reserve" });
+
+    run(sameDatesNgb(), choices);
+
+    expect(getServicePeriods().find((p) => p.id === oldId).component).toBe(
+      "Army Reserve",
+    );
+  });
+
+  it("a recorded update aimed at an enlistment with the window's own dates leaves it an enlistment", () => {
+    const ddId = seedRow(
+      {
+        serviceStartDate: "2012-01-01",
+        serviceEndDate: "2012-06-01",
+        rank: "SGT",
+      },
+      ["dd.pdf"],
+    );
+    const items = ngbWithShortWindow();
+
+    saveFormationTours(items, {
+      tourChoices: {
+        "window:0": { action: "update", periodId: ddId },
+        primary: { action: "add" },
+      },
+    });
+
+    const dd = getServicePeriods().find((p) => p.id === ddId);
+    expect(dd.periodScope).not.toBe("window");
+    expect(dd.userEdited).toBeFalsy();
+    expect(dd.rank).toBe("SGT");
+    expect(dd.sources.map((x) => x.sourceDocument).sort()).toEqual([
+      "dd.pdf",
+      "ngb.pdf",
+    ]);
+  });
+
+  it("a recorded update aimed at the tour a window matches only adds its source, and says what differs truthfully", () => {
+    const ddId = seedRow({ serviceEndDate: "2016-01-01", rank: "SGT" }, [
+      "dd.pdf",
+    ]);
+    const items = ngbItems("ngb.pdf", {
+      primary: NGB_DATES,
+      windows: [["2010-01-01", "2016-01-01"]],
+    });
+
+    const done = saveFormationTours(items, {
+      tourChoices: {
+        "window:0": { action: "update", periodId: ddId },
+        primary: { action: "add" },
+      },
+    });
+
+    const dd = getServicePeriods().find((p) => p.id === ddId);
+    expect(dd.rank).toBe("SGT");
+    expect(dd.userEdited).toBeFalsy();
+    expect(dd.periodScope).not.toBe("window");
+    expect(dd.sources.map((x) => x.sourceDocument).sort()).toEqual([
+      "dd.pdf",
+      "ngb.pdf",
+    ]);
+    expect(done.notices).toHaveLength(2);
+    done.notices.forEach((notice) =>
+      expect(notice).toMatch(
+        /differs from the saved service period on rank \(saved: SGT, document: SSG\)\. The saved values were kept\./,
+      ),
+    );
   });
 });
