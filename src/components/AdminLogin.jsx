@@ -170,6 +170,7 @@ function PinInputField({
         <input
           ref={inputRef}
           type={showPin ? "text" : "password"}
+          data-crisis-check="secret"
           value={pin}
           onChange={onPinChange}
           placeholder="Enter your PIN"

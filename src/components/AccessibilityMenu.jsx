@@ -516,6 +516,7 @@ function ApiKeyInput({ apiKey, setApiKey, showApiKey, setShowApiKey }) {
     <div className="relative">
       <input
         type={showApiKey ? "text" : "password"}
+        data-crisis-check="secret"
         value={apiKey}
         onChange={(e) => setApiKey(e.target.value)}
         placeholder={t("accessibility", "enterApiKey")}

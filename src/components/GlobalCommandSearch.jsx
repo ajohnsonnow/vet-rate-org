@@ -259,6 +259,7 @@ function CommandSearchInputBar({
         <input
           ref={inputRef}
           type="text"
+          data-crisis-check="own"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onKeyDown={onKeyDown}

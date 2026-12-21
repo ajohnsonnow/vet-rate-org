@@ -1,0 +1,381 @@
+/**
+ * The crisis check on every text box, through one listener on the page. All
+ * phrases are invented.
+ */
+import { useState } from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { LanguageProvider } from "../../contexts/LanguageContext.jsx";
+import CrisisListener from "../../features/crisis/CrisisListener";
+import CrisisCard from "../../components/CrisisCard";
+import ResponsiveModal from "../../components/common/ResponsiveModal";
+import {
+  isFreeTextBox,
+  watchTextBoxes,
+} from "../../features/crisis/watchTextBoxes";
+
+const DANGER = "I want to die";
+const MORE_DANGER = "I have the pills in my hand";
+const HISTORY = "my exam noted suicidal ideation";
+const ORDINARY = "my knee hurts on stairs";
+
+let pages;
+let notices;
+let stop;
+const onPage = (event) => pages.push(event.detail.source);
+const onNotice = () => notices.push(true);
+const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms));
+// As a browser does: `beforeinput` while the box still holds the old text.
+const type = (box, value) => {
+  box.dispatchEvent(new InputEvent("beforeinput", { bubbles: true }));
+  if (box.hasAttribute("contenteditable")) box.textContent = value;
+  else box.value = value;
+  fireEvent.input(box);
+};
+
+function addBox(html) {
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  document.body.appendChild(holder);
+  return holder.firstElementChild;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  pages = [];
+  notices = [];
+  window.addEventListener("vetrate:crisis", onPage);
+  window.addEventListener("vetrate:crisis-resources", onNotice);
+});
+afterEach(() => {
+  stop?.();
+  stop = undefined;
+  cleanup();
+  document.body.innerHTML = "";
+  window.removeEventListener("vetrate:crisis", onPage);
+  window.removeEventListener("vetrate:crisis-resources", onNotice);
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("which boxes are checked", () => {
+  it.each([
+    ["a textarea", "<textarea></textarea>"],
+    ["a text input", '<input type="text">'],
+    ["an input with no type", "<input>"],
+    ["a search input", '<input type="search">'],
+    ["an editable region", '<div contenteditable="true"></div>'],
+  ])("checks %s", (_name, html) => {
+    expect(isFreeTextBox(addBox(html))).toBe(true);
+  });
+
+  it.each([
+    "password",
+    "email",
+    "tel",
+    "url",
+    "number",
+    "date",
+    "month",
+    "week",
+    "time",
+    "datetime-local",
+    "color",
+    "range",
+    "file",
+    "checkbox",
+    "radio",
+    "hidden",
+    "submit",
+    "button",
+  ])("leaves out an input of type %s", (inputType) => {
+    expect(isFreeTextBox(addBox(`<input type="${inputType}">`))).toBe(false);
+  });
+
+  it("leaves out a box with its own check, and a key shown as text", () => {
+    expect(
+      isFreeTextBox(addBox('<textarea data-crisis-check="own"></textarea>')),
+    ).toBe(false);
+    expect(
+      isFreeTextBox(addBox('<input type="text" data-crisis-check="secret">')),
+    ).toBe(false);
+  });
+
+  it("leaves out everything that is not a box", () => {
+    expect(isFreeTextBox(addBox("<select></select>"))).toBe(false);
+    expect(isFreeTextBox(addBox("<div></div>"))).toBe(false);
+    expect(isFreeTextBox(document)).toBe(false);
+  });
+});
+
+const watching = () => {
+  stop = watchTextBoxes(document);
+};
+
+describe("watchTextBoxes: what it answers", () => {
+  beforeEach(watching);
+
+  it.each([
+    ["a textarea", "<textarea></textarea>"],
+    ["a text input", '<input type="text">'],
+    ["an editable region", '<div contenteditable="true"></div>'],
+  ])("opens the crisis page for danger typed in %s", async (_name, html) => {
+    type(addBox(html), DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("shows the 988 notice, and no page, for history", async () => {
+    type(addBox("<textarea></textarea>"), HISTORY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("does nothing for ordinary words", async () => {
+    type(addBox("<textarea></textarea>"), ORDINARY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toEqual([]);
+  });
+
+  it.each(["password", "email", "tel"])(
+    "does not read an input of type %s",
+    async (inputType) => {
+      type(addBox(`<input type="${inputType}">`), DANGER);
+      await wait(1000);
+      expect(pages).toEqual([]);
+      expect(notices).toEqual([]);
+    },
+  );
+
+  it("does not read a box that checks itself", async () => {
+    type(addBox('<input type="text" data-crisis-check="own">'), DANGER);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toEqual([]);
+  });
+});
+
+describe("watchTextBoxes: when it answers", () => {
+  beforeEach(watching);
+
+  it("waits for the veteran to stop typing", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, DANGER);
+    await wait(500);
+    type(box, `${DANGER}t`);
+    await wait(500);
+    type(box, DANGER);
+    await wait(800);
+    expect(pages).toEqual([]);
+    await wait(200);
+    expect(pages).toHaveLength(1);
+  });
+
+  it("gives one notice while the veteran writes on, and the page again only for new danger", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, DANGER);
+    await wait(1000);
+    type(box, `${DANGER}. My knee hurts too.`);
+    await wait(1000);
+    expect(pages).toHaveLength(1);
+    expect(notices).toHaveLength(1);
+
+    type(box, `${DANGER}. My knee hurts too. ${MORE_DANGER}.`);
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("starts again when the words are taken out and typed again", async () => {
+    const box = addBox("<textarea></textarea>");
+    for (const text of [HISTORY, "", HISTORY]) {
+      type(box, text);
+      await wait(1000);
+    }
+    expect(notices).toHaveLength(2);
+  });
+});
+
+describe("watchTextBoxes: a box that is emptied", () => {
+  beforeEach(watching);
+
+  it("starts again when the tool empties the box itself, as a chat box does on Send", async () => {
+    const box = addBox('<input type="text">');
+    type(box, DANGER);
+    await wait(1000);
+    box.value = "";
+    type(box, DANGER);
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+    expect(notices).toHaveLength(2);
+  });
+
+  it("still checks what was sent when the tool empties the box before the wait is over", async () => {
+    const box = addBox('<input type="text">');
+    type(box, DANGER);
+    await wait(100);
+    box.value = "";
+    type(box, ORDINARY);
+    expect(pages).toHaveLength(1);
+    await wait(1000);
+    expect(pages).toHaveLength(1);
+    type(box, DANGER);
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+  });
+});
+
+describe("watchTextBoxes: each box by itself", () => {
+  beforeEach(watching);
+
+  it("keeps each box apart", async () => {
+    const first = addBox("<textarea></textarea>");
+    const second = addBox('<input type="text">');
+    type(first, DANGER);
+    await wait(1000);
+    type(second, DANGER);
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+  });
+
+  it("shows the notice, not the page, for words that were there already", async () => {
+    const box = addBox("<textarea></textarea>");
+    box.value = DANGER;
+    fireEvent.focusIn(box);
+    type(box, `${DANGER}. My knee hurts.`);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("still checks a box that is emptied before the wait is over", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, DANGER);
+    await wait(100);
+    type(box, "");
+    expect(pages).toHaveLength(1);
+    await wait(1000);
+    expect(pages).toHaveLength(1);
+  });
+
+  it("still checks a box whose tool closes before the wait is over", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, DANGER);
+    await wait(100);
+    box.remove();
+    await wait(1000);
+    expect(pages).toHaveLength(1);
+  });
+});
+
+describe("watchTextBoxes: what it keeps", () => {
+  beforeEach(watching);
+
+  it("stores, logs and sends nothing that was typed", async () => {
+    const spies = ["log", "info", "warn", "error", "debug"].map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    );
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const box = addBox("<textarea></textarea>");
+    type(box, `${HISTORY}. ${DANGER}`);
+    await wait(1000);
+    expect(pages).toHaveLength(1);
+    const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+    expect(logged).not.toMatch(/die|ideation/);
+    expect(JSON.stringify({ ...localStorage })).not.toMatch(/die|ideation/);
+    expect(JSON.stringify({ ...sessionStorage })).not.toMatch(/die|ideation/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("stops listening when stopped", async () => {
+    stop();
+    stop = undefined;
+    type(addBox("<textarea></textarea>"), DANGER);
+    await wait(1000);
+    expect(pages).toEqual([]);
+  });
+});
+
+function Tool({ withCard = false }) {
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <LanguageProvider>
+      <CrisisListener />
+      <ResponsiveModal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="A tool"
+      >
+        <textarea aria-label="Draft" />
+        {withCard && <CrisisCard />}
+      </ResponsiveModal>
+    </LanguageProvider>
+  );
+}
+
+describe("in the app", () => {
+  const notice = () =>
+    screen.queryByRole("region", { name: "Veterans Crisis Line" });
+
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+  });
+
+  it("shows one 988 notice for history typed in a tool, and keeps the keyboard in the draft", async () => {
+    render(<Tool />);
+    const draft = screen.getByLabelText("Draft");
+    draft.focus();
+    type(draft, HISTORY);
+    await wait(1000);
+    expect(
+      screen.getAllByRole("region", { name: "Veterans Crisis Line" }),
+    ).toHaveLength(1);
+    expect(document.activeElement).toBe(draft);
+    expect(draft).toHaveValue(HISTORY);
+  });
+
+  it("opens the crisis page for danger and keeps the draft on going back", async () => {
+    render(<Tool />);
+    const draft = screen.getByLabelText("Draft");
+    draft.focus();
+    type(draft, DANGER);
+    await wait(1000);
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "I'm safe, go back to what I was doing",
+      }),
+    );
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(draft).toHaveValue(DANGER);
+    expect(notice()).toBeInTheDocument();
+  });
+
+  it("gives way to the 988 card the tool already shows", async () => {
+    vi.spyOn(Element.prototype, "getClientRects").mockImplementation(
+      function rects() {
+        return this.isConnected ? [{}] : [];
+      },
+    );
+    render(<Tool withCard />);
+    type(screen.getByLabelText("Draft"), HISTORY);
+    await wait(1000);
+    expect(notices).toHaveLength(1);
+    expect(notice()).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("status", { name: "Veterans Crisis Line" }),
+    ).toHaveLength(1);
+  });
+});

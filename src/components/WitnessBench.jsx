@@ -1198,6 +1198,7 @@ const InterviewQuestionCard = ({
 
     <div className="relative">
       <textarea
+        data-crisis-check="own"
         value={answer}
         onChange={(e) => onAnswerChange(e.target.value)}
         onKeyDown={(e) => {

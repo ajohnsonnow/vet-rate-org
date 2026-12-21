@@ -12,6 +12,7 @@ export default function GeminiApiKeyForm({
       <div className="relative">
         <input
           type={showApiKey ? "text" : "password"}
+          data-crisis-check="secret"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
           placeholder="Enter Gemini API key..."

@@ -34,25 +34,38 @@ function panelInFront() {
   );
 }
 
+/** A <CrisisCard> the tool shows in `panel` already. */
+const showsCard = (panel) =>
+  [...panel.querySelectorAll('[data-crisis-help][role="status"]')].some(
+    (card) => card.getClientRects().length > 0,
+  );
+
 function usePanelInFront() {
   const [panel, setPanel] = useState(panelInFront);
+  const [hasCard, setHasCard] = useState(() => showsCard(panelInFront()));
   useEffect(() => {
-    const update = () => setPanel(panelInFront());
+    const update = () => {
+      const front = panelInFront();
+      setPanel(front);
+      setHasCard(showsCard(front));
+    };
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);
-  return panel;
+  return [panel, hasCard];
 }
 
 /**
  * The passive 988 notice. It is rendered inside the panel in front, not over
  * it: an open dialog keeps Tab inside itself and hides the rest of the page
  * from screen readers, so a notice outside it could be seen but not used.
+ * While the tool there shows the 988 card, the card is the one notice.
  */
 export default function CrisisNotice({ onDismiss }) {
-  const panel = usePanelInFront();
+  const [panel, hasCard] = usePanelInFront();
+  if (hasCard) return null;
   return createPortal(<NoticeBar panel={panel} onDismiss={onDismiss} />, panel);
 }
 
