@@ -749,6 +749,42 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
 describe("watchTextBoxes: a long box read by two reaches", () => {
   beforeEach(watching);
 
+  // Only the reach by characters cuts the words at the meeting point after
+  // the speech; the other reach reads the box the same before and after.
+  it("reads speech over same-length words in a long box without the focus by each reach", async () => {
+    const lowered = `${DANGER} for my country and I would serve again`;
+    const start = `${filler(90_000)}. `;
+    const upTo = (end) =>
+      start.padEnd(end - DANGER.length, " ") + `${lowered}. `;
+    const before = `${upTo(100_400)}${" ".repeat(100)}${filler(30_000)}`;
+    const after = `${upTo(100_500)}${filler(30_000)}`;
+    expect(after).toHaveLength(before.length);
+    expect(after.slice(0, 100_500).endsWith(DANGER)).toBe(true);
+    const box = addBox("textarea");
+    put(box, before);
+    expect(document.activeElement).not.toBe(box);
+    speak(box, after);
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // Here only the reach by letters and gaps joins the words across the gaps.
+  it("reads speech over same-length words spread across the meeting point by each reach", async () => {
+    const gap = " ".repeat(400);
+    const spread = (words) => words.split(" ").join(gap);
+    const other = "I went to dig";
+    expect(other).toHaveLength(DANGER.length);
+    expect(detectCrisisLanguage(other).level).toBeNull();
+    const second = spread(DANGER).indexOf("want");
+    const head = `${filler(40_000)}. `.padEnd(50_000 - second - 4, " ");
+    const around = (words) => `${head}${spread(words)}. ${filler(60_000)}`;
+    const box = addBox("textarea");
+    put(box, around(other));
+    speak(box, around(DANGER));
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
   // What one reach already found does not hide danger the other finds new.
   it("opens the page when either reach finds more danger than it found before", async () => {
     const lead = DANGER.slice(0, DANGER.lastIndexOf(" "));
