@@ -104,6 +104,76 @@ describe("rating criteria match 38 CFR Part 4", () => {
   });
 });
 
+// Rules that 38 CFR Part 4 prints in one section for codes in another. The
+// text is read from the bundled section; the codes are the ones the rule
+// itself names or the table it belongs to, written out by hand.
+const printedLine = (section, start) => {
+  const found = schedule.linesOf
+    .get(section)
+    .map((cells) => cells[0])
+    .find((text) => text.startsWith(start));
+  if (!found) throw new Error(`§ ${section} has no line starting "${start}"`);
+  return found;
+};
+const MARKER = /^(Note: |\([a-z0-9]\) )/;
+const noteOf = ({ section, start, through, cite }) => {
+  const lines = schedule.linesOf.get(section).map((cells) => cells[0]);
+  const first = lines.indexOf(printedLine(section, start));
+  const last = through ? lines.indexOf(printedLine(section, through)) : first;
+  const text = lines
+    .slice(first, last + 1)
+    .join(" ")
+    .replace(MARKER, "");
+  return cite ? `${text} (${cite})` : text;
+};
+const codesShowing = (note) =>
+  entries
+    .filter((e) => (e.ratingCriteria.notes ?? []).includes(note))
+    .map((e) => e.diagnosticCode);
+const sharedRulesOn = (rules) =>
+  it.each(rules)("$cite shows on exactly $codes", (rule) => {
+    const note = noteOf(rule);
+    expect(note.length).toBeGreaterThan(60);
+    expect(codesShowing(note)).toEqual(rule.codes);
+    const opening = note.slice(0, 50);
+    const startingTheSame = entries
+      .filter((e) =>
+        (e.ratingCriteria.notes ?? []).some((n) => n.startsWith(opening)),
+      )
+      .map((e) => e.diagnosticCode);
+    expect(startingTheSame).toEqual(rule.codes);
+  });
+
+describe("visual acuity: the one-eye rules of § 4.75", () => {
+  sharedRulesOn([
+    {
+      section: "4.75",
+      start: "(c) Service-connected visual impairment of only one eye",
+      cite: "38 CFR § 4.75(c)",
+      codes: ["6063", "6064", "6065", "6066"],
+    },
+    {
+      section: "4.75",
+      start: "(d) Maximum evaluation for visual impairment of one eye",
+      cite: "38 CFR § 4.75(d)",
+      codes: ["6063", "6064", "6065", "6066"],
+    },
+    {
+      section: "4.75",
+      start: "(e) Anatomical loss of one eye with inability to wear",
+      cite: "38 CFR § 4.75(e)",
+      codes: ["6063"],
+    },
+  ]);
+
+  it("the cap is shown with its one exception, anatomical loss", () => {
+    const six = entries.find((e) => e.diagnosticCode === "6066");
+    expect(six.ratingCriteria.notes.join(" ")).toContain(
+      "must not exceed 30 percent unless there is anatomical loss of the eye",
+    );
+  });
+});
+
 describe("links between conditions use codes that exist", () => {
   const codes = new Set(entries.map((e) => e.diagnosticCode));
 

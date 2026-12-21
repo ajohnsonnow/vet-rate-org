@@ -173,6 +173,28 @@ const SHARED_RULES = [
     lines: [/^\(1\) Evaluate central visual acuity on the basis of corrected/],
   },
   {
+    // The tables for 6063 to 6066 give the other eye's acuity, and (c) says
+    // what the other eye counts as when only one eye is service connected.
+    section: "4.75",
+    cite: "38 CFR § 4.75(c)",
+    codes: range(6063, 6066),
+    lines: [/^\(c\) Service-connected visual impairment of only one eye/],
+  },
+  {
+    // (d) names anatomical loss of the eye, which is 6063, as its one exception.
+    section: "4.75",
+    cite: "38 CFR § 4.75(d)",
+    codes: range(6063, 6066),
+    lines: [/^\(d\) Maximum evaluation for visual impairment of one eye/],
+  },
+  {
+    // (e) names diagnostic code 6063.
+    section: "4.75",
+    cite: "38 CFR § 4.75(e)",
+    codes: ["6063"],
+    lines: [/^\(e\) Anatomical loss of one eye with inability to wear/],
+  },
+  {
     section: "4.88a",
     cite: "38 CFR § 4.88a",
     codes: ["6354"],
