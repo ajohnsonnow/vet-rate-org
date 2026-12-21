@@ -391,9 +391,9 @@
       "aliases": [
         "bones, neoplasm, malignant, primary or secondary",
         "BNMPS",
-        "bones neoplasm malignant",
-        "bone cancer"
+        "bones neoplasm malignant"
       ],
+      "exactAliases": ["bone cancer"],
       "searchTerms": [
         "musculoskeletal",
         "primary",
@@ -10333,11 +10333,9 @@
       "aliases": [
         "neoplasms malignant respiratory",
         "NMR",
-        "neoplasms, malignant, respiratory",
-        "lung cancer",
-        "laryngeal cancer",
-        "throat cancer"
+        "neoplasms, malignant, respiratory"
       ],
+      "exactAliases": ["lung cancer", "laryngeal cancer", "throat cancer"],
       "searchTerms": [
         "malignant",
         "neoplasms",
@@ -13859,7 +13857,9 @@
       "aliases": [
         "NMD",
         "neoplasms malignant digestive",
-        "neoplasms, malignant, digestive",
+        "neoplasms, malignant, digestive"
+      ],
+      "exactAliases": [
         "colon cancer",
         "liver cancer",
         "hepatocellular carcinoma",
@@ -13870,7 +13870,9 @@
         "bile duct cancer",
         "gallbladder cancer",
         "small intestine cancer",
-        "salivary gland cancer"
+        "salivary gland cancer",
+        "intestine cancer",
+        "intestinal cancer"
       ],
       "searchTerms": [
         "7343",
@@ -17807,7 +17809,8 @@
       "id": 544,
       "diagnosticCode": "7818",
       "conditionName": "Malignant skin neoplasms",
-      "aliases": ["malignant skin neoplasms", "MSN", "skin cancer"],
+      "aliases": ["malignant skin neoplasms", "MSN"],
+      "exactAliases": ["skin cancer"],
       "searchTerms": [
         "7818",
         "skin",
@@ -18753,8 +18756,7 @@
         "cancer of the thyroid",
         "thyroid carcinoma",
         "parathyroid cancer",
-        "adrenal cancer",
-        "pituitary cancer"
+        "adrenal cancer"
       ],
       "searchTerms": [
         "endocrine hormonal",
@@ -18764,7 +18766,8 @@
         "endocrine",
         "neoplasm",
         "thyroid cancer",
-        "thyroid malignancy"
+        "thyroid malignancy",
+        "pituitary cancer"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18796,7 +18799,8 @@
         "endocrine",
         "benign",
         "7915",
-        "neoplasm"
+        "neoplasm",
+        "pituitary tumor"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18813,7 +18817,12 @@
       "diagnosticCode": "7916",
       "conditionName": "Hyperpituitarism",
       "aliases": ["hyperpituitarism"],
-      "searchTerms": ["7916", "endocrine hormonal", "hyperpituitarism"],
+      "searchTerms": [
+        "7916",
+        "endocrine hormonal",
+        "hyperpituitarism",
+        "pituitary"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",

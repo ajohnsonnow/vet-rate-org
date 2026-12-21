@@ -6,7 +6,10 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import disabilityData from "../../data/disabilityData.json";
-import { searchDisabilityData } from "../../utils/searchUtils";
+import {
+  getSearchSuggestions,
+  searchDisabilityData,
+} from "../../utils/searchUtils";
 
 const part4 = readFileSync("public/pubs/va/38_CFR_Part4.xml", "utf8");
 
@@ -66,6 +69,43 @@ describe("searching for cancer of a body site", () => {
     expect(found.map((d) => d.diagnosticCode)).toContain("9918");
   });
 
+  it.each([["intestine cancer"], ["intestinal cancer"]])(
+    "finds code 7343 first for %s",
+    (term) => {
+      const found = searchDisabilityData(term, disabilityData);
+      expect(found[0]?.diagnosticCode).toBe("7343");
+    },
+  );
+
+  it.each([["bladder cancer"], ["duct cancer"], ["bladder"], ["colon"]])(
+    "does not list the digestive cancer code for %s",
+    (term) => {
+      const found = searchDisabilityData(term, disabilityData);
+      expect(found.map((d) => d.diagnosticCode)).not.toContain("7343");
+    },
+  );
+
+  it("still lists bone cancer for the bare word bone", () => {
+    const found = searchDisabilityData("bone", disabilityData);
+    expect(found.map((d) => d.diagnosticCode)).toContain("5012");
+  });
+
+  it("lists the pituitary dysfunction code, then the endocrine neoplasm codes, for pituitary", () => {
+    const codes = searchDisabilityData("pituitary", disabilityData).map(
+      (d) => d.diagnosticCode,
+    );
+    expect(codes.slice(0, 3)).toEqual(["7916", "7914", "7915"]);
+  });
+
+  it("finds nothing for the bare word throat, as before", () => {
+    expect(searchDisabilityData("throat", disabilityData)).toEqual([]);
+  });
+
+  it("suggests the cancer phrase while typing the organ", () => {
+    const suggestions = getSearchSuggestions("colon c", disabilityData);
+    expect(suggestions).toContain("colon cancer");
+  });
+
   it("still lists melanoma for skin cancer", () => {
     const found = searchDisabilityData("skin cancer", disabilityData);
     expect(found.map((d) => d.diagnosticCode)).toContain("7833");
@@ -84,6 +124,13 @@ describe("terms that already worked keep their first hit", () => {
     ["hypothyroidism", "7903"],
     ["colon", "7319"],
     ["skin", "7806"],
+    ["pancreatic", "7347"],
+    ["bone", "5001"],
+    ["bon", "5001"],
+    ["one", "5001"],
+    ["neoplasm", "7914"],
+    ["bladder cancer", "7528"],
+    ["pituitary", "7916"],
   ])("%s -> %s", (term, code) => {
     const found = searchDisabilityData(term, disabilityData);
     expect(found[0]?.diagnosticCode).toBe(code);
