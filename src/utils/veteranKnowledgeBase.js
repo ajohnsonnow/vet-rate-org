@@ -2502,33 +2502,65 @@ function _pushTimelineEvent(vkb, entry) {
 }
 
 const SAME_DECISION_DAYS = 14;
+const GENERIC_RATING_SOURCE = "Rating Decision";
 
 // The same denial reaches the VKB from its letter (dated when mailed) and
-// from the code sheet (dated when decided), a few days apart, or from two
-// copies of one letter under different file names. A denial of the same
-// condition years later is a separate decision and is kept. When either copy
-// has no date, only a matching claim number (or no date and no claim number
-// on both) says it is the same decision.
-function _isSameDecision(known, claimNumber, decisionDate, source) {
-  if (known.source === source) return true;
+// from the code sheet (dated when decided), a few days apart. A denial of the
+// same condition years later is a separate decision and is kept, and so is any
+// denial that cannot be placed in time: a lost decision cannot be recovered,
+// a duplicate can. The generic fallback name is never "the same file".
+function _matchKnownDenial(known, decisionDate, source) {
   const day = Date.parse(calendarDay(decisionDate) ?? "");
   const other = Date.parse(calendarDay(known.decisionDate) ?? "");
-  if (Number.isFinite(day) && Number.isFinite(other)) {
-    return Math.abs(day - other) <= SAME_DECISION_DAYS * 86400000;
+  if (
+    Number.isFinite(day) &&
+    Number.isFinite(other) &&
+    Math.abs(day - other) <= SAME_DECISION_DAYS * 86400000
+  ) {
+    return "dated";
   }
-  if (known.claimNumber && claimNumber)
-    return known.claimNumber === claimNumber;
-  return !Number.isFinite(day) && !Number.isFinite(other);
+  return source !== GENERIC_RATING_SOURCE && known.source === source
+    ? "source"
+    : null;
 }
 
-function _findKnownDenial(vkb, name, claimNumber, decisionDate, source) {
+function _findKnownDenial(vkb, name, decisionDate, source) {
   const key = normalizeConditionName(name);
-  return vkb.vaClaimsHistory.claims.find(
-    (cl) =>
-      cl.status === "denied" &&
-      (cl.conditions || []).some((n) => normalizeConditionName(n) === key) &&
-      _isSameDecision(cl, claimNumber, decisionDate, source),
-  );
+  for (const cl of vkb.vaClaimsHistory.claims) {
+    if (cl.status !== "denied") continue;
+    if (!(cl.conditions || []).some((n) => normalizeConditionName(n) === key)) {
+      continue;
+    }
+    const match = _matchKnownDenial(cl, decisionDate, source);
+    if (match) return { known: cl, match };
+  }
+  return null;
+}
+
+// cyrb53: a small non-cryptographic 53-bit hash. It names a document by its
+// words so a copy of it under another file name is recognised; it is not
+// used for anything secret.
+function _documentIdentity(text) {
+  const words = String(text ?? "")
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+  if (words.length < 40) return null;
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < words.length; i++) {
+    const ch = words.codePointAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hash = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  return `${words.length}-${hash}`;
 }
 
 // The first record stays; it only gains what it lacks.
@@ -2537,33 +2569,40 @@ function _fillMissingDenialFields(known, claimNumber, decisionDate) {
   known.decisionDate ||= decisionDate;
 }
 
-function _recordDenials(vkb, decisionData, source) {
+function _deniedEntries(decisionData) {
   const decisions = Array.isArray(decisionData.decisions)
     ? decisionData.decisions
     : [];
-  const denied = decisionData.deniedConditions?.length
+  return decisionData.deniedConditions?.length
     ? decisionData.deniedConditions
     : decisions
         .filter((d) => d.outcome === "denied" && !d.issue)
         .map((d) => d.condition);
+}
+
+function _recordDenials(vkb, decisionData, source, documentText) {
   const claimNumber = decisionData.claimNumber || null;
+  const documentId = _documentIdentity(documentText);
+  // The same document again, under another file name, adds nothing.
+  if (
+    documentId &&
+    vkb.vaClaimsHistory.claims.some((cl) => cl.documentId === documentId)
+  ) {
+    return;
+  }
   // A code sheet lists each denial with its own original denial date.
-  for (const entry of denied) {
+  for (const entry of _deniedEntries(decisionData)) {
     const name = typeof entry === "string" ? entry : entry?.name;
     if (!name) continue;
     const decisionDate =
       (typeof entry === "string" ? null : entry.decisionDate) ||
       decisionData.decisionDate ||
       null;
-    const known = _findKnownDenial(
-      vkb,
-      name,
-      claimNumber,
-      decisionDate,
-      source,
-    );
-    if (known) {
-      _fillMissingDenialFields(known, claimNumber, decisionDate);
+    const found = _findKnownDenial(vkb, name, decisionDate, source);
+    if (found) {
+      if (found.match === "dated") {
+        _fillMissingDenialFields(found.known, claimNumber, decisionDate);
+      }
       continue;
     }
     vkb.vaClaimsHistory.claims.push({
@@ -2574,6 +2613,7 @@ function _recordDenials(vkb, decisionData, source) {
       decisionDate,
       conditions: [name],
       source,
+      ...(documentId && { documentId }),
     });
   }
 }
@@ -2601,7 +2641,7 @@ function _recordStatedCombinedRating(vkb, decisionData, source) {
 
 export const mergeRatingDecisionIntoVKB = (vkb, decisionData, options = {}) => {
   if (!decisionData || typeof decisionData !== "object") return vkb;
-  const source = options.fileName || "Rating Decision";
+  const source = options.fileName || GENERIC_RATING_SOURCE;
   _ensureRatingDecisionShape(vkb);
 
   for (const c of _normalizeRatedConditions(decisionData)) {
@@ -2609,7 +2649,7 @@ export const mergeRatingDecisionIntoVKB = (vkb, decisionData, options = {}) => {
     _recordRating(vkb, c, decisionData.combinedRating, source);
     _pushRatingTimelineEvent(vkb, c, source);
   }
-  _recordDenials(vkb, decisionData, source);
+  _recordDenials(vkb, decisionData, source, options.documentText);
 
   _recordStatedCombinedRating(vkb, decisionData, source);
   for (const event of decisionData.recordEvents || []) {
