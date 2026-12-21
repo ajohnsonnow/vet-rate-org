@@ -13900,6 +13900,27 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: 'Nhấp "Công cụ" bất cứ khi nào bạn cần điều gì cụ thể.',
       ko: '특정한 것이 필요할 때 "도구"를 클릭하세요.',
     },
+    toolsPhoneIntro: {
+      en: "They live in this menu, under Tools. Here are a few:",
+      es: "Están en este menú, en Herramientas. Algunas:",
+      tl: "Nasa menu na ito, sa ilalim ng Tools. Ilan sa mga ito:",
+      vi: "Chúng nằm trong menu này, mục Công cụ. Một vài công cụ:",
+      ko: "이 메뉴의 도구 항목에 있습니다. 몇 가지입니다:",
+    },
+    toolsPhoneClickAnytime: {
+      en: 'Tap ☰, then "Tools" whenever you need something specific.',
+      es: 'Toca ☰ y luego "Tools" cuando necesites algo específico.',
+      tl: 'I-tap ang ☰, tapos ang "Tools" kapag kailangan mo ng partikular na bagay.',
+      vi: 'Nhấn ☰, rồi "Công cụ" bất cứ khi nào bạn cần điều gì cụ thể.',
+      ko: '특정한 것이 필요할 때 ☰를 누른 뒤 "도구"를 누르세요.',
+    },
+    phoneMenuHint: {
+      en: "📱 On a phone, it's in the ☰ menu.",
+      es: "📱 En un teléfono, está en el menú ☰.",
+      tl: "📱 Sa telepono, nasa ☰ menu ito.",
+      vi: "📱 Trên điện thoại, nó nằm trong menu ☰.",
+      ko: "📱 휴대폰에서는 ☰ 메뉴에 있습니다.",
+    },
 
     // AI Navigator step
     navigatorTitle: {

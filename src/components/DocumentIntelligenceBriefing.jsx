@@ -1316,11 +1316,21 @@ function DocumentBriefingFooter({
   const canSave = (allFieldsVerified || !hasFields) && !saving;
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <p
+        role="status"
+        data-testid="briefing-saving-note"
+        className="w-full text-sm font-medium text-blue-800 empty:hidden dark:text-blue-200 sm:order-first sm:basis-full"
+      >
+        {saving
+          ? "Saving. A save that has started cannot be stopped. If you go back, it still finishes and a message says whether it worked."
+          : null}
+      </p>
       <button
         type="button"
         onClick={onSkip}
-        className="w-full px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold transition-colors sm:w-auto"
+        disabled={saving}
+        className="w-full px-6 py-3 bg-gray-500 hover:bg-gray-600 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors sm:w-auto"
       >
         ⏭️ Skip This Document
       </button>
@@ -1338,13 +1348,15 @@ function DocumentBriefingFooter({
           type="button"
           onClick={onVerifyAndSave}
           disabled={!canSave}
+          aria-busy={saving}
+          aria-label={saving ? "Saving, please wait" : undefined}
           className={`w-full px-6 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 sm:w-auto ${
             canSave
               ? "bg-green-600 hover:bg-green-700 text-white"
               : "bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
           }`}
         >
-          ✅ Verify & Save
+          {saving ? "Saving…" : "✅ Verify & Save"}
         </button>
       </div>
     </div>

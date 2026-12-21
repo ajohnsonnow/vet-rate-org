@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import AccessibilityMenu from "./AccessibilityMenu";
 import LanguageSelector from "./LanguageSelector";
 import HelperModeToggle from "./HelperModeToggle";
@@ -12,6 +13,7 @@ import { useColorSchemas } from "../hooks/useColorSchemas";
 import useFocusTrap from "../hooks/useFocusTrap";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import { useLanguage } from "../contexts/LanguageContext";
+import { DESKTOP_NAV_ID, PHONE_MENU_EVENT } from "../utils/phoneTour";
 
 const VETERAN_RESOURCES = [
   // CRISIS - Always first
@@ -1531,6 +1533,7 @@ const MainNavRow = (props) => (
 
 const DesktopNav = (props) => (
   <nav
+    id={DESKTOP_NAV_ID}
     className="hidden md:flex flex-col gap-1 items-center"
     role="navigation"
     aria-label="Main navigation"
@@ -1708,6 +1711,7 @@ const MobileMenuCoreNav = ({
   <>
     <button
       type="button"
+      id="tour-phone-help-btn"
       onClick={() => {
         setShowMobileMenu(false);
         onUserManualClick?.();
@@ -1720,6 +1724,7 @@ const MobileMenuCoreNav = ({
 
     <button
       type="button"
+      id="tour-phone-workflow-btn"
       onClick={() => {
         setShowMobileMenu(false);
         onWorkflowGuideClick?.();
@@ -1735,6 +1740,7 @@ const MobileMenuCoreNav = ({
 
     <button
       type="button"
+      id="tour-phone-my-packet-btn"
       onClick={() => {
         setShowMobileMenu(false);
         onMyPacketClick?.();
@@ -1924,7 +1930,7 @@ const MobileMenuToolsButtonsB = ({
 );
 
 const MobileMenuToolsSection = (props) => (
-  <div className="pt-4">
+  <div className="pt-4" id="tour-phone-tools">
     <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide px-4 mb-2">
       🛠️ {props.t("common", "tools")}
     </p>
@@ -2098,6 +2104,32 @@ const MobileMenuDrawer = (props) => {
   );
 };
 
+// The guided tour opens the drawer to point at what is in it. It opens
+// without taking focus, so the tour's own buttons keep it.
+function useDrawerForTour(setShowMobileMenu, showMobileMenu) {
+  const [openedByTour, setOpenedByTour] = useState(false);
+
+  useEffect(() => {
+    const onPhoneMenu = (event) => {
+      const open = event.detail?.open === true;
+      // Flushed now: the tour looks for the menu's items as soon as this
+      // returns.
+      flushSync(() => {
+        setOpenedByTour(open);
+        setShowMobileMenu(open);
+      });
+    };
+    window.addEventListener(PHONE_MENU_EVENT, onPhoneMenu);
+    return () => window.removeEventListener(PHONE_MENU_EVENT, onPhoneMenu);
+  }, [setShowMobileMenu]);
+
+  useEffect(() => {
+    if (!showMobileMenu) setOpenedByTour(false);
+  }, [showMobileMenu]);
+
+  return openedByTour;
+}
+
 function Header(props) {
   const { isDark, toggleTheme } = useTheme();
   const { getDropdownClasses } = useColorSchemas();
@@ -2113,8 +2145,10 @@ function Header(props) {
   // focus while it is open (ESC closes it). The desktop Tools/Resources menus
   // are disclosure dropdowns (aria-expanded + click-away), not trapped.
   useBodyScrollLock(showMobileMenu);
+  const openedByTour = useDrawerForTour(setShowMobileMenu, showMobileMenu);
   useFocusTrap(mobileMenuRef, {
     active: showMobileMenu,
+    autoFocus: !openedByTour,
     onEscape: () => setShowMobileMenu(false),
   });
 

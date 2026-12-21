@@ -22,7 +22,8 @@ vi.mock("../utils/smolVLMService", () => ({
 }));
 
 const { _saveDd214ToProfile } = await import("./DD214Analyzer.jsx");
-const { getServiceHistory } = await import("../utils/veteranProfile");
+const { getServiceHistory, addServicePeriod } =
+  await import("../utils/veteranProfile");
 const { importKeyFor } = await import("../utils/dd214ValueSources");
 
 beforeEach(() => localStorage.clear());
@@ -116,5 +117,50 @@ describe("importing the same DD-214 again", () => {
       "2004-06-01",
       "2008-05-28",
     ]);
+  });
+});
+
+describe("a hand-edited tour that a re-import leaves alone", () => {
+  const importOver = (printedStart, meta = {}) => {
+    addServicePeriod({
+      serviceStartDate: "2004-06-01",
+      serviceEndDate: "2010-05-28",
+      branch: "Army",
+    });
+    return _saveDd214ToProfile(
+      {
+        entryDate: printedStart,
+        separationDate: "2010-05-28",
+        rank: "SGT",
+        dd214Count: 1,
+      },
+      "",
+      {
+        [importKeyFor("entryDate")]: "2004-06-01",
+        [importKeyFor("separationDate")]: "2010-05-28",
+        rank: "SGT",
+        serviceStartDate: "2004-06-01",
+      },
+      meta,
+      [],
+    );
+  };
+
+  it("says nothing was changed when nothing was", () => {
+    const result = importOver("2004-06-01");
+    expect(result.notice).toMatch(/you edited this service period yourself/i);
+    expect(result.notice).toMatch(/Nothing was changed\./);
+    expect(getServiceHistory().servicePeriods[0].fieldConflicts).toEqual([]);
+  });
+
+  it("does not say nothing was changed when a note about a different printed start date was added", () => {
+    const result = importOver("2004-06-03", { serviceStartDateEdited: true });
+    const [period] = getServiceHistory().servicePeriods;
+    expect(period.fieldConflicts).toHaveLength(1);
+    expect(period.rank).toBeFalsy();
+    expect(result.notice).not.toMatch(/Nothing was changed\./);
+    expect(result.notice).toMatch(
+      /A note about a start date that disagrees was added to it, and nothing else was changed\./,
+    );
   });
 });

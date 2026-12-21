@@ -148,6 +148,18 @@ describe("the tour a choice would produce", () => {
     expect(problem).toMatch(/start after it ends/);
   });
 
+  it("offers unticking a row only where the caller says unticking changes the dates", () => {
+    const plan = planIncomingTour({ end: "2003-01-01" }, [army]);
+    const choice = { action: "update", periodId: "army-1" };
+    const ask = (options) =>
+      problemWithChoice(plan, choice, { end: "2003-01-01" }, [army], options);
+    expect(ask()).not.toMatch(/untick/);
+    expect(ask({ canUntick: false })).not.toMatch(/untick/);
+    expect(ask({ canUntick: true })).toMatch(
+      /Check both dates, add this as a separate tour, or untick a row\./,
+    );
+  });
+
   it("refuses a new start after the saved end", () => {
     const plan = planIncomingTour({ start: "2012-01-01" }, [army]);
     expect(

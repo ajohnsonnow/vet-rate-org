@@ -183,3 +183,29 @@ describe("saving again after a save that stopped part way", () => {
     expect(getServicePeriods()).toHaveLength(2);
   });
 });
+
+describe("a C-File whose lone start date cannot update the saved tour", () => {
+  it("refuses the update beside the choice, and does not offer unticking a row, which changes nothing here", async () => {
+    saveHandEditedTour();
+    const lateStart = {
+      ...ONE_DATE,
+      deferredResult: {
+        ...ONE_DATE.deferredResult,
+        extractedData: {
+          ...ONE_DATE.deferredResult.extractedData,
+          serviceStartDate: "2012-01-01",
+        },
+      },
+    };
+    renderPanel(lateStart);
+
+    fireEvent.click(screen.getByLabelText(/^Update the saved tour/));
+    save();
+
+    const problem = await screen.findByTestId("tour-choice-problem");
+    expect(problem).toHaveTextContent(/start after it ends/);
+    expect(problem).toHaveTextContent(/add this as a separate tour/);
+    expect(problem.textContent).not.toMatch(/untick/i);
+    expect(mergeAnalysisIntoVkb).not.toHaveBeenCalled();
+  });
+});
