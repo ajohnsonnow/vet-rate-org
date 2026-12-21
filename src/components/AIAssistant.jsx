@@ -66,7 +66,7 @@ CURRENT CONTEXT:
 - Helper Mode (for caregivers): ${isHelperMode ? "ENABLED - Use simplified language" : "Disabled"}
 
 AVAILABLE TOOLS ON VET-RATE.ORG:
-1. **Disability Search** - Search ${getDisabilityCount()} VA conditions with ratings (eCFR validated)
+1. **Disability Search** - Search ${getDisabilityCount()} VA conditions with ratings (criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
 2. **Rating Calculator** - Calculate combined disability rating using 38 CFR § 4.25
 3. **Secondary Scout** - Find conditions caused by existing disabilities (38 CFR § 3.310)
 4. **C-File Analyzer** - AI analysis of VA claims files

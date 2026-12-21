@@ -783,8 +783,8 @@ function DevelopmentTimeEstimate() {
       <p className="text-xs mt-1 italic">
         • {formatNumber(PROJECT_STATS.breakdown.coding)} hrs coding (128k lines
         @ 9.77 LOC/hr blended team rate)
-        <br />• {PROJECT_STATS.breakdown.dataValidation} hrs data validation (
-        {PROJECT_STATS.disabilitiesValidated} disabilities against 38 CFR)
+        <br />• {PROJECT_STATS.breakdown.dataValidation} hrs data comparison (
+        rating criteria compared with 38 CFR Part 4)
         <br />• {formatNumber(PROJECT_STATS.breakdown.testing)} hrs testing & QA
         (15% of dev time)
         <br />• {PROJECT_STATS.breakdown.uiux} hrs UI/UX design & iterations
@@ -974,8 +974,8 @@ function ComponentBreakdownDetails() {
             <ComponentBreakdownListPart2 />
           </div>
           <p className="mt-2 text-amber-600 dark:text-amber-400 font-medium">
-            Plus 200 hours validating 15,000 lines of disability data against 38
-            CFR
+            Plus 200 hours comparing 15,000 lines of disability data with 38 CFR
+            Part 4
           </p>
         </div>
       </details>

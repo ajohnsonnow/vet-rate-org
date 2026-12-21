@@ -173,6 +173,86 @@ const SHARED_RULES = [
     lines: [/^\(1\) Evaluate central visual acuity on the basis of corrected/],
   },
   {
+    // The tables for 6063 to 6066 give the other eye's acuity, and (c) says
+    // what the other eye counts as when only one eye is service connected.
+    section: "4.75",
+    cite: "38 CFR § 4.75(c)",
+    codes: range(6063, 6066),
+    lines: [/^\(c\) Service-connected visual impairment of only one eye/],
+  },
+  {
+    // (d) names anatomical loss of the eye, which is 6063, as its one exception.
+    section: "4.75",
+    cite: "38 CFR § 4.75(d)",
+    codes: range(6063, 6066),
+    lines: [/^\(d\) Maximum evaluation for visual impairment of one eye/],
+  },
+  {
+    // (e) names diagnostic code 6063.
+    section: "4.75",
+    cite: "38 CFR § 4.75(e)",
+    codes: ["6063"],
+    lines: [/^\(e\) Anatomical loss of one eye with inability to wear/],
+  },
+  {
+    // 6080 and 6081 are the visual field table of 4.79.
+    section: "4.77",
+    cite: "38 CFR § 4.77(a)",
+    codes: ["6080", "6081"],
+    lines: [/^\(a\) Examination of visual fields/],
+  },
+  {
+    // Only concentric contraction is measured as a remaining field in degrees.
+    section: "4.77",
+    cite: "38 CFR § 4.77(b)",
+    codes: ["6080"],
+    lines: [/^\(b\) Evaluation of visual fields/],
+  },
+  {
+    section: "4.77",
+    cite: "38 CFR § 4.77(c)",
+    codes: ["6080", "6081"],
+    lines: [/^\(c\) Combination of visual field defect/],
+  },
+  {
+    // 6090 is the muscle function table of 4.79.
+    section: "4.78",
+    cite: "38 CFR § 4.78(a)",
+    codes: ["6090"],
+    lines: [/^\(a\) Examination of muscle function/],
+  },
+  {
+    // Names diagnostic codes 6065 through 6066 and 6090.
+    section: "4.78",
+    cite: "38 CFR § 4.78(b)(1)",
+    codes: ["6065", "6066", "6090"],
+    lines: [/^\(1\) An evaluation for diplopia will be assigned/],
+  },
+  {
+    section: "4.78",
+    cite: "38 CFR § 4.78(b)(2)",
+    codes: ["6090"],
+    lines: [/^\(2\) When diplopia extends beyond/],
+  },
+  {
+    section: "4.78",
+    cite: "38 CFR § 4.78(b)(3)",
+    codes: ["6090"],
+    lines: [/^\(3\) When diplopia exists in two separate areas/],
+  },
+  {
+    section: "4.86",
+    cite: "38 CFR § 4.86(a)",
+    codes: ["6100"],
+    lines: [/^\(a\) When the puretone threshold at each of the four/],
+  },
+  {
+    section: "4.86",
+    cite: "38 CFR § 4.86(b)",
+    codes: ["6100"],
+    lines: [/^\(b\) When the puretone threshold is 30 decibels or less/],
+  },
+  {
     section: "4.88a",
     cite: "38 CFR § 4.88a",
     codes: ["6354"],
@@ -238,6 +318,28 @@ const SHARED_RULES = [
     lines: [/^Note \(3\): Evaluate hypertension separately from hypertensive/],
   },
   {
+    // The codes whose own text sends the rating to the General Rating Formula
+    // for Diseases of the Heart, which is what 4.100 is about. 7110 (aortic
+    // aneurysm) sends its post-surgical residuals there.
+    section: "4.100",
+    cite: "38 CFR § 4.100(a)",
+    codes: [...range(7000, 7020), "7110"],
+    where: /General Rating Formula/,
+    lines: [/^\(a\) Whether or not cardiac hypertrophy or dilatation/],
+  },
+  {
+    section: "4.100",
+    cite: "38 CFR § 4.100(b)",
+    codes: [...range(7000, 7020), "7110"],
+    where: /General Rating Formula/,
+    lines: [
+      [
+        /^\(b\) Even if the requirement for a 10%/,
+        /^\(2\) When a 100% evaluation/,
+      ],
+    ],
+  },
+  {
     section: "4.114",
     codes: [
       ...range(7301, 7329),
@@ -283,6 +385,13 @@ const SHARED_RULES = [
     section: "4.124a",
     codes: PERIPHERAL_NERVES,
     lines: [/^The term “incomplete paralysis,” with this and other/],
+  },
+  {
+    // Closes the table of arm nerves (8510 to 8519 and the neuritis and
+    // neuralgia codes that follow them); the table of leg nerves starts after.
+    section: "4.124a",
+    codes: [...range(8510, 8519), ...range(8610, 8619), ...range(8710, 8719)],
+    lines: [/^Note: Combined nerve injuries should be rated by reference/],
   },
   {
     section: "4.124a",

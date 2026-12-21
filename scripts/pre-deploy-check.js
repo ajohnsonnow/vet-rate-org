@@ -1314,7 +1314,7 @@ function printManualChecksReminder() {
   console.log("   • Mobile responsive (Chrome DevTools)");
   console.log("   • Dark mode + Accessibility menu");
 
-  console.log("\n   🔍 CORE FEATURES (39 tools):");
+  process.stdout.write("\n   🔍 CORE FEATURES:\n");
   console.log("   • Search, Secondary Scout, C&P Simulator, Pathfinder");
   console.log(
     "   • Tactical Calculator, Million Dollar Dashboard, What-If Sandbox",

@@ -203,7 +203,7 @@ function buildExistingChangelogHighlights() {
     },
     {
       type: "feature",
-      title: `${PROJECT_STATS.disabilitiesValidated} Validated Conditions`,
+      title: `${PROJECT_STATS.disabilitiesValidated} Rated Conditions`,
       description:
         "Every condition from 38 CFR Part 4 with detailed rating criteria and diagnostic codes",
     },

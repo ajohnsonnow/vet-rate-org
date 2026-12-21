@@ -26,7 +26,7 @@
 
 - Uses LEGAL preset (temperature 0.1) for precision
 - Cites 38 CFR Part 4 (VA rating schedule)
-- Validated against official VA regulations
+- Rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026
 
 ### 🤝 Helper Mode Integration
 
@@ -36,7 +36,7 @@
 
 ### 🛠️ Tool Navigation
 
-- Explains how to use all 39 tools on Vet-Rate.org
+- Explains how to use the tools on Vet-Rate.org
 - Recommends which tools to use for specific situations
 - Provides step-by-step guidance
 
@@ -305,7 +305,7 @@ Any other rating questions?"
 
 The Navigator knows:
 
-- All 39 tools on Vet-Rate.org
+- Every tool on Vet-Rate.org
 - Current page/tool user is on
 - Whether Helper Mode is active
 - 38 CFR Part 4 VA rating schedule

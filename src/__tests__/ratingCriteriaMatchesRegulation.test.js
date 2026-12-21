@@ -104,6 +104,206 @@ describe("rating criteria match 38 CFR Part 4", () => {
   });
 });
 
+// Rules that 38 CFR Part 4 prints in one section for codes in another. The
+// text is read from the bundled section; the codes are the ones the rule
+// itself names or the table it belongs to, written out by hand.
+const printedLine = (section, start) => {
+  const found = schedule.linesOf
+    .get(section)
+    .map((cells) => cells[0])
+    .find((text) => text.startsWith(start));
+  if (!found) throw new Error(`§ ${section} has no line starting "${start}"`);
+  return found;
+};
+const MARKER = /^(Note: |\([a-z0-9]\) )/;
+const noteOf = ({ section, start, through, cite }) => {
+  const lines = schedule.linesOf.get(section).map((cells) => cells[0]);
+  const first = lines.indexOf(printedLine(section, start));
+  const last = through ? lines.indexOf(printedLine(section, through)) : first;
+  const text = lines
+    .slice(first, last + 1)
+    .join(" ")
+    .replace(MARKER, "");
+  return cite ? `${text} (${cite})` : text;
+};
+const codesShowing = (note) =>
+  entries
+    .filter((e) => (e.ratingCriteria.notes ?? []).includes(note))
+    .map((e) => e.diagnosticCode);
+const sharedRulesOn = (rules) =>
+  it.each(rules)("§ $section: $start shows on exactly $codes", (rule) => {
+    const note = noteOf(rule);
+    expect(note.length).toBeGreaterThan(60);
+    expect(codesShowing(note)).toEqual(rule.codes);
+    const opening = note.slice(0, 50);
+    const startingTheSame = entries
+      .filter((e) =>
+        (e.ratingCriteria.notes ?? []).some((n) => n.startsWith(opening)),
+      )
+      .map((e) => e.diagnosticCode);
+    expect(startingTheSame).toEqual(rule.codes);
+  });
+
+describe("visual acuity: the one-eye rules of § 4.75", () => {
+  sharedRulesOn([
+    {
+      section: "4.75",
+      start: "(c) Service-connected visual impairment of only one eye",
+      cite: "38 CFR § 4.75(c)",
+      codes: ["6063", "6064", "6065", "6066"],
+    },
+    {
+      section: "4.75",
+      start: "(d) Maximum evaluation for visual impairment of one eye",
+      cite: "38 CFR § 4.75(d)",
+      codes: ["6063", "6064", "6065", "6066"],
+    },
+    {
+      section: "4.75",
+      start: "(e) Anatomical loss of one eye with inability to wear",
+      cite: "38 CFR § 4.75(e)",
+      codes: ["6063"],
+    },
+  ]);
+
+  it("the cap is shown with its one exception, anatomical loss", () => {
+    const six = entries.find((e) => e.diagnosticCode === "6066");
+    expect(six.ratingCriteria.notes.join(" ")).toContain(
+      "must not exceed 30 percent unless there is anatomical loss of the eye",
+    );
+  });
+});
+
+describe("eye: visual fields and muscle function, §§ 4.77 and 4.78", () => {
+  // 6080 and 6081 are the visual field table of § 4.79; 6090 is its muscle
+  // function table. § 4.78(b)(1) names diagnostic codes 6065 through 6066 and
+  // 6090 itself.
+  sharedRulesOn([
+    {
+      section: "4.77",
+      start: "(a) Examination of visual fields",
+      cite: "38 CFR § 4.77(a)",
+      codes: ["6080", "6081"],
+    },
+    {
+      // Only concentric contraction is measured as a remaining field in degrees.
+      section: "4.77",
+      start: "(b) Evaluation of visual fields",
+      cite: "38 CFR § 4.77(b)",
+      codes: ["6080"],
+    },
+    {
+      section: "4.77",
+      start: "(c) Combination of visual field defect",
+      cite: "38 CFR § 4.77(c)",
+      codes: ["6080", "6081"],
+    },
+    {
+      section: "4.78",
+      start: "(a) Examination of muscle function",
+      cite: "38 CFR § 4.78(a)",
+      codes: ["6090"],
+    },
+    {
+      section: "4.78",
+      start: "(1) An evaluation for diplopia will be assigned",
+      cite: "38 CFR § 4.78(b)(1)",
+      codes: ["6065", "6066", "6090"],
+    },
+    {
+      section: "4.78",
+      start: "(2) When diplopia extends beyond",
+      cite: "38 CFR § 4.78(b)(2)",
+      codes: ["6090"],
+    },
+    {
+      section: "4.78",
+      start: "(3) When diplopia exists in two separate areas",
+      cite: "38 CFR § 4.78(b)(3)",
+      codes: ["6090"],
+    },
+  ]);
+});
+
+describe("hearing: exceptional patterns, § 4.86", () => {
+  sharedRulesOn([
+    {
+      section: "4.86",
+      start: "(a) When the puretone threshold at each of the four",
+      cite: "38 CFR § 4.86(a)",
+      codes: ["6100"],
+    },
+    {
+      section: "4.86",
+      start: "(b) When the puretone threshold is 30 decibels or less",
+      cite: "38 CFR § 4.86(b)",
+      codes: ["6100"],
+    },
+  ]);
+});
+
+describe("heart: applying the general rating formula, § 4.100", () => {
+  // The codes whose own text sends the rating to the General Rating Formula
+  // for Diseases of the Heart: by the formula itself, by "Thereafter, use the
+  // General Rating Formula", or for residuals (7011, 7110) and benign block
+  // (7015).
+  const usingTheFormula = [
+    ...["7000", "7001", "7002", "7003", "7004", "7005", "7006", "7007"],
+    ...["7009", "7011", "7015", "7016", "7017", "7019", "7020"],
+    "7110",
+  ];
+
+  sharedRulesOn([
+    {
+      section: "4.100",
+      start: "(a) Whether or not cardiac hypertrophy or dilatation",
+      cite: "38 CFR § 4.100(a)",
+      codes: usingTheFormula,
+    },
+    {
+      section: "4.100",
+      start: "(b) Even if the requirement for a 10% ",
+      through: "(2) When a 100% evaluation can be assigned",
+      cite: "38 CFR § 4.100(b)",
+      codes: usingTheFormula,
+    },
+  ]);
+
+  it("those codes name the formula and no other heart code does", () => {
+    const naming = entries
+      .filter((e) => /^7[01]\d\d$/.test(e.diagnosticCode))
+      .filter((e) =>
+        /General Rating Formula/.test(JSON.stringify(e.ratingCriteria)),
+      )
+      .map((e) => e.diagnosticCode);
+    expect(naming).toEqual(usingTheFormula);
+  });
+});
+
+describe("peripheral nerves: the combined nerve injuries note", () => {
+  const arm = [8510, 8610, 8710].flatMap((first) =>
+    Array.from({ length: 10 }, (_, i) => String(first + i)),
+  );
+
+  sharedRulesOn([
+    {
+      section: "4.124a",
+      start: "Note: Combined nerve injuries should be rated by reference",
+      codes: arm,
+    },
+  ]);
+
+  it("closes the table of arm nerves, so the leg nerves do not show it", () => {
+    const rows = schedule.linesOf.get("4.124a");
+    const at = rows.findIndex(([text]) => text.startsWith("Note: Combined"));
+    expect(rows[at - 1][0]).toBe("8719 Neuralgia.");
+    expect(rows.slice(at + 1, at + 3)).toEqual([
+      ["", "Rating"],
+      ["Sciatic nerve", ""],
+    ]);
+  });
+});
+
 describe("links between conditions use codes that exist", () => {
   const codes = new Set(entries.map((e) => e.diagnosticCode));
 

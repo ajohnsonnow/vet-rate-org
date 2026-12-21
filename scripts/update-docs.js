@@ -40,8 +40,8 @@ const filesToUpdate = [
     replacements: [
       {
         // Smart Search description
-        pattern: /Find disabilities by condition name, diagnostic code, or synonyms across \d+ validated conditions/g,
-        replacement: `Find disabilities by condition name, diagnostic code, or synonyms across ${DISABILITY_COUNT} validated conditions`
+        pattern: /Find disabilities by condition name, diagnostic code, or synonyms across \d+ conditions/g,
+        replacement: `Find disabilities by condition name, diagnostic code, or synonyms across ${DISABILITY_COUNT} conditions`
       },
       {
         // VA Disabilities feature
@@ -59,16 +59,6 @@ const filesToUpdate = [
         replacement: `Smart Disability Search**: Find any of the ${DISABILITY_COUNT} VA-rated conditions`
       },
       {
-        // Second features mention
-        pattern: /\d{1,6} VA Disabilities\*\*: Complete coverage of all body systems with validated rating criteria/g,
-        replacement: `${DISABILITY_COUNT} VA Disabilities**: Complete coverage of all body systems with validated rating criteria`
-      },
-      {
-        // Data validation
-        pattern: /Data Validation\*\*: \d+ disabilities verified against 38 CFR/g,
-        replacement: `Data Validation**: ${DISABILITY_COUNT} disabilities verified against 38 CFR`
-      },
-      {
         // Cost analysis table
         pattern: /Smart Search \| [\d,]+ hrs \| [\d,]+ \| .+ \| \d+ conditions with synonym matching/g,
         replacement: `Smart Search | 520 hrs | 5,200 | 1 Senior, 1 Mid | ${DISABILITY_COUNT} conditions with synonym matching`
@@ -77,11 +67,6 @@ const filesToUpdate = [
         // Tool count in meta description
         pattern: /\d{1,6} professional tools/g,
         replacement: `${TOOL_COUNT} professional tools`
-      },
-      {
-        // Development sprint validation hours
-        pattern: /Data validation \({{DYNAMIC_DISABILITY_COUNT}} disabilities/g,
-        replacement: `Data validation (${DISABILITY_COUNT} disabilities`
       },
       {
         // Tool count in section header
@@ -108,8 +93,8 @@ const filesToUpdate = [
     path: path.join(__dirname, '../public/support.html'),
     replacements: [
       {
-        pattern: /<strong>\d+ validated VA conditions<\/strong>/g,
-        replacement: `<strong>${DISABILITY_COUNT} validated VA conditions</strong>`
+        pattern: /<strong>\d+ VA conditions<\/strong>/g,
+        replacement: `<strong>${DISABILITY_COUNT} VA conditions</strong>`
       }
     ]
   },
@@ -117,12 +102,12 @@ const filesToUpdate = [
     path: path.join(__dirname, '../public/faq.html'),
     replacements: [
       {
-        pattern: /<strong>\d+ validated VA disabilities<\/strong>/g,
-        replacement: `<strong>${DISABILITY_COUNT} validated VA disabilities</strong>`
+        pattern: /<strong>\d+ VA disabilities<\/strong>/g,
+        replacement: `<strong>${DISABILITY_COUNT} VA disabilities</strong>`
       },
       {
-        pattern: /database contains <strong>\d+ validated conditions<\/strong>/g,
-        replacement: `database contains <strong>${DISABILITY_COUNT} validated conditions</strong>`
+        pattern: /database contains <strong>\d+ conditions<\/strong>/g,
+        replacement: `database contains <strong>${DISABILITY_COUNT} conditions</strong>`
       }
     ]
   },
