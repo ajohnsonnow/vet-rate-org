@@ -1609,6 +1609,7 @@ const mergeRatingDecisionIntoVKBForFile = async (file, result) => {
     const vkb = await loadVKB();
     mergeRatingDecisionIntoVKB(vkb, result.extractedData, {
       fileName: file.name,
+      documentText: result.text,
     });
     requireSaved(await saveVKB(vkb));
     logger.info(`✅ Merged rating decision into VKB for this document`);
