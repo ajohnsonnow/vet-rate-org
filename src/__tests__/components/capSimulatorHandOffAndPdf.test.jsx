@@ -102,14 +102,14 @@ describe("the calculator hand-off carries the code that gave the level", () => {
     expect(result.predictedRating).toBe(40);
   });
 
-  it("sends a 0% extension line as 5261 with its own name", () => {
-    // flexion normal, extension under 10 short of straight, nothing else
+  it("sends an all-normal knee as 5260 with its own name", () => {
+    // flexion normal, extension fully straight or under 10 short, nothing else
     const onSend = runKnee([4, 5, 3, 2]);
     fireEvent.click(screen.getByText("Send to Tactical Calculator"));
     const [result, name, code] = onSend.mock.calls[0];
     expect(result.predictedRating).toBe(0);
-    expect(code).toBe("5261");
-    expect(name).toBe(getConditionByCode("5261").conditionName);
+    expect(code).toBe("5260");
+    expect(name).toBe(getConditionByCode("5260").conditionName);
     expect(name).toBe(result.codeLevels[0].name);
   });
 
@@ -209,7 +209,7 @@ describe("the PDF title and codes name only what produced the level", () => {
     q4: "normal",
   };
 
-  it("a 0% extension line is titled and coded as DC 5261", () => {
+  it("an all-normal knee at 0% is titled and coded as DC 5260", () => {
     const zero = calculateKneePainRating({
       q1: "normal",
       q_extension: "under_10",
@@ -218,10 +218,10 @@ describe("the PDF title and codes name only what produced the level", () => {
     });
     const calls = download(zero, "Knee Pain", "5260");
     expect(calls.map((c) => c.text)).toContain(
-      getConditionByCode("5261").conditionName,
+      getConditionByCode("5260").conditionName,
     );
-    expect(squash(pdfText())).toContain("Diagnostic Code: 5261");
-    expect(squash(pdfText())).not.toContain("Diagnostic Code: 5260");
+    expect(squash(pdfText())).toContain("Diagnostic Code: 5260");
+    expect(squash(pdfText())).not.toContain("Diagnostic Code: 5261");
   });
 
   it("a single 5261 line is titled with the 5261 name, not the 5260 map name", () => {

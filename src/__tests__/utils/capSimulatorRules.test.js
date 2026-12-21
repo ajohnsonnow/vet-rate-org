@@ -740,7 +740,7 @@ describe("what the simulator shows when answers cannot settle a level", () => {
     const result = knee({ q2: "one_prescribed", q_cause: "not_sure" });
     expect(result.predictedRating).toBeNull();
     expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
-      [["5261", 0]],
+      [["5260", 0]],
     );
     const group = result.levels.find((g) => g.diagnosticCode === "5257");
     expect(group.ratings.map((r) => r.percent)).toEqual([30, 20, 10]);
@@ -993,7 +993,7 @@ describe("explicit expectations: knee instability", () => {
     const result = knee({ q2, q_cause });
     expect(result.predictedRating).toBeNull();
     expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
-      [["5261", 0]],
+      [["5260", 0]],
     );
     expect(result.levels[0].diagnosticCode).toBe("5257");
   });
@@ -1398,9 +1398,7 @@ function kneePathProblems(answers) {
   const zero = lines.filter((l) => l.percent === 0);
   if (zero.length && lines.length !== 1)
     problems.push(`${where}: a 0% line beside another line`);
-  const expectedCode =
-    answers.q1 === "normal" && answers.q_extension ? "5261" : "5260";
-  if (zero.length && zero[0].diagnosticCode !== expectedCode)
+  if (zero.length && zero[0].diagnosticCode !== "5260")
     problems.push(`${where}: 0% line is DC ${zero[0].diagnosticCode}`);
   const settled = lines.length === 1 && !result.levels?.length;
   if (settled && result.predictedRating !== lines[0].percent)
@@ -1442,7 +1440,7 @@ describe("round 2, R-1 and R-4: a level is never shown under a code that did not
   });
   it("a knee at 0% with nothing else has one code and offers the hand-off", () => {
     for (const [over, code] of [
-      [{}, "5261"],
+      [{}, "5260"],
       [{ q1: "46_to_60" }, "5260"],
     ]) {
       const result = knee(over);
@@ -1479,26 +1477,25 @@ describe("round 3: the knee 0% line stands alone and carries the right code", ()
     ]);
     expect(result.predictedRating).toBeNull();
   });
-  it("the 0% line is labelled by the motion the answers limit", () => {
-    const cases = [
-      [{ q1: "normal", q_extension: "under_10" }, "5261"],
-      [{ q1: "46_to_60", q_extension: "under_10" }, "5260"],
-      [{ q1: "normal", q_extension: undefined }, "5260"],
-    ];
-    for (const [over, code] of cases) {
+  it("the 0% line is always DC 5260 and names no limitation the answers do not show", () => {
+    const name = getConditionByCode("5260").conditionName;
+    for (const over of [
+      { q1: "normal", q_extension: "under_10" },
+      { q1: "46_to_60", q_extension: "under_10" },
+      { q1: "normal", q_extension: undefined },
+    ]) {
       const result = knee(over);
-      expect(lineList(result)).toEqual([[code, 0]]);
-      expect(result.codeLevels[0].name).toBe(
-        getConditionByCode(code).conditionName,
-      );
+      expect(lineList(result)).toEqual([["5260", 0]]);
+      expect(result.codeLevels[0].name).toBe(name);
     }
-  });
-  it("the DC 5261 zero line names the extension answer and the first listed level", () => {
-    const line = knee().codeLevels[0];
-    expect(line.text).toMatch(
-      /extension answer is below the 10 degrees DC 5261/,
+    const allNormal = knee({ q1: "normal", q_extension: "under_10" });
+    expect(allNormal.codeLevels[0].text).toMatch(
+      /^Neither your flexion answer nor your extension answer reaches a level above 0%\. No level is reached/,
     );
-    expect(line.text).toMatch(/for 10%/);
+    expect(allNormal.codeLevels[0].text).not.toMatch(/limited to|DC 5261/);
+    expect(knee({ q1: "46_to_60" }).codeLevels[0].text).toMatch(
+      /^Flexion limited to 60 degrees\./,
+    );
   });
   it("over every knee path, a 0% line never sits beside another line", () => {
     const values = (id) =>
@@ -1577,13 +1574,13 @@ describe("round 2, R-2: with a disc diagnosis and a nerve level, no method is ca
 describe("round 2, R-6: the knee wording matches what is shown", () => {
   it("an unsettled instability answer alone shows the 0% motion line and the DC 5257 levels, and says so", () => {
     const result = knee({ q2: "one_prescribed", q_cause: "not_sure" });
-    expect(lineList(result)).toEqual([["5261", 0]]);
+    expect(lineList(result)).toEqual([["5260", 0]]);
     expect(result.levels.map((g) => g.diagnosticCode)).toEqual(["5257"]);
     expect(result.ratingRationale).not.toMatch(/listed by diagnostic code/);
     expect(result.ratingRationale).toMatch(
       /Another code could not be settled[^.]*its levels are listed below/,
     );
-    expect(result.ratingRationale).toMatch(/0% under DC 5261/);
+    expect(result.ratingRationale).toMatch(/0% under DC 5260/);
   });
   it("two or more lines are described as listed by code", () => {
     expect(

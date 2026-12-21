@@ -1211,17 +1211,9 @@ function _kneeLockingLines(result, q3) {
   }
 }
 
-// The 0% line sits under the motion code the answers actually limit: DC 5261
-// when only extension is limited, DC 5260 otherwise.
-function _kneeZeroMotionLine(result, flexion, extension) {
-  if (flexion.degrees === undefined && extension.degrees !== undefined)
-    return addCodeLevel(
-      result,
-      "5261",
-      0,
-      `Your extension answer is below the ${extension.next.degrees} degrees DC 5261 lists for ${extension.next.percent}%. ${ZERO_LEVEL}`,
-      [],
-    );
+// The 0% line is always DC 5260, the knee's primary code: an answer that
+// reaches no level shows no limited motion to name another code for.
+function _kneeZeroMotionLine(result, flexion) {
   const limited = flexion.degrees !== undefined;
   addCodeLevel(
     result,
@@ -1229,7 +1221,7 @@ function _kneeZeroMotionLine(result, flexion, extension) {
     0,
     limited
       ? `Flexion limited to ${flexion.degrees} degrees. ${ZERO_LEVEL}`
-      : `Your flexion and extension answers do not reach a level above 0%. ${ZERO_LEVEL}`,
+      : `Neither your flexion answer nor your extension answer reaches a level above 0%. ${ZERO_LEVEL}`,
     limited ? `Flexion limited to ${flexion.degrees}°` : [],
   );
 }
@@ -1281,8 +1273,7 @@ export function calculateKneePainRating(answers) {
     _kneeInstability(answers.q2, answers.q_cause),
   );
   _kneeLockingLines(result, answers.q3);
-  if (result.codeLevels.length === 0)
-    _kneeZeroMotionLine(result, flexion, extension);
+  if (result.codeLevels.length === 0) _kneeZeroMotionLine(result, flexion);
   _kneePainfulMotionNote(result, flexion);
 
   setHeadline(result);
