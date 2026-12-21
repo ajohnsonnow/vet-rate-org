@@ -15,6 +15,15 @@ const FREE_TEXT_INPUTS = new Set(["text", "search"]);
 
 const EDITABLE = new Set(["", "true", "plaintext-only"]);
 
+const BOXES = "textarea, input, [contenteditable]";
+
+const VOICE_TEXT = "vetrate:voice-text";
+
+// As scanLongDocumentForCrisis reads a C-File: a long box is read a piece at a
+// time, with a little overlap so that no statement is cut in two.
+const SLICE = 50_000;
+const OVERLAP = 500;
+
 /**
  * A box the veteran can write sentences in. `data-crisis-check` on a box
  * leaves it out: "own" for a box with <CrisisWatch> beside it, which shows
@@ -28,91 +37,210 @@ export function isFreeTextBox(el) {
   return EDITABLE.has(el.getAttribute("contenteditable"));
 }
 
+/**
+ * Call just before speech is put into a box. Speech is set by the tool, not
+ * typed, so the box sends no input event; this tells the check to read every
+ * box once the words are in. It carries nothing that was said.
+ */
+export function announceVoiceText() {
+  window.dispatchEvent(new CustomEvent(VOICE_TEXT));
+}
+
 const textOf = (box) =>
   box.tagName === "TEXTAREA" || box.tagName === "INPUT"
     ? box.value
     : box.textContent;
 
+const isBlank = (text) => !/\S/.test(text);
+
 const showNotice = () =>
   window.dispatchEvent(new CustomEvent("vetrate:crisis-resources"));
 
-/**
- * Checks what is typed in any free-text box under `root`, once the veteran
- * stops typing. Present danger that is newly typed opens the crisis page, and
- * anything the check finds shows the 988 notice once, until the words are
- * taken out. Nothing typed is kept after the check, logged or sent.
- * @returns {() => void} stops the check
- */
-export function watchTextBoxes(root) {
-  const boxes = new WeakMap();
+/** setTimeout, with the timers kept so that all of them can be stopped. */
+function timerSet() {
   const timers = new Set();
+  return {
+    later(run, ms) {
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        run();
+      }, ms);
+      timers.add(timer);
+      return timer;
+    },
+    cancel(timer) {
+      clearTimeout(timer);
+      timers.delete(timer);
+    },
+    stopAll: () => timers.forEach(clearTimeout),
+  };
+}
 
-  const check = (state, text) => {
-    const result = detectCrisisLanguage(text);
-    if (result.level && !state.level) showNotice();
-    if (result.danger > state.danger) {
-      openCrisisPage(result.severity, "text-box");
-    }
-    state.danger = result.danger;
-    state.level = result.level;
+function addUp(total, part) {
+  total.danger += part.danger;
+  if (part.level === "page" ? total.level !== "page" : !total.level) {
+    total.level = part.level;
+    total.severity = part.severity;
+  }
+}
+
+// Calls `done` with the detector's reading of `text`: at once for a box of
+// ordinary length, and piece by piece for a long one.
+function read(text, done, later) {
+  if (text.length <= SLICE) {
+    done(detectCrisisLanguage(text));
+    return;
+  }
+  const total = { danger: 0, level: null, severity: null };
+  const readFrom = (start) => {
+    addUp(
+      total,
+      detectCrisisLanguage(text.slice(start, start + SLICE + OVERLAP)),
+    );
+    if (start + SLICE < text.length) later(() => readFrom(start + SLICE), 0);
+    else done(total);
+  };
+  readFrom(0);
+}
+
+const fresh = () => ({
+  timer: 0,
+  waiting: "",
+  danger: 0,
+  level: null,
+  read: 0,
+});
+
+/** What the check knows of each box: no words, only what it found. */
+function boxChecks({ later, cancel }) {
+  const boxes = new WeakMap();
+
+  // A reading that comes back after newer words were typed is out of date,
+  // and only says something when `always`: words a form took away unread.
+  const check = (state, text, always = false) => {
+    state.read += 1;
+    const reading = state.read;
+    const before = { danger: state.danger, level: state.level };
+    read(
+      text,
+      (result) => {
+        const current = state.read === reading;
+        if (!current && !always) return;
+        if (result.level && !before.level) showNotice();
+        if (result.danger > before.danger) {
+          openCrisisPage(result.severity, "text-box");
+        }
+        if (current) {
+          Object.assign(state, { danger: result.danger, level: result.level });
+        }
+      },
+      later,
+    );
   };
 
-  // Words already in the box when the veteran comes to it do not open the
-  // page, as with <CrisisWatch>.
-  const onFocus = ({ target }) => {
-    if (boxes.has(target) || !isFreeTextBox(target)) return;
-    const { danger } = detectCrisisLanguage(textOf(target));
-    boxes.set(target, { timer: 0, waiting: "", danger, level: null });
+  // Words already in a box when the veteran comes to it do not open the page,
+  // as with <CrisisWatch>. `level` too, for a box the veteran did not touch.
+  const baseline = (box, withLevel) => {
+    const state = fresh();
+    boxes.set(box, state);
+    read(
+      textOf(box),
+      (result) => {
+        if (state.read !== 0) return;
+        state.danger = result.danger;
+        if (withLevel) state.level = result.level;
+      },
+      later,
+    );
+    return state;
   };
 
-  // A form that was saved quickly is emptied before the wait is over: what
-  // was waiting is checked now.
+  // The box was emptied, or filled in whole, by something other than a key:
+  // what is in it now is new. Words still waiting are checked first, as a
+  // form that was saved quickly is emptied before the wait is over.
   const startOver = (state) => {
-    clearTimeout(state.timer);
-    timers.delete(state.timer);
-    if (state.waiting) check(state, state.waiting);
+    cancel(state.timer);
+    if (state.waiting) check(state, state.waiting, true);
+    state.read += 1;
     Object.assign(state, { waiting: "", danger: 0, level: null });
   };
 
-  // `beforeinput` comes while the box still holds what was there before the
-  // key. Empty, with no key typed since, means the tool emptied it, as a chat
-  // box does on Send; what is typed next is new.
-  const onBeforeInput = ({ target }) => {
+  return { boxes, check, baseline, startOver };
+}
+
+/**
+ * Checks what is typed in any free-text box under `root`, once the veteran
+ * stops typing or speaking. Present danger that is newly typed opens the
+ * crisis page, and anything the check finds shows the 988 notice once, until
+ * the words are taken out. Nothing typed is kept after the check, logged or
+ * sent.
+ * @returns {() => void} stops the check
+ */
+export function watchTextBoxes(root) {
+  const { later, cancel, stopAll } = timerSet();
+  const { boxes, check, baseline, startOver } = boxChecks({ later, cancel });
+
+  const onFocus = ({ target }) => {
+    if (!isFreeTextBox(target)) return;
     const state = boxes.get(target);
-    if (state && !/\S/.test(textOf(target))) startOver(state);
+    if (!state) baseline(target, false);
+    else if (isBlank(textOf(target))) startOver(state);
   };
 
-  const onInput = ({ target }) => {
-    if (!isFreeTextBox(target)) return;
-    if (!boxes.has(target)) {
-      boxes.set(target, { timer: 0, waiting: "", danger: 0, level: null });
-    }
+  // `beforeinput` comes while the box still holds what was there before the
+  // key. Empty means the tool emptied it, as a chat box does on Send.
+  const onBeforeInput = ({ target }) => {
     const state = boxes.get(target);
+    if (state && isBlank(textOf(target))) startOver(state);
+  };
+
+  const onInput = (event) => {
+    const { target } = event;
+    if (!isFreeTextBox(target)) return;
+    const state = boxes.get(target) ?? boxes.set(target, fresh()).get(target);
     const text = textOf(target);
 
-    if (!text.trim()) {
-      startOver(state);
-      return;
-    }
-    clearTimeout(state.timer);
-    timers.delete(state.timer);
+    // A key, a paste or a drop has an inputType. An input event without one
+    // comes from code or autofill, which may have emptied the box first.
+    if (!event.inputType || isBlank(text)) startOver(state);
+    if (isBlank(text)) return;
+    cancel(state.timer);
     state.waiting = text;
-    const timer = setTimeout(() => {
-      timers.delete(timer);
+    state.timer = later(() => {
       state.waiting = "";
       check(state, text);
     }, SETTLE_MS);
-    state.timer = timer;
-    timers.add(timer);
+  };
+
+  let voiceTimer = 0;
+  const everyBox = () =>
+    [...root.querySelectorAll(BOXES)].filter(isFreeTextBox);
+  // Read before the words are put in, so that words already there, in a box
+  // the veteran never touched, do not open the page.
+  const onVoice = () => {
+    for (const box of everyBox()) {
+      const state = boxes.get(box);
+      if (!state) baseline(box, true);
+      else if (isBlank(textOf(box))) startOver(state);
+    }
+    cancel(voiceTimer);
+    voiceTimer = later(() => {
+      for (const box of everyBox()) {
+        const state = boxes.get(box);
+        if (state && !state.waiting) check(state, textOf(box));
+      }
+    }, SETTLE_MS);
   };
 
   root.addEventListener("focusin", onFocus, true);
   root.addEventListener("beforeinput", onBeforeInput, true);
   root.addEventListener("input", onInput, true);
+  window.addEventListener(VOICE_TEXT, onVoice);
   return () => {
     root.removeEventListener("focusin", onFocus, true);
     root.removeEventListener("beforeinput", onBeforeInput, true);
     root.removeEventListener("input", onInput, true);
-    timers.forEach(clearTimeout);
+    window.removeEventListener(VOICE_TEXT, onVoice);
+    stopAll();
   };
 }

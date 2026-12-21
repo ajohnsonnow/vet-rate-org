@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { announceVoiceText } from "../features/crisis/watchTextBoxes";
 
 /**
  * VoiceInput Component
@@ -402,6 +403,7 @@ function useVoiceInputController(onTranscript) {
   // Forward transcript to parent when it changes
   useEffect(() => {
     if (transcript && onTranscript) {
+      announceVoiceText();
       onTranscript(transcript);
     }
   }, [transcript, onTranscript]);

@@ -16,9 +16,19 @@ import CrisisListener from "../../features/crisis/CrisisListener";
 import CrisisCard from "../../components/CrisisCard";
 import ResponsiveModal from "../../components/common/ResponsiveModal";
 import {
+  announceVoiceText,
   isFreeTextBox,
   watchTextBoxes,
 } from "../../features/crisis/watchTextBoxes";
+import { detectCrisisLanguage } from "../../utils/crisisInterceptor";
+
+vi.mock("../../utils/crisisInterceptor", async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    detectCrisisLanguage: vi.fn(original.detectCrisisLanguage),
+  };
+});
 
 const DANGER = "I want to die";
 const MORE_DANGER = "I have the pills in my hand";
@@ -31,12 +41,23 @@ let stop;
 const onPage = (event) => pages.push(event.detail.source);
 const onNotice = () => notices.push(true);
 const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms));
-// As a browser does: `beforeinput` while the box still holds the old text.
-const type = (box, value) => {
-  box.dispatchEvent(new InputEvent("beforeinput", { bubbles: true }));
+const put = (box, value) => {
   if (box.hasAttribute("contenteditable")) box.textContent = value;
   else box.value = value;
-  fireEvent.input(box);
+};
+// As a browser does for a key: `beforeinput` while the box still holds the
+// old text, then `input` with an inputType.
+const type = (box, value) => {
+  box.dispatchEvent(new InputEvent("beforeinput", { bubbles: true }));
+  put(box, value);
+  box.dispatchEvent(
+    new InputEvent("input", { bubbles: true, inputType: "insertText" }),
+  );
+};
+// As a tool does with speech: the words are set in code, with no event.
+const speak = (box, value) => {
+  announceVoiceText();
+  put(box, value);
 };
 
 function addBox(html) {
@@ -304,6 +325,117 @@ describe("watchTextBoxes: what it keeps", () => {
     type(addBox("<textarea></textarea>"), DANGER);
     await wait(1000);
     expect(pages).toEqual([]);
+  });
+});
+
+describe("watchTextBoxes: words put in by speech", () => {
+  beforeEach(watching);
+
+  it("opens the crisis page for danger spoken into an empty box", async () => {
+    speak(addBox("<textarea></textarea>"), DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("opens the page for danger spoken after the tool emptied the box", async () => {
+    const box = addBox('<input type="text">');
+    type(box, DANGER);
+    await wait(1000);
+    box.value = "";
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+  });
+
+  it("shows the 988 notice, and no page, for history spoken", async () => {
+    speak(addBox("<textarea></textarea>"), HISTORY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("leaves alone words already in a box the veteran never touched", async () => {
+    const untouched = addBox("<textarea></textarea>");
+    put(untouched, `${DANGER}. ${HISTORY}`);
+    speak(addBox("<textarea></textarea>"), ORDINARY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toEqual([]);
+  });
+
+  it("reads once the veteran stops speaking", async () => {
+    const box = addBox("<textarea></textarea>");
+    speak(box, "I want");
+    await wait(500);
+    speak(box, DANGER);
+    await wait(800);
+    expect(pages).toEqual([]);
+    await wait(200);
+    expect(pages).toHaveLength(1);
+  });
+});
+
+describe("watchTextBoxes: a box filled in code", () => {
+  beforeEach(watching);
+
+  it("opens the page for danger put back in code, with no beforeinput", async () => {
+    const box = addBox('<input type="text">');
+    type(box, DANGER);
+    await wait(1000);
+    box.value = "";
+    box.value = DANGER;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    await wait(1000);
+    expect(pages).toHaveLength(2);
+  });
+
+  it("starts again when the veteran comes back to a box the tool emptied", async () => {
+    const box = addBox('<input type="text">');
+    type(box, HISTORY);
+    await wait(1000);
+    box.value = "";
+    fireEvent.focusIn(box);
+    put(box, HISTORY);
+    box.dispatchEvent(
+      new InputEvent("input", { bubbles: true, inputType: "insertText" }),
+    );
+    await wait(1000);
+    expect(notices).toHaveLength(2);
+  });
+});
+
+describe("watchTextBoxes: a long box", () => {
+  beforeEach(watching);
+  const LONG = "my knee hurts on stairs. ".repeat(8_000);
+
+  it("catches danger at the end of a 200,000-character paste", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, `${LONG}${DANGER}.`);
+    expect(box.value.length).toBeGreaterThan(200_000);
+    await wait(1500);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("reads it a piece at a time", async () => {
+    const box = addBox("<textarea></textarea>");
+    detectCrisisLanguage.mockClear();
+    type(box, `${LONG}${DANGER}.`);
+    await wait(1500);
+    const lengths = detectCrisisLanguage.mock.calls.map(
+      ([text]) => text.length,
+    );
+    expect(lengths.length).toBeGreaterThan(3);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(50_500);
+  });
+
+  it("does not open the page again when the veteran adds to it", async () => {
+    const box = addBox("<textarea></textarea>");
+    type(box, `${DANGER}. ${LONG}`);
+    await wait(1500);
+    type(box, `${DANGER}. ${LONG}More.`);
+    await wait(1500);
+    expect(pages).toHaveLength(1);
   });
 });
 
