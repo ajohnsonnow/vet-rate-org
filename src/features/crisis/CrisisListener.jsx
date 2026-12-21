@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import CrisisModal from "../../components/CrisisModal";
 import CrisisNotice from "./CrisisNotice";
+import { watchTextBoxes } from "./watchTextBoxes";
 
 // The guided tour is painted over the crisis page and holds the mouse and the
 // Tab key, so it has to end first. It can be started again from the manual.
@@ -15,6 +16,8 @@ const endTour = () =>
  *    <CrisisNotice>, for history, a quote or low mood in typed text and for
  *    crisis language in an uploaded document. Non-blocking: work continues. It
  *    waits while the crisis page is open.
+ * It also runs the crisis check on every free-text box (watchTextBoxes), so a
+ * new box is checked without any work in its tool.
  *
  * Extracted from App.jsx (audit #35, B25) to keep the safety-critical surface
  * self-contained - its state, listeners, and render are colocated so a reviewer
@@ -37,9 +40,11 @@ export default function CrisisListener() {
 
     window.addEventListener("vetrate:crisis", handler);
     window.addEventListener("vetrate:crisis-resources", passiveHandler);
+    const stopWatching = watchTextBoxes(document);
     return () => {
       window.removeEventListener("vetrate:crisis", handler);
       window.removeEventListener("vetrate:crisis-resources", passiveHandler);
+      stopWatching();
     };
   }, []);
 

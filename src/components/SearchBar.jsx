@@ -166,6 +166,7 @@ function SearchInput({
   return (
     <input
       type="text"
+      data-crisis-check="own"
       value={searchTerm}
       onChange={(e) => setSearchTerm(e.target.value)}
       onFocus={() => {

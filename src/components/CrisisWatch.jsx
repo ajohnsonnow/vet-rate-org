@@ -7,11 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import CrisisCard from "./CrisisCard";
 import { detectCrisisLanguage } from "../utils/crisisInterceptor";
-import { openCrisisPage } from "../utils/crisisWatch";
-
-// Long enough that "I want to die" is not read while "I want to diet" is still
-// being typed.
-const SETTLE_MS = 900;
+import { openCrisisPage, SETTLE_MS } from "../utils/crisisWatch";
 
 /**
  * Put next to a text field. Present danger opens the crisis page when it is

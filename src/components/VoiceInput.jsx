@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { announceVoiceText } from "../features/crisis/watchTextBoxes";
 
 /**
  * VoiceInput Component
@@ -399,12 +400,19 @@ function useVoiceInputController(onTranscript) {
     isSupported,
   } = useSpeechRecognition();
 
-  // Forward transcript to parent when it changes
+  // Callers pass a new handler on each render, and most add the words to what
+  // is there; run on the words alone, or each addition would add them again.
+  const onTranscriptRef = useRef(onTranscript);
   useEffect(() => {
-    if (transcript && onTranscript) {
-      onTranscript(transcript);
+    onTranscriptRef.current = onTranscript;
+  }, [onTranscript]);
+
+  useEffect(() => {
+    if (transcript && onTranscriptRef.current) {
+      announceVoiceText();
+      onTranscriptRef.current(transcript);
     }
-  }, [transcript, onTranscript]);
+  }, [transcript]);
 
   const handleSafetyConfirm = () => {
     setHasConfirmedSafety(true);

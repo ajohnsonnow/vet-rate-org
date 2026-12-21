@@ -1122,6 +1122,7 @@ const NotesField = ({
     </label>
     <div className="relative">
       <textarea
+        data-crisis-check="own"
         value={newLog.notes}
         onChange={(e) =>
           setNewLog((prev) => ({
