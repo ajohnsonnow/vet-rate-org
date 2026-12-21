@@ -131,7 +131,7 @@ const codesShowing = (note) =>
     .filter((e) => (e.ratingCriteria.notes ?? []).includes(note))
     .map((e) => e.diagnosticCode);
 const sharedRulesOn = (rules) =>
-  it.each(rules)("$cite shows on exactly $codes", (rule) => {
+  it.each(rules)("§ $section: $start shows on exactly $codes", (rule) => {
     const note = noteOf(rule);
     expect(note.length).toBeGreaterThan(60);
     expect(codesShowing(note)).toEqual(rule.codes);
@@ -171,6 +171,30 @@ describe("visual acuity: the one-eye rules of § 4.75", () => {
     expect(six.ratingCriteria.notes.join(" ")).toContain(
       "must not exceed 30 percent unless there is anatomical loss of the eye",
     );
+  });
+});
+
+describe("peripheral nerves: the combined nerve injuries note", () => {
+  const arm = [8510, 8610, 8710].flatMap((first) =>
+    Array.from({ length: 10 }, (_, i) => String(first + i)),
+  );
+
+  sharedRulesOn([
+    {
+      section: "4.124a",
+      start: "Note: Combined nerve injuries should be rated by reference",
+      codes: arm,
+    },
+  ]);
+
+  it("closes the table of arm nerves, so the leg nerves do not show it", () => {
+    const rows = schedule.linesOf.get("4.124a");
+    const at = rows.findIndex(([text]) => text.startsWith("Note: Combined"));
+    expect(rows[at - 1][0]).toBe("8719 Neuralgia.");
+    expect(rows.slice(at + 1, at + 3)).toEqual([
+      ["", "Rating"],
+      ["Sciatic nerve", ""],
+    ]);
   });
 });
 

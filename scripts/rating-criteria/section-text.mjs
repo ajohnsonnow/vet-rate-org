@@ -307,6 +307,13 @@ const SHARED_RULES = [
     lines: [/^The term “incomplete paralysis,” with this and other/],
   },
   {
+    // Closes the table of arm nerves (8510 to 8519 and the neuritis and
+    // neuralgia codes that follow them); the table of leg nerves starts after.
+    section: "4.124a",
+    codes: [...range(8510, 8519), ...range(8610, 8619), ...range(8710, 8719)],
+    lines: [/^Note: Combined nerve injuries should be rated by reference/],
+  },
+  {
     section: "4.124a",
     codes: range(8910, 8914),
     lines: [/^Mental Disorders in Epilepsies:/],
