@@ -1723,15 +1723,18 @@ export const stripIdentifiersFromFormationResult = (result) => {
 // ingest-side upsert without a review (see formationTours.js for the tours a
 // veteran is asked about). Returns how many tours saved before it were given
 // different dates (moved) and how many it added (added). Saved tours are
-// compared by position: the upsert only changes a tour in place or appends,
-// and a tour saved without an id is given one on the first write.
+// compared by position, among the rows that are tours (the save drops any
+// other row): the upsert only changes a tour in place or appends, and a tour
+// saved without an id is given one on the first write.
 export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
   const periods = result.extractedData?.servicePeriods;
   if (result.extractedData?.ratingSource !== "code_sheet") {
     return { moved: 0, added: 0 };
   }
   const datesOf = (p) => `${p.serviceStartDate}|${p.serviceEndDate}`;
-  const before = savedTourSnapshot().map(datesOf);
+  const tours = () =>
+    savedTourSnapshot().filter((p) => p && typeof p === "object");
+  const before = tours().map(datesOf);
   for (const p of periods || []) {
     upsertServicePeriod(
       {
@@ -1752,10 +1755,10 @@ export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
       { sourceDocument: file.name, confidence: 100, authoritativeDates: true },
     );
   }
-  const after = savedTourSnapshot();
+  const after = tours();
   return {
     moved: before.filter((dates, i) => datesOf(after[i]) !== dates).length,
-    added: Math.max(after.length - before.length, 0),
+    added: after.length - before.length,
   };
 };
 

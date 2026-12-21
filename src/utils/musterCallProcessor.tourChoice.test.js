@@ -303,41 +303,6 @@ describe("the VA code sheet and the dates of saved tours", () => {
     expect(done.notices).toEqual(["VA's code sheet added 1 tour."]);
   });
 
-  it("counts one tour added when the saved tours were stored without ids", async () => {
-    const rawRow = (start, end) => ({
-      serviceStartDate: start,
-      serviceEndDate: end,
-      formType: "DD214",
-      sourceDocument: "army-dd214.pdf",
-      confidence: 70,
-    });
-    localStorage.setItem(
-      "vet_rate_service_history",
-      JSON.stringify({
-        deployments: [],
-        awards: [],
-        dd214Data: null,
-        serviceInfo: null,
-        servicePeriods: [
-          rawRow("1990-01-01", "1994-01-01"),
-          rawRow("1996-01-01", "2000-01-01"),
-        ],
-        unmatchedServiceRecords: [],
-        dutyStations: [],
-        documentPeriodCounts: {},
-        schemaVersion: 4,
-      }),
-    );
-
-    const done = await persistFormationDocument(
-      CODE_SHEET_FILE,
-      codeSheetResult(),
-    );
-
-    expect(getServicePeriods()).toHaveLength(3);
-    expect(done.notices).toEqual(["VA's code sheet added 1 tour."]);
-  });
-
   it("says nothing when the code sheet leaves the saved tours as they are", async () => {
     await persistFormationDocument(CODE_SHEET_FILE, codeSheetResult());
 
@@ -348,6 +313,61 @@ describe("the VA code sheet and the dates of saved tours", () => {
 
     expect(getServicePeriods()).toHaveLength(1);
     expect(done.notices).toEqual([]);
+  });
+});
+
+describe("the code sheet's counts when the stored tours are not clean", () => {
+  const CODE_SHEET_FILE = { name: "va-code-sheet.pdf", size: 2048 };
+  const rawRow = (start, end, over = {}) => ({
+    serviceStartDate: start,
+    serviceEndDate: end,
+    formType: "DD214",
+    sourceDocument: "army-dd214.pdf",
+    confidence: 70,
+    ...over,
+  });
+  const storeRows = (servicePeriods) =>
+    localStorage.setItem(
+      "vet_rate_service_history",
+      JSON.stringify({
+        deployments: [],
+        awards: [],
+        dd214Data: null,
+        serviceInfo: null,
+        servicePeriods,
+        unmatchedServiceRecords: [],
+        dutyStations: [],
+        documentPeriodCounts: {},
+        schemaVersion: 4,
+      }),
+    );
+
+  it("counts one tour added when the saved tours were stored without ids", async () => {
+    storeRows([
+      rawRow("1990-01-01", "1994-01-01"),
+      rawRow("1996-01-01", "2000-01-01"),
+    ]);
+
+    const done = await persistFormationDocument(
+      CODE_SHEET_FILE,
+      codeSheetResult(),
+    );
+
+    expect(getServicePeriods()).toHaveLength(3);
+    expect(done.notices).toEqual(["VA's code sheet added 1 tour."]);
+  });
+
+  it("counts the saved tours that hold dates when the stored list also holds a row that is not a tour", async () => {
+    storeRows([rawRow("2004-04-12", "2008-04-11", { id: "a" }), "junk"]);
+
+    const done = await persistFormationDocument(
+      CODE_SHEET_FILE,
+      codeSheetResult(),
+    );
+
+    expect(done.notices).toEqual([
+      "VA's code sheet updated 1 saved tour: it settled the dates VA has on record.",
+    ]);
   });
 });
 
