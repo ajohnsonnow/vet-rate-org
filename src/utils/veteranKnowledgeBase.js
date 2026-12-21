@@ -2504,21 +2504,37 @@ function _pushTimelineEvent(vkb, entry) {
 const SAME_DECISION_DAYS = 14;
 
 // The same denial reaches the VKB from its letter (dated when mailed) and
-// from the code sheet (dated when decided), a few days apart. A denial of the
-// same condition years later is a separate decision and is kept.
-function _isKnownDenial(vkb, name, decisionDate, source) {
-  const key = normalizeConditionName(name);
+// from the code sheet (dated when decided), a few days apart, or from two
+// copies of one letter under different file names. A denial of the same
+// condition years later is a separate decision and is kept. When either copy
+// has no date, only a matching claim number (or no date and no claim number
+// on both) says it is the same decision.
+function _isSameDecision(known, claimNumber, decisionDate, source) {
+  if (known.source === source) return true;
   const day = Date.parse(calendarDay(decisionDate) ?? "");
-  return vkb.vaClaimsHistory.claims.some((cl) => {
-    if (cl.status !== "denied") return false;
-    if (!(cl.conditions || []).some((n) => normalizeConditionName(n) === key)) {
-      return false;
-    }
-    if (cl.source === source) return true;
-    const other = Date.parse(calendarDay(cl.decisionDate) ?? "");
-    if (!Number.isFinite(day) || !Number.isFinite(other)) return false;
+  const other = Date.parse(calendarDay(known.decisionDate) ?? "");
+  if (Number.isFinite(day) && Number.isFinite(other)) {
     return Math.abs(day - other) <= SAME_DECISION_DAYS * 86400000;
-  });
+  }
+  if (known.claimNumber && claimNumber)
+    return known.claimNumber === claimNumber;
+  return !Number.isFinite(day) && !Number.isFinite(other);
+}
+
+function _findKnownDenial(vkb, name, claimNumber, decisionDate, source) {
+  const key = normalizeConditionName(name);
+  return vkb.vaClaimsHistory.claims.find(
+    (cl) =>
+      cl.status === "denied" &&
+      (cl.conditions || []).some((n) => normalizeConditionName(n) === key) &&
+      _isSameDecision(cl, claimNumber, decisionDate, source),
+  );
+}
+
+// The first record stays; it only gains what it lacks.
+function _fillMissingDenialFields(known, claimNumber, decisionDate) {
+  known.claimNumber ||= claimNumber;
+  known.decisionDate ||= decisionDate;
 }
 
 function _recordDenials(vkb, decisionData, source) {
@@ -2530,6 +2546,7 @@ function _recordDenials(vkb, decisionData, source) {
     : decisions
         .filter((d) => d.outcome === "denied" && !d.issue)
         .map((d) => d.condition);
+  const claimNumber = decisionData.claimNumber || null;
   // A code sheet lists each denial with its own original denial date.
   for (const entry of denied) {
     const name = typeof entry === "string" ? entry : entry?.name;
@@ -2538,9 +2555,19 @@ function _recordDenials(vkb, decisionData, source) {
       (typeof entry === "string" ? null : entry.decisionDate) ||
       decisionData.decisionDate ||
       null;
-    if (_isKnownDenial(vkb, name, decisionDate, source)) continue;
+    const known = _findKnownDenial(
+      vkb,
+      name,
+      claimNumber,
+      decisionDate,
+      source,
+    );
+    if (known) {
+      _fillMissingDenialFields(known, claimNumber, decisionDate);
+      continue;
+    }
     vkb.vaClaimsHistory.claims.push({
-      claimNumber: decisionData.claimNumber || null,
+      claimNumber,
       filedDate: null,
       status: "denied",
       decision: "denied",

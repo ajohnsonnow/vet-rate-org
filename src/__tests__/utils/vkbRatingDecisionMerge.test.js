@@ -439,6 +439,98 @@ describe("veteranKnowledgeBase: one record per decision across letters and the c
   });
 });
 
+const merge = (first, second) => {
+  const vkb = initializeVKB();
+  mergeRatingDecisionIntoVKB(vkb, first, { fileName: "one.pdf" });
+  mergeRatingDecisionIntoVKB(vkb, second, { fileName: "two.pdf" });
+  return vkb.vaClaimsHistory.claims.filter((c) => c.status === "denied");
+};
+
+describe("veteranKnowledgeBase: the same denial from two file names is one record", () => {
+  it("records a denial once when both copies have no date", () => {
+    const denials = merge(
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: ["Tinnitus"] },
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].source).toBe("one.pdf");
+  });
+
+  it("records a denial once when the copies carry the same claim number and only one has a date", () => {
+    const denials = merge(
+      { claimNumber: "111", deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "111",
+        decisionDate: "2022-02-04",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denials).toHaveLength(1);
+  });
+
+  it("keeps the first copy and adds what only the second copy has", () => {
+    const denials = merge(
+      { claimNumber: "111", deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "111",
+        decisionDate: "2022-02-04",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].source).toBe("one.pdf");
+    expect(denials[0].decisionDate).toBe("2022-02-04");
+  });
+
+  it("adds a claim number only the second copy has", () => {
+    const denials = merge(
+      { decisionDate: "2022-02-04", deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "333",
+        decisionDate: "2022-02-04",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].claimNumber).toBe("333");
+  });
+});
+
+describe("veteranKnowledgeBase: two copies of a denial that differ", () => {
+  it("does not overwrite a field the first copy already has", () => {
+    const [denial] = merge(
+      {
+        claimNumber: "111",
+        decisionDate: "2022-02-04",
+        deniedConditions: ["Tinnitus"],
+      },
+      {
+        claimNumber: "222",
+        decisionDate: "2022-02-06",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denial.claimNumber).toBe("111");
+    expect(denial.decisionDate).toBe("2022-02-04");
+  });
+
+  it("keeps two undated denials of one condition that belong to different claims", () => {
+    const denials = merge(
+      { claimNumber: "111", deniedConditions: ["Tinnitus"] },
+      { claimNumber: "222", deniedConditions: ["Tinnitus"] },
+    );
+    expect(denials).toHaveLength(2);
+  });
+
+  it("keeps an undated denial of a different condition", () => {
+    const denials = merge(
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: ["Sinusitis"] },
+    );
+    expect(denials).toHaveLength(2);
+  });
+});
+
 describe("veteranKnowledgeBase: a later-processed decision never overwrites a newer rating", () => {
   it("ignores an older decision that arrives after the current one is already on file", () => {
     const vkb = initializeVKB();
