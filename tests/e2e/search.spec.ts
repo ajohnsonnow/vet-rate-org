@@ -48,7 +48,7 @@ test.describe("Search", () => {
 
     const card = page.getByRole("button", { name: /View details for/ }).first();
     await expect(card).toBeVisible({ timeout: 5_000 });
-    await expect(card).toContainText("No percentages of its own");
+    await expect(card).toContainText("How VA rates it:");
     await expect(card).toContainText("has no diagnostic code of its own");
     await expect(card).toContainText("38 CFR § 4.20");
   });

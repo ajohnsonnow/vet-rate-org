@@ -9,7 +9,7 @@ function NoPercentagesNote({ id, text }) {
       className="mb-3 rounded border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 p-3"
     >
       <p className="text-xs font-semibold text-amber-900 dark:text-amber-100 mb-1">
-        No percentages of its own. How VA rates it:
+        How VA rates it:
       </p>
       <p className="text-sm text-gray-700 dark:text-gray-300 break-words">
         {text}
