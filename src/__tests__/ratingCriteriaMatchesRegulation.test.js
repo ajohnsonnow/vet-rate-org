@@ -245,10 +245,12 @@ describe("hearing: exceptional patterns, § 4.86", () => {
 describe("heart: applying the general rating formula, § 4.100", () => {
   // The codes whose own text sends the rating to the General Rating Formula
   // for Diseases of the Heart: by the formula itself, by "Thereafter, use the
-  // General Rating Formula", or for residuals (7011) and benign block (7015).
+  // General Rating Formula", or for residuals (7011, 7110) and benign block
+  // (7015).
   const usingTheFormula = [
     ...["7000", "7001", "7002", "7003", "7004", "7005", "7006", "7007"],
     ...["7009", "7011", "7015", "7016", "7017", "7019", "7020"],
+    "7110",
   ];
 
   sharedRulesOn([
@@ -269,7 +271,7 @@ describe("heart: applying the general rating formula, § 4.100", () => {
 
   it("those codes name the formula and no other heart code does", () => {
     const naming = entries
-      .filter((e) => /^7(0\d\d)$/.test(e.diagnosticCode))
+      .filter((e) => /^7[01]\d\d$/.test(e.diagnosticCode))
       .filter((e) =>
         /General Rating Formula/.test(JSON.stringify(e.ratingCriteria)),
       )

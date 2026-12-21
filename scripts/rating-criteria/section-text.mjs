@@ -319,17 +319,18 @@ const SHARED_RULES = [
   },
   {
     // The codes whose own text sends the rating to the General Rating Formula
-    // for Diseases of the Heart, which is what 4.100 is about.
+    // for Diseases of the Heart, which is what 4.100 is about. 7110 (aortic
+    // aneurysm) sends its post-surgical residuals there.
     section: "4.100",
     cite: "38 CFR § 4.100(a)",
-    codes: range(7000, 7020),
+    codes: [...range(7000, 7020), "7110"],
     where: /General Rating Formula/,
     lines: [/^\(a\) Whether or not cardiac hypertrophy or dilatation/],
   },
   {
     section: "4.100",
     cite: "38 CFR § 4.100(b)",
-    codes: range(7000, 7020),
+    codes: [...range(7000, 7020), "7110"],
     where: /General Rating Formula/,
     lines: [
       [

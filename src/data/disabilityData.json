@@ -12209,7 +12209,9 @@
         },
         "ratedUnder": "Evaluate non-cardiovascular residuals of surgical correction according to organ systems affected.",
         "notes": [
-          "When surgery is required, a 100-percent evaluation begins on the date a physician recommends surgical correction with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
+          "When surgery is required, a 100-percent evaluation begins on the date a physician recommends surgical correction with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
