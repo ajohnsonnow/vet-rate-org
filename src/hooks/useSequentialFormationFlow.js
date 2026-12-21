@@ -411,26 +411,49 @@ export async function persistVerifiedDocument(extractionResult, verifyPayload) {
       documentEndDate: serviceEntryCorrection.documentEndDate,
     });
 
-  let correction = serviceEntryCorrection ? applyCorrection() : null;
-
-  let tourNotices = [];
-  if (saveToVKB) {
-    const filed = await persistFormationDocument(pseudoFile, correctedResult, {
-      tourChoices,
-    });
-    tourNotices = filed?.notices ?? [];
-    if (
-      serviceEntryCorrection &&
-      correction?.reason === "no_period_for_document"
-    ) {
-      correction = applyCorrection();
-    }
-  }
-  if (updateProfile) {
-    await autoPopulateProfile([correctedResult]);
-  }
+  const { correction, tourNotices } = await fileVerifiedDocument({
+    pseudoFile,
+    correctedResult,
+    payload: { saveToVKB, updateProfile, tourChoices },
+    correction: serviceEntryCorrection ? applyCorrection() : null,
+    applyCorrection: serviceEntryCorrection ? applyCorrection : null,
+  });
 
   return { persisted: true, correction, tourNotices };
+}
+
+// The notices of the tours already written travel on the error when a later
+// step fails, so the veteran is still told what was added.
+async function fileVerifiedDocument({
+  pseudoFile,
+  correctedResult,
+  payload: { saveToVKB, updateProfile, tourChoices },
+  correction,
+  applyCorrection,
+}) {
+  let tourNotices = [];
+  try {
+    if (saveToVKB) {
+      const filed = await persistFormationDocument(
+        pseudoFile,
+        correctedResult,
+        { tourChoices },
+      );
+      tourNotices = filed?.notices ?? [];
+      if (applyCorrection && correction?.reason === "no_period_for_document") {
+        correction = applyCorrection();
+      }
+    }
+    if (updateProfile) {
+      await autoPopulateProfile([correctedResult]);
+    }
+  } catch (err) {
+    if (tourNotices.length > 0 && err && typeof err === "object") {
+      err.tourNotices = [...tourNotices, ...(err.tourNotices ?? [])];
+    }
+    throw err;
+  }
+  return { correction, tourNotices };
 }
 
 // Only a message written for the veteran is shown as it is; any other error may

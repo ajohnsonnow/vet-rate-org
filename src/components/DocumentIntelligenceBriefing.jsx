@@ -8,7 +8,7 @@
  */
 
 import { logger } from "../utils/logger";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getDocumentTypeLabel } from "../utils/documentClassifier";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { formatFileSize } from "../utils/ocr";
@@ -1311,8 +1311,9 @@ function DocumentBriefingFooter({
   onVerifyAndSave,
   allFieldsVerified,
   hasFields,
+  saving,
 }) {
-  const canSave = allFieldsVerified || !hasFields;
+  const canSave = (allFieldsVerified || !hasFields) && !saving;
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -2294,6 +2295,8 @@ function verifiedDataOf(verifiedFields, editedData) {
 // so the tours are compared with what is saved again after every try.
 function useTours(extractionResult, verifiedFields, editedData) {
   const [tries, setTries] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
   const review = useFormationTourReview(
     extractionResult?.filename,
     applyVerifiedFields(
@@ -2302,7 +2305,18 @@ function useTours(extractionResult, verifiedFields, editedData) {
     ),
     tries,
   );
-  return { ...review, saveTried: () => setTries((n) => n + 1) };
+  const saveStarted = () => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setSaving(true);
+    return true;
+  };
+  const saveTried = () => {
+    inFlight.current = false;
+    setSaving(false);
+    setTries((n) => n + 1);
+  };
+  return { ...review, saving, saveStarted, saveTried };
 }
 
 function buildVerifyAndSaveHandler({
@@ -2323,6 +2337,7 @@ function buildVerifyAndSaveHandler({
     // A service period that matches a saved one is saved only as the veteran
     // chooses, so nothing is sent until they have.
     if (tourReview.check()) return;
+    if (!tourReview.saveStarted()) return;
     const verifiedData = verifiedDataOf(verifiedFields, editedData);
 
     // ADR-007 §9 (W1): a correction is only ever sent when the veteran
@@ -2350,22 +2365,30 @@ function buildVerifyAndSaveHandler({
         }
       : undefined;
 
-    const saving = onVerify({
-      verifiedData,
-      saveToVKB,
-      updateProfile,
-      filename,
-      classification: classification?.type,
-      serviceEntryCorrection,
-      tourChoices: tourReview.choices,
-      resolvedConflicts: conflicts.map((c) => ({
-        ...c,
-        resolvedValue: editedData[c.field],
-        resolvedBy: "user",
-        resolvedAt: Date.now(),
-      })),
-    });
-    Promise.resolve(saving).finally(tourReview.saveTried);
+    const send = () =>
+      onVerify({
+        verifiedData,
+        saveToVKB,
+        updateProfile,
+        filename,
+        classification: classification?.type,
+        serviceEntryCorrection,
+        tourChoices: tourReview.choices,
+        resolvedConflicts: conflicts.map((c) => ({
+          ...c,
+          resolvedValue: editedData[c.field],
+          resolvedBy: "user",
+          resolvedAt: Date.now(),
+        })),
+      });
+    let pending;
+    try {
+      pending = send();
+    } catch (err) {
+      tourReview.saveTried();
+      throw err;
+    }
+    Promise.resolve(pending).finally(tourReview.saveTried);
   };
 }
 
@@ -2726,6 +2749,7 @@ function DocumentBriefingModal({
           onVerifyAndSave={handleVerifyAndSave}
           allFieldsVerified={allFieldsVerified}
           hasFields={hasFields}
+          saving={bodyProps.tourReview.saving}
         />
       }
       labelledBy="doc-intel-briefing-title"

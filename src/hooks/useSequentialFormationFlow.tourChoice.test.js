@@ -13,6 +13,15 @@ globalThis.ImageData ??= class ImageData {};
 
 vi.stubGlobal("indexedDB", createFakeIndexedDB().indexedDB);
 
+vi.mock("../utils/musterCallProcessor", async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    autoPopulateProfile: vi.fn(original.autoPopulateProfile),
+  };
+});
+
+const { autoPopulateProfile } = await import("../utils/musterCallProcessor");
 const { persistVerifiedDocument } =
   await import("./useSequentialFormationFlow");
 const { addServicePeriod, getServicePeriods, updateServicePeriod } =
@@ -130,5 +139,26 @@ describe("persistVerifiedDocument and a saved tour that starts the same day", ()
 
     expect(getServicePeriods()).toHaveLength(1);
     expect(done.tourNotices).toEqual([]);
+  });
+});
+
+describe("persistVerifiedDocument when a later step fails", () => {
+  it("still carries the notices of the tours already written", async () => {
+    saveHandEditedTour();
+    autoPopulateProfile.mockRejectedValueOnce(new Error("profile stalled"));
+
+    const failure = await persistVerifiedDocument(
+      extractionResult(),
+      payload({
+        updateProfile: true,
+        tourChoices: { primary: { action: "add" } },
+      }),
+    ).catch((err) => err);
+
+    expect(failure.message).toBe("profile stalled");
+    expect(getServicePeriods()).toHaveLength(2);
+    expect(failure.tourNotices).toEqual([
+      expect.stringMatching(/A new service period was added/),
+    ]);
   });
 });

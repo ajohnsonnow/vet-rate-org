@@ -160,3 +160,26 @@ describe("Verify & Save again after a save that wrote a tour", () => {
     expect(onVerify).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Verify & Save while a save is running", () => {
+  it("is disabled until the save has ended, so it cannot be sent twice", async () => {
+    let finish;
+    const onVerify = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderBriefing(DOCUMENT, onVerify);
+    await verifyAndSave();
+    await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
+
+    const button = screen.getByRole("button", { name: /Verify & Save/ });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onVerify).toHaveBeenCalledTimes(1);
+
+    finish();
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+});
