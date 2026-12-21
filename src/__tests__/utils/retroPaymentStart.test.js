@@ -150,6 +150,33 @@ describe("a future effective date is refused", () => {
   });
 });
 
+describe("a day that is not on the calendar is refused, not moved to another day", () => {
+  it.each([
+    ["2025-02-30", "February has no 30th"],
+    ["2025-02-29", "2025 is not a leap year"],
+    ["2025-04-31", "April has 30 days"],
+    ["2025-13-01", "there is no month 13"],
+    ["2025-00-10", "there is no month 0"],
+    ["2025-02-30T00:00:00", "a timestamp carries the same calendar"],
+    ["Feb 30, 2025", "prose dates are held to the calendar too"],
+  ])("%s gets the not-a-date message (%s)", (value) => {
+    expect(effectiveDateProblem(value, NOW)).toMatch(/not a date/);
+    expect(months([entry(value, 100)])).toEqual([]);
+  });
+
+  it("a real leap day is still accepted", () => {
+    expect(effectiveDateProblem("2024-02-29", NOW)).toBeNull();
+    expect(months([entry("2024-02-29", 100)])[0]).toBe("2024-03");
+  });
+
+  it("a two-digit year is read as a past date, never as 2048", () => {
+    expect(effectiveDateProblem("3/4/48", NOW)).toBeNull();
+    expect(effectiveDateProblem("3/4/2048", NOW)).toMatch(
+      /has not happened yet/,
+    );
+  });
+});
+
 describe("the current month is not counted", () => {
   it("70% alone paid in full shows no missed payment on 2026-12-19", () => {
     const result = analyzeRetroactivePay(

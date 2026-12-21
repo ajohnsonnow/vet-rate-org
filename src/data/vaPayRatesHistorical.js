@@ -15,6 +15,7 @@
  * 2017 and earlier are not on va.gov, so the table cannot go further back.
  */
 
+import { parseExplicitDate } from "../utils/dateUtils";
 // BEGIN GENERATED: VA pay tables
 export const VA_PAY_RATES_HISTORICAL = {
   2018: {
@@ -1787,18 +1788,18 @@ export const getRateForMonth = (year, monthIndex, rating, dependents = {}) => {
   };
 };
 
-// A date typed as YYYY-MM-DD means that day where the veteran is. new Date()
-// reads it as midnight UTC, which is the day before in the Americas.
+// A date means the calendar day it names where the veteran is: new Date()
+// reads YYYY-MM-DD as midnight UTC (the day before in the Americas), moves
+// February 30 to March 2, and reads a typed "3/4/48" as 2048. parseExplicitDate
+// takes only the shapes the app itself produces, refuses a day that is not on
+// the calendar and reads a two-digit year as a past date. Anything it does not
+// read is an Invalid Date.
 const parseDateInput = (value) => {
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
-  if (dateOnly) {
-    return new Date(
-      Number(dateOnly[1]),
-      Number(dateOnly[2]) - 1,
-      Number(dateOnly[3]),
-    );
-  }
-  return new Date(value);
+  if (value instanceof Date) return value;
+  const day = parseExplicitDate(value);
+  if (!day) return new Date(Number.NaN);
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
 };
 
 /**
