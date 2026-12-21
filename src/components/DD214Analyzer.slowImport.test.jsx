@@ -226,7 +226,9 @@ describe("Cancel during a slow import", () => {
     expect(window.alert).not.toHaveBeenCalled();
     expect(getVeteranProfile().branch).toBeTruthy();
   });
+});
 
+describe("Cancel when there is nothing left to stop", () => {
   it("says the last step cannot be stopped, disables Cancel, and finishes", async () => {
     const importButton = await dropScanAndOpenImportDialog();
     await waitFor(() => expect(importButton.disabled).toBe(false));
