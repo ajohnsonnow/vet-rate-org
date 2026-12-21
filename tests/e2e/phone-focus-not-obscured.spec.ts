@@ -16,6 +16,11 @@ test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
   hasTouch: true,
+  // The app sets scroll-behavior: smooth, so the browser's scroll to a newly
+  // focused control takes a few hundred milliseconds on a machine with
+  // animations on (the Linux CI runner). Reduced motion makes it instant; the
+  // rule is about where the control comes to rest.
+  reducedMotion: "reduce",
 });
 
 async function openHome(page: Page): Promise<void> {
