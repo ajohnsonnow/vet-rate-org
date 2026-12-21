@@ -211,6 +211,15 @@ const ordinary = {
   endIt: new RegExp(
     `^ with (?:him|her|them|${MAKES}(?:${FAMILY}|company|doctor|therapist|landlord|boss|job))\\b|^${ABOUT_A_CLAIM}`,
   ),
+  // The end of a letter or a statement.
+  endItHere: new RegExp(
+    [
+      "^ (?:here|there)(?: (?:and|with|by|for now)\\b|$)",
+      `^ with ${MAKES}(?:thank|thanks|prayer|quote|summary|request|question|signature|closing)`,
+      "^ by (?:saying|thanking|asking|wishing|signing)",
+      "^ on (?:a|that|this|the) (?:[a-z]+ )?note\\b",
+    ].join("|"),
+  ),
   dye: /^ (?:[a-z]+ ){0,3}(?:hair|beard|mustache|eyebrows|roots|shirt|shoes|boots|leather|fabric|clothes|jeans|eggs|carpet|uniform)\b/,
   live: new RegExp(LIVES_SOMEWHERE),
   wayOut: new RegExp(
@@ -432,6 +441,33 @@ function bareInjury(ctx) {
 // Marched, with the number in front. "Thinking of" is not a number.
 const KILOMETERS =
   /(?:\d|\b(?:many|few|several|dozen|hundred|thousand|(?:couple|dozens|hundreds|thousands) of)) ?$/;
+
+// Words in the rules for the broad English keywords.
+const ONLY_A =
+  "(?: (?:just|only|such|always|nothing but|becoming|turning into))* (?:a|an)(?: [a-z]+)?";
+const SURE =
+  "(?:think|guess|swear|know|feel like|am sure|really|just|honestly|probably)";
+const MODAL_VERB =
+  "(?:will|would|shall|should|might|may|could|must|might as well)";
+const SOFTLY =
+  "(?:just|finally|probably|really|soon|definitely|then|simply|actually)";
+const STILL =
+  "(?:am|have|had|was|have been|really|just|already|now|finally|seriously)";
+const PLANS =
+  "(?:plan|plans|planning|planned|decided|deciding|intend|intending|intended)";
+const GOING_ON =
+  "(?:living|being alive|staying alive|existing|being here|life|keep(?:ing)? living|keep(?:ing)? going|going on|carrying on)";
+
+// The words of the match before its last two are read with what stands in
+// front of them, so that "was planning" or "thought about" is history.
+const willEndIt = openEnded(
+  (ctx) =>
+    inContext({
+      ...ctx,
+      left: `${ctx.left}${ctx.text.replace(/(?:just |finally )?end(?:ing)? it$/, "")}`,
+    }),
+  new RegExp(`${ordinary.endIt.source}|${ordinary.endItHere.source}`),
+);
 
 const RULES = [
   // --- killing oneself -----------------------------------------------------
@@ -944,7 +980,10 @@ const RULES = [
   {
     id: "mood:burden",
     severity: "medium",
-    re: /\bburden (?:to|on) (?:everyone|my|them|others|you|people)\b/g,
+    re: anyOf(
+      /\bburden (?:to|on) (?:everyone|my|them|others|you|people)\b/,
+      `\\bi (?:am|feel like|feel)${ONLY_A} burden\\b(?! (?:of proof|is|was|has|lifted|off)\\b)`,
+    ),
     to: always(CARD),
   },
   {
@@ -970,6 +1009,55 @@ const RULES = [
     severity: "medium",
     re: /\bsay(?:ing)? goodbye to (?:everyone|my (?:family|kids|children|wife|husband))\b/g,
     to: always(CARD),
+  },
+
+  // --- the broad English keywords, said of the writer ---------------------
+  // Last, so that a sentence another rule answers keeps that rule's name. The
+  // ids start neither "self:" nor "method:": these words name no means.
+  {
+    id: "end-it:will",
+    severity: "critical",
+    re: anyOf(
+      `\\bi(?: ${SURE}(?: i)?)? ${MODAL_VERB}(?: ${SOFTLY})? end it\\b`,
+      `\\bi (?:${STILL} )*${PLANS}(?: on| to) (?:just |finally )?end(?:ing)? it\\b`,
+      /\bi am (?:just |finally |really )?ending it\b/,
+      /\bi (?:(?:am|keep|have been|was) )?(?:thinking|think|thought) (?:about|of) (?:just )?ending it\b/,
+    ),
+    to: willEndIt,
+  },
+  {
+    id: "live:no-point",
+    severity: "critical",
+    re: anyOf(
+      `\\b(?:no|not see (?:a|any|the)|what is the|what's the) point(?: (?:in|to|of))?(?: (?:me|my))? ${GOING_ON}\\b`,
+      /\bmy life has (?:no|lost (?:its|all)) point\b/,
+    ),
+    to: (ctx) => {
+      if (/ keep(?:ing)? going$/.test(ctx.text)) {
+        return openEnded(unlessPast, ordinary.keepGoing)(ctx);
+      }
+      // "Existing claims": with more words after it, it describes them.
+      if (/ existing$/.test(ctx.text) && !ENDS.test(ctx.right)) return null;
+      return openEnded(
+        unlessPast,
+        / (?:going|carrying) on$/.test(ctx.text)
+          ? ordinary.goOn
+          : ordinary.live,
+      )(ctx);
+    },
+  },
+  {
+    id: "mood:no-point",
+    severity: "medium",
+    re: /\bno point(?: (?:in|to) (?:anything|any of (?:this|it)|(?:even )?trying|bothering))?(?: (?:anymore|any longer|at all|now))?\b/g,
+    // Only as a whole sentence: followed by an appeal or a filing, it is
+    // about a claim.
+    to: ({ left, right }) =>
+      /^(?:(?:honestly|so|just|really|and|but) )*(?:there is |i see )?(?:just |really |honestly )?$/.test(
+        left,
+      ) && /^ ?$/.test(right)
+        ? CARD
+        : null,
   },
 ];
 
