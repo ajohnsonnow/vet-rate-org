@@ -139,6 +139,43 @@ describe("MultiCloudManager backup list while busy", () => {
   });
 });
 
+describe("MultiCloudManager backup list when a load is superseded", () => {
+  it("keeps the list from the newer load when the first load times out later", async () => {
+    const { default: Screen } =
+      await import("../../components/MultiCloudManager.jsx");
+    const { list } = cloud.gapi.client.drive.files;
+    let calls = 0;
+    cloud.gapi.client.drive.files.list = (...args) => {
+      calls += 1;
+      return calls === 1 ? new Promise(() => {}) : list(...args);
+    };
+    render(
+      <ThemeProvider>
+        <Screen onClose={() => {}} />
+      </ThemeProvider>,
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      fireEvent.click(screen.getAllByRole("button", { name: /^connect/i })[0]);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(calls).toBeGreaterThanOrEqual(2);
+      fireEvent.click(screen.getByRole("button", { name: /backups/i }));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(screen.getByText("backup-a.json")).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(31_000);
+
+      expect(screen.getByText("backup-a.json")).toBeInTheDocument();
+      expect(screen.queryByText(/failed to load backups/i)).toBeNull();
+      expect(
+        screen.getByRole("button", { name: /refresh/i }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("MultiCloudManager backup list after a delete, and its buttons' look", () => {
   it("stops waiting for the list after a delete and says so, never a spinner forever", async () => {
     await openBackupsTabWithOneBackup();

@@ -7,7 +7,7 @@
  * Secure backup to multiple cloud providers with AES-256 encryption
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   getProvider,
   getProviderState,
@@ -122,14 +122,20 @@ const useGoogleDriveInit = (setProviderStates) => {
 
 // Builds the "list backups for the selected provider" handler. Split out of
 // the component purely to keep its function body under the line-count limit.
+// Connecting starts two loads; only the newest may change the screen, so an
+// older one that answers or runs out of time later cannot undo the newer list.
 function createLoadBackups({
   selectedProvider,
+  loadGeneration,
   setIsLoading,
   setError,
   setBackups,
   setStatus,
 }) {
   return async () => {
+    loadGeneration.current += 1;
+    const mine = loadGeneration.current;
+    const isLatest = () => mine === loadGeneration.current;
     setIsLoading(true);
     setError(null);
 
@@ -142,13 +148,15 @@ function createLoadBackups({
             : listBackups(selectedProvider),
       );
 
+      if (!isLatest()) return;
       setBackups(backupList);
       setStatus(`Found ${backupList.length} backup(s)`);
     } catch (err) {
+      if (!isLatest()) return;
       setError(`Failed to load backups: ${err.message}`);
       setBackups([]);
     } finally {
-      setIsLoading(false);
+      if (isLatest()) setIsLoading(false);
     }
   };
 }
@@ -440,8 +448,11 @@ function useProviderConnection({
 
   useGoogleDriveInit(setProviderStates);
 
+  const loadGeneration = useRef(0);
+
   const loadBackups = createLoadBackups({
     selectedProvider,
+    loadGeneration,
     setIsLoading,
     setError,
     setBackups,
