@@ -107,3 +107,51 @@ describe("an exposure leads to the conditions VA presumes for it", () => {
     expect(expected).toContain(results[0].diagnosticCode);
   });
 });
+
+describe("an everyday phrase does not pull in conditions that only share a word or a spelling", () => {
+  const codesFor = (term) =>
+    searchConditions(term).map((r) => r.diagnosticCode);
+
+  it("ear problems finds no back, sinus or heart code", () => {
+    const found = codesFor("ear problems");
+    const stray = [
+      "5237",
+      "5242",
+      "5243",
+      "6510",
+      "6511",
+      "6512",
+      "6513",
+      "6514",
+      ...heartCodes(),
+    ];
+    expect(found.filter((c) => stray.includes(c))).toEqual([]);
+  });
+
+  it("skin problems does not find sinusitis", () => {
+    expect(codesFor("skin problems")).not.toContain("6510");
+  });
+
+  it("the word bad alone finds nothing, as it did before the phrases were added", () => {
+    expect(codesFor("bad")).toEqual([]);
+  });
+
+  it("trouble and problems alone do not find the conditions named by a phrase", () => {
+    expect(codesFor("trouble")).toEqual([]);
+    expect(codesFor("problems")).toHaveLength(5);
+  });
+
+  it("ear still puts tinnitus in the top two", () => {
+    expect(codesFor("ear").slice(0, 2)).toContain("6260");
+  });
+
+  it("heart and sinus keep the order they had before the phrases were added", () => {
+    expect(codesFor("heart").slice(0, 3)).toEqual(["7005", "7007", "7020"]);
+    expect(codesFor("sinus").slice(0, 3)).toEqual(["6510", "6511", "6512"]);
+  });
+
+  it("an exposure phrase does not find its conditions from a single word of it", () => {
+    expect(codesFor("radiation")).toEqual(["6830"]);
+    expect(codesFor("pits")).toEqual([]);
+  });
+});

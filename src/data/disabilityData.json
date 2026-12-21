@@ -122,7 +122,8 @@
           "The ratings for the active process will not be combined with the residual ratings for limitation of motion, ankylosis, or diagnostic code 5003. Instead, assign the higher evaluation."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["joint pain", "achy joints"]
     },
     {
       "id": 4,
@@ -182,7 +183,8 @@
           "The 20 pct and 10 pct ratings based on X-ray findings, above, will not be utilized in rating conditions listed under diagnostic codes 5013 to 5024, inclusive."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["joint pain", "achy joints"]
     },
     {
       "id": 5,
@@ -360,7 +362,8 @@
         "type": "rated-as",
         "ratedUnder": "Rate as limitation of motion, dislocation, or other specified instability under the affected joint. If there are 2 or more joints affected, each rating shall be combined in accordance with § 4.25."
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["joint pain", "achy joints"]
     },
     {
       "id": 12,
@@ -393,7 +396,7 @@
         "BNMPS",
         "bones neoplasm malignant"
       ],
-      "exactAliases": ["bone cancer"],
+      "exactAliases": ["bone cancer", "radiation exposure"],
       "searchTerms": [
         "musculoskeletal",
         "primary",
@@ -402,8 +405,7 @@
         "bones, neoplasm, malignant, primary or secondary",
         "bones",
         "5012",
-        "neoplasm",
-        "radiation exposure"
+        "neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -619,8 +621,7 @@
         "fibromyalgia",
         "FM",
         "chronic widespread pain",
-        "myofascial pain",
-        "gulf war illness"
+        "myofascial pain"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a#p-4.71a(Fibromyalgia)",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -642,7 +643,8 @@
           "Widespread pain means pain in both the left and right sides of the body, that is both above and below the waist, and that affects both the axial skeleton (i.e., cervical spine, anterior chest, thoracic spine, or low back) and the extremities."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["gulf war illness"]
     },
     {
       "id": 24,
@@ -2892,9 +2894,7 @@
         "scapulohumeral articulation, ankylosis",
         "articulation",
         "scapulohumeral",
-        "shoulder",
-        "shoulder pain",
-        "bad shoulder"
+        "shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2910,7 +2910,8 @@
         },
         "notes": ["The scapula and humerus move as one piece."]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["shoulder pain", "bad shoulder"]
     },
     {
       "id": 88,
@@ -2923,9 +2924,7 @@
         "motion",
         "limitation",
         "5201",
-        "shoulder",
-        "shoulder pain",
-        "bad shoulder"
+        "shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2939,7 +2938,8 @@
           "40": "Flexion and/or abduction limited to 25° from side (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["shoulder pain", "bad shoulder"]
     },
     {
       "id": 89,
@@ -2953,9 +2953,7 @@
         "other",
         "impairment",
         "humerus",
-        "shoulder",
-        "shoulder pain",
-        "bad shoulder"
+        "shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2973,7 +2971,8 @@
           "80": "Loss of head of (flail shoulder) (dominant)"
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["shoulder pain", "bad shoulder"]
     },
     {
       "id": 90,
@@ -2991,9 +2990,7 @@
         "scapula",
         "impairment",
         "clavicle",
-        "shoulder",
-        "shoulder pain",
-        "bad shoulder"
+        "shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -3007,7 +3004,8 @@
         },
         "ratedUnder": "Or rate on impairment of function of contiguous joint."
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["shoulder pain", "bad shoulder"]
     },
     {
       "id": 91,
@@ -4037,9 +4035,7 @@
         "lumbosacral",
         "5237",
         "low back",
-        "lower back",
-        "bad back",
-        "back problems"
+        "lower back"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4077,7 +4073,8 @@
           "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["bad back", "back problems"]
     },
     {
       "id": 120,
@@ -4272,9 +4269,7 @@
         "arthritis",
         "degenerative arthritis of spine",
         "spine",
-        "5242",
-        "bad back",
-        "back problems"
+        "5242"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4300,7 +4295,8 @@
           "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["bad back", "back problems"]
     },
     {
       "id": 125,
@@ -4317,9 +4313,7 @@
         "disc herniation",
         "herniated disc",
         "slipped disc",
-        "disc prolapse",
-        "bad back",
-        "back problems"
+        "disc prolapse"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a#p-4.71a(IntervertebralDiscSyndrome)",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4360,7 +4354,8 @@
           "If intervertebral disc syndrome is present in more than one spinal segment, provided that the effects in each spinal segment are clearly distinct, evaluate each segment on the basis of incapacitating episodes or under the General Rating Formula for Diseases and Injuries of the Spine, whichever method results in a higher evaluation for that segment."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["bad back", "back problems"]
     },
     {
       "id": 126,
@@ -6306,8 +6301,7 @@
         "soft",
         "sarcoma, soft tissue",
         "tissue",
-        "sarcoma",
-        "agent orange"
+        "sarcoma"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.73",
@@ -6322,7 +6316,8 @@
           "A rating of 100 percent shall continue beyond the cessation of any surgery, radiation treatment, antineoplastic chemotherapy or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residual impairment of function."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 189,
@@ -7841,8 +7836,7 @@
         "hard of hearing",
         "decreased hearing",
         "6100",
-        "6262",
-        "trouble hearing"
+        "6262"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.85",
       "ratingSchedule": "38 CFR § 4.85",
@@ -7876,7 +7870,8 @@
           "When the puretone threshold is 30 decibels or less at 1000 Hertz, and 70 decibels or more at 2000 Hertz, the rating specialist will determine the Roman numeral designation for hearing impairment from either Table VI or Table VIa, whichever results in the higher numeral. That numeral will then be elevated to the next higher Roman numeral. Each ear will be evaluated separately. (38 CFR § 4.86(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["trouble hearing"]
     },
     {
       "id": 256,
@@ -9195,8 +9190,7 @@
         "CFS",
         "ME",
         "myalgic encephalomyelitis",
-        "extreme fatigue",
-        "gulf war illness"
+        "extreme fatigue"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.88b",
       "ratingSchedule": "38 CFR § 4.88b",
@@ -9231,7 +9225,8 @@
           "For VA purposes, the diagnosis of chronic fatigue syndrome requires: (1) new onset of debilitating fatigue severe enough to reduce daily activity to less than 50 percent of the usual level for at least six months; and (2) the exclusion, by history, physical examination, and laboratory tests, of all other clinical conditions that may produce similar symptoms; and (3) six or more of the following: (i) acute onset of the condition, (ii) low grade fever, (iii) nonexudative pharyngitis, (iv) palpable or tender cervical or axillary lymph nodes, (v) generalized muscle aches or weakness, (vi) fatigue lasting 24 hours or longer after exercise, (vii) headaches (of a type, severity, or pattern that is different from headaches in the pre-morbid state), (viii) migratory joint pains, (ix) neuropsychologic symptoms, (x) sleep disturbance. (38 CFR § 4.88a)"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["gulf war illness"]
     },
     {
       "id": 303,
@@ -9301,9 +9296,7 @@
         "chronic sinusitis",
         "sinus infection",
         "sinusitis",
-        "rhinosinusitis",
-        "sinus problems",
-        "burn pits"
+        "rhinosinusitis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9335,7 +9328,8 @@
           "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["sinus problems", "burn pits", "sinus trouble"]
     },
     {
       "id": 306,
@@ -9348,8 +9342,7 @@
         "chronic",
         "respiratory breathing",
         "ethmoid",
-        "sinusitis, ethmoid, chronic",
-        "burn pits"
+        "sinusitis, ethmoid, chronic"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9368,7 +9361,8 @@
           "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "sinus problems", "sinus trouble"]
     },
     {
       "id": 307,
@@ -9381,8 +9375,7 @@
         "chronic",
         "respiratory breathing",
         "sinusitis, frontal, chronic",
-        "frontal",
-        "burn pits"
+        "frontal"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9401,7 +9394,8 @@
           "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "sinus problems", "sinus trouble"]
     },
     {
       "id": 308,
@@ -9418,8 +9412,7 @@
         "chronic",
         "respiratory breathing",
         "6513",
-        "maxillary",
-        "burn pits"
+        "maxillary"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9438,7 +9431,8 @@
           "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "sinus problems", "sinus trouble"]
     },
     {
       "id": 309,
@@ -9451,8 +9445,7 @@
         "sinusitis, sphenoid, chronic",
         "chronic",
         "respiratory breathing",
-        "sphenoid",
-        "burn pits"
+        "sphenoid"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9471,7 +9464,8 @@
           "An incapacitating episode of sinusitis means one that requires bed rest and treatment by a physician."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "sinus problems", "sinus trouble"]
     },
     {
       "id": 310,
@@ -9655,8 +9649,7 @@
         "rhinitis",
         "chronic rhinitis",
         "nasal congestion",
-        "6522",
-        "burn pits"
+        "6522"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9681,7 +9674,8 @@
           "30": "With polyps"
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 317,
@@ -9743,8 +9737,7 @@
         "bronchitis",
         "6600",
         "chronic",
-        "respiratory breathing",
-        "burn pits"
+        "respiratory breathing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9769,7 +9762,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 320,
@@ -9807,8 +9801,7 @@
         "bronchial asthma",
         "reactive airway disease",
         "wheezing",
-        "breathing difficulty",
-        "burn pits"
+        "breathing difficulty"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97#p-4.97(Asthma)",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9844,7 +9837,8 @@
           "Rating coexisting respiratory conditions. Ratings under diagnostic codes 6600 through 6817 and 6822 through 6847 will not be combined with each other. Where there is lung or pleural involvement, ratings under diagnostic codes 6819 and 6820 will not be combined with each other or with diagnostic codes 6600 through 6817 or 6822 through 6847. A single rating will be assigned under the diagnostic code which reflects the predominant disability with elevation to the next higher evaluation where the severity of the overall disability warrants such elevation. However, in cases protected by the provisions of Pub. L. 90-493, the graduated ratings of 50 and 30 percent for inactive tuberculosis will not be elevated. (38 CFR § 4.96(a))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 322,
@@ -9856,8 +9850,7 @@
         "respiratory breathing",
         "emphysema",
         "emphysema, pulmonary",
-        "pulmonary",
-        "burn pits"
+        "pulmonary"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9882,7 +9875,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 323,
@@ -9893,8 +9887,7 @@
         "COPD",
         "chronic obstructive pulmonary disease",
         "emphysema",
-        "chronic bronchitis",
-        "burn pits"
+        "chronic bronchitis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97#p-4.97(COPD)",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9939,7 +9932,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 324,
@@ -10402,17 +10396,21 @@
         "NMR",
         "neoplasms, malignant, respiratory"
       ],
-      "exactAliases": ["lung cancer", "laryngeal cancer", "throat cancer"],
+      "exactAliases": [
+        "lung cancer",
+        "laryngeal cancer",
+        "throat cancer",
+        "burn pits",
+        "agent orange",
+        "radiation exposure"
+      ],
       "searchTerms": [
         "malignant",
         "neoplasms",
         "respiratory",
         "respiratory breathing",
         "6819",
-        "neoplasms, malignant, respiratory",
-        "burn pits",
-        "agent orange",
-        "radiation exposure"
+        "neoplasms, malignant, respiratory"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10544,8 +10542,7 @@
         "interstitial",
         "respiratory breathing",
         "diffuse",
-        "fibrosis",
-        "burn pits"
+        "fibrosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10571,7 +10568,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 342,
@@ -10584,8 +10582,7 @@
         "interstitial",
         "respiratory breathing",
         "6826",
-        "desquamative",
-        "burn pits"
+        "desquamative"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10611,7 +10608,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 343,
@@ -10624,8 +10622,7 @@
         "alveolar",
         "respiratory breathing",
         "proteinosis",
-        "pulmonary",
-        "burn pits"
+        "pulmonary"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10651,7 +10648,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 344,
@@ -10668,8 +10666,7 @@
         "eosinophilic granuloma of lung",
         "eosinophilic",
         "6828",
-        "respiratory breathing",
-        "burn pits"
+        "respiratory breathing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10695,7 +10692,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 345,
@@ -10712,8 +10710,7 @@
         "drug-induced pneumonitis and fibrosis",
         "respiratory breathing",
         "6829",
-        "fibrosis",
-        "burn pits"
+        "fibrosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10739,7 +10736,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 346,
@@ -10756,8 +10754,7 @@
         "6830",
         "respiratory breathing",
         "radiation-induced",
-        "fibrosis",
-        "burn pits"
+        "fibrosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10783,7 +10780,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 347,
@@ -10795,8 +10793,7 @@
         "6831",
         "hypersensitivity",
         "respiratory breathing",
-        "hypersensitivity pneumonitis",
-        "burn pits"
+        "hypersensitivity pneumonitis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10822,19 +10819,15 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 348,
       "diagnosticCode": "6832",
       "conditionName": "Pneumoconiosis",
       "aliases": ["pneumoconiosis"],
-      "searchTerms": [
-        "respiratory breathing",
-        "6832",
-        "pneumoconiosis",
-        "burn pits"
-      ],
+      "searchTerms": ["respiratory breathing", "6832", "pneumoconiosis"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -10859,19 +10852,15 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 349,
       "diagnosticCode": "6833",
       "conditionName": "Asbestosis",
       "aliases": ["asbestosis"],
-      "searchTerms": [
-        "asbestosis",
-        "respiratory breathing",
-        "6833",
-        "burn pits"
-      ],
+      "searchTerms": ["asbestosis", "respiratory breathing", "6833"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -10896,7 +10885,8 @@
           "If the FEV-1 and the FVC are both greater than 100 percent, do not assign a compensable evaluation based on a decreased FEV-1/FVC ratio. (38 CFR § 4.96(d))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 350,
@@ -11329,12 +11319,7 @@
       "diagnosticCode": "6846",
       "conditionName": "Sarcoidosis",
       "aliases": ["sarcoidosis"],
-      "searchTerms": [
-        "sarcoidosis",
-        "respiratory breathing",
-        "6846",
-        "burn pits"
-      ],
+      "searchTerms": ["sarcoidosis", "respiratory breathing", "6846"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -11352,7 +11337,8 @@
           "Rating coexisting respiratory conditions. Ratings under diagnostic codes 6600 through 6817 and 6822 through 6847 will not be combined with each other. Where there is lung or pleural involvement, ratings under diagnostic codes 6819 and 6820 will not be combined with each other or with diagnostic codes 6600 through 6817 or 6822 through 6847. A single rating will be assigned under the diagnostic code which reflects the predominant disability with elevation to the next higher evaluation where the severity of the overall disability warrants such elevation. However, in cases protected by the provisions of Pub. L. 90-493, the graduated ratings of 50 and 30 percent for inactive tuberculosis will not be elevated. (38 CFR § 4.96(a))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 363,
@@ -11450,7 +11436,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 365,
@@ -11481,7 +11468,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 366,
@@ -11512,7 +11500,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 367,
@@ -11548,7 +11537,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 368,
@@ -11595,7 +11585,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 369,
@@ -11618,8 +11609,7 @@
         "atherosclerotic",
         "heart failure",
         "congestive heart failure",
-        "CHF",
-        "agent orange"
+        "CHF"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11661,7 +11651,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange", "heart problems", "heart trouble"]
     },
     {
       "id": 370,
@@ -11673,8 +11664,7 @@
         "cardiovascular heart",
         "myocardial",
         "myocardial infarction",
-        "infarction",
-        "agent orange"
+        "infarction"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11699,7 +11689,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange", "heart problems", "heart trouble"]
     },
     {
       "id": 371,
@@ -11739,7 +11730,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 372,
@@ -11765,7 +11757,8 @@
           "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 373,
@@ -11812,7 +11805,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 374,
@@ -11863,7 +11857,8 @@
           "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 375,
@@ -11894,7 +11889,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 376,
@@ -11922,7 +11918,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 377,
@@ -11961,7 +11958,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 378,
@@ -11974,8 +11972,7 @@
         "7017",
         "surgery",
         "bypass",
-        "cardiovascular heart",
-        "agent orange"
+        "cardiovascular heart"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -12000,7 +11997,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange", "heart problems", "heart trouble"]
     },
     {
       "id": 379,
@@ -12031,7 +12029,8 @@
           "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 380,
@@ -12068,7 +12067,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 381,
@@ -12124,7 +12124,8 @@
           "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["heart problems", "heart trouble"]
     },
     {
       "id": 382,
@@ -12143,8 +12144,7 @@
         "HTN",
         "hypertensive",
         "blood pressure",
-        "7101",
-        "agent orange"
+        "7101"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -12182,7 +12182,8 @@
           "Hypertension is presumed to be caused by herbicide (Agent Orange) exposure under the PACT Act of 2022 (38 U.S.C. 1116)."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 383,
@@ -12595,8 +12596,7 @@
         "7123",
         "cardiovascular heart",
         "origin",
-        "soft tissue sarcoma, vascular origin",
-        "agent orange"
+        "soft tissue sarcoma, vascular origin"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -12611,7 +12611,8 @@
           "A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 396,
@@ -13396,8 +13397,7 @@
         "irritable bowel syndrome",
         "IBS",
         "spastic colon",
-        "bowel problems",
-        "gulf war illness"
+        "bowel problems"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.114",
       "ratingSchedule": "38 CFR § 4.114",
@@ -13427,7 +13427,8 @@
           "Do not combine ratings under diagnostic codes 7301 through 7329 inclusive, 7331, 7342, 7345 through 7350 inclusive, 7352, and 7355 through 7357 inclusive, with each other. Instead, when more than one rating is warranted under those diagnostic codes, assign a single evaluation under the diagnostic code that reflects the predominant disability picture, and elevate it to the next higher evaluation if warranted by the severity of the overall disability."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["gulf war illness"]
     },
     {
       "id": 419,
@@ -14000,7 +14001,10 @@
         "small intestine cancer",
         "salivary gland cancer",
         "intestine cancer",
-        "intestinal cancer"
+        "intestinal cancer",
+        "burn pits",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "searchTerms": [
         "7343",
@@ -14008,10 +14012,7 @@
         "digestive",
         "neoplasms",
         "neoplasms, malignant, digestive",
-        "digestive gastrointestinal",
-        "burn pits",
-        "radiation exposure",
-        "camp lejeune"
+        "digestive gastrointestinal"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.114",
@@ -15214,11 +15215,7 @@
         "kidney cancer",
         "testicular cancer",
         "genitourinary cancer",
-        "7528",
-        "burn pits",
-        "agent orange",
-        "radiation exposure",
-        "camp lejeune"
+        "7528"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.115b#p-4.115b(7528)",
       "ratingSchedule": "38 CFR § 4.115b",
@@ -15259,7 +15256,13 @@
           "Prostate cancer is on VA's list of diseases presumed to be caused by herbicide (Agent Orange) exposure in 38 CFR 3.309(e)."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": [
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
+      ]
     },
     {
       "id": 471,
@@ -16587,9 +16590,7 @@
         "vaginal cancer",
         "vulvar cancer",
         "endometrial cancer",
-        "fallopian tube cancer",
-        "burn pits",
-        "radiation exposure"
+        "fallopian tube cancer"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.116",
       "ratingSchedule": "38 CFR § 4.116",
@@ -16619,7 +16620,8 @@
           "A rating of 100 percent shall continue beyond the cessation of any surgical, radiation, antineoplastic chemotherapy or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Rate chronic residuals to include scars, lymphedema, disfigurement, and/or other impairment of function under the appropriate diagnostic code(s) within the appropriate body system"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "radiation exposure"]
     },
     {
       "id": 503,
@@ -16721,9 +16723,7 @@
         "invasive breast cancer",
         "ductal carcinoma",
         "lobular carcinoma",
-        "breast neoplasm",
-        "burn pits",
-        "radiation exposure"
+        "breast neoplasm"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.116",
       "ratingSchedule": "38 CFR § 4.116",
@@ -16754,7 +16754,8 @@
           "A rating of 100 percent shall continue beyond the cessation of any surgical, radiation, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. Rate chronic residuals according to impairment of function due to scars, lymphedema, or disfigurement (e.g., limitation of arm, shoulder, and wrist motion, or loss of grip strength, or loss of sensation, or residuals from harvesting of muscles for reconstructive purposes), and/or under diagnostic code 7626"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "radiation exposure"]
     },
     {
       "id": 506,
@@ -16882,15 +16883,7 @@
       "diagnosticCode": "7703",
       "conditionName": "Leukemia",
       "aliases": ["leukemia"],
-      "searchTerms": [
-        "leukemia",
-        "7703",
-        "hematologic blood",
-        "burn pits",
-        "agent orange",
-        "radiation exposure",
-        "camp lejeune"
-      ],
+      "searchTerms": ["leukemia", "7703", "hematologic blood"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -16908,7 +16901,13 @@
           "Evaluate residuals of leukemia or leukemia therapy under the appropriate diagnostic code(s)."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": [
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
+      ]
     },
     {
       "id": 511,
@@ -17028,9 +17027,7 @@
         "7709",
         "hodgkin's",
         "hodgkin's lymphoma",
-        "hematologic blood",
-        "burn pits",
-        "agent orange"
+        "hematologic blood"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17045,7 +17042,8 @@
           "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals under the appropriate diagnostic code(s)"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "agent orange"]
     },
     {
       "id": 516,
@@ -17079,11 +17077,7 @@
         "7712",
         "myeloma",
         "multiple myeloma",
-        "hematologic blood",
-        "burn pits",
-        "agent orange",
-        "radiation exposure",
-        "camp lejeune"
+        "hematologic blood"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17100,7 +17094,13 @@
           "The 100 percent evaluation shall continue for five years after the diagnosis of symptomatic multiple myeloma, at which time the appropriate disability evaluation shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) and § 3.344 (a) and (b) of this chapter"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": [
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
+      ]
     },
     {
       "id": 518,
@@ -17143,11 +17143,7 @@
         "7715",
         "non-hodgkin's",
         "non-hodgkin's lymphoma",
-        "hematologic blood",
-        "burn pits",
-        "agent orange",
-        "radiation exposure",
-        "camp lejeune"
+        "hematologic blood"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17162,7 +17158,13 @@
           "A 100 percent evaluation shall continue beyond the cessation of any surgical therapy, radiation therapy, antineoplastic chemotherapy, or other therapeutic procedures. Two years after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, rate on residuals under the appropriate diagnostic code(s)"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": [
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
+      ]
     },
     {
       "id": 520,
@@ -17174,8 +17176,7 @@
         "anemia",
         "aplastic",
         "hematologic blood",
-        "7716",
-        "camp lejeune"
+        "7716"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17193,7 +17194,8 @@
           "The term “newer platelet stimulating factors” includes medication, factors, or other agents approved by the United States Food and Drug Administration"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["camp lejeune"]
     },
     {
       "id": 521,
@@ -17209,8 +17211,7 @@
         "primary",
         "amyloidosis",
         "hematologic blood",
-        "7717",
-        "agent orange"
+        "7717"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17222,7 +17223,8 @@
           "100": "AL amyloidosis (primary amyloidosis)"
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 522,
@@ -17240,8 +17242,7 @@
         "essential",
         "7718",
         "hematologic blood",
-        "myelofibrosis",
-        "burn pits"
+        "myelofibrosis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17260,7 +17261,8 @@
           "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants) or interferon treatment. Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 523,
@@ -17277,10 +17279,7 @@
         "chronic",
         "chronic myelogenous leukemia",
         "hematologic blood",
-        "myelogenous",
-        "burn pits",
-        "radiation exposure",
-        "camp lejeune"
+        "myelogenous"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17298,7 +17297,8 @@
           "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant; or during the period of treatment with chemotherapy (including myelosuppressants). Six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105 of this chapter"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "radiation exposure", "camp lejeune"]
     },
     {
       "id": 524,
@@ -17462,9 +17462,7 @@
         "myelodysplastic",
         "syndromes",
         "myelodysplastic syndromes",
-        "hematologic blood",
-        "burn pits",
-        "camp lejeune"
+        "hematologic blood"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17482,7 +17480,8 @@
           "A 100 percent evaluation shall be assigned as of the date of hospital admission for peripheral blood or bone marrow stem cell transplant, or during the period of treatment with chemotherapy, and shall continue with a mandatory VA examination six months following hospital discharge or, in the case of chemotherapy treatment, six months after completion of treatment. Any reduction in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no recurrence, residuals will be rated under the appropriate diagnostic codes"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "camp lejeune"]
     },
     {
       "id": 530,
@@ -17882,8 +17881,7 @@
         "bullous",
         "skin dermatologic",
         "bullous disorders",
-        "disorders",
-        "agent orange"
+        "disorders"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
@@ -17905,7 +17903,8 @@
           "Two or more skin conditions may be combined in accordance with § 4.25 only if separate areas of skin are involved. If two or more skin conditions involve the same area of skin, then only the highest evaluation shall be used."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 542,
@@ -18324,7 +18323,7 @@
       "diagnosticCode": "7829",
       "conditionName": "Chloracne",
       "aliases": ["chloracne"],
-      "searchTerms": ["skin dermatologic", "7829", "chloracne", "agent orange"],
+      "searchTerms": ["skin dermatologic", "7829", "chloracne"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -18342,7 +18341,8 @@
           "Two or more skin conditions may be combined in accordance with § 4.25 only if separate areas of skin are involved. If two or more skin conditions involve the same area of skin, then only the highest evaluation shall be used."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 556,
@@ -18433,8 +18433,7 @@
         "malignant",
         "skin dermatologic",
         "7833",
-        "malignant melanoma",
-        "burn pits"
+        "malignant melanoma"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
@@ -18448,7 +18447,8 @@
           "Two or more skin conditions may be combined in accordance with § 4.25 only if separate areas of skin are involved. If two or more skin conditions involve the same area of skin, then only the highest evaluation shall be used."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits"]
     },
     {
       "id": 560,
@@ -18594,8 +18594,7 @@
         "thyroid deficiency",
         "7903",
         "hashimoto",
-        "thyroid",
-        "agent orange"
+        "thyroid"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.119#p-4.119(7903)",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18656,7 +18655,8 @@
         ]
       },
       "lastVerifiedDate": "2026-12-19",
-      "ecfrLastAmended": "2017-11-02"
+      "ecfrLastAmended": "2017-11-02",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 564,
@@ -18881,8 +18881,7 @@
         "type 1 diabetes",
         "type 2 diabetes",
         "blood sugar",
-        "hyperglycemia",
-        "agent orange"
+        "hyperglycemia"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18919,7 +18918,8 @@
           "When diabetes mellitus has been conclusively diagnosed, do not request a glucose tolerance test solely for rating purposes."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 573,
@@ -18944,9 +18944,7 @@
         "neoplasm",
         "thyroid cancer",
         "thyroid malignancy",
-        "pituitary cancer",
-        "burn pits",
-        "radiation exposure"
+        "pituitary cancer"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18961,7 +18959,8 @@
           "A rating of 100 percent shall continue beyond the cessation of any surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. Six months after discontinuance of such treatment, the appropriate disability rating shall be determined by mandatory VA examination. Any change in evaluation based upon that or any subsequent examination shall be subject to the provisions of § 3.105(e) of this chapter. If there has been no local recurrence or metastasis, rate on residuals."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "radiation exposure"]
     },
     {
       "id": 574,
@@ -19119,9 +19118,7 @@
         "brain tumor",
         "malignant",
         "8002",
-        "neurological nerve brain",
-        "burn pits",
-        "radiation exposure"
+        "neurological nerve brain"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19139,7 +19136,8 @@
           "With the exceptions noted, disability from the following diseases and their residuals may be rated from 10 percent to 100 percent in proportion to the impairment of motor, sensory, or mental function. Consider especially psychotic manifestations, complete or partial loss of use of one or more extremities, speech disturbances, impairment of vision, disturbances of gait, tremors, visceral manifestations, etc., referring to the appropriate bodily system of the schedule. With partial loss of use of one or more extremities from neurological lesions, rate by comparison with the mild, moderate, severe, or complete paralysis of peripheral nerves"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["burn pits", "radiation exposure"]
     },
     {
       "id": 581,
@@ -19185,9 +19183,7 @@
         "agitans",
         "neurological nerve brain",
         "paralysis agitans",
-        "paralysis",
-        "agent orange",
-        "camp lejeune"
+        "paralysis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19203,7 +19199,8 @@
           "With the exceptions noted, disability from the following diseases and their residuals may be rated from 10 percent to 100 percent in proportion to the impairment of motor, sensory, or mental function. Consider especially psychotic manifestations, complete or partial loss of use of one or more extremities, speech disturbances, impairment of vision, disturbances of gait, tremors, visceral manifestations, etc., referring to the appropriate bodily system of the schedule. With partial loss of use of one or more extremities from neurological lesions, rate by comparison with the mild, moderate, severe, or complete paralysis of peripheral nerves"
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange", "camp lejeune"]
     },
     {
       "id": 583,
@@ -19772,7 +19769,7 @@
         "concussion",
         "head injury",
         "blast injury",
-        "memory loss"
+        "memory"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a#p-4.124a(ResidualsTBI)",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19816,7 +19813,8 @@
           "A veteran whose residuals of TBI are rated under a version of § 4.124a, diagnostic code 8045, in effect before October 23, 2008 may request review under diagnostic code 8045, irrespective of whether his or her disability has worsened since the last review. VA will review that veteran's disability rating to determine whether the veteran may be entitled to a higher disability rating under diagnostic code 8045. A request for review pursuant to this note will be treated as a claim for an increased rating for purposes of determining the effective date of an increased rating awarded as a result of such review; however, in no case will the award be effective before October 23, 2008. For the purposes of determining the effective date of an increased rating awarded as a result of such review, VA will apply 38 CFR 3.114, if applicable."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["memory loss"]
     },
     {
       "id": 603,
@@ -21513,8 +21511,7 @@
         "neurogenic",
         "neurological nerve brain",
         "soft-tissue",
-        "origin",
-        "agent orange"
+        "origin"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -21529,7 +21526,8 @@
           "The 100 percent rating will be continued for 6 months following the cessation of surgical, X-ray, antineoplastic chemotherapy or other therapeutic procedure. At this point, if there has been no local recurrence or metastases, the rating will be made on residuals."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["agent orange"]
     },
     {
       "id": 651,
@@ -23439,7 +23437,7 @@
         "neurocognitive",
         "major or mild neurocognitive disorder due to tbi",
         "9304",
-        "memory loss"
+        "memory"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.130",
@@ -23457,7 +23455,8 @@
           "100": "Total occupational and social impairment, due to such symptoms as: gross impairment in thought processes or communication; persistent delusions or hallucinations; grossly inappropriate behavior; persistent danger of hurting self or others; intermittent inability to perform activities of daily living (including maintenance of minimal personal hygiene); disorientation to time or place; memory loss for names of close relatives, own occupation, or own name."
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["memory loss"]
     },
     {
       "id": 705,
@@ -23545,7 +23544,7 @@
         "alzheimer's",
         "major or mild neurocognitive disorder due to alzheimer's",
         "9312",
-        "memory loss"
+        "memory"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.130",
@@ -23563,7 +23562,8 @@
           "100": "Total occupational and social impairment, due to such symptoms as: gross impairment in thought processes or communication; persistent delusions or hallucinations; grossly inappropriate behavior; persistent danger of hurting self or others; intermittent inability to perform activities of daily living (including maintenance of minimal personal hygiene); disorientation to time or place; memory loss for names of close relatives, own occupation, or own name."
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["memory loss"]
     },
     {
       "id": 708,
@@ -23773,8 +23773,7 @@
         "posttraumatic stress disorder",
         "combat PTSD",
         "trauma",
-        "nightmares",
-        "PTSD nightmares"
+        "nightmares"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.130#p-4.130(PTSD)",
       "ratingSchedule": "38 CFR § 4.130",
@@ -23810,7 +23809,8 @@
           "100": "Total occupational and social impairment, due to such symptoms as: gross impairment in thought processes or communication; persistent delusions or hallucinations; grossly inappropriate behavior; persistent danger of hurting self or others; intermittent inability to perform activities of daily living (including maintenance of minimal personal hygiene); disorientation to time or place; memory loss for names of close relatives, own occupation, or own name."
         }
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["PTSD nightmares"]
     },
     {
       "id": 714,
@@ -24920,9 +24920,7 @@
         "hip pain",
         "hip arthritis",
         "hip injury",
-        "hip replacement",
-        "bad hip",
-        "bad hips"
+        "hip replacement"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -24936,7 +24934,8 @@
         "type": "rated-as",
         "ratedUnder": "This entry covers hip conditions as a group, which have no percentages of their own. Rate under the specific diagnostic code for the impairment: ankylosis of the hip (5250), limitation of extension of the thigh (5251), limitation of flexion of the thigh (5252), impairment of the thigh, which covers abduction, adduction and rotation (5253), hip flail joint (5254), or impairment of the femur (5255). Hip replacement is rated under 5054. See 38 CFR § 4.71a."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-07-15",
+      "exactAliases": ["bad hip", "bad hips"]
     },
     {
       "id": 747,
@@ -24956,8 +24955,6 @@
         "MCL",
         "meniscus",
         "knee arthritis",
-        "bad knees",
-        "bad knee",
         "knees"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
@@ -24973,7 +24970,8 @@
         "type": "rated-as",
         "ratedUnder": "This entry covers knee conditions as a group, which have no percentages of their own. Rate under the specific diagnostic code for the impairment: ankylosis of the knee (5256), recurrent subluxation or instability and patellar instability (5257), dislocated semilunar cartilage (5258), removal of semilunar cartilage (5259), limitation of flexion of the leg (5260), limitation of extension of the leg (5261), impairment of the tibia and fibula (5262), or genu recurvatum (5263). Knee replacement is rated under 5055. See 38 CFR § 4.71a."
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-07-15",
+      "exactAliases": ["bad knees", "bad knee"]
     },
     {
       "id": 748,
@@ -25070,9 +25068,7 @@
       "degenerative joint",
       "5002",
       "5003",
-      "5010",
-      "joint pain",
-      "achy joints"
+      "5010"
     ],
     "diabetes": [
       "blood sugar",
@@ -25166,9 +25162,7 @@
       "myocardial",
       "valve",
       "7005",
-      "7000-7020",
-      "heart problems",
-      "heart trouble"
+      "7000-7020"
     ],
     "knee": [
       "knee pain",
@@ -25179,9 +25173,7 @@
       "5259",
       "5260",
       "5261",
-      "5256-5263",
-      "bad knees",
-      "bad knee"
+      "5256-5263"
     ],
     "shoulder": [
       "shoulder pain",
@@ -25191,14 +25183,7 @@
       "5202",
       "5200-5203"
     ],
-    "hip": [
-      "hip pain",
-      "hip injury",
-      "hip replacement",
-      "5250-5255",
-      "5253",
-      "bad hip"
-    ],
+    "hip": ["hip pain", "hip injury", "hip replacement", "5250-5255", "5253"],
     "ankle": ["ankle pain", "ankle injury", "ankle sprain", "5270-5274"],
     "foot": [
       "foot pain",
@@ -25414,13 +25399,7 @@
     "hematologic": ["blood", "anemia", "bleeding", "clotting", "7702-7725"],
     "anemia": ["low blood count", "low hemoglobin", "7720-7723"],
     "allergic rhinitis": ["hay fever", "allergies", "nasal allergies", "6522"],
-    "sinusitis": [
-      "sinus infection",
-      "chronic sinusitis",
-      "6510",
-      "sinus problems",
-      "sinus trouble"
-    ],
+    "sinusitis": ["sinus infection", "chronic sinusitis", "6510"],
     "rhinitis": [
       "nasal inflammation",
       "stuffy nose",
