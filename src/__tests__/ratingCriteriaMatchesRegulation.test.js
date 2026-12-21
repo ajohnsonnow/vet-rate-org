@@ -174,6 +174,110 @@ describe("visual acuity: the one-eye rules of § 4.75", () => {
   });
 });
 
+describe("eye: visual fields and muscle function, §§ 4.77 and 4.78", () => {
+  // 6080 and 6081 are the visual field table of § 4.79; 6090 is its muscle
+  // function table. § 4.78(b)(1) names diagnostic codes 6065 through 6066 and
+  // 6090 itself.
+  sharedRulesOn([
+    {
+      section: "4.77",
+      start: "(a) Examination of visual fields",
+      cite: "38 CFR § 4.77(a)",
+      codes: ["6080", "6081"],
+    },
+    {
+      // Only concentric contraction is measured as a remaining field in degrees.
+      section: "4.77",
+      start: "(b) Evaluation of visual fields",
+      cite: "38 CFR § 4.77(b)",
+      codes: ["6080"],
+    },
+    {
+      section: "4.77",
+      start: "(c) Combination of visual field defect",
+      cite: "38 CFR § 4.77(c)",
+      codes: ["6080", "6081"],
+    },
+    {
+      section: "4.78",
+      start: "(a) Examination of muscle function",
+      cite: "38 CFR § 4.78(a)",
+      codes: ["6090"],
+    },
+    {
+      section: "4.78",
+      start: "(1) An evaluation for diplopia will be assigned",
+      cite: "38 CFR § 4.78(b)(1)",
+      codes: ["6065", "6066", "6090"],
+    },
+    {
+      section: "4.78",
+      start: "(2) When diplopia extends beyond",
+      cite: "38 CFR § 4.78(b)(2)",
+      codes: ["6090"],
+    },
+    {
+      section: "4.78",
+      start: "(3) When diplopia exists in two separate areas",
+      cite: "38 CFR § 4.78(b)(3)",
+      codes: ["6090"],
+    },
+  ]);
+});
+
+describe("hearing: exceptional patterns, § 4.86", () => {
+  sharedRulesOn([
+    {
+      section: "4.86",
+      start: "(a) When the puretone threshold at each of the four",
+      cite: "38 CFR § 4.86(a)",
+      codes: ["6100"],
+    },
+    {
+      section: "4.86",
+      start: "(b) When the puretone threshold is 30 decibels or less",
+      cite: "38 CFR § 4.86(b)",
+      codes: ["6100"],
+    },
+  ]);
+});
+
+describe("heart: applying the general rating formula, § 4.100", () => {
+  // The codes whose own text sends the rating to the General Rating Formula
+  // for Diseases of the Heart: by the formula itself, by "Thereafter, use the
+  // General Rating Formula", or for residuals (7011) and benign block (7015).
+  const usingTheFormula = [
+    ...["7000", "7001", "7002", "7003", "7004", "7005", "7006", "7007"],
+    ...["7009", "7011", "7015", "7016", "7017", "7019", "7020"],
+  ];
+
+  sharedRulesOn([
+    {
+      section: "4.100",
+      start: "(a) Whether or not cardiac hypertrophy or dilatation",
+      cite: "38 CFR § 4.100(a)",
+      codes: usingTheFormula,
+    },
+    {
+      section: "4.100",
+      start: "(b) Even if the requirement for a 10% ",
+      through: "(2) When a 100% evaluation can be assigned",
+      cite: "38 CFR § 4.100(b)",
+      codes: usingTheFormula,
+    },
+  ]);
+
+  it("those codes name the formula and no other heart code does", () => {
+    const naming = entries
+      .filter((e) => /^7(0\d\d)$/.test(e.diagnosticCode))
+      .filter((e) =>
+        /General Rating Formula/.test(JSON.stringify(e.ratingCriteria)),
+      )
+      .map((e) => e.diagnosticCode);
+    expect(naming).toEqual(usingTheFormula);
+  });
+});
+
 describe("peripheral nerves: the combined nerve injuries note", () => {
   const arm = [8510, 8610, 8710].flatMap((first) =>
     Array.from({ length: 10 }, (_, i) => String(first + i)),

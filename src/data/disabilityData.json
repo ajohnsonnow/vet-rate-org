@@ -7645,7 +7645,8 @@
           "Review for entitlement to special monthly compensation under § 3.350 of this chapter.",
           "Evaluate central visual acuity on the basis of corrected distance vision with central fixation, even if a central scotoma is present. However, when the lens required to correct distance vision in the poorer eye differs by more than three diopters from the lens required to correct distance vision in the better eye (and the difference is not due to congenital or developmental refractive error), and either the poorer eye or both eyes are service connected, evaluate the visual acuity of the poorer eye using either its uncorrected or corrected visual acuity, whichever results in better combined visual acuity. (38 CFR § 4.76(b)(1))",
           "Service-connected visual impairment of only one eye. Subject to the provisions of 38 CFR 3.383(a), if visual impairment of only one eye is service-connected, the visual acuity of the other eye will be considered to be 20/40 for purposes of evaluating the service-connected visual impairment. (38 CFR § 4.75(c))",
-          "Maximum evaluation for visual impairment of one eye. The evaluation for visual impairment of one eye must not exceed 30 percent unless there is anatomical loss of the eye. Combine the evaluation for visual impairment of one eye with evaluations for other disabilities of the same eye that are not based on visual impairment (e.g., disfigurement under diagnostic code 7800). (38 CFR § 4.75(d))"
+          "Maximum evaluation for visual impairment of one eye. The evaluation for visual impairment of one eye must not exceed 30 percent unless there is anatomical loss of the eye. Combine the evaluation for visual impairment of one eye with evaluations for other disabilities of the same eye that are not based on visual impairment (e.g., disfigurement under diagnostic code 7800). (38 CFR § 4.75(d))",
+          "An evaluation for diplopia will be assigned to only one eye. When a claimant has both diplopia and decreased visual acuity or visual field defect, assign a level of corrected visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected) that is: one step poorer than it would otherwise warrant if the evaluation for diplopia under diagnostic code 6090 is 20/70 or 20/100; two steps poorer if the evaluation under diagnostic code 6090 is 20/200 or 15/200; or three steps poorer if the evaluation under diagnostic code 6090 is 5/200. This adjusted level of corrected visual acuity, however, must not exceed a level of 5/200. Use the adjusted visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected), and the corrected visual acuity for the better eye (or visual acuity of 20/40 for the other eye, if only one eye is service-connected) to determine the percentage evaluation for visual impairment under diagnostic codes 6065 through 6066. (38 CFR § 4.78(b)(1))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -7702,7 +7703,8 @@
         "notes": [
           "Evaluate central visual acuity on the basis of corrected distance vision with central fixation, even if a central scotoma is present. However, when the lens required to correct distance vision in the poorer eye differs by more than three diopters from the lens required to correct distance vision in the better eye (and the difference is not due to congenital or developmental refractive error), and either the poorer eye or both eyes are service connected, evaluate the visual acuity of the poorer eye using either its uncorrected or corrected visual acuity, whichever results in better combined visual acuity. (38 CFR § 4.76(b)(1))",
           "Service-connected visual impairment of only one eye. Subject to the provisions of 38 CFR 3.383(a), if visual impairment of only one eye is service-connected, the visual acuity of the other eye will be considered to be 20/40 for purposes of evaluating the service-connected visual impairment. (38 CFR § 4.75(c))",
-          "Maximum evaluation for visual impairment of one eye. The evaluation for visual impairment of one eye must not exceed 30 percent unless there is anatomical loss of the eye. Combine the evaluation for visual impairment of one eye with evaluations for other disabilities of the same eye that are not based on visual impairment (e.g., disfigurement under diagnostic code 7800). (38 CFR § 4.75(d))"
+          "Maximum evaluation for visual impairment of one eye. The evaluation for visual impairment of one eye must not exceed 30 percent unless there is anatomical loss of the eye. Combine the evaluation for visual impairment of one eye with evaluations for other disabilities of the same eye that are not based on visual impairment (e.g., disfigurement under diagnostic code 7800). (38 CFR § 4.75(d))",
+          "An evaluation for diplopia will be assigned to only one eye. When a claimant has both diplopia and decreased visual acuity or visual field defect, assign a level of corrected visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected) that is: one step poorer than it would otherwise warrant if the evaluation for diplopia under diagnostic code 6090 is 20/70 or 20/100; two steps poorer if the evaluation under diagnostic code 6090 is 20/200 or 15/200; or three steps poorer if the evaluation under diagnostic code 6090 is 5/200. This adjusted level of corrected visual acuity, however, must not exceed a level of 5/200. Use the adjusted visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected), and the corrected visual acuity for the better eye (or visual acuity of 20/40 for the other eye, if only one eye is service-connected) to determine the percentage evaluation for visual impairment under diagnostic codes 6065 through 6066. (38 CFR § 4.78(b)(1))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -7739,7 +7741,10 @@
         },
         "ratedUnder": "Loss of temporal half of visual field: Or evaluate each affected eye as 20/70 (6/21). Loss of nasal half of visual field: Or evaluate each affected eye as 20/50 (6/15). Loss of inferior half of visual field: Or evaluate each affected eye as 20/70 (6/21). Loss of superior half of visual field: Or evaluate each affected eye as 20/50 (6/15). Concentric contraction of visual field: With remaining field of 5 degrees: Or evaluate each affected eye as 5/200 (1.5/60). Concentric contraction of visual field: With remaining field of 6 to 15 degrees: Or evaluate each affected eye as 20/200 (6/60). Concentric contraction of visual field: With remaining field of 16 to 30 degrees: Or evaluate each affected eye as 20/100 (6/30). Concentric contraction of visual field: With remaining field of 31 to 45 degrees: Or evaluate each affected eye as 20/70 (6/21). Concentric contraction of visual field: With remaining field of 46 to 60 degrees: Or evaluate each affected eye as 20/50 (6/15)",
         "notes": [
-          "Review for entitlement to special monthly compensation under § 3.350 of this chapter."
+          "Review for entitlement to special monthly compensation under § 3.350 of this chapter.",
+          "Examination of visual fields. Examiners must use either Goldmann kinetic perimetry or automated perimetry using Humphrey Model 750, Octopus Model 101, or later versions of these perimetric devices with simulated kinetic Goldmann testing capability. For phakic (normal) individuals, as well as for pseudophakic or aphakic individuals who are well adapted to intraocular lens implant or contact lens correction, visual field examinations must be conducted using a standard target size and luminance, which is Goldmann's equivalent III/4e. For aphakic individuals not well adapted to contact lens correction or pseudophakic individuals not well adapted to intraocular lens implant, visual field examinations must be conducted using Goldmann's equivalent IV/4e. The examiner must document the results for at least 16 meridians 22 1/2 degrees apart for each eye and indicate the Goldmann equivalent used. See Table III for the normal extent (in degrees) of the visual fields at the 8 principal meridians (45 degrees apart). When the examiner indicates that additional testing is necessary to evaluate visual fields, the additional testing must be conducted using either a tangent screen or a 30-degree threshold visual field with the Goldmann III stimulus size. The examination report must document the results of either the tangent screen or of the 30-degree threshold visual field with the Goldmann III stimulus size. (38 CFR § 4.77(a))",
+          "Evaluation of visual fields. Determine the average concentric contraction of the visual field of each eye by measuring the remaining visual field (in degrees) at each of eight principal meridians 45 degrees apart, adding them, and dividing the sum by eight. (38 CFR § 4.77(b))",
+          "Combination of visual field defect and decreased visual acuity. To determine the evaluation for visual impairment when both decreased visual acuity and visual field defect are present in one or both eyes and are service connected, separately evaluate the visual acuity and visual field defect (expressed as a level of visual acuity), and combine them under the provisions of § 4.25. (38 CFR § 4.77(c))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -7761,7 +7766,9 @@
         },
         "ratedUnder": "Alternatively, evaluate based on visual impairment due to scotoma, if that would result in a higher evaluation",
         "notes": [
-          "Evaluate central visual acuity on the basis of corrected distance vision with central fixation, even if a central scotoma is present. However, when the lens required to correct distance vision in the poorer eye differs by more than three diopters from the lens required to correct distance vision in the better eye (and the difference is not due to congenital or developmental refractive error), and either the poorer eye or both eyes are service connected, evaluate the visual acuity of the poorer eye using either its uncorrected or corrected visual acuity, whichever results in better combined visual acuity. (38 CFR § 4.76(b)(1))"
+          "Evaluate central visual acuity on the basis of corrected distance vision with central fixation, even if a central scotoma is present. However, when the lens required to correct distance vision in the poorer eye differs by more than three diopters from the lens required to correct distance vision in the better eye (and the difference is not due to congenital or developmental refractive error), and either the poorer eye or both eyes are service connected, evaluate the visual acuity of the poorer eye using either its uncorrected or corrected visual acuity, whichever results in better combined visual acuity. (38 CFR § 4.76(b)(1))",
+          "Examination of visual fields. Examiners must use either Goldmann kinetic perimetry or automated perimetry using Humphrey Model 750, Octopus Model 101, or later versions of these perimetric devices with simulated kinetic Goldmann testing capability. For phakic (normal) individuals, as well as for pseudophakic or aphakic individuals who are well adapted to intraocular lens implant or contact lens correction, visual field examinations must be conducted using a standard target size and luminance, which is Goldmann's equivalent III/4e. For aphakic individuals not well adapted to contact lens correction or pseudophakic individuals not well adapted to intraocular lens implant, visual field examinations must be conducted using Goldmann's equivalent IV/4e. The examiner must document the results for at least 16 meridians 22 1/2 degrees apart for each eye and indicate the Goldmann equivalent used. See Table III for the normal extent (in degrees) of the visual fields at the 8 principal meridians (45 degrees apart). When the examiner indicates that additional testing is necessary to evaluate visual fields, the additional testing must be conducted using either a tangent screen or a 30-degree threshold visual field with the Goldmann III stimulus size. The examination report must document the results of either the tangent screen or of the 30-degree threshold visual field with the Goldmann III stimulus size. (38 CFR § 4.77(a))",
+          "Combination of visual field defect and decreased visual acuity. To determine the evaluation for visual impairment when both decreased visual acuity and visual field defect are present in one or both eyes and are service connected, separately evaluate the visual acuity and visual field defect (expressed as a level of visual acuity), and combine them under the provisions of § 4.25. (38 CFR § 4.77(c))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -7786,7 +7793,11 @@
         "type": "rated-as",
         "ratedUnder": "Degree of diplopia and equivalent visual acuity: (a) Central 20 degrees: 5/200 (1.5/60); (b) 21 degrees to 30 degrees: Down 15/200 (4.5/60), Lateral 20/100 (6/30), Up 20/70 (6/21); (c) 31 degrees to 40 degrees: Down 20/200 (6/60), Lateral 20/70 (6/21), Up 20/40 (6/12)",
         "notes": [
-          "In accordance with 38 CFR 4.31, diplopia that is occasional or that is correctable with spectacles is evaluated at 0 percent."
+          "In accordance with 38 CFR 4.31, diplopia that is occasional or that is correctable with spectacles is evaluated at 0 percent.",
+          "Examination of muscle function. The examiner must use a Goldmann perimeter chart or the Tangent Screen method that identifies the four major quadrants (upward, downward, left, and right lateral) and the central field (20 degrees or less) (see Figure 2). The examiner must document the results of muscle function testing by identifying the quadrant(s) and range(s) of degrees in which diplopia exists. (38 CFR § 4.78(a))",
+          "An evaluation for diplopia will be assigned to only one eye. When a claimant has both diplopia and decreased visual acuity or visual field defect, assign a level of corrected visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected) that is: one step poorer than it would otherwise warrant if the evaluation for diplopia under diagnostic code 6090 is 20/70 or 20/100; two steps poorer if the evaluation under diagnostic code 6090 is 20/200 or 15/200; or three steps poorer if the evaluation under diagnostic code 6090 is 5/200. This adjusted level of corrected visual acuity, however, must not exceed a level of 5/200. Use the adjusted visual acuity for the poorer eye (or the affected eye, if disability of only one eye is service-connected), and the corrected visual acuity for the better eye (or visual acuity of 20/40 for the other eye, if only one eye is service-connected) to determine the percentage evaluation for visual impairment under diagnostic codes 6065 through 6066. (38 CFR § 4.78(b)(1))",
+          "When diplopia extends beyond more than one quadrant or range of degrees, evaluate diplopia based on the quadrant and degree range that provides the highest evaluation. (38 CFR § 4.78(b)(2))",
+          "When diplopia exists in two separate areas of the same eye, increase the equivalent visual acuity under diagnostic code 6090 to the next poorer level of visual acuity, not to exceed 5/200. (38 CFR § 4.78(b)(3))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -7860,7 +7871,9 @@
           "Table VIa, “Numeric Designation of Hearing Impairment Based Only on Puretone Threshold Average,” is used to determine a Roman numeral designation (I through XI) for hearing impairment based only on the puretone threshold average. Table VIa will be used when the examiner certifies that use of the speech discrimination test is not appropriate because of language difficulties, inconsistent speech discrimination scores, etc., or when indicated under the provisions of § 4.86.",
           "“Puretone threshold average,” as used in Tables VI and VIa, is the sum of the puretone thresholds at 1000, 2000, 3000 and 4000 Hertz, divided by four. This average is used in all cases (including those in § 4.86) to determine the Roman numeral designation for hearing impairment from Table VI or VIa.",
           "If impaired hearing is service-connected in only one ear, in order to determine the percentage evaluation from Table VII, the non-service-connected ear will be assigned a Roman Numeral designation for hearing impairment of I, subject to the provisions of § 3.383 of this chapter.",
-          "When evaluating any claim for impaired hearing, refer to § 3.350 of this chapter to determine whether the veteran may be entitled to special monthly compensation due either to deafness, or to deafness in combination with other specified disabilities."
+          "When evaluating any claim for impaired hearing, refer to § 3.350 of this chapter to determine whether the veteran may be entitled to special monthly compensation due either to deafness, or to deafness in combination with other specified disabilities.",
+          "When the puretone threshold at each of the four specified frequencies (1000, 2000, 3000, and 4000 Hertz) is 55 decibels or more, the rating specialist will determine the Roman numeral designation for hearing impairment from either Table VI or Table VIa, whichever results in the higher numeral. Each ear will be evaluated separately. (38 CFR § 4.86(a))",
+          "When the puretone threshold is 30 decibels or less at 1000 Hertz, and 70 decibels or more at 2000 Hertz, the rating specialist will determine the Roman numeral designation for hearing impairment from either Table VI or Table VIa, whichever results in the higher numeral. That numeral will then be elevated to the next higher Roman numeral. Each ear will be evaluated separately. (38 CFR § 4.86(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11432,7 +11445,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11461,7 +11476,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11490,7 +11507,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11524,7 +11543,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11569,7 +11590,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11633,7 +11656,9 @@
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
           "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
-          "Ischemic heart disease, including coronary artery disease, is on VA's list of diseases presumed to be caused by herbicide (Agent Orange) exposure in 38 CFR 3.309(e)."
+          "Ischemic heart disease, including coronary artery disease, is on VA's list of diseases presumed to be caused by herbicide (Agent Orange) exposure in 38 CFR 3.309(e).",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11669,7 +11694,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11707,7 +11734,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11778,7 +11807,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11858,7 +11889,9 @@
         "notes": [
           "When inpatient hospitalization for sustained ventricular arrhythmia or ventricular aneurysmectomy is required, a 100-percent evaluation begins on the date of hospital admission with a mandatory VA examination six months following hospital discharge. Evaluate post-surgical residuals under the General Rating Formula. Apply the provisions of § 3.105(e) of this chapter to any change in evaluation based upon that or any subsequent examination.",
           "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11884,7 +11917,9 @@
         "ratedUnder": "Benign (First-Degree and Second-Degree, Type I): Evaluate under the General Rating Formula. Non-Benign (Second-Degree, Type II and Third-Degree): Evaluate under DC 7018 (implantable cardiac pacemakers).",
         "notes": [
           "For DCs 7009, 7010, 7011, and 7015, a single evaluation will be assigned under the diagnostic code that reflects the predominant disability picture.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11921,7 +11956,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -11958,7 +11995,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -12024,7 +12063,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
@@ -12078,7 +12119,9 @@
           "Evaluate cor pulmonale, which is a form of secondary heart disease, as part of the pulmonary condition that causes it.",
           "One MET (metabolic equivalent) is the energy cost of standing quietly at rest and represents an oxygen uptake of 3.5 milliliters per kilogram of body weight per minute. When the level of METs at which breathlessness, fatigue, angina, dizziness, or syncope develops is required for evaluation, and a laboratory determination of METs by exercise testing cannot be done for medical reasons, a medical examiner may estimate the level of activity (expressed in METs and supported by specific examples, such as slow stair climbing or shoveling snow) that results in those symptoms.",
           "For this general formula, heart failure symptoms include, but are not limited to, breathlessness, fatigue, angina, dizziness, arrhythmia, palpitations, or syncope.",
-          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease."
+          "Evaluate hypertension separately from hypertensive heart disease and other types of heart disease.",
+          "Whether or not cardiac hypertrophy or dilatation (documented by electrocardiogram, echocardiogram, or X-ray) is present and whether or not there is a need for continuous medication must be ascertained in all cases. (38 CFR § 4.100(a))",
+          "Even if the requirement for a 10% (based on the need for continuous medication) or 30% (based on the presence of cardiac hypertrophy or dilatation) evaluation is met, METs testing is required in all cases except: (1) When there is a medical contraindication. (2) When a 100% evaluation can be assigned on another basis. (38 CFR § 4.100(b))"
         ]
       },
       "lastVerifiedDate": "2026-12-19"
