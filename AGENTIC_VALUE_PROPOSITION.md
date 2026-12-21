@@ -30,7 +30,7 @@ This document presents a real-world case study comparing **Agentic Content Devel
 | **Total Files**           | 2,979     | Organized codebase              |
 | **React Components**      | 273       | 45 major tools + 228 supporting |
 | **Utility Modules**       | 354       | Reusable helper functions       |
-| **Disabilities Database** | 725       | Validated against 38 CFR        |
+| **Disabilities Database** | 725       | Criteria compared 2026-12-19    |
 | **Secondary Conditions**  | 410       | Cross-referenced relationships  |
 | **VA Forms Supported**    | 94        | Integrated form library         |
 | **Local AI Models**       | 6         | On-device inference             |
@@ -256,7 +256,7 @@ Payback Period:     20 days
 - **45 production tools** for veterans
 - **7 VA.gov API integrations** (OAuth + API key)
 - **6 local AI models** (3 desktop + 3 mobile, on-device inference)
-- **725 validated conditions** (38 CFR compliant)
+- **725 conditions** (rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
 - **Multi-language support** (English, Spanish, Vietnamese)
 - **Accessibility compliance** (WCAG 2.1)
 - **Mobile-responsive PWA** (offline capable)

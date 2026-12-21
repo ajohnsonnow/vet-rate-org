@@ -28,7 +28,7 @@
       "Worth {{market_value}}. Free to veterans. Powered by caffeine ☕",
       "{{years_dev}} years of development, condensed into {{actual_hours}} hours. That's a lot of coffee ☕",
       "Others charge ${{competitor_price}}+. I charge zero. Coffee donations keep this alive ☕",
-      "{{validation_hours}} hours validating medical data so you can trust what you see ☕",
+      "{{validation_hours}} hours of work on the medical data behind what you see ☕",
       "{{component_count}} components. {{total_files}} files. One mission: Help veterans ☕",
       "Built in {{days_dev}} days with AI, but worth {{total_hours}} traditional hours. Coffee fuels innovation ☕",
       "Pay It Forward: Help Keep It Free for the next veteran in line ☕",
@@ -37,7 +37,7 @@
     ],
     "longForm": {
       "header": "Support Vet-Rate.org",
-      "body": "This project represents {{total_hours}} hours of work ({{years_dev}} years full-time equivalent) that I'm giving away for free. While AI helped me build it in {{actual_hours}} hours, the value remains {{market_value}} worth of veteran-focused tools.\n\nI've spent {{validation_hours}} hours validating {{validation_count}} disabilities and {{research_hours}} hours reading federal regulations. Zero revenue. Zero ads. Zero data collection.\n\nIf this tool saves you from paying ${{competitor_price}}+ to predatory services or helps you secure the rating you deserve, consider buying me a coffee. It's not required - just appreciated.\n\nPay It Forward: Help Keep It Free for the next veteran who needs it.",
+      "body": "This project represents {{total_hours}} hours of work ({{years_dev}} years full-time equivalent) that I'm giving away for free. While AI helped me build it in {{actual_hours}} hours, the value remains {{market_value}} worth of veteran-focused tools.\n\nI've spent {{validation_hours}} hours on the data for {{validation_count}} disabilities and {{research_hours}} hours reading federal regulations. Zero revenue. Zero ads. Zero data collection.\n\nIf this tool saves you from paying ${{competitor_price}}+ to predatory services or helps you secure the rating you deserve, consider buying me a coffee. It's not required - just appreciated.\n\nPay It Forward: Help Keep It Free for the next veteran who needs it.",
       "cta": "Buy Me a Coffee ☕"
     },
     "altCtas": [
@@ -51,7 +51,7 @@
   "uiMessages": {
     "loadingScreens": [
       "Parsing {{loc_count}} lines of code to find your answer...",
-      "Cross-referencing {{validation_count}} validated conditions...",
+      "Cross-referencing {{validation_count}} conditions...",
       "Running algorithms worth {{total_hours}} hours of development...",
       "Searching {{validation_lines}} lines of disability data...",
       "Processing {{component_count}} components to serve your request...",
@@ -72,12 +72,12 @@
       "Powered by {{total_hours}} hours of veteran-focused development",
       "{{loc_count}} lines of code. Zero lines of BS.",
       "Built in {{days_dev}} days with {{productivity_multiplier}}x AI speed. Worth {{total_hours}} traditional hours.",
-      "{{validation_count}} validated conditions. {{years_dev}} years equivalent work. $0 to you.",
+      "{{validation_count}} conditions. {{years_dev}} years equivalent work. $0 to you.",
       "Market value: {{market_value}}. Your cost: Free. Forever."
     ],
 
     "tooltips": {
-      "dataValidation": "Every one of {{validation_count}} conditions validated against official 38 CFR regulations ({{validation_hours}} hours invested)",
+      "dataValidation": "{{validation_count}} conditions, with rating criteria compared with 38 CFR Part 4 on December 19, 2026 ({{validation_hours}} hours of data work)",
       "codeQuality": "{{loc_count}} lines of production-grade code, not a quick hack job",
       "timeInvestment": "{{total_hours}} hours of traditional development, built in {{actual_hours}} with AI assistance",
       "marketValue": "Worth {{market_value}} at industry rates. Free because you served."
@@ -90,9 +90,9 @@
     },
 
     "successMessages": {
-      "searchComplete": "Found your answer in {{validation_count}} validated conditions",
+      "searchComplete": "Found your answer in {{validation_count}} conditions",
       "calculationComplete": "Calculated using {{total_hours}} hours of algorithm development",
-      "dataLoaded": "Loaded {{validation_count}} disabilities (all validated against 38 CFR)"
+      "dataLoaded": "Loaded {{validation_count}} disabilities"
     }
   },
 
@@ -100,7 +100,7 @@
     "stats": [
       "{{total_hours}} hours invested",
       "{{loc_count}} lines of code",
-      "{{validation_count}} validated conditions",
+      "{{validation_count}} conditions",
       "{{years_dev}} years full-time equivalent",
       "{{market_value}} market value",
       "$0 cost to veterans"
@@ -114,8 +114,8 @@
   },
 
   "metadata": {
-    "description": "VA disability calculator built on {{total_hours}} hours of development. {{validation_count}} validated conditions. {{loc_count}} lines of code. 100% free for veterans.",
-    "openGraphDescription": "Free VA disability calculator: {{validation_count}} validated conditions, {{major_tools}}+ tools, {{total_hours}} hours of development. Worth {{market_value}}, costs $0.",
+    "description": "VA disability calculator built on {{total_hours}} hours of development. {{validation_count}} conditions. {{loc_count}} lines of code. 100% free for veterans.",
+    "openGraphDescription": "Free VA disability calculator: {{validation_count}} conditions, {{major_tools}}+ tools, {{total_hours}} hours of development. Worth {{market_value}}, costs $0.",
     "twitterDescription": "{{total_hours}} hours of dev. {{validation_count}} VA conditions. {{loc_count}} lines of code. Free for veterans. Zero ads, zero BS."
   }
 }

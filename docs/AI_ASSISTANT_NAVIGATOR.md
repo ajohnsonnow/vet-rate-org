@@ -26,7 +26,7 @@
 
 - Uses LEGAL preset (temperature 0.1) for precision
 - Cites 38 CFR Part 4 (VA rating schedule)
-- Validated against official VA regulations
+- Rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026
 
 ### 🤝 Helper Mode Integration
 

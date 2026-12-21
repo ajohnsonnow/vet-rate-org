@@ -85,3 +85,36 @@ describe("other places that say what was checked", () => {
     expect(texts[name]).toContain("December 19, 2026");
   });
 });
+
+describe("every other page that counts the conditions says what was compared", () => {
+  const SAYS_VALIDATED =
+    /validated (conditions|VA |against|rating)|ecfr validated|verified against 38|validating|Validated Conditions|\*\*Data Validation\*\*/i;
+  const pages = [
+    "README.md",
+    "AGENTIC_VALUE_PROPOSITION.md",
+    "docs/AI_ASSISTANT_NAVIGATOR.md",
+    "public/faq.html",
+    "public/support.html",
+    "src/components/AIAssistant.jsx",
+    "src/data/dynamicCopy.json",
+    "src/utils/changelogGenerator.js",
+    "scripts/update-docs.js",
+    "scripts/update-stats.js",
+  ];
+
+  it.each(pages)("%s does not call the conditions validated", (page) => {
+    expect(readFileSync(page, "utf8")).not.toMatch(SAYS_VALIDATED);
+  });
+
+  it.each([
+    "README.md",
+    "AGENTIC_VALUE_PROPOSITION.md",
+    "docs/AI_ASSISTANT_NAVIGATOR.md",
+    "public/faq.html",
+    "public/support.html",
+  ])("%s gives the date of the comparison", (page) => {
+    expect(readFileSync(page, "utf8")).toMatch(
+      /(July 2026 text|2026-12-19|December 19, 2026)/,
+    );
+  });
+});

@@ -51,7 +51,7 @@ export const AboutUsExample = () => {
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
         <StatCard label="Hours Invested" value={stats.total_hours} />
         <StatCard label="Lines of Code" value={stats.loc_count} />
-        <StatCard label="Validated Conditions" value={stats.validation_count} />
+        <StatCard label="Conditions" value={stats.validation_count} />
         <StatCard label="Market Value" value={stats.market_value} />
       </section>
     </div>
@@ -175,7 +175,7 @@ export const CustomTextExample = () => {
       <h2 className="text-2xl font-bold">{replace("Welcome to Vet-Rate")}</h2>
       <p className="mt-2">
         {replace(
-          "This tool represents {{total_hours}} hours of work, with {{validation_count}} validated conditions.",
+          "This tool represents {{total_hours}} hours of work, with {{validation_count}} conditions.",
         )}
       </p>
       <p className="mt-2 text-sm text-gray-600">

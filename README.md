@@ -39,7 +39,7 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 
 ### �-️ Core Intelligence Tools
 
-- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 725 validated conditions
+- **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 725 conditions
 - **725 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (criteria compared with the July 2026 text)
 - **Rating Criteria**: Detailed percentage breakdowns for every condition (0%-100%)
 - **PACT Act Navigator**: ☢️ Identify toxic exposure presumptive conditions and eligibility
@@ -287,7 +287,7 @@ This comprehensive platform represents significant development effort to create 
 - **App Size**: 483.7 MB
 - **Components**: 273 React components (45 major tools + 228 supporting)
 - **Utilities**: 354 helper modules
-- **Data Validation**: 725 disabilities verified against 38 CFR (250 hours validation work)
+- **Data Comparison**: Rating criteria of 725 disabilities compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026 (250 hours of data work)
 - **VA Glossary**: 150+ VA terms and definitions
 
 ### Cost Analysis by Team Composition
@@ -342,7 +342,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 ### Development Breakdown (Traditional Equivalent)
 
 - **13,147 hrs** - Coding (128,477 lines @ 9.77 LOC/hr blended team rate)
-- **250 hrs** - Data validation (725 disabilities against 38 CFR)
+- **250 hrs** - Disability data work (725 disabilities; rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
 - **1,200 hrs** - Testing & QA (15% of dev time)
 - **400 hrs** - UI/UX design & iterations
 - **200 hrs** - Documentation & field manual
@@ -419,7 +419,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 - Includes code reviews, testing, and integration time
 - **AI-Assisted Actual**: Most components built in 1-3 hours each with Claude 4.5 (Opus/Sonnet/Haiku) via GitHub Copilot
 
-**Plus**: 250 hours validating 15,000+ lines of disability data against 38 CFR
+**Plus**: 250 hours on 15,000+ lines of disability data, whose rating criteria were compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026
 
 ### What This Means for Veterans
 
