@@ -385,6 +385,7 @@ jobs:
           tests/e2e/panic-escape.spec.ts
           tests/e2e/phone-focus-not-obscured.spec.ts
           tests/e2e/phone-settings.spec.ts
+          tests/e2e/phone-tour-steps.spec.ts
           tests/e2e/rtl-home-width.spec.ts
           tests/e2e/shard-warmup.spec.ts
           tests/e2e/simulators-a11y.spec.ts
