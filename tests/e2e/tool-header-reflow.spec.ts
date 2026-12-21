@@ -78,7 +78,9 @@ async function contentShareAfterScroll(page: Page) {
     const body = [...dialog.children].find((child) =>
       /(auto|scroll)/.test(getComputedStyle(child).overflowY),
     ) as HTMLElement;
-    body.scrollTop = body.scrollHeight;
+    // Instant, because the app sets scroll-behavior: smooth and a plain
+    // scrollTop assignment would still be animating when the header is read.
+    body.scrollTo({ top: body.scrollHeight, behavior: "instant" });
     const dialogHeight = dialog.getBoundingClientRect().height;
     const bodyRect = body.getBoundingClientRect();
     const header = dialog.querySelector(".modal-header") as HTMLElement | null;
@@ -110,7 +112,7 @@ async function reachability(page: Page, label: RegExp) {
         el.getBoundingClientRect().width > 0,
     ) as HTMLElement | undefined;
     if (!button) return "missing";
-    button.scrollIntoView({ block: "nearest" });
+    button.scrollIntoView({ block: "nearest", behavior: "instant" });
     const r = button.getBoundingClientRect();
     const hit = document.elementFromPoint(
       r.left + r.width / 2,
@@ -193,7 +195,7 @@ async function scrollBodyToEnd(page: Page): Promise<void> {
     const body = [...dialog.children].find((child) =>
       /(auto|scroll)/.test(getComputedStyle(child).overflowY),
     ) as HTMLElement;
-    body.scrollTop = body.scrollHeight;
+    body.scrollTo({ top: body.scrollHeight, behavior: "instant" });
   });
 }
 
@@ -247,7 +249,7 @@ test.describe("close button after the header scrolls away", () => {
       const body = [...dialog.children].find((child) =>
         /(auto|scroll)/.test(getComputedStyle(child).overflowY),
       ) as HTMLElement;
-      body.scrollTop = 0;
+      body.scrollTo({ top: 0, behavior: "instant" });
     });
     await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
       0,
