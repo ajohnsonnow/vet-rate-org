@@ -69,9 +69,21 @@ const MONTH_ABBREVIATIONS = {
   DEC: "12",
 };
 
-const _expandTwoDigitYear = (year) => {
+function _localTodayIso() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// Every date this parser reads (birth, service, separation, VA decision) is in
+// the past, so a two-digit year whose 20xx reading would fall after today is
+// the 19xx one ("3/4/48" is 1948, not 2048). A four-digit year is never changed.
+const _expandTwoDigitYear = (year, month, day) => {
   if (year.length !== 2) return year;
-  return Number(year) > 50 ? `19${year}` : `20${year}`;
+  const twentyFirst = `20${year}`;
+  const candidate = `${twentyFirst}-${month}-${day}`;
+  return candidate > _localTodayIso() ? `19${year}` : twentyFirst;
 };
 
 const MIN_VALID_YEAR = 1900;
@@ -140,9 +152,9 @@ export function parseExplicitDate(value) {
   const numeric = text.match(/^(\d{1,2})([-/])(\d{1,2})\2(\d{2,4})$/);
   if (numeric) {
     const [, month, , day, year] = numeric;
-    return _validCandidate(
-      `${_expandTwoDigitYear(year)}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
-    );
+    const mm = month.padStart(2, "0");
+    const dd = day.padStart(2, "0");
+    return _validCandidate(`${_expandTwoDigitYear(year, mm, dd)}-${mm}-${dd}`);
   }
 
   if (/^\d{8}$/.test(text)) {

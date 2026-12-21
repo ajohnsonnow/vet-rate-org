@@ -3,7 +3,7 @@
  * then renders the previous calendar day anywhere west of UTC.
  * formatLocalDate must construct the date at LOCAL midnight instead.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   formatLocalDate,
   parseExplicitDate,
@@ -87,6 +87,72 @@ describe("N7: parseExplicitDate only accepts explicit date formats", () => {
   ])("accepts the explicit format %s", (value, expected) => {
     expect(parseExplicitDate(value)).toBe(expected);
   });
+});
+
+// S3-12: "3/4/48" used to read as 2048. Every date this parser reads is in the
+// past, so a two-digit year that would land after today means 19xx.
+describe("S3-12: parseExplicitDate reads a two-digit year that would be in the future as 19xx", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // Local noon on 2026-12-20, so the local calendar day is the same in any TZ.
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["3/4/48", "1948-03-04"],
+    ["03-04-48", "1948-03-04"],
+    ["12/31/99", "1999-12-31"],
+    ["1/1/30", "1930-01-01"],
+    ["1/1/50", "1950-01-01"],
+    ["1/1/27", "1927-01-01"],
+  ])("reads %s as %s", (value, expected) => {
+    expect(parseExplicitDate(value)).toBe(expected);
+  });
+
+  it.each([
+    ["4-12-04", "2004-04-12"],
+    ["1/1/00", "2000-01-01"],
+    ["3/4/25", "2025-03-04"],
+    ["1/1/26", "2026-01-01"],
+    ["12/19/26", "2026-12-19"],
+  ])(
+    "keeps %s in 20xx because it is not after today (%s)",
+    (value, expected) => {
+      expect(parseExplicitDate(value)).toBe(expected);
+    },
+  );
+
+  it("keeps today in this century and sends tomorrow to 19xx", () => {
+    expect(parseExplicitDate("12/20/26")).toBe("2026-12-20");
+    expect(parseExplicitDate("12/21/26")).toBe("1926-12-21");
+  });
+
+  it("moves the boundary with the clock", () => {
+    vi.setSystemTime(new Date(2031, 5, 15, 12, 0, 0));
+    expect(parseExplicitDate("6/15/31")).toBe("2031-06-15");
+    expect(parseExplicitDate("6/16/31")).toBe("1931-06-16");
+    expect(parseExplicitDate("3/4/30")).toBe("2030-03-04");
+  });
+
+  it.each([
+    ["3/4/2048", "2048-03-04"],
+    ["2048-03-04", "2048-03-04"],
+    ["03/04/2026", "2026-03-04"],
+    ["12/21/2026", "2026-12-21"],
+    ["12/21/1926", "1926-12-21"],
+  ])("never changes a four-digit year (%s)", (value, expected) => {
+    expect(parseExplicitDate(value)).toBe(expected);
+  });
+
+  it.each([["13/1/48"], ["2/30/48"], ["2/29/47"], ["1/1/4"], ["SINAI 48"]])(
+    "still rejects %s",
+    (value) => {
+      expect(parseExplicitDate(value)).toBeNull();
+    },
+  );
 });
 
 // N13 (final9 QA, 2026-09-25): the numeric and compact-YYYYMMDD branches
