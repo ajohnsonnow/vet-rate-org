@@ -299,6 +299,25 @@ describe("a write that does not take", () => {
   });
 });
 
+describe("a write that does not take after a code sheet changed saved tours", () => {
+  it("still says what the code sheet changed, and does not claim nothing was", async () => {
+    persistFormationDocument.mockResolvedValueOnce({
+      notices: ["VA's code sheet updated 1 saved tour: it settled the dates."],
+      unresolved: [],
+    });
+    const importButton = await openReview();
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    fireEvent.click(importButton);
+
+    const message = await screen.findByTestId("import-footer-message");
+    expect(message.textContent).toMatch(/could not be saved/i);
+    expect(message.textContent).toMatch(/VA's code sheet updated 1 saved tour/);
+    expect(message.textContent).not.toMatch(/Nothing about your saved tours/);
+  });
+});
+
 describe("what a VA code sheet did to saved tours", () => {
   it("is part of the message shown when the import is confirmed", async () => {
     persistFormationDocument.mockResolvedValueOnce({

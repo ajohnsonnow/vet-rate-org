@@ -23,8 +23,10 @@ import {
 export const BECAME_WINDOW_SENTENCE =
   "It is now recorded as a training or activation stretch from the document, so it is not counted as a separate enlistment.";
 
-export const TOUR_SAVE_FAILED_MESSAGE =
-  "The service period could not be saved. Your browser may be blocking or out of storage. Nothing about your saved tours was changed by this step.";
+export const NOTHING_CHANGED_SENTENCE =
+  "Nothing about your saved tours was changed by this step.";
+
+export const TOUR_SAVE_FAILED_MESSAGE = `The service period could not be saved. Your browser may be blocking or out of storage. ${NOTHING_CHANGED_SENTENCE}`;
 
 const UPDATABLE_FIELDS = [
   "serviceStartDate",

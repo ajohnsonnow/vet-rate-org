@@ -56,6 +56,7 @@ import {
   setServiceEntryDate,
 } from "../utils/veteranProfile";
 import {
+  NOTHING_CHANGED_SENTENCE,
   reviewTourChoice,
   saveReviewedTour,
   withCurrentTourNotice,
@@ -3382,6 +3383,24 @@ export async function _persistDeferredFormationResults(
  * A saved service period that resembles this document's is never changed
  * unless the veteran chose to update it in the review (_dd214TourProblem).
  */
+// What was already done to saved tours before the profile write failed is
+// part of the message, and then "nothing was changed" is no longer true.
+function _failedImportMessage(saved, filedDocuments, documentNotices) {
+  const changed = documentNotices.length > 0;
+  const lines = [
+    changed
+      ? saved.notice.replace(NOTHING_CHANGED_SENTENCE, "").trim()
+      : saved.notice,
+    ...documentNotices,
+  ];
+  if (filedDocuments > 0) {
+    lines.push(
+      "A copy of this document was already saved in My Packet. If you cancel now, that copy stays there.",
+    );
+  }
+  return lines.join(" ");
+}
+
 async function _runDd214Import(state, selectedFields, meta) {
   const { t, analysisResult, pastedText, extractedTexts, onSaveResults } =
     state;
@@ -3422,9 +3441,7 @@ async function _runDd214Import(state, selectedFields, meta) {
   );
   if (saved && !saved.ok) {
     state.setImportMessage(
-      filedDocuments > 0
-        ? `${saved.notice} A copy of this document was already saved in My Packet. If you cancel now, that copy stays there.`
-        : saved.notice,
+      _failedImportMessage(saved, filedDocuments, documentNotices),
     );
     return;
   }
