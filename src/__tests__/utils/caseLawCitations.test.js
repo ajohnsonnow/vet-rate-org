@@ -67,3 +67,15 @@ describe("public/data/diamond_knowledge.json", () => {
     expect([...new Set(problems)]).toEqual([]);
   });
 });
+
+describe("the Southall-Norman entry", () => {
+  it("states no more than the opinion's own words", () => {
+    const entry = caseList.cases.find(
+      (c) => c.name === "Southall-Norman v. McDonald",
+    );
+    expect(entry.holding).toBe(
+      "The painful-motion regulation, 38 C.F.R. 4.59, is applicable to the evaluation of musculoskeletal disabilities, whether or not the diagnostic code is based on range-of-motion measurements.",
+    );
+    expect(entry.holding).not.toMatch(/must consider/);
+  });
+});

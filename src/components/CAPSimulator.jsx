@@ -21,7 +21,10 @@ import {
 import SimulatorFeedback from "./SimulatorFeedback";
 import BuyMeCoffee from "./BuyMeCoffee";
 import ReportBugLink from "./ReportBugLink";
-import { getCalculatorFunction } from "../utils/capSimulatorLogic";
+import {
+  getCalculatorFunction,
+  isQuestionShown,
+} from "../utils/capSimulatorLogic";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { getSmcSAboveHundredPercent } from "../data/vaSmcRatesHistorical";
 import { formatMoney } from "../utils/rateFormat";
@@ -33,6 +36,10 @@ import {
 
 const dbqLogicMap = getDbqLogicMap();
 const disabilityDataFile = getConditionDataset();
+
+// Most map entries only list a DBQ form; only those with questions and a
+// calculator run their own simulation. The rest use the generic questions.
+const hasInteractiveLogic = (entry) => Boolean(entry.tipping_points?.length);
 
 /**
  * Strategic tips for specific DBQ question types (from ExamPrepRoom)
@@ -442,7 +449,7 @@ function _qSymptomsMental() {
     intent:
       "Specific symptoms determine rating tiers per 38 CFR § 4.130 criteria.",
     definition:
-      "Higher ratings require more severe symptoms like persistent hallucinations (70%), gross impairment in thought processes (100%).",
+      "Higher ratings require more severe symptoms like suicidal ideation (70%), or persistent delusions or hallucinations and gross impairment in thought processes (100%).",
     options: [
       {
         value: "gross",
@@ -459,7 +466,7 @@ function _qSymptomsMental() {
       {
         value: "moderate",
         label:
-          "Panic attacks (weekly+), difficulty understanding complex commands",
+          "Panic attacks (more than once a week), difficulty understanding complex commands",
         weight: 2,
       },
       {
@@ -1405,7 +1412,7 @@ function _computePredictedRating(
   ratingKeys,
   conditionNameLower,
 ) {
-  // Special case: Tinnitus is always max 10% per 38 CFR § 4.87a
+  // Special case: Tinnitus is always max 10% per 38 CFR § 4.87
   if (conditionNameLower.includes("tinnitus")) {
     // If any answer indicates recurrent tinnitus, it's 10%; otherwise 0%
     const hasTinnitus = Object.values(answers).some(
@@ -2144,7 +2151,9 @@ function CAPSelectConditionHeader({
 
 function CAPSelectConditionCard({ condition, onSelect }) {
   const isPremium = Object.keys(dbqLogicMap).some(
-    (key) => dbqLogicMap[key].diagnostic_code === condition.diagnosticCode,
+    (key) =>
+      hasInteractiveLogic(dbqLogicMap[key]) &&
+      dbqLogicMap[key].diagnostic_code === condition.diagnosticCode,
   );
 
   return (
@@ -2398,7 +2407,7 @@ const TERM_CATEGORIES = [
       {
         term: "Prostrating",
         definition:
-          'So severe that physical activity must stop and the person must lie down, usually in a dark, quiet room. Used in migraine ratings - the CFR requires attacks to be "completely prostrating" for 30% or higher.',
+          'So severe that physical activity must stop and the person must lie down, usually in a dark, quiet room. Used in migraine ratings - the 10% and 30% levels require "prostrating" attacks; only the 50% level says "completely prostrating".',
         example:
           "When I have a prostrating migraine, I cannot work, drive, or do anything except lie in bed with the lights off for 4-8 hours.",
       },
@@ -2446,7 +2455,7 @@ const TERM_CATEGORIES = [
       {
         term: "Occupational Impairment",
         definition:
-          'How mental health symptoms affect ability to work. Key factor in ratings. Ranges from "occasional decrease in work efficiency" (10-30%) to "total occupational impairment" (100%).',
+          'How mental health symptoms affect ability to work. Key factor in ratings. Ranges from mild or transient symptoms that reduce work efficiency only during significant stress (10%), through "occasional decrease in work efficiency" (30%), to "total occupational and social impairment" (100%).',
         example:
           "My PTSD causes me to miss work 2-3 days per month, reduced productivity, conflicts with supervisors, and I have been demoted twice. This is significant occupational impairment.",
       },
@@ -2467,7 +2476,7 @@ const TERM_CATEGORIES = [
       {
         term: "Suicidal Ideation",
         definition:
-          'Thoughts about suicide, ranging from passive ("I wish I was not alive") to active with a plan. A key symptom in 70% and 100% mental health ratings. Must be documented to count.',
+          'Thoughts about suicide, ranging from passive ("I wish I was not alive") to active with a plan. Suicidal ideation is listed at the 70% level; the 100% level lists persistent danger of hurting self or others. Must be documented to count.',
         example:
           "I have passive suicidal ideation - I sometimes think my family would be better off without me, though I have no specific plan.",
       },
@@ -2502,7 +2511,7 @@ const TERM_CATEGORIES = [
       {
         term: "Panic Attacks",
         definition:
-          "Sudden episodes of intense fear with physical symptoms: racing heart, sweating, trembling, shortness of breath. For 50% or higher MH ratings, should occur weekly or more.",
+          "Sudden episodes of intense fear with physical symptoms: racing heart, sweating, trembling, shortness of breath. Panic attacks more than once a week are listed at the 50% level; weekly or less often is the 30% level.",
         example:
           "I have panic attacks 2-3 times per week, usually triggered by crowds. My heart races, I cannot breathe, and I have to leave immediately.",
       },
@@ -2681,16 +2690,16 @@ const TERM_CATEGORIES = [
       {
         term: "Recurrent Subluxation/Instability",
         definition:
-          "For knee ratings: knee giving way or partially dislocating. Rated separately from limitation of motion - can have both ratings for the same knee.",
+          "For knee ratings: knee giving way or partially dislocating. Rated under DC 5257 at 10%, 20% or 30%, by the type of injury and the brace or assistive device a medical provider prescribes. It is a separate code from limitation of motion; the rater decides how the two are rated together (38 CFR § 4.14).",
         example:
-          "My knee gives out unexpectedly 2-3 times per week, especially on stairs. This instability is rated at 20% separately from my flexion limitation.",
+          "My knee gives out unexpectedly 2-3 times per week, especially on stairs, and my provider prescribed a brace for it. DC 5257 gives 20% for a prescribed brace, stated separately from my flexion limitation.",
       },
       {
         term: "Degenerative Arthritis (DJD)",
         definition:
-          "Arthritis from wear and tear, confirmed by X-ray. If ROM is not compensable, rate at 10% per major joint group with X-ray evidence. Higher if motion is limited.",
+          "Arthritis from wear and tear, confirmed by X-ray, is rated on limitation of motion under the joint's own code. If that limitation is not compensable, DC 5003 gives 10% for each major joint affected, when the limitation is confirmed by swelling, muscle spasm, or painful motion. With no limitation of motion, X-ray involvement of 2 or more major joints is 10% (20% with occasional incapacitating exacerbations); those X-ray ratings are not combined with ratings based on limitation of motion.",
         example:
-          "My X-rays show bone-on-bone arthritis in my knee. Even with good ROM, the X-ray-confirmed arthritis warrants at least 10%.",
+          "My X-rays show arthritis in both knees, and my motion is not limited. With no limitation of motion, DC 5003 gives 10% for X-ray involvement of 2 or more major joints.",
       },
       {
         term: "Complete vs Incomplete Paralysis",
@@ -3825,8 +3834,9 @@ function CAPResultsView({
                 ? () =>
                     onSendToCalculator(
                       simulationResult,
-                      conditionName,
-                      diagnosticCode,
+                      simulationResult.codeLevels?.[0]?.name ?? conditionName,
+                      simulationResult.codeLevels?.[0]?.diagnosticCode ??
+                        diagnosticCode,
                     )
                 : null
             }
@@ -3865,11 +3875,8 @@ function _computeSimulationResult(
     // Use specific DBQ calculator
     const calculatorName = currentCondition.rating_calculator;
     const calculatorFunc = getCalculatorFunction(calculatorName);
-    if (!calculatorFunc) {
-      console.error(`Calculator function ${calculatorName} not found`);
-      return null;
-    }
-    return calculatorFunc(answers);
+    if (calculatorFunc) return calculatorFunc(answers);
+    console.error(`Calculator function ${calculatorName} not found`);
   }
 
   // Use generic calculator
@@ -3879,7 +3886,9 @@ function _computeSimulationResult(
 function _selectCondition(condition, ctx) {
   // Check if condition has specific DBQ logic
   const dbqKey = Object.keys(dbqLogicMap).find(
-    (key) => dbqLogicMap[key].diagnostic_code === condition.diagnosticCode,
+    (key) =>
+      hasInteractiveLogic(dbqLogicMap[key]) &&
+      dbqLogicMap[key].diagnostic_code === condition.diagnosticCode,
   );
 
   ctx.setSelectedCondition(condition);
@@ -3903,6 +3912,7 @@ function _deriveSimulatorState({
   selectedConditionKey,
   selectedCondition,
   currentQuestionIndex,
+  answers,
 }) {
   const filteredConditions = allConditions.filter((c) => {
     if (!searchTerm.trim()) return true;
@@ -3918,9 +3928,14 @@ function _deriveSimulatorState({
   const currentCondition = selectedConditionKey
     ? dbqLogicMap[selectedConditionKey]
     : null;
-  const currentQuestions =
-    currentCondition?.tipping_points ||
-    (selectedCondition ? generateGenericQuestions(selectedCondition) : []);
+  let currentQuestions = [];
+  if (currentCondition) {
+    currentQuestions = currentCondition.tipping_points.filter((q) =>
+      isQuestionShown(q, answers),
+    );
+  } else if (selectedCondition) {
+    currentQuestions = generateGenericQuestions(selectedCondition);
+  }
   const currentQuestion = currentQuestions[currentQuestionIndex];
 
   return {
