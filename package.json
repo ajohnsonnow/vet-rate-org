@@ -111,7 +111,7 @@
     "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "lucide-react": "^0.562.0",
-    "mammoth": "^1.11.0",
+    "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.4.530",
     "prop-types": "^15.8.1",
