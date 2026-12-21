@@ -9,7 +9,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import DocumentIntelligenceBriefing from "../../components/DocumentIntelligenceBriefing.jsx";
 import {
+  addImportedServicePeriod,
   addServicePeriod,
+  getServicePeriods,
   updateServicePeriod,
 } from "../../utils/veteranProfile";
 
@@ -21,8 +23,7 @@ vi.mock("../../utils/ocr", () => ({
   formatFileSize: (bytes) => `${bytes} bytes`,
 }));
 
-function renderBriefing(extractedData) {
-  const onVerify = vi.fn();
+function renderBriefing(extractedData, onVerify = vi.fn()) {
   render(
     <DocumentIntelligenceBriefing
       conflicts={[]}
@@ -110,7 +111,7 @@ describe("the Muster Call review of a tour that matches a saved one", () => {
     const onVerify = renderBriefing(DOCUMENT);
     await screen.findByTestId("tour-choice-panel");
 
-    fireEvent.click(screen.getByLabelText("Add as a separate tour"));
+    fireEvent.click(screen.getByLabelText(/^Add as a separate tour/));
     await verifyAndSave();
 
     await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
@@ -128,5 +129,34 @@ describe("the Muster Call review of a tour that matches a saved one", () => {
 
     await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
     expect(onVerify.mock.calls[0][0].tourChoices).toEqual({});
+  });
+});
+
+describe("Verify & Save again after a save that wrote a tour", () => {
+  it("asks again about a one-date tour instead of adding it a second time", async () => {
+    saveHandEditedTour();
+    const onVerify = vi.fn(async () => {
+      addImportedServicePeriod(
+        { serviceStartDate: "2004-04-12", branch: "Army" },
+        { sourceDocument: "army-dd214.pdf", confidence: 0.9 },
+      );
+    });
+    renderBriefing(
+      { formType: "DD214", branch: "Army", serviceStartDate: "2004-04-12" },
+      onVerify,
+    );
+    await screen.findByTestId("tour-choice-panel");
+
+    fireEvent.click(screen.getByLabelText(/^Add as a separate tour/));
+    await verifyAndSave();
+    await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
+    expect(getServicePeriods()).toHaveLength(2);
+
+    await verifyAndSave();
+
+    expect(await screen.findByTestId("tour-choice-problem")).toHaveTextContent(
+      /Choose what to do with this service period/,
+    );
+    expect(onVerify).toHaveBeenCalledTimes(1);
   });
 });

@@ -2290,15 +2290,19 @@ function verifiedDataOf(verifiedFields, editedData) {
 }
 
 // The service periods this document would write, as it stands with the
-// veteran's edits.
+// veteran's edits. A save that fails part way can still have written a tour,
+// so the tours are compared with what is saved again after every try.
 function useTours(extractionResult, verifiedFields, editedData) {
-  return useFormationTourReview(
+  const [tries, setTries] = useState(0);
+  const review = useFormationTourReview(
     extractionResult?.filename,
     applyVerifiedFields(
       extractionResult,
       verifiedDataOf(verifiedFields, editedData),
     ),
+    tries,
   );
+  return { ...review, saveTried: () => setTries((n) => n + 1) };
 }
 
 function buildVerifyAndSaveHandler({
@@ -2346,7 +2350,7 @@ function buildVerifyAndSaveHandler({
         }
       : undefined;
 
-    onVerify({
+    const saving = onVerify({
       verifiedData,
       saveToVKB,
       updateProfile,
@@ -2361,6 +2365,7 @@ function buildVerifyAndSaveHandler({
         resolvedAt: Date.now(),
       })),
     });
+    Promise.resolve(saving).finally(tourReview.saveTried);
   };
 }
 

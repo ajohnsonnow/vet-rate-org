@@ -181,6 +181,16 @@ export async function _saveCFileToRecords(
     filed,
     { tourChoices },
   );
+  const tourNotices = filedTours?.notices ?? [];
+  try {
+    await _mergeFiledCFile(filed, plan);
+  } catch (err) {
+    throw Object.assign(err ?? new Error("Save failed"), { tourNotices });
+  }
+  return { tourNotices };
+}
+
+async function _mergeFiledCFile(filed, plan) {
   const packetIndex = await getPacketIndex();
   const filedRecord = packetIndex.find(
     (entry) =>
@@ -196,10 +206,15 @@ export async function _saveCFileToRecords(
     onlyIfStoreHasEvents: true,
     cfileDocumentIds: filedRecord?.id ? [filedRecord.id] : [],
   });
-  return { tourNotices: filedTours?.notices ?? [] };
 }
 
-const SAVE_IDLE = { phase: "idle", message: "", saves: 0, notices: [] };
+const SAVE_IDLE = {
+  phase: "idle",
+  message: "",
+  saves: 0,
+  tries: 0,
+  notices: [],
+};
 
 function _describeSaveFailure(err, fileName) {
   if (err instanceof DocumentPersistIncompleteError) {
@@ -276,7 +291,7 @@ function SavePlanLists({ plan, ticked, onToggle }) {
 const NO_TICKS = [];
 
 function SaveTourNotices({ status }) {
-  if (status.phase !== "saved" || status.notices.length === 0) return null;
+  if (status.notices.length === 0) return null;
   return (
     <ul
       role="status"
@@ -294,13 +309,14 @@ function SaveTourNotices({ status }) {
 // the panel beside it says what is missing.
 async function _runSave({ review, setStatus, save, fileName }) {
   if (review.check()) return;
-  setStatus((s) => ({ ...s, phase: "saving", message: "" }));
+  setStatus((s) => ({ ...s, phase: "saving", message: "", notices: [] }));
   try {
     const { tourNotices } = await save();
     setStatus((s) => ({
       phase: "saved",
       message: "",
       saves: s.saves + 1,
+      tries: s.tries + 1,
       notices: tourNotices,
     }));
   } catch (err) {
@@ -309,6 +325,8 @@ async function _runSave({ review, setStatus, save, fileName }) {
       ...s,
       phase: "error",
       message: _describeSaveFailure(err, fileName),
+      tries: s.tries + 1,
+      notices: err?.tourNotices ?? [],
     }));
   }
 }
@@ -336,7 +354,7 @@ export function CFileSaveToRecords({ file, extractedText, analysisResult }) {
     fileName,
     extractedText?.deferredResult &&
       stripIdentifiersFromFormationResult(extractedText.deferredResult),
-    status.saves,
+    status.tries,
   );
 
   const handleSave = () =>

@@ -49,14 +49,25 @@ const ANALYSIS = {
   timeline: [],
 };
 
-const renderPanel = () =>
+const renderPanel = (extractedText = EXTRACTED) =>
   render(
     <CFileSaveToRecords
       file={FILE}
-      extractedText={EXTRACTED}
+      extractedText={extractedText}
       analysisResult={ANALYSIS}
     />,
   );
+
+const ONE_DATE = {
+  ...EXTRACTED,
+  deferredResult: {
+    ...EXTRACTED.deferredResult,
+    extractedData: {
+      ...EXTRACTED.deferredResult.extractedData,
+      serviceEndDate: undefined,
+    },
+  },
+};
 
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "Save to my records" }));
@@ -114,7 +125,7 @@ describe("saving a C-File with a tour that matches a saved one", () => {
     const id = saveHandEditedTour();
     renderPanel();
 
-    fireEvent.click(screen.getByLabelText("Add as a separate tour"));
+    fireEvent.click(screen.getByLabelText(/^Add as a separate tour/));
     save();
 
     await waitFor(() => expect(mergeAnalysisIntoVkb).toHaveBeenCalledTimes(1));
@@ -146,5 +157,29 @@ describe("saving a C-File with a tour that matches a saved one", () => {
 
     await waitFor(() => expect(mergeAnalysisIntoVkb).toHaveBeenCalledTimes(1));
     expect(getServicePeriods()).toHaveLength(1);
+  });
+});
+
+describe("saving again after a save that stopped part way", () => {
+  it("does not add a one-date tour a second time, and says what the first try added", async () => {
+    saveHandEditedTour();
+    mergeAnalysisIntoVkb.mockRejectedValueOnce(new Error("storage stalled"));
+    renderPanel(ONE_DATE);
+
+    fireEvent.click(screen.getByLabelText(/^Add as a separate tour/));
+    save();
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(getServicePeriods()).toHaveLength(2);
+    expect(screen.getByTestId("cfile-save-tour-notices")).toHaveTextContent(
+      /A new service period was added/,
+    );
+
+    save();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("tour-choice-panel")).toBeTruthy(),
+    );
+    expect(getServicePeriods()).toHaveLength(2);
   });
 });
