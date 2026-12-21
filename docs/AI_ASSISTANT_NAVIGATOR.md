@@ -36,7 +36,7 @@
 
 ### 🛠️ Tool Navigation
 
-- Explains how to use all 39 tools on Vet-Rate.org
+- Explains how to use the tools on Vet-Rate.org
 - Recommends which tools to use for specific situations
 - Provides step-by-step guidance
 
@@ -305,7 +305,7 @@ Any other rating questions?"
 
 The Navigator knows:
 
-- All 39 tools on Vet-Rate.org
+- Every tool on Vet-Rate.org
 - Current page/tool user is on
 - Whether Helper Mode is active
 - 38 CFR Part 4 VA rating schedule

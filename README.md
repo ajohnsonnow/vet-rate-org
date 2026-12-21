@@ -169,7 +169,7 @@ npm run preview
 ```
 vet-rate-org/
 ├── src/
-│   ├── components/           # 65+ React components (40+ major tools + supporting)
+│   ├── components/           # React components (major tools + supporting)
 │   │   ├── TacticalCalculator.jsx    # Combined rating calculator
 │   │   ├── MillionDollarDashboard.jsx # Lifetime benefit calculator
 │   │   ├── CAPSimulator.jsx          # C&P Exam practice
