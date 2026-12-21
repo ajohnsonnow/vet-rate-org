@@ -227,10 +227,7 @@ function blockIfCrisisDetected(userInput) {
   const crisisCheck = interceptBeforeAICall(userInput);
   if (!crisisCheck.shouldBlock) return null;
 
-  console.warn(
-    "🚨 CRISIS LANGUAGE DETECTED - Blocking AI call and triggering crisis modal",
-  );
-
+  // Nothing is logged: the bug report a veteran sends carries the console.
   // Dispatch custom event to trigger crisis modal
   window.dispatchEvent(
     new CustomEvent("vetrate:crisis", {
