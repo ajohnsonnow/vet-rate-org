@@ -23,16 +23,43 @@ const asReturningVeteran = (version: string) => {
   localStorage.setItem("vetrate-tour-completed", "true");
   localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
   localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
-  // A stand-in that only makes the AI offer show up. The consent step is
-  // never accepted here, so nothing is sent anywhere.
-  localStorage.setItem("vetrate_gemini_key", "local-e2e-stand-in");
 };
+
+// A stand-in that only makes the AI offer show up. The consent step is never
+// accepted, so nothing is sent anywhere.
+const withAnAIKeyOnFile = () =>
+  localStorage.setItem("vetrate_gemini_key", "local-e2e-stand-in");
 
 type Size = { width: number; height: number };
 
-async function openApp(page: Page, size: Size): Promise<void> {
+// Nothing leaves this machine: a request to any other host is stopped, and
+// the test fails if it was one the AI sends to.
+const outside: string[] = [];
+test.beforeEach(async ({ page }) => {
+  outside.length = 0;
+  await page.route(
+    (url) => !["127.0.0.1", "localhost"].includes(url.hostname),
+    (route) => {
+      outside.push(new URL(route.request().url()).hostname);
+      return route.abort();
+    },
+  );
+});
+test.afterEach(() => {
+  expect(
+    outside.filter((host) => host.includes("googleapis")),
+    "requests to Google",
+  ).toEqual([]);
+});
+
+async function openApp(
+  page: Page,
+  size: Size,
+  { aiKey = false } = {},
+): Promise<void> {
   await page.setViewportSize(size);
   await page.addInitScript(asReturningVeteran, APP_VERSION);
+  if (aiKey) await page.addInitScript(withAnAIKeyOnFile);
   await page.goto("/");
   await dismissDisclaimer(page);
 }
@@ -170,6 +197,94 @@ test.describe("Header phone menu drawer", () => {
   });
 });
 
+test.describe("Turning the phone with the menu open", () => {
+  for (const turned of [
+    { width: 844, height: 390 },
+    { width: 1024, height: 768 },
+  ]) {
+    test(`the notice is still on screen at ${turned.width}x${turned.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, PHONE);
+      await page.getByLabel("Toggle menu").click();
+      const drawer = page.locator('[data-e2e-menu-panel="mobile-drawer"]');
+      await expect(drawer).toBeVisible();
+      await raiseNotice(page);
+
+      await page.setViewportSize(turned);
+      await expect(drawer).toBeHidden();
+      await expectNoticeUsable(page, "turned");
+      await expectPressable(
+        notice(page).locator('a[href^="tel:"]'),
+        "the call link",
+      );
+
+      await page.setViewportSize(PHONE);
+      await expectNoticeUsable(page, "turned back");
+    });
+  }
+});
+
+test.describe("The phone's bottom bar", () => {
+  for (const size of [PHONE, SHORT_PHONE, { width: 320, height: 480 }]) {
+    test(`its four buttons can be pressed at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await raiseNotice(page);
+      await expectNoticeUsable(page, "bottom bar");
+      const bar = page
+        .locator('nav[aria-label="Main navigation"]')
+        .filter({ has: page.getByRole("button", { name: /Missions/ }) });
+      for (const name of ["Search", "Calculator", "My Packet", "Missions"]) {
+        await expectPressable(
+          bar.getByRole("button", { name: new RegExp(name) }),
+          name,
+        );
+      }
+      await expect
+        .poll(
+          async () => {
+            const above = await notice(page).boundingBox();
+            const below = await bar.boundingBox();
+            return above && below && above.y + above.height <= below.y + 1;
+          },
+          { message: "the notice stands on the bottom bar" },
+        )
+        .toBe(true);
+    });
+  }
+
+  for (const size of [PHONE, DESKTOP]) {
+    test(`the floating buttons are not under the notice at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await raiseNotice(page);
+      await expectNoticeUsable(page, "floating buttons");
+      const underTheNotice = () =>
+        page.evaluate(() => {
+          const bar = document
+            .querySelector("[data-crisis-help]")!
+            .getBoundingClientRect();
+          const floating = [
+            ...document.querySelectorAll(
+              ".above-mobile-nav, .above-mobile-nav-stacked",
+            ),
+          ].filter((el) => el.getClientRects().length > 0);
+          return floating.length === 0
+            ? ["none drawn"]
+            : floating
+                .filter((el) => el.getBoundingClientRect().bottom > bar.top + 1)
+                .map((el) => el.className.slice(0, 40));
+        });
+      await expect
+        .poll(underTheNotice, { message: "floating buttons under the notice" })
+        .toEqual([]);
+    });
+  }
+});
+
 test.describe("Quick search", () => {
   for (const size of [PHONE, SHORT_PHONE, DESKTOP]) {
     test(`results and hints sit above the notice at ${size.width}x${size.height}`, async ({
@@ -230,9 +345,15 @@ test.describe("Choice dialog", () => {
     }) => {
       await openApp(page, size);
       const question = await askAboutUnsavedEdit(page);
+      const whole = (await question.boundingBox())!.height;
       await raiseNotice(page);
       await expectNoticeUsable(page, "choice dialog");
       await expectEndsAboveNotice(page, question, "choice dialog");
+      // The strip comes off the layer behind the dialog, so the dialog keeps
+      // its own size where the screen has room for it.
+      await expect
+        .poll(async () => (await question.boundingBox())!.height)
+        .toBeGreaterThanOrEqual(whole - 1);
 
       const keep = question.getByRole("button", { name: /Stay and keep/ });
       const lose = question.getByRole("button", { name: /Close and lose/ });
@@ -258,9 +379,24 @@ test.describe("Choice dialog", () => {
   }
 });
 
+test.describe("Choice dialog, after a click on its words", () => {
+  test("Tab stays in the dialog and Escape still keeps the words", async ({
+    page,
+  }) => {
+    await openApp(page, PHONE);
+    const question = await askAboutUnsavedEdit(page);
+    await question.getByRole("heading").click();
+    await page.keyboard.press("Tab");
+    await expect(question.locator(":focus")).toHaveCount(1);
+    await question.getByRole("heading").click();
+    await page.keyboard.press("Escape");
+    await expect(question).toHaveCount(0);
+  });
+});
+
 test.describe("A short screen", () => {
   test("the AI consent buttons can be pressed", async ({ page }) => {
-    await openApp(page, SHORT_PHONE);
+    await openApp(page, SHORT_PHONE, { aiKey: true });
     await openTool(page, "openNexusBuilder");
     const nexus = frontDialog(page);
     await nexus.locator("input[type=text]").first().fill("Tinnitus");
