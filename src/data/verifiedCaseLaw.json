@@ -236,6 +236,15 @@
       "source_url": "https://static.case.law/vet-app/7/html/0498-01.html"
     },
     {
+      "name": "Charles v. Principi",
+      "citation": "16 Vet. App. 370",
+      "year": 2002,
+      "court": "CAVC",
+      "holding": "A veteran is competent to testify that he has had ringing in his ears, because ringing in the ears is capable of lay observation.",
+      "limits": null,
+      "source_url": "https://static.case.law/vet-app/16/html/0370-01.html"
+    },
+    {
       "name": "Clemons v. Shinseki",
       "citation": "23 Vet. App. 1",
       "year": 2009,
@@ -1152,6 +1161,15 @@
       "holding": "Tinnitus gets a single disability rating whether it is in one ear or both.",
       "limits": null,
       "source_url": "https://static.case.law/f3d/451/html/1344-01.html"
+    },
+    {
+      "name": "Southall-Norman v. McDonald",
+      "citation": "28 Vet. App. 346",
+      "year": 2016,
+      "court": "CAVC",
+      "holding": "The painful-motion regulation, 38 C.F.R. 4.59, is applicable to the evaluation of musculoskeletal disabilities, whether or not the diagnostic code is based on range-of-motion measurements.",
+      "limits": null,
+      "source_url": "https://static.case.law/vet-app/28/html/0346-01.html"
     },
     {
       "name": "Spicer v. McDonough",
