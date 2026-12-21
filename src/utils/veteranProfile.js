@@ -2334,7 +2334,7 @@ function _scopeCompatible(existingScope, incomingScope) {
 // the bug) leaves `__seededSources` and the 1-length array exactly as they
 // were, so the exclusion below only ever needs to run once, on the very
 // next distinct document.
-function _isSoleFreshSibling(existing, incomingSourceDocument) {
+export function _isSoleFreshSibling(existing, incomingSourceDocument) {
   if (existing.__seededSources) return false;
   const sources = Array.isArray(existing.sources) ? existing.sources : [];
   return (
@@ -3056,6 +3056,73 @@ export const fillEmptyServicePeriodFields = (periodId, details) => {
     return saveServiceHistory(history);
   } catch (error) {
     console.error("Error filling service period details:", error);
+    return false;
+  }
+};
+
+/**
+ * The saved period an ingest-side upsert of this period would merge into (or,
+ * for a hand-edited one, be absorbed by), or null when it would be added as
+ * its own period. Reads only; used to ask the veteran before the upsert runs.
+ * @param {Object} periodData
+ * @param {Object} options the options the upsert would get
+ * @param {Array<Object>} periods the saved periods to look in
+ */
+export const findSavedPeriodAnUpsertWouldTouch = (
+  periodData,
+  options = {},
+  periods = getServiceHistory().servicePeriods,
+) => {
+  const incoming = _buildIncomingServicePeriod(periodData, options);
+  const { index } = _findExistingServicePeriodIndex(
+    periods,
+    incoming,
+    getServiceHistory().documentPeriodCounts,
+    options,
+  );
+  return index === -1 ? null : periods[index];
+};
+
+/**
+ * Record that a document supports a saved period, without letting it change
+ * what the period says: the document is added to the period's sources and the
+ * period's document label follows the usual confidence rule, but every other
+ * detail the document carries, its start date and its confidence are left out
+ * of the merge. For a document that
+ * describes the same tour as a saved one when the veteran was not asked
+ * whether it should change anything.
+ * @param {string} periodId
+ * @param {Object} periodData
+ * @param {Object} options the options the upsert would get
+ * @returns {boolean} true when the period was found (a hand-edited period is
+ *   found and left as it is)
+ */
+export const recordServicePeriodSupport = (
+  periodId,
+  periodData,
+  options = {},
+) => {
+  try {
+    const history = getServiceHistory();
+    const index = history.servicePeriods.findIndex((p) => p.id === periodId);
+    if (index === -1) return false;
+    const existing = history.servicePeriods[index];
+    if (existing.userEdited) return true;
+    const incoming = _buildIncomingServicePeriod(periodData, options);
+    SERVICE_PERIOD_MERGE_FIELDS.forEach((field) => {
+      if (!SERVICE_PERIOD_PROVENANCE_FIELDS.has(field)) delete incoming[field];
+    });
+    // Without a start date the merge leaves how the saved start was dated
+    // (calculated, printed, corrected) exactly as it is.
+    delete incoming.serviceStartDate;
+    history.servicePeriods[index] = {
+      ..._mergeExistingServicePeriod(existing, incoming, options),
+      confidence: existing.confidence,
+      incomplete: existing.incomplete,
+    };
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error recording service period support:", error);
     return false;
   }
 };
@@ -4860,6 +4927,8 @@ export default {
   getServicePeriods,
   getUnmatchedServiceRecords,
   upsertServicePeriod,
+  findSavedPeriodAnUpsertWouldTouch,
+  recordServicePeriodSupport,
   addImportedServicePeriod,
   fillEmptyServicePeriodFields,
   addServicePeriod,

@@ -88,7 +88,7 @@ export function describeTour(facts) {
   return parts.join(", ");
 }
 
-function sameSourceDocument(saved, sourceDocument) {
+export function sameSourceDocument(saved, sourceDocument) {
   if (!sourceDocument || sourceDocument === PASTED_TEXT_SOURCE) return false;
   const sources = Array.isArray(saved.sources) ? saved.sources : [];
   return (

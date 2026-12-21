@@ -16,11 +16,17 @@ import {
   describeTour,
   planIncomingTour,
   problemWithChoice,
+  sameSourceDocument,
   tourFacts,
 } from "./tourReview";
 
-export const TOUR_SAVE_FAILED_MESSAGE =
-  "The service period could not be saved. Your browser may be blocking or out of storage. Nothing about your saved tours was changed by this step.";
+export const BECAME_WINDOW_SENTENCE =
+  "It is now recorded as a training or activation stretch from the document, so it is not counted as a separate enlistment.";
+
+export const NOTHING_CHANGED_SENTENCE =
+  "Nothing about your saved tours was changed by this step.";
+
+export const TOUR_SAVE_FAILED_MESSAGE = `The service period could not be saved. Your browser may be blocking or out of storage. ${NOTHING_CHANGED_SENTENCE}`;
 
 const UPDATABLE_FIELDS = [
   "serviceStartDate",
@@ -142,7 +148,10 @@ export function tourOutcomeNotice(outcome) {
   if (!stored) return TOUR_SAVE_FAILED_MESSAGE;
   if (outcome.kind === "skip") return skipNotice(outcome, stored);
   if (outcome.kind === "added") return addedNotice(outcome, stored);
-  return `The saved service period was updated. It was ${outcome.before}; it is now ${describeTour(tourFacts(stored))}.`;
+  const updated = `The saved service period was updated. It was ${outcome.before}; it is now ${describeTour(tourFacts(stored))}.`;
+  return outcome.becameWindow
+    ? `${updated} ${BECAME_WINDOW_SENTENCE}`
+    : updated;
 }
 
 /** The same result with its message rebuilt from what is stored now. */
@@ -169,18 +178,50 @@ function finished(outcome, changed) {
   };
 }
 
+// Saving the same choice twice (a second click, a retry after a save that
+// stopped part way) must not add the tour twice: a saved tour with these dates
+// from this document is the tour that was added. A training window and an
+// enlistment with the same dates are two tours, so the scope must match too.
+function tourAlreadyAdded(periodData, options) {
+  const wanted = tourFacts(periodData);
+  const wantsWindow = periodData.periodScope === "window";
+  return savedTours().find((saved) => {
+    const facts = tourFacts(saved);
+    return (
+      facts.start === wanted.start &&
+      facts.end === wanted.end &&
+      (saved.periodScope === "window") === wantsWindow &&
+      sameSourceDocument(saved, options?.sourceDocument)
+    );
+  });
+}
+
 function addTour(periodData, options, hadSavedTours) {
+  const already = tourAlreadyAdded(periodData, options);
+  if (already) return skipTour(already, periodData);
   const id = addImportedServicePeriod(periodData, options);
   const saved = id && savedTours().find((p) => p.id === id);
   if (!saved) return failed();
   return finished({ kind: "added", id, hadSavedTours }, true);
 }
 
-function updateTour(periodId, periodData) {
+// A Box 18 window that takes over a saved tour makes it a window too, so a
+// training stretch is never counted as a second enlistment. A window that
+// shares dates with its own document's primary tour never turns a saved tour
+// into a window (see mayCollideWithOwnPrimary in formationTours).
+const makesSavedTourAWindow = (saved, periodData, options) =>
+  periodData.periodScope === "window" &&
+  !saved?.periodScope &&
+  !options?.mayCollideWithOwnPrimary;
+
+function updateTour(periodId, periodData, options) {
   const before = savedTours().find((p) => p.id === periodId);
   const updates = {};
   for (const key of UPDATABLE_FIELDS) {
     if (hasReadValue(periodData[key])) updates[key] = periodData[key];
+  }
+  if (makesSavedTourAWindow(before, periodData, options)) {
+    updates.periodScope = "window";
   }
   const done = updateServicePeriod(periodId, updates);
   const after = savedTours().find((p) => p.id === periodId);
@@ -197,6 +238,7 @@ function updateTour(periodId, periodData) {
       kind: "updated",
       id: periodId,
       before: describeTour(tourFacts(before)),
+      becameWindow: updates.periodScope === "window",
     },
     true,
   );
@@ -247,7 +289,24 @@ export function reviewTourChoice(tour, choice) {
  *   true when a tour was added, updated or had details filled in.
  */
 export function saveReviewedTour(tour, periodData, choice, options) {
-  const { plan, problem } = reviewTourChoice(tour, choice);
+  const saved = savedTours();
+  const plan = planIncomingTour(tour, saved);
+  return saveTourForPlan(plan, tour, periodData, choice, options, saved);
+}
+
+/**
+ * Save a tour whose plan the caller has already made (against `saved`, the
+ * tours as they were before the review). Same result as saveReviewedTour.
+ */
+export function saveTourForPlan(
+  plan,
+  tour,
+  periodData,
+  choice,
+  options,
+  saved = savedTours(),
+) {
+  const problem = problemWithChoice(plan, choice, tour, saved);
   if (problem) {
     return {
       ok: false,
@@ -270,7 +329,7 @@ function writePlan(plan, periodData, choice, options) {
   if (plan.kind === "skip") return skipTour(plan.same, periodData);
   const hadSavedTours = savedTours().length > 0;
   if (plan.kind === "ask" && choice.action === "update") {
-    return updateTour(choice.periodId, periodData);
+    return updateTour(choice.periodId, periodData, options);
   }
   return addTour(periodData, options, hadSavedTours);
 }

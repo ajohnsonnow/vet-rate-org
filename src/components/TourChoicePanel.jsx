@@ -147,7 +147,8 @@ export default function TourChoicePanel({ plan, choice, onChoose, problem }) {
       <PanelIntro headingId={headingId} lone={lone} />
       <fieldset className="mt-3 space-y-3">
         <legend className="sr-only">
-          What should happen to this service period?
+          What should happen to this service period (
+          {describeTour(plan.incoming)})?
         </legend>
         {plan.candidates.map((saved) => (
           <UpdateOption
@@ -164,7 +165,7 @@ export default function TourChoicePanel({ plan, choice, onChoose, problem }) {
           value="add"
           checked={choice?.action === "add"}
           onChange={() => onChoose({ action: "add" })}
-          label="Add as a separate tour"
+          label={`Add as a separate tour: ${describeTour(plan.incoming)}`}
         >
           <span className="mt-1 block text-gray-700 dark:text-gray-300">
             Your saved service periods stay as they are. This one is added next
