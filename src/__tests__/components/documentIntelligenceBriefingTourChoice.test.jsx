@@ -6,7 +6,13 @@
  * invented.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import DocumentIntelligenceBriefing from "../../components/DocumentIntelligenceBriefing.jsx";
 import {
   addImportedServicePeriod,
@@ -181,5 +187,29 @@ describe("Verify & Save while a save is running", () => {
 
     finish();
     await waitFor(() => expect(button).toBeEnabled());
+  });
+});
+
+describe("Verify & Save clicked twice before the screen has updated", () => {
+  it("sends the save once", async () => {
+    const onVerify = vi.fn(() => new Promise(() => {}));
+    renderBriefing(DOCUMENT, onVerify);
+    await waitFor(() => {
+      expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
+    });
+    for (const cb of screen
+      .getAllByRole("checkbox")
+      .filter((c) => !c.checked)) {
+      fireEvent.click(cb);
+    }
+    const button = await screen.findByRole("button", { name: /Verify & Save/ });
+    await waitFor(() => expect(button).toBeEnabled());
+
+    act(() => {
+      button.click();
+      button.click();
+    });
+
+    expect(onVerify).toHaveBeenCalledTimes(1);
   });
 });

@@ -3353,6 +3353,7 @@ export async function _persistDeferredFormationResults(
   selectedFields = {},
 ) {
   let filed = 0;
+  const notices = [];
   for (const item of extractedTexts) {
     if (!item.deferredResult) continue;
     const result = _deferredResultForSave(
@@ -3361,14 +3362,15 @@ export async function _persistDeferredFormationResults(
       selectedFields,
     );
     if (!result) continue;
-    await persistFormationDocument(
+    const done = await persistFormationDocument(
       { name: result.filename, size: result.size },
       result,
       { writeServicePeriods: false, writeCodeSheetPeriods: true },
     );
+    notices.push(...(done?.notices ?? []));
     filed += 1;
   }
-  return filed;
+  return { filed, notices };
 }
 
 /**
@@ -3403,11 +3405,12 @@ async function _runDd214Import(state, selectedFields, meta) {
   state.setImportMessage(null);
   const combinedText = _getDd214CombinedText(pastedText, extractedTexts);
 
-  const filedDocuments = await _persistDeferredFormationResults(
-    extractedTexts,
-    analysisResult,
-    selectedFields,
-  );
+  const { filed: filedDocuments, notices: documentNotices } =
+    await _persistDeferredFormationResults(
+      extractedTexts,
+      analysisResult,
+      selectedFields,
+    );
 
   // 1. Veteran profile
   const saved = _saveDd214ToProfile(
@@ -3425,7 +3428,10 @@ async function _runDd214Import(state, selectedFields, meta) {
     );
     return;
   }
-  const periodLine = saved?.notice ? `\n• ${saved.notice}` : "";
+  const periodLine = [saved?.notice, ...documentNotices]
+    .filter(Boolean)
+    .map((line) => `\n• ${line}`)
+    .join("");
   const historyLine = saved?.changed
     ? `\n• ${t("dd214Analyzer", "serviceHistoryUpdated")}`
     : "";

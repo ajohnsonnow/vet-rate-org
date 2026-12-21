@@ -43,7 +43,7 @@ vi.mock("../utils/myPacketManager", async (importOriginal) => ({
 const { analyzeDocument } = await import("../utils/documentAnalyzer");
 const { processFormationDocument } =
   await import("../utils/musterCallProcessor");
-const { getVeteranProfile, getServiceHistory } =
+const { addImportedServicePeriod, getVeteranProfile, getServiceHistory } =
   await import("../utils/veteranProfile");
 const { LanguageProvider } = await import("../contexts/LanguageContext");
 const { default: DD214Analyzer, _persistDeferredFormationResults } =
@@ -214,37 +214,57 @@ describe("D21-4: confirming stores the service data but never the name or DOB", 
     expect(wholeStore()).not.toMatch(/123456789|600123456/);
   });
 
-  it("still files the periods of a VA code sheet when the veteran confirms", async () => {
-    await _persistDeferredFormationResults([
-      {
-        filename: "va-code-sheet.pdf",
-        deferredResult: {
-          filename: "va-code-sheet.pdf",
-          size: 10,
-          classification: { type: "rating_decision", confidence: 90 },
-          extractedData: {
-            type: "rating_decision",
-            ratingSource: "code_sheet",
-            servicePeriods: [
-              {
-                entryDate: "2004-04-14",
-                separationDate: "2008-04-11",
-                branch: "Army",
-              },
-            ],
-          },
-        },
-      },
-    ]);
-
-    expect(getServiceHistory().servicePeriods).toHaveLength(1);
-  });
-
   it("does nothing for a pasted text with no scan", async () => {
     await _persistDeferredFormationResults([
       { filename: "x", deferredResult: null },
     ]);
     expectNothingWritten();
+  });
+});
+
+const codeSheetItem = () => ({
+  filename: "va-code-sheet.pdf",
+  deferredResult: {
+    filename: "va-code-sheet.pdf",
+    size: 10,
+    classification: { type: "rating_decision", confidence: 90 },
+    extractedData: {
+      type: "rating_decision",
+      ratingSource: "code_sheet",
+      servicePeriods: [
+        {
+          entryDate: "2004-04-14",
+          separationDate: "2008-04-11",
+          branch: "Army",
+        },
+      ],
+    },
+  },
+});
+
+describe("a VA code sheet confirmed in the DD-214 Analyzer", () => {
+  it("still files its periods", async () => {
+    await _persistDeferredFormationResults([codeSheetItem()]);
+
+    expect(getServiceHistory().servicePeriods).toHaveLength(1);
+  });
+
+  it("hands back what it did to saved tours, for the confirmation message", async () => {
+    addImportedServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        branch: "Army",
+      },
+      { sourceDocument: "army-dd214.pdf", confidence: 0.9 },
+    );
+
+    const done = await _persistDeferredFormationResults([codeSheetItem()]);
+
+    expect(done.filed).toBe(1);
+    expect(done.notices).toEqual([
+      expect.stringMatching(/VA's code sheet updated 1 saved tour/),
+    ]);
   });
 });
 
