@@ -75,6 +75,7 @@ const STEPS: Record<string, ((panel: Locator) => Promise<void>)[]> = {
       await clickIn(panel, /enter the courtroom/i);
     },
   ],
+  openSharkRadar: [(panel) => clickIn(panel, /I Understand, Continue/)],
   openFormsHelper: [
     async (panel) => {
       await clickIn(panel, /Statement in Support of Claim/);
@@ -323,5 +324,57 @@ test.describe("Danger typed in a box the tool does not check itself", () => {
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(condition).toBeFocused();
     await expect(condition).toHaveValue(HISTORY);
+  });
+});
+
+// The browser's speech service, which a test cannot drive, replaced by one
+// that hands over the words the test gives it.
+const withFakeSpeech = () => {
+  type Session = {
+    onstart?: () => void;
+    onend?: () => void;
+    onresult?: (event: unknown) => void;
+  };
+  const speech = window as unknown as {
+    SpeechRecognition: unknown;
+    speechSession: Session;
+  };
+  speech.SpeechRecognition = class {
+    start(this: Session) {
+      speech.speechSession = this;
+      this.onstart?.();
+    }
+    stop(this: Session) {
+      this.onend?.();
+    }
+    abort() {}
+  };
+  sessionStorage.setItem("vetrate_voice_safety_confirmed", "true");
+};
+
+test.describe("Danger spoken into a box with the microphone button", () => {
+  test("opens the crisis page, and the words go into the Shark Radar box once", async ({
+    page,
+  }) => {
+    await page.addInitScript(withFakeSpeech);
+    await startApp(page);
+    await openTool(page, "openSharkRadar");
+    const panel = front(page);
+    for (const step of STEPS.openSharkRadar) await step(panel);
+    const box = panel.getByPlaceholder(/^Paste the contract/);
+    await panel.getByRole("button", { name: /^Start voice recording/ }).click();
+    await page.evaluate((words) => {
+      const result = Object.assign([{ transcript: words }], { isFinal: true });
+      const { speechSession } = window as unknown as {
+        speechSession: { onresult: (event: unknown) => void };
+      };
+      speechSession.onresult({ resultIndex: 0, results: [result] });
+    }, DANGER);
+
+    const crisis = page.getByRole("alertdialog");
+    await expect(crisis).toBeVisible();
+    await crisis.getByRole("button", { name: /^I'm safe, go back/ }).click();
+    await expect(crisis).toBeHidden();
+    await expect(box).toHaveValue(DANGER);
   });
 });
