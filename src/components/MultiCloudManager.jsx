@@ -1158,6 +1158,11 @@ const CreateBackupCard = ({
   </div>
 );
 
+// These buttons use aria-disabled, not disabled, so keyboard focus stays on
+// them while a request runs; the look has to be added by hand.
+const busyClass = (isLoading) =>
+  isLoading ? "cursor-not-allowed opacity-50" : "";
+
 const BackupListCard = ({
   backups,
   isLoading,
@@ -1171,9 +1176,11 @@ const BackupListCard = ({
         Your Backups ({backups.length})
       </h3>
       <button
-        onClick={loadBackups}
-        disabled={isLoading}
-        className="rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+        onClick={() => {
+          if (!isLoading) loadBackups();
+        }}
+        aria-disabled={isLoading}
+        className={`rounded bg-gray-200 px-3 py-1 text-sm text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 ${busyClass(isLoading)}`}
       >
         🔄 Refresh
       </button>
@@ -1201,16 +1208,20 @@ const BackupListCard = ({
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => handleRestore(backup)}
-                disabled={isLoading}
-                className="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs rounded"
+                onClick={() => {
+                  if (!isLoading) handleRestore(backup);
+                }}
+                aria-disabled={isLoading}
+                className={`px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white text-xs rounded ${busyClass(isLoading)}`}
               >
                 Restore
               </button>
               <button
-                onClick={() => handleDelete(backup)}
-                disabled={isLoading}
-                className="px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs rounded"
+                onClick={() => {
+                  if (!isLoading) handleDelete(backup);
+                }}
+                aria-disabled={isLoading}
+                className={`px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs rounded ${busyClass(isLoading)}`}
               >
                 Delete
               </button>
