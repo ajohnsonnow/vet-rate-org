@@ -199,6 +199,80 @@ function boxChecks({ later, cancel }) {
 }
 
 /**
+ * Finds the box that speech went into, once the veteran stops speaking, and
+ * checks it.
+ * @returns {() => void} call on each `announceVoiceText()`
+ */
+function speechChecks(
+  root,
+  { boxes, check, baseline, startOver },
+  { later, cancel },
+) {
+  let voiceTimer = 0;
+  // Each box as it was when the speech began, to find the box the words went
+  // into: the microphone button has the focus, not the box. Only its length
+  // and what the check found in it are kept.
+  let atStart = new Map();
+  const everyBox = () =>
+    [...root.querySelectorAll(BOXES)].filter(isFreeTextBox);
+  const remember = (box) => {
+    const seen = { length: textOf(box).length, found: null };
+    read(
+      textOf(box),
+      ({ danger, level }) => {
+        seen.found = { danger, level };
+      },
+      later,
+    );
+    return seen;
+  };
+  // A box that came after the speech began is new, and so are its words.
+  const spokenInto = (box, seen) =>
+    !seen ||
+    seen.length !== textOf(box).length ||
+    box === document.activeElement;
+  // Words spoken over others of the same length are found by what they say.
+  const saysOther = (seen, now) =>
+    !seen.found ||
+    seen.found.danger !== now.danger ||
+    seen.found.level !== now.level;
+  // Read before the words are put in, so that words already there, in a box
+  // the veteran never touched, do not open the page.
+  return () => {
+    for (const box of everyBox()) {
+      const state = boxes.get(box);
+      if (!state) baseline(box, true);
+      else if (isBlank(textOf(box))) startOver(state);
+      if (!atStart.has(box)) atStart.set(box, remember(box));
+    }
+    cancel(voiceTimer);
+    voiceTimer = later(() => {
+      const seenAtStart = atStart;
+      atStart = new Map();
+      for (const box of everyBox()) {
+        const state = boxes.get(box) ?? boxes.set(box, fresh()).get(box);
+        if (state.waiting) continue;
+        const seen = seenAtStart.get(box);
+        const text = textOf(box);
+        if (spokenInto(box, seen)) {
+          check(state, text);
+          continue;
+        }
+        const { reading } = state;
+        read(
+          text,
+          (now) => {
+            const unchanged = state.reading === reading && !state.waiting;
+            if (unchanged && saysOther(seen, now)) check(state, text);
+          },
+          later,
+        );
+      }
+    }, SETTLE_MS);
+  };
+}
+
+/**
  * Checks what is typed in any free-text box under `root`, once the veteran
  * stops typing or speaking. Present danger that is newly typed opens the
  * crisis page, and anything the check finds shows the 988 notice once, until
@@ -208,7 +282,8 @@ function boxChecks({ later, cancel }) {
  */
 export function watchTextBoxes(root) {
   const { later, cancel, stopAll } = timerSet();
-  const { boxes, check, baseline, startOver } = boxChecks({ later, cancel });
+  const checks = boxChecks({ later, cancel });
+  const { boxes, check, baseline, startOver } = checks;
 
   const onFocus = ({ target }) => {
     if (!isFreeTextBox(target)) return;
@@ -242,34 +317,7 @@ export function watchTextBoxes(root) {
     }, SETTLE_MS);
   };
 
-  let voiceTimer = 0;
-  // How long each box was when the speech began, to find the box it went
-  // into: the microphone button has the focus, not the box.
-  let lengths = new Map();
-  const everyBox = () =>
-    [...root.querySelectorAll(BOXES)].filter(isFreeTextBox);
-  const spokenInto = (box) =>
-    lengths.get(box) !== textOf(box).length || box === document.activeElement;
-  // Read before the words are put in, so that words already there, in a box
-  // the veteran never touched, do not open the page.
-  const onVoice = () => {
-    for (const box of everyBox()) {
-      const state = boxes.get(box);
-      if (!state) baseline(box, true);
-      else if (isBlank(textOf(box))) startOver(state);
-      if (!lengths.has(box)) lengths.set(box, textOf(box).length);
-    }
-    cancel(voiceTimer);
-    voiceTimer = later(() => {
-      for (const box of everyBox()) {
-        const state = boxes.get(box);
-        if (state && !state.waiting && spokenInto(box)) {
-          check(state, textOf(box));
-        }
-      }
-      lengths = new Map();
-    }, SETTLE_MS);
-  };
+  const onVoice = speechChecks(root, checks, { later, cancel });
 
   root.addEventListener("focusin", onFocus, true);
   root.addEventListener("beforeinput", onBeforeInput, true);

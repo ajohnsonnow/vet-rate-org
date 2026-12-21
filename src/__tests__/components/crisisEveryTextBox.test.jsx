@@ -409,6 +409,54 @@ describe("watchTextBoxes: words put in by speech", () => {
   });
 });
 
+describe("watchTextBoxes: finding the box speech went into", () => {
+  beforeEach(watching);
+
+  it("reads a box without the focus that speech left the same length", async () => {
+    const box = addBox("textarea");
+    const same = "my knee hurts";
+    expect(same).toHaveLength(DANGER.length);
+    type(box, same);
+    await wait(1000);
+    expect(document.activeElement).not.toBe(box);
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("reads a box that appears after the speech began, as the tool puts the words in it", async () => {
+    announceVoiceText();
+    put(addBox("textarea"), DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("compares with the box as it was when the speech began, not as it was a moment ago", async () => {
+    const box = addBox("textarea");
+    speak(box, DANGER);
+    await wait(300);
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("compares with the box as it was when this speech began, not the speech before", async () => {
+    const spoken = addBox("textarea");
+    const other = addBox("textarea");
+    type(other, ORDINARY);
+    await wait(1000);
+    put(other, DANGER);
+    speak(spoken, ORDINARY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    put(other, ORDINARY);
+    speak(other, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+});
+
 describe("watchTextBoxes: a box filled in code", () => {
   beforeEach(watching);
 
