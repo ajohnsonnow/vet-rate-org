@@ -14,6 +14,7 @@ import useFocusTrap from "../hooks/useFocusTrap";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import { useLanguage } from "../contexts/LanguageContext";
 import { DESKTOP_NAV_ID, PHONE_MENU_EVENT } from "../utils/phoneTour";
+import { useHeaderRowFit } from "../hooks/useHeaderRowFit";
 
 const VETERAN_RESOURCES = [
   // CRISIS - Always first
@@ -1546,11 +1547,11 @@ const DesktopNav = (props) => (
   </nav>
 );
 
-const MobileMenuButton = ({ showMobileMenu, setShowMobileMenu }) => (
+const MobileMenuButton = ({ showMobileMenu, setShowMobileMenu, always }) => (
   <button
     type="button"
     onClick={() => setShowMobileMenu(!showMobileMenu)}
-    className="md:hidden p-2.5 rounded-lg bg-va-blue/10 dark:bg-gray-700 hover:bg-va-blue/20 dark:hover:bg-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold flex-shrink-0"
+    className={`${always ? "" : "md:hidden "}p-2.5 rounded-lg bg-va-blue/10 dark:bg-gray-700 hover:bg-va-blue/20 dark:hover:bg-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold flex-shrink-0`}
     aria-label="Toggle menu"
     aria-expanded={showMobileMenu}
     data-e2e-menu-trigger="mobile-drawer"
@@ -1589,11 +1590,15 @@ const MobileMenuButton = ({ showMobileMenu, setShowMobileMenu }) => (
 
 const LowerHeaderRow = ({
   t,
+  rowRef,
   onAISettingsClick,
   onCommunityRoadmapClick,
   onFeatureRequestClick,
 }) => (
-  <div className="hidden md:flex items-center justify-center gap-3 mt-3 pt-3 border-t border-white/20">
+  <div
+    ref={rowRef}
+    className="hidden md:flex items-center justify-center gap-3 mt-3 pt-3 border-t border-white/20"
+  >
     <KnowledgeBaseStatus compact />
     <VersionDropdown />
     <AIStatusBadge showLabel={false} onClick={onAISettingsClick} />
@@ -1660,7 +1665,7 @@ const LowerHeaderRow = ({
   </div>
 );
 
-const MobileMenuHeader = ({ setShowMobileMenu }) => (
+const MobileMenuHeader = ({ setShowMobileMenu, always }) => (
   // pt-20 below `md` reserves the same Quick Exit gutter as
   // ResponsiveModal.jsx (D3, 52a1edd8): this drawer's own left edge sits
   // close enough to the viewport's left edge at 320-360px that the fixed
@@ -1670,7 +1675,11 @@ const MobileMenuHeader = ({ setShowMobileMenu }) => (
   // 640-767px band with just 16px of clearance from Quick Exit, which moves
   // to top-right at that same `sm:` breakpoint and reached this header's own
   // close button there (measured at 640x800/700x900).
-  <div className="sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 md:pt-4 flex justify-between items-center shadow-md z-10">
+  // `always`: the drawer is standing in for the header's second row at `md` and
+  // up, where Quick Exit is top-right over this header's close button.
+  <div
+    className={`sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 ${always ? "" : "md:pt-4 "}flex justify-between items-center shadow-md z-10`}
+  >
     <div>
       <h2 id="mobile-menu-title" className="text-lg font-bold">
         Menu
@@ -2064,7 +2073,7 @@ const MobileMenuDrawer = (props) => {
 
   return (
     <div /* eslint-disable-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
-      className="md:hidden fixed inset-0 z-50 bg-black/50"
+      className={`${props.always ? "" : "md:hidden "}fixed inset-0 z-50 bg-black/50`}
       onClick={() => props.setShowMobileMenu(false)}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
@@ -2087,7 +2096,10 @@ const MobileMenuDrawer = (props) => {
         className="absolute right-0 top-0 bottom-0 w-[85vw] max-w-sm bg-white text-gray-900 dark:bg-gray-800 dark:text-white shadow-2xl overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <MobileMenuHeader setShowMobileMenu={props.setShowMobileMenu} />
+        <MobileMenuHeader
+          setShowMobileMenu={props.setShowMobileMenu}
+          always={props.always}
+        />
 
         <div className="p-4 space-y-2" data-e2e-menu-panel="mobile-drawer">
           <MobileMenuCoreNav {...props} />
@@ -2140,6 +2152,19 @@ function Header(props) {
   const [showToolsMenu, setShowToolsMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const mobileMenuRef = useRef(null);
+  const lowerRowRef = useRef(null);
+  // True while the second row is too wide for the window and the drawer
+  // stands in for it, at any width.
+  const drawerStandsIn = useHeaderRowFit(lowerRowRef);
+
+  // The drawer is hidden from `md` up unless it stands in for the row; one
+  // left open when it stops doing so would hold the page's scroll and focus
+  // while out of sight.
+  useEffect(() => {
+    if (!drawerStandsIn && window.matchMedia("(min-width: 768px)").matches) {
+      setShowMobileMenu(false);
+    }
+  }, [drawerStandsIn]);
 
   // The mobile drawer is a modal overlay, so lock background scroll and trap
   // focus while it is open (ESC closes it). The desktop Tools/Resources menus
@@ -2183,11 +2208,14 @@ function Header(props) {
           <MobileMenuButton
             showMobileMenu={showMobileMenu}
             setShowMobileMenu={setShowMobileMenu}
+            always={drawerStandsIn}
           />
         </div>
 
         {/* Lower Header Row - Status badges and quick actions */}
-        <LowerHeaderRow {...props} t={t} />
+        {!drawerStandsIn && (
+          <LowerHeaderRow {...props} t={t} rowRef={lowerRowRef} />
+        )}
 
         {/* Mobile Menu Drawer - Full screen overlay */}
         <MobileMenuDrawer
@@ -2198,6 +2226,7 @@ function Header(props) {
           showMobileMenu={showMobileMenu}
           setShowMobileMenu={setShowMobileMenu}
           mobileMenuRef={mobileMenuRef}
+          always={drawerStandsIn}
         />
       </div>
     </header>
