@@ -204,12 +204,17 @@ function createConnectHandler({
 // Builds the "disconnect from a provider" handler. Split out of the
 // component purely to keep its function body under the line-count limit.
 function createDisconnectHandler({
+  loadGeneration,
   setProviderStates,
+  setIsLoading,
   setBackups,
   setStatus,
   setError,
 }) {
   return async (providerId) => {
+    // A list still on its way belongs to the account being left.
+    loadGeneration.current += 1;
+    setIsLoading(false);
     try {
       if (providerId === "google_drive") {
         await signOutOfGoogleDrive();
@@ -476,7 +481,9 @@ function useProviderConnection({
   });
 
   const handleDisconnect = createDisconnectHandler({
+    loadGeneration,
     setProviderStates,
+    setIsLoading,
     setBackups,
     setStatus,
     setError,

@@ -4,7 +4,13 @@
  * which would drop focus to the page) and do nothing when pressed.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { createFakeCloud } from "../helpers/fakeCloud";
 import { createFakeIndexedDB } from "../helpers/fakeIndexedDB";
@@ -173,6 +179,36 @@ describe("MultiCloudManager backup list when a load is superseded", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("MultiCloudManager backup list when the account is disconnected", () => {
+  it("ignores a list that answers after Disconnect", async () => {
+    await openBackupsTabWithOneBackup();
+    const { list } = cloud.gapi.client.drive.files;
+    let answerLate;
+    cloud.gapi.client.drive.files.list = (...args) => {
+      if (answerLate) return list(...args);
+      const answer = list(...args);
+      return new Promise((resolve) => {
+        answerLate = () => resolve(answer);
+      });
+    };
+    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    await waitFor(() => expect(answerLate).toBeTypeOf("function"));
+
+    fireEvent.click(screen.getByRole("button", { name: /connect accounts/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /disconnect/i })[0]);
+    await screen.findByText("Disconnected");
+
+    await act(async () => {
+      answerLate();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(screen.getByText("Disconnected")).toBeInTheDocument();
+    expect(screen.queryByText(/found \d+ backup/i)).toBeNull();
+    expect(screen.queryByText("backup-a.json")).toBeNull();
   });
 });
 
