@@ -880,12 +880,13 @@ async function d16ReverseImportOrder() {
     getServicePeriods().some((p) => p.serviceStartDate === D16_AD2003_START),
   ).toBe(false);
 
-  // The veteran chooses to update that saved tour: the count does not grow.
+  // The veteran chooses to update that saved tour: it becomes the NGB-22's
+  // window, so the counts are the same as in the other import orders.
   await ingestD16Ngb22(D16_NGB22_FILE, "update");
-  expect(getServicePeriods()).toHaveLength(4);
   expect(
     getServicePeriods().find((p) => p.id === nearDated.id).serviceStartDate,
   ).toBe(D16_AD2003_START);
+  await expectD16CountsAreStable();
 }
 
 async function d16EveryDocumentSavedTwice() {

@@ -1304,9 +1304,11 @@ describe("D16-1: code-sheet/DD-214 periods merge into Box-18 windows idempotentl
     saveD16Ngb22("ngb22-d16.pdf", "update");
     const chosen = getServicePeriods();
     expect(chosen).toHaveLength(4);
-    expect(chosen.find((p) => p.id === nearDated.id).serviceStartDate).toBe(
-      D16_AD2003_START,
-    );
+    expect(chosen.find((p) => p.id === nearDated.id)).toMatchObject({
+      serviceStartDate: D16_AD2003_START,
+      periodScope: "window",
+    });
+    expect(chosen.filter((p) => p.periodScope === "window")).toHaveLength(3);
   });
 
   it("stays at 4 periods, with each contributing document listed exactly once, when every document is saved twice (persistFormationDocument's own documented initial-extraction-then-Verify&Save double-save)", () => {

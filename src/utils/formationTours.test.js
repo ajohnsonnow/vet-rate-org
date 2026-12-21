@@ -12,6 +12,7 @@ import {
   addImportedServicePeriod,
   getServicePeriods,
   setServiceEntryDate,
+  upsertServicePeriod,
 } from "./veteranProfile";
 
 const record = (over = {}) => ({
@@ -132,5 +133,152 @@ describe("saveFormationTours", () => {
         extractedData: { type: "rating_decision" },
       }),
     ).toEqual([]);
+  });
+});
+
+describe("saveFormationTours never moves a saved tour the veteran was not asked about", () => {
+  const savedWindow = (over) =>
+    addImportedServicePeriod(
+      {
+        serviceStartDate: "2003-05-25",
+        serviceEndDate: "2003-08-01",
+        branch: "Army",
+        formType: "NGB22",
+        periodScope: "window",
+        ...over,
+      },
+      { sourceDocument: "ngb.pdf", confidence: 90 },
+    );
+
+  it("asks instead of moving a different saved tour when the save would land on one", () => {
+    upsertServicePeriod(
+      {
+        serviceStartDate: "2003-06-01",
+        serviceEndDate: "2003-08-01",
+        branch: "Army",
+        formType: "Code Sheet",
+      },
+      {
+        sourceDocument: "codes.pdf",
+        confidence: 100,
+        authoritativeDates: true,
+      },
+    );
+    const windowId = savedWindow();
+    const [item] = documentTourItems("ngb.pdf", {
+      classification: { confidence: 90 },
+      extractedData: {
+        type: "service_record",
+        formType: "NGB22",
+        branch: "Army",
+        additionalPeriods: [
+          {
+            serviceStartDate: "2003-06-01",
+            serviceEndDate: "2003-08-01",
+            component: "Active Duty",
+          },
+        ],
+      },
+    });
+    const before = getServicePeriods();
+    const done = saveFormationTours([item]);
+    const after = getServicePeriods();
+
+    expect(
+      planFormationTour(item, before)
+        .candidates.map((p) => p.serviceStartDate)
+        .sort(),
+    ).toEqual(["2003-05-25", "2003-06-01"]);
+    expect(done.unresolved).toEqual(["window:0"]);
+    expect(after.find((p) => p.id === windowId).serviceStartDate).toBe(
+      "2003-05-25",
+    );
+    expect(after).toHaveLength(before.length);
+  });
+});
+
+describe("saveFormationTours and a saved tour that is read again", () => {
+  it("adds no second tour when a document is read again after the veteran corrected its start", () => {
+    const id = saveTour({}, "second.pdf");
+    setServiceEntryDate({
+      date: "2004-04-15",
+      via: "my_packet",
+      periodId: id,
+    });
+
+    saveFormationTours(documentTourItems("second.pdf", record()).slice(-1));
+
+    expect(getServicePeriods()).toHaveLength(1);
+    expect(getServicePeriods()[0].serviceStartDate).toBe("2004-04-15");
+  });
+
+  it("fills a detail the identical saved tour lacks, keeps the ones it has, and lists the document as support", () => {
+    const id = upsertServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        branch: "Army",
+        formType: "DD214",
+        mos: "11B",
+      },
+      { sourceDocument: "first.pdf", confidence: 90 },
+    );
+    const items = documentTourItems(
+      "second.pdf",
+      record({ mos: "13B", rank: "Sergeant" }),
+    );
+    const done = saveFormationTours(items.slice(-1));
+
+    const tour = getServicePeriods().find((p) => p.id === id);
+    expect(tour).toMatchObject({ mos: "11B", rank: "Sergeant" });
+    expect(tour.sources.map((s) => s.sourceDocument)).toEqual([
+      "first.pdf",
+      "second.pdf",
+    ]);
+    expect(done.notices.join(" ")).toMatch(/13B/);
+  });
+  it("does not overwrite a saved detail of an identical tour read again", () => {
+    const id = upsertServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        branch: "Army",
+        formType: "DD214",
+        mos: "11B",
+      },
+      { sourceDocument: "dd214.pdf", confidence: 50 },
+    );
+    const items = documentTourItems("dd214.pdf", record({ mos: "13B" }));
+    saveFormationTours(items.slice(-1));
+
+    expect(getServicePeriods().find((p) => p.id === id).mos).toBe("11B");
+  });
+
+  it("does not change a saved tour when the document read carries no date", () => {
+    const id = upsertServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        branch: "Army",
+        formType: "DD214",
+        characterOfService: "Honorable",
+      },
+      { sourceDocument: "dd214.pdf", confidence: 50 },
+    );
+    const items = documentTourItems(
+      "dd214.pdf",
+      record({
+        serviceStartDate: undefined,
+        serviceEndDate: undefined,
+        branch: "Navy",
+        characterOfService: "General",
+      }),
+    );
+    saveFormationTours(items.slice(-1));
+
+    expect(getServicePeriods().find((p) => p.id === id)).toMatchObject({
+      branch: "Army",
+      characterOfService: "Honorable",
+    });
   });
 });

@@ -9,6 +9,7 @@
 import { parseExplicitDate, isSameServicePeriod } from "./dateUtils";
 import {
   findSavedPeriodAnUpsertWouldTouch,
+  recordServicePeriodSupport,
   getServiceHistory,
   upsertServicePeriod,
 } from "./veteranProfile";
@@ -319,11 +320,19 @@ function correctedTourOf(incoming, savedPeriods) {
   );
 }
 
+const upsertTarget = (item, savedPeriods) =>
+  findSavedPeriodAnUpsertWouldTouch(
+    item.periodData,
+    item.options,
+    savedPeriods,
+  );
+
 /**
  * What may be done with one tour, against the tours saved before this
  * document.
  *  - "add": nothing saved resembles it.
- *  - "skip": an identical tour is saved, so it is not added again.
+ *  - "skip": an identical tour is saved, so it is not added again. When the
+ *    save would land on a different saved tour, it is "ask" instead.
  *  - "ask": a saved tour resembles it, or the save would merge it into a saved
  *    tour anyway even though the review's own comparison found no
  *    resemblance: the veteran chooses, so no saved tour is merged into
@@ -336,13 +345,11 @@ export function planFormationTour(item, savedPeriods) {
     const alias = correctedTourOf(plan.incoming, savedPeriods);
     if (alias) plan = { kind: "skip", incoming: plan.incoming, same: alias };
   }
-  if (plan.kind !== "add" && plan.kind !== "ask") return plan;
-  const target = findSavedPeriodAnUpsertWouldTouch(
-    item.periodData,
-    item.options,
-    savedPeriods,
-  );
-  const known = plan.candidates ?? [];
+  if (plan.kind !== "add" && plan.kind !== "ask" && plan.kind !== "skip") {
+    return plan;
+  }
+  const target = upsertTarget(item, savedPeriods);
+  const known = plan.kind === "skip" ? [plan.same] : (plan.candidates ?? []);
   if (!target || known.some((saved) => saved.id === target.id)) return plan;
   return {
     kind: "ask",
@@ -376,8 +383,7 @@ export function firstTourProblem(items, tourChoices, savedPeriods) {
 /** The saved tours, as they are now. */
 export const savedTourSnapshot = () => getServiceHistory().servicePeriods;
 
-// A tour that no saved tour resembles, one that is already saved as it is, or
-// one that has no date at all is written by the ingest-side upsert, which
+// A tour nothing saved resembles is written by the ingest-side upsert, which
 // also keeps a document's own tours apart from each other and records which
 // documents support a tour.
 function addTour(item) {
@@ -391,12 +397,66 @@ function addTour(item) {
   }
 }
 
+// A tour with no date can only be written by the upsert when it lands on no
+// saved tour; one that would land on a saved tour is left out, because the
+// upsert's same-document merge would overwrite what the saved tour says.
+function addUndatedTour(item, savedPeriods) {
+  if (!upsertTarget(item, savedPeriods)) addTour(item);
+}
+
+// What an identical saved tour is told about: only what it lacks is filled in,
+// a saved value is never changed, and the document is recorded as supporting
+// the tour. The notice is kept for what changed or differs, so a document read
+// again says nothing.
+function skipSavedTour(item, plan, savedPeriods) {
+  recordServicePeriodSupport(plan.same.id, item.periodData, item.options);
+  const done = saveTourForPlan(
+    plan,
+    item.tour,
+    item.periodData,
+    null,
+    item.options,
+    savedPeriods,
+  );
+  const outcome = done.outcome;
+  const worthSaying =
+    outcome?.filled?.length > 0 ||
+    outcome?.lackingNotFilled?.length > 0 ||
+    outcome?.differs?.length > 0;
+  return worthSaying ? done.notice : null;
+}
+
+// One tour, written as its plan allows. A tour with no choice yet comes back
+// with needsChoice and is not written.
+function writeTour(item, plan, choice, savedPeriods) {
+  if (plan.kind === "add") {
+    addTour(item);
+  } else if (plan.kind === "none") {
+    addUndatedTour(item, savedPeriods);
+  } else if (plan.kind === "skip") {
+    if (upsertTarget(item, savedPeriods)) {
+      return { notice: skipSavedTour(item, plan, savedPeriods) };
+    }
+    addTour(item);
+  } else {
+    return saveTourForPlan(
+      plan,
+      item.tour,
+      item.periodData,
+      choice,
+      item.options,
+      savedPeriods,
+    );
+  }
+  return {};
+}
+
 /**
  * Write the tours of a document. A saved tour that merely resembles a tour of
  * the document changes only through the veteran's "update" choice for that
  * tour, and a tour that resembles a saved one and has no choice is not
- * written. A tour nothing resembles is added; one already saved as it is goes
- * through the upsert, which only fills what the saved tour lacks.
+ * written. A tour nothing resembles is added; one already saved as it is only
+ * fills what the saved tour lacks and reports what differs.
  * @param {Array<Object>} items from documentTourItems
  * @param {{tourChoices?: Object, savedPeriods?: Array<Object>}} [options]
  *   savedPeriods are the tours saved before the document's own were written
@@ -408,21 +468,14 @@ export function saveFormationTours(items, options = {}) {
   const notices = [];
   const unresolved = [];
   for (const item of items) {
-    const plan = planFormationTour(item, savedPeriods);
-    if (plan.kind !== "ask") {
-      addTour(item);
-      continue;
-    }
-    const saved = saveTourForPlan(
-      plan,
-      item.tour,
-      item.periodData,
+    const done = writeTour(
+      item,
+      planFormationTour(item, savedPeriods),
       tourChoices?.[item.key] ?? null,
-      item.options,
       savedPeriods,
     );
-    if (saved.needsChoice) unresolved.push(item.key);
-    else if (saved.notice) notices.push(saved.notice);
+    if (done.needsChoice) unresolved.push(item.key);
+    else if (done.notice) notices.push(done.notice);
   }
   return { notices, unresolved };
 }

@@ -176,11 +176,23 @@ function addTour(periodData, options, hadSavedTours) {
   return finished({ kind: "added", id, hadSavedTours }, true);
 }
 
-function updateTour(periodId, periodData) {
+// A Box 18 window that takes over a saved tour makes it a window too, so a
+// training stretch is never counted as a second enlistment. A window that
+// shares dates with its own document's primary tour never turns a saved tour
+// into a window (see mayCollideWithOwnPrimary in formationTours).
+const makesSavedTourAWindow = (saved, periodData, options) =>
+  periodData.periodScope === "window" &&
+  !saved?.periodScope &&
+  !options?.mayCollideWithOwnPrimary;
+
+function updateTour(periodId, periodData, options) {
   const before = savedTours().find((p) => p.id === periodId);
   const updates = {};
   for (const key of UPDATABLE_FIELDS) {
     if (hasReadValue(periodData[key])) updates[key] = periodData[key];
+  }
+  if (makesSavedTourAWindow(before, periodData, options)) {
+    updates.periodScope = "window";
   }
   const done = updateServicePeriod(periodId, updates);
   const after = savedTours().find((p) => p.id === periodId);
@@ -287,7 +299,7 @@ function writePlan(plan, periodData, choice, options) {
   if (plan.kind === "skip") return skipTour(plan.same, periodData);
   const hadSavedTours = savedTours().length > 0;
   if (plan.kind === "ask" && choice.action === "update") {
-    return updateTour(choice.periodId, periodData);
+    return updateTour(choice.periodId, periodData, options);
   }
   return addTour(periodData, options, hadSavedTours);
 }

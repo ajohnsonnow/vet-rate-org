@@ -3084,6 +3084,46 @@ export const findSavedPeriodAnUpsertWouldTouch = (
 };
 
 /**
+ * Record that a document supports a saved period, without letting it change
+ * what the period says: the document is added to the period's sources and the
+ * period's document label follows the usual confidence rule, but every other
+ * detail the document carries is left out of the merge. For a document that
+ * describes the same tour as a saved one when the veteran was not asked
+ * whether it should change anything.
+ * @param {string} periodId
+ * @param {Object} periodData
+ * @param {Object} options the options the upsert would get
+ * @returns {boolean} true when the period was found (a hand-edited period is
+ *   found and left as it is)
+ */
+export const recordServicePeriodSupport = (
+  periodId,
+  periodData,
+  options = {},
+) => {
+  try {
+    const history = getServiceHistory();
+    const index = history.servicePeriods.findIndex((p) => p.id === periodId);
+    if (index === -1) return false;
+    const existing = history.servicePeriods[index];
+    if (existing.userEdited) return true;
+    const incoming = _buildIncomingServicePeriod(periodData, options);
+    SERVICE_PERIOD_MERGE_FIELDS.forEach((field) => {
+      if (!SERVICE_PERIOD_PROVENANCE_FIELDS.has(field)) delete incoming[field];
+    });
+    history.servicePeriods[index] = _mergeExistingServicePeriod(
+      existing,
+      incoming,
+      options,
+    );
+    return saveServiceHistory(history);
+  } catch (error) {
+    console.error("Error recording service period support:", error);
+    return false;
+  }
+};
+
+/**
  * Ingest-side upsert: merge a document-derived period into the canonical
  * array by (serviceStartDate, serviceEndDate) identity. Never overwrites a
  * period the user has manually edited (userEdited: true). When the period
@@ -4884,6 +4924,7 @@ export default {
   getUnmatchedServiceRecords,
   upsertServicePeriod,
   findSavedPeriodAnUpsertWouldTouch,
+  recordServicePeriodSupport,
   addImportedServicePeriod,
   fillEmptyServicePeriodFields,
   addServicePeriod,
