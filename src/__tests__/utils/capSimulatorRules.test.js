@@ -6,6 +6,7 @@ import {
   parseRatingSchedule,
 } from "../../../scripts/rating-criteria/rating-schedule.mjs";
 import dbqLogicMap from "../../data/dbq_logic_map.json";
+import { handOffBlockedReason } from "../../components/SimulatorFeedback";
 import {
   calculateBackPainRating,
   calculateKneePainRating,
@@ -57,6 +58,10 @@ const textOf = (result) =>
     ...result.gaps,
     ...result.warnings,
     ...result.actionItems,
+    ...(result.codeLevels ?? []).map(
+      (line) =>
+        `${line.percent}% DC ${line.diagnosticCode} ${line.name}: ${line.text}`,
+    ),
   ].join("\n");
 const mapText = (key) => JSON.stringify(dbqLogicMap[key]);
 const question = (key, id) =>
@@ -68,6 +73,7 @@ const BACK = {
   combined_lumbar: "over_235",
   ankylosis_lumbar: "none",
   spasm: "none",
+  ivds: "no",
   q2: "no_episodes",
   q3: "no",
   q4: "normal",
@@ -78,8 +84,9 @@ const NECK = {
   combined_neck: "over_335",
   ankylosis_neck: "none",
   spasm: "none",
+  ivds: "no",
   q2: "no_episodes",
-  q3: "no",
+  q3_arm: "no",
   q4: "normal",
 };
 const KNEE = { q1: "normal", q_extension: "under_10", q2: "no", q3: "no" };
@@ -95,28 +102,107 @@ const neck = (over = {}) => calculateBackPainRating({ ...NECK, ...over });
 const knee = (over = {}) => calculateKneePainRating({ ...KNEE, ...over });
 const ptsd = (over = {}) => calculatePTSDRating({ ...PTSD, ...over });
 
-const FLEXION_BINS = {
-  "15_or_less": 15,
-  "16_to_30": 30,
-  "31_to_45": 45,
-  "46_to_60": 60,
-};
-const EXTENSION_BINS = {
-  "45_or_more": 45,
-  "30_to_44": 30,
-  "20_to_29": 20,
-  "15_to_19": 15,
-  "10_to_14": 10,
-  under_10: 5,
-};
+// The degrees an answer option states in its own label, as an inclusive range.
+function binOf(label) {
+  const patterns = [
+    [/Over (\d{1,3}) up to (\d{1,3}) degrees/i, (m) => [+m[1] + 1, +m[2]]],
+    [/(\d{1,3}) to (\d{1,3}) degrees/i, (m) => [+m[1], +m[2]]],
+    [/(\d{1,3}) degrees or more/i, (m) => [+m[1], Infinity]],
+    [/(\d{1,3}) degrees or less/i, (m) => [0, +m[1]]],
+    [/More than (\d{1,3}) degrees/i, (m) => [+m[1] + 1, Infinity]],
+    [/Less than (\d{1,3}) degrees/i, (m) => [0, +m[1] - 1]],
+  ];
+  for (const [pattern, range] of patterns) {
+    const match = pattern.exec(label);
+    if (match) return range(match);
+  }
+  return null;
+}
+
+const optionsOf = (key, id) =>
+  question(key, id).options.filter((o) => binOf(o.label));
+
+// The level the regulation gives every measurement in an option's range: the
+// highest row whose limit that whole range meets.
+function kneeFlexionExpected(code, [, hi]) {
+  const rows = Object.entries(regRatings(code)).map(([percent, text]) => ({
+    percent: Number(percent),
+    degrees: degreesOf(text),
+  }));
+  return Math.max(
+    0,
+    ...rows.filter((r) => hi <= r.degrees).map((r) => r.percent),
+  );
+}
+function kneeExtensionExpected(code, [lo]) {
+  const rows = Object.entries(regRatings(code)).map(([percent, text]) => ({
+    percent: Number(percent),
+    degrees: degreesOf(text),
+  }));
+  return Math.max(
+    0,
+    ...rows.filter((r) => lo >= r.degrees).map((r) => r.percent),
+  );
+}
+
+// "Forward flexion of the thoracolumbar spine greater than 60 degrees but not
+// greater than 85 degrees", and the like, read out of the regulation's rows.
+const SPINE_CLAUSE_PATTERNS = [
+  [
+    /(forward flexion|combined range of motion) of the (thoracolumbar|cervical) spine greater than (\d{1,3}) degrees but not greater than (\d{1,3}) degrees/gi,
+    (m) => [m[1], m[2], Number(m[3]) + 1, Number(m[4])],
+  ],
+  [
+    /(forward flexion) of the (thoracolumbar|cervical) spine (\d{1,3}) degrees or less/gi,
+    (m) => [m[1], m[2], 0, Number(m[3])],
+  ],
+  [
+    /(combined range of motion) of the (thoracolumbar|cervical) spine not greater than (\d{1,3}) degrees/gi,
+    (m) => [m[1], m[2], 0, Number(m[3])],
+  ],
+];
+
+function spineClauses() {
+  const clauses = [];
+  for (const [percent, text] of Object.entries(regRatings("5237")))
+    for (const [pattern, read] of SPINE_CLAUSE_PATTERNS)
+      for (const match of text.matchAll(pattern)) {
+        const [kind, segment, lo, hi] = read(match);
+        clauses.push({
+          percent: Number(percent),
+          kind: kind.toLowerCase().startsWith("forward")
+            ? "flexion"
+            : "combined",
+          segment: segment.toLowerCase(),
+          lo,
+          hi,
+        });
+      }
+  return clauses;
+}
+function spineExpected(kind, segment, [lo, hi]) {
+  return Math.max(
+    0,
+    ...spineClauses()
+      .filter((c) => c.kind === kind && c.segment === segment)
+      .filter((c) => lo >= c.lo && hi <= c.hi)
+      .map((c) => c.percent),
+  );
+}
 
 describe("rules the criteria review found wrong: knee flexion", () => {
   it("knee: flexion limited to 15 degrees is 30%, 30 is 20%, 45 is 10%, 60 is 0%", () => {
     expect(regPercents("5260").sort((a, b) => a - b)).toEqual([0, 10, 20, 30]);
-    for (const [bin, degrees] of Object.entries(FLEXION_BINS)) {
-      const result = knee({ q1: bin });
-      expect(result.predictedRating, bin).toBe(
-        percentAtDegrees("5260", degrees),
+    expect(percentAtDegrees("5260", 15)).toBe(30);
+    expect(percentAtDegrees("5260", 30)).toBe(20);
+    expect(percentAtDegrees("5260", 45)).toBe(10);
+    expect(percentAtDegrees("5260", 60)).toBe(0);
+    const options = optionsOf("knee_pain", "q1");
+    expect(options).toHaveLength(5);
+    for (const option of options) {
+      const expected = kneeFlexionExpected("5260", binOf(option.label));
+      expect(knee({ q1: option.value }).predictedRating, option.label).toBe(
+        expected,
       );
     }
     expect(knee({ q1: "normal" }).predictedRating).toBe(0);
@@ -196,16 +282,16 @@ describe("rules the criteria review found wrong: knee instability, locking and a
   it("knee: extension is asked, and rated under 5261", () => {
     const ask = question("knee_pain", "q_extension");
     expect(ask).toBeDefined();
-    expect(ask.options.map((o) => o.value).sort()).toEqual(
-      Object.keys(EXTENSION_BINS).sort(),
-    );
     expect(regPercents("5261").sort((a, b) => a - b)).toEqual([
       0, 10, 20, 30, 40, 50,
     ]);
-    for (const [bin, degrees] of Object.entries(EXTENSION_BINS)) {
-      expect(knee({ q_extension: bin }).predictedRating, bin).toBe(
-        percentAtDegrees("5261", degrees),
-      );
+    expect(ask.options).toHaveLength(6);
+    for (const option of optionsOf("knee_pain", "q_extension")) {
+      const expected = kneeExtensionExpected("5261", binOf(option.label));
+      const result = knee({ q_extension: option.value });
+      expect(result.predictedRating, option.label).toBe(expected);
+      if (expected > 0)
+        expect(result.codeLevels[0].diagnosticCode, option.label).toBe("5261");
     }
   });
 });
@@ -244,7 +330,7 @@ describe("rules the criteria review found wrong: spine levels", () => {
     );
   });
   it("back: disc episodes are an alternative formula under 5243, whichever is higher", () => {
-    const text = textOf(back({ q2: "yes_some_episodes" }));
+    const text = textOf(back({ ivds: "yes", q2: "yes_some_episodes" }));
     expect(text).not.toMatch(/additional rating under DC 5243/);
     expect(text).toMatch(/5243/);
     expect(text).toMatch(/whichever[^\n]*higher/);
@@ -268,9 +354,9 @@ describe("rules the criteria review found wrong: spine episodes", () => {
       yes_frequent_episodes: 60,
     };
     for (const [value, percent] of Object.entries(bins)) {
-      expect(textOf(back({ q2: value })), value).toMatch(
-        new RegExp(`episodes[^\\n]*\\b${percent}%`),
-      );
+      const result = back({ ivds: "yes", q2: value });
+      expect(result.predictedRating, value).toBe(percent);
+      expect(result.codeLevels[0].diagnosticCode, value).toBe("5243");
     }
     expect(mapText("back_pain")).not.toMatch(/2-4 weeks/);
     expect(textOf(back({ q2: "yes_some_episodes" }))).not.toMatch(/20-40%/);
@@ -340,6 +426,7 @@ describe("rules the criteria review found wrong: neck and PTSD", () => {
     expect(neck({ neck_flexion: "15_to_30" }).predictedRating).toBe(20);
     expect(neck({ neck_flexion: "30_to_40" }).predictedRating).toBe(10);
     expect(neck({ combined_neck: "170_or_less" }).predictedRating).toBe(20);
+    expect(neck({ q3_arm: "yes" }).predictedRating).toBeNull();
     expect(neck({ combined_neck: "171_to_335" }).predictedRating).toBe(10);
     expect(neck({ ankylosis_neck: "favorable" }).predictedRating).toBe(30);
     expect(neck({ ankylosis_neck: "unfavorable" }).predictedRating).toBe(40);
@@ -483,12 +570,12 @@ const CODES = {
   migraines: { primary: ["8100"], also: ["8100"] },
   ptsd: { primary: ["9411"], also: ["9411"] },
   back_pain: {
-    primary: ["5237"],
+    primary: ["5237", "5243", "8520"],
     also: ["5237", "5243", "8520"],
   },
   tinnitus: { primary: ["6260"], also: ["6260"] },
   knee_pain: {
-    primary: ["5260", "5261"],
+    primary: ["5260", "5261", "5257", "5258"],
     also: ["5260", "5261", "5257", "5258", "5003"],
   },
 };
@@ -536,17 +623,51 @@ function claimProblems(key, where, result, text) {
   return problems;
 }
 
+function headlineProblems(where, result, primary) {
+  const lines = result.codeLevels ?? [];
+  const blocked = handOffBlockedReason(result);
+  const problems = [];
+  if (result.predictedRating === null) {
+    if (result.levels?.length) problems.push(...levelsProblems(where, result));
+    else if (lines.length < 2)
+      problems.push(`${where}: no level, no levels, and fewer than 2 lines`);
+    if (!blocked)
+      problems.push(`${where}: no single level but the hand-off is offered`);
+    return problems;
+  }
+  if (!primary.has(result.predictedRating))
+    problems.push(`${where}: ${result.predictedRating}% is not a level`);
+  if (result.levels?.length || lines.length > 1)
+    problems.push(`${where}: a headline beside an unsettled or second code`);
+  if (Boolean(blocked) !== Boolean(result.codeLevels && lines.length !== 1))
+    problems.push(`${where}: hand-off rule broken (${blocked})`);
+  if (lines.length === 1 && lines[0].percent !== result.predictedRating)
+    problems.push(`${where}: headline differs from its one line`);
+  return problems;
+}
+
+function lineProblems(where, result) {
+  return (result.codeLevels ?? [])
+    .filter(
+      (line) =>
+        !(result.claims ?? []).some(
+          (c) =>
+            c.diagnosticCode === line.diagnosticCode &&
+            c.percent === line.percent,
+        ),
+    )
+    .map((line) => `${where}: line ${line.diagnosticCode} has no claim`);
+}
+
 function pathProblems(key, where, result) {
   const primary = new Set([0, ...CODES[key].primary.flatMap(regPercents)]);
   const allowed = new Set([0, ...CODES[key].also.flatMap(regPercents)]);
   const text = textOf(result);
-  const problems = [];
-  if (result.predictedRating === null) {
-    problems.push(...levelsProblems(where, result));
-  } else if (!primary.has(result.predictedRating)) {
-    problems.push(`${where}: ${result.predictedRating}% is not a level`);
-  }
-  problems.push(...claimProblems(key, where, result, text));
+  const problems = [
+    ...headlineProblems(where, result, primary),
+    ...lineProblems(where, result),
+    ...claimProblems(key, where, result, text),
+  ];
   if (!result.ratingRationale?.trim()) problems.push(`${where}: no rationale`);
   if (/undefined|NaN|\bnull\b/.test(text)) problems.push(`${where}: bad text`);
   for (const [, percent] of text.matchAll(/(\d{1,3})\s?(?:%|percent)/g)) {
@@ -605,11 +726,22 @@ describe("what the simulator shows when answers cannot settle a level", () => {
     ).toBe(40);
   });
 
-  it("an unsettled instability level shows the levels of 5257, beside the motion rating", () => {
+  it("an unsettled instability level shows the levels of 5257, and no single percentage", () => {
     const result = knee({ q2: "one_prescribed", q_cause: "not_sure" });
-    expect(result.predictedRating).toBe(0);
+    expect(result.predictedRating).toBeNull();
+    expect(result.codeLevels).toEqual([]);
     const group = result.levels.find((g) => g.diagnosticCode === "5257");
     expect(group.ratings.map((r) => r.percent)).toEqual([30, 20, 10]);
+    const withMotion = knee({
+      q1: "16_to_30",
+      q2: "one_prescribed",
+      q_cause: "not_sure",
+    });
+    expect(withMotion.predictedRating).toBeNull();
+    expect(withMotion.codeLevels.map((l) => l.diagnosticCode)).toEqual([
+      "5260",
+    ]);
+    expect(handOffBlockedReason(withMotion)).toMatch(/do not settle one level/);
   });
 
   it("every spine criterion the calculator quotes is in the formula at the level it gives", () => {
@@ -656,5 +788,538 @@ describe("what the simulator shows when answers cannot settle a level", () => {
           );
       }
     }
+  });
+});
+
+// Plain text of the bundled regulation, for quotes the calculators print.
+let regulationText;
+beforeAll(() => {
+  regulationText = readFileSync("public/pubs/va/38_CFR_Part4.xml", "utf8")
+    .replace(/<[^<>]*>/g, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+      String.fromCodePoint(Number.parseInt(hex, 16)),
+    )
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+});
+
+const NOTE_6 =
+  "Separately evaluate disability of the thoracolumbar and cervical spine segments, except when there is unfavorable ankylosis of both segments, which will be rated as a single disability.";
+const IVDS_EITHER_FORMULA =
+  "Evaluate intervertebral disc syndrome (preoperatively or postoperatively) either under the General Rating Formula for Diseases and Injuries of the Spine or under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes, whichever method results in the higher evaluation when all disabilities are combined under § 4.25.";
+const IVDS_ASSIGNMENT =
+  "Assign this diagnostic code only when there is disc herniation with compression and/or irritation of the adjacent nerve root";
+const PAINFUL_MOTION =
+  "The intent of the schedule is to recognize painful motion with joint or periarticular pathology as productive of disability. It is the intention to recognize actually painful, unstable, or malaligned joints, due to healed injury, as entitled to at least the minimum compensable rating for the joint.";
+const OBJECTIVE_TINNITUS =
+  "Do not evaluate objective tinnitus (in which the sound is audible to other people and has a definable cause that may or may not be pathologic) under this diagnostic code, but evaluate it as part of any underlying condition causing it.";
+const PRECEDENT_9_2004 =
+  "VAOPGCPREC 9-2004 (69 Fed. Reg., Oct. 6, 2004, https://www.govinfo.gov/content/pkg/FR-2004-10-06/html/04-22436.htm)";
+const BURTON = "Burton v. Shinseki, 25 Vet. App. 1, 5 (2011)";
+const SOUTHALL_NORMAN = "Southall-Norman v. McDonald, 28 Vet. App. 346 (2016)";
+const CHARLES = "Charles v. Principi, 16 Vet. App. 370 (2002)";
+
+describe("quotes the calculators print are in the bundled regulation", () => {
+  it("regulation quotes match the XML word for word", () => {
+    for (const quote of [
+      NOTE_6,
+      IVDS_EITHER_FORMULA,
+      IVDS_ASSIGNMENT,
+      PAINFUL_MOTION,
+      OBJECTIVE_TINNITUS,
+    ])
+      expect(regulationText, quote.slice(0, 40)).toContain(quote);
+  });
+});
+
+describe("answer options mean what their own labels say", () => {
+  const cases = [
+    ["lumbar", "q1", "flexion", "thoracolumbar"],
+    ["lumbar", "combined_lumbar", "combined", "thoracolumbar"],
+    ["neck", "neck_flexion", "flexion", "cervical"],
+    ["neck", "combined_neck", "combined", "cervical"],
+  ];
+  it.each(cases)(
+    "spine %s: %s options give the level the regulation row states for the degrees in the label",
+    (segment, id, kind, word) => {
+      const options = optionsOf("back_pain", id);
+      expect(options.length).toBeGreaterThanOrEqual(3);
+      for (const option of options) {
+        const expected = spineExpected(kind, word, binOf(option.label));
+        const calculate = segment === "neck" ? neck : back;
+        expect(
+          calculate({ [id]: option.value }).predictedRating,
+          option.label,
+        ).toBe(expected);
+      }
+    },
+  );
+
+  it.each([
+    ["ankylosis_lumbar", "lumbar"],
+    ["ankylosis_neck", "neck"],
+  ])(
+    "spine: %s options give the level of the ankylosis row they name",
+    (id, segment) => {
+      const ratings = Object.entries(regRatings("5237"));
+      for (const option of question("back_pain", id).options) {
+        if (option.value === "none") continue;
+        let part = "spine";
+        if (!/entire spine/.test(option.label))
+          part = /thoracolumbar/.test(option.label)
+            ? "thoracolumbar spine"
+            : "cervical spine";
+        const kind = /unfavorabl/.test(option.label)
+          ? "unfavorable"
+          : "favorable";
+        const phrase = `${kind} ankylosis of the entire ${part}`;
+        const expected = Number(
+          ratings.find(([, text]) => hasPhrase(text, phrase))[0],
+        );
+        const calculate = segment === "neck" ? neck : back;
+        expect(
+          calculate({ [id]: option.value }).predictedRating,
+          option.label,
+        ).toBe(expected);
+      }
+    },
+  );
+
+  it("spine: spasm options give the level of the spasm row they describe", () => {
+    const ratings = Object.entries(regRatings("5237"));
+    for (const option of question("back_pain", "spasm").options) {
+      if (option.value === "none") continue;
+      const phrase = /walk abnormally/.test(option.label)
+        ? "muscle spasm or guarding severe enough to result in an abnormal gait"
+        : "muscle spasm, guarding, or localized tenderness not resulting in abnormal gait";
+      const expected = Number(
+        ratings.find(([, text]) => hasPhrase(text, phrase))[0],
+      );
+      expect(back({ spasm: option.value }).predictedRating, option.label).toBe(
+        expected,
+      );
+    }
+  });
+});
+
+describe("explicit expectations: migraine", () => {
+  // [q1 prostrating, q2 frequency, q3 economic, q4 duration, level]
+  const paths = [
+    ["no", "very_frequent", "yes_severe", "days", 0],
+    ["no", "monthly", "no", "few_hours", 0],
+    ["yes_always", "less_frequent", "yes_severe", "days", 0],
+    ["yes_always", "bi_monthly", "no", "few_hours", 10],
+    ["yes_always", "bi_monthly", "yes_severe", "days", 10],
+    ["yes_sometimes", "bi_monthly", "no", "under_hour", 10],
+    ["yes_always", "monthly", "no", "few_hours", 30],
+    ["yes_always", "monthly", "yes_severe", "days", 30],
+    ["yes_sometimes", "monthly", "yes_moderate", "many_hours", 30],
+    ["yes_always", "very_frequent", "yes_moderate", "days", 30],
+    ["yes_always", "very_frequent", "no", "many_hours", 30],
+    ["yes_always", "very_frequent", "yes_severe", "few_hours", 30],
+    ["yes_sometimes", "very_frequent", "yes_severe", "days", 30],
+    ["yes_always", "very_frequent", "yes_severe", "many_hours", 50],
+    ["yes_always", "very_frequent", "yes_severe", "days", 50],
+  ];
+  it.each(paths)("%s, %s, %s, %s is %d%%", (q1, q2, q3, q4, level) => {
+    expect(calculateMigraineRating({ q1, q2, q3, q4 }).predictedRating).toBe(
+      level,
+    );
+  });
+  it("states that very frequent and prolonged are the simulator's readings", () => {
+    const fifty = textOf(
+      calculateMigraineRating({
+        q1: "yes_always",
+        q2: "very_frequent",
+        q3: "yes_severe",
+        q4: "days",
+      }),
+    );
+    expect(fifty).toMatch(
+      /does not define "very frequent" or "prolonged"[\s\S]*assumptions/,
+    );
+    const thirty = textOf(
+      calculateMigraineRating({
+        q1: "yes_always",
+        q2: "monthly",
+        q3: "no",
+        q4: "few_hours",
+      }),
+    );
+    expect(thirty).toMatch(/does not define the term[^.]*assumption/);
+    expect(question("migraines", "q2").definition).toMatch(/assumption/);
+    expect(question("migraines", "q4").definition).toMatch(/assumption/);
+  });
+});
+
+describe("explicit expectations: knee instability", () => {
+  const cases = [
+    ["none_prescribed", undefined, 10],
+    ["one_prescribed", "ligament_repaired", 20],
+    ["one_prescribed", "ligament_unrepaired", 20],
+    ["one_prescribed", "patellar_repaired", 20],
+    ["both_prescribed", "ligament_repaired", 20],
+    ["both_prescribed", "ligament_unrepaired", 30],
+    ["both_prescribed", "patellar_repaired", 30],
+  ];
+  it.each(cases)("%s, %s is DC 5257 %d%%", (q2, q_cause, level) => {
+    const result = knee({ q2, q_cause });
+    expect(result.codeLevels).toHaveLength(1);
+    expect(result.codeLevels[0]).toMatchObject({
+      diagnosticCode: "5257",
+      percent: level,
+    });
+    expect(result.predictedRating).toBe(level);
+  });
+  it.each([
+    ["one_prescribed", "patellar_not_repaired"],
+    ["both_prescribed", "patellar_not_repaired"],
+    ["one_prescribed", "not_sure"],
+    ["both_prescribed", "not_sure"],
+  ])("%s, %s settles no level and lists DC 5257", (q2, q_cause) => {
+    const result = knee({ q2, q_cause });
+    expect(result.predictedRating).toBeNull();
+    expect(result.codeLevels).toEqual([]);
+    expect(result.levels[0].diagnosticCode).toBe("5257");
+  });
+});
+
+describe("explicit expectations: unknown combined motion and tinnitus", () => {
+  it("unknown combined motion settles only when no value of it could change the level", () => {
+    const open = back({ combined_lumbar: "unknown" });
+    expect(open.predictedRating).toBeNull();
+    expect(open.levels[0].diagnosticCode).toBe("5237");
+    expect(
+      back({ combined_lumbar: "unknown", q1: "60_to_85" }).predictedRating,
+    ).toBeNull();
+    expect(
+      back({ combined_lumbar: "unknown", q1: "30_to_60" }).predictedRating,
+    ).toBe(20);
+    expect(
+      back({ combined_lumbar: "unknown", q1: "30_or_less" }).predictedRating,
+    ).toBe(40);
+    expect(
+      back({ combined_lumbar: "unknown", spasm: "abnormal_gait_or_contour" })
+        .predictedRating,
+    ).toBe(20);
+    expect(
+      back({ combined_lumbar: "unknown", spasm: "spasm_only" }).predictedRating,
+    ).toBeNull();
+    expect(neck({ combined_neck: "unknown" }).predictedRating).toBeNull();
+    expect(
+      neck({ combined_neck: "unknown", neck_flexion: "15_to_30" })
+        .predictedRating,
+    ).toBe(20);
+  });
+  it("tinnitus: occasional is unsettled, never 'you do not have tinnitus'", () => {
+    const occasional = calculateTinnitusRating({ q1: "occasional" });
+    expect(occasional.predictedRating).toBeNull();
+    expect(occasional.ratingRationale).toMatch(/does not say how often/);
+    expect(occasional.ratingRationale).not.toMatch(/do not have tinnitus/);
+    const none = calculateTinnitusRating({ q1: "no" });
+    expect(none.ratingRationale).toMatch(/do not have tinnitus/);
+    expect(none.predictedRating).toBeNull();
+    for (const q1 of ["yes_constant", "yes_frequent", "yes_recurrent"]) {
+      const result = calculateTinnitusRating({ q1 });
+      expect(result.predictedRating, q1).toBe(10);
+      expect(result.ratingRationale, q1).not.toMatch(/do not have tinnitus/);
+    }
+  });
+});
+
+describe("fix round F-1: the knee states one line per code", () => {
+  const repro = {
+    q1: "normal",
+    q_extension: "30_to_44",
+    q2: "both_prescribed",
+    q_cause: "ligament_unrepaired",
+    q3: "no",
+  };
+  it("a 5261 level is never labelled 5260, and no headline is shown beside another code", () => {
+    const result = knee(repro);
+    expect(result.predictedRating).toBeNull();
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [
+        ["5261", 40],
+        ["5257", 30],
+      ],
+    );
+    expect(regRatings("5260")[40]).toBeUndefined();
+    expect(result.codeLevels.every((l) => l.name)).toBe(true);
+    expect(textOf(result)).not.toMatch(/higher of flexion and extension/);
+    expect(textOf(result)).not.toMatch(/does not add them/);
+    expect(handOffBlockedReason(result)).toMatch(
+      /more than one diagnostic code/,
+    );
+  });
+  it("each code that produced a level is its own line with its own percentage", () => {
+    const all = knee({
+      q1: "16_to_30",
+      q_extension: "20_to_29",
+      q2: "one_prescribed",
+      q_cause: "ligament_repaired",
+      q3: "frequent_locking_pain_effusion",
+    });
+    expect(all.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual([
+      ["5260", 20],
+      ["5261", 30],
+      ["5257", 20],
+      ["5258", 20],
+    ]);
+    expect(all.predictedRating).toBeNull();
+  });
+  it("the hand-off is offered only when exactly one code produced a level", () => {
+    const one = knee({ q_extension: "30_to_44" });
+    expect(one.predictedRating).toBe(40);
+    expect(one.codeLevels).toHaveLength(1);
+    expect(one.codeLevels[0].diagnosticCode).toBe("5261");
+    expect(handOffBlockedReason(one)).toBeNull();
+    expect(
+      handOffBlockedReason(knee({ q1: "16_to_30", q_extension: "30_to_44" })),
+    ).toMatch(/more than one/);
+    expect(handOffBlockedReason(knee())).toMatch(/none of your answers/);
+    expect(
+      handOffBlockedReason(calculateMigraineRating({ q1: "no" })),
+    ).toBeNull();
+  });
+  it("flexion and extension are stated as separable under the General Counsel opinion", () => {
+    const both = knee({ q1: "16_to_30", q_extension: "30_to_44" });
+    expect(both.ratingRationale).toContain(PRECEDENT_9_2004);
+    expect(both.ratingRationale).toMatch(/4\.25/);
+    expect(knee({ q1: "16_to_30" }).ratingRationale).not.toContain("9-2004");
+  });
+  it("the spine states a nerve level as its own code, so no headline hides it", () => {
+    const result = back({ q1: "30_to_60", q3: "yes_mild" });
+    expect(result.predictedRating).toBeNull();
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [
+        ["5237", 20],
+        ["8520", 10],
+      ],
+    );
+    expect(handOffBlockedReason(result)).toMatch(/more than one/);
+  });
+});
+
+describe("fix round F-3: the PTSD level comes from the impairment answers", () => {
+  // [q2 work, q3 relationships, level]
+  const impairment = [
+    ["none", "none", 0],
+    ["occasional", "none", 10],
+    ["none", "mild", 10],
+    ["intermittent", "none", 30],
+    ["none", "moderate", 30],
+    ["intermittent", "mild", 30],
+    ["reduced_reliability", "none", 50],
+    ["none", "severe", 50],
+    ["reduced_reliability", "moderate", 50],
+    ["severe", "none", 70],
+    ["none", "total", 70],
+    ["severe", "severe", 70],
+    ["severe", "total", 100],
+  ];
+  it.each(impairment)(
+    "work %s and relationships %s give %d%%",
+    (q2, q3, level) => {
+      const result = ptsd({ q2, q3 });
+      expect(result.predictedRating).toBe(level);
+    },
+  );
+  it("near-continuous symptoms with no work or social effect do not settle 30%", () => {
+    const result = ptsd({ q1: "near_continuous" });
+    expect(result.predictedRating).toBeNull();
+    expect(result.levels[0].diagnosticCode).toBe("9411");
+    expect(result.ratingRationale).toMatch(/near-continuous symptoms[^.]*70%/);
+    expect(result.ratingRationale).toMatch(/describe 0%/);
+    expect(textOf(result)).not.toMatch(/aligns with a 30%/);
+  });
+  it("past suicidal ideation alone is not 10%", () => {
+    const result = ptsd({ q4: "past_not_current" });
+    expect(result.predictedRating).toBe(0);
+    expect(textOf(result)).not.toMatch(/mild or transient/);
+  });
+  it("symptoms listed at a higher level than the impairment answers leave the level unsettled", () => {
+    expect(
+      ptsd({ q1: "weekly", q2: "intermittent" }).predictedRating,
+    ).toBeNull();
+    expect(
+      ptsd({ q1: "weekly", q2: "reduced_reliability" }).predictedRating,
+    ).toBe(50);
+    expect(ptsd({ q1: "near_continuous", q2: "severe" }).predictedRating).toBe(
+      70,
+    );
+    expect(
+      ptsd({ q1: "near_continuous", q2: "reduced_reliability" })
+        .predictedRating,
+    ).toBeNull();
+    expect(
+      ptsd({ q4: "yes_occasional", q2: "reduced_reliability" }).predictedRating,
+    ).toBeNull();
+    expect(ptsd({ q4: "yes_frequent", q2: "severe" }).predictedRating).toBe(70);
+    expect(ptsd({ q1: "occasional", q2: "none" }).predictedRating).toBe(0);
+  });
+  it("the reason shown names the answers that set the level", () => {
+    expect(ptsd({ q2: "intermittent" }).ratingRationale).toMatch(
+      /^Your answer about work sets this level\./,
+    );
+    expect(ptsd({ q3: "severe" }).ratingRationale).toMatch(
+      /^Your answer about relationships sets this level\./,
+    );
+    expect(ptsd({ medication: "continuous" }).ratingRationale).toMatch(
+      /^Your answer about continuous medication sets this level\./,
+    );
+  });
+});
+
+describe("fix round F-4: disc episodes need the disc diagnosis", () => {
+  it("asks about the diagnosis before the episodes, with the regulation's wording", () => {
+    const ids = dbqLogicMap.back_pain.tipping_points.map((q) => q.id);
+    expect(ids.indexOf("ivds")).toBeGreaterThan(-1);
+    expect(ids.indexOf("ivds")).toBeLessThan(ids.indexOf("q2"));
+    expect(question("back_pain", "ivds").options.map((o) => o.value)).toEqual([
+      "yes",
+      "no",
+      "not_sure",
+    ]);
+    expect(question("back_pain", "ivds").definition).toContain(IVDS_ASSIGNMENT);
+  });
+  it("with the diagnosis the higher method applies, quoted in full", () => {
+    const higher = back({
+      ivds: "yes",
+      q2: "yes_frequent_episodes",
+      spasm: "spasm_only",
+    });
+    expect(higher.predictedRating).toBe(60);
+    expect(higher.codeLevels).toHaveLength(1);
+    expect(higher.codeLevels[0].diagnosticCode).toBe("5243");
+    expect(higher.warnings.join("\n")).toContain(IVDS_EITHER_FORMULA);
+    const formula = back({
+      ivds: "yes",
+      q2: "episodes_1_to_2",
+      combined_lumbar: "120_or_less",
+    });
+    expect(formula.predictedRating).toBe(20);
+    expect(formula.codeLevels[0].diagnosticCode).toBe("5237");
+  });
+  it.each(["no", "not_sure"])(
+    "answer %s with a higher episodes level shows both formulas' levels, not the lower one",
+    (ivds) => {
+      const result = back({
+        ivds,
+        q2: "yes_frequent_episodes",
+        spasm: "spasm_only",
+      });
+      expect(result.predictedRating).toBeNull();
+      expect(result.levels.map((g) => g.diagnosticCode)).toEqual([
+        "5237",
+        "5243",
+      ]);
+      expect(result.ratingRationale).toContain(IVDS_ASSIGNMENT);
+      expect(handOffBlockedReason(result)).toMatch(/do not settle one level/);
+    },
+  );
+  it("without the diagnosis, episodes that do not beat the formula leave the formula level", () => {
+    const result = back({
+      ivds: "no",
+      q2: "episodes_1_to_2",
+      combined_lumbar: "120_or_less",
+    });
+    expect(result.predictedRating).toBe(20);
+    expect(textOf(result)).toMatch(/no or not sure/);
+  });
+  it("an unknown combined motion that the episodes level covers settles at the episodes level", () => {
+    const result = back({
+      ivds: "yes",
+      q2: "yes_some_episodes",
+      combined_lumbar: "unknown",
+    });
+    expect(result.predictedRating).toBe(20);
+    expect(result.codeLevels[0].diagnosticCode).toBe("5243");
+  });
+});
+
+describe("fix round F-5 and F-6: the neck and Note 6", () => {
+  it("asks about the legs only for the low back and about the arm only for the neck", () => {
+    expect(question("back_pain", "q3").showIf).toEqual({ segment: "lumbar" });
+    expect(question("back_pain", "q3_arm").showIf).toEqual({ segment: "neck" });
+    expect(
+      isQuestionShown(question("back_pain", "q3"), { segment: "neck" }),
+    ).toBe(false);
+    expect(
+      isQuestionShown(question("back_pain", "q3_arm"), { segment: "lumbar" }),
+    ).toBe(false);
+  });
+  it("neck arm symptoms list the radicular-group levels instead of guessing a code", () => {
+    const result = neck({ q3_arm: "yes", neck_flexion: "15_to_30" });
+    expect(result.predictedRating).toBeNull();
+    expect(result.levels.map((g) => g.diagnosticCode)).toEqual([
+      "8510",
+      "8511",
+      "8512",
+      "8513",
+    ]);
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [["5237", 20]],
+    );
+    const text = textOf(result);
+    expect(text).toMatch(/major \(dominant\) or minor arm/);
+    expect(text).not.toMatch(/sciatic|8520|legs?\b/i);
+    expect(textOf(neck({ q3_arm: "no" }))).not.toMatch(/8510|radicular/);
+  });
+  it("the low back never states an arm code", () => {
+    expect(textOf(back({ q3: "yes_moderate" }))).not.toMatch(
+      /8510|radicular|arm\b/,
+    );
+  });
+  it("Note 6 carries its exception, and entire-spine ankylosis is not told to run twice", () => {
+    expect(textOf(back())).toContain(NOTE_6);
+    expect(textOf(back())).toMatch(/once for each part/);
+    const whole = back({ ankylosis_lumbar: "entire_spine" });
+    expect(textOf(whole)).toContain(NOTE_6);
+    expect(textOf(whole)).not.toMatch(/once for each part/);
+    expect(textOf(neck({ ankylosis_neck: "entire_spine" }))).not.toMatch(
+      /once for each part/,
+    );
+    expect(question("back_pain", "segment").definition).toContain(NOTE_6);
+  });
+});
+
+describe("fix round F-7, F-8 and F-11: notes and assumptions", () => {
+  it("a knee at 0% from motion quotes 4.59 and Burton, and leaves the level alone", () => {
+    const result = knee({ q1: "46_to_60" });
+    expect(result.predictedRating).toBe(0);
+    const note = result.warnings.join("\n");
+    expect(note).toContain(PAINFUL_MOTION);
+    expect(note).toContain(BURTON);
+    expect(note).toContain(SOUTHALL_NORMAN);
+    expect(note).toMatch(/not limited to arthritis/);
+    expect(note).toMatch(/for the rater/);
+    expect(note).toMatch(/does not raise it/);
+    expect(textOf(knee())).not.toContain(BURTON);
+  });
+  it("the nerve degrees are stated as the simulator's reading", () => {
+    const text = textOf(back({ q3: "yes_severe" }));
+    expect(text).toMatch(
+      /does not define mild, moderate, moderately severe or severe/,
+    );
+    expect(text).toMatch(/moderately severe, which is an assumption/);
+    expect(question("back_pain", "q3").intent).toMatch(/assumption/);
+  });
+  it("objective tinnitus is sent to the levels list, quoting Note 3", () => {
+    expect(question("tinnitus", "q1").options.map((o) => o.value)).toContain(
+      "objective",
+    );
+    const result = calculateTinnitusRating({ q1: "objective" });
+    expect(result.predictedRating).toBeNull();
+    expect(result.levels[0].diagnosticCode).toBe("6260");
+    expect(result.ratingRationale).toContain(OBJECTIVE_TINNITUS);
+  });
+  it("a lay report of tinnitus is competent evidence, not sufficient evidence", () => {
+    const text = textOf(calculateTinnitusRating({ q1: "yes_constant" }));
+    expect(text).toContain(CHARLES);
+    expect(text).toMatch(/competent evidence/);
+    expect(text).not.toMatch(/sufficient/);
+    expect(mapText("tinnitus")).toContain(CHARLES);
+    expect(mapText("tinnitus")).not.toMatch(/objective evidence|sufficient/);
   });
 });
