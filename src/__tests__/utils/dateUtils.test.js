@@ -155,6 +155,48 @@ describe("S3-12: parseExplicitDate reads a two-digit year that would be in the f
   );
 });
 
+// A rating decision's effective date can be a few months ahead (a letter that
+// reduces or increases a rating from next March), so that path opts in to
+// reading a two-digit year as 20xx up to N years past today.
+describe("S3-12: parseExplicitDate futureYears option for effective dates", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["03/01/27", "2027-03-01"],
+    ["12/20/28", "2028-12-20"],
+    ["1/1/26", "2026-01-01"],
+    ["12/21/28", "1928-12-21"],
+    ["1/1/29", "1929-01-01"],
+    ["3/4/48", "1948-03-04"],
+    ["12/31/99", "1999-12-31"],
+  ])("with futureYears 2 reads %s as %s", (value, expected) => {
+    expect(parseExplicitDate(value, { futureYears: 2 })).toBe(expected);
+  });
+
+  it.each([[undefined], [{}], [{ futureYears: 0 }]])(
+    "keeps the past-only rule when the option is %j",
+    (options) => {
+      expect(parseExplicitDate("03/01/27", options)).toBe("1927-03-01");
+      expect(parseExplicitDate("3/4/48", options)).toBe("1948-03-04");
+    },
+  );
+
+  it("never changes a four-digit year", () => {
+    expect(parseExplicitDate("03/01/2027", { futureYears: 2 })).toBe(
+      "2027-03-01",
+    );
+    expect(parseExplicitDate("03/01/1927", { futureYears: 2 })).toBe(
+      "1927-03-01",
+    );
+  });
+});
+
 // N13 (final9 QA, 2026-09-25): the numeric and compact-YYYYMMDD branches
 // built a "YYYY-MM-DD" string straight from whatever digits matched, with
 // no check that the result is a real calendar day.

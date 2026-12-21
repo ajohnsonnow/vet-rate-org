@@ -21,6 +21,7 @@ import {
   isSameDate,
   isDesignatedCombatZone,
   parseExplicitDate,
+  EFFECTIVE_DATE_FUTURE_YEARS,
 } from "./dateUtils";
 import { isSameCalendarDay, documentSources } from "./serviceEntryDate";
 import { ensureQuota } from "./storage";
@@ -2461,7 +2462,9 @@ function _pushRatingTimelineEvent(vkb, c, source) {
   const label =
     RATING_OUTCOME_LABELS[c.outcome] || "Service connection granted";
   const description = `${label}: ${c.name} (${c.percentage}%)`;
-  const date = _toIsoDate(c.effectiveDate);
+  const date = parseExplicitDate(c.effectiveDate, {
+    futureYears: EFFECTIVE_DATE_FUTURE_YEARS,
+  });
   const conditionKey = primaryConditionKey(c.name);
   const sameDay = (e) =>
     e.eventType === "rating_decision" &&
