@@ -6,7 +6,7 @@
  * kind of narrow width the real regression was hit at (320px).
  */
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import Tooltip from "../../../components/common/Tooltip.jsx";
 
 const VIEWPORT_WIDTH = 320;
@@ -82,7 +82,7 @@ describe("Tooltip viewport clamping", () => {
     );
 
     const trigger = screen.getByRole("button", { name: "trigger" });
-    fireEvent.focus(trigger);
+    act(() => trigger.focus());
 
     const bubble = await screen.findByRole("tooltip");
     // Overflows 34px past the left edge, matching QA's measured regression.
@@ -103,7 +103,7 @@ describe("Tooltip viewport clamping", () => {
     );
 
     const trigger = screen.getByRole("button", { name: "trigger2" });
-    fireEvent.focus(trigger);
+    act(() => trigger.focus());
 
     const bubble = await screen.findByRole("tooltip");
     mockOverflowingRect(bubble, { left: 120, right: 200, top: 40, bottom: 64 });
@@ -143,7 +143,7 @@ describe("Tooltip clamping against a clipping ancestor or a too-wide bubble", ()
     });
 
     const trigger = screen.getByRole("button", { name: "trigger" });
-    fireEvent.focus(trigger);
+    act(() => trigger.focus());
 
     const bubble = await screen.findByRole("tooltip");
     // Matches QA's measured D14-3 regression at 640px: inside the window,
@@ -170,7 +170,7 @@ describe("Tooltip clamping against a clipping ancestor or a too-wide bubble", ()
     );
 
     const trigger = screen.getByRole("button", { name: "trigger" });
-    fireEvent.focus(trigger);
+    act(() => trigger.focus());
 
     const bubble = await screen.findByRole("tooltip");
     // 346px-wide bubble (the real "Warrant Council" string at 320px) - wider
@@ -197,7 +197,7 @@ describe("Tooltip re-clamping when its content changes while open", () => {
     );
 
     const trigger = screen.getByRole("button", { name: "trigger" });
-    fireEvent.focus(trigger);
+    act(() => trigger.focus());
 
     const bubble = await screen.findByRole("tooltip");
     mockOverflowingRect(bubble, { left: 100, right: 180, top: 40, bottom: 64 });
