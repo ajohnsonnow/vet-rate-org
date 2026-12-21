@@ -190,11 +190,37 @@
 
     <script>
       // Auto-retry once the browser tells us we're back online. Chromium can
-      // fire "online" at a page it is navigating away from while still
-      // offline, and reloading then would cancel that navigation.
-      window.addEventListener("online", () => {
-        if (navigator.onLine) window.location.reload();
-      });
+      // fire "online" at a page it is navigating away from, with
+      // navigator.onLine already true, and a reload then cancels that
+      // navigation and puts this page back over the app. So wait, look again,
+      // and never reload a page that has been left or is not on screen.
+      (function () {
+        var timer = null;
+        var left = false;
+        function leave() {
+          left = true;
+          clearTimeout(timer);
+          timer = null;
+        }
+        window.addEventListener("pagehide", leave);
+        window.addEventListener("beforeunload", leave);
+        window.addEventListener("pageshow", function () {
+          left = false;
+        });
+        window.addEventListener("online", function () {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            timer = null;
+            if (
+              !left &&
+              navigator.onLine &&
+              document.visibilityState === "visible"
+            ) {
+              window.location.reload();
+            }
+          }, 500);
+        });
+      })();
     </script>
   </body>
 </html>
