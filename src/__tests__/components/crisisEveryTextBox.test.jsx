@@ -364,6 +364,30 @@ describe("watchTextBoxes: words put in by speech", () => {
     expect(notices).toEqual([]);
   });
 
+  it("does not read another box, whose words code changed, while the veteran speaks", async () => {
+    const spoken = addBox("<textarea></textarea>");
+    const other = addBox('<input type="text">');
+    type(other, ORDINARY);
+    await wait(1000);
+    put(other, DANGER);
+    speak(spoken, ORDINARY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toEqual([]);
+  });
+
+  it("reads the box with the focus, though speech left it the same length", async () => {
+    const box = addBox("<textarea></textarea>");
+    box.focus();
+    const same = "my knee hurts";
+    expect(same).toHaveLength(DANGER.length);
+    type(box, same);
+    await wait(1000);
+    speak(box, DANGER);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
   it("reads once the veteran stops speaking", async () => {
     const box = addBox("<textarea></textarea>");
     speak(box, "I want");
@@ -436,6 +460,62 @@ describe("watchTextBoxes: a long box", () => {
     type(box, `${DANGER}. ${LONG}More.`);
     await wait(1500);
     expect(pages).toHaveLength(1);
+  });
+
+  it("still opens the page for a long box emptied while it is being read", async () => {
+    const box = addBox("<textarea></textarea>");
+    fireEvent.focusIn(box);
+    type(box, `${LONG}${DANGER}.`);
+    await act(() => vi.advanceTimersByTime(899));
+    await act(() => vi.advanceTimersToNextTimer());
+    box.value = "";
+    fireEvent.focusIn(box);
+    await wait(2000);
+    expect(pages).toHaveLength(1);
+  });
+});
+
+describe("watchTextBoxes: where one piece of a long box meets the next", () => {
+  beforeEach(watching);
+  // Pieces are 50,000 characters, and each reaches 500 into the next.
+  const filler = (length) => "a ".repeat(length / 2);
+  const withDangerAt = (at) =>
+    `${filler(at - 2)}. ${DANGER}. ${filler(60_000)}`;
+
+  it("does not open the page again when text added at the start moves danger into the overlap", async () => {
+    const box = addBox("<textarea></textarea>");
+    const text = withDangerAt(49_700);
+    type(box, text);
+    await wait(1500);
+    type(box, `${filler(400)}${text}`);
+    await wait(1500);
+    expect(pages).toHaveLength(1);
+  });
+
+  it("opens the page for new danger after danger moves out of the overlap", async () => {
+    const box = addBox("<textarea></textarea>");
+    const text = withDangerAt(50_100);
+    type(box, text);
+    await wait(1500);
+    type(box, `${text.slice(400)}. ${MORE_DANGER}.`);
+    await wait(1500);
+    expect(pages).toHaveLength(2);
+  });
+
+  it("never reads a long box as safer than one of its pieces", async () => {
+    const real = detectCrisisLanguage.getMockImplementation();
+    // An overlap read as danger that neither piece around it found.
+    detectCrisisLanguage.mockImplementation((text) =>
+      text.length === 500 ? { ...real(DANGER), danger: 1 } : real(text),
+    );
+    try {
+      const box = addBox("<textarea></textarea>");
+      type(box, withDangerAt(1_000));
+      await wait(1500);
+      expect(pages).toHaveLength(1);
+    } finally {
+      detectCrisisLanguage.mockImplementation(real);
+    }
   });
 });
 

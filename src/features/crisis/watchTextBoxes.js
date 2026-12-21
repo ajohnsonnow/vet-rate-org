@@ -85,22 +85,29 @@ function addUp(total, part) {
 }
 
 // Calls `done` with the detector's reading of `text`: at once for a box of
-// ordinary length, and piece by piece for a long one.
+// ordinary length, and piece by piece for a long one. A sentence inside the
+// overlap is in two pieces, so the overlap's own danger is taken off once,
+// but never more than either piece found: the total is never below a piece.
 function read(text, done, later) {
   if (text.length <= SLICE) {
     done(detectCrisisLanguage(text));
     return;
   }
   const total = { danger: 0, level: null, severity: null };
-  const readFrom = (start) => {
-    addUp(
-      total,
-      detectCrisisLanguage(text.slice(start, start + SLICE + OVERLAP)),
+  const readFrom = (start, last) => {
+    const piece = detectCrisisLanguage(
+      text.slice(start, start + SLICE + OVERLAP),
     );
-    if (start + SLICE < text.length) later(() => readFrom(start + SLICE), 0);
-    else done(total);
+    addUp(total, piece);
+    if (last) {
+      const shared = detectCrisisLanguage(text.slice(start, start + OVERLAP));
+      total.danger -= Math.min(shared.danger, last.danger, piece.danger);
+    }
+    if (start + SLICE < text.length) {
+      later(() => readFrom(start + SLICE, piece), 0);
+    } else done(total);
   };
-  readFrom(0);
+  readFrom(0, null);
 }
 
 const fresh = () => ({
@@ -108,7 +115,7 @@ const fresh = () => ({
   waiting: "",
   danger: 0,
   level: null,
-  read: 0,
+  reading: null,
 });
 
 /** What the check knows of each box: no words, only what it found. */
@@ -118,14 +125,14 @@ function boxChecks({ later, cancel }) {
   // A reading that comes back after newer words were typed is out of date,
   // and only says something when `always`: words a form took away unread.
   const check = (state, text, always = false) => {
-    state.read += 1;
-    const reading = state.read;
+    const reading = { always };
+    state.reading = reading;
     const before = { danger: state.danger, level: state.level };
     read(
       text,
       (result) => {
-        const current = state.read === reading;
-        if (!current && !always) return;
+        const current = state.reading === reading;
+        if (!current && !reading.always) return;
         if (result.level && !before.level) showNotice();
         if (result.danger > before.danger) {
           openCrisisPage(result.severity, "text-box");
@@ -142,11 +149,13 @@ function boxChecks({ later, cancel }) {
   // as with <CrisisWatch>. `level` too, for a box the veteran did not touch.
   const baseline = (box, withLevel) => {
     const state = fresh();
+    const reading = { always: false };
+    state.reading = reading;
     boxes.set(box, state);
     read(
       textOf(box),
       (result) => {
-        if (state.read !== 0) return;
+        if (state.reading !== reading) return;
         state.danger = result.danger;
         if (withLevel) state.level = result.level;
       },
@@ -157,12 +166,18 @@ function boxChecks({ later, cancel }) {
 
   // The box was emptied, or filled in whole, by something other than a key:
   // what is in it now is new. Words still waiting are checked first, as a
-  // form that was saved quickly is emptied before the wait is over.
+  // form that was saved quickly is emptied before the wait is over, and so
+  // are words still being read: a long box is read a piece at a time.
   const startOver = (state) => {
     cancel(state.timer);
     if (state.waiting) check(state, state.waiting, true);
-    state.read += 1;
-    Object.assign(state, { waiting: "", danger: 0, level: null });
+    else if (state.reading) state.reading.always = true;
+    Object.assign(state, {
+      waiting: "",
+      danger: 0,
+      level: null,
+      reading: null,
+    });
   };
 
   return { boxes, check, baseline, startOver };
@@ -213,8 +228,13 @@ export function watchTextBoxes(root) {
   };
 
   let voiceTimer = 0;
+  // How long each box was when the speech began, to find the box it went
+  // into: the microphone button has the focus, not the box.
+  let lengths = new Map();
   const everyBox = () =>
     [...root.querySelectorAll(BOXES)].filter(isFreeTextBox);
+  const spokenInto = (box) =>
+    lengths.get(box) !== textOf(box).length || box === document.activeElement;
   // Read before the words are put in, so that words already there, in a box
   // the veteran never touched, do not open the page.
   const onVoice = () => {
@@ -222,13 +242,17 @@ export function watchTextBoxes(root) {
       const state = boxes.get(box);
       if (!state) baseline(box, true);
       else if (isBlank(textOf(box))) startOver(state);
+      if (!lengths.has(box)) lengths.set(box, textOf(box).length);
     }
     cancel(voiceTimer);
     voiceTimer = later(() => {
       for (const box of everyBox()) {
         const state = boxes.get(box);
-        if (state && !state.waiting) check(state, textOf(box));
+        if (state && !state.waiting && spokenInto(box)) {
+          check(state, textOf(box));
+        }
       }
+      lengths = new Map();
     }, SETTLE_MS);
   };
 
