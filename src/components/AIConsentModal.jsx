@@ -255,12 +255,14 @@ const AIConsentModal = ({
       ref={containerRef}
       // pt-20 below `sm` reserves the same Quick Exit gutter as
       // ResponsiveModal.jsx (D3, 52a1edd8).
-      className="fixed inset-0 bg-black bg-opacity-60 z-[60] flex items-center justify-center p-4 pt-20 sm:pt-4"
+      // A column, so the 988 notice takes its own room below the card and
+      // covers none of its buttons (see CrisisNotice.jsx).
+      className="fixed inset-0 bg-black bg-opacity-60 z-[60] flex flex-col items-center justify-center p-4 pt-20 sm:pt-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-consent-title"
     >
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full min-h-0 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <ConsentModalHeader />
 

@@ -317,12 +317,20 @@ test.describe("The 988 notice over an open tool", () => {
         .getByRole("textbox")
         .first()
         .fill("My exam noted suicidal ideation.");
+      // Every free-text box is checked once typing stops, so the notice is
+      // up before the veteran goes on, and must not cover what comes next.
+      await expect(
+        page.getByRole("region", { name: "Veterans Crisis Line" }),
+      ).toBeVisible();
       await next.click();
       const draft = page.getByRole("textbox", {
         name: "Statement in Support of Claim (VA Form 21-4138)",
       });
       const typed = await draft.inputValue();
       await page.getByRole("button", { name: /enhance with ai/i }).click();
+      await page
+        .getByRole("button", { name: /no thanks/i })
+        .click({ trial: true });
       await page
         .getByRole("button", { name: /i understand, enhance/i })
         .click();
