@@ -1637,11 +1637,15 @@ const mergeRatingDecisionIntoVKBForFile = async (file, result) => {
 const PERSIST_STEP_TIMEOUT_MS = 60_000;
 
 export class DocumentPersistIncompleteError extends Error {
-  constructor(steps, { quotaExceeded = false, message } = {}) {
+  constructor(
+    steps,
+    { quotaExceeded = false, message, tourNotices = [] } = {},
+  ) {
     super(message || "Saving this document did not finish.");
     this.name = "DocumentPersistIncompleteError";
     this.steps = steps;
     this.quotaExceeded = quotaExceeded;
+    this.tourNotices = tourNotices;
   }
 }
 
@@ -1717,10 +1721,13 @@ export const stripIdentifiersFromFormationResult = (result) => {
 // character of discharge, and its dates settle what a scanned form's OCR
 // could not read. It is VA's own authoritative list, so it is written by the
 // ingest-side upsert without a review (see formationTours.js for the tours a
-// veteran is asked about).
+// veteran is asked about). Returns how many tours saved before it were given
+// different dates.
 export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
   const periods = result.extractedData?.servicePeriods;
-  if (result.extractedData?.ratingSource !== "code_sheet") return;
+  if (result.extractedData?.ratingSource !== "code_sheet") return 0;
+  const datesOf = (p) => `${p.serviceStartDate}|${p.serviceEndDate}`;
+  const before = new Map(savedTourSnapshot().map((p) => [p.id, datesOf(p)]));
   for (const p of periods || []) {
     upsertServicePeriod(
       {
@@ -1741,6 +1748,15 @@ export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
       { sourceDocument: file.name, confidence: 100, authoritativeDates: true },
     );
   }
+  return savedTourSnapshot().filter(
+    (p) => before.has(p.id) && before.get(p.id) !== datesOf(p),
+  ).length;
+};
+
+const codeSheetNotice = (changed) => {
+  if (changed === 0) return null;
+  const tours = changed === 1 ? "tour" : "tours";
+  return `VA's code sheet updated ${changed} saved ${tours}: it settled the dates VA has on record.`;
 };
 
 // The service periods (tours) a document holds are written only when the
@@ -1749,9 +1765,10 @@ export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
 // one). A caller that has no review step of its own passes
 // writeServicePeriods: false and the document's tours are not written.
 // Returns what was done with the tours, in words, and the keys of the tours
-// left alone for want of a choice. A VA code sheet's periods are the one
-// exception: VA's own authoritative list, it is still written by the
-// ingest-side upsert (saveCodeSheetServicePeriodsToProfile).
+// left alone for want of a choice. A VA code sheet's periods are written
+// with them, by the ingest-side upsert, without a choice: VA's own
+// authoritative list settles the saved dates, and the notices say how many
+// saved tours it changed.
 export const persistFormationDocument = async (
   file,
   result,
@@ -1773,7 +1790,13 @@ export const persistFormationDocument = async (
   saveAwardsToProfile(file, result);
   saveDeploymentsToProfile(file, result);
   saveRatingDecisionToProfile(file, result);
-  saveCodeSheetServicePeriodsToProfile(file, result);
+  const codeSheetChanged = writeServicePeriods
+    ? saveCodeSheetServicePeriodsToProfile(file, result)
+    : 0;
+  const notices = [
+    ...(tours?.notices ?? []),
+    codeSheetNotice(codeSheetChanged),
+  ].filter(Boolean);
   await run("timeline entry", () =>
     appendMusterCallTimelineEntry(file, result),
   );
@@ -1790,9 +1813,10 @@ export const persistFormationDocument = async (
   if (incomplete.length > 0) {
     throw new DocumentPersistIncompleteError(incomplete, {
       quotaExceeded: outcome.quotaExceeded,
+      tourNotices: notices,
     });
   }
-  return tours ?? { notices: [], unresolved: [] };
+  return { notices, unresolved: tours?.unresolved ?? [] };
 };
 
 // Page coverage the extractor reported (how many pages were read, OCR'd,

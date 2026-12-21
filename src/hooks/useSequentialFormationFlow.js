@@ -507,6 +507,7 @@ async function runVerifyAndSave(verifyPayload, ctx) {
     );
   } catch (err) {
     const incomplete = err?.name === "DocumentPersistIncompleteError";
+    (err?.tourNotices ?? []).forEach((notice) => toast.info(notice, 10000));
     const message = incomplete
       ? describePersistIncomplete(
           extractionResult?.filename,

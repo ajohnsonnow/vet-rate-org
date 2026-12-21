@@ -11,7 +11,8 @@ globalThis.DOMMatrix ??= class DOMMatrix {};
 globalThis.Path2D ??= class Path2D {};
 globalThis.ImageData ??= class ImageData {};
 
-vi.stubGlobal("indexedDB", createFakeIndexedDB().indexedDB);
+const fakeDb = createFakeIndexedDB();
+vi.stubGlobal("indexedDB", fakeDb.indexedDB);
 
 vi.mock("./documentAnalyzer", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -66,6 +67,7 @@ const saved = (id) => getServicePeriods().find((p) => p.id === id);
 
 beforeEach(() => {
   localStorage.clear();
+  fakeDb.control.stallWrites = false;
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -193,5 +195,89 @@ describe("reading a document in Muster Call", () => {
     expect(result.extractedData?.type).toBe("service_record");
     expect(result.extractedData.serviceStartDate).toBeTruthy();
     expect(getServicePeriods()).toHaveLength(0);
+  });
+});
+
+describe("a save that did not finish after a tour was written", () => {
+  it("still tells which tours were added, on the error it throws", async () => {
+    saveHandEditedTour();
+    fakeDb.control.stallWrites = true;
+
+    const failure = await persistFormationDocument(FILE, documentResult(), {
+      stepTimeoutMs: 100,
+      tourChoices: { primary: { action: "add" } },
+    }).catch((err) => err);
+
+    expect(failure.name).toBe("DocumentPersistIncompleteError");
+    expect(getServicePeriods()).toHaveLength(2);
+    expect(failure.tourNotices).toEqual([
+      expect.stringMatching(/A new service period was added/),
+    ]);
+  }, 10_000);
+});
+
+const codeSheetResult = () => ({
+  filename: "va-code-sheet.pdf",
+  size: 2048,
+  classification: { type: "rating_decision", confidence: 90 },
+  extractedData: {
+    type: "rating_decision",
+    ratingSource: "code_sheet",
+    servicePeriods: [
+      {
+        entryDate: "2004-04-14",
+        separationDate: "2008-04-11",
+        branch: "Army",
+        characterOfDischarge: "Honorable",
+      },
+    ],
+  },
+});
+
+describe("the VA code sheet and the dates of saved tours", () => {
+  const CODE_SHEET_FILE = { name: "va-code-sheet.pdf", size: 2048 };
+
+  const saveTourStartingTwoDaysEarlier = () =>
+    addImportedServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        branch: "Army",
+      },
+      { sourceDocument: "army-dd214.pdf", confidence: 0.9 },
+    );
+
+  it("moves no saved date while the document is only being read", async () => {
+    const id = saveTourStartingTwoDaysEarlier();
+
+    await persistFormationDocument(CODE_SHEET_FILE, codeSheetResult(), {
+      writeServicePeriods: false,
+    });
+
+    expect(saved(id).serviceStartDate).toBe("2004-04-12");
+  });
+
+  it("settles the saved dates when the veteran saves, and says how many saved tours it changed", async () => {
+    const id = saveTourStartingTwoDaysEarlier();
+
+    const done = await persistFormationDocument(
+      CODE_SHEET_FILE,
+      codeSheetResult(),
+    );
+
+    expect(saved(id).serviceStartDate).toBe("2004-04-14");
+    expect(done.notices).toEqual([
+      "VA's code sheet updated 1 saved tour: it settled the dates VA has on record.",
+    ]);
+  });
+
+  it("says nothing when the code sheet only adds a tour or leaves the saved ones as they are", async () => {
+    const done = await persistFormationDocument(
+      CODE_SHEET_FILE,
+      codeSheetResult(),
+    );
+
+    expect(getServicePeriods()).toHaveLength(1);
+    expect(done.notices).toEqual([]);
   });
 });

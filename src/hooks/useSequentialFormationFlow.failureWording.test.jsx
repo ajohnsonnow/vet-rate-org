@@ -23,7 +23,12 @@ import {
 import { useSequentialFormationFlow } from "./useSequentialFormationFlow";
 import { readActiveImportMarker } from "../utils/importProgressMarker";
 
-const toast = { success: vi.fn(), error: vi.fn(), warning: vi.fn() };
+const toast = {
+  success: vi.fn(),
+  error: vi.fn(),
+  warning: vi.fn(),
+  info: vi.fn(),
+};
 const setError = vi.fn();
 let queue;
 let formationQueue;
@@ -202,6 +207,23 @@ describe("a failed Verify & Save", () => {
       expect(text).not.toMatch(/Quota|localhost|https?:/);
     }
     expect(logged.join("\n")).not.toMatch(/Quota|localhost/);
+  });
+
+  it("still says which service periods were added before the save stopped", async () => {
+    const stopped = Object.assign(new Error("Saving did not finish."), {
+      name: "DocumentPersistIncompleteError",
+      steps: ["knowledge base"],
+      tourNotices: [
+        "A new service period was added (April 2004 to April 2008).",
+      ],
+    });
+
+    await failSaveWith(stopped);
+
+    expect(toast.info).toHaveBeenCalledWith(
+      "A new service period was added (April 2004 to April 2008).",
+      10000,
+    );
   });
 
   it("still shows the invalid service start date message", async () => {
