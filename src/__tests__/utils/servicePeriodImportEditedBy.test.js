@@ -106,3 +106,69 @@ describe("a tour the veteran edited by hand", () => {
     expect(again.notice).toMatch(/you edited this service period yourself/i);
   });
 });
+
+describe("the document an update came from", () => {
+  const STORAGE_KEY = "vet_rate_service_history";
+
+  it("is recorded on the tour the update landed on, and only there", () => {
+    const id = savedFromDocument();
+    const other = addServicePeriod({
+      serviceStartDate: "2015-01-01",
+      serviceEndDate: "2016-01-01",
+    });
+    updateFromDocument(id);
+    expect(saved().find((p) => p.id === id).updatedFrom).toEqual([
+      "new-copy.pdf",
+    ]);
+    expect(saved().find((p) => p.id === other).updatedFrom).toBeUndefined();
+  });
+
+  it("is not recorded for a hand edit", () => {
+    const id = savedFromDocument();
+    updateServicePeriod(id, { component: "Army Reserve" });
+    expect(saved()[0].updatedFrom).toBeUndefined();
+  });
+
+  it("is kept when the veteran edits the tour afterwards, and grows with each document", () => {
+    const id = savedFromDocument();
+    updateFromDocument(id);
+    updateServicePeriod(id, { component: "Army Reserve" });
+    expect(saved()[0].updatedFrom).toEqual(["new-copy.pdf"]);
+    updateServicePeriod(
+      id,
+      { rank: "SSG" },
+      { byDocument: true, sourceDocument: "second.pdf" },
+    );
+    updateServicePeriod(
+      id,
+      { rank: "SFC" },
+      { byDocument: true, sourceDocument: "second.pdf" },
+    );
+    expect(saved()[0].updatedFrom).toEqual(["new-copy.pdf", "second.pdf"]);
+  });
+
+  it("survives what is stored and read back, as a backup restore does", () => {
+    const id = savedFromDocument();
+    updateFromDocument(id);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    expect(JSON.parse(stored).servicePeriods[0].updatedFrom).toEqual([
+      "new-copy.pdf",
+    ]);
+    localStorage.clear();
+    localStorage.setItem(STORAGE_KEY, stored);
+    expect(saved()[0].updatedFrom).toEqual(["new-copy.pdf"]);
+  });
+
+  it("keeps only file names when the history is saved", () => {
+    const id = savedFromDocument();
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    raw.servicePeriods[0].updatedFrom = [5, "", "a.pdf", "a.pdf", { x: 1 }];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
+    updateServicePeriod(id, { component: "Army Reserve" });
+    expect(saved().find((p) => p.id === id).updatedFrom).toEqual(["a.pdf"]);
+    raw.servicePeriods[0].updatedFrom = "a.pdf";
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
+    updateServicePeriod(id, { component: "Army National Guard" });
+    expect(saved().find((p) => p.id === id).updatedFrom).toBeUndefined();
+  });
+});

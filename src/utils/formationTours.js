@@ -482,25 +482,43 @@ function skipSavedTour(item, plan, savedPeriods, { keepScope = false } = {}) {
   return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
-// Saved tours that look identical to this one are not all the veteran's doing.
-// An "add" for it was about a tour that resembled it before an update chosen
-// for another tour of the same save landed (an edited tour, so the upsert would
-// leave it alone anyway); that add is still owed, but only when every
-// identical saved tour is such a tour. Any identical tour nothing landed on
-// (saved elsewhere meanwhile, or this document's own earlier add) is where the
-// no-choice path records support instead, whatever order the tours are in.
-const addIsStillOwed = (item, choice, savedPeriods, updateTargets) => {
-  if (choice?.action !== "add") return false;
-  const identical = savedPeriods.filter(
+// The saved tours this tour is identical to, as planning sees them.
+const identicalSaved = (item, savedPeriods) =>
+  withoutOwnSiblings(item, savedPeriods).filter(
     (saved) => planIncomingTour(item.tour, [saved]).kind === "skip",
   );
+
+// Saved tours that look identical to this one are not all the veteran's doing.
+// An "add" for it was about a tour that resembled it before an update chosen
+// for another tour of the same save landed; that add is still owed, but only
+// when every identical saved tour is such a tour, one this document's own
+// update landed on (it says so in updatedFrom, which a later hand edit does
+// not clear). Any other identical tour (saved elsewhere meanwhile, a hand edit
+// that made it identical, this document's own earlier add) already is the
+// tour, and is where the no-choice path records support instead.
+const addIsStillOwed = (item, choice, savedPeriods) => {
+  const source = item.options.sourceDocument;
+  if (choice?.action !== "add") return false;
+  const identical = identicalSaved(item, savedPeriods);
   return (
     identical.length > 0 &&
-    identical.every(
-      (saved) => saved.userEdited === true && updateTargets.has(saved.id),
-    )
+    identical.every((saved) => saved.updatedFrom?.includes(source))
   );
 };
+
+// An edited tour takes no support, so when the identical tour the plan found
+// is one, the document is recorded on an unedited identical tour of its own
+// scope instead, whatever order the saved tours are in.
+function supportingTour(item, same, savedPeriods) {
+  if (!same.userEdited) return same;
+  const isWindow = item.periodData.periodScope === "window";
+  return (
+    identicalSaved(item, savedPeriods).find(
+      (saved) =>
+        !saved.userEdited && (saved.periodScope === "window") === isWindow,
+    ) ?? same
+  );
+}
 
 // A tour that is already saved as it is. A choice recorded for it (the save
 // was tried before, and the tour it was about is saved now) is honoured: an
@@ -508,10 +526,11 @@ const addIsStillOwed = (item, choice, savedPeriods, updateTargets) => {
 // that tour is the saved tour the plan already matched, the update has landed
 // (or has nothing to change), so only the document is recorded as supporting
 // it: writing the update again would undo a detail edited since. A recorded
-// "add" is honoured only when addIsStillOwed. With no choice, a tour the
+// "add" is honoured only when addIsStillOwed; otherwise the document is
+// recorded on the tour supportingTour finds. With no choice, a tour the
 // upsert would not merge into a saved one is still added beside it (a window
 // with the dates of a saved enlistment).
-function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
+function writeSkippedTour(item, plan, choice, savedPeriods) {
   const chosen =
     choice?.action === "update"
       ? savedPeriods.find((saved) => saved.id === choice.periodId)
@@ -537,7 +556,7 @@ function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
     );
   }
   if (upsertTarget(item, savedPeriods)) {
-    if (addIsStillOwed(item, choice, savedPeriods, updateTargets)) {
+    if (addIsStillOwed(item, choice, savedPeriods)) {
       const asked = {
         kind: "ask",
         incoming: plan.incoming,
@@ -552,7 +571,8 @@ function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
         savedPeriods,
       );
     }
-    return { notice: skipSavedTour(item, plan, savedPeriods) };
+    const same = supportingTour(item, plan.same, savedPeriods);
+    return { notice: skipSavedTour(item, { ...plan, same }, savedPeriods) };
   }
   addTour(item);
   return {};
@@ -560,13 +580,13 @@ function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
 
 // One tour, written as its plan allows. A tour with no choice yet comes back
 // with needsChoice and is not written.
-function writeTour(item, plan, choice, savedPeriods, updateTargets) {
+function writeTour(item, plan, choice, savedPeriods) {
   if (plan.kind === "add") {
     addTour(item);
   } else if (plan.kind === "none") {
     addUndatedTour(item, savedPeriods);
   } else if (plan.kind === "skip") {
-    return writeSkippedTour(item, plan, choice, savedPeriods, updateTargets);
+    return writeSkippedTour(item, plan, choice, savedPeriods);
   } else {
     return saveTourForPlan(
       plan,
@@ -596,18 +616,12 @@ export function saveFormationTours(items, options = {}) {
   const { tourChoices = {}, savedPeriods = savedTourSnapshot() } = options;
   const notices = [];
   const unresolved = [];
-  const updateTargets = new Set(
-    Object.values(tourChoices ?? {})
-      .filter((choice) => choice?.action === "update")
-      .map((choice) => choice.periodId),
-  );
   for (const item of items) {
     const done = writeTour(
       item,
       planFormationTour(item, savedPeriods),
       tourChoices?.[item.key] ?? null,
       savedPeriods,
-      updateTargets,
     );
     if (done.needsChoice) unresolved.push(item.key);
     else if (done.notice) notices.push(done.notice);

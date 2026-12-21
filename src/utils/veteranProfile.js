@@ -1897,6 +1897,16 @@ function _sanitizeSource(s) {
   return { sourceDocument, formType: sanitizeString(s.formType || "", 20) };
 }
 
+// The documents whose update the veteran chose for this tour, kept so a later
+// save of the same document can tell its own landed update from a hand edit.
+function _sanitizeUpdatedFrom(p) {
+  const raw = Array.isArray(p.updatedFrom) ? p.updatedFrom : [];
+  const names = raw
+    .filter((name) => typeof name === "string" && name.length > 0)
+    .map((name) => sanitizeString(name, 300));
+  return [...new Set(names)].slice(0, MAX_SOURCES);
+}
+
 function _sanitizeSources(p) {
   const raw = Array.isArray(p.sources) ? p.sources : [];
   const sanitized = raw.map(_sanitizeSource).filter(Boolean);
@@ -1997,6 +2007,9 @@ function _sanitizeServicePeriodMetadata(p) {
     userEdited: !!p.userEdited,
     ...(p.userEdited && p.editedByDocument === true
       ? { editedByDocument: true }
+      : {}),
+    ...(_sanitizeUpdatedFrom(p).length > 0
+      ? { updatedFrom: _sanitizeUpdatedFrom(p) }
       : {}),
     incomplete: !!p.incomplete,
     notes: sanitizeString(p.notes || "", 1000),
@@ -3227,12 +3240,13 @@ export const addServicePeriod = (period) => {
  * period is protected the same way, but it is recorded as changed by a
  * document, so it is never described as the veteran's own hand edit. A period
  * the veteran already edited by hand stays a hand edit, and any later edit
- * without `byDocument` makes it one.
+ * without `byDocument` makes it one. `sourceDocument` is then kept in
+ * `updatedFrom`, which a later hand edit does not clear.
  */
 export const updateServicePeriod = (
   periodId,
   updates,
-  { byDocument = false } = {},
+  { byDocument = false, sourceDocument = "" } = {},
 ) => {
   try {
     const history = getServiceHistory();
@@ -3252,6 +3266,11 @@ export const updateServicePeriod = (
       userEdited: true,
       editedByDocument: byDocument && !wasHandEdited,
     };
+    if (byDocument && sourceDocument) {
+      period.updatedFrom = [
+        ...new Set([...(before.updatedFrom ?? []), sourceDocument]),
+      ];
+    }
     let supersededValue;
 
     if ("serviceStartDate" in updates) {

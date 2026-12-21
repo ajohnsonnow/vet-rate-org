@@ -259,7 +259,10 @@ function updateTour(periodId, periodData, options) {
   if (makesSavedTourAWindow(before, periodData, options)) {
     updates.periodScope = "window";
   }
-  const done = updateServicePeriod(periodId, updates, { byDocument: true });
+  const done = updateServicePeriod(periodId, updates, {
+    byDocument: true,
+    sourceDocument: options?.sourceDocument,
+  });
   const after = savedTours().find((p) => p.id === periodId);
   const took =
     done &&
