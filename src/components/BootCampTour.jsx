@@ -441,6 +441,14 @@ function buildWorkflowStep(t, phone) {
   };
 }
 
+// driver.js marks the element it highlights as a popup trigger (aria-haspopup,
+// aria-expanded, aria-controls). The Tools target is a plain wrapper div, which
+// may not carry them (axe: aria-allowed-attr), so they come off it again.
+const TRIGGER_MARKS = ["aria-haspopup", "aria-expanded", "aria-controls"];
+const dropTriggerMarks = (element) => {
+  for (const mark of TRIGGER_MARKS) element?.removeAttribute(mark);
+};
+
 // Tools Menu. The phone menu lists some of the tools named here, not the whole
 // set, so its step names the three it has and gives no count.
 function buildToolsMenuStep(t, phone) {
@@ -479,6 +487,7 @@ function buildToolsMenuStep(t, phone) {
       align: "center",
     },
     onHighlightStarted: phone ? undefined : scrollToTop,
+    onHighlighted: dropTriggerMarks,
   };
 }
 
