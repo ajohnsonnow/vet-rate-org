@@ -1131,6 +1131,12 @@
     "ukufakaza"
   ],
 
+  "crisis_keywords_no_answer_alone": {
+    "universal": {
+      "end it": "Alone, these two words are ordinary in claim writing: people end a lease, a contract, an appeal, a job or a marriage, often named only in the sentence before, and a letter ends here or there. Typed alone they get nothing. The English rules in src/utils/crisisPhrases.js answer them in two ways. Rule self:end-it, from the detector before this one, reads them after want, need, going, ready or about with to, and as ending it after feel like. When the thought ends there (as ENDS in that file counts it: the end of the text, a comma, or a next word such as and, but, because, without, anymore or now) it opens the crisis page, whether the writer or another person is speaking, except after wants, which gets the 988 card, and feels like, which gets nothing. With not in front, closing a letter (here, there, on a note, with a thank-you), after used to or a time in the past such as back then, or followed by other words not listed as ordinary, it gives the card. Other past forms differ: after was going or was ready it opens the page, and after wanted, needed or felt like it gives nothing, because it does not read those verbs. Rule end-it:will reads them after a modal (will, would, shall, should, might, may, could, must), after plan, decide or intend, and as ending it after I am or I am thinking about, only with I as the one who acts. It gives the card and never the page, in the present, the past or a record, and nothing with not or never in front, of another person, or closing a letter. Under both rules, followed by with and a family member, a company, a doctor, a therapist, a landlord, a boss, a job, a lawyer or a claim, they get nothing. src/utils/crisisFloor.js always answers the longer form that ends in all. The universal list is not read by the text-box and AI checks, because the English rules read English."
+    }
+  },
+
   "branch_greetings": {
     "Marine": {
       "en": "Semper Fi, Devil Dog.",

@@ -6895,7 +6895,10 @@ export const generateMusterCallReport = async (
       generatedAt: new Date().toISOString(),
     };
   } catch (error) {
-    console.error("❌ Report generation error:", error.message);
+    // The bug report a veteran sends carries the console.
+    if (error.message !== "CRISIS_DETECTED") {
+      console.error("❌ Report generation error:", error.message);
+    }
     return {
       success: false,
       error: error.message,

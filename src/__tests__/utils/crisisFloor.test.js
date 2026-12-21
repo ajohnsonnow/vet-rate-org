@@ -259,6 +259,17 @@ describe("a service or medical term and a claims plan", () => {
   );
 });
 
+describe("the means words the rules know", () => {
+  // A rule renamed out of method: or self: takes its words out of the list.
+  it("are exactly these", () => {
+    expect([...MEANS_WORDS].sort()).toEqual(
+      "balcony barrel blow blowin blowing bottle bridge building bullet bus car cliff drive driving drown eatin endin gun hang hanged hanging harm harmed harming hung jump jumpin jumping kill killed killing kms knife medication medications medicine meds noose od overdose overdosed overdosing overpass pill pills pistol plannin poison pole puttin razor rifle road roof rope shoot shooting shot slit slitting stab suicide swallow swallowed tablets traffic train tree truck unalive unaliving wall weapon".split(
+        " ",
+      ),
+    );
+  });
+});
+
 describe("a symbol, a digit or an emoji typed against a phrase", () => {
   const CHARACTERS =
     "\u00B2 \u00B9 \u00BD \u2075 \u2122 \u2120 \u02B0 \u1D57 \u2460 \u24B6 \u0307 \u0345 7 1 \u{1F622} \u2764\uFE0F 1\uFE0F\u20E3".split(
