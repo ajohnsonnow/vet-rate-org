@@ -424,6 +424,19 @@ describe("watchTextBoxes: finding the box speech went into", () => {
     expect(pages).toEqual(["text-box"]);
   });
 
+  it("opens the page again for more danger spoken over same-length words at the same level", async () => {
+    const box = addBox("textarea");
+    const before = `${DANGER}. ${ORDINARY.padEnd(MORE_DANGER.length, " ")}`;
+    const after = `${DANGER}. ${MORE_DANGER}`;
+    expect(after).toHaveLength(before.length);
+    type(box, before);
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+    speak(box, after);
+    await wait(1000);
+    expect(pages).toEqual(["text-box", "text-box"]);
+  });
+
   it("reads a box that appears after the speech began, as the tool puts the words in it", async () => {
     announceVoiceText();
     put(addBox("textarea"), DANGER);
@@ -644,10 +657,12 @@ describe("watchTextBoxes: a long box", () => {
   });
 });
 
+// Pieces are filled with this, and padded with spaces where needed.
+const filler = (length) => "a ".repeat(length / 2);
+
 describe("watchTextBoxes: where one piece of a long box meets the next", () => {
   beforeEach(watching);
   // Pieces are 50,000 characters, and each reaches 500 into the next.
-  const filler = (length) => "a ".repeat(length / 2);
   const withDangerAt = (at) =>
     `${filler(at - 2)}. ${DANGER}. ${filler(60_000)}`;
 
@@ -728,6 +743,46 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     } finally {
       detectCrisisLanguage.mockImplementation(real);
     }
+  });
+});
+
+describe("watchTextBoxes: a long box read by two reaches", () => {
+  beforeEach(watching);
+
+  // What one reach already found does not hide danger the other finds new.
+  it("opens the page when either reach finds more danger than it found before", async () => {
+    const lead = DANGER.slice(0, DANGER.lastIndexOf(" "));
+    const last = DANGER.slice(lead.length + 1);
+    const head = `${filler(40_000)}. `.padEnd(50_000 - lead.length, " ");
+    const before = `${head}${lead}${" ".repeat(600)}${last}. ${filler(80_000)}`;
+    const box = addBox("textarea");
+    put(box, before.slice(0, 130_000));
+    fireEvent.focusIn(box);
+    await wait(4000);
+    expect(pages).toEqual([]);
+    const lowered = `${DANGER} for my country and I would serve again`;
+    const cut = `${before.slice(0, 90_000)}. `.padEnd(
+      100_500 - DANGER.length,
+      " ",
+    );
+    const after = `${cut}${lowered}. ${filler(30_000)}`;
+    expect(after.slice(0, 100_500).endsWith(DANGER)).toBe(true);
+    type(box, after);
+    await wait(4000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  // The level of the stronger reading counts, as well as its danger.
+  it("shows the 988 notice when only the reach by characters ends a sentence there", async () => {
+    const sentence = "there's no point";
+    const read = `${sentence} in appealing this`;
+    expect(detectCrisisLanguage(sentence).level).toBe("card");
+    expect(detectCrisisLanguage(read).level).toBeNull();
+    const head = `${filler(40_000)}. `.padEnd(50_500 - sentence.length, " ");
+    type(addBox("textarea"), `${head}${read}. ${filler(60_000)}`);
+    await wait(1500);
+    expect(notices).toHaveLength(1);
+    expect(pages).toEqual([]);
   });
 });
 

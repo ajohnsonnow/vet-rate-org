@@ -125,9 +125,11 @@ const REACHES = [
 // ordinary length, and piece by piece for a long one. A sentence inside the
 // overlap is in two pieces, so the overlap's own danger is taken off once,
 // but never more than either piece found: the total is never below a piece.
+// `reaches` holds the danger and level each reach found.
 function read(text, done, later) {
   if (text.length <= SLICE) {
-    done(detectCrisisLanguage(text));
+    const whole = detectCrisisLanguage(text);
+    done({ ...whole, reaches: REACHES.map(() => whole) });
     return;
   }
   const totals = REACHES.map(() => ({
@@ -160,7 +162,7 @@ function read(text, done, later) {
     });
     if (start + SLICE < text.length) {
       later(() => readFrom(start + SLICE, pieces), 0);
-    } else done(stronger(...totals));
+    } else done({ ...stronger(...totals), reaches: totals });
   };
   readFrom(0, null);
 }
@@ -168,10 +170,18 @@ function read(text, done, later) {
 const fresh = () => ({
   timer: 0,
   waiting: "",
-  danger: 0,
   level: null,
+  reaches: [],
   reading: null,
 });
+
+const found = ({ reaches }) =>
+  reaches.map(({ danger, level }) => ({ danger, level }));
+
+// Each reach is held to what it found before, so that danger one reach
+// already read cannot hide danger the other reads for the first time.
+const moreDanger = (now, before) =>
+  now.reaches.some(({ danger }, way) => danger > (before[way]?.danger ?? 0));
 
 /** What the check knows of each box: no words, only what it found. */
 function boxChecks({ later, cancel }) {
@@ -181,22 +191,21 @@ function boxChecks({ later, cancel }) {
   // and only says something when `always`: words a form took away unread.
   // `unless` names a reading that says nothing new, and is not kept.
   const check = (state, text, { always = false, unless } = {}) => {
-    const reading = { always, done: false };
+    const reading = { always };
     state.reading = reading;
-    const before = { danger: state.danger, level: state.level };
+    const before = { level: state.level, reaches: state.reaches };
     read(
       text,
       (result) => {
-        reading.done = true;
         const current = state.reading === reading;
         if (!current && !reading.always) return;
         if (unless?.(result)) return;
         if (result.level && !before.level) showNotice();
-        if (result.danger > before.danger) {
+        if (moreDanger(result, before.reaches)) {
           openCrisisPage(result.severity, "text-box");
         }
         if (current) {
-          Object.assign(state, { danger: result.danger, level: result.level });
+          Object.assign(state, { level: result.level, reaches: found(result) });
         }
       },
       later,
@@ -214,7 +223,7 @@ function boxChecks({ later, cancel }) {
       textOf(box),
       (result) => {
         if (state.reading !== reading) return;
-        state.danger = result.danger;
+        state.reaches = found(result);
         if (withLevel) state.level = result.level;
       },
       later,
@@ -232,8 +241,8 @@ function boxChecks({ later, cancel }) {
     if (state.waiting) check(state, state.waiting, { always: true });
     Object.assign(state, {
       waiting: "",
-      danger: 0,
       level: null,
+      reaches: [],
       reading: null,
     });
   };
@@ -262,8 +271,8 @@ function speechChecks(
     const seen = { length: textOf(box).length, found: null };
     read(
       textOf(box),
-      ({ danger, level }) => {
-        seen.found = { danger, level };
+      (result) => {
+        seen.found = found(result);
       },
       later,
     );
@@ -277,8 +286,10 @@ function speechChecks(
   // Words spoken over others of the same length are found by what they say.
   const saysOther = (seen, now) =>
     !seen.found ||
-    seen.found.danger !== now.danger ||
-    seen.found.level !== now.level;
+    found(now).some(
+      ({ danger, level }, way) =>
+        danger !== seen.found[way].danger || level !== seen.found[way].level,
+    );
   // Read before the words are put in, so that words already there, in a box
   // the veteran never touched, do not open the page.
   return () => {
@@ -297,7 +308,7 @@ function speechChecks(
         if (state.waiting) continue;
         const seen = seenAtStart.get(box);
         // A reading still under way is still answered.
-        if (state.reading && !state.reading.done) state.reading.always = true;
+        if (state.reading) state.reading.always = true;
         check(
           state,
           textOf(box),
