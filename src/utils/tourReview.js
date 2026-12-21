@@ -200,7 +200,7 @@ export const isEditedByDocument = (period) =>
   period?.userEdited === true && period?.editedByDocument === true;
 
 export const ENTRY_AFTER_SEPARATION_MESSAGE =
-  "With these dates the saved tour would start after it ends. Check both dates, or add this as a separate tour.";
+  "With these dates the saved tour would start after it ends. Check both dates, add this as a separate tour, or untick a row.";
 
 /** A problem with the tour that would result from the choice, or null. */
 export function problemWithChoice(plan, choice, incomingTour, savedPeriods) {
