@@ -383,3 +383,46 @@ describe("a training stretch that takes over a saved tour says so", () => {
     expect(done.notices.join(" ")).toMatch(/training or activation/);
   });
 });
+
+describe("an NGB-22 whose training window has the dates of its own enlistment", () => {
+  it("adds a window row and an enlistment row when the veteran chooses to add both", () => {
+    saveTour(
+      { serviceStartDate: "2010-01-01", serviceEndDate: "2012-06-01" },
+      "old.pdf",
+    );
+    const items = documentTourItems("ngb.pdf", {
+      classification: { confidence: 90 },
+      extractedData: {
+        type: "service_record",
+        formType: "NGB22",
+        branch: "Army",
+        serviceStartDate: "2010-01-01",
+        serviceEndDate: "2016-01-01",
+        additionalPeriods: [
+          {
+            serviceStartDate: "2010-01-01",
+            serviceEndDate: "2016-01-01",
+            component: "Active Duty",
+          },
+        ],
+      },
+    });
+
+    const done = saveFormationTours(items, {
+      tourChoices: {
+        "window:0": { action: "add" },
+        primary: { action: "add" },
+      },
+    });
+
+    expect(done.unresolved).toEqual([]);
+    const saved = getServicePeriods();
+    expect(saved).toHaveLength(3);
+    expect(saved.filter((p) => p.periodScope === "window")).toHaveLength(1);
+    expect(
+      saved.filter(
+        (p) => p.serviceEndDate === "2016-01-01" && p.periodScope !== "window",
+      ),
+    ).toHaveLength(1);
+  });
+});

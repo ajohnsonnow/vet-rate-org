@@ -178,14 +178,17 @@ function finished(outcome, changed) {
 
 // Saving the same choice twice (a second click, a retry after a save that
 // stopped part way) must not add the tour twice: a saved tour with these dates
-// from this document is the tour that was added.
+// from this document is the tour that was added. A training window and an
+// enlistment with the same dates are two tours, so the scope must match too.
 function tourAlreadyAdded(periodData, options) {
   const wanted = tourFacts(periodData);
+  const wantsWindow = periodData.periodScope === "window";
   return savedTours().find((saved) => {
     const facts = tourFacts(saved);
     return (
       facts.start === wanted.start &&
       facts.end === wanted.end &&
+      (saved.periodScope === "window") === wantsWindow &&
       sameSourceDocument(saved, options?.sourceDocument)
     );
   });
