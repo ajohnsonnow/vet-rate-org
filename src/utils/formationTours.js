@@ -20,11 +20,7 @@ import {
   problemWithChoice,
   sameSourceDocument,
 } from "./tourReview";
-import {
-  BECAME_WINDOW_SENTENCE,
-  saveTourForPlan,
-  tourAlreadyAdded,
-} from "./servicePeriodImport";
+import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
 // parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
@@ -486,18 +482,25 @@ function skipSavedTour(item, plan, savedPeriods, { keepScope = false } = {}) {
   return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
-// The saved tour looks identical to this one because an update the veteran
-// chose for another tour of the same save landed on it (it is edited, so the
-// upsert would leave it alone anyway). The veteran's "add" for this tour was
-// about a tour that resembled it before that update, so it is still owed,
-// unless this document's own tour with these dates is saved already. Any
-// other saved tour that looks identical is not the veteran's doing, and
-// adding beside it is not what they were asked.
-const addIsStillOwed = (item, plan, choice, updateTargets) =>
-  choice?.action === "add" &&
-  plan.same.userEdited === true &&
-  updateTargets.has(plan.same.id) &&
-  !tourAlreadyAdded(item.periodData, item.options);
+// Saved tours that look identical to this one are not all the veteran's doing.
+// An "add" for it was about a tour that resembled it before an update chosen
+// for another tour of the same save landed (an edited tour, so the upsert would
+// leave it alone anyway); that add is still owed, but only when every
+// identical saved tour is such a tour. Any identical tour nothing landed on
+// (saved elsewhere meanwhile, or this document's own earlier add) is where the
+// no-choice path records support instead, whatever order the tours are in.
+const addIsStillOwed = (item, choice, savedPeriods, updateTargets) => {
+  if (choice?.action !== "add") return false;
+  const identical = savedPeriods.filter(
+    (saved) => planIncomingTour(item.tour, [saved]).kind === "skip",
+  );
+  return (
+    identical.length > 0 &&
+    identical.every(
+      (saved) => saved.userEdited === true && updateTargets.has(saved.id),
+    )
+  );
+};
 
 // A tour that is already saved as it is. A choice recorded for it (the save
 // was tried before, and the tour it was about is saved now) is honoured: an
@@ -534,7 +537,7 @@ function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
     );
   }
   if (upsertTarget(item, savedPeriods)) {
-    if (addIsStillOwed(item, plan, choice, updateTargets)) {
+    if (addIsStillOwed(item, choice, savedPeriods, updateTargets)) {
       const asked = {
         kind: "ask",
         incoming: plan.incoming,

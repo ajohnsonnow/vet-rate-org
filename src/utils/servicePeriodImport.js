@@ -218,7 +218,7 @@ function finished(outcome, changed) {
 // stopped part way) must not add the tour twice: a saved tour with these dates
 // from this document is the tour that was added. A training window and an
 // enlistment with the same dates are two tours, so the scope must match too.
-export function tourAlreadyAdded(periodData, options) {
+function tourAlreadyAdded(periodData, options) {
   const wanted = tourFacts(periodData);
   const wantsWindow = periodData.periodScope === "window";
   return savedTours().find((saved) => {
