@@ -2748,14 +2748,30 @@ body {
 /* Lift the bottom-left floating buttons clear of the 70px MobileBottomNav
    (`md:hidden`, so phones only) plus the iOS home-indicator safe area. Two
    tiers keep the AI bubble (lower) and the bug button (upper) from stacking on
-   top of each other. */
+   top of each other. --crisis-lift is how far up the 988 notice reaches from
+   the foot of the screen while it is raised (makeRoomForNotice); the buttons
+   stand above it, so the notice covers neither them nor the bar. */
 @media (width <= 767px) {
   .above-mobile-nav {
-    bottom: calc(70px + env(safe-area-inset-bottom) + 1rem) !important;
+    bottom: calc(
+      max(70px + env(safe-area-inset-bottom), var(--crisis-lift, 0px)) + 1rem
+    ) !important;
   }
 
   .above-mobile-nav-stacked {
-    bottom: calc(70px + env(safe-area-inset-bottom) + 5.5rem) !important;
+    bottom: calc(
+      max(70px + env(safe-area-inset-bottom), var(--crisis-lift, 0px)) + 5.5rem
+    ) !important;
+  }
+}
+
+@media (width >= 768px) {
+  .above-mobile-nav {
+    bottom: calc(var(--crisis-lift, 0px) + 1rem) !important;
+  }
+
+  .above-mobile-nav-stacked {
+    bottom: calc(var(--crisis-lift, 0px) + 6rem) !important;
   }
 }
 
@@ -2810,19 +2826,22 @@ body:has([data-crisis-help]) :is(.bug-tip, .luna-toast, .luna-treat-fund) {
 
 /* A tour step with the 988 notice in it: the step's text scrolls, so that its
    buttons and the notice both stay on a short screen. driver.js places the
-   step with inline styles, and hides it that way between steps. */
+   step with inline styles, and hides it that way between steps. When the
+   notice is fixed to the screen instead (a short screen), --crisis-lift is how
+   far up it reaches, and the step stands on it. The text keeps three lines, and
+   on the shortest screens the step itself scrolls to its buttons. */
 .driver-popover:has([data-crisis-help]):not([style*="display: none"]) {
   display: flex !important;
   flex-direction: column;
-  inset: auto 0 0.5rem !important;
+  inset: auto 0 calc(0.5rem + var(--crisis-lift, 0px)) !important;
   width: calc(100% - 1rem);
-  max-height: calc(100dvh - 5.5rem);
+  max-height: calc(100dvh - 5.5rem - var(--crisis-lift, 0px)) !important;
   margin-inline: auto !important;
   overflow-y: auto;
 }
 
 .driver-popover:has([data-crisis-help]) .driver-popover-description {
-  min-height: 0;
+  min-height: 3rem !important;
   overflow-y: auto;
 }
 
