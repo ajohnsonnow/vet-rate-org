@@ -3087,7 +3087,8 @@ export const findSavedPeriodAnUpsertWouldTouch = (
  * Record that a document supports a saved period, without letting it change
  * what the period says: the document is added to the period's sources and the
  * period's document label follows the usual confidence rule, but every other
- * detail the document carries is left out of the merge. For a document that
+ * detail the document carries, its start date and its confidence are left out
+ * of the merge. For a document that
  * describes the same tour as a saved one when the veteran was not asked
  * whether it should change anything.
  * @param {string} periodId
@@ -3111,11 +3112,14 @@ export const recordServicePeriodSupport = (
     SERVICE_PERIOD_MERGE_FIELDS.forEach((field) => {
       if (!SERVICE_PERIOD_PROVENANCE_FIELDS.has(field)) delete incoming[field];
     });
-    history.servicePeriods[index] = _mergeExistingServicePeriod(
-      existing,
-      incoming,
-      options,
-    );
+    // Without a start date the merge leaves how the saved start was dated
+    // (calculated, printed, corrected) exactly as it is.
+    delete incoming.serviceStartDate;
+    history.servicePeriods[index] = {
+      ..._mergeExistingServicePeriod(existing, incoming, options),
+      confidence: existing.confidence,
+      incomplete: existing.incomplete,
+    };
     return saveServiceHistory(history);
   } catch (error) {
     console.error("Error recording service period support:", error);

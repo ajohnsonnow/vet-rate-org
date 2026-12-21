@@ -282,3 +282,104 @@ describe("saveFormationTours and a saved tour that is read again", () => {
     });
   });
 });
+
+describe("an identical tour read again leaves how the saved tour was dated alone", () => {
+  const savedCalculatedTour = () =>
+    upsertServicePeriod(
+      {
+        serviceStartDate: "2004-04-12",
+        serviceEndDate: "2008-04-11",
+        serviceStartDateDerived: true,
+        branch: "Army",
+        formType: "DD214",
+      },
+      { sourceDocument: "first.pdf", confidence: 50 },
+    );
+  const readAgain = () =>
+    saveFormationTours(
+      documentTourItems(
+        "second.pdf",
+        record({ serviceStartDateDerived: true }),
+      ).slice(-1),
+    );
+  const tourOf = (id) => getServicePeriods().find((p) => p.id === id);
+
+  it("keeps a calculated start calculated", () => {
+    const id = savedCalculatedTour();
+    readAgain();
+    expect(tourOf(id)).toMatchObject({
+      serviceStartDateSource: "calculated",
+      serviceStartDateDerived: true,
+    });
+  });
+
+  it("records no conflict and changes no correction on a start the veteran corrected", () => {
+    const id = savedCalculatedTour();
+    setServiceEntryDate({
+      date: "2004-04-15",
+      via: "my_packet",
+      periodId: id,
+    });
+    const before = tourOf(id);
+    readAgain();
+    const after = tourOf(id);
+    expect(after.serviceStartDate).toBe("2004-04-15");
+    expect(after.fieldConflicts ?? []).toEqual(before.fieldConflicts ?? []);
+    expect(after.startDateCorrection).toEqual(before.startDateCorrection);
+  });
+
+  it("does not raise the confidence of a saved tour", () => {
+    const id = savedCalculatedTour();
+    readAgain();
+    expect(tourOf(id).confidence).toBe(50);
+  });
+});
+
+describe("a training stretch that takes over a saved tour says so", () => {
+  const windowItem = () =>
+    documentTourItems("ngb.pdf", {
+      classification: { confidence: 90 },
+      extractedData: {
+        type: "service_record",
+        formType: "NGB22",
+        branch: "Army",
+        additionalPeriods: [
+          {
+            serviceStartDate: "2003-06-01",
+            serviceEndDate: "2003-08-01",
+            component: "Active Duty",
+          },
+        ],
+      },
+    })[0];
+  const savedCodeSheetRow = (end = "2003-08-01") =>
+    addImportedServicePeriod(
+      {
+        serviceStartDate: "2003-06-01",
+        serviceEndDate: end,
+        branch: "Army",
+        formType: "Code Sheet",
+      },
+      { sourceDocument: "codes.pdf", confidence: 1 },
+    );
+
+  it("when an identical saved tour becomes a window", () => {
+    const id = savedCodeSheetRow();
+    const done = saveFormationTours([windowItem()]);
+    expect(getServicePeriods().find((p) => p.id === id).periodScope).toBe(
+      "window",
+    );
+    expect(done.notices.join(" ")).toMatch(/training or activation/);
+  });
+
+  it("when the veteran updates a saved tour with a window", () => {
+    const id = savedCodeSheetRow("2003-08-04");
+    const done = saveFormationTours([windowItem()], {
+      tourChoices: { "window:0": { action: "update", periodId: id } },
+    });
+    expect(getServicePeriods().find((p) => p.id === id).periodScope).toBe(
+      "window",
+    );
+    expect(done.notices.join(" ")).toMatch(/training or activation/);
+  });
+});

@@ -15,7 +15,7 @@ import {
 } from "./veteranProfile";
 import { isSameCalendarDay } from "./serviceEntryDate";
 import { planIncomingTour, problemWithChoice } from "./tourReview";
-import { saveTourForPlan } from "./servicePeriodImport";
+import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
 // parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
@@ -423,7 +423,13 @@ function skipSavedTour(item, plan, savedPeriods) {
     outcome?.filled?.length > 0 ||
     outcome?.lackingNotFilled?.length > 0 ||
     outcome?.differs?.length > 0;
-  return worthSaying ? done.notice : null;
+  const nowWindow =
+    !plan.same.periodScope &&
+    savedTourSnapshot().find((p) => p.id === plan.same.id)?.periodScope ===
+      "window";
+  const notice = worthSaying ? done.notice : null;
+  if (!nowWindow) return notice;
+  return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
 // One tour, written as its plan allows. A tour with no choice yet comes back

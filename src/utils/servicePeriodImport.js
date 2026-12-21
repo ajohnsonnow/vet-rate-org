@@ -16,8 +16,12 @@ import {
   describeTour,
   planIncomingTour,
   problemWithChoice,
+  sameSourceDocument,
   tourFacts,
 } from "./tourReview";
+
+export const BECAME_WINDOW_SENTENCE =
+  "It is now recorded as a training or activation stretch from the document, so it is not counted as a separate enlistment.";
 
 export const TOUR_SAVE_FAILED_MESSAGE =
   "The service period could not be saved. Your browser may be blocking or out of storage. Nothing about your saved tours was changed by this step.";
@@ -142,7 +146,10 @@ export function tourOutcomeNotice(outcome) {
   if (!stored) return TOUR_SAVE_FAILED_MESSAGE;
   if (outcome.kind === "skip") return skipNotice(outcome, stored);
   if (outcome.kind === "added") return addedNotice(outcome, stored);
-  return `The saved service period was updated. It was ${outcome.before}; it is now ${describeTour(tourFacts(stored))}.`;
+  const updated = `The saved service period was updated. It was ${outcome.before}; it is now ${describeTour(tourFacts(stored))}.`;
+  return outcome.becameWindow
+    ? `${updated} ${BECAME_WINDOW_SENTENCE}`
+    : updated;
 }
 
 /** The same result with its message rebuilt from what is stored now. */
@@ -169,7 +176,24 @@ function finished(outcome, changed) {
   };
 }
 
+// Saving the same choice twice (a second click, a retry after a save that
+// stopped part way) must not add the tour twice: a saved tour with these dates
+// from this document is the tour that was added.
+function tourAlreadyAdded(periodData, options) {
+  const wanted = tourFacts(periodData);
+  return savedTours().find((saved) => {
+    const facts = tourFacts(saved);
+    return (
+      facts.start === wanted.start &&
+      facts.end === wanted.end &&
+      sameSourceDocument(saved, options?.sourceDocument)
+    );
+  });
+}
+
 function addTour(periodData, options, hadSavedTours) {
+  const already = tourAlreadyAdded(periodData, options);
+  if (already) return skipTour(already, periodData);
   const id = addImportedServicePeriod(periodData, options);
   const saved = id && savedTours().find((p) => p.id === id);
   if (!saved) return failed();
@@ -209,6 +233,7 @@ function updateTour(periodId, periodData, options) {
       kind: "updated",
       id: periodId,
       before: describeTour(tourFacts(before)),
+      becameWindow: updates.periodScope === "window",
     },
     true,
   );
