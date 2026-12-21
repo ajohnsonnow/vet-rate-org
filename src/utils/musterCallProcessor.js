@@ -27,6 +27,12 @@ import { logger } from "./logger";
 import { analyzeDocument, isFileSupported } from "./documentAnalyzer";
 import { processLargePDF } from "./pdfExtractor";
 import { formatFileSize } from "./ocr";
+import {
+  buildDD214ProfileUpdate,
+  documentTourItems,
+  saveFormationTours,
+  savedTourSnapshot,
+} from "./formationTours";
 import { withStoredReadingNotes } from "./readingNotices";
 import { scanDocumentForCrisis } from "./crisisInterceptor";
 import { untrustedSection } from "./aiSystemPrompts";
@@ -112,7 +118,6 @@ import {
 import {
   formatLocalDate,
   isSameDate,
-  isSameServicePeriod,
   parseExplicitDate,
   EFFECTIVE_DATE_FUTURE_YEARS,
   isDesignatedCombatZone,
@@ -872,109 +877,7 @@ const archiveDocumentInPacket = async (file, result) => {
   logger.info(`📁 Archived this document in My Packet`);
 };
 
-// Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
-// parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
-// MyPacket.jsx renders numeric yearsService/monthsService, so reconstitute
-// them here instead of dropping the already-extracted value.
-const _parseServiceTimeString = (str) => {
-  if (!str) return { years: null, months: null, days: null };
-  // years/months/days are always 1-3 digits in practice; bounding the
-  // quantifier (was \d+) avoids a genuine slow path confirmed via
-  // adversarial timing test (13s+ on 50k-digit input) without changing
-  // behavior on any real extracted service-time string.
-  const match =
-    /(\d{1,3})\s*years?,\s*(\d{1,3})\s*months?(?:,\s*(\d{1,3})\s*days?)?/i.exec(
-      str,
-    );
-  if (!match) return { years: null, months: null, days: null };
-  return {
-    years: Number.parseInt(match[1], 10),
-    months: Number.parseInt(match[2], 10),
-    days: match[3] ? Number.parseInt(match[3], 10) : null,
-  };
-};
-
-// Field builders below are split out of buildDD214ProfileUpdate purely to
-// keep that function's cyclomatic complexity under the repo's lint ceiling
-// - every branch here is a field default, no new behavior.
-function _buildDD214IdentityFields(d) {
-  return {
-    fullName: d.veteranName || null,
-    // FIX-19: which form type actually supplied fullName - the merged
-    // record could come from a DD214, NGB22, DD256, or DD257, and the
-    // Service tab's Name card used to hardcode "DD-214, Block 1" regardless
-    // of which one actually won the confidence merge. Only set when this
-    // extraction actually found a name, so it merges through
-    // _mergeDD214Record's existing per-field confidence/emptiness rules in
-    // lockstep with fullName itself (same empty/non-empty state on every
-    // merge event) rather than needing its own bespoke tracking.
-    fullNameSourceForm: d.veteranName ? d.formType || null : null,
-    lastName: d.lastName || null,
-    firstName: d.firstName || null,
-    middleName: d.middleName || null,
-    dateOfBirth: d.dateOfBirth || null,
-    branch: d.branch || null,
-    component: d.component || null,
-    rank: d.rank || null,
-    payGrade: d.payGrade || null,
-    mos: d.mos || null,
-    mosTitle: d.mosTitle || null,
-    entryDate: d.serviceStartDate || null,
-    entryDateDerived: !!d.serviceStartDateDerived,
-    separationDate: d.serviceEndDate || null,
-    placeOfEntry: d.placeOfEntry || null,
-    placeOfEntryLowConfidence: !!d.placeOfEntryLowConfidence,
-  };
-}
-
-function _buildDD214ServiceAndSeparationFields(d, result, serviceTime) {
-  return {
-    netActiveService: d.totalActiveService || null,
-    totalPriorActiveService: d.totalPriorActiveService || null,
-    totalPriorInactiveService: d.totalPriorInactiveService || null,
-    yearsService: serviceTime.years,
-    monthsService: serviceTime.months,
-    daysService: serviceTime.days,
-    militaryEducation: d.militaryEducation ? [d.militaryEducation] : [],
-    separationType: d.separationType || null,
-    characterOfService: d.dischargeType || null,
-    separationAuthority: d.separationAuthority || null,
-    separationCode: d.spdCode || null,
-    reentryCode: d.reentryCode || null,
-    narrativeReason: d.narrativeReason || null,
-    // Tri-state: true/false when actually known, null when not extracted -
-    // `!!` used to coerce "not extracted" into a definite "no".
-    foreignService: d.foreignService ?? null,
-    combatService: d.combatService || null,
-    extractedText: (result.text || "").substring(0, 10000),
-    confidence: result.classification?.confidence ?? 0,
-    additionalPeriods: Array.isArray(d.additionalPeriods)
-      ? d.additionalPeriods
-      : [],
-  };
-}
-
-// Maps parseServiceRecord()/buildVisionParsedServiceRecord() field names
-// (musterCallProcessor's own DD214 extraction) onto the field names
-// saveDD214Data() (veteranProfile.js) expects. The two never agreed on names
-// because saveDD214Data's other two callers (MyPacket.jsx, DD214Analyzer.jsx)
-// feed it AI/regex output from a separate extractor (dd214FieldExtractor.js)
-// that already uses saveDD214Data's names. remarks has no saveDD214Data
-// target and is intentionally left unmapped rather than invented.
-// deployments likewise has no saveDD214Data target - it's written by its
-// own saveDeploymentsToProfile (addDeployment), the same store the
-// Service tab's own deployments list reads, not through this record.
-// placeOfEntry has no saveDD214Data target either, but FIX-15 forwards it
-// here anyway for the period-scoped servicePeriods[] write in
-// saveServiceRecordToProfile below.
-export const buildDD214ProfileUpdate = (result) => {
-  const d = result.extractedData || {};
-  const serviceTime = _parseServiceTimeString(d.totalActiveService);
-  return {
-    ..._buildDD214IdentityFields(d),
-    ..._buildDD214ServiceAndSeparationFields(d, result, serviceTime),
-  };
-};
+export { buildDD214ProfileUpdate };
 
 const _isEmptyDD214Value = (value) => {
   if (value === null || value === undefined) return true;
@@ -1075,169 +978,10 @@ const _toISODateString = (dateStr) => parseExplicitDate(dateStr);
 // (SERVICE_HISTORY_KEY via saveDD214Data) - kept as-is, still the write
 // target for person-scoped fields and everything currently displayed from
 // dd214Data. C1: ADDITIVELY also writes the period-scoped subset of the
-// same extraction into the canonical serviceHistory.servicePeriods[]
-// array (upsertServicePeriod, keyed by (serviceStartDate, serviceEndDate)
-// so genuinely different enlistment periods never collide - FIX-11).
-// This does not change saveDD214Data's existing merge behavior at all.
-// Split out of saveServiceRecordToProfile purely to keep that function's
-// cyclomatic complexity under the repo's lint ceiling - same behavior, same
-// upsertServicePeriod call, just its own named step.
-function _savePrimaryServicePeriod(file, result, candidate) {
-  try {
-    upsertServicePeriod(
-      {
-        serviceStartDate: _toISODateString(candidate.entryDate),
-        serviceEndDate: _toISODateString(candidate.separationDate),
-        serviceStartDateDerived: !!candidate.entryDateDerived,
-        branch: candidate.branch || "",
-        component: candidate.component || "",
-        formType: result.extractedData.formType || "DD214",
-        rank: candidate.rank || "",
-        payGrade: candidate.payGrade || "",
-        mos: candidate.mos || "",
-        mosTitle: candidate.mosTitle || "",
-        characterOfService: candidate.characterOfService || "",
-        separationType: candidate.separationType || "",
-        separationAuthority: candidate.separationAuthority || "",
-        separationCode: candidate.separationCode || "",
-        reentryCode: candidate.reentryCode || "",
-        narrativeReason: candidate.narrativeReason || "",
-        netActiveService: candidate.netActiveService || "",
-        yearsService: candidate.yearsService,
-        monthsService: candidate.monthsService,
-        daysService: candidate.daysService,
-        foreignService: candidate.foreignService ?? null,
-        militaryEducation: candidate.militaryEducation?.[0] || "",
-        placeOfEntry: candidate.placeOfEntry || "",
-        placeOfEntryLowConfidence: !!candidate.placeOfEntryLowConfidence,
-      },
-      { sourceDocument: file.name, confidence: candidate.confidence },
-    );
-    logger.info(`✅ Saved service period for this document`);
-  } catch (periodErr) {
-    console.warn(
-      `Service period save failed for this document (non-fatal):`,
-      periodErr.message,
-    );
-  }
-}
-
-// D-2 (final7 QA, 2026-09-24): candidate.separationDate is only extracted
-// from Box 12b, which an NGB-22 (unlike a DD214) doesn't always carry -
-// when it's missing, no additionalPeriod's end date could ever equal it,
-// so the rank never attached to any of them even when exactly one Active
-// Duty period unambiguously deserved it. D-2 fell back to "the latest
-// Active Duty period this same document describes" as a terminal-period
-// proxy whenever separationDate was absent.
-//
-// D11-4 (final11 QA, 2026-09-27): that fallback is still a guess. Without
-// an extracted separation date, nothing on the document proves its rank
-// field applies to that particular window at all - a lone Active Duty
-// period is still a period that may have been served years earlier, at a
-// lower rank, than whatever rank the document's own (undated) separation
-// reflects. Removed: a Box-18 window now gets a rank only via a proven
-// link (its own DD214, or this NGB-22's own separation date, extracted AND
-// equal to that window's own end date).
-//
-// Observation 1 (final10 QA, 2026-09-25) computed the terminal-AD fallback
-// unconditionally, reasoning a present separationDate that POST-DATES the
-// terminal AD window (routine for a Guard member, whose overall discharge
-// is years after their last individual activation) meant the fallback
-// should still apply. Reverted in final10 QA's correctness re-review
-// (2026-09-26): that stamps the NGB-22's rank AS OF ITS OWN SEPARATION onto
-// whichever window merely happens to be chronologically last among this
-// document's own listed windows - years before the veteran actually held
-// that rank, with nothing on the document proving they held it that early.
-// No rank on that window (until a real DD214 for it supplies one) is the
-// honest result, not a guessed one.
-
-// FIX-15: NGB-22 Box 18's granular IADT/AD date ranges (see
-// _extractNGB22PeriodDates) each become their own servicePeriods[] entry,
-// additive to the single Box 12a/12b period saved by
-// _savePrimaryServicePeriod (called right after this, same import). Box-18
-// window demotion fix (final15 QA review): a window range that happens to
-// match THIS SAME IMPORT's own primary-period dates is flagged via
-// `mayCollideWithOwnPrimary` - veteranProfile.js's `_isOwnSiblingWindow`
-// uses it to bar that specific window from merging into whatever
-// PRE-EXISTING (possibly non-window) row already occupies that date key, so
-// a coinciding window can never demote an earlier import's primary
-// enlistment period, in either import order.
-function _saveNGB22AdditionalPeriods(file, candidate) {
-  if (!Array.isArray(candidate.additionalPeriods)) return;
-  const separationDate = _toISODateString(candidate.separationDate);
-  const primaryStart = _toISODateString(candidate.entryDate);
-  const primaryEnd = separationDate;
-  candidate.additionalPeriods.forEach((period) => {
-    try {
-      const periodStartDate = _toISODateString(period.serviceStartDate);
-      const periodEndDate = _toISODateString(period.serviceEndDate);
-      // The NGB-22's own rank field is only known to apply at the end of
-      // the actual Active Duty stretch this document's own separation date
-      // proves it was issued for - an earlier IADT window, or an AD window
-      // that isn't the one ending on this document's own separation date,
-      // may have been served at a different rank, so only the matching AD
-      // period gets it. No separation date extracted means no proof at
-      // all, so no window gets the rank via this path.
-      const isTerminalADPeriod =
-        !!separationDate &&
-        period.component === "Active Duty" &&
-        !!periodEndDate &&
-        periodEndDate === separationDate;
-      const rank = isTerminalADPeriod ? candidate.rank || "" : undefined;
-      // D16-2 (final16 QA re-review, 2026-09-29): exact equality alone
-      // missed a window whose OWN dating is a few days off its document's
-      // own primary (report date vs entry date, an OCR digit miss) - too
-      // narrow to catch what veteranProfile.js's pass 2 will now cross-
-      // scope-match with the SAME isSameServicePeriod tolerance. Without
-      // this, that near-coinciding window was free to merge into whatever
-      // OTHER document's row already sat at the primary's exact dates,
-      // flip that row's periodScope to "window" (N9c), and then let the
-      // primary itself collide with and demote into its own now-window-
-      // scoped sibling. Widening this check to the same tolerance closes
-      // that gap the same way the exact-coincidence case already does.
-      const mayCollideWithOwnPrimary =
-        !!primaryStart &&
-        !!primaryEnd &&
-        isSameServicePeriod(
-          periodStartDate,
-          periodEndDate,
-          primaryStart,
-          primaryEnd,
-        );
-      upsertServicePeriod(
-        {
-          serviceStartDate: periodStartDate,
-          serviceEndDate: periodEndDate,
-          branch: candidate.branch || "",
-          component: period.component,
-          formType: "NGB22",
-          sourceDocument: file.name,
-          rank,
-          notes:
-            "Date range from NGB-22 Box 18 remarks (no location listed on the document).",
-          // N9c (final9 QA, 2026-09-25): a training/activation window, not
-          // the document's own enlistment-level record - the undated
-          // primary row this same document produces must never merge into
-          // one of its own sub-periods (see veteranProfile.js's
-          // _hasProvenLink).
-          periodScope: "window",
-        },
-        {
-          sourceDocument: file.name,
-          confidence: candidate.confidence,
-          mayCollideWithOwnPrimary,
-        },
-      );
-    } catch (periodErr) {
-      console.warn(
-        `NGB-22 Box 18 period save failed for this document (non-fatal):`,
-        periodErr.message,
-      );
-    }
-  });
-}
-
-// ADR-007: periods now upsert BEFORE the dd214Data merge (reversed from the
+// same extraction into the canonical serviceHistory.servicePeriods[] array
+// (see formationTours.js: a tour that matches a saved one is written only as
+// the veteran chose in the review).
+// ADR-007: periods are written BEFORE the dd214Data merge (reversed from the
 // original order) - so a new document's printed/calculated start is
 // already known to servicePeriods[] (and saveServiceHistory's own
 // preservation guard) by the time saveDD214Data below runs, instead of the
@@ -1245,24 +989,17 @@ function _saveNGB22AdditionalPeriods(file, candidate) {
 export const saveServiceRecordToProfile = (
   file,
   result,
-  { writeServicePeriods = true } = {},
+  { writeServicePeriods = true, tourChoices, savedPeriods } = {},
 ) => {
-  if (result.extractedData?.type !== "service_record") return;
+  if (result.extractedData?.type !== "service_record") return null;
   const candidate = buildDD214ProfileUpdate(result);
 
-  // N8 (final8 QA, 2026-09-24): the Box 18 additional periods run first so
-  // that when the primary Box 12a/12b row can't be dated (a real gap on
-  // some NGB-22 scans), it upserts as the LAST call for this document -
-  // by then every dated period Box 18 produced already exists, so
-  // veteranProfile's own proven-link ambiguity check (shared with N8's
-  // retroactive absorption) correctly sees an NGB-22 with more than one
-  // dated period as ambiguous and leaves the undated row in
-  // unmatchedServiceRecords, instead of guessing it onto whichever of two
-  // real periods happened to be created first.
-  if (writeServicePeriods) {
-    _saveNGB22AdditionalPeriods(file, candidate);
-    _savePrimaryServicePeriod(file, result, candidate);
-  }
+  const tours = writeServicePeriods
+    ? saveFormationTours(documentTourItems(file.name, result), {
+        tourChoices,
+        savedPeriods,
+      })
+    : null;
 
   try {
     const existing = getServiceHistory().dd214Data;
@@ -1274,6 +1011,7 @@ export const saveServiceRecordToProfile = (
       dd214Err.message,
     );
   }
+  return tours;
 };
 
 // result.extractedData.awards reaches this in one of two shapes depending on
@@ -1865,34 +1603,6 @@ const saveRatingDecisionToProfile = (file, result) => {
   }
 };
 
-// VA's code sheet is the one record of every active-duty period with its
-// character of discharge, and its dates settle what a scanned form's OCR
-// could not read.
-export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
-  const periods = result.extractedData?.servicePeriods;
-  if (result.extractedData?.ratingSource !== "code_sheet") return;
-  for (const p of periods || []) {
-    upsertServicePeriod(
-      {
-        serviceStartDate: p.entryDate,
-        serviceEndDate: p.separationDate,
-        branch: p.branch,
-        characterOfService: p.characterOfDischarge,
-        // Explicit "Code Sheet" formType, at the same 100/authoritative
-        // confidence that already wins the date fields below: without it,
-        // upserting onto an existing NGB-22-sourced period left that
-        // period's stale formType: "NGB22" in place (SERVICE_PERIOD_MERGE_
-        // FIELDS only overwrites a field when the incoming value is
-        // truthy), so the UI kept labelling VA's own authoritative record
-        // "(NGB22)".
-        formType: "Code Sheet",
-        sourceDocument: file.name,
-      },
-      { sourceDocument: file.name, confidence: 100, authoritativeDates: true },
-    );
-  }
-};
-
 const mergeRatingDecisionIntoVKBForFile = async (file, result) => {
   if (!hasRatingDecisions(result)) return;
   try {
@@ -1927,11 +1637,15 @@ const mergeRatingDecisionIntoVKBForFile = async (file, result) => {
 const PERSIST_STEP_TIMEOUT_MS = 60_000;
 
 export class DocumentPersistIncompleteError extends Error {
-  constructor(steps, { quotaExceeded = false, message } = {}) {
+  constructor(
+    steps,
+    { quotaExceeded = false, message, tourNotices = [] } = {},
+  ) {
     super(message || "Saving this document did not finish.");
     this.name = "DocumentPersistIncompleteError";
     this.steps = steps;
     this.quotaExceeded = quotaExceeded;
+    this.tourNotices = tourNotices;
   }
 }
 
@@ -2003,19 +1717,99 @@ export const stripIdentifiersFromFormationResult = (result) => {
   return { ...result, extractedData };
 };
 
+// VA's code sheet is the one record of every active-duty period with its
+// character of discharge, and its dates settle what a scanned form's OCR
+// could not read. It is VA's own authoritative list, so it is written by the
+// ingest-side upsert without a review (see formationTours.js for the tours a
+// veteran is asked about). Returns how many tours saved before it were given
+// different dates (moved) and how many it added (added). Saved tours are
+// compared by position, among the rows that are tours (the save drops any
+// other row): the upsert only changes a tour in place or appends, and a tour
+// saved without an id is given one on the first write.
+export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
+  const periods = result.extractedData?.servicePeriods;
+  if (result.extractedData?.ratingSource !== "code_sheet") {
+    return { moved: 0, added: 0 };
+  }
+  const datesOf = (p) => `${p.serviceStartDate}|${p.serviceEndDate}`;
+  const tours = () =>
+    savedTourSnapshot().filter((p) => p && typeof p === "object");
+  const before = tours().map(datesOf);
+  for (const p of periods || []) {
+    upsertServicePeriod(
+      {
+        serviceStartDate: p.entryDate,
+        serviceEndDate: p.separationDate,
+        branch: p.branch,
+        characterOfService: p.characterOfDischarge,
+        // Explicit "Code Sheet" formType, at the same 100/authoritative
+        // confidence that already wins the date fields below: without it,
+        // upserting onto an existing NGB-22-sourced period left that
+        // period's stale formType: "NGB22" in place (SERVICE_PERIOD_MERGE_
+        // FIELDS only overwrites a field when the incoming value is
+        // truthy), so the UI kept labelling VA's own authoritative record
+        // "(NGB22)".
+        formType: "Code Sheet",
+        sourceDocument: file.name,
+      },
+      { sourceDocument: file.name, confidence: 100, authoritativeDates: true },
+    );
+  }
+  const after = tours();
+  return {
+    moved: before.filter((dates, i) => datesOf(after[i]) !== dates).length,
+    added: after.length - before.length,
+  };
+};
+
+const toursWord = (count) => (count === 1 ? "tour" : "tours");
+
+const codeSheetNotices = ({ moved, added }) => [
+  moved > 0
+    ? `VA's code sheet updated ${moved} saved ${toursWord(moved)}: it settled the dates VA has on record.`
+    : null,
+  added > 0 ? `VA's code sheet added ${added} ${toursWord(added)}.` : null,
+];
+
+// The service periods (tours) a document holds are written only when the
+// caller says the veteran has been shown them (writeServicePeriods, with
+// tourChoices holding what was chosen for each tour that matches a saved
+// one). A caller that has no review step of its own passes
+// writeServicePeriods: false and the document's tours are not written.
+// Returns what was done with the tours, in words, and the keys of the tours
+// left alone for want of a choice. A VA code sheet's periods are written
+// with them, by the ingest-side upsert, without a choice: VA's own
+// authoritative list settles the saved dates, and the notices say how many
+// saved tours it changed.
 export const persistFormationDocument = async (
   file,
   result,
-  { stepTimeoutMs = PERSIST_STEP_TIMEOUT_MS, writeServicePeriods = true } = {},
+  {
+    stepTimeoutMs = PERSIST_STEP_TIMEOUT_MS,
+    writeServicePeriods = true,
+    writeCodeSheetPeriods = writeServicePeriods,
+    tourChoices,
+  } = {},
 ) => {
   const { run, incomplete, outcome } = _createStorageStepRunner(stepTimeoutMs);
+  const savedPeriods = writeServicePeriods ? savedTourSnapshot() : undefined;
   await run("knowledge base", () => storeDocumentInVKB(file, result));
   await run("my packet", () => archiveDocumentInPacket(file, result));
-  saveServiceRecordToProfile(file, result, { writeServicePeriods });
+  const tours = saveServiceRecordToProfile(file, result, {
+    writeServicePeriods,
+    tourChoices,
+    savedPeriods,
+  });
   saveAwardsToProfile(file, result);
   saveDeploymentsToProfile(file, result);
   saveRatingDecisionToProfile(file, result);
-  saveCodeSheetServicePeriodsToProfile(file, result);
+  const codeSheet = writeCodeSheetPeriods
+    ? saveCodeSheetServicePeriodsToProfile(file, result)
+    : { moved: 0, added: 0 };
+  const notices = [
+    ...(tours?.notices ?? []),
+    ...codeSheetNotices(codeSheet),
+  ].filter(Boolean);
   await run("timeline entry", () =>
     appendMusterCallTimelineEntry(file, result),
   );
@@ -2032,8 +1826,10 @@ export const persistFormationDocument = async (
   if (incomplete.length > 0) {
     throw new DocumentPersistIncompleteError(incomplete, {
       quotaExceeded: outcome.quotaExceeded,
+      tourNotices: notices,
     });
   }
+  return { notices, unresolved: tours?.unresolved ?? [] };
 };
 
 // Page coverage the extractor reported (how many pages were read, OCR'd,
@@ -2207,7 +2003,14 @@ const processSingleDocument = async (file, onProgress, options = {}) => {
     }
     // deferPersist: the caller shows its own confirmation step and writes
     // (persistFormationDocument) only after the veteran confirms it.
-    if (!options.deferPersist) await persistFormationDocument(file, result);
+    // Nothing is shown to the veteran yet when a document is read, so its
+    // service periods are not written here: they are written when the review
+    // is confirmed, with the veteran's choice for any saved tour they match.
+    if (!options.deferPersist) {
+      await persistFormationDocument(file, result, {
+        writeServicePeriods: false,
+      });
+    }
 
     result.status = "complete";
     onProgress?.({
@@ -2304,7 +2107,9 @@ export const retryFormationDocumentPersist = async (failed) => {
     persistQuotaExceeded: false,
   };
   try {
-    await persistFormationDocument(pseudoFile, result);
+    await persistFormationDocument(pseudoFile, result, {
+      writeServicePeriods: false,
+    });
   } catch (err) {
     if (!(err instanceof DocumentPersistIncompleteError)) throw err;
     return {

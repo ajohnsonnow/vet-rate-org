@@ -51,7 +51,17 @@ vi.mock("../utils/myPacketManager", async (importOriginal) => ({
   getAllExtractedData: vi.fn(async () => ({ dd214s: [] })),
 }));
 
+vi.mock("../utils/musterCallProcessor", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    persistFormationDocument: vi.fn(actual.persistFormationDocument),
+  };
+});
+
 const { analyzeDocument } = await import("../utils/documentAnalyzer");
+const { persistFormationDocument } =
+  await import("../utils/musterCallProcessor");
 const { generateAI } = await import("../utils/unifiedAIService");
 const { addImportedServicePeriod, getServiceHistory } =
   await import("../utils/veteranProfile");
@@ -286,5 +296,39 @@ describe("a write that does not take", () => {
     expect(
       screen.getByRole("button", { name: /Import Selected Fields/ }),
     ).toBeTruthy();
+  });
+});
+
+describe("a write that does not take after a code sheet changed saved tours", () => {
+  it("still says what the code sheet changed, and does not claim nothing was", async () => {
+    persistFormationDocument.mockResolvedValueOnce({
+      notices: ["VA's code sheet updated 1 saved tour: it settled the dates."],
+      unresolved: [],
+    });
+    const importButton = await openReview();
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    fireEvent.click(importButton);
+
+    const message = await screen.findByTestId("import-footer-message");
+    expect(message.textContent).toMatch(/could not be saved/i);
+    expect(message.textContent).toMatch(/VA's code sheet updated 1 saved tour/);
+    expect(message.textContent).not.toMatch(/Nothing about your saved tours/);
+  });
+});
+
+describe("what a VA code sheet did to saved tours", () => {
+  it("is part of the message shown when the import is confirmed", async () => {
+    persistFormationDocument.mockResolvedValueOnce({
+      notices: ["VA's code sheet updated 1 saved tour: it settled the dates."],
+      unresolved: [],
+    });
+    const importButton = await openReview();
+    fireEvent.click(importButton);
+    await waitFor(() => expect(window.alert).toHaveBeenCalled());
+    expect(window.alert.mock.calls[0][0]).toMatch(
+      /VA's code sheet updated 1 saved tour/,
+    );
   });
 });
