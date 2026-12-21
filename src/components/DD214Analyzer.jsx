@@ -3416,21 +3416,25 @@ const SCAN_FILING = "filed in your Knowledge Base and My Packet";
 function _scanLines({ filed, deferred }) {
   if (deferred === 0) return { saved: [], notSaved: [] };
   if (deferred === 1) {
-    const line = `the scanned document, ${SCAN_FILING}`;
     return filed > 0
-      ? { saved: [line], notSaved: [] }
-      : { saved: [], notSaved: [line] };
+      ? { saved: [`the scanned document, ${SCAN_FILING}`], notSaved: [] }
+      : {
+          saved: [],
+          notSaved: [`the scanned document (to be ${SCAN_FILING})`],
+        };
   }
   const left = deferred - filed;
-  const plural = left === 1 ? "document" : "documents";
-  const which = filed > 0 ? `the other ${left}` : `the ${left}`;
+  const others = filed > 0 ? "other " : "";
+  const unfiled =
+    left === 1
+      ? "the other scanned document"
+      : `the ${others}${left} scanned documents`;
   return {
     saved:
       filed > 0
         ? [`${filed} of ${deferred} scanned documents, ${SCAN_FILING}`]
         : [],
-    notSaved:
-      left > 0 ? [`${which} scanned ${plural} (to be ${SCAN_FILING})`] : [],
+    notSaved: left > 0 ? [`${unfiled} (to be ${SCAN_FILING})`] : [],
   };
 }
 

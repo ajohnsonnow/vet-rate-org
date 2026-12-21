@@ -334,6 +334,22 @@ describe("the message for a stopped import", () => {
     expect(text).toMatch(/Not saved: the other 2 scanned documents \(/);
   });
 
+  it("says a single scanned document is still to be filed, not already filed", () => {
+    const text = stopped({ filed: 0, deferred: 1 });
+    expect(text).toMatch(/Nothing was saved\./);
+    expect(text).toMatch(
+      /Not saved: the scanned document \(to be filed in your Knowledge Base and My Packet\);/,
+    );
+    expect(text).not.toMatch(/Already saved: the scanned document/);
+  });
+
+  it("says 'the other scanned document' when one of several is left", () => {
+    const text = stopped({ filed: 1, deferred: 2 });
+    expect(text).toMatch(/Already saved: 1 of 2 scanned documents, filed in/);
+    expect(text).toMatch(/Not saved: the other scanned document \(to be/);
+    expect(text).not.toMatch(/the other 1/);
+  });
+
   it("lists nothing about scans when every one was filed", () => {
     const text = stopped({ filed: 2, deferred: 2 });
     expect(text).toMatch(/Already saved: 2 of 2 scanned documents, filed in/);
