@@ -43,23 +43,46 @@ test.beforeEach(async ({ page }) => {
 });
 
 // Found when this sweep first ran at 200% text, and not fixed in this batch.
-// Each is expected to fail: the case turns red when its cause is fixed, so the
-// entry is removed then.
-const KNOWN_AT_200: Record<string, string> = {
-  "My Packet 844x390":
-    "F-3b: the sticky tab strip leaves a cramped scroller under it",
-  "My Packet 390x568":
-    "F-6: the floating Close button of a scrolled panel covers the last tab",
-  "My Packet 320x568":
-    "F-6: the floating Close button of a scrolled panel covers the last tab",
-  "My Packet 320x480":
-    "F-6: the floating Close button of a scrolled panel covers the last tab",
-  "Body Map Selector 844x390":
-    "F-6: the floating Close button of a scrolled panel covers a body-region button",
-  "Forms Helper 844x390":
-    "F-6: the floating Close button of a scrolled panel is cut off",
-  "Forms Helper 320x480":
-    "F-6: the floating Close button of a scrolled panel sits under a paragraph",
+// Each case still runs in full. It passes only while every problem it finds is
+// the known one (`cause` matches the problem text) and there is at least one:
+// any other problem fails the case, and so does the known cause being gone,
+// which is the cue to remove the entry.
+const CLOSE_FLOATS = /Close dialog/;
+const KNOWN_AT_200: Record<string, { reason: string; cause: RegExp }> = {
+  "My Packet 844x390": {
+    reason: "F-3b: the sticky tab strip leaves a cramped scroller under it",
+    // A control drawn under the sticky strip: one of its tabs, or the strip.
+    cause: /is under (button "[^"]*" py-2\.5 px-3 border-b-2|nav "Tabs")/,
+  },
+  "My Packet 390x568": {
+    reason:
+      "F-6: the floating Close button of a scrolled panel covers the last tab",
+    cause: CLOSE_FLOATS,
+  },
+  "My Packet 320x568": {
+    reason:
+      "F-6: the floating Close button of a scrolled panel covers the last tab",
+    cause: CLOSE_FLOATS,
+  },
+  "My Packet 320x480": {
+    reason:
+      "F-6: the floating Close button of a scrolled panel covers the last tab",
+    cause: CLOSE_FLOATS,
+  },
+  "Body Map Selector 844x390": {
+    reason:
+      "F-6: the floating Close button of a scrolled panel covers a body-region button",
+    cause: CLOSE_FLOATS,
+  },
+  "Forms Helper 844x390": {
+    reason: "F-6: the floating Close button of a scrolled panel is cut off",
+    cause: CLOSE_FLOATS,
+  },
+  "Forms Helper 320x480": {
+    reason:
+      "F-6: at 320x480 the floating Close button sits under a paragraph, and the sticky footer (about a third of the screen) covers the form buttons a click scrolls to",
+    cause: /Close dialog|modal-footer sticky bottom-0/,
+  },
 };
 
 // At 200% text a tool is far taller and a tip or a sticky bar covers more of
@@ -82,6 +105,21 @@ async function openTool(
     }, textPercent);
   }
   await bootForSweep(page);
+  // A person opens a tool by clicking its launcher, so the focus the tool then
+  // takes is not keyboard focus (and shows no tip). A script opening it with
+  // nothing focused would look like a keyboard user's tool, tip open at rest.
+  await page.evaluate(() => {
+    const launcher = document.createElement("button");
+    launcher.id = "cole-launcher";
+    launcher.textContent = "launcher";
+    launcher.style.cssText =
+      "position:fixed;left:0;top:0;width:4px;height:4px;padding:0;border:0;opacity:0.01;z-index:2147483647";
+    document.body.appendChild(launcher);
+  });
+  await page.locator("#cole-launcher").click({ force: true });
+  await page.evaluate(() =>
+    document.getElementById("cole-launcher")?.setAttribute("tabindex", "-1"),
+  );
   await page.evaluate((n) => window.dispatchEvent(new CustomEvent(n)), event);
   await expect(page.locator(PANEL).last()).toBeVisible();
   await page.waitForTimeout(500);
@@ -105,16 +143,36 @@ async function failedClicks(page: Page, label: string): Promise<string[]> {
   const probes = await probeControls(page, PANEL);
   const clicks: string[] = [];
   for (const probe of probes.filter((p) => !p.problem && !p.disabled)) {
-    // The floating close button of a scrolled panel exists only while the
-    // panel is scrolled, and a click's own scrolling takes it away: it is
-    // checked for reach above, not by clicking.
-    if (probe.name === 'button "Close dialog"') continue;
     const control = page.locator(`[data-reach-probe="${probe.index}"]`);
+    // The floating close button of a scrolled panel (a button in a sticky,
+    // zero-height wrapper) exists only while the panel is scrolled, and a
+    // click's own scrolling takes it away: it is checked for reach above, not
+    // by clicking. The close button in the panel's header is clicked as usual.
+    const floating = await control
+      .evaluate(
+        (el) => {
+          const wrapper = el.parentElement;
+          return (
+            !!wrapper?.classList.contains("sticky") &&
+            wrapper.classList.contains("h-0")
+          );
+        },
+        undefined,
+        { timeout: 1_000 },
+      )
+      .catch(() => null);
+    if (floating !== false) continue;
     await control
       .click({ trial: true, timeout: 3_000 })
-      .catch((error: Error) =>
-        clicks.push(`${label}${probe.name}: ${error.message.split("\n")[0]}`),
-      );
+      .catch((error: Error) => {
+        // What took the click, where Playwright says so.
+        const lines = error.message.split("\n");
+        const by =
+          lines.find((l) => /intercepts pointer events/.test(l)) ?? lines[0];
+        clicks.push(
+          `${label}${probe.name}: ${by.replace(/\s+/g, " ").trim().slice(0, 400)}`,
+        );
+      });
   }
   await clearProbes(page);
   return clicks;
@@ -127,34 +185,57 @@ for (const textPercent of [100, 200]) {
         page,
       }) => {
         test.setTimeout(120_000);
-        const known = KNOWN_AT_200[`${name} ${size.width}x${size.height}`];
-        test.fail(textPercent === 200 && !!known, known);
+        const known =
+          textPercent === 200
+            ? KNOWN_AT_200[`${name} ${size.width}x${size.height}`]
+            : undefined;
         await openTool(page, size, event, textPercent);
 
         const probes = await probeControls(page, PANEL);
         expect(probes.length, `${name} has controls`).toBeGreaterThan(2);
         await clearProbes(page);
 
-        const stuck = await stuckControls(page, "");
-        const clicks = await failedClicks(page, "");
+        const problems = [
+          ...(await stuckControls(page, "")),
+          ...(await failedClicks(page, "")),
+        ];
 
         // And again after a click on each tab the tool has.
         const tabs = page.locator(PANEL).last().getByRole("tab");
         const tabCount = await tabs.count();
         for (let i = 0; i < tabCount; i += 1) {
-          await tabs.nth(i).click({ timeout: 5_000 });
-          await page.waitForTimeout(400);
           const label = `after tab ${i + 1}: `;
-          stuck.push(...(await stuckControls(page, label)));
-          clicks.push(...(await failedClicks(page, label)));
+          await tabs
+            .nth(i)
+            .click({ timeout: 5_000 })
+            .catch((error: Error) => {
+              // What took the click, where Playwright says so.
+              const lines = error.message.split("\n");
+              const by =
+                lines.find((l) => /intercepts pointer events/.test(l)) ??
+                lines[0];
+              problems.push(
+                `${label}the tab cannot be clicked: ${by.replace(/\s+/g, " ").trim().slice(0, 400)}`,
+              );
+            });
+          await page.waitForTimeout(400);
+          problems.push(...(await stuckControls(page, label)));
+          problems.push(...(await failedClicks(page, label)));
         }
         await clearProbes(page);
 
+        if (!known) {
+          expect(problems, "controls that cannot be reached").toEqual([]);
+          return;
+        }
         expect(
-          stuck,
-          "controls that scrolling cannot bring into reach",
+          problems.length,
+          `${known.reason} (no longer found: remove its entry from KNOWN_AT_200)`,
+        ).toBeGreaterThan(0);
+        expect(
+          problems.filter((p) => !known.cause.test(p)),
+          `problems other than the known one: ${known.reason}`,
         ).toEqual([]);
-        expect(clicks, "controls that fail a trial click").toEqual([]);
       });
     }
   }
