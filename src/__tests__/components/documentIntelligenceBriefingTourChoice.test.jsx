@@ -214,3 +214,27 @@ describe("Verify & Save clicked twice before the screen has updated", () => {
     expect(onVerify).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the Muster Call review of a lone start date that cannot update the saved tour", () => {
+  it("refuses the update beside the choice, and does not offer unticking a row, which would not change the dates", async () => {
+    const id = saveHandEditedTour();
+    const onVerify = renderBriefing({
+      formType: "DD214",
+      branch: "Army",
+      serviceStartDate: "2012-01-01",
+    });
+    await screen.findByTestId("tour-choice-panel");
+
+    fireEvent.click(screen.getByLabelText(/^Update the saved tour/));
+    await verifyAndSave();
+
+    const problem = await screen.findByTestId("tour-choice-problem");
+    expect(problem).toHaveTextContent(/start after it ends/);
+    expect(problem).toHaveTextContent(/add this as a separate tour/);
+    expect(problem.textContent).not.toMatch(/untick/i);
+    expect(onVerify).not.toHaveBeenCalled();
+    expect(getServicePeriods().find((p) => p.id === id).serviceEndDate).toBe(
+      "2007-01-02",
+    );
+  });
+});

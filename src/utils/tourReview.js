@@ -199,11 +199,23 @@ export function resultingTour(savedPeriod, incomingTour) {
 export const isEditedByDocument = (period) =>
   period?.userEdited === true && period?.editedByDocument === true;
 
-export const ENTRY_AFTER_SEPARATION_MESSAGE =
+const ENTRY_AFTER_SEPARATION_MESSAGE =
+  "With these dates the saved tour would start after it ends. Check both dates, or add this as a separate tour.";
+
+// Only a review where unticking a row changes the dates (the DD-214 import and
+// the paste review) can offer it. Muster Call needs every row ticked, and a
+// C-File's dates come from the document already filed.
+const ENTRY_AFTER_SEPARATION_UNTICK_MESSAGE =
   "With these dates the saved tour would start after it ends. Check both dates, add this as a separate tour, or untick a row.";
 
 /** A problem with the tour that would result from the choice, or null. */
-export function problemWithChoice(plan, choice, incomingTour, savedPeriods) {
+export function problemWithChoice(
+  plan,
+  choice,
+  incomingTour,
+  savedPeriods,
+  { canUntick = false } = {},
+) {
   if (plan.kind !== "ask") return null;
   if (!choice) {
     return "Choose what to do with this service period: update the saved tour, or add it as a separate tour.";
@@ -215,7 +227,9 @@ export function problemWithChoice(plan, choice, incomingTour, savedPeriods) {
   }
   const result = resultingTour(target, incomingTour);
   if (result.start && result.end && result.start > result.end) {
-    return ENTRY_AFTER_SEPARATION_MESSAGE;
+    return canUntick
+      ? ENTRY_AFTER_SEPARATION_UNTICK_MESSAGE
+      : ENTRY_AFTER_SEPARATION_MESSAGE;
   }
   return null;
 }

@@ -312,7 +312,10 @@ function skipTour(savedPeriod, periodData) {
 export function reviewTourChoice(tour, choice) {
   const saved = savedTours();
   const plan = planIncomingTour(tour, saved);
-  return { plan, problem: problemWithChoice(plan, choice, tour, saved) };
+  return {
+    plan,
+    problem: problemWithChoice(plan, choice, tour, saved, { canUntick: true }),
+  };
 }
 
 /**
@@ -328,12 +331,15 @@ export function reviewTourChoice(tour, choice) {
 export function saveReviewedTour(tour, periodData, choice, options) {
   const saved = savedTours();
   const plan = planIncomingTour(tour, saved);
-  return saveTourForPlan(plan, tour, periodData, choice, options, saved);
+  return saveTourForPlan(plan, tour, periodData, choice, options, saved, {
+    canUntick: true,
+  });
 }
 
 /**
  * Save a tour whose plan the caller has already made (against `saved`, the
  * tours as they were before the review). Same result as saveReviewedTour.
+ * `wording.canUntick` is for a review where unticking a row changes the tour.
  */
 export function saveTourForPlan(
   plan,
@@ -342,8 +348,9 @@ export function saveTourForPlan(
   choice,
   options,
   saved = savedTours(),
+  wording = {},
 ) {
-  const problem = problemWithChoice(plan, choice, tour, saved);
+  const problem = problemWithChoice(plan, choice, tour, saved, wording);
   if (problem) {
     return {
       ok: false,

@@ -1034,7 +1034,9 @@ function useTourReview({
     },
     problem: localProblem || tourProblem || null,
     check: () => {
-      const problem = problemWithChoice(plan, choice, tour, savedTours || []);
+      const problem = problemWithChoice(plan, choice, tour, savedTours || [], {
+        canUntick: true,
+      });
       setLocalProblem(problem);
       return problem;
     },

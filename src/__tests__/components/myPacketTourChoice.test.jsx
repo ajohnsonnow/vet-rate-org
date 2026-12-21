@@ -188,6 +188,7 @@ describe("a paste whose lone end date cannot update a saved tour", () => {
     confirm(review);
     const problem = review.getByTestId("tour-choice-problem");
     expect(problem.textContent).toMatch(/start after it ends/);
+    expect(problem.textContent).toMatch(/or untick a row\./);
     expect(document.activeElement).toBe(problem);
     expect(armyTour().serviceEndDate).toBe("2008-05-28");
     expect(periods()).toHaveLength(1);
