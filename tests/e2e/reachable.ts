@@ -9,8 +9,9 @@ import { Page } from "@playwright/test";
  * cut off. This scrolls only what a finger or wheel can scroll (the page and
  * boxes with overflow auto or scroll), centres the control in each, and then
  * asks the browser what is drawn at the control's centre. A control passes
- * when it, or the label it sits in, is what is there: a box that clips it, a
- * fixed bar over it, or a spot off the screen all fail.
+ * when it, something inside it, or the label it sits in is what is there: a
+ * box that clips it, a fixed bar over it, a box around it that is drawn over
+ * it (an ancestor is not the control), or a spot off the screen all fail.
  *
  * A control counts as visible the way Playwright counts it: it has a box and
  * is not visibility:hidden. A button hidden with .sr-only still has a box, so
@@ -161,8 +162,7 @@ export async function probeControls(
             !!hit &&
             (el.contains(hit) ||
               (owner && owner.contains(hit)) ||
-              (forId && !!hit.closest(`label[for="${CSS.escape(forId)}"]`)) ||
-              hit.contains(el));
+              (forId && !!hit.closest(`label[for="${CSS.escape(forId)}"]`)));
           return { hit, fine: !!fine, b };
         };
         const tries = boxes.map(landed);
