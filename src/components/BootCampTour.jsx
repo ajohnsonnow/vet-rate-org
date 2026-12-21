@@ -714,8 +714,8 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
       });
 
       driverRef.current = driverObj;
-      setTourActive(true);
       driverObj.drive();
+      setTourActive(true);
     }, 100); // End of setTimeout delay
   };
 
