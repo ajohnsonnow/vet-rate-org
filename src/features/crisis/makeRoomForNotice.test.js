@@ -134,6 +134,93 @@ describe("makeRoomForNotice in a layer, and after the app changed things", () =>
   });
 });
 
+describe("makeRoomForNotice fitting again", () => {
+  let watchers;
+  beforeEach(() => {
+    watchers = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(onSize) {
+          watchers.push(onSize);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal("requestAnimationFrame", (run) => setTimeout(run, 0));
+    vi.stubGlobal("cancelAnimationFrame", (id) => clearTimeout(id));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+    document.documentElement.removeAttribute("style");
+  });
+
+  const later = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("shrinks the panel again when the screen is resized", async () => {
+    const { panel, notice } = setUp({ panelStyle: "overflow-y: hidden" });
+    makeRoomForNotice(panel, notice);
+    expect(panel.style.maxHeight).toBe("585px");
+
+    boxOf(notice, { top: 600, height: 244 });
+    boxOf(panel, { top: 80, height: 764 });
+    panel.style.maxHeight = "";
+    window.dispatchEvent(new Event("resize"));
+    await later();
+    expect(panel.style.maxHeight).toBe("520px");
+  });
+
+  it("shrinks the panel again when the notice or the panel changes size", async () => {
+    const { panel, notice } = setUp({ panelStyle: "overflow-y: hidden" });
+    makeRoomForNotice(panel, notice);
+    expect(watchers).toHaveLength(1);
+
+    boxOf(notice, { top: 700, height: 144 });
+    boxOf(panel, { top: 80, height: 764 });
+    watchers.forEach((onSize) => onSize());
+    await later();
+    expect(panel.style.maxHeight).toBe("620px");
+  });
+
+  it("stands on the bottom bar once what covered it is taken away", async () => {
+    Object.defineProperty(window, "innerHeight", {
+      value: 844,
+      configurable: true,
+    });
+    const { panel, notice } = setUp();
+    const bar = document.createElement("nav");
+    bar.setAttribute("data-mobile-bottom-nav", "");
+    document.body.append(bar);
+    boxOf(bar, { top: 774, height: 70 });
+    const cover = document.createElement("div");
+    let covered = true;
+    document.elementsFromPoint = () => [notice, covered ? cover : bar];
+
+    makeRoomForNotice(panel, notice);
+    expect(notice.style.bottom).toBe("");
+
+    covered = false;
+    cover.remove();
+    document.body.append(document.createElement("i"));
+    await later();
+    delete document.elementsFromPoint;
+    expect(notice.style.bottom).toBe("70px");
+  });
+
+  it("stops fitting once it is released", async () => {
+    const { panel, notice } = setUp({ panelStyle: "overflow-y: hidden" });
+    const undo = makeRoomForNotice(panel, notice);
+    undo();
+    boxOf(notice, { top: 600, height: 244 });
+    window.dispatchEvent(new Event("resize"));
+    await later();
+    expect(panel.style.maxHeight).toBe("");
+  });
+});
+
 describe("makeRoomForNotice with the phone's bottom bar", () => {
   const FOOT = 844;
 

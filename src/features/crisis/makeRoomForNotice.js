@@ -73,14 +73,19 @@ function layerOf(panel) {
 // The phone's bottom bar is fixed to the foot of the screen, so the notice
 // stands on top of it, where the bar is what a thumb would press. Under a
 // dialog's backdrop the bar is out of reach, and the notice stays at the foot.
-function standAboveBottomBar(notice) {
+function barUnderThumb(notice) {
   const bar = document.querySelector("[data-mobile-bottom-nav]");
   const box = bar?.getBoundingClientRect();
-  if (!box || box.height === 0) return [];
+  if (!box || box.height === 0) return null;
   const touched = document
     .elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
     .find((el) => !notice.contains(el));
-  return bar.contains(touched)
+  return bar.contains(touched) ? box : null;
+}
+
+function standAboveBottomBar(notice) {
+  const box = barUnderThumb(notice);
+  return box
     ? [
         hold(notice, {
           bottom: `${window.innerHeight - box.top}px`,
@@ -225,6 +230,7 @@ function makeRoom(panel, notice) {
  */
 export default function makeRoomForNotice(panel, notice) {
   let undo = [];
+  let onBar = false;
   const release = () => {
     undo.reverse().forEach((put) => put());
     undo = [];
@@ -232,6 +238,7 @@ export default function makeRoomForNotice(panel, notice) {
   const fit = () => {
     release();
     undo = makeRoom(panel, notice);
+    onBar = barUnderThumb(notice) !== null;
   };
 
   let frame = 0;
@@ -239,6 +246,18 @@ export default function makeRoomForNotice(panel, notice) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(fit);
   };
+
+  // A page change can cover or uncover the bottom bar with no resize.
+  let barFrame = 0;
+  const barWatcher = new MutationObserver(() => {
+    cancelAnimationFrame(barFrame);
+    barFrame = requestAnimationFrame(() => {
+      if ((barUnderThumb(notice) !== null) !== onBar) fit();
+    });
+  });
+  if (!panel.matches(TOUR)) {
+    barWatcher.observe(document.body, { childList: true, subtree: true });
+  }
 
   fit();
   const watcher =
@@ -257,8 +276,10 @@ export default function makeRoomForNotice(panel, notice) {
   }
   return () => {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(barFrame);
     watcher?.disconnect();
     stepWatcher.disconnect();
+    barWatcher.disconnect();
     window.removeEventListener("resize", fitSoon);
     release();
   };

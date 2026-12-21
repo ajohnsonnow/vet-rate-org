@@ -142,11 +142,51 @@ describe("the 988 notice and a dialog the screen hides", () => {
     hidden.add(tool());
     showNotice();
     await waitFor(() => expect(notice()).toBeInTheDocument());
+    // Past the announcement, which changes the page 200 ms after it arrives.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(notice()).toHaveTextContent(/988/);
     expect(tool()).not.toContainElement(notice());
 
     hidden.clear();
+    expect(tool()).not.toContainElement(notice());
     fireEvent(window, new Event("resize"));
     await waitFor(() => expect(tool()).toContainElement(notice()));
+  });
+});
+
+describe("the 988 notice in a panel that is too short to hold it", () => {
+  const boxes = (noticeBottom, panelBottom) =>
+    vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function () {
+        const foot = this.matches("[data-crisis-help]")
+          ? noticeBottom
+          : panelBottom;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      });
+
+  it("stays in the panel's flow while it ends inside the panel and the screen", async () => {
+    boxes(700, 720);
+    render(<Tool />);
+    showNotice();
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+    expect(notice()).toHaveClass("relative");
+  });
+
+  it("is fixed to the foot of the screen when it would end below the panel", async () => {
+    boxes(990, 828);
+    render(<Tool />);
+    showNotice();
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+    expect(notice()).toHaveClass("fixed", "inset-x-0", "bottom-0");
+    expect(notice()).not.toHaveClass("relative");
   });
 });
 

@@ -81,19 +81,57 @@ export default function CrisisNotice({ onDismiss }) {
 }
 
 // A column panel makes room for the notice in its own flow, so it covers none
-// of the tool's own buttons. Anywhere else, and on a very short screen where
-// the column has no room to give, the notice is fixed to the bottom of the
-// screen, on top of the phone's bottom bar where that can be pressed, with the
-// floating buttons lifted above it, and the panel ends above it
-// (makeRoomForNotice). A tour step is the
-// exception: it holds the notice in its own text and buttons (index.css), and
-// makeRoomForNotice keeps the control it points at in view.
-function placementIn(panel) {
+// of the tool's own buttons, as long as the notice ends inside the panel and
+// the screen there. A panel that cannot give the room (a docked chat of fixed
+// height, a very short screen) gets the notice fixed to the bottom of the
+// screen instead, on top of the phone's bottom bar where that can be pressed,
+// with the floating buttons lifted above it, and the panel ends above it
+// (makeRoomForNotice). A tour step is the exception: it holds the notice in
+// its own text and buttons (index.css), and makeRoomForNotice keeps the
+// control it points at in view.
+const FIXED = "fixed inset-x-0 bottom-0 z-[100002]";
+const inAColumn = (panel) =>
+  panel.classList.contains("flex-col") && !panel.matches(TOUR);
+
+function placementIn(panel, floats) {
   if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
-  if (panel.classList.contains("flex-col")) {
-    return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002]";
-  }
-  return "fixed inset-x-0 bottom-0 z-[100002]";
+  if (!inAColumn(panel) || floats) return FIXED;
+  return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002]";
+}
+
+/** The notice, in the flow of its panel, ends inside the panel and the screen. */
+function fitsInFlow(notice, panel) {
+  const foot = Math.min(
+    panel.getBoundingClientRect().bottom,
+    window.innerHeight,
+  );
+  return notice.getBoundingClientRect().bottom <= foot + 1;
+}
+
+// Starts in the flow of a column panel, and floats once the panel cannot hold
+// it. A resize gives the flow another try, with the panel given back first.
+function useFloatsWhenItDoesNotFit(panel, notice) {
+  const [floats, setFloats] = useState(false);
+  const inFlow = inAColumn(panel) && !floats;
+  useLayoutEffect(() => {
+    if (!inFlow) return undefined;
+    const check = () => {
+      if (!fitsInFlow(notice.current, panel)) setFloats(true);
+    };
+    check();
+    const watcher =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    watcher?.observe(panel);
+    watcher?.observe(notice.current);
+    return () => watcher?.disconnect();
+  }, [inFlow, panel, notice]);
+  useLayoutEffect(() => {
+    if (!floats) return undefined;
+    const tryTheFlow = () => setFloats(false);
+    window.addEventListener("resize", tryTheFlow);
+    return () => window.removeEventListener("resize", tryTheFlow);
+  }, [floats]);
+  return floats;
 }
 
 function NoticeBar({ panel, onDismiss }) {
@@ -101,8 +139,12 @@ function NoticeBar({ panel, onDismiss }) {
   const { phone, text, chat } = CRISIS_RESOURCES;
   const cameFrom = useRef(null);
   const notice = useRef(null);
+  const floats = useFloatsWhenItDoesNotFit(panel, notice);
 
-  useLayoutEffect(() => makeRoomForNotice(panel, notice.current), [panel]);
+  useLayoutEffect(
+    () => makeRoomForNotice(panel, notice.current),
+    [panel, floats],
+  );
 
   const handleDismiss = () => {
     const back = document.contains(cameFrom.current)
@@ -122,7 +164,7 @@ function NoticeBar({ panel, onDismiss }) {
           cameFrom.current = e.relatedTarget;
         }
       }}
-      className={`${placementIn(panel)} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
+      className={`${placementIn(panel, floats)} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
     >
       <Announcement
         words={`${t("crisis", "youAreNotAlone")} ${t("crisis", "message")}`}
