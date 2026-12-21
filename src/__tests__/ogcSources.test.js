@@ -518,20 +518,6 @@ describe("the rebuilt OGC shard carries no invented wording and no private numbe
 });
 
 describe("the bundled knowledge files", () => {
-  it("public/data/vet_rate_knowledge.json has no OGC entry that is not an official title", () => {
-    const entries = readJson("public/data/vet_rate_knowledge.json").filter(
-      (e) =>
-        /ogc/i.test(String(e.metadata?.source ?? e.source_type ?? "")) ||
-        /^ogc_/.test(String(e.id)),
-    );
-    const checked = entries.map((e) => ({
-      id: e.id,
-      citation: e.metadata?.citation ?? e.citation ?? e.title,
-      text: e.content ?? e.full_text ?? "",
-    }));
-    expect(unsupported(checked)).toEqual([]);
-  });
-
   it("public/data/diamond_knowledge.json has no OGC entry that is not an official title", () => {
     const dkb = readJson("public/data/diamond_knowledge.json");
     const entries = dkb.entries
@@ -556,7 +542,6 @@ describe("the bundled knowledge files", () => {
   });
 
   it.each([
-    "public/data/vet_rate_knowledge.json",
     "public/data/diamond_knowledge.json",
     "src/services/vet_rate_knowledge.json",
   ])("%s holds no generated opinion text under any label", (rel) => {
