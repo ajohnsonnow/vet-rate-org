@@ -196,29 +196,49 @@
       // and never reload a page that has been left or is not on screen.
       (function () {
         var timer = null;
+        var leftTimer = null;
         var left = false;
-        function leave() {
-          left = true;
-          clearTimeout(timer);
-          timer = null;
-        }
-        window.addEventListener("pagehide", leave);
-        window.addEventListener("beforeunload", leave);
-        window.addEventListener("pageshow", function () {
-          left = false;
-        });
-        window.addEventListener("online", function () {
+        var pending = false;
+
+        function check() {
           clearTimeout(timer);
           timer = setTimeout(function () {
             timer = null;
-            if (
-              !left &&
-              navigator.onLine &&
-              document.visibilityState === "visible"
-            ) {
-              window.location.reload();
-            }
+            if (left || document.visibilityState !== "visible") return;
+            pending = false;
+            if (navigator.onLine) window.location.reload();
           }, 500);
+        }
+
+        // A navigation that is cancelled (a download, a 204) fires
+        // beforeunload and leaves this page in place, so that flag runs out.
+        window.addEventListener("beforeunload", function () {
+          left = true;
+          clearTimeout(leftTimer);
+          leftTimer = setTimeout(function () {
+            left = false;
+          }, 3000);
+        });
+        window.addEventListener("pagehide", function () {
+          left = true;
+          clearTimeout(leftTimer);
+        });
+        window.addEventListener("pageshow", function (event) {
+          left = false;
+          clearTimeout(leftTimer);
+          if (event.persisted && navigator.onLine) check();
+        });
+        window.addEventListener("online", function () {
+          pending = true;
+          check();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (
+            document.visibilityState === "visible" &&
+            (pending || navigator.onLine)
+          ) {
+            check();
+          }
         });
       })();
     </script>

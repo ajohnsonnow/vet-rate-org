@@ -21,16 +21,16 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
 );
 
 function bootPage({ onLine = true, visibilityState = "visible" } = {}) {
-  const listeners = new Map();
+  const listeners = { window: new Map(), document: new Map() };
   const reload = vi.fn();
-  const page = {
+  const target = (name) => ({
     addEventListener: (type, fn) => {
-      listeners.set(type, [...(listeners.get(type) ?? []), fn]);
+      listeners[name].set(type, [...(listeners[name].get(type) ?? []), fn]);
     },
-    location: { reload },
-  };
+  });
+  const page = { ...target("window"), location: { reload } };
   const navigator = { onLine };
-  const document = { visibilityState };
+  const document = { ...target("document"), visibilityState };
   // The script under test is the checked-in public/offline.html, run as shipped.
   // eslint-disable-next-line sonarjs/code-eval
   vm.runInNewContext(scripts.join("\n"), {
@@ -40,12 +40,21 @@ function bootPage({ onLine = true, visibilityState = "visible" } = {}) {
     setTimeout,
     clearTimeout,
   });
+  const fireOn = (name, type, event = {}) =>
+    (listeners[name].get(type) ?? []).forEach((fn) => fn(event));
   return {
     reload,
     navigator,
     document,
-    fire: (type, event = {}) =>
-      (listeners.get(type) ?? []).forEach((fn) => fn(event)),
+    fire: (type, event) => fireOn("window", type, event),
+    show: () => {
+      document.visibilityState = "visible";
+      fireOn("document", "visibilitychange");
+    },
+    hide: () => {
+      document.visibilityState = "hidden";
+      fireOn("document", "visibilitychange");
+    },
   };
 }
 
@@ -115,5 +124,60 @@ describe("offline.html auto-retry", () => {
     page.fire("online");
     vi.advanceTimersByTime(600);
     expect(page.reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("offline.html auto-retry after a cancelled navigation, a hidden tab or a cache restore", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("still reloads after a navigation away was cancelled and the page stayed", () => {
+    const page = bootPage();
+    page.fire("beforeunload");
+    vi.advanceTimersByTime(3100);
+    page.fire("online");
+    vi.advanceTimersByTime(600);
+    expect(page.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload for an online event inside the window of a navigation away", () => {
+    const page = bootPage();
+    page.fire("beforeunload");
+    vi.advanceTimersByTime(1000);
+    page.fire("online");
+    vi.advanceTimersByTime(600);
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it("reloads once when online arrived while hidden and the tab is shown again", () => {
+    const page = bootPage({ visibilityState: "hidden" });
+    page.fire("online");
+    vi.advanceTimersByTime(600);
+    expect(page.reload).not.toHaveBeenCalled();
+    page.show();
+    vi.advanceTimersByTime(600);
+    expect(page.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload when the tab is shown again and the browser is offline", () => {
+    const page = bootPage({ visibilityState: "hidden", onLine: false });
+    page.show();
+    vi.advanceTimersByTime(600);
+    expect(page.reload).not.toHaveBeenCalled();
+  });
+
+  it("reloads once for a page restored from the back/forward cache while online", () => {
+    const page = bootPage();
+    page.fire("pagehide");
+    page.fire("pageshow", { persisted: true });
+    vi.advanceTimersByTime(600);
+    expect(page.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload a restored page that is still offline", () => {
+    const page = bootPage({ onLine: false });
+    page.fire("pageshow", { persisted: true });
+    vi.advanceTimersByTime(600);
+    expect(page.reload).not.toHaveBeenCalled();
   });
 });
