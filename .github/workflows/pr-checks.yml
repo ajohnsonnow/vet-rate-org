@@ -381,8 +381,10 @@ jobs:
           tests/e2e/first-run-dock-fit.spec.ts
           tests/e2e/first-run-safety.spec.ts
           tests/e2e/full-knowledge-switch.spec.ts
+          tests/e2e/header-large-text-fit.spec.ts
           tests/e2e/my-packet-summary.spec.ts
           tests/e2e/palette-axe.spec.ts
+          tests/e2e/panel-reachable-controls.spec.ts
           tests/e2e/panic-escape.spec.ts
           tests/e2e/phone-focus-not-obscured.spec.ts
           tests/e2e/phone-settings.spec.ts
@@ -394,6 +396,7 @@ jobs:
           tests/e2e/storage-blocked.spec.ts
           tests/e2e/tool-header-reflow.spec.ts
           tests/e2e/tour-buttons.spec.ts
+          tests/e2e/tour-short-screen.spec.ts
           tests/e2e/tour-tools-axe.spec.ts
           tests/e2e/tour-uncovered.spec.ts
           tests/e2e/vso-preboot-safety.spec.ts
