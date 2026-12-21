@@ -293,6 +293,7 @@ const CompactToggleButton = ({
 }) => (
   <button
     onClick={() => setIsOpen(!isOpen)}
+    aria-expanded={isOpen}
     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600/80 to-blue-600/80 hover:from-cyan-500 hover:to-blue-500
                  border border-cyan-400/50 hover:border-cyan-300 transition-all shadow-md hover:shadow-lg group"
     aria-label={`${language.toUpperCase()} - ${t("language", "selectLanguage")}`}
@@ -342,6 +343,15 @@ const CompactSearchInput = ({ searchTerm, setSearchTerm }) => (
 // area, so bring all of it into view as it opens.
 const showWholeList = (el) => el?.scrollIntoView?.({ block: "nearest" });
 
+// A click on a list item in Safari leaves relatedTarget null, so only a focus
+// move to a known element outside the selector closes the list. A click
+// elsewhere on the page is closed by the outside-click handler.
+const closeWhenFocusLeaves = (setIsOpen) => (e) => {
+  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+    setIsOpen(false);
+  }
+};
+
 const compactListClass = (fillRow) =>
   `absolute top-full mt-1 py-1 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 max-h-[min(36rem,calc(100dvh-6rem))] overflow-hidden flex flex-col ${
     fillRow ? "left-0 right-0" : "right-0 min-w-[280px]"
@@ -373,9 +383,10 @@ const CompactVariant = ({
   fillRow,
 }) => {
   return (
-    <div
+    <div /* eslint-disable-line jsx-a11y/no-static-element-interactions -- onBlur only closes the list when focus leaves it; the div itself isn't interactive */
       ref={dropdownRef}
       className={`${fillRow ? "" : "relative"} ${className}`}
+      onBlur={closeWhenFocusLeaves(setIsOpen)}
     >
       <CompactToggleButton
         setIsOpen={setIsOpen}
