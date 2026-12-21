@@ -455,6 +455,90 @@ describe("watchTextBoxes: finding the box speech went into", () => {
     await wait(1000);
     expect(pages).toEqual(["text-box"]);
   });
+
+  it("shows the notice for card-level words spoken over same-length words in an unfocused box", async () => {
+    const box = addBox("textarea");
+    const same = ORDINARY.padEnd(HISTORY.length, ".");
+    type(box, same);
+    await wait(1000);
+    expect(notices).toEqual([]);
+    speak(box, HISTORY);
+    await wait(1000);
+    expect(pages).toEqual([]);
+    expect(notices).toHaveLength(1);
+  });
+
+  it("leaves a box the veteran is still typing in to its own wait", async () => {
+    const typed = addBox("textarea");
+    speak(addBox("textarea"), ORDINARY);
+    await wait(850);
+    type(typed, DANGER);
+    await wait(100);
+    type(typed, `${DANGER}t`);
+    await wait(1000);
+    expect(pages).toEqual([]);
+  });
+});
+
+describe("watchTextBoxes: speech into a long box", () => {
+  beforeEach(watching);
+  const LONG = "my knee hurts on stairs. ".repeat(8_000);
+  // The same length as LONG, with danger in its last piece.
+  const SPOKEN = LONG.slice(0, -25) + `${DANGER}.`.padEnd(25, " ");
+
+  it("opens the page for same-length speech into a long box emptied while the speech is read", async () => {
+    const box = addBox("textarea");
+    type(box, LONG);
+    await wait(1000);
+    expect(SPOKEN).toHaveLength(LONG.length);
+    speak(box, SPOKEN);
+    await act(() => vi.advanceTimersByTime(899));
+    await act(() => vi.advanceTimersToNextTimer());
+    box.value = "";
+    fireEvent.focusIn(box);
+    await wait(2000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("still answers a typed reading in progress when the speech is read", async () => {
+    const box = addBox("textarea");
+    const typedDanger = SPOKEN;
+    type(box, typedDanger);
+    speak(box, LONG);
+    await wait(2000);
+    expect(pages).toEqual(["text-box"]);
+  });
+
+  it("reads a long box whose start was not read yet when the speech settles", async () => {
+    const box = addBox("textarea");
+    type(box, LONG);
+    await wait(1000);
+    // A browser runs a long chain of timers more slowly than a new one. Here
+    // the chain that reads the box as the speech began falls behind the
+    // reading of the spoken words.
+    const later = globalThis.setTimeout;
+    let chain = null;
+    vi.spyOn(globalThis, "setTimeout").mockImplementation((run, ms) => {
+      const own = ms === 0 ? chain : null;
+      return later(
+        () => {
+          const outer = chain;
+          chain = own;
+          try {
+            run();
+          } finally {
+            chain = outer;
+          }
+        },
+        own ? 2_000 : ms,
+      );
+    });
+    chain = "slow";
+    speak(box, SPOKEN);
+    chain = null;
+    await wait(1000);
+    expect(pages).toEqual(["text-box"]);
+  });
 });
 
 describe("watchTextBoxes: a box filled in code", () => {
@@ -507,8 +591,10 @@ describe("watchTextBoxes: a long box", () => {
       ([text]) => text.length,
     );
     expect(lengths.length).toBeGreaterThan(3);
-    // 500 of the overlap's letters and gaps: a little over 500 characters.
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(51_000);
+    // 500 of the overlap's letters and gaps: in this text, where each ". "
+    // counts once, 520 characters.
+    expect(Math.max(...lengths)).toBe(50_520);
+    expect(lengths).toContain(50_500);
   });
 
   it("never reads more than two pieces at once, however long a run of spaces", async () => {
@@ -583,6 +669,20 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     type(box, `${text.slice(400)}. ${MORE_DANGER}.`);
     await wait(1500);
     expect(pages).toHaveLength(2);
+  });
+
+  // Read whole, the words after the danger lower the page to the 988 notice.
+  // The old pieces ended right after the danger, and opened the page.
+  it("answers at least as the old pieces did, which ended 500 characters into the next", async () => {
+    const lowered = `${DANGER} for my country and I would serve again`;
+    expect(detectCrisisLanguage(lowered).level).toBe("card");
+    expect(detectCrisisLanguage(DANGER).level).toBe("page");
+    const head = `${filler(40_000)}. `.padEnd(50_500 - DANGER.length, " ");
+    const text = `${head}${lowered}. ${filler(60_000)}`;
+    expect(text.slice(0, 50_500).endsWith(DANGER)).toBe(true);
+    type(addBox("textarea"), text);
+    await wait(1500);
+    expect(pages).toEqual(["text-box"]);
   });
 
   // The detector reads a run of spaces, line breaks or marks as one space.

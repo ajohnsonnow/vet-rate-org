@@ -100,6 +100,27 @@ function addUp(total, part) {
   }
 }
 
+const RANK = { page: 2, card: 1 };
+const rank = ({ level }) => RANK[level] ?? 0;
+
+function stronger(one, other) {
+  const higher = rank(other) > rank(one) ? other : one;
+  return {
+    level: higher.level,
+    severity: higher.severity,
+    danger: Math.max(one.danger, other.danger),
+  };
+}
+
+// How far each piece of a long box reaches into the next: by letters and
+// gaps, and by characters. A piece cut at a different place can read the end
+// of a statement differently, so the box is read both ways and the stronger
+// reading counts.
+const REACHES = [
+  (text, from) => overlapEnd(text, from),
+  (text, from) => Math.min(text.length, from + OVERLAP),
+];
+
 // Calls `done` with the detector's reading of `text`: at once for a box of
 // ordinary length, and piece by piece for a long one. A sentence inside the
 // overlap is in two pieces, so the overlap's own danger is taken off once,
@@ -109,20 +130,39 @@ function read(text, done, later) {
     done(detectCrisisLanguage(text));
     return;
   }
-  const total = { danger: 0, level: null, severity: null };
-  const readFrom = (start, last, lastEnd) => {
-    const end = overlapEnd(text, start + SLICE);
-    const piece = detectCrisisLanguage(text.slice(start, end));
-    addUp(total, piece);
-    if (last) {
-      const shared = detectCrisisLanguage(text.slice(start, lastEnd));
-      total.danger -= Math.min(shared.danger, last.danger, piece.danger);
-    }
+  const totals = REACHES.map(() => ({
+    danger: 0,
+    level: null,
+    severity: null,
+  }));
+  const readFrom = (start, lasts) => {
+    const found = new Map();
+    const detect = (to) => {
+      if (!found.has(to)) {
+        found.set(to, detectCrisisLanguage(text.slice(start, to)));
+      }
+      return found.get(to);
+    };
+    const pieces = REACHES.map((reach, way) => {
+      const end = reach(text, start + SLICE);
+      const piece = detect(end);
+      addUp(totals[way], piece);
+      const last = lasts?.[way];
+      if (last) {
+        const shared = detect(last.end);
+        totals[way].danger -= Math.min(
+          shared.danger,
+          last.piece.danger,
+          piece.danger,
+        );
+      }
+      return { piece, end };
+    });
     if (start + SLICE < text.length) {
-      later(() => readFrom(start + SLICE, piece, end), 0);
-    } else done(total);
+      later(() => readFrom(start + SLICE, pieces), 0);
+    } else done(stronger(...totals));
   };
-  readFrom(0, null, 0);
+  readFrom(0, null);
 }
 
 const fresh = () => ({
@@ -139,15 +179,18 @@ function boxChecks({ later, cancel }) {
 
   // A reading that comes back after newer words were typed is out of date,
   // and only says something when `always`: words a form took away unread.
-  const check = (state, text, always = false) => {
-    const reading = { always };
+  // `unless` names a reading that says nothing new, and is not kept.
+  const check = (state, text, { always = false, unless } = {}) => {
+    const reading = { always, done: false };
     state.reading = reading;
     const before = { danger: state.danger, level: state.level };
     read(
       text,
       (result) => {
+        reading.done = true;
         const current = state.reading === reading;
         if (!current && !reading.always) return;
+        if (unless?.(result)) return;
         if (result.level && !before.level) showNotice();
         if (result.danger > before.danger) {
           openCrisisPage(result.severity, "text-box");
@@ -186,7 +229,7 @@ function boxChecks({ later, cancel }) {
   const startOver = (state) => {
     cancel(state.timer);
     if (state.reading) state.reading.always = true;
-    if (state.waiting) check(state, state.waiting, true);
+    if (state.waiting) check(state, state.waiting, { always: true });
     Object.assign(state, {
       waiting: "",
       danger: 0,
@@ -253,19 +296,14 @@ function speechChecks(
         const state = boxes.get(box) ?? boxes.set(box, fresh()).get(box);
         if (state.waiting) continue;
         const seen = seenAtStart.get(box);
-        const text = textOf(box);
-        if (spokenInto(box, seen)) {
-          check(state, text);
-          continue;
-        }
-        const { reading } = state;
-        read(
-          text,
-          (now) => {
-            const unchanged = state.reading === reading && !state.waiting;
-            if (unchanged && saysOther(seen, now)) check(state, text);
-          },
-          later,
+        // A reading still under way is still answered.
+        if (state.reading && !state.reading.done) state.reading.always = true;
+        check(
+          state,
+          textOf(box),
+          spokenInto(box, seen)
+            ? {}
+            : { unless: (now) => !saysOther(seen, now) },
         );
       }
     }, SETTLE_MS);
