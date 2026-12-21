@@ -108,7 +108,7 @@ function parseDD214Badges(rawText, branch = "Army") {
 
   // Clean the text
   const cleanedText = rawText
-    // eslint-disable-next-line sonarjs/slow-regex -- bounded: real award/badge parentheticals are always short; unbounded version confirmed 14.5s->0.1s on 100k unmatched "(" via fuzz timing
+    // eslint-disable-next-line sonarjs/super-linear-regex -- bounded: real award/badge parentheticals are always short; unbounded version confirmed 14.5s->0.1s on 100k unmatched "(" via fuzz timing
     .replace(/\([^)]{0,500}\)/g, " ") // Remove parenthetical
     .replace(/[a-z]{3,}/g, " ") // Remove lowercase words
     .toUpperCase()

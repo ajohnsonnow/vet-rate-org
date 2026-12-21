@@ -174,7 +174,7 @@ function collapseWhitespace(text) {
   return (
     text
       .replace(/[^\S\n]+/g, " ") // horizontal whitespace -> single space
-      // eslint-disable-next-line sonarjs/slow-regex -- the line above already collapsed every horizontal-whitespace run to a single space, so `*` here can only ever match 0-1 chars; fuzz-verified 23ms on 600k adversarial chars end-to-end
+      // eslint-disable-next-line sonarjs/super-linear-regex -- the line above already collapsed every horizontal-whitespace run to a single space, so `*` here can only ever match 0-1 chars; fuzz-verified 23ms on 600k adversarial chars end-to-end
       .replace(/ *\n */g, "\n") // trim around newlines
       .replace(/\n{3,}/g, "\n\n") // >1 blank line -> single blank line
       .trim()

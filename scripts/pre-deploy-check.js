@@ -259,10 +259,10 @@ function checkTextQuality() {
       lines.forEach((line, i) => {
         // Skip lines that are regex patterns (contain /.../)
         const isRegexLine =
-          // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested (100k adversarial chars, 0-1ms); operates per-line on this repo's own trusted src files
+          // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested (100k adversarial chars, 0-1ms); operates per-line on this repo's own trusted src files
           /^\s*(const|let|var)?\s*\/?[^/]*\/[^/]+\/[gim]*/.test(line) ||
           line.includes("RegExp") ||
-          // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested, same trusted-local-line input as above
+          // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested, same trusted-local-line input as above
           /\/[^/]+[-–—][^/]+\//.test(line); // Contains dash inside regex slashes
 
         if (isRegexLine) return; // Skip regex patterns - dashes are valid there

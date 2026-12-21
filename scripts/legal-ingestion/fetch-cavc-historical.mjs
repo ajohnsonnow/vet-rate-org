@@ -244,7 +244,7 @@ export function parseSessionMeta(html) {
 // of just that row's slice. Keeps every regex simple and linear instead of
 // chaining non-greedy `[\s\S]*?` spans end to end.
 const ITEM_START_RE =
-  // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested (500k adversarial chars, unterminated quotes/anchors): each unbounded span is bounded by a distinct, disjoint terminator literal (", >, <), no ambiguous partition; 1ms
+  // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested (500k adversarial chars, unterminated quotes/anchors): each unbounded span is bounded by a distinct, disjoint terminator literal (", >, <), no ambiguous partition; 1ms
   /(\d+)\.\s*<a href="\/isysquery\/[0-9a-f-]{36}\/\d+\/doc\/([^"]*)">([^<]*)<\/a>/g;
 const FILEPATH_RE = /<font color="green"[^>]*>([^<]*)<\/font>/;
 const LIST_DATE_RE = /(\d{1,2} [A-Za-z]{3} \d{4})<br/;

@@ -455,9 +455,9 @@ function checkSast() {
       note: "semgrep not installed — `pip install semgrep`",
     };
   }
-  // eslint-disable-next-line sonarjs/slow-regex -- trusted local semgrep CLI output, never attacker-controlled length
+  // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local semgrep CLI output, never attacker-controlled length
   const blockerMatch = /FAILED \((\d+) blocking finding/.exec(r.out);
-  // eslint-disable-next-line sonarjs/slow-regex -- trusted local semgrep CLI output, never attacker-controlled length
+  // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local semgrep CLI output, never attacker-controlled length
   const findingMatch = /(\d+) finding/.exec(r.out);
   if (!r.ok && STRICT_SAST) {
     throw new Error(
@@ -485,7 +485,7 @@ function checkBundleBudget() {
     return { note: "dist/ missing — skipped (run after build)" };
   }
   const r = tryRun("node scripts/check-bundle-budget.mjs");
-  // eslint-disable-next-line sonarjs/slow-regex -- trusted local budget-check CLI output, never attacker-controlled length
+  // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local budget-check CLI output, never attacker-controlled length
   const breachMatch = /(\d+) budget breach/.exec(r.out);
   if (breachMatch && breachMatch[1] !== "0") {
     return {
@@ -505,9 +505,9 @@ function checkContractEnforcement() {
   const STRICT_AUDIT = process.env.STRICT_AUDIT !== "false";
   const audit = tryRun("npm audit --omit=dev --audit-level=high");
   if (!audit.ok) {
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local npm-audit CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local npm-audit CLI output, never attacker-controlled length
     const critMatch = /(\d+) critical/.exec(audit.out);
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local npm-audit CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local npm-audit CLI output, never attacker-controlled length
     const highMatch = /(\d+) high/.exec(audit.out);
     const summary = `${critMatch?.[1] ?? "0"} critical, ${highMatch?.[1] ?? "0"} high`;
     if (STRICT_AUDIT) {

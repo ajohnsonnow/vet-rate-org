@@ -24,7 +24,7 @@ function cleanDesc(cell, dc) {
   return (
     String(cell)
       .replace(new RegExp("^" + dc + "\\s+"), "")
-      // eslint-disable-next-line sonarjs/slow-regex -- two non-nested `\s*` spans separated by a literal ":", linear backtracking; operates on short trusted table-cell text from a local JSON file
+      // eslint-disable-next-line sonarjs/super-linear-regex -- two non-nested `\s*` spans separated by a literal ":", linear backtracking; operates on short trusted table-cell text from a local JSON file
       .replace(/\s*:\s*$/, "")
       .trim()
   );
