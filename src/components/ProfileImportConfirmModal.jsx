@@ -839,15 +839,13 @@ const ImportFooter = ({
   const cannotImport = selectedCount === 0 || importing;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      {importing && (
-        <p
-          role="status"
-          className="w-full text-sm font-medium text-blue-800 dark:text-blue-200"
-          data-testid="import-working-note"
-        >
-          {importNote(importState)}
-        </p>
-      )}
+      <p
+        role="status"
+        className="w-full text-sm font-medium text-blue-800 empty:hidden dark:text-blue-200"
+        data-testid="import-working-note"
+      >
+        {importing ? importNote(importState) : null}
+      </p>
       {message && (
         <p
           role="alert"

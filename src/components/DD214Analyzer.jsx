@@ -3409,37 +3409,63 @@ const IMPORT_STEPS = [
   "the extracted DD-214 data in My Packet",
 ];
 
+const SCAN_FILING = "filed in your Knowledge Base and My Packet";
+
+// What Cancel left of the scanned documents: the ones filed (saved) and the
+// ones not yet filed (not saved), each named so the veteran can tell which.
+function _scanLines({ filed, deferred }) {
+  if (deferred === 0) return { saved: [], notSaved: [] };
+  if (deferred === 1) {
+    const line = `the scanned document, ${SCAN_FILING}`;
+    return filed > 0
+      ? { saved: [line], notSaved: [] }
+      : { saved: [], notSaved: [line] };
+  }
+  const left = deferred - filed;
+  const plural = left === 1 ? "document" : "documents";
+  const which = filed > 0 ? `the other ${left}` : `the ${left}`;
+  return {
+    saved:
+      filed > 0
+        ? [`${filed} of ${deferred} scanned documents, ${SCAN_FILING}`]
+        : [],
+    notSaved:
+      left > 0 ? [`${which} scanned ${plural} (to be ${SCAN_FILING})`] : [],
+  };
+}
+
 // Cancel while an import runs cannot undo a step that has finished, so it
 // stops the import before the next step starts and says which steps were done.
-function _stoppedImportMessage(done, documentNotices) {
-  const scans =
-    done.deferred === 1
-      ? "the scanned document, filed in your Knowledge Base and My Packet"
-      : `${done.filed} of ${done.deferred} scanned documents, filed in your Knowledge Base and My Packet`;
-  const copies = done.deferred > 0 ? [scans] : [];
-  const saved = [
-    ...(done.filed > 0 ? copies : []),
-    ...IMPORT_STEPS.slice(0, done.steps),
-  ];
-  const notSaved = [
-    ...(done.filed > 0 ? [] : copies),
-    ...IMPORT_STEPS.slice(done.steps),
-  ];
+// What the finished steps did to saved tours (a detail filled in, a tour
+// updated, a note added) is kept: an import started again would only say the
+// tour is already saved.
+export function _stoppedImportMessage(
+  done,
+  documentNotices,
+  tourNotice = null,
+) {
+  const scans = _scanLines(done);
+  const saved = [...scans.saved, ...IMPORT_STEPS.slice(0, done.steps)];
+  const notSaved = [...scans.notSaved, ...IMPORT_STEPS.slice(done.steps)];
   const savedLine =
     saved.length > 0
       ? `Already saved: ${saved.join("; ")}.`
       : "Nothing was saved.";
   return [
     `The import was stopped before it finished. ${savedLine} Not saved: ${notSaved.join("; ")}. Choose Import again to finish.`,
+    tourNotice,
     ...documentNotices,
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 // Tells whether the veteran asked to stop; when so, puts the message saying
-// which steps were saved where the dialog shows it.
+// which steps were saved where the dialog shows it. `tourNotice` is what the
+// profile step reported about the saved tour, once that step has run.
 function _stopCheck(state, extractedTexts, { filed, documentNotices }) {
   const deferred = extractedTexts.filter((item) => item.deferredResult).length;
-  return (steps) => {
+  return (steps, tourNotice = null) => {
     if (!state.stopRef.current) {
       // Past the last check there is nothing left that Cancel could stop.
       if (steps === IMPORT_STEPS.length - 1) {
@@ -3449,7 +3475,11 @@ function _stopCheck(state, extractedTexts, { filed, documentNotices }) {
       return false;
     }
     state.setImportMessage(
-      _stoppedImportMessage({ filed, deferred, steps }, documentNotices),
+      _stoppedImportMessage(
+        { filed, deferred, steps },
+        documentNotices,
+        tourNotice,
+      ),
     );
     return true;
   };
@@ -3506,7 +3536,7 @@ async function _runDd214Import(state, selectedFields, meta) {
     );
     return;
   }
-  if (stoppedAfter(1)) return;
+  if (stoppedAfter(1, saved?.notice)) return;
   const periodLine = [saved?.notice, ...documentNotices]
     .filter(Boolean)
     .map((line) => `\n• ${line}`)
@@ -3523,7 +3553,7 @@ async function _runDd214Import(state, selectedFields, meta) {
     extractedTexts,
     selectedFields,
   );
-  if (stoppedAfter(2)) return;
+  if (stoppedAfter(2, saved?.notice)) return;
 
   // 3. My Packet: the full document text and structured data, kept
   await _saveDd214ToPacket(

@@ -1316,17 +1316,16 @@ function DocumentBriefingFooter({
   const canSave = (allFieldsVerified || !hasFields) && !saving;
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      {saving && (
-        <p
-          role="status"
-          data-testid="briefing-saving-note"
-          className="w-full text-sm font-medium text-blue-800 dark:text-blue-200 sm:order-first sm:basis-full"
-        >
-          Saving. A save that has started cannot be stopped. If you go back, it
-          still finishes and a message says whether it worked.
-        </p>
-      )}
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <p
+        role="status"
+        data-testid="briefing-saving-note"
+        className="w-full text-sm font-medium text-blue-800 empty:hidden dark:text-blue-200 sm:order-first sm:basis-full"
+      >
+        {saving
+          ? "Saving. A save that has started cannot be stopped. If you go back, it still finishes and a message says whether it worked."
+          : null}
+      </p>
       <button
         type="button"
         onClick={onSkip}

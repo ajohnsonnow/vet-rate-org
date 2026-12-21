@@ -546,6 +546,10 @@ describe("DocumentIntelligenceBriefing - a slow save", () => {
     }
     await waitFor(() => expect(saveBtn).toBeEnabled());
 
+    const note = screen.getByTestId("briefing-saving-note");
+    expect(note).toHaveAttribute("role", "status");
+    expect(note).toBeEmptyDOMElement();
+
     fireEvent.click(saveBtn);
 
     const working = await screen.findByRole("button", {
@@ -553,9 +557,8 @@ describe("DocumentIntelligenceBriefing - a slow save", () => {
     });
     expect(working).toBeDisabled();
     expect(working).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByTestId("briefing-saving-note").textContent).toMatch(
-      /cannot be stopped/,
-    );
+    expect(screen.getByTestId("briefing-saving-note")).toBe(note);
+    expect(note.textContent).toMatch(/cannot be stopped/);
     const skip = screen.getByRole("button", { name: /Skip This Document/ });
     expect(skip).toBeDisabled();
     fireEvent.click(skip);
@@ -565,9 +568,7 @@ describe("DocumentIntelligenceBriefing - a slow save", () => {
       finishSave();
       await Promise.resolve();
     });
-    await waitFor(() =>
-      expect(screen.queryByTestId("briefing-saving-note")).toBeNull(),
-    );
+    await waitFor(() => expect(note).toBeEmptyDOMElement());
     expect(
       screen.getByRole("button", { name: /Skip This Document/ }),
     ).toBeEnabled();

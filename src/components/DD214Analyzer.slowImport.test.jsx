@@ -47,9 +47,11 @@ vi.mock("../utils/myPacketManager", async (importOriginal) => ({
 
 const { analyzeDocument } = await import("../utils/documentAnalyzer");
 const { generateAI } = await import("../utils/unifiedAIService");
-const { getVeteranProfile } = await import("../utils/veteranProfile");
+const { addImportedServicePeriod, getVeteranProfile } =
+  await import("../utils/veteranProfile");
 const { LanguageProvider } = await import("../contexts/LanguageContext");
-const { default: DD214Analyzer } = await import("./DD214Analyzer.jsx");
+const { default: DD214Analyzer, _stoppedImportMessage } =
+  await import("./DD214Analyzer.jsx");
 
 const SCAN_TEXT = `--- PAGE 1 ---
 DD FORM 214 CERTIFICATE OF RELEASE OR DISCHARGE FROM ACTIVE DUTY
@@ -141,6 +143,9 @@ describe("an import that is slow to save", () => {
     const importButton = await dropScanAndOpenImportDialog();
     await waitFor(() => expect(importButton.disabled).toBe(false));
     slowKnowledgeBase();
+    const note = screen.getByTestId("import-working-note");
+    expect(note.getAttribute("role")).toBe("status");
+    expect(note.textContent).toBe("");
 
     fireEvent.click(importButton);
 
@@ -150,7 +155,8 @@ describe("an import that is slow to save", () => {
     expect(working.disabled).toBe(true);
     expect(working.getAttribute("aria-busy")).toBe("true");
     expect(working.textContent).toMatch(/Importing/);
-    expect(screen.getByTestId("import-working-note").textContent).toMatch(
+    expect(screen.getByTestId("import-working-note")).toBe(note);
+    expect(note.textContent).toMatch(
       /Cancel stops the import before its next step/,
     );
 
@@ -194,7 +200,7 @@ describe("Cancel during a slow import", () => {
     expect(packetCopiesOfTheAnalysis()).toHaveLength(0);
     expect(window.alert).not.toHaveBeenCalled();
     expect(getVeteranProfile().branch).toBeFalsy();
-    expect(screen.queryByTestId("import-working-note")).toBeNull();
+    expect(screen.getByTestId("import-working-note").textContent).toBe("");
     expect(
       screen.getByRole("button", { name: /Import Selected Fields/ }).disabled,
     ).toBe(false);
@@ -266,5 +272,71 @@ describe("Cancel when there is nothing left to stop", () => {
       ).toBeNull(),
     );
     expect(stores.addDocumentToVKB).not.toHaveBeenCalled();
+  });
+});
+
+describe("Cancel after the profile step changed a saved tour", () => {
+  it("keeps what the profile step did to a saved tour when Cancel stops the import", async () => {
+    addImportedServicePeriod(
+      {
+        serviceStartDate: "2002-03-05",
+        serviceEndDate: "2010-06-15",
+        branch: "Army",
+        formType: "DD214",
+      },
+      { sourceDocument: "older.pdf", confidence: 50 },
+    );
+    const importButton = await dropScanAndOpenImportDialog();
+    await waitFor(() => expect(importButton.disabled).toBe(false));
+    slowKnowledgeBase(2);
+    fireEvent.click(importButton);
+    await waitFor(() =>
+      expect(stores.addDocumentToVKB).toHaveBeenCalledTimes(2),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Cancel/ }));
+    finishKnowledgeBase();
+
+    const message = await screen.findByTestId("import-footer-message");
+    expect(message.textContent).toMatch(/stopped before it finished/);
+    expect(message.textContent).toMatch(
+      /Details added from this document: .*rank \(SGT\)/,
+    );
+  });
+});
+
+describe("the message for a stopped import", () => {
+  const stopped = (done, notices = []) =>
+    _stoppedImportMessage({ steps: 0, ...done }, notices);
+
+  it("keeps the notice about a saved tour after the profile step, and puts it last", () => {
+    const text = _stoppedImportMessage(
+      { filed: 0, deferred: 0, steps: 1 },
+      ["VA's code sheet updated 1 saved tour."],
+      "The saved service period was updated. It was A; it is now B.",
+    );
+    expect(text).toMatch(/Already saved: your service period/);
+    expect(text).toMatch(
+      /Choose Import again to finish\. The saved service period was updated\. It was A; it is now B\. VA's code sheet updated 1 saved tour\.$/,
+    );
+  });
+
+  it("says no scanned document was filed when none was", () => {
+    const text = stopped({ filed: 0, deferred: 2 });
+    expect(text).toMatch(/Nothing was saved\./);
+    expect(text).toMatch(/Not saved: the 2 scanned documents \(/);
+    expect(text).not.toMatch(/0 of 2/);
+  });
+
+  it("lists the scanned documents not yet filed when only some were", () => {
+    const text = stopped({ filed: 1, deferred: 3 });
+    expect(text).toMatch(/Already saved: 1 of 3 scanned documents, filed in/);
+    expect(text).toMatch(/Not saved: the other 2 scanned documents \(/);
+  });
+
+  it("lists nothing about scans when every one was filed", () => {
+    const text = stopped({ filed: 2, deferred: 2 });
+    expect(text).toMatch(/Already saved: 2 of 2 scanned documents, filed in/);
+    expect(text).not.toMatch(/the other/);
   });
 });
