@@ -247,7 +247,24 @@ export function reviewTourChoice(tour, choice) {
  *   true when a tour was added, updated or had details filled in.
  */
 export function saveReviewedTour(tour, periodData, choice, options) {
-  const { plan, problem } = reviewTourChoice(tour, choice);
+  const saved = savedTours();
+  const plan = planIncomingTour(tour, saved);
+  return saveTourForPlan(plan, tour, periodData, choice, options, saved);
+}
+
+/**
+ * Save a tour whose plan the caller has already made (against `saved`, the
+ * tours as they were before the review). Same result as saveReviewedTour.
+ */
+export function saveTourForPlan(
+  plan,
+  tour,
+  periodData,
+  choice,
+  options,
+  saved = savedTours(),
+) {
+  const problem = problemWithChoice(plan, choice, tour, saved);
   if (problem) {
     return {
       ok: false,

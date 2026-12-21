@@ -30,6 +30,9 @@ import { BadgeDisplay, CombatIndicatorSummary } from "./BadgeDisplay";
 import { parseDD214Badges } from "../data/badgeData";
 import DocumentReadingNotices from "./musterCall/DocumentReadingNotices";
 import { getReadingNotices } from "../utils/readingNotices";
+import FormationTourReview from "./FormationTourReview";
+import useFormationTourReview from "../hooks/useFormationTourReview";
+import { applyVerifiedFields } from "../utils/formationTours";
 
 // Internal/metadata fields skipped when filtering extracted data for display
 const EXCLUDED_METADATA_FIELDS = new Set([
@@ -2279,12 +2282,32 @@ function _displayedStartMarker(editedValue, currentData, prior) {
   return null;
 }
 
+// What the veteran verified, with any edit they made to it.
+function verifiedDataOf(verifiedFields, editedData) {
+  return Object.keys(verifiedFields)
+    .filter((key) => verifiedFields[key])
+    .reduce((acc, key) => ({ ...acc, [key]: editedData[key] }), {});
+}
+
+// The service periods this document would write, as it stands with the
+// veteran's edits.
+function useTours(extractionResult, verifiedFields, editedData) {
+  return useFormationTourReview(
+    extractionResult?.filename,
+    applyVerifiedFields(
+      extractionResult,
+      verifiedDataOf(verifiedFields, editedData),
+    ),
+  );
+}
+
 function buildVerifyAndSaveHandler({
   verifiedFields,
   editedData,
   typedFields,
   currentData,
   priorServiceStartCorrection,
+  tourReview,
   onVerify,
   saveToVKB,
   updateProfile,
@@ -2293,9 +2316,10 @@ function buildVerifyAndSaveHandler({
   conflicts,
 }) {
   return () => {
-    const verifiedData = Object.keys(verifiedFields)
-      .filter((key) => verifiedFields[key])
-      .reduce((acc, key) => ({ ...acc, [key]: editedData[key] }), {});
+    // A service period that matches a saved one is saved only as the veteran
+    // chooses, so nothing is sent until they have.
+    if (tourReview.check()) return;
+    const verifiedData = verifiedDataOf(verifiedFields, editedData);
 
     // ADR-007 §9 (W1): a correction is only ever sent when the veteran
     // actually TYPED it (typedFields), checked it as verified, and it
@@ -2329,6 +2353,7 @@ function buildVerifyAndSaveHandler({
       filename,
       classification: classification?.type,
       serviceEntryCorrection,
+      tourChoices: tourReview.choices,
       resolvedConflicts: conflicts.map((c) => ({
         ...c,
         resolvedValue: editedData[c.field],
@@ -2424,12 +2449,15 @@ function useDocumentBriefingController({
     editedData,
   } = useDocumentBriefingFieldHandlers(sourceState);
 
+  const tourReview = useTours(extractionResult, verifiedFields, editedData);
+
   const handleVerifyAndSave = buildVerifyAndSaveHandler({
     verifiedFields,
     editedData,
     typedFields,
     currentData,
     priorServiceStartCorrection,
+    tourReview,
     onVerify,
     saveToVKB,
     updateProfile,
@@ -2471,6 +2499,7 @@ function useDocumentBriefingController({
     allFieldsVerified,
     hasFields,
     serviceStartDateNote,
+    tourReview,
   };
 }
 
@@ -2597,6 +2626,7 @@ function DocumentBriefingBody({
   updateProfile,
   setUpdateProfile,
   serviceStartDateNote,
+  tourReview,
 }) {
   return (
     <>
@@ -2616,7 +2646,7 @@ function DocumentBriefingBody({
         handleConflictResolve={handleConflictResolve}
       />
 
-      {/* Extracted Information */}
+      <FormationTourReview review={tourReview} />
       <ExtractedInformationSection
         hasFields={hasFields}
         groupedFields={groupedFields}

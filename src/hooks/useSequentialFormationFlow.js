@@ -26,6 +26,12 @@ import {
   getServiceEntryForDocument,
 } from "../utils/veteranProfile";
 import { parseExplicitDate } from "../utils/dateUtils";
+import {
+  applyVerifiedFields,
+  documentTourItems,
+  firstTourProblem,
+  savedTourSnapshot,
+} from "../utils/formationTours";
 import { FORMATION_STATUS, slimCompletedResult } from "../utils/formationQueue";
 import {
   classifyDocumentFailure,
@@ -347,7 +353,11 @@ const NO_PERIOD_FOR_DOCUMENT_WARNING =
  * already reflects the corrected canonical period, not the raw
  * calculated/printed guess. Exported so the review modal's "Verify & Save"
  * handler and its own tests share exactly one code path.
- * @returns {Promise<{persisted: boolean, correction: object|null}>}
+ * A service period in the document that matches a saved one is written only as
+ * the veteran chose (verifyPayload.tourChoices); without a choice nothing is
+ * written and the save fails with a plain message.
+ * @returns {Promise<{persisted: boolean, correction: object|null,
+ *   tourNotices?: string[]}>}
  */
 export async function persistVerifiedDocument(extractionResult, verifyPayload) {
   const {
@@ -355,6 +365,7 @@ export async function persistVerifiedDocument(extractionResult, verifyPayload) {
     saveToVKB = true,
     updateProfile = true,
     serviceEntryCorrection,
+    tourChoices = {},
   } = verifyPayload || {};
 
   if (!saveToVKB && !updateProfile) {
@@ -373,19 +384,23 @@ export async function persistVerifiedDocument(extractionResult, verifyPayload) {
   // Identity (serviceStartDate/serviceStartDateDerived) stays on the
   // original extraction - the correction below is the only path that
   // changes the canonical entry date now.
-  const {
-    serviceStartDate: _serviceStartDate,
-    serviceStartDateDerived: _serviceStartDateDerived,
-    ...restFields
-  } = correctedFields;
-  const correctedResult = {
-    ...extractionResult,
-    extractedData: { ...extractionResult.extractedData, ...restFields },
-  };
+  const correctedResult = applyVerifiedFields(
+    extractionResult,
+    correctedFields,
+  );
   const pseudoFile = {
     name: extractionResult.filename,
     size: extractionResult.size,
   };
+
+  if (saveToVKB) {
+    const tourProblem = firstTourProblem(
+      documentTourItems(pseudoFile.name, correctedResult),
+      tourChoices,
+      savedTourSnapshot(),
+    );
+    if (tourProblem) throw new PlainDocumentError(tourProblem);
+  }
 
   const applyCorrection = () =>
     setServiceEntryDate({
@@ -398,8 +413,12 @@ export async function persistVerifiedDocument(extractionResult, verifyPayload) {
 
   let correction = serviceEntryCorrection ? applyCorrection() : null;
 
+  let tourNotices = [];
   if (saveToVKB) {
-    await persistFormationDocument(pseudoFile, correctedResult);
+    const filed = await persistFormationDocument(pseudoFile, correctedResult, {
+      tourChoices,
+    });
+    tourNotices = filed?.notices ?? [];
     if (
       serviceEntryCorrection &&
       correction?.reason === "no_period_for_document"
@@ -411,7 +430,7 @@ export async function persistVerifiedDocument(extractionResult, verifyPayload) {
     await autoPopulateProfile([correctedResult]);
   }
 
-  return { persisted: true, correction };
+  return { persisted: true, correction, tourNotices };
 }
 
 // Only a message written for the veteran is shown as it is; any other error may
@@ -448,13 +467,16 @@ async function runVerifyAndSave(verifyPayload, ctx) {
     // same persist sequence the initial extraction used, with the
     // corrected fields merged in; every write it touches is dedup-safe for
     // re-processing the same document (see persistFormationDocument).
-    const { correction } = await persistVerifiedDocument(
+    const { correction, tourNotices = [] } = await persistVerifiedDocument(
       extractionResult,
       verifyPayload,
     );
     if (correction?.reason === "no_period_for_document") {
       toast.warning(NO_PERIOD_FOR_DOCUMENT_WARNING);
     }
+    // What was done with each service period, in words (the same notices the
+    // DD-214 and My Packet reviews show).
+    tourNotices.forEach((notice) => toast.info(notice, 10000));
 
     // The queue keeps only what the completion summary shows: the document's
     // text is already saved and would otherwise stay in memory, once per

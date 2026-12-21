@@ -166,6 +166,7 @@ const { persistVerifiedDocument } =
   await import("../hooks/useSequentialFormationFlow.js");
 const { persistFormationDocument } =
   await import("../utils/musterCallProcessor.js");
+const { choicesFor } = await import("./helpers/tourChoices.js");
 const EvidenceTimeline = (await import("../components/EvidenceTimeline.jsx"))
   .default;
 const { LanguageProvider } = await import("../contexts/LanguageContext.jsx");
@@ -214,9 +215,15 @@ function serviceRecordFixture({
   ];
 }
 
-async function ingestServiceRecord(overrides) {
+// `action` is what the veteran chooses for each service period that matches a
+// saved one ("update" or "add"); with none, those periods wait for a choice.
+async function ingestServiceRecord(overrides, action) {
   const [file, result] = serviceRecordFixture(overrides);
-  await persistFormationDocument(file, result);
+  await persistFormationDocument(
+    file,
+    result,
+    action ? { tourChoices: choicesFor(file.name, result, action) } : undefined,
+  );
   return result;
 }
 
@@ -769,32 +776,35 @@ const D16_IADT_END = "2000-08-15";
 const D16_AD2003_START = "2003-06-01";
 const D16_AD2003_END = "2003-08-01";
 
-async function ingestD16Ngb22(fileName = D16_NGB22_FILE) {
-  await ingestServiceRecord({
-    formType: "NGB22",
-    fileName,
-    serviceStartDate: D16_PRIMARY_START,
-    serviceStartDateDerived: false,
-    serviceEndDate: D16_PRIMARY_END,
-    additionalPeriods: [
-      {
-        serviceStartDate: D16_IADT_START,
-        serviceEndDate: D16_IADT_END,
-        component: "Inactive Duty Training",
-      },
-      {
-        serviceStartDate: D16_AD2003_START,
-        serviceEndDate: D16_AD2003_END,
-        component: "Active Duty",
-      },
-      // Coincides EXACTLY with the primary above.
-      {
-        serviceStartDate: D16_PRIMARY_START,
-        serviceEndDate: D16_PRIMARY_END,
-        component: "Active Duty",
-      },
-    ],
-  });
+async function ingestD16Ngb22(fileName = D16_NGB22_FILE, action) {
+  await ingestServiceRecord(
+    {
+      formType: "NGB22",
+      fileName,
+      serviceStartDate: D16_PRIMARY_START,
+      serviceStartDateDerived: false,
+      serviceEndDate: D16_PRIMARY_END,
+      additionalPeriods: [
+        {
+          serviceStartDate: D16_IADT_START,
+          serviceEndDate: D16_IADT_END,
+          component: "Inactive Duty Training",
+        },
+        {
+          serviceStartDate: D16_AD2003_START,
+          serviceEndDate: D16_AD2003_END,
+          component: "Active Duty",
+        },
+        // Coincides EXACTLY with the primary above.
+        {
+          serviceStartDate: D16_PRIMARY_START,
+          serviceEndDate: D16_PRIMARY_END,
+          component: "Active Duty",
+        },
+      ],
+    },
+    action,
+  );
 }
 
 async function ingestD16CodeSheet(fileName = D16_CODESHEET_FILE) {
@@ -848,13 +858,34 @@ async function d16RealImportOrder() {
   await expectD16CountsAreStable();
 }
 
+// The code sheet's 06-04 row sits 3 days from the NGB-22's own 06-01 window, so
+// reading the NGB-22 last asks the veteran about that one window; every other
+// window of the NGB-22 is already saved as it is. Until they choose, the saved
+// 06-04 row is left exactly as it was and nothing is added for the window.
 async function d16ReverseImportOrder() {
   await ingestD16Dd214ForWindow();
   await ingestD16CodeSheet();
   await ingestD16Ngb22();
   await primeVkbSeparationDate();
 
-  await expectD16CountsAreStable();
+  expect(getServicePeriods()).toHaveLength(4);
+  expect(
+    getServicePeriods().filter((p) => p.periodScope === "window"),
+  ).toHaveLength(2);
+  const nearDated = getServicePeriods().find(
+    (p) => p.serviceStartDate === "2003-06-04",
+  );
+  expect(nearDated).toMatchObject({ serviceEndDate: D16_AD2003_END });
+  expect(
+    getServicePeriods().some((p) => p.serviceStartDate === D16_AD2003_START),
+  ).toBe(false);
+
+  // The veteran chooses to update that saved tour: the count does not grow.
+  await ingestD16Ngb22(D16_NGB22_FILE, "update");
+  expect(getServicePeriods()).toHaveLength(4);
+  expect(
+    getServicePeriods().find((p) => p.id === nearDated.id).serviceStartDate,
+  ).toBe(D16_AD2003_START);
 }
 
 async function d16EveryDocumentSavedTwice() {
@@ -979,18 +1010,25 @@ function seedD16FivePeriodState() {
 // pre-existing phantom (2003-06-04, 9 days), so it can only match the
 // window, not the phantom.
 async function d16IngestFollowupForAd2003Window() {
-  await ingestServiceRecord({
+  const followup = {
     formType: "DD214",
     fileName: "dd214-ad2003-followup-d16-synthetic.pdf",
     serviceStartDate: "2003-05-26",
     serviceStartDateDerived: false,
     serviceEndDate: D16_AD2003_END,
-  });
+  };
+  // It matches the window and the phantom's neighbours by date, so the
+  // veteran is asked; until they choose, nothing is added or merged.
+  await ingestServiceRecord(followup);
   expect(getServicePeriods()).toHaveLength(5);
-  const ad2003Window = getServicePeriods().find((p) => p.id === "d16-ad2003");
-  expect(ad2003Window.sources.map((s) => s.sourceDocument)).toContain(
-    "dd214-ad2003-followup-d16-synthetic.pdf",
+  const untouched = getServicePeriods().find((p) => p.id === "d16-ad2003");
+  expect(untouched.sources.map((s) => s.sourceDocument)).not.toContain(
+    followup.fileName,
   );
+
+  // Choosing "update" changes that saved window and still adds no 6th row.
+  await ingestServiceRecord(followup, "update");
+  expect(getServicePeriods()).toHaveLength(5);
 }
 
 // "Upgrade": loading/upgrading must never itself change the stored count -

@@ -3061,6 +3061,29 @@ export const fillEmptyServicePeriodFields = (periodId, details) => {
 };
 
 /**
+ * The saved period an ingest-side upsert of this period would merge into (or,
+ * for a hand-edited one, be absorbed by), or null when it would be added as
+ * its own period. Reads only; used to ask the veteran before the upsert runs.
+ * @param {Object} periodData
+ * @param {Object} options the options the upsert would get
+ * @param {Array<Object>} periods the saved periods to look in
+ */
+export const findSavedPeriodAnUpsertWouldTouch = (
+  periodData,
+  options = {},
+  periods = getServiceHistory().servicePeriods,
+) => {
+  const incoming = _buildIncomingServicePeriod(periodData, options);
+  const { index } = _findExistingServicePeriodIndex(
+    periods,
+    incoming,
+    getServiceHistory().documentPeriodCounts,
+    options,
+  );
+  return index === -1 ? null : periods[index];
+};
+
+/**
  * Ingest-side upsert: merge a document-derived period into the canonical
  * array by (serviceStartDate, serviceEndDate) identity. Never overwrites a
  * period the user has manually edited (userEdited: true). When the period
@@ -4860,6 +4883,7 @@ export default {
   getServicePeriods,
   getUnmatchedServiceRecords,
   upsertServicePeriod,
+  findSavedPeriodAnUpsertWouldTouch,
   addImportedServicePeriod,
   fillEmptyServicePeriodFields,
   addServicePeriod,

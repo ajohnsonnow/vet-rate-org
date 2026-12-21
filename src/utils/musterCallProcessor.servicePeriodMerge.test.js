@@ -28,6 +28,7 @@ const {
   setServiceEntryDate,
 } = await import("./veteranProfile");
 const { periodDisplayFormType } = await import("./veteranKnowledgeBase");
+const { choicesFor } = await import("../__tests__/helpers/tourChoices");
 
 const REALISTIC_NGB22 = `
 1. NAME (Last, First, Middle): DOE, JOHN ROBERT
@@ -785,6 +786,7 @@ describe("D-C: dd214Data.entryDateDerived merges in lockstep with entryDate, not
           serviceStartDateDerived: true,
         },
       },
+      { writeServicePeriods: false },
     );
     saveServiceRecordToProfile(
       { name: "dd214.pdf" },
@@ -797,6 +799,7 @@ describe("D-C: dd214Data.entryDateDerived merges in lockstep with entryDate, not
           serviceStartDateDerived: false,
         },
       },
+      { writeServicePeriods: false },
     );
 
     const { dd214Data } = getServiceHistory();
@@ -963,7 +966,13 @@ describe("Box-18 window demotion: a NEAR-COINCIDING window never demotes a prima
       REALISTIC_NGB22_NEAR_MISS_WINDOW,
       "NGB22",
     );
-    saveServiceRecordToProfile({ name: "ngb22.pdf" }, { extractedData });
+    // The window is 2 days off the saved enlistment, so the veteran is asked;
+    // here they keep it as its own tour.
+    saveServiceRecordToProfile(
+      { name: "ngb22.pdf" },
+      { extractedData },
+      { tourChoices: choicesFor("ngb22.pdf", { extractedData }, "add") },
+    );
 
     const primary = getServicePeriods().find(
       (p) =>
@@ -1166,11 +1175,15 @@ function d16Ngb22ExtractedData() {
   };
 }
 
-function saveD16Ngb22(fileName = "ngb22-d16.pdf") {
-  saveServiceRecordToProfile(
-    { name: fileName },
-    { extractedData: { type: "service_record", ...d16Ngb22ExtractedData() } },
-  );
+// A window 3 days off a saved period is the one tour the veteran is asked
+// about; they update the saved tour it matches.
+function saveD16Ngb22(fileName = "ngb22-d16.pdf", action = "update") {
+  const result = {
+    extractedData: { type: "service_record", ...d16Ngb22ExtractedData() },
+  };
+  saveServiceRecordToProfile({ name: fileName }, result, {
+    tourChoices: action ? choicesFor(fileName, result, action) : {},
+  });
 }
 
 function saveD16CodeSheet(fileName = "codesheet-d16.pdf") {
@@ -1271,12 +1284,29 @@ describe("D16-1: code-sheet/DD-214 periods merge into Box-18 windows idempotentl
     expect(sourcesOf(primary, "ngb22-d16.pdf")).toHaveLength(1);
   });
 
-  it("produces the identical result in the reverse import order (DD-214 and code sheet before the NGB-22)", () => {
+  it("asks about the one near-date window in the reverse import order (DD-214 and code sheet before the NGB-22), and keeps the count once the veteran chooses", () => {
     saveD16Dd214ForIadtWindow();
     saveD16CodeSheet();
-    saveD16Ngb22();
+    saveD16Ngb22("ngb22-d16.pdf", null);
 
-    expectD16FixtureIsClean();
+    // The code sheet's 2003-06-04 row is 3 days from the NGB-22's own window:
+    // it is left exactly as it was, and nothing is added for that window,
+    // until the veteran chooses. Every other window is already saved.
+    const asked = getServicePeriods();
+    expect(asked).toHaveLength(4);
+    expect(asked.filter((p) => p.periodScope === "window")).toHaveLength(2);
+    const nearDated = asked.find((p) => p.serviceStartDate === "2003-06-04");
+    expect(nearDated.serviceEndDate).toBe(D16_AD2003_END);
+    expect(asked.some((p) => p.serviceStartDate === D16_AD2003_START)).toBe(
+      false,
+    );
+
+    saveD16Ngb22("ngb22-d16.pdf", "update");
+    const chosen = getServicePeriods();
+    expect(chosen).toHaveLength(4);
+    expect(chosen.find((p) => p.id === nearDated.id).serviceStartDate).toBe(
+      D16_AD2003_START,
+    );
   });
 
   it("stays at 4 periods, with each contributing document listed exactly once, when every document is saved twice (persistFormationDocument's own documented initial-extraction-then-Verify&Save double-save)", () => {

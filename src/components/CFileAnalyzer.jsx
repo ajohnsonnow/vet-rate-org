@@ -14,6 +14,14 @@ import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import { formatFileSize } from "../utils/pdfExtractor";
 import { isPdfFile } from "../utils/fileTypeGuards";
 import SystemRequirementsNotice from "./SystemRequirementsNotice";
+import FormationTourReview from "./FormationTourReview";
+import useFormationTourReview from "../hooks/useFormationTourReview";
+import {
+  documentTourItems,
+  firstTourProblem,
+  savedTourSnapshot,
+} from "../utils/formationTours";
+import { PlainDocumentError } from "../utils/fileReadFailure";
 import {
   processFormationDocument,
   persistFormationDocument,
@@ -149,19 +157,29 @@ async function _checkStorageQuota(extractionResult, result, ctx) {
 // Filed once, under the document's real type, and only after the veteran chose
 // to save. Both stores key a document on its name and size and the merges skip
 // what is already there, so saving again or analysing the same file again adds
-// nothing new.
+// nothing new. A service period in the document that matches a saved one is
+// written only as the veteran chose (tourChoices); without a choice nothing is
+// written and the save fails with a plain message.
 export async function _saveCFileToRecords(
   extractionResult,
   analysis,
   ticked = [],
+  tourChoices = {},
 ) {
   const plan = planCFileSave(analysis, extractionResult, { ticked });
   const filed = stripIdentifiersFromFormationResult(
     extractionResult.deferredResult,
   );
-  await persistFormationDocument(
+  const tourProblem = firstTourProblem(
+    documentTourItems(filed.filename, filed),
+    tourChoices,
+    savedTourSnapshot(),
+  );
+  if (tourProblem) throw new PlainDocumentError(tourProblem);
+  const filedTours = await persistFormationDocument(
     { name: filed.filename, size: filed.size },
     filed,
+    { tourChoices },
   );
   const packetIndex = await getPacketIndex();
   const filedRecord = packetIndex.find(
@@ -178,14 +196,16 @@ export async function _saveCFileToRecords(
     onlyIfStoreHasEvents: true,
     cfileDocumentIds: filedRecord?.id ? [filedRecord.id] : [],
   });
+  return { tourNotices: filedTours?.notices ?? [] };
 }
 
-const SAVE_IDLE = { phase: "idle", message: "", saves: 0 };
+const SAVE_IDLE = { phase: "idle", message: "", saves: 0, notices: [] };
 
 function _describeSaveFailure(err, fileName) {
   if (err instanceof DocumentPersistIncompleteError) {
     return describePersistIncomplete(fileName, "Save to my records", err);
   }
+  if (err instanceof PlainDocumentError) return err.message;
   return "Saving did not finish. Nothing was lost. Choose Save to my records to try again.";
 }
 
@@ -255,6 +275,44 @@ function SavePlanLists({ plan, ticked, onToggle }) {
 
 const NO_TICKS = [];
 
+function SaveTourNotices({ status }) {
+  if (status.phase !== "saved" || status.notices.length === 0) return null;
+  return (
+    <ul
+      role="status"
+      data-testid="cfile-save-tour-notices"
+      className="mt-2 list-disc pl-5 text-sm text-blue-900 dark:text-blue-100"
+    >
+      {status.notices.map((notice) => (
+        <li key={notice}>{notice}</li>
+      ))}
+    </ul>
+  );
+}
+
+// A service period that matches a saved one needs the veteran's choice first;
+// the panel beside it says what is missing.
+async function _runSave({ review, setStatus, save, fileName }) {
+  if (review.check()) return;
+  setStatus((s) => ({ ...s, phase: "saving", message: "" }));
+  try {
+    const { tourNotices } = await save();
+    setStatus((s) => ({
+      phase: "saved",
+      message: "",
+      saves: s.saves + 1,
+      notices: tourNotices,
+    }));
+  } catch (err) {
+    console.warn("C-File save did not finish:", err?.name);
+    setStatus((s) => ({
+      ...s,
+      phase: "error",
+      message: _describeSaveFailure(err, fileName),
+    }));
+  }
+}
+
 export function CFileSaveToRecords({ file, extractedText, analysisResult }) {
   const [status, setStatus] = useState(SAVE_IDLE);
   const [ticked, setTicked] = useState(NO_TICKS);
@@ -274,21 +332,26 @@ export function CFileSaveToRecords({ file, extractedText, analysisResult }) {
     [],
   );
   const fileName = file?.name || "this document";
+  const review = useFormationTourReview(
+    fileName,
+    extractedText?.deferredResult &&
+      stripIdentifiersFromFormationResult(extractedText.deferredResult),
+    status.saves,
+  );
 
-  const handleSave = async () => {
-    setStatus((s) => ({ ...s, phase: "saving", message: "" }));
-    try {
-      await _saveCFileToRecords(extractedText, analysisResult, ticked);
-      setStatus((s) => ({ phase: "saved", message: "", saves: s.saves + 1 }));
-    } catch (err) {
-      console.warn("C-File save did not finish:", err?.name);
-      setStatus((s) => ({
-        ...s,
-        phase: "error",
-        message: _describeSaveFailure(err, fileName),
-      }));
-    }
-  };
+  const handleSave = () =>
+    _runSave({
+      review,
+      setStatus,
+      fileName,
+      save: () =>
+        _saveCFileToRecords(
+          extractedText,
+          analysisResult,
+          ticked,
+          review.choices,
+        ),
+    });
 
   return (
     <section
@@ -311,6 +374,8 @@ export function CFileSaveToRecords({ file, extractedText, analysisResult }) {
         not saved as fields. Closing this screen without saving keeps nothing.
       </p>
       <SavePlanLists plan={plan} ticked={ticked} onToggle={toggleTick} />
+      <FormationTourReview review={review} />
+      <SaveTourNotices status={status} />
       {status.phase === "error" && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
           {status.message}
