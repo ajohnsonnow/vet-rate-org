@@ -1722,14 +1722,16 @@ export const stripIdentifiersFromFormationResult = (result) => {
 // could not read. It is VA's own authoritative list, so it is written by the
 // ingest-side upsert without a review (see formationTours.js for the tours a
 // veteran is asked about). Returns how many tours saved before it were given
-// different dates (moved) and how many it added (added).
+// different dates (moved) and how many it added (added). Saved tours are
+// compared by position: the upsert only changes a tour in place or appends,
+// and a tour saved without an id is given one on the first write.
 export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
   const periods = result.extractedData?.servicePeriods;
   if (result.extractedData?.ratingSource !== "code_sheet") {
     return { moved: 0, added: 0 };
   }
   const datesOf = (p) => `${p.serviceStartDate}|${p.serviceEndDate}`;
-  const before = new Map(savedTourSnapshot().map((p) => [p.id, datesOf(p)]));
+  const before = savedTourSnapshot().map(datesOf);
   for (const p of periods || []) {
     upsertServicePeriod(
       {
@@ -1752,10 +1754,8 @@ export const saveCodeSheetServicePeriodsToProfile = (file, result) => {
   }
   const after = savedTourSnapshot();
   return {
-    moved: after.filter(
-      (p) => before.has(p.id) && before.get(p.id) !== datesOf(p),
-    ).length,
-    added: after.filter((p) => !before.has(p.id)).length,
+    moved: before.filter((dates, i) => datesOf(after[i]) !== dates).length,
+    added: Math.max(after.length - before.length, 0),
   };
 };
 
