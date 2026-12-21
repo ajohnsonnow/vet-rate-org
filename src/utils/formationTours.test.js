@@ -1005,6 +1005,62 @@ const SHAPES = [
     unresolved: [[], []],
   },
   {
+    name: "F-31: update for the window, add for the enlistment, save stopped after the window",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
+    unresolved: [[], []],
+  },
+  {
+    name: "F-31: the same, tried a third time",
+    steps: ({ mark }) => {
+      const oldId = seedRow({});
+      mark();
+      const choices = {
+        "window:0": { action: "update", periodId: oldId },
+        primary: { action: "add" },
+      };
+      return [
+        run(sameDatesNgb().slice(0, 1), choices),
+        run(sameDatesNgb(), choices),
+        run(sameDatesNgb(), choices),
+      ];
+    },
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
+    unresolved: [[], [], []],
+  },
+  {
+    name: "F-31 control: an identical tour with no update aimed at it never gets an add beside it",
+    steps: ({ mark }) => {
+      seedRow({});
+      const items = sameDatesNgb();
+      seedRow(
+        { serviceStartDate: "2010-01-01", serviceEndDate: "2016-01-01" },
+        ["hand.pdf"],
+      );
+      const handId = getServicePeriods().find(
+        (p) => p.serviceEndDate === "2016-01-01",
+      ).id;
+      updateServicePeriod(handId, { component: "Army Reserve" });
+      mark();
+      return [
+        run(items, { primary: { action: "add" } }, savedTourSnapshotOf()),
+      ];
+    },
+    rows: [OLD_ROW, "2010-01-01..2016-01-01 tour [hand.pdf]", NGB_WINDOW],
+    unresolved: [[]],
+  },
+  {
     name: "two identical windows, save stopped after the first",
     steps: ({ mark }) => {
       const oldId = seedRow({});
@@ -1036,7 +1092,7 @@ const SHAPES = [
       updateServicePeriod(oldId, { component: "Army Reserve" });
       return [first, run(sameDatesNgb(), choices)];
     },
-    rows: ["2010-01-01..2016-01-01 tour [old.pdf]"],
+    rows: ["2010-01-01..2016-01-01 tour [old.pdf]", NGB_TOUR],
     unresolved: [[], []],
     details: { component: "Army Reserve" },
   },

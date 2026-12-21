@@ -20,7 +20,11 @@ import {
   problemWithChoice,
   sameSourceDocument,
 } from "./tourReview";
-import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
+import {
+  BECAME_WINDOW_SENTENCE,
+  saveTourForPlan,
+  tourAlreadyAdded,
+} from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
 // parseServiceRecord (e.g. "4 years, 2 months, 15 days"). DD214DataGridB in
@@ -482,15 +486,29 @@ function skipSavedTour(item, plan, savedPeriods, { keepScope = false } = {}) {
   return [notice, BECAME_WINDOW_SENTENCE].filter(Boolean).join(" ");
 }
 
+// The saved tour looks identical to this one because an update the veteran
+// chose for another tour of the same save landed on it (it is edited, so the
+// upsert would leave it alone anyway). The veteran's "add" for this tour was
+// about a tour that resembled it before that update, so it is still owed,
+// unless this document's own tour with these dates is saved already. Any
+// other saved tour that looks identical is not the veteran's doing, and
+// adding beside it is not what they were asked.
+const addIsStillOwed = (item, plan, choice, updateTargets) =>
+  choice?.action === "add" &&
+  plan.same.userEdited === true &&
+  updateTargets.has(plan.same.id) &&
+  !tourAlreadyAdded(item.periodData, item.options);
+
 // A tour that is already saved as it is. A choice recorded for it (the save
 // was tried before, and the tour it was about is saved now) is honoured: an
 // update goes to the tour the veteran chose, and nothing is added again. When
 // that tour is the saved tour the plan already matched, the update has landed
 // (or has nothing to change), so only the document is recorded as supporting
-// it: writing the update again would undo a detail edited since. With no
-// choice, a tour the upsert would not merge into a saved one is still added
-// beside it (a window with the dates of a saved enlistment).
-function writeSkippedTour(item, plan, choice, savedPeriods) {
+// it: writing the update again would undo a detail edited since. A recorded
+// "add" is honoured only when addIsStillOwed. With no choice, a tour the
+// upsert would not merge into a saved one is still added beside it (a window
+// with the dates of a saved enlistment).
+function writeSkippedTour(item, plan, choice, savedPeriods, updateTargets) {
   const chosen =
     choice?.action === "update"
       ? savedPeriods.find((saved) => saved.id === choice.periodId)
@@ -516,6 +534,21 @@ function writeSkippedTour(item, plan, choice, savedPeriods) {
     );
   }
   if (upsertTarget(item, savedPeriods)) {
+    if (addIsStillOwed(item, plan, choice, updateTargets)) {
+      const asked = {
+        kind: "ask",
+        incoming: plan.incoming,
+        candidates: [plan.same],
+      };
+      return saveTourForPlan(
+        asked,
+        item.tour,
+        item.periodData,
+        choice,
+        item.options,
+        savedPeriods,
+      );
+    }
     return { notice: skipSavedTour(item, plan, savedPeriods) };
   }
   addTour(item);
@@ -524,13 +557,13 @@ function writeSkippedTour(item, plan, choice, savedPeriods) {
 
 // One tour, written as its plan allows. A tour with no choice yet comes back
 // with needsChoice and is not written.
-function writeTour(item, plan, choice, savedPeriods) {
+function writeTour(item, plan, choice, savedPeriods, updateTargets) {
   if (plan.kind === "add") {
     addTour(item);
   } else if (plan.kind === "none") {
     addUndatedTour(item, savedPeriods);
   } else if (plan.kind === "skip") {
-    return writeSkippedTour(item, plan, choice, savedPeriods);
+    return writeSkippedTour(item, plan, choice, savedPeriods, updateTargets);
   } else {
     return saveTourForPlan(
       plan,
@@ -560,12 +593,18 @@ export function saveFormationTours(items, options = {}) {
   const { tourChoices = {}, savedPeriods = savedTourSnapshot() } = options;
   const notices = [];
   const unresolved = [];
+  const updateTargets = new Set(
+    Object.values(tourChoices ?? {})
+      .filter((choice) => choice?.action === "update")
+      .map((choice) => choice.periodId),
+  );
   for (const item of items) {
     const done = writeTour(
       item,
       planFormationTour(item, savedPeriods),
       tourChoices?.[item.key] ?? null,
       savedPeriods,
+      updateTargets,
     );
     if (done.needsChoice) unresolved.push(item.key);
     else if (done.notice) notices.push(done.notice);
