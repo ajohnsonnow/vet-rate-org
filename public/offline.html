@@ -196,7 +196,6 @@
       // and never reload a page that has been left or is not on screen.
       (function () {
         var timer = null;
-        var leftTimer = null;
         var left = false;
         var pending = false;
 
@@ -210,35 +209,36 @@
           }, 500);
         }
 
-        // A navigation that is cancelled (a download, a 204) fires
-        // beforeunload and leaves this page in place, so that flag runs out.
+        // beforeunload fires when a navigation starts, and a slow one can take
+        // longer than any timer we could pick. A cancelled one (Stop, a
+        // download, a 204) leaves this page in place and fires nothing, so the
+        // flag only ends on a sign that the person is still here.
+        function stillHere() {
+          if (!left) return;
+          left = false;
+          if (pending && navigator.onLine) check();
+        }
+
         window.addEventListener("beforeunload", function () {
           left = true;
-          clearTimeout(leftTimer);
-          leftTimer = setTimeout(function () {
-            left = false;
-          }, 3000);
         });
         window.addEventListener("pagehide", function () {
           left = true;
-          clearTimeout(leftTimer);
         });
         window.addEventListener("pageshow", function (event) {
-          left = false;
-          clearTimeout(leftTimer);
+          stillHere();
           if (event.persisted && navigator.onLine) check();
         });
         window.addEventListener("online", function () {
           pending = true;
           check();
         });
+        document.addEventListener("pointerdown", stillHere);
+        document.addEventListener("keydown", stillHere);
         document.addEventListener("visibilitychange", function () {
-          if (
-            document.visibilityState === "visible" &&
-            (pending || navigator.onLine)
-          ) {
-            check();
-          }
+          if (document.visibilityState !== "visible") return;
+          stillHere();
+          if (pending || navigator.onLine) check();
         });
       })();
     </script>
