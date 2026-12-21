@@ -1,0 +1,519 @@
+import { readFileSync } from "node:fs";
+import { test, expect, type Locator, type Page } from "@playwright/test";
+import { blockedNoticeControls, dismissDisclaimer, openTool } from "./helpers";
+
+/**
+ * The 988 notice stays on screen, one tap or one Tab stop from its call link,
+ * and it does not cover the controls of the panel it is raised in. Every
+ * control named here is scrolled to and checked for what would receive the
+ * press, which is what a veteran's thumb or a click does.
+ */
+
+const APP_VERSION: string = JSON.parse(
+  readFileSync("package.json", "utf-8"),
+).version;
+
+const PHONE = { width: 390, height: 844 };
+const SHORT_PHONE = { width: 390, height: 568 };
+const DESKTOP = { width: 1440, height: 900 };
+
+const asReturningVeteran = (version: string) => {
+  localStorage.setItem("vet-rate-tos-accepted", "true");
+  localStorage.setItem("vet_rate_last_seen_version", version);
+  localStorage.setItem("vetrate-tour-completed", "true");
+  localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+  localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+  // A stand-in that only makes the AI offer show up. The consent step is
+  // never accepted here, so nothing is sent anywhere.
+  localStorage.setItem("vetrate_gemini_key", "local-e2e-stand-in");
+};
+
+type Size = { width: number; height: number };
+
+async function openApp(page: Page, size: Size): Promise<void> {
+  await page.setViewportSize(size);
+  await page.addInitScript(asReturningVeteran, APP_VERSION);
+  await page.goto("/");
+  await dismissDisclaimer(page);
+}
+
+const notice = (page: Page) =>
+  page.getByRole("region", { name: "Veterans Crisis Line" });
+
+async function raiseNotice(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+  );
+  await expect(notice(page)).toBeVisible();
+}
+
+/** What stops a press on `target`, after scrolling to it; "" when nothing. */
+async function whatStopsPress(target: Locator): Promise<string> {
+  try {
+    await target.click({ trial: true, timeout: 4_000 });
+    return "";
+  } catch (error) {
+    const lines = (error as Error).message.split("\n");
+    return [lines[0], ...lines.slice(-6)].join(" | ");
+  }
+}
+
+async function expectPressable(target: Locator, label: string): Promise<void> {
+  expect(await whatStopsPress(target), label).toBe("");
+}
+
+/** The whole notice is on the screen and every control in it can be pressed. */
+async function expectNoticeUsable(page: Page, label: string): Promise<void> {
+  const size = page.viewportSize()!;
+  await expect
+    .poll(
+      async () => {
+        const box = await notice(page).boundingBox();
+        if (!box) return "the notice is not drawn";
+        const inside =
+          box.y >= -0.5 &&
+          box.y + box.height <= size.height + 0.5 &&
+          box.x >= -0.5 &&
+          box.x + box.width <= size.width + 0.5;
+        return inside ? "" : `the notice is at ${JSON.stringify(box)}`;
+      },
+      { message: `${label}: notice on screen` },
+    )
+    .toBe("");
+  expect(
+    await blockedNoticeControls(page),
+    `${label}: notice controls`,
+  ).toEqual([]);
+}
+
+/** The panel ends where the notice begins: the notice lies over none of it. */
+async function expectEndsAboveNotice(
+  page: Page,
+  panel: Locator,
+  label: string,
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const box = await panel.boundingBox();
+        const bar = await notice(page).boundingBox();
+        if (!box || !bar) return "not drawn";
+        const under = box.y + box.height - bar.y;
+        return under <= 1
+          ? ""
+          : `${Math.round(under)}px of it is under the notice`;
+      },
+      { message: `${label}: the panel ends above the notice` },
+    )
+    .toBe("");
+}
+
+async function expectNoHorizontalScroll(
+  page: Page,
+  label: string,
+): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, `${label}: horizontal scroll`).toBeLessThanOrEqual(0);
+}
+
+/** Tab presses it takes to land on the notice's Dismiss button, or -1. */
+async function tabsToDismiss(page: Page, key: string): Promise<number> {
+  for (let presses = 1; presses <= 80; presses += 1) {
+    await page.keyboard.press(key);
+    const onDismiss = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute("aria-label") ===
+        "Dismiss crisis resources",
+    );
+    if (onDismiss) return presses;
+  }
+  return -1;
+}
+
+const frontDialog = (page: Page) => page.locator('[aria-modal="true"]').last();
+
+test.describe("Header phone menu drawer", () => {
+  for (const size of [PHONE, SHORT_PHONE]) {
+    test(`Roadmap and Ideas? can be pressed at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await page.getByLabel("Toggle menu").click();
+      const drawer = page.locator('[data-e2e-menu-panel="mobile-drawer"]');
+      await expect(drawer).toBeVisible();
+      await raiseNotice(page);
+
+      await expectNoticeUsable(page, "drawer");
+      await expectPressable(
+        drawer.getByRole("button", { name: /Roadmap/ }),
+        "Roadmap",
+      );
+      const ideas = drawer.getByRole("button", { name: /Ideas/ });
+      await expectPressable(ideas, "Ideas?");
+      await expectEndsAboveNotice(
+        page,
+        page.locator("[data-vetrate-nav-menu]"),
+        "drawer",
+      );
+      await ideas.click();
+      await expect(drawer).toHaveCount(0);
+    });
+  }
+
+  test("Tab from the drawer reaches the notice's Dismiss", async ({ page }) => {
+    await openApp(page, PHONE);
+    await page.getByLabel("Toggle menu").click();
+    await raiseNotice(page);
+    expect(await tabsToDismiss(page, "Tab")).toBeGreaterThan(0);
+  });
+});
+
+test.describe("Quick search", () => {
+  for (const size of [PHONE, SHORT_PHONE, DESKTOP]) {
+    test(`results and hints sit above the notice at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await page.keyboard.press("Control+k");
+      const search = page.getByRole("dialog", { name: "Quick search" });
+      await expect(search).toBeVisible();
+      await page.getByLabel("Search query").fill("a");
+      await expect(search.getByRole("button").nth(5)).toBeVisible();
+      await raiseNotice(page);
+
+      await expectNoticeUsable(page, "search");
+      await expectEndsAboveNotice(page, search, "search");
+      await expectPressable(
+        page.getByText("Powered by Local Search"),
+        "the hints footer",
+      );
+      await expectPressable(
+        search.getByRole("button").first(),
+        "the first result",
+      );
+      await expectPressable(
+        search.getByRole("button").last(),
+        "the last result",
+      );
+      expect(await tabsToDismiss(page, "Tab")).toBeGreaterThan(0);
+    });
+  }
+});
+
+/** Witness Bench, as far as the question about an edit that is not saved. */
+async function askAboutUnsavedEdit(page: Page): Promise<Locator> {
+  await openTool(page, "openWitnessBench");
+  const bench = frontDialog(page);
+  await bench.getByRole("button", { name: /Spouse/ }).click();
+  await bench.locator("input[type=text]").nth(0).fill("tinnitus");
+  await bench.locator("input[type=text]").nth(1).fill("Pat Lee");
+  await bench.getByRole("button", { name: /Start Interview/ }).click();
+  const generate = bench.getByRole("button", { name: /Generate Statement/ });
+  while (!(await generate.isVisible())) {
+    await bench.locator("textarea").first().fill("The days at work are long.");
+    await bench.getByRole("button", { name: /Next →/ }).click();
+  }
+  await generate.click();
+  await page.locator("#witness-bench-statement").fill("A few plain words.");
+  await bench.getByRole("button", { name: "Close", exact: true }).click();
+  const question = page.getByRole("alertdialog");
+  await expect(question).toBeVisible();
+  return question;
+}
+
+test.describe("Choice dialog", () => {
+  for (const size of [PHONE, SHORT_PHONE]) {
+    test(`Tab goes round to the notice's Dismiss, both ways, at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      const question = await askAboutUnsavedEdit(page);
+      await raiseNotice(page);
+      await expectNoticeUsable(page, "choice dialog");
+      await expectEndsAboveNotice(page, question, "choice dialog");
+
+      const keep = question.getByRole("button", { name: /Stay and keep/ });
+      const lose = question.getByRole("button", { name: /Close and lose/ });
+      await expectPressable(keep, "the keeping choice");
+      await expectPressable(lose, "the other choice");
+
+      await keep.focus();
+      expect(await tabsToDismiss(page, "Tab"), "Tab").toBeGreaterThan(0);
+      await keep.focus();
+      expect(
+        await tabsToDismiss(page, "Shift+Tab"),
+        "Shift+Tab",
+      ).toBeGreaterThan(0);
+
+      // Dismissing hands focus back inside the dialog, and Tab still goes
+      // round the two choices.
+      await page.keyboard.press("Enter");
+      await expect(notice(page)).toHaveCount(0);
+      await expect(question.locator(":focus")).toHaveCount(1);
+      await page.keyboard.press("Tab");
+      await expect(question.locator(":focus")).toHaveCount(1);
+    });
+  }
+});
+
+test.describe("A short screen", () => {
+  test("the AI consent buttons can be pressed", async ({ page }) => {
+    await openApp(page, SHORT_PHONE);
+    await openTool(page, "openNexusBuilder");
+    const nexus = frontDialog(page);
+    await nexus.locator("input[type=text]").first().fill("Tinnitus");
+    await nexus.getByRole("button", { name: "Continue", exact: true }).click();
+    const next = nexus.getByRole("button", { name: "Next Step" });
+    while (await next.isVisible()) {
+      const text = nexus.locator("textarea:visible, input[type=text]:visible");
+      for (let i = 0; i < (await text.count()); i += 1) {
+        await text.nth(i).fill("Plain details about the days at work.");
+      }
+      const choice = nexus.locator("input[type=radio]:visible");
+      if (await choice.count()) await choice.first().check({ force: true });
+      await next.click();
+    }
+    await nexus.getByRole("button", { name: /Enhance with AI/ }).click();
+    const consent = page.locator('[aria-labelledby="ai-consent-title"]');
+    await expect(consent).toBeVisible();
+    await raiseNotice(page);
+
+    await expectNoticeUsable(page, "AI consent");
+    await expectEndsAboveNotice(page, consent, "AI consent");
+    await expectPressable(
+      consent.getByRole("button", { name: /No Thanks/ }),
+      "No Thanks",
+    );
+    await expectPressable(
+      consent.getByRole("button", { name: /I Understand/ }),
+      "I Understand",
+    );
+  });
+
+  test("Nexus Builder's Continue and Next Step can be pressed", async ({
+    page,
+  }) => {
+    await openApp(page, SHORT_PHONE);
+    await openTool(page, "openNexusBuilder");
+    const nexus = frontDialog(page);
+    await raiseNotice(page);
+    await nexus.locator("input[type=text]").first().fill("Tinnitus");
+    await expectNoticeUsable(page, "Nexus Builder, first step");
+    await expectPressable(
+      nexus.getByRole("button", { name: "Continue", exact: true }),
+      "Continue",
+    );
+    await nexus.getByRole("button", { name: "Continue", exact: true }).click();
+    await expectNoticeUsable(page, "Nexus Builder, second step");
+    await expectPressable(
+      nexus.getByRole("button", { name: "Next Step" }),
+      "Next Step",
+    );
+  });
+
+  // Tools whose Close button is in the footer of the panel.
+  for (const tool of [
+    "openCommunityRoadmap",
+    "openLegislativeWatchdog",
+    "openRedTeam",
+    "openVsoHelp",
+    "openWorkflowGuide",
+    "openStateBenefitHunter",
+  ]) {
+    test(`${tool}: the footer Close button can be pressed`, async ({
+      page,
+    }) => {
+      await openApp(page, SHORT_PHONE);
+      await openTool(page, tool);
+      await raiseNotice(page);
+      await expectNoticeUsable(page, tool);
+      await expectEndsAboveNotice(page, frontDialog(page), tool);
+      await expectPressable(
+        frontDialog(page)
+          .getByRole("button", { name: "Close", exact: true })
+          .last(),
+        `${tool} Close`,
+      );
+    });
+  }
+
+  test("the Field Manual's last entries can be pressed", async ({ page }) => {
+    await openApp(page, SHORT_PHONE);
+    await openTool(page, "openUserManual");
+    await raiseNotice(page);
+    await expectNoticeUsable(page, "Field Manual");
+    await expectEndsAboveNotice(page, frontDialog(page), "Field Manual");
+    const manual = frontDialog(page);
+    await expectPressable(
+      manual.getByRole("button", { name: /Start Interactive Tour/ }),
+      "Start Interactive Tour",
+    );
+    await expectPressable(
+      manual.getByRole("button", { name: /Report a Bug/ }),
+      "Report a Bug",
+    );
+  });
+});
+
+test.describe("Dismissing the notice", () => {
+  test("gives the panel back as it was", async ({ page }) => {
+    await openApp(page, SHORT_PHONE);
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: "Quick search" });
+    await expect(search).toBeVisible();
+    const inlineSizes = () =>
+      page.evaluate(() => {
+        const box = document.querySelector('[aria-label="Quick search"]')!;
+        const parent = box.parentElement!;
+        return [box.getAttribute("style"), parent.getAttribute("style")].join(
+          "|",
+        );
+      });
+    const before = await inlineSizes();
+
+    await raiseNotice(page);
+    await expect.poll(inlineSizes).not.toBe(before);
+    await notice(page)
+      .getByRole("button", { name: "Dismiss crisis resources" })
+      .click();
+    await expect(notice(page)).toHaveCount(0);
+    expect(await inlineSizes()).toBe(before);
+  });
+});
+
+test.describe("About Us", () => {
+  for (const size of [DESKTOP, { width: 1920, height: 1080 }, PHONE]) {
+    test(`Close can be pressed at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await openTool(page, "openAboutUs");
+      await raiseNotice(page);
+      await expectNoticeUsable(page, "About Us");
+      await expectEndsAboveNotice(page, frontDialog(page), "About Us");
+      await expectPressable(
+        frontDialog(page)
+          .getByRole("button", { name: "Close", exact: true })
+          .last(),
+        "Close",
+      );
+    });
+  }
+});
+
+test.describe("The page behind", () => {
+  for (const size of [PHONE, { width: 320, height: 480 }, DESKTOP]) {
+    test(`its foot can be scrolled above the notice at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await raiseNotice(page);
+      await expectNoticeUsable(page, "page");
+      // Whatever scrolls the page, the document or the app's own scroller.
+      await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        for (const el of document.elementsFromPoint(
+          window.innerWidth / 2,
+          100,
+        )) {
+          el.scrollTop = el.scrollHeight;
+        }
+      });
+      const last = page.locator("footer a:visible").last();
+      await expectEndsAboveNotice(page, last, "the last footer link");
+      await expectPressable(last, "the last footer link");
+    });
+  }
+});
+
+test.describe("The guided tour with the phone menu open", () => {
+  test("the notice leaves the menu entry the step points at in view", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.addInitScript((version: string) => {
+      localStorage.setItem("vet-rate-tos-accepted", "true");
+      localStorage.setItem("vet_rate_last_seen_version", version);
+      localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+      localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+    }, APP_VERSION);
+    await page.goto("/");
+    await page.locator(".driver-popover").waitFor({ timeout: 30_000 });
+    for (let step = 1; step < 4; step += 1) {
+      await page.locator(".driver-popover-next-btn").click();
+    }
+    const target = page.locator("#tour-phone-my-packet-btn");
+    await expect(target).toBeVisible();
+    await raiseNotice(page);
+
+    await expectNoticeUsable(page, "tour");
+    await expect(
+      page.locator(".driver-popover [data-crisis-help]"),
+    ).toBeVisible();
+    const covered = await page.evaluate(() => {
+      const spot = document
+        .querySelector("#tour-phone-my-packet-btn")!
+        .getBoundingClientRect();
+      const box = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect();
+      const hits = (other: DOMRect) =>
+        spot.left < other.right &&
+        spot.right > other.left &&
+        spot.top < other.bottom &&
+        spot.bottom > other.top;
+      return {
+        offScreen: spot.top < 0 || spot.bottom > window.innerHeight,
+        underStep: hits(box(".driver-popover")),
+        underNotice: hits(box("[data-crisis-help]")),
+      };
+    });
+    expect(covered).toEqual({
+      offScreen: false,
+      underStep: false,
+      underNotice: false,
+    });
+  });
+});
+
+test.describe("Quick Exit and the page width", () => {
+  for (const size of [{ width: 320, height: 640 }, PHONE, DESKTOP]) {
+    test(`Quick Exit can be pressed, in a dialog and out, at ${size.width}px`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      const quickExit = page.getByRole("button", { name: /^Quick exit/i });
+      await raiseNotice(page);
+      await expect(quickExit).toBeVisible();
+      await expectPressable(quickExit, "Quick Exit on the page");
+
+      await openTool(page, "openAboutUs");
+      await expect(quickExit).toBeVisible();
+      await expectPressable(quickExit, "Quick Exit over a dialog");
+      await expectNoticeUsable(page, "Quick Exit");
+    });
+  }
+
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 3840, height: 2160 },
+  ]) {
+    test(`no horizontal scroll at ${size.width}px with the notice shown`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await raiseNotice(page);
+      await expectNoHorizontalScroll(page, "page");
+      await openTool(page, "openAboutUs");
+      await expectNoHorizontalScroll(page, "dialog");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Control+k");
+      await expect(
+        page.getByRole("dialog", { name: "Quick search" }),
+      ).toBeVisible();
+      await expectNoHorizontalScroll(page, "search");
+      await expectNoticeUsable(page, "wide");
+    });
+  }
+});
