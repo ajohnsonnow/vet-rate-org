@@ -1211,7 +1211,17 @@ function _kneeLockingLines(result, q3) {
   }
 }
 
-function _kneeZeroMotionLine(result, flexion) {
+// The 0% line sits under the motion code the answers actually limit: DC 5261
+// when only extension is limited, DC 5260 otherwise.
+function _kneeZeroMotionLine(result, flexion, extension) {
+  if (flexion.degrees === undefined && extension.degrees !== undefined)
+    return addCodeLevel(
+      result,
+      "5261",
+      0,
+      `Your extension answer is below the ${extension.next.degrees} degrees DC 5261 lists for ${extension.next.percent}%. ${ZERO_LEVEL}`,
+      [],
+    );
   const limited = flexion.degrees !== undefined;
   addCodeLevel(
     result,
@@ -1266,12 +1276,13 @@ export function calculateKneePainRating(answers) {
 
   _kneeMotionLines(result, flexion);
   _kneeMotionLines(result, extension);
-  if (result.codeLevels.length === 0) _kneeZeroMotionLine(result, flexion);
   const unsettled = _kneeInstabilityLines(
     result,
     _kneeInstability(answers.q2, answers.q_cause),
   );
   _kneeLockingLines(result, answers.q3);
+  if (result.codeLevels.length === 0)
+    _kneeZeroMotionLine(result, flexion, extension);
   _kneePainfulMotionNote(result, flexion);
 
   setHeadline(result);
