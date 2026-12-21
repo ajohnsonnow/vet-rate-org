@@ -7,13 +7,32 @@ import { act, cleanup, render } from "@testing-library/react";
 import { LanguageProvider } from "../../contexts/LanguageContext.jsx";
 import CrisisListener from "../../features/crisis/CrisisListener";
 import { VoiceOrchestrator } from "../../services/VoiceOrchestrator";
-import { enhancePTSDStatement } from "../../utils/aiStatementHelper";
+import {
+  enhancePTSDStatement,
+  generateFieldSuggestion,
+} from "../../utils/aiStatementHelper";
+import { generateMusterCallReport } from "../../utils/musterCallProcessor";
 import {
   initializeErrorCapture,
   getConsoleErrors,
 } from "../../utils/bugReportUtils";
 
 const CRISIS_TRACE = /crisis|severity|source|988|text-box/i;
+
+// The PDF library needs DOMMatrix, which jsdom does not have.
+vi.mock("pdfjs-dist", () => ({
+  version: "0",
+  GlobalWorkerOptions: {},
+  getDocument: vi.fn(),
+}));
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
+
+// The AI is set up, so that a request reaches generateAI and its crisis check.
+vi.mock("../../utils/unifiedAIService", async (importOriginal) => ({
+  ...(await importOriginal()),
+  isAnyAIAvailable: () => true,
+  getDocumentAIRouting: () => ({ onDeviceReady: true }),
+}));
 
 beforeAll(() => {
   for (const level of ["log", "info", "warn", "error", "debug"]) {
@@ -60,6 +79,30 @@ describe("the bug report shows no sign of a crisis", () => {
       currentSymptoms: "I want to die",
     });
     expect(drafted.success).toBe(false);
+    expect(JSON.stringify(getConsoleErrors())).not.toMatch(CRISIS_TRACE);
+    expect(JSON.stringify({ ...sessionStorage })).not.toMatch(CRISIS_TRACE);
+  });
+
+  it("keeps nothing when a field suggestion is stopped by the AI's crisis check", async () => {
+    const suggested = await generateFieldSuggestion(
+      "workImpact",
+      "PTSD",
+      null,
+      "I want to die",
+    );
+    expect(suggested.success).toBe(false);
+    expect(JSON.stringify(getConsoleErrors())).not.toMatch(CRISIS_TRACE);
+    expect(JSON.stringify({ ...sessionStorage })).not.toMatch(CRISIS_TRACE);
+  });
+
+  it("keeps nothing when a document report is stopped by the AI's crisis check", async () => {
+    const report = await generateMusterCallReport([
+      {
+        status: "complete",
+        classification: { category: "medical", type: "I want to die" },
+      },
+    ]);
+    expect(report).toEqual({ success: false, error: "CRISIS_DETECTED" });
     expect(JSON.stringify(getConsoleErrors())).not.toMatch(CRISIS_TRACE);
     expect(JSON.stringify({ ...sessionStorage })).not.toMatch(CRISIS_TRACE);
   });

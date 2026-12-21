@@ -216,6 +216,10 @@ const recordAIRequest = () => {
   setRateLimitState({ ...state, timestamps });
 };
 
+// A request the crisis check stopped is not logged: the bug report a veteran
+// sends carries the console.
+const isCrisisStop = (error) => error?.message === "CRISIS_DETECTED";
+
 /**
  * If the user input contains crisis language, dispatch the crisis modal
  * event and return the blocking error response. Returns null if the AI
@@ -494,7 +498,7 @@ const callGeminiAPI = async (
       statusText: status.statusText,
     };
   } catch (error) {
-    console.error("Error calling AI service:", error);
+    if (!isCrisisStop(error)) console.error("Error calling AI service:", error);
     return mapAIErrorToResponse(error);
   }
 };
@@ -971,7 +975,7 @@ export const generateFieldSuggestion = async (
     const textStr = typeof text === "string" ? text : JSON.stringify(text);
     return { success: true, content: textStr.trim() };
   } catch (error) {
-    console.error("Field suggestion error:", error);
+    if (!isCrisisStop(error)) console.error("Field suggestion error:", error);
     if (error.message?.includes("API key")) {
       return {
         success: false,
@@ -1168,7 +1172,9 @@ export const searchStateBenefits = async (state, rating) => {
           : null,
     };
   } catch (error) {
-    console.error("State benefits search error:", error);
+    if (!isCrisisStop(error)) {
+      console.error("State benefits search error:", error);
+    }
     return {
       success: false,
       error: "Failed to load state benefits database. Please try again.",
@@ -1294,7 +1300,7 @@ export const searchVSOs = async (zipCode) => {
       };
     }
   } catch (error) {
-    console.error("VSO search error:", error);
+    if (!isCrisisStop(error)) console.error("VSO search error:", error);
     return {
       success: false,
       error: "Network error. Please check your connection and try again.",
@@ -1506,7 +1512,7 @@ export const stressTestStatement = async (
       };
     }
   } catch (error) {
-    console.error("Stress test error:", error);
+    if (!isCrisisStop(error)) console.error("Stress test error:", error);
     return {
       success: false,
       error: "Network error. Please check your connection and try again.",
@@ -1775,7 +1781,7 @@ function parseDecisionDecoderResponse(textStr, fallbackInfo, truncation) {
  * Map a decodeDecision() error into the user-facing error response shape.
  */
 function mapDecodeDecisionError(error) {
-  console.error("Decision decoder error:", error);
+  if (!isCrisisStop(error)) console.error("Decision decoder error:", error);
 
   // ADR-009: the provider boundary refused to send this document off-device
   // - surface a distinguishable field so the UI runs the local parser
