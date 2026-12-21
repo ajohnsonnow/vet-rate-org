@@ -22,9 +22,25 @@ function buildPdfLayout(doc) {
   return { pageWidth, pageHeight, margin, contentWidth };
 }
 
+// Text is never drawn below this many mm above the page bottom: the footer
+// (page number line) sits at pageHeight - 10.
+const PDF_FOOTER_CLEARANCE = 8;
+
+// jsPDF's built-in fonts print emoji as garbage, so they become plain words.
+export function pdfPlain(text) {
+  return String(text ?? "")
+    .replace(/\u26A0\uFE0F?/g, "Warning:")
+    .replace(/\u2139\uFE0F?/g, "Note:")
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "");
+}
+
+function splitPlain(doc, text, width) {
+  return doc.splitTextToSize(pdfPlain(text), width);
+}
+
 // Check page break and add new page if needed
 function pdfCheckPageBreak(doc, layout, pos, requiredSpace = 30) {
-  if (pos.y > layout.pageHeight - requiredSpace) {
+  if (pos.y > layout.pageHeight - requiredSpace - PDF_FOOTER_CLEARANCE) {
     doc.addPage();
     pos.y = 25;
     return true;
@@ -57,7 +73,7 @@ function _pdfAddWrappedText(
 ) {
   doc.setFontSize(fontSize);
   doc.setFont("helvetica", fontStyle);
-  const lines = doc.splitTextToSize(text, layout.contentWidth - indent);
+  const lines = splitPlain(doc, text, layout.contentWidth - indent);
   const lineHeight = fontSize * 0.5;
 
   lines.forEach((line) => {
@@ -68,7 +84,7 @@ function _pdfAddWrappedText(
   return lines.length;
 }
 
-function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode) {
+function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCodes) {
   doc.setFillColor(45, 80, 22); // VA Green
   doc.rect(0, 0, layout.pageWidth, 45, "F");
   doc.setTextColor(255, 255, 255);
@@ -78,10 +94,18 @@ function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode) {
 
   doc.setFontSize(14);
   doc.setFont("helvetica", "normal");
-  doc.text(conditionName || "Disability Condition", layout.margin, 30);
+  doc.text(
+    pdfPlain(conditionName) || "Disability Condition",
+    layout.margin,
+    30,
+  );
 
   doc.setFontSize(10);
-  const dcText = diagnosticCode ? `Diagnostic Code: ${diagnosticCode}` : "";
+  const label =
+    diagnosticCodes.length > 1 ? "Diagnostic Codes" : "Diagnostic Code";
+  const dcText = diagnosticCodes.length
+    ? `${label}: ${diagnosticCodes.join(", ")}`
+    : "";
   const dateText = `Report Generated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`;
   doc.text(`${dcText}${dcText ? "  |  " : ""}${dateText}`, layout.margin, 40);
 
@@ -122,21 +146,79 @@ function pdfAddPredictedRatingBox(
       layout.margin + layout.contentWidth - 35,
       pos.y + 20,
     );
+  } else {
+    doc.setFontSize(12);
+    doc.text(
+      "No single level - see below",
+      layout.margin + layout.contentWidth - 70,
+      pos.y + 20,
+    );
   }
-
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  const rationaleLines = doc.splitTextToSize(
-    ratingRationale || "",
-    layout.contentWidth - 60,
-  );
-  rationaleLines.slice(0, 2).forEach((line, i) => {
-    doc.text(line, layout.margin, pos.y + 15 + i * 5);
-  });
 
   doc.setTextColor(0, 0, 0);
   pos.y += 45;
+  _pdfAddWrappedText(doc, layout, pos, ratingRationale || "", 10, "normal");
+  pos.y += 8;
+}
+
+// Starts a new page when a block of wrapped lines would not fit on this one.
+function pdfKeepTogether(doc, layout, pos, texts, fontSize = 10) {
+  doc.setFontSize(fontSize);
+  const lineCount = texts.reduce(
+    (sum, text) => sum + splitPlain(doc, text, layout.contentWidth - 5).length,
+    0,
+  );
+  const height = lineCount * fontSize * 0.5 + 3;
+  if (height < layout.pageHeight - 60)
+    pdfCheckPageBreak(doc, layout, pos, height + 5);
+}
+
+function pdfAddCodeLevelsSection(doc, layout, pos, codeLevels) {
+  if (!codeLevels || codeLevels.length === 0) return;
+
+  pdfAddSectionHeader(
+    doc,
+    layout,
+    pos,
+    "LEVELS BY DIAGNOSTIC CODE",
+    [30, 64, 175],
+  );
+  codeLevels.forEach(({ diagnosticCode, name, percent, text }) => {
+    pdfKeepTogether(doc, layout, pos, [
+      `${percent}%  DC ${diagnosticCode} - ${name}`,
+      text,
+    ]);
+    _pdfAddWrappedText(
+      doc,
+      layout,
+      pos,
+      `${percent}%  DC ${diagnosticCode} - ${name}`,
+      10,
+      "bold",
+    );
+    _pdfAddWrappedText(doc, layout, pos, text, 10, "normal", 5);
+    pos.y += 3;
+  });
+}
+
+function pdfAddLevelsSection(doc, layout, pos, levels) {
+  if (!levels || levels.length === 0) return;
+
+  levels.forEach((group) => {
+    pdfAddSectionHeader(
+      doc,
+      layout,
+      pos,
+      `WHAT 38 CFR PART 4 LISTS FOR DC ${group.diagnosticCode}`,
+      [30, 64, 175],
+    );
+    group.ratings.forEach(({ percent, text }) => {
+      pdfKeepTogether(doc, layout, pos, [`${percent}%`, text]);
+      _pdfAddWrappedText(doc, layout, pos, `${percent}%`, 10, "bold");
+      _pdfAddWrappedText(doc, layout, pos, text, 10, "normal", 5);
+      pos.y += 3;
+    });
+  });
 }
 
 function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
@@ -151,7 +233,7 @@ function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(0, 0, 0);
-  const qLines = doc.splitTextToSize(q.question || "", layout.contentWidth - 5);
+  const qLines = splitPlain(doc, q.question || "", layout.contentWidth - 5);
   qLines.forEach((line) => {
     pdfCheckPageBreak(doc, layout, pos, 8);
     doc.text(line, layout.margin + 5, pos.y);
@@ -164,7 +246,8 @@ function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
   const answerText = option?.label || answer || "No response";
 
   doc.setFillColor(226, 232, 240);
-  const answerLines = doc.splitTextToSize(
+  const answerLines = splitPlain(
+    doc,
     `Your Answer: ${answerText}`,
     layout.contentWidth - 15,
   );
@@ -218,10 +301,7 @@ function pdfAddWarningsSection(doc, layout, pos, warnings) {
     doc.setTextColor(127, 29, 29);
 
     // Use simple bullet instead of emoji which doesn't render in PDF
-    const wLines = doc.splitTextToSize(
-      `>> ${warning}`,
-      layout.contentWidth - 15,
-    );
+    const wLines = splitPlain(doc, `>> ${warning}`, layout.contentWidth - 15);
     wLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -246,7 +326,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
     // Sub-header within gaps - also needs word wrapping
     doc.setFont("helvetica", "bold");
     const cleanGap = gap.replaceAll("**", "");
-    const headerLines = doc.splitTextToSize(cleanGap, layout.contentWidth - 5);
+    const headerLines = splitPlain(doc, cleanGap, layout.contentWidth - 5);
     headerLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin, pos.y);
@@ -256,7 +336,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
   } else if (gap.startsWith("•")) {
     // Already has bullet point - use as-is but indent
     doc.setFont("helvetica", "normal");
-    const gLines = doc.splitTextToSize(gap, layout.contentWidth - 15);
+    const gLines = splitPlain(doc, gap, layout.contentWidth - 15);
     gLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -266,7 +346,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
   } else {
     // Regular text - add bullet prefix
     doc.setFont("helvetica", "normal");
-    const gLines = doc.splitTextToSize(`• ${gap}`, layout.contentWidth - 15);
+    const gLines = splitPlain(doc, `• ${gap}`, layout.contentWidth - 15);
     gLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -309,7 +389,7 @@ function pdfAddChecklistSection(doc, layout, pos, actionItems) {
     doc.setLineWidth(0.5);
     doc.rect(layout.margin + 2, pos.y - 3, 4, 4);
 
-    const iLines = doc.splitTextToSize(item, layout.contentWidth - 15);
+    const iLines = splitPlain(doc, item, layout.contentWidth - 15);
     iLines.forEach((line, _i) => {
       pdfCheckPageBreak(doc, layout, pos, 6);
       doc.text(line, layout.margin + 10, pos.y);
@@ -344,7 +424,7 @@ function pdfAddDisclaimerFooter(doc, layout, pos) {
   doc.setFontSize(7);
   const disclaimer =
     "This C&P Exam Simulation Report is an educational and preparation tool only. It does NOT constitute legal advice, medical advice, or a guarantee of any specific VA disability rating. The information provided is based on 38 CFR Part 4 criteria as of January 2026. Individual results will vary based on medical evidence, examiner findings, and VA adjudication. Always consult with an accredited Veterans Service Organization (VSO), VA-accredited claims agent, or VA-accredited attorney for personalized guidance on your specific claim.";
-  const dLines = doc.splitTextToSize(disclaimer, layout.contentWidth);
+  const dLines = splitPlain(doc, disclaimer, layout.contentWidth);
   dLines.forEach((line, i) => {
     doc.text(line, layout.margin, pos.y + 10 + i * 4);
   });
@@ -374,6 +454,22 @@ function pdfSaveFile(doc, conditionName) {
   const safeName = (conditionName || "Condition").replace(/[^a-zA-Z0-9]/g, "_");
   const fileName = `CP_Exam_Report_${safeName}_${new Date().toISOString().slice(0, 10)}.pdf`;
   doc.save(fileName);
+}
+
+/**
+ * Why the result cannot go to the Tactical Calculator, or null when it can. A
+ * result is sent only when exactly one diagnostic code produced a level, so the
+ * calculator never gets a level under a code that did not give it.
+ */
+export function handOffBlockedReason(result) {
+  const { predictedRating, codeLevels } = result;
+  if (predictedRating === null && codeLevels?.length > 1)
+    return "Not sent to the Tactical Calculator: your answers reach levels under more than one diagnostic code, and this simulator does not choose between them.";
+  if (predictedRating === null)
+    return "Not sent to the Tactical Calculator: your answers do not settle one level.";
+  if (codeLevels && codeLevels.length !== 1)
+    return "Not sent to the Tactical Calculator: none of your answers reached a level under any diagnostic code.";
+  return null;
 }
 
 // Color scheme based on rating level
@@ -438,6 +534,65 @@ const PredictedRatingCard = ({
     </div>
   </div>
 );
+
+const CodeLevelsSection = ({ codeLevels }) => {
+  if (!codeLevels || codeLevels.length === 0) return null;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md border-2 border-amber-200 p-6">
+      <h3 className="text-xl font-bold text-gray-900 mb-4">
+        Levels by diagnostic code
+      </h3>
+      <ul className="space-y-3">
+        {codeLevels.map(({ diagnosticCode, name, percent, text }) => (
+          <li key={diagnosticCode} className="flex items-start gap-3">
+            <span
+              className={`shrink-0 font-bold px-3 py-1 rounded-lg ${getRatingColor(percent)}`}
+            >
+              {`${percent}%`}
+            </span>
+            <span className="text-gray-700 min-w-0 break-words">
+              <strong>{`DC ${diagnosticCode} - ${name}`}</strong>
+              <br />
+              {text}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const RegulationLevelsSection = ({ levels }) => {
+  if (!levels || levels.length === 0) return null;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md border-2 border-blue-200 p-6 space-y-6">
+      {levels.map((group) => (
+        <div key={group.diagnosticCode}>
+          <h3 className="text-xl font-bold text-gray-900">
+            {`What 38 CFR Part 4 lists for DC ${group.diagnosticCode}`}
+          </h3>
+          <p className="text-gray-600 mb-4">{group.name}</p>
+          <ul className="space-y-3">
+            {group.ratings.map(({ percent, text }) => (
+              <li key={percent} className="flex items-start gap-3">
+                <span
+                  className={`shrink-0 font-bold px-3 py-1 rounded-lg ${getRatingColor(percent)}`}
+                >
+                  {`${percent}%`}
+                </span>
+                <span className="text-gray-700 min-w-0 break-words">
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const WarningsSection = ({ warnings }) => {
   if (!warnings || warnings.length === 0) return null;
@@ -557,6 +712,7 @@ const EducationalNote = () => (
 const ActionButtons = ({
   feedbackContentRef,
   onSendToCalculator,
+  blockedReason,
   onRestart,
   downloadPDF,
   onClose,
@@ -567,7 +723,12 @@ const ActionButtons = ({
       filename="cap-simulator-results"
       variant="button"
     />
-    {onSendToCalculator && (
+    {blockedReason && (
+      <p className="w-full text-center text-sm text-gray-600">
+        {blockedReason}
+      </p>
+    )}
+    {onSendToCalculator && !blockedReason && (
       <button
         onClick={onSendToCalculator}
         className="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-lg hover:from-purple-700 hover:to-indigo-700 transition shadow-md flex items-center gap-2"
@@ -634,8 +795,16 @@ const SimulatorFeedback = ({
 
   if (!result) return null;
 
-  const { predictedRating, ratingRationale, gaps, actionItems, warnings } =
-    result;
+  const {
+    predictedRating,
+    ratingRationale,
+    gaps,
+    actionItems,
+    warnings,
+    levels,
+    codeLevels,
+  } = result;
+  const blockedReason = handOffBlockedReason(result);
 
   // Generate PDF download
   const downloadPDF = () => {
@@ -643,7 +812,11 @@ const SimulatorFeedback = ({
     const layout = buildPdfLayout(doc);
     const pos = { y: 20 };
 
-    pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCode);
+    const codes = codeLevels?.length
+      ? codeLevels.map((line) => line.diagnosticCode)
+      : [diagnosticCode].filter(Boolean);
+    const title = codeLevels?.length === 1 ? codeLevels[0].name : conditionName;
+    pdfAddTitleHeader(doc, layout, pos, title, codes);
     pdfAddPredictedRatingBox(
       doc,
       layout,
@@ -651,13 +824,15 @@ const SimulatorFeedback = ({
       predictedRating,
       ratingRationale,
     );
+    pdfAddCodeLevelsSection(doc, layout, pos, codeLevels);
+    pdfAddLevelsSection(doc, layout, pos, levels);
     pdfAddResponsesSection(doc, layout, pos, questions, answers);
     pdfAddWarningsSection(doc, layout, pos, warnings);
     pdfAddGapAnalysisSection(doc, layout, pos, gaps);
     pdfAddChecklistSection(doc, layout, pos, actionItems);
     pdfAddDisclaimerFooter(doc, layout, pos);
     pdfAddPageNumbers(doc, layout);
-    pdfSaveFile(doc, conditionName);
+    pdfSaveFile(doc, title);
   };
 
   const ratingColor = getRatingColor(predictedRating);
@@ -670,15 +845,16 @@ const SimulatorFeedback = ({
         ratingRationale={ratingRationale}
         ratingColor={ratingColor}
       />
+      <CodeLevelsSection codeLevels={codeLevels} />
+      <RegulationLevelsSection levels={levels} />
       <WarningsSection warnings={warnings} />
       <GapAnalysisSection gaps={gaps} />
       <ActionItemsSection actionItems={actionItems} />
       <EducationalNote />
       <ActionButtons
         feedbackContentRef={feedbackContentRef}
-        onSendToCalculator={
-          predictedRating === null ? null : onSendToCalculator
-        }
+        onSendToCalculator={onSendToCalculator}
+        blockedReason={blockedReason}
         onRestart={onRestart}
         downloadPDF={downloadPDF}
         onClose={onClose}

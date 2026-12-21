@@ -439,6 +439,212 @@ describe("veteranKnowledgeBase: one record per decision across letters and the c
   });
 });
 
+const mergeAs = (names, first, second, options = [{}, {}]) => {
+  const vkb = initializeVKB();
+  mergeRatingDecisionIntoVKB(vkb, first, { fileName: names[0], ...options[0] });
+  mergeRatingDecisionIntoVKB(vkb, second, {
+    fileName: names[1],
+    ...options[1],
+  });
+  return vkb.vaClaimsHistory.claims.filter((c) => c.status === "denied");
+};
+const merge = (first, second) => mergeAs(["one.pdf", "two.pdf"], first, second);
+
+const LETTER_TEXT =
+  "Department of Veterans Affairs. We made a decision on your claim. " +
+  "Service connection for tinnitus is denied. You can appeal this decision.";
+
+describe("veteranKnowledgeBase: the same denial from two file names", () => {
+  it("records a denial once when the dates are within 14 days, and never fills a claim number from the match", () => {
+    const denials = merge(
+      { decisionDate: "2022-02-04", deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "333",
+        decisionDate: "2022-02-08",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].source).toBe("one.pdf");
+    expect(denials[0].claimNumber).toBeNull();
+    expect(denials[0].decisionDate).toBe("2022-02-04");
+  });
+
+  it("does not overwrite a field the first copy already has", () => {
+    const [denial] = merge(
+      {
+        claimNumber: "111",
+        decisionDate: "2022-02-04",
+        deniedConditions: ["Tinnitus"],
+      },
+      {
+        claimNumber: "222",
+        decisionDate: "2022-02-06",
+        deniedConditions: ["Tinnitus"],
+      },
+    );
+    expect(denial.claimNumber).toBe("111");
+    expect(denial.decisionDate).toBe("2022-02-04");
+  });
+
+  it("skips the second copy of a document whose text is the same under another file name", () => {
+    const letter = { deniedConditions: ["Tinnitus", "Sinusitis"] };
+    const denials = mergeAs(["one.pdf", "copy of one.pdf"], letter, letter, [
+      { documentText: LETTER_TEXT },
+      { documentText: `${LETTER_TEXT.toUpperCase()}\n\n  ` },
+    ]);
+    expect(denials).toHaveLength(2);
+    expect(denials.every((d) => d.source === "one.pdf")).toBe(true);
+  });
+
+  it("keeps both when the document text differs", () => {
+    const letter = { deniedConditions: ["Tinnitus"] };
+    const denials = mergeAs(["one.pdf", "two.pdf"], letter, letter, [
+      { documentText: LETTER_TEXT },
+      { documentText: `${LETTER_TEXT} A later letter says the same.` },
+    ]);
+    expect(denials).toHaveLength(2);
+  });
+});
+
+describe("veteranKnowledgeBase: a text fingerprint decides whether two scans are one letter", () => {
+  const letterText = (date) =>
+    `Department of Veterans Affairs. ${date}. We made a decision on your claim. ` +
+    "Service connection for tinnitus is denied. You can appeal this decision.";
+
+  it("keeps two different letters that share a reused scanner file name", () => {
+    const denials = mergeAs(
+      ["Scanned Document.pdf", "Scanned Document.pdf"],
+      { decisionDate: "2015-03-02", deniedConditions: ["Tinnitus"] },
+      { decisionDate: "2021-06-10", deniedConditions: ["Tinnitus"] },
+      [
+        { documentText: letterText("March 2, 2015") },
+        { documentText: letterText("June 10, 2021") },
+      ],
+    );
+    expect(denials).toHaveLength(2);
+  });
+
+  it("still treats one real file name as one file when neither side has a fingerprint", () => {
+    const letter = { deniedConditions: ["Tinnitus"] };
+    expect(mergeAs(["a.pdf", "a.pdf"], letter, letter)).toHaveLength(1);
+  });
+
+  it("keeps two letters whose texts differ only in the date they print", () => {
+    const letter = { deniedConditions: ["Tinnitus"] };
+    const denials = mergeAs(["a.pdf", "b.pdf"], letter, letter, [
+      { documentText: letterText("March 2, 2015") },
+      { documentText: letterText("June 10, 2021") },
+    ]);
+    expect(denials).toHaveLength(2);
+  });
+
+  it("fills a date on the second pass of the same document, never a claim number", () => {
+    const text = letterText("March 2, 2015");
+    const denials = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      {
+        claimNumber: "999",
+        decisionDate: "2015-03-02",
+        deniedConditions: ["Tinnitus"],
+      },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denials).toHaveLength(1);
+    expect(denials[0].decisionDate).toBe("2015-03-02");
+    expect(denials[0].claimNumber).toBeNull();
+  });
+
+  it("does not change a date the first pass already read", () => {
+    const text = letterText("March 2, 2015");
+    const [denial] = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { decisionDate: "2015-03-02", deniedConditions: ["Tinnitus"] },
+      { decisionDate: "2016-01-01", deniedConditions: ["Tinnitus"] },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denial.decisionDate).toBe("2015-03-02");
+  });
+
+  it("keeps a denial the second pass adds to a document already on file", () => {
+    const text = letterText("March 2, 2015");
+    const denials = mergeAs(
+      ["letter.pdf", "letter.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: ["Tinnitus", "Sinusitis"] },
+      [{ documentText: text }, { documentText: text }],
+    );
+    expect(denials.map((d) => d.conditions[0])).toEqual([
+      "Tinnitus",
+      "Sinusitis",
+    ]);
+  });
+
+  it("stores the fingerprint under its own name, not the document id", () => {
+    const [denial] = mergeAs(
+      ["a.pdf", "b.pdf"],
+      { deniedConditions: ["Tinnitus"] },
+      { deniedConditions: [] },
+      [{ documentText: letterText("March 2, 2015") }, {}],
+    );
+    expect(denial.textFingerprint).toMatch(/^\d+-[0-9a-z]+$/);
+    expect(denial).not.toHaveProperty("documentId");
+  });
+});
+
+describe("veteranKnowledgeBase: denials that cannot be shown to be one decision are all kept", () => {
+  it("keeps a re-denial that has no date even when both letters carry the same VA file number", () => {
+    expect(
+      merge(
+        {
+          claimNumber: "123-45-6789",
+          decisionDate: "2015-03-02",
+          deniedConditions: ["Tinnitus"],
+        },
+        { claimNumber: "123-45-6789", deniedConditions: ["Tinnitus"] },
+      ),
+    ).toHaveLength(2);
+  });
+
+  it("keeps two undated denials of one condition when nothing shows they are the same letter", () => {
+    expect(
+      merge(
+        { deniedConditions: ["Tinnitus"] },
+        { deniedConditions: ["Tinnitus"] },
+      ),
+    ).toHaveLength(2);
+  });
+
+  it("keeps two letters that both fall back to the generic name, and fills nothing across them", () => {
+    const denials = mergeAs(
+      [undefined, undefined],
+      {
+        claimNumber: "111",
+        decisionDate: "2015-03-02",
+        deniedConditions: ["Tinnitus"],
+      },
+      { claimNumber: "222", deniedConditions: ["Tinnitus"] },
+    );
+    expect(denials).toHaveLength(2);
+    expect(denials[0]).toMatchObject({
+      claimNumber: "111",
+      decisionDate: "2015-03-02",
+    });
+    expect(denials[1].claimNumber).toBe("222");
+    expect(denials[1].decisionDate).toBeNull();
+  });
+
+  it("keeps an undated denial of a different condition", () => {
+    expect(
+      merge(
+        { deniedConditions: ["Tinnitus"] },
+        { deniedConditions: ["Sinusitis"] },
+      ),
+    ).toHaveLength(2);
+  });
+});
+
 describe("veteranKnowledgeBase: a later-processed decision never overwrites a newer rating", () => {
   it("ignores an older decision that arrives after the current one is already on file", () => {
     const vkb = initializeVKB();

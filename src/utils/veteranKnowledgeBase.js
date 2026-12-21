@@ -2502,51 +2502,128 @@ function _pushTimelineEvent(vkb, entry) {
 }
 
 const SAME_DECISION_DAYS = 14;
+const GENERIC_RATING_SOURCE = "Rating Decision";
 
 // The same denial reaches the VKB from its letter (dated when mailed) and
 // from the code sheet (dated when decided), a few days apart. A denial of the
-// same condition years later is a separate decision and is kept.
-function _isKnownDenial(vkb, name, decisionDate, source) {
-  const key = normalizeConditionName(name);
+// same condition years later is a separate decision and is kept, and so is any
+// denial that cannot be placed in time: a lost decision cannot be recovered,
+// a duplicate can. A file name stands for "the same file" only when it is a
+// real one and neither record has a text fingerprint: with a fingerprint, the
+// text says whether it is the same letter, and a name such as "Scanned
+// Document.pdf" is reused by unrelated scans.
+function _matchKnownDenial(known, decisionDate, source, textFingerprint) {
   const day = Date.parse(calendarDay(decisionDate) ?? "");
-  return vkb.vaClaimsHistory.claims.some((cl) => {
-    if (cl.status !== "denied") return false;
-    if (!(cl.conditions || []).some((n) => normalizeConditionName(n) === key)) {
-      return false;
-    }
-    if (cl.source === source) return true;
-    const other = Date.parse(calendarDay(cl.decisionDate) ?? "");
-    if (!Number.isFinite(day) || !Number.isFinite(other)) return false;
-    return Math.abs(day - other) <= SAME_DECISION_DAYS * 86400000;
-  });
+  const other = Date.parse(calendarDay(known.decisionDate) ?? "");
+  if (
+    Number.isFinite(day) &&
+    Number.isFinite(other) &&
+    Math.abs(day - other) <= SAME_DECISION_DAYS * 86400000
+  ) {
+    return "dated";
+  }
+  const nameCounts =
+    source !== GENERIC_RATING_SOURCE &&
+    !textFingerprint &&
+    !known.textFingerprint;
+  return nameCounts && known.source === source ? "source" : null;
 }
 
-function _recordDenials(vkb, decisionData, source) {
+function _findKnownDenial(vkb, name, decisionDate, source, textFingerprint) {
+  const key = normalizeConditionName(name);
+  for (const cl of vkb.vaClaimsHistory.claims) {
+    if (cl.status !== "denied") continue;
+    if (!(cl.conditions || []).some((n) => normalizeConditionName(n) === key)) {
+      continue;
+    }
+    const match = _matchKnownDenial(cl, decisionDate, source, textFingerprint);
+    if (match) return { known: cl, match };
+  }
+  return null;
+}
+
+// cyrb53: a small non-cryptographic 53-bit hash. It names a document by its
+// words so a copy of it under another file name is recognised; it is not
+// used for anything secret. Only the printed text goes in: every date the
+// letter carries is already in it, while the extracted dates can be corrected
+// on the Verify & Save screen, and a correction must not make the same
+// document look like a new one.
+function _textFingerprint(text) {
+  const words = String(text ?? "")
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+  if (words.length < 40) return null;
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < words.length; i++) {
+    const ch = words.codePointAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hash = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  return `${words.length}-${hash}`;
+}
+
+function _deniedEntries(decisionData) {
   const decisions = Array.isArray(decisionData.decisions)
     ? decisionData.decisions
     : [];
-  const denied = decisionData.deniedConditions?.length
+  return decisionData.deniedConditions?.length
     ? decisionData.deniedConditions
     : decisions
         .filter((d) => d.outcome === "denied" && !d.issue)
         .map((d) => d.condition);
+}
+
+// The same document again (Verify & Save, or a copy under another file name)
+// adds no record. A date the first pass could not read may be filled in from
+// the second; a claim number never is, because it is not a safe identity.
+function _knownFromSameDocument(vkb, name, textFingerprint) {
+  if (!textFingerprint) return undefined;
+  const key = normalizeConditionName(name);
+  return vkb.vaClaimsHistory.claims.find(
+    (cl) =>
+      cl.status === "denied" &&
+      cl.textFingerprint === textFingerprint &&
+      (cl.conditions || []).some((n) => normalizeConditionName(n) === key),
+  );
+}
+
+function _recordDenials(vkb, decisionData, source, documentText) {
+  const claimNumber = decisionData.claimNumber || null;
+  const textFingerprint = _textFingerprint(documentText);
   // A code sheet lists each denial with its own original denial date.
-  for (const entry of denied) {
+  for (const entry of _deniedEntries(decisionData)) {
     const name = typeof entry === "string" ? entry : entry?.name;
     if (!name) continue;
     const decisionDate =
       (typeof entry === "string" ? null : entry.decisionDate) ||
       decisionData.decisionDate ||
       null;
-    if (_isKnownDenial(vkb, name, decisionDate, source)) continue;
+    const sameDocument = _knownFromSameDocument(vkb, name, textFingerprint);
+    if (sameDocument) {
+      sameDocument.decisionDate ||= decisionDate;
+      continue;
+    }
+    if (_findKnownDenial(vkb, name, decisionDate, source, textFingerprint)) {
+      continue;
+    }
     vkb.vaClaimsHistory.claims.push({
-      claimNumber: decisionData.claimNumber || null,
+      claimNumber,
       filedDate: null,
       status: "denied",
       decision: "denied",
       decisionDate,
       conditions: [name],
       source,
+      ...(textFingerprint && { textFingerprint }),
     });
   }
 }
@@ -2574,7 +2651,7 @@ function _recordStatedCombinedRating(vkb, decisionData, source) {
 
 export const mergeRatingDecisionIntoVKB = (vkb, decisionData, options = {}) => {
   if (!decisionData || typeof decisionData !== "object") return vkb;
-  const source = options.fileName || "Rating Decision";
+  const source = options.fileName || GENERIC_RATING_SOURCE;
   _ensureRatingDecisionShape(vkb);
 
   for (const c of _normalizeRatedConditions(decisionData)) {
@@ -2582,7 +2659,7 @@ export const mergeRatingDecisionIntoVKB = (vkb, decisionData, options = {}) => {
     _recordRating(vkb, c, decisionData.combinedRating, source);
     _pushRatingTimelineEvent(vkb, c, source);
   }
-  _recordDenials(vkb, decisionData, source);
+  _recordDenials(vkb, decisionData, source, options.documentText);
 
   _recordStatedCombinedRating(vkb, decisionData, source);
   for (const event of decisionData.recordEvents || []) {

@@ -4,7 +4,13 @@
  * which would drop focus to the page) and do nothing when pressed.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import { createFakeCloud } from "../helpers/fakeCloud";
 import { createFakeIndexedDB } from "../helpers/fakeIndexedDB";
@@ -111,6 +117,24 @@ describe("MultiCloudManager backup list while busy", () => {
     ).toBeNull();
   });
 
+  it("drops the hover colour while busy and has it back when idle", async () => {
+    await openBackupsTabWithOneBackup();
+    const names = ["Delete", "Restore", /refresh/i];
+    const buttons = () =>
+      names.map((name) => screen.getByRole("button", { name }));
+    buttons().forEach((button) => expect(button.className).toContain("hover:"));
+
+    holdNextListRequest();
+    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    await waitFor(() =>
+      expect(buttons()[0]).toHaveAttribute("aria-disabled", "true"),
+    );
+    buttons().forEach((button) => {
+      expect(button.className).not.toContain("hover:");
+      expect(button).toHaveAttribute("aria-disabled", "true");
+    });
+  });
+
   it("deletes normally when idle", async () => {
     await openBackupsTabWithOneBackup();
     const del = screen.getByRole("button", { name: "Delete" });
@@ -118,5 +142,141 @@ describe("MultiCloudManager backup list while busy", () => {
     fireEvent.click(del);
     expect(confirmSpy).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(cloud.files.size).toBe(0));
+  });
+});
+
+describe("MultiCloudManager backup list when a load is superseded", () => {
+  it("keeps the list from the newer load when the first load times out later", async () => {
+    const { default: Screen } =
+      await import("../../components/MultiCloudManager.jsx");
+    const { list } = cloud.gapi.client.drive.files;
+    let calls = 0;
+    cloud.gapi.client.drive.files.list = (...args) => {
+      calls += 1;
+      return calls === 1 ? new Promise(() => {}) : list(...args);
+    };
+    render(
+      <ThemeProvider>
+        <Screen onClose={() => {}} />
+      </ThemeProvider>,
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      fireEvent.click(screen.getAllByRole("button", { name: /^connect/i })[0]);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(calls).toBeGreaterThanOrEqual(2);
+      fireEvent.click(screen.getByRole("button", { name: /backups/i }));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(screen.getByText("backup-a.json")).toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(31_000);
+
+      expect(screen.getByText("backup-a.json")).toBeInTheDocument();
+      expect(screen.queryByText(/failed to load backups/i)).toBeNull();
+      expect(
+        screen.getByRole("button", { name: /refresh/i }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("MultiCloudManager Disconnect while a request is running", () => {
+  const openProviders = () =>
+    fireEvent.click(screen.getByRole("button", { name: /connect accounts/i }));
+
+  it("is disabled while a delete is in flight and back when it is done", async () => {
+    await openBackupsTabWithOneBackup();
+    const realDelete = cloud.gapi.client.drive.files.delete;
+    let finishDelete;
+    cloud.gapi.client.drive.files.delete = (...args) =>
+      new Promise((resolve) => {
+        finishDelete = () => resolve(realDelete(...args));
+      });
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(finishDelete).toBeTypeOf("function"));
+
+    openProviders();
+    const disconnect = screen.getAllByRole("button", {
+      name: /disconnect/i,
+    })[0];
+    expect(disconnect).toBeDisabled();
+    fireEvent.click(disconnect);
+    expect(screen.queryByText("Disconnected")).toBeNull();
+
+    await act(async () => finishDelete());
+    await waitFor(() => expect(disconnect).toBeEnabled());
+  });
+
+  it("ignores a list that answers after Disconnect", async () => {
+    await openBackupsTabWithOneBackup();
+    const { list } = cloud.gapi.client.drive.files;
+    let answerLate;
+    cloud.gapi.client.drive.files.list = (...args) => {
+      if (answerLate) return list(...args);
+      const answer = list(...args);
+      return new Promise((resolve) => {
+        answerLate = () => resolve(answer);
+      });
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+      await vi.advanceTimersByTimeAsync(100);
+      expect(answerLate).toBeTypeOf("function");
+      openProviders();
+      const disconnect = screen.getAllByRole("button", {
+        name: /disconnect/i,
+      })[0];
+      expect(disconnect).toBeDisabled();
+
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(disconnect).toBeEnabled();
+      fireEvent.click(disconnect);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(
+        screen.getAllByRole("button", { name: /^connect$/i })[0],
+      ).toBeInTheDocument();
+
+      answerLate();
+      await vi.advanceTimersByTimeAsync(100);
+      fireEvent.click(screen.getByRole("button", { name: /backups/i }));
+
+      expect(screen.queryByText(/found \d+ backup/i)).toBeNull();
+      expect(screen.queryByText("backup-a.json")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("MultiCloudManager backup list after a delete, and its buttons' look", () => {
+  it("stops waiting for the list after a delete and says so, never a spinner forever", async () => {
+    await openBackupsTabWithOneBackup();
+    holdNextListRequest();
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout"],
+      shouldAdvanceTime: true,
+    });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+      await waitFor(() => expect(cloud.files.size).toBe(0));
+      const refresh = screen.getByRole("button", { name: /refresh/i });
+      await waitFor(() =>
+        expect(refresh).toHaveAttribute("aria-disabled", "true"),
+      );
+
+      await vi.advanceTimersByTimeAsync(31_000);
+
+      await waitFor(() =>
+        expect(refresh).not.toHaveAttribute("aria-disabled", "true"),
+      );
+      expect(
+        screen.getByText(/did not answer.*(list|refresh)/i),
+      ).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
