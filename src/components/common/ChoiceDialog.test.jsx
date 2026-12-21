@@ -143,3 +143,36 @@ describe("ChoiceDialog with a place to return focus to", () => {
     expect(document.body).not.toHaveFocus();
   });
 });
+
+describe("ChoiceDialog with more in it", () => {
+  it("takes Tab and Shift+Tab round anything else in the dialog, such as the 988 notice", () => {
+    open();
+    const dialog = screen.getByRole("alertdialog");
+    const notice = document.createElement("section");
+    const call = Object.assign(document.createElement("a"), {
+      href: "tel:988",
+      textContent: "Dial 988",
+    });
+    const away = Object.assign(document.createElement("button"), {
+      type: "button",
+      textContent: "Dismiss",
+    });
+    notice.append(call, away);
+    dialog.append(notice);
+    const keep = screen.getByRole("button", { name: "Keep my edited draft" });
+    const replace = screen.getByRole("button", {
+      name: "Rebuild from my answers",
+    });
+    const dial = screen.getByRole("link", { name: "Dial 988" });
+    const dismiss = screen.getByRole("button", { name: "Dismiss" });
+
+    for (const next of [replace, dial, dismiss, keep]) {
+      fireEvent.keyDown(document.activeElement, { key: "Tab" });
+      expect(next).toHaveFocus();
+    }
+    for (const next of [dismiss, dial, replace, keep]) {
+      fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
+      expect(next).toHaveFocus();
+    }
+  });
+});

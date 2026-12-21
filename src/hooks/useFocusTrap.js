@@ -44,7 +44,7 @@ function isRendered(el, node) {
   return true;
 }
 
-function getFocusables(node) {
+export function getFocusables(node) {
   return Array.from(node.querySelectorAll(FOCUSABLE)).filter(
     (el) =>
       !el.hasAttribute("disabled") &&
