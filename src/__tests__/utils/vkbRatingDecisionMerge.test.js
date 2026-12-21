@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   initializeVKB,
   mergeRatingDecisionIntoVKB,
@@ -508,5 +508,39 @@ describe("veteranKnowledgeBase: a rating decision's servicePeriods merge like a 
         datesVerifiedBy: "cfile.pdf",
       },
     ]);
+  });
+});
+
+describe("S3-12: a rating's effective date may be a few months ahead", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const letter = (effectiveDate) => ({
+    type: "rating_decision",
+    conditions: [
+      {
+        name: "cervical strain",
+        rating: 20,
+        outcome: "increased",
+        effectiveDate,
+      },
+    ],
+  });
+
+  it.each([
+    ["03/01/27", "2027-03-01"],
+    ["03/01/48", "1948-03-01"],
+  ])("puts the timeline event for %s on %s", (effectiveDate, expected) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+    const vkb = mergeRatingDecisionIntoVKB(
+      initializeVKB(),
+      letter(effectiveDate),
+      {
+        fileName: "letter.pdf",
+      },
+    );
+    expect(vkb.evidenceTimeline.map((e) => e.date)).toEqual([expected]);
   });
 });
