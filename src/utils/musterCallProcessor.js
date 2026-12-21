@@ -2390,7 +2390,7 @@ const splitMultipleDD214s = (text) => {
  */
 const extractQuickName = (text) => {
   // Clean the text first
-  // eslint-disable-next-line sonarjs/slow-regex -- {0,300} bounds backtracking to O(300n); measured 4ms at 100k unmatched "(" (was 9s unbounded)
+  // eslint-disable-next-line sonarjs/super-linear-regex -- {0,300} bounds backtracking to O(300n); measured 4ms at 100k unmatched "(" (was 9s unbounded)
   const cleanedText = text
     .replace(/\([^)]{0,300}\)/g, " ")
     .replace(/\s+/g, " ");
@@ -3627,7 +3627,7 @@ function _preprocessDD214Text(text) {
   // OCR scans have one right before Block 15's award list) must not be
   // allowed to greedily span across "//"-delimited award tokens to reach a
   // later, unrelated field's closing ")".
-  // eslint-disable-next-line sonarjs/slow-regex -- {0,300} bounds backtracking to O(300n); measured 59ms at 100k unmatched "(" (was 9.1s unbounded)
+  // eslint-disable-next-line sonarjs/super-linear-regex -- {0,300} bounds backtracking to O(300n); measured 59ms at 100k unmatched "(" (was 9.1s unbounded)
   cleanedText = cleanedText.replace(/\([^)/]{0,300}\)/g, " ");
 
   // STEP 2: Remove common instructional phrases (not always in parentheses)
@@ -4453,7 +4453,7 @@ function _extractPlaceOfEntry(ctx) {
   // words ("INTO ACTIVE DUTY") and the actual value on separate lines, and
   // an \s-based class would lazily cross that newline to fuse them into one
   // bogus multi-word "city".
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test (100k-char no-comma input resolves in <5ms): bounded {1,30} lazy quantifier prevents backtracking blowup
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test (100k-char no-comma input resolves in <5ms): bounded {1,30} lazy quantifier prevents backtracking blowup
   const cityStatePattern =
     /\b([A-Z][A-Z0-9 .-]{1,30}?),[ \t]*([A-Z0-9]{2,12})\b/g;
   let match;
@@ -4906,7 +4906,7 @@ function _extractSeparationTypeAndCharacter(ctx) {
       String.raw`24\.\s{0,10}CHARACTER\s{1,10}OF\s{1,10}SERVICE[:\s]{1,20}${includeUpgradesLabel}([A-Z\s()-]{1,200}?)(?:\s{1,10}25\.|$)`,
       "i",
     ),
-    // eslint-disable-next-line sonarjs/slow-regex -- distinctive literal prefix "CHARACTER OF SERVICE" gates the unbounded class, so the match cannot restart at arbitrary offsets; verified on the 10KB Box 23/24 slice
+    // eslint-disable-next-line sonarjs/super-linear-regex -- distinctive literal prefix "CHARACTER OF SERVICE" gates the unbounded class, so the match cannot restart at arbitrary offsets; verified on the 10KB Box 23/24 slice
     new RegExp(
       String.raw`CHARACTER\s+OF\s+SERVICE[:\s]+${includeUpgradesLabel}([A-Z\s()-]+)`,
       "i",
@@ -5553,7 +5553,7 @@ export const parseRatingDecision = async (text, { letterheadText } = {}) => {
 // stray "l", "•", "-" or a numbered prefix at the sentence start.
 const DECISION_SENTENCE_MAX_CHARS = 900;
 const DECISION_OUTCOME_RE =
-  // eslint-disable-next-line sonarjs/slow-regex -- anchored at ^, lazy head capped at 450 chars, and the input is a single sentence already capped at DECISION_SENTENCE_MAX_CHARS
+  // eslint-disable-next-line sonarjs/super-linear-regex -- anchored at ^, lazy head capped at 450 chars, and the input is a single sentence already capped at DECISION_SENTENCE_MAX_CHARS
   /^(.{3,450}?)\s+(?:is|are|was|were|remains?)\s+(granted|denied|continued|increased|decreased|reduced|confirmed and continued|deferred)\b(.*)$/i;
 const DECISION_DATE_RE =
   // eslint-disable-next-line sonarjs/regex-complexity -- both alternation branches use non-overlapping character classes (letters vs digits); runs on a <=900-char sentence
@@ -5748,10 +5748,10 @@ function extractAssignedEvaluations(text) {
 // denied table lists bare condition names with no delimiter between them, so
 // it cannot be split reliably and is skipped.
 const DECISION_TABLE_HEADER_RE =
-  // eslint-disable-next-line sonarjs/slow-regex -- literal alternation, a {0,80} bounded skip to the colon, then literal header words; runs on whitespace-normalized letter text
+  // eslint-disable-next-line sonarjs/super-linear-regex -- literal alternation, a {0,80} bounded skip to the colon, then literal header words; runs on whitespace-normalized letter text
   /(?:service connection (?:has been|is) granted|hasn'?t changed|has not changed|(?:has been|is) increased)[^:]{0,80}:\s*Medical Description\s+Percent\s*\(%\)\s*Assigned(?:\s+Effective Date)?/gi;
 const DECISION_TABLE_ROW_RE =
-  // eslint-disable-next-line sonarjs/slow-regex, sonarjs/regex-complexity -- lazy name capture bounded to 200 non-% chars and anchored by the literal "%"; runs on a <=1500-char table section. The optional trailing date group is one flat alternative, not nesting.
+  // eslint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- lazy name capture bounded to 200 non-% chars and anchored by the literal "%"; runs on a <=1500-char table section. The optional trailing date group is one flat alternative, not nesting.
   /([A-Z][^%]{3,200}?)\s+(\d{1,3})%(?:\s+([A-Z][a-z]{2,8}\.?\s+\d{1,2},\s+\d{4}))?/g;
 
 function extractDecisionTableRows(text) {
@@ -5939,7 +5939,7 @@ function _parseClaimLetterHeader(text, data, letterheadText) {
 
   // Claim-received date ("We received your claim ... on November 1, 2025")
   const receivedMatch = text.match(
-    // eslint-disable-next-line sonarjs/slow-regex, sonarjs/regex-complexity -- verified via adversarial timing test: bounded filler ({0,80}) between anchors prevents backtracking blowup; both date-alternation branches use non-overlapping character classes
+    // eslint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- verified via adversarial timing test: bounded filler ({0,80}) between anchors prevents backtracking blowup; both date-alternation branches use non-overlapping character classes
     /RECEIVED\s+YOUR\s+CLAIM[^.\n]{0,80}?\bON\s+([A-Z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}([-/])\d{1,2}\2\d{2,4})/i,
   );
   if (receivedMatch) {

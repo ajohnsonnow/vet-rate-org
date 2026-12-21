@@ -1165,7 +1165,7 @@ export function parseDD214Text(rawText, branch = "Army", stateCode = null) {
   // without its own closing paren) — without this exclusion, the greedy
   // match spans across the "//"-delimited award tokens to the NEXT ")" in a
   // later, unrelated field and deletes the entire real award list.
-  // eslint-disable-next-line sonarjs/slow-regex -- {0,300} bounds backtracking to O(300n); measured 9.1s -> 55ms at 100k unmatched "(" (the "linear-time" claim this replaced was wrong -- unanchored /g matching retries the full backtrack at every start position when ")" never appears)
+  // eslint-disable-next-line sonarjs/super-linear-regex -- {0,300} bounds backtracking to O(300n); measured 9.1s -> 55ms at 100k unmatched "(" (the "linear-time" claim this replaced was wrong -- unanchored /g matching retries the full backtrack at every start position when ")" never appears)
   cleanedText = cleanedText.replace(/\([^)/]{0,300}\)/g, " ");
 
   // STEP 2: Remove instructional patterns

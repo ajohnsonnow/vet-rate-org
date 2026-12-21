@@ -131,6 +131,16 @@ const calculateMatchScore = (searchTerm, disability, synonymDictionary) => {
     });
   }
 
+  // 4b. Exact-phrase aliases: "colon cancer" finds the digestive cancer code,
+  // but the bare word "colon" must not, so these never match partially.
+  if (Array.isArray(disability.exactAliases)) {
+    disability.exactAliases.forEach((alias) => {
+      if (normalizeSearchTerm(alias) === searchTerm) {
+        score += 85;
+      }
+    });
+  }
+
   // 5. Search terms exact or partial match
   if (disability.searchTerms && Array.isArray(disability.searchTerms)) {
     disability.searchTerms.forEach((term) => {
@@ -213,8 +223,11 @@ export const getSearchSuggestions = (searchTerm, data, limit = 10) => {
       addSuggestion(disability.conditionName);
     }
     // Only add aliases that are meaningfully different from condition name
-    if (disability.aliases) {
-      disability.aliases.forEach((alias) => {
+    if (disability.aliases || disability.exactAliases) {
+      [
+        ...(disability.aliases || []),
+        ...(disability.exactAliases || []),
+      ].forEach((alias) => {
         if (normalizeSearchTerm(alias).includes(normalized)) {
           // Skip aliases that are just lowercase versions of condition name
           const aliasNorm = normalizeSearchTerm(alias);

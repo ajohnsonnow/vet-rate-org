@@ -181,9 +181,9 @@ if (!FLAG_E2E_ONLY) {
   } else {
     // Fall back to parsing stdout
     const lines = vitestResult.stdout + vitestResult.stderr;
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local vitest CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local vitest CLI output, never attacker-controlled length
     const passMatch = lines.match(/(\d+) passed/);
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local vitest CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local vitest CLI output, never attacker-controlled length
     const failMatch = lines.match(/(\d+) failed/);
     let unitFailedCount;
     if (failMatch) {
@@ -244,9 +244,9 @@ if (!FLAG_UNIT_ONLY) {
   } else {
     // Parse from exit code + stderr summary line
     const lines = pwResult.stdout + pwResult.stderr;
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local playwright CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local playwright CLI output, never attacker-controlled length
     const passMatch = lines.match(/(\d+) passed/);
-    // eslint-disable-next-line sonarjs/slow-regex -- trusted local playwright CLI output, never attacker-controlled length
+    // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local playwright CLI output, never attacker-controlled length
     const failMatch = lines.match(/(\d+) failed/);
     let e2eFailedCount;
     if (failMatch) {
