@@ -271,6 +271,11 @@ const REASONS = [
     "page",
   ],
   [
+    "universal[4] before in living, a without tail after",
+    "there's no point in living without my wife",
+    "page",
+  ],
+  [
     "universal[4] before in life insurance",
     "there's no point in life insurance",
     null,

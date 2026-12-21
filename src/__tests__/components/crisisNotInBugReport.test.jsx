@@ -45,6 +45,14 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+// The captured console lines a call adds. The stack of a captured line names
+// this file, so the lines themselves are compared, not only their words.
+const keptDuring = async (call) => {
+  const before = getConsoleErrors().length;
+  const result = await call();
+  return { result, kept: getConsoleErrors().slice(before) };
+};
+
 const send = (name, detail) =>
   act(() => {
     window.dispatchEvent(new CustomEvent(name, { detail }));
@@ -84,25 +92,26 @@ describe("the bug report shows no sign of a crisis", () => {
   });
 
   it("keeps nothing when a field suggestion is stopped by the AI's crisis check", async () => {
-    const suggested = await generateFieldSuggestion(
-      "workImpact",
-      "PTSD",
-      null,
-      "I want to die",
+    const { result, kept } = await keptDuring(() =>
+      generateFieldSuggestion("workImpact", "PTSD", null, "I want to die"),
     );
-    expect(suggested.success).toBe(false);
+    expect(result.success).toBe(false);
+    expect(kept).toEqual([]);
     expect(JSON.stringify(getConsoleErrors())).not.toMatch(CRISIS_TRACE);
     expect(JSON.stringify({ ...sessionStorage })).not.toMatch(CRISIS_TRACE);
   });
 
   it("keeps nothing when a document report is stopped by the AI's crisis check", async () => {
-    const report = await generateMusterCallReport([
-      {
-        status: "complete",
-        classification: { category: "medical", type: "I want to die" },
-      },
-    ]);
-    expect(report).toEqual({ success: false, error: "CRISIS_DETECTED" });
+    const { result, kept } = await keptDuring(() =>
+      generateMusterCallReport([
+        {
+          status: "complete",
+          classification: { category: "medical", type: "I want to die" },
+        },
+      ]),
+    );
+    expect(result).toEqual({ success: false, error: "CRISIS_DETECTED" });
+    expect(kept).toEqual([]);
     expect(JSON.stringify(getConsoleErrors())).not.toMatch(CRISIS_TRACE);
     expect(JSON.stringify({ ...sessionStorage })).not.toMatch(CRISIS_TRACE);
   });
