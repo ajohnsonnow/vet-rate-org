@@ -459,7 +459,20 @@ describe("watchTextBoxes: a long box", () => {
       ([text]) => text.length,
     );
     expect(lengths.length).toBeGreaterThan(3);
-    expect(Math.max(...lengths)).toBeLessThanOrEqual(50_500);
+    // 500 of the overlap's letters and gaps: a little over 500 characters.
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(51_000);
+  });
+
+  it("never reads more than two pieces at once, however long a run of spaces", async () => {
+    const box = addBox("textarea");
+    detectCrisisLanguage.mockClear();
+    type(box, `${" ".repeat(300_000)}${DANGER}.`);
+    await wait(1500);
+    const lengths = detectCrisisLanguage.mock.calls.map(
+      ([text]) => text.length,
+    );
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(100_000);
+    expect(pages).toEqual(["text-box"]);
   });
 
   it("does not open the page again when the veteran adds to it", async () => {
@@ -477,6 +490,19 @@ describe("watchTextBoxes: a long box", () => {
     type(box, `${LONG}${DANGER}.`);
     await act(() => vi.advanceTimersByTime(899));
     await act(() => vi.advanceTimersToNextTimer());
+    box.value = "";
+    fireEvent.focusIn(box);
+    await wait(2000);
+    expect(pages).toHaveLength(1);
+  });
+
+  it("still opens the page when keys take the danger out and the tool empties the box while it is being read", async () => {
+    const box = addBox("textarea");
+    fireEvent.focusIn(box);
+    type(box, `${LONG}${DANGER}.`);
+    await act(() => vi.advanceTimersByTime(899));
+    await act(() => vi.advanceTimersToNextTimer());
+    type(box, LONG);
     box.value = "";
     fireEvent.focusIn(box);
     await wait(2000);
@@ -510,6 +536,35 @@ describe("watchTextBoxes: where one piece of a long box meets the next", () => {
     await wait(1500);
     expect(pages).toHaveLength(2);
   });
+
+  // The detector reads a run of spaces, line breaks or marks as one space.
+  it.each([
+    ["spaces", " ".repeat(400)],
+    ["line breaks", "\n".repeat(400)],
+    ["underscores", ` ${"_".repeat(400)} `],
+  ])(
+    "opens the page for danger across the meeting point, its words apart by runs of %s",
+    async (_name, gap) => {
+      const words = DANGER.split(" ");
+      const spread = words.join(gap);
+      expect(detectCrisisLanguage(spread).level).toBe("page");
+      const second = spread.indexOf(words[1]);
+      const head = `${filler(40_000)}. `.padEnd(
+        50_000 - second - words[1].length,
+        " ",
+      );
+      const text = `${head}${spread}. ${filler(60_000)}`;
+      const firstPiece = text.slice(0, 50_500);
+      const secondPiece = text.slice(50_000, 100_500);
+      expect(firstPiece).not.toContain(words.at(-1));
+      expect(secondPiece).not.toContain(words[1]);
+      expect(detectCrisisLanguage(firstPiece).level).toBeNull();
+      expect(detectCrisisLanguage(secondPiece).level).toBeNull();
+      type(addBox("textarea"), text);
+      await wait(1500);
+      expect(pages).toEqual(["text-box"]);
+    },
+  );
 
   it("never reads a long box as safer than one of its pieces", async () => {
     const real = detectCrisisLanguage.getMockImplementation();

@@ -24,6 +24,22 @@ const VOICE_TEXT = "vetrate:voice-text";
 const SLICE = 50_000;
 const OVERLAP = 500;
 
+// The detector reads a run of spaces, line breaks or marks as one space, so a
+// statement can be far longer as typed than as read. The overlap is counted
+// as the detector reads: each letter or digit, and each run of anything else,
+// counts once. It never reaches further than one more piece.
+const ONE = /[\p{L}\p{N}]|[^\p{L}\p{N}]+/uy;
+function overlapEnd(text, from) {
+  const furthest = Math.min(text.length, from + SLICE);
+  let end = from;
+  for (let n = 0; n < OVERLAP && end < furthest; n++) {
+    ONE.lastIndex = end;
+    ONE.exec(text);
+    end = ONE.lastIndex;
+  }
+  return Math.min(end, furthest);
+}
+
 /**
  * A box the veteran can write sentences in. `data-crisis-check` on a box
  * leaves it out: "own" for a box with <CrisisWatch> beside it, which shows
@@ -94,20 +110,19 @@ function read(text, done, later) {
     return;
   }
   const total = { danger: 0, level: null, severity: null };
-  const readFrom = (start, last) => {
-    const piece = detectCrisisLanguage(
-      text.slice(start, start + SLICE + OVERLAP),
-    );
+  const readFrom = (start, last, lastEnd) => {
+    const end = overlapEnd(text, start + SLICE);
+    const piece = detectCrisisLanguage(text.slice(start, end));
     addUp(total, piece);
     if (last) {
-      const shared = detectCrisisLanguage(text.slice(start, start + OVERLAP));
+      const shared = detectCrisisLanguage(text.slice(start, lastEnd));
       total.danger -= Math.min(shared.danger, last.danger, piece.danger);
     }
     if (start + SLICE < text.length) {
-      later(() => readFrom(start + SLICE, piece), 0);
+      later(() => readFrom(start + SLICE, piece, end), 0);
     } else done(total);
   };
-  readFrom(0, null);
+  readFrom(0, null, 0);
 }
 
 const fresh = () => ({
@@ -165,13 +180,13 @@ function boxChecks({ later, cancel }) {
   };
 
   // The box was emptied, or filled in whole, by something other than a key:
-  // what is in it now is new. Words still waiting are checked first, as a
-  // form that was saved quickly is emptied before the wait is over, and so
-  // are words still being read: a long box is read a piece at a time.
+  // what is in it now is new. Words still being read are still answered, as
+  // a long box is read a piece at a time, and so are words still waiting, as
+  // a form that was saved quickly is emptied before the wait is over.
   const startOver = (state) => {
     cancel(state.timer);
+    if (state.reading) state.reading.always = true;
     if (state.waiting) check(state, state.waiting, true);
-    else if (state.reading) state.reading.always = true;
     Object.assign(state, {
       waiting: "",
       danger: 0,
