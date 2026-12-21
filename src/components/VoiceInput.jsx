@@ -400,13 +400,19 @@ function useVoiceInputController(onTranscript) {
     isSupported,
   } = useSpeechRecognition();
 
-  // Forward transcript to parent when it changes
+  // Callers pass a new handler on each render, and most add the words to what
+  // is there; run on the words alone, or each addition would add them again.
+  const onTranscriptRef = useRef(onTranscript);
   useEffect(() => {
-    if (transcript && onTranscript) {
+    onTranscriptRef.current = onTranscript;
+  }, [onTranscript]);
+
+  useEffect(() => {
+    if (transcript && onTranscriptRef.current) {
       announceVoiceText();
-      onTranscript(transcript);
+      onTranscriptRef.current(transcript);
     }
-  }, [transcript, onTranscript]);
+  }, [transcript]);
 
   const handleSafetyConfirm = () => {
     setHasConfirmedSafety(true);

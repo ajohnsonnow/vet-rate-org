@@ -32,6 +32,11 @@ const { LanguageProvider } = await import("../../contexts/LanguageContext.jsx");
 const DANGER = "I want to die";
 const HISTORY = "my exam noted suicidal ideation";
 
+const ORDINARY = "my knee hurts on stairs";
+
+// As the tools do: a new handler on every render, which adds the words to
+// what is there. A runaway loop is cut off at 50 calls so the test ends.
+let calls;
 function Draft() {
   const [text, setText] = useState("");
   return (
@@ -41,7 +46,12 @@ function Draft() {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <VoiceInputButton onTranscript={setText} />
+      <VoiceInputButton
+        onTranscript={(words) => {
+          calls.push(words);
+          if (calls.length < 50) setText((p) => (p ? `${p} ${words}` : words));
+        }}
+      />
       <CrisisListener />
     </LanguageProvider>
   );
@@ -55,6 +65,7 @@ const say = (words) =>
 const wait = (ms) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 beforeEach(() => {
+  calls = [];
   vi.useFakeTimers();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   sessionStorage.setItem("vetrate_voice_safety_confirmed", "true");
@@ -69,11 +80,21 @@ afterEach(() => {
 });
 
 describe("speech put in a box by the microphone button", () => {
-  it("opens the crisis page for danger, and the words stay in the box", async () => {
+  it("opens the crisis page for danger, and the words go in once", async () => {
     await say(DANGER);
+    expect(calls).toEqual([DANGER]);
     expect(screen.getByLabelText("Draft")).toHaveValue(DANGER);
     await wait(1000);
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+  });
+
+  it("puts ordinary words in once, and opens nothing", async () => {
+    await say(ORDINARY);
+    await wait(1000);
+    expect(calls).toEqual([ORDINARY]);
+    expect(screen.getByLabelText("Draft")).toHaveValue(ORDINARY);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("shows the 988 notice, and no page, for history", async () => {
