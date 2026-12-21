@@ -58,8 +58,9 @@ One Escape does not close the page, so that three quick Escapes always leave the
 - **Statement tools** (Nexus Builder and others): `src/utils/aiStatementHelper.js`
 - **The Tribunal, VSO Finder, Ask the Regs, State Benefits question, Red Team**: `checkTypedText()` in `src/utils/crisisWatch.js`, when the veteran sends
 - **Tools that stop early when AI is not available**: `stopForDanger()` in `src/utils/crisisWatch.js` for typed text, and `scanLongDocumentForCrisis()` in `src/utils/crisisInterceptor.js` for uploaded documents, both before the early return
-- **Home search, quick search, Witness Bench answers, symptom notes**: `<CrisisWatch>` in `src/components/CrisisWatch.jsx`, shortly after typing stops
-- **App-level handler**: `src/features/crisis/CrisisListener.jsx` - listens for `vetrate:crisis` (page) and `vetrate:crisis-resources` (notice)
+- **Every free-text box**: `watchTextBoxes()` in `src/features/crisis/watchTextBoxes.js`, started by `CrisisListener`, reads every textarea, text or search input and editable region shortly after typing stops, with no work in the tool. Newly typed present danger opens the crisis page; anything else the check finds shows the 988 notice once. Words the microphone button puts in a box are read the same way (`VoiceInputButton` calls `announceVoiceText()`). Inputs of other types (password, email, tel, number, date and the like) are not read. A box is left out with `data-crisis-check`: `"own"` where `<CrisisWatch>` checks it and shows the 988 card itself, `"secret"` for an API key or PIN field that can be shown as text. `tests/e2e/crisis-every-text-box.spec.ts` fails on any box it finds that gives no response.
+- **Home search, quick search, Witness Bench answers, symptom notes**: `<CrisisWatch>` in `src/components/CrisisWatch.jsx`, shortly after typing stops, showing the 988 card next to the field; these boxes carry `data-crisis-check="own"`
+- **App-level handler**: `src/features/crisis/CrisisListener.jsx` - listens for `vetrate:crisis` (page) and `vetrate:crisis-resources` (notice), and starts `watchTextBoxes()`. The notice gives way while the tool in front shows a 988 card.
 
 #### Logging (Privacy-Safe)
 
@@ -261,7 +262,8 @@ When adding new AI features:
 
 - [ ] Send AI requests through `generateAI()`, which checks the text and opens the crisis page
 - [ ] If the tool can answer without AI, check the text first with `checkTypedText()` and stop on `"page"`
-- [ ] For text that is not sent anywhere, put `<CrisisWatch>` next to the field
+- [ ] A new text box is checked as typed by `watchTextBoxes()` with no work in the tool. Add `<CrisisWatch>` and `data-crisis-check="own"` only to show the 988 card next to the field, and `data-crisis-check="secret"` only on a key or PIN field that can be shown as text
+- [ ] Put speech in a box only through `VoiceInputButton`, or call `announceVoiceText()` just before setting the words
 - [ ] Show no error of the tool's own for `CRISIS_DETECTED`
 - [ ] Never log or store the text; pass only the tool's name as the source
 - [ ] Include PII protection in system prompt
