@@ -139,6 +139,26 @@ function pdfAddPredictedRatingBox(
   pos.y += 45;
 }
 
+function pdfAddLevelsSection(doc, layout, pos, levels) {
+  if (!levels || levels.length === 0) return;
+
+  levels.forEach((group) => {
+    pdfAddSectionHeader(
+      doc,
+      layout,
+      pos,
+      `WHAT 38 CFR PART 4 LISTS FOR DC ${group.diagnosticCode}`,
+      [30, 64, 175],
+    );
+    group.ratings.forEach(({ percent, text }) => {
+      pdfCheckPageBreak(doc, layout, pos, 20);
+      _pdfAddWrappedText(doc, layout, pos, `${percent}%`, 10, "bold");
+      _pdfAddWrappedText(doc, layout, pos, text, 10, "normal", 5);
+      pos.y += 3;
+    });
+  });
+}
+
 function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
   pdfCheckPageBreak(doc, layout, pos, 35);
 
@@ -439,6 +459,37 @@ const PredictedRatingCard = ({
   </div>
 );
 
+const RegulationLevelsSection = ({ levels }) => {
+  if (!levels || levels.length === 0) return null;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md border-2 border-blue-200 p-6 space-y-6">
+      {levels.map((group) => (
+        <div key={group.diagnosticCode}>
+          <h3 className="text-xl font-bold text-gray-900">
+            {`What 38 CFR Part 4 lists for DC ${group.diagnosticCode}`}
+          </h3>
+          <p className="text-gray-600 mb-4">{group.name}</p>
+          <ul className="space-y-3">
+            {group.ratings.map(({ percent, text }) => (
+              <li key={percent} className="flex items-start gap-3">
+                <span
+                  className={`shrink-0 font-bold px-3 py-1 rounded-lg ${getRatingColor(percent)}`}
+                >
+                  {`${percent}%`}
+                </span>
+                <span className="text-gray-700 min-w-0 break-words">
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const WarningsSection = ({ warnings }) => {
   if (!warnings || warnings.length === 0) return null;
 
@@ -634,8 +685,14 @@ const SimulatorFeedback = ({
 
   if (!result) return null;
 
-  const { predictedRating, ratingRationale, gaps, actionItems, warnings } =
-    result;
+  const {
+    predictedRating,
+    ratingRationale,
+    gaps,
+    actionItems,
+    warnings,
+    levels,
+  } = result;
 
   // Generate PDF download
   const downloadPDF = () => {
@@ -651,6 +708,7 @@ const SimulatorFeedback = ({
       predictedRating,
       ratingRationale,
     );
+    pdfAddLevelsSection(doc, layout, pos, levels);
     pdfAddResponsesSection(doc, layout, pos, questions, answers);
     pdfAddWarningsSection(doc, layout, pos, warnings);
     pdfAddGapAnalysisSection(doc, layout, pos, gaps);
@@ -670,6 +728,7 @@ const SimulatorFeedback = ({
         ratingRationale={ratingRationale}
         ratingColor={ratingColor}
       />
+      <RegulationLevelsSection levels={levels} />
       <WarningsSection warnings={warnings} />
       <GapAnalysisSection gaps={gaps} />
       <ActionItemsSection actionItems={actionItems} />

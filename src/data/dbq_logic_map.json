@@ -8,7 +8,7 @@
         "id": "q1",
         "question": "When you have a migraine, do you have to stop what you are doing and lie down?",
         "intent": "Determine if attacks are 'prostrating' (completely incapacitating, requiring bed rest in dark/quiet room).",
-        "definition": "Prostrating: So severe that physical activity must stop and the person must lie down, usually in a dark, quiet room. The CFR requires attacks to be 'completely prostrating' for 30% or higher ratings.",
+        "definition": "Prostrating: So severe that physical activity must stop and the person must lie down, usually in a dark, quiet room. The regulation uses 'prostrating' for the 10% and 30% levels; only the 50% level says 'completely prostrating'.",
         "options": [
           {
             "value": "yes_always",
@@ -32,7 +32,7 @@
         "id": "q2",
         "question": "How often do these PROSTRATING attacks happen?",
         "intent": "Determine frequency. 10% = avg 1 in 2 months. 30% = avg once a month. 50% = very frequent.",
-        "definition": "Frequency is measured over 'the last several months' according to 38 CFR § 4.124a. Count only attacks that are completely prostrating.",
+        "definition": "Frequency is measured over 'the last several months' according to 38 CFR § 4.124a. Count only attacks that are prostrating.",
         "options": [
           {
             "value": "very_frequent",
@@ -129,7 +129,7 @@
         "id": "q1",
         "question": "How often do you experience symptoms like panic attacks, severe anxiety, or flashbacks?",
         "intent": "Differentiate 30% (Occasional decrease in work efficiency) vs 50% (Reduced reliability/productivity) vs 70% (Deficiencies in most areas).",
-        "definition": "Frequency and severity of symptoms determine the level of occupational and social impairment according to 38 CFR § 4.130.",
+        "definition": "Frequency and severity of symptoms determine the level of occupational and social impairment according to 38 CFR § 4.130. Panic attacks weekly or less often are listed at the 30% level; panic attacks more than once a week are listed at the 50% level.",
         "options": [
           {
             "value": "near_continuous",
@@ -157,8 +157,8 @@
       {
         "id": "q2",
         "question": "How do your symptoms affect your ability to work or maintain employment?",
-        "intent": "Determine occupational impairment level. 30% = intermittent inability. 50% = reduced reliability. 70% = deficiencies in most areas.",
-        "definition": "Occupational impairment ranges from occasional decrease in work efficiency (30%) to near-inability to function (100%).",
+        "intent": "Determine occupational impairment level. 10% = mild or transient symptoms that reduce work efficiency only during significant stress. 30% = occasional decrease in work efficiency with intermittent periods of inability to perform work tasks. 50% = reduced reliability and productivity. 70% = deficiencies in most areas.",
+        "definition": "Occupational impairment ranges from none (0%), through mild or transient symptoms during periods of significant stress (10%), occasional decrease in work efficiency (30%) and reduced reliability and productivity (50%), to deficiencies in most areas (70%) and total impairment (100%).",
         "options": [
           {
             "value": "severe",
@@ -172,13 +172,18 @@
           },
           {
             "value": "intermittent",
-            "label": "I have intermittent periods where I cannot perform work tasks",
+            "label": "I have occasional decreases in work efficiency, and intermittent periods where I cannot perform work tasks",
             "weight": 1
           },
           {
             "value": "occasional",
-            "label": "I have occasional decreases in work efficiency",
+            "label": "My symptoms are mild or come and go, and reduce my work efficiency only during periods of significant stress",
             "weight": 0.5
+          },
+          {
+            "value": "none",
+            "label": "My symptoms do not interfere with my work",
+            "weight": 0
           }
         ],
         "required": true
@@ -208,6 +213,11 @@
             "value": "mild",
             "label": "I have occasional social difficulties but maintain relationships",
             "weight": 0.5
+          },
+          {
+            "value": "none",
+            "label": "My symptoms do not affect my relationships",
+            "weight": 0
           }
         ],
         "required": true
@@ -215,8 +225,8 @@
       {
         "id": "q4",
         "question": "Do you experience suicidal thoughts, severe depression, or inability to care for yourself?",
-        "intent": "Identify high-level symptoms that indicate 70% or 100% ratings.",
-        "definition": "Suicidal ideation, severe depression, and inability to perform activities of daily living are indicators of severe impairment.",
+        "intent": "Identify high-level symptoms. Suicidal ideation is listed at the 70% level; persistent danger of hurting self or others is listed at the 100% level.",
+        "definition": "Suicidal ideation is listed among the symptoms of the 70% level. The 100% level lists persistent danger of hurting self or others and intermittent inability to perform activities of daily living (including maintenance of minimal personal hygiene).",
         "options": [
           {
             "value": "yes_frequent",
@@ -240,6 +250,25 @@
           }
         ],
         "required": true
+      },
+      {
+        "id": "medication",
+        "question": "Do you take medication continuously to control your symptoms?",
+        "intent": "The 10% level includes symptoms controlled by continuous medication. The 0% level applies only when symptoms are not severe enough to interfere with work and social functioning or to require continuous medication.",
+        "definition": "Continuous medication: a medication a provider prescribes for ongoing use to keep your symptoms under control, not only a short course.",
+        "options": [
+          {
+            "value": "continuous",
+            "label": "Yes, I take medication continuously to control my symptoms",
+            "weight": 1
+          },
+          {
+            "value": "no",
+            "label": "No, I do not take medication for my symptoms",
+            "weight": 0
+          }
+        ],
+        "required": true
       }
     ],
     "rating_calculator": "calculatePTSDRating",
@@ -258,10 +287,29 @@
     "cfr_reference": "38 CFR § 4.71a",
     "tipping_points": [
       {
+        "id": "segment",
+        "question": "Which part of your spine are you preparing for?",
+        "intent": "VA rates the neck (cervical spine) and the low back (thoracolumbar spine) as separate disabilities, each with its own motion measurements (38 CFR § 4.71a, General Rating Formula, Note 6).",
+        "definition": "If both the neck and the low back are service-connected, run the simulator once for each.",
+        "options": [
+          {
+            "value": "lumbar",
+            "label": "Low back or mid back (thoracolumbar spine)",
+            "weight": 1
+          },
+          {
+            "value": "neck",
+            "label": "Neck (cervical spine)",
+            "weight": 1
+          }
+        ],
+        "required": true
+      },
+      {
         "id": "q1",
         "question": "When you bend forward (flexion), how far can you go before pain stops you?",
-        "intent": "Range of Motion (ROM) is THE primary rating factor for spine conditions. Forward flexion is measured from standing to the angle you can bend.",
-        "definition": "Normal forward flexion: 90 degrees (fingertips to toes). 40% rating: 30 degrees or less. 20% rating: 30-60 degrees. ROM is measured to the point where pain STOPS you, not where you can push through.",
+        "intent": "Forward flexion of the thoracolumbar spine is a criterion of the General Rating Formula: 30 degrees or less = 40%; over 30 up to 60 degrees = 20%; over 60 up to 85 degrees = 10%.",
+        "definition": "Normal forward flexion of the thoracolumbar spine is 90 degrees. Range of motion is measured to the point where pain STOPS you, not where you can push through, and each measurement is rounded to the nearest five degrees (Note 4). More than 85 degrees does not reach a level on its own.",
         "options": [
           {
             "value": "30_or_less",
@@ -270,17 +318,204 @@
           },
           {
             "value": "30_to_60",
-            "label": "Between 30-60 degrees (somewhere between hips and knees)",
+            "label": "Over 30 up to 60 degrees (somewhere between hips and knees)",
             "weight": 2
           },
           {
-            "value": "60_to_90",
-            "label": "60-90 degrees (past my knees but can't touch toes)",
+            "value": "60_to_85",
+            "label": "Over 60 up to 85 degrees (past my knees but short of my toes)",
             "weight": 1
           },
           {
             "value": "normal",
-            "label": "I can touch my toes (90 degrees)",
+            "label": "More than 85 degrees (normal is 90)",
+            "weight": 0
+          }
+        ],
+        "showIf": {
+          "segment": "lumbar"
+        },
+        "required": true
+      },
+      {
+        "id": "neck_flexion",
+        "question": "When you bend your head forward (neck flexion), how far can you go before pain stops you?",
+        "intent": "Forward flexion of the cervical spine is a criterion of the General Rating Formula: 15 degrees or less = 30%; over 15 up to 30 degrees = 20%; over 30 up to 40 degrees = 10%.",
+        "definition": "Normal forward flexion of the cervical spine is 45 degrees. Range of motion is measured to the point where pain STOPS you, and each measurement is rounded to the nearest five degrees (Note 4).",
+        "options": [
+          {
+            "value": "15_or_less",
+            "label": "15 degrees or less (my chin barely moves toward my chest)",
+            "weight": 3
+          },
+          {
+            "value": "15_to_30",
+            "label": "Over 15 up to 30 degrees",
+            "weight": 2
+          },
+          {
+            "value": "30_to_40",
+            "label": "Over 30 up to 40 degrees",
+            "weight": 1
+          },
+          {
+            "value": "over_40",
+            "label": "More than 40 degrees (normal is 45)",
+            "weight": 0
+          }
+        ],
+        "showIf": {
+          "segment": "neck"
+        },
+        "required": true
+      },
+      {
+        "id": "combined_lumbar",
+        "question": "What is the combined range of motion of your low back?",
+        "intent": "Combined range of motion of the thoracolumbar spine is a criterion of the General Rating Formula: 120 degrees or less = 20%; over 120 up to 235 degrees = 10%.",
+        "definition": "Combined range of motion is forward flexion, extension, left and right lateral flexion, and left and right rotation, added together. The normal combined range of motion of the thoracolumbar spine is 240 degrees. The examiner measures it; if you do not know it yet, choose the last answer.",
+        "options": [
+          {
+            "value": "120_or_less",
+            "label": "120 degrees or less",
+            "weight": 3
+          },
+          {
+            "value": "121_to_235",
+            "label": "Over 120 up to 235 degrees",
+            "weight": 2
+          },
+          {
+            "value": "over_235",
+            "label": "More than 235 degrees (normal is 240)",
+            "weight": 0
+          },
+          {
+            "value": "unknown",
+            "label": "I do not know my measurements",
+            "weight": 0
+          }
+        ],
+        "showIf": {
+          "segment": "lumbar"
+        },
+        "required": true
+      },
+      {
+        "id": "combined_neck",
+        "question": "What is the combined range of motion of your neck?",
+        "intent": "Combined range of motion of the cervical spine is a criterion of the General Rating Formula: 170 degrees or less = 20%; over 170 up to 335 degrees = 10%.",
+        "definition": "Combined range of motion is forward flexion, extension, left and right lateral flexion, and left and right rotation, added together. The normal combined range of motion of the cervical spine is 340 degrees. The examiner measures it; if you do not know it yet, choose the last answer.",
+        "options": [
+          {
+            "value": "170_or_less",
+            "label": "170 degrees or less",
+            "weight": 3
+          },
+          {
+            "value": "171_to_335",
+            "label": "Over 170 up to 335 degrees",
+            "weight": 2
+          },
+          {
+            "value": "over_335",
+            "label": "More than 335 degrees (normal is 340)",
+            "weight": 0
+          },
+          {
+            "value": "unknown",
+            "label": "I do not know my measurements",
+            "weight": 0
+          }
+        ],
+        "showIf": {
+          "segment": "neck"
+        },
+        "required": true
+      },
+      {
+        "id": "ankylosis_lumbar",
+        "question": "Has a doctor found that your low back is fixed in place (ankylosis)?",
+        "intent": "Ankylosis of the thoracolumbar spine is a criterion of the General Rating Formula: favorable = 40%; unfavorable = 50%; unfavorable ankylosis of the entire spine = 100%.",
+        "definition": "Ankylosis: the spine is fixed in one position. Unfavorable ankylosis is fixation in flexion or extension that causes problems such as difficulty walking because of a limited line of vision, restricted opening of the mouth, breathing limited to the diaphragm, or nerve symptoms (Note 5). Fixation in neutral position (zero degrees) always represents favorable ankylosis.",
+        "options": [
+          {
+            "value": "none",
+            "label": "No, my low back still moves",
+            "weight": 0
+          },
+          {
+            "value": "favorable",
+            "label": "Yes, the entire thoracolumbar spine is fixed in a favorable position",
+            "weight": 2
+          },
+          {
+            "value": "unfavorable",
+            "label": "Yes, the entire thoracolumbar spine is unfavorably fixed",
+            "weight": 3
+          },
+          {
+            "value": "entire_spine",
+            "label": "Yes, the entire spine is unfavorably fixed",
+            "weight": 4
+          }
+        ],
+        "showIf": {
+          "segment": "lumbar"
+        },
+        "required": true
+      },
+      {
+        "id": "ankylosis_neck",
+        "question": "Has a doctor found that your neck is fixed in place (ankylosis)?",
+        "intent": "Ankylosis of the cervical spine is a criterion of the General Rating Formula: favorable = 30%; unfavorable = 40%; unfavorable ankylosis of the entire spine = 100%.",
+        "definition": "Ankylosis: the spine is fixed in one position. Unfavorable ankylosis is fixation in flexion or extension that causes problems such as difficulty walking because of a limited line of vision, restricted opening of the mouth, breathing limited to the diaphragm, or nerve symptoms (Note 5). Fixation in neutral position (zero degrees) always represents favorable ankylosis.",
+        "options": [
+          {
+            "value": "none",
+            "label": "No, my neck still moves",
+            "weight": 0
+          },
+          {
+            "value": "favorable",
+            "label": "Yes, the entire cervical spine is fixed in a favorable position",
+            "weight": 2
+          },
+          {
+            "value": "unfavorable",
+            "label": "Yes, the entire cervical spine is unfavorably fixed",
+            "weight": 3
+          },
+          {
+            "value": "entire_spine",
+            "label": "Yes, the entire spine is unfavorably fixed",
+            "weight": 4
+          }
+        ],
+        "showIf": {
+          "segment": "neck"
+        },
+        "required": true
+      },
+      {
+        "id": "spasm",
+        "question": "Do you have muscle spasm, guarding, or tenderness over your spine?",
+        "intent": "Muscle spasm and guarding are part of the General Rating Formula, not a separate rating: 10% when they do not change your gait or the shape of your spine (localized tenderness also counts); 20% when severe enough to cause an abnormal gait or abnormal spinal contour.",
+        "definition": "Abnormal spinal contour: scoliosis, reversed lordosis, or abnormal kyphosis. Guarding: tightening of the muscles to protect the spine.",
+        "options": [
+          {
+            "value": "abnormal_gait_or_contour",
+            "label": "Yes, severe enough that I walk abnormally or my spine has an abnormal shape (scoliosis, reversed lordosis, abnormal kyphosis)",
+            "weight": 3
+          },
+          {
+            "value": "spasm_only",
+            "label": "Yes, spasm, guarding or localized tenderness, but my walk and spine shape are normal",
+            "weight": 1
+          },
+          {
+            "value": "none",
+            "label": "No",
             "weight": 0
           }
         ],
@@ -288,28 +523,33 @@
       },
       {
         "id": "q2",
-        "question": "Is the pain always present, even without movement?",
-        "intent": "Determine if condition meets 'Intervertebral Disc Syndrome' (IVDS) criteria which can add to rating or qualify for separate rating.",
-        "definition": "Incapacitating episodes: Pain so severe you cannot work or perform daily activities, requiring bed rest.",
+        "question": "In the past 12 months, how long in total did a physician prescribe bed rest, with treatment by a physician, for flare-ups of your back?",
+        "intent": "Incapacitating episodes are an alternative formula under DC 5243 (intervertebral disc syndrome). VA evaluates under that formula or the General Rating Formula, whichever gives the higher evaluation.",
+        "definition": "Incapacitating episode: a period of acute signs and symptoms due to intervertebral disc syndrome that requires bed rest prescribed by a physician and treatment by a physician. DC 5243 is assigned only when there is disc herniation with compression and/or irritation of the adjacent nerve root. At least 1 week but less than 2 weeks = 10%; at least 2 but less than 4 = 20%; at least 4 but less than 6 = 40%; at least 6 weeks = 60%.",
         "options": [
           {
             "value": "yes_frequent_episodes",
-            "label": "Yes, with frequent incapacitating episodes requiring bed rest (6+ weeks/year total)",
+            "label": "At least 6 weeks in total",
+            "weight": 4
+          },
+          {
+            "value": "episodes_4_to_6",
+            "label": "At least 4 weeks but less than 6 weeks in total",
             "weight": 3
           },
           {
             "value": "yes_some_episodes",
-            "label": "Yes, with some incapacitating episodes (2-4 weeks/year total)",
+            "label": "At least 2 weeks but less than 4 weeks in total",
             "weight": 2
           },
           {
-            "value": "yes_no_episodes",
-            "label": "Yes, constant pain but no incapacitating episodes",
+            "value": "episodes_1_to_2",
+            "label": "At least 1 week but less than 2 weeks in total",
             "weight": 1
           },
           {
-            "value": "only_with_movement",
-            "label": "Only with movement (painful motion)",
+            "value": "no_episodes",
+            "label": "Less than 1 week, or none",
             "weight": 0
           }
         ],
@@ -318,12 +558,17 @@
       {
         "id": "q3",
         "question": "Do you have radiating pain, numbness, or weakness in your legs?",
-        "intent": "Identify radiculopathy (nerve involvement) which can add separate ratings or increase the spine rating.",
+        "intent": "Nerve symptoms are rated separately from the spine, under the nerve code (for the sciatic nerve, DC 8520): mild 10%, moderate 20%, moderately severe 40%, severe with marked muscular atrophy 60%. When the involvement is wholly sensory, the rating is for the mild, or at most the moderate, degree.",
         "definition": "Radiculopathy: Nerve damage causing pain, numbness, tingling, or weakness along a nerve path (e.g., down the leg in sciatica).",
         "options": [
           {
+            "value": "yes_severe_atrophy",
+            "label": "Yes, severe: weakness with marked muscle wasting (atrophy) in the leg",
+            "weight": 4
+          },
+          {
             "value": "yes_severe",
-            "label": "Yes, severe symptoms with weakness/loss of reflexes",
+            "label": "Yes, with weakness or loss of reflexes, without marked muscle wasting",
             "weight": 3
           },
           {
@@ -379,6 +624,7 @@
       "CRITICAL: Stop at the point of pain during ROM testing - do NOT push through",
       "The examiner will measure your ROM with a goniometer or inclinometer",
       "ROM is measured on your worst day - tell the examiner if today is a 'good day'",
+      "Ask the examiner to record every motion (flexion, extension, both lateral flexions, both rotations) so your combined range of motion is documented",
       "Mention morning stiffness (how long until you can move normally)",
       "Bring MRI/X-ray reports showing disc issues, stenosis, or other findings",
       "If you have flare-ups, describe frequency and what triggers them",
@@ -388,13 +634,13 @@
   "tinnitus": {
     "diagnostic_code": "6260",
     "condition_name": "Tinnitus",
-    "cfr_reference": "38 CFR § 4.87a",
+    "cfr_reference": "38 CFR § 4.87",
     "tipping_points": [
       {
         "id": "q1",
         "question": "Do you experience ringing, buzzing, or other sounds in your ears that are not from an external source?",
-        "intent": "Confirm tinnitus diagnosis. Tinnitus is rated at 10% only if recurrent.",
-        "definition": "Tinnitus: Perception of sound (ringing, buzzing, hissing, roaring) when no external sound is present. Must be recurrent (not constant or never present).",
+        "intent": "Confirm tinnitus. DC 6260 rates 'Tinnitus, recurrent' at 10%.",
+        "definition": "Tinnitus: Perception of sound (ringing, buzzing, hissing, roaring) when no external sound is present. The regulation rates it when it is 'recurrent' and sets no minimum frequency. Only a single evaluation is assigned, whether the sound is in one ear, both ears, or the head.",
         "options": [
           {
             "value": "yes_constant",
@@ -408,12 +654,17 @@
           },
           {
             "value": "yes_recurrent",
-            "label": "Yes, it is recurrent (several times per week)",
+            "label": "Yes, it comes and goes and keeps coming back",
             "weight": 1
           },
           {
             "value": "occasional",
-            "label": "Occasionally (less than weekly)",
+            "label": "Only occasionally, with long gaps between episodes",
+            "weight": 0
+          },
+          {
+            "value": "no",
+            "label": "No, I do not have ringing or buzzing",
             "weight": 0
           }
         ],
@@ -426,7 +677,7 @@
       "The VA does not require objective evidence of tinnitus (it's subjective)",
       "Mention if it affects your sleep, concentration, or daily activities",
       "Mention if you use white noise machines, fans, or other coping mechanisms",
-      "If you have hearing loss separately, that is rated under different diagnostic codes"
+      "If you have hearing loss separately, that is rated under DC 6100 (hearing impairment)"
     ]
   },
   "knee_pain": {
@@ -437,27 +688,71 @@
       {
         "id": "q1",
         "question": "When you bend your knee, how far can you bend it before pain or stiffness stops you?",
-        "intent": "Knee flexion ROM is the primary rating factor. Normal flexion is 140 degrees (heel to buttock).",
-        "definition": "Normal knee flexion: 140 degrees. Ratings based on limitation: 30% = 45 degrees. 20% = 45-90 degrees. 10% = 90-110 degrees.",
+        "intent": "Knee flexion is rated under DC 5260. Normal flexion is 140 degrees (heel to buttock).",
+        "definition": "Normal knee flexion: 140 degrees. DC 5260 levels: flexion limited to 15 degrees = 30%; 30 degrees = 20%; 45 degrees = 10%; 60 degrees = 0%.",
         "options": [
           {
-            "value": "45_or_less",
-            "label": "45 degrees or less (very limited)",
+            "value": "15_or_less",
+            "label": "15 degrees or less (barely bends)",
+            "weight": 4
+          },
+          {
+            "value": "16_to_30",
+            "label": "16 to 30 degrees",
             "weight": 3
           },
           {
-            "value": "45_to_90",
-            "label": "Between 45-90 degrees",
+            "value": "31_to_45",
+            "label": "31 to 45 degrees",
             "weight": 2
           },
           {
-            "value": "90_to_110",
-            "label": "Between 90-110 degrees",
+            "value": "46_to_60",
+            "label": "46 to 60 degrees",
             "weight": 1
           },
           {
             "value": "normal",
-            "label": "Normal or near-normal (110+ degrees)",
+            "label": "More than 60 degrees (normal is 140)",
+            "weight": 0
+          }
+        ],
+        "required": true
+      },
+      {
+        "id": "q_extension",
+        "question": "When you try to straighten your knee, how far short of fully straight does it stay (extension)?",
+        "intent": "Knee extension is rated separately, under DC 5261. Limited extension is a different limitation from limited flexion.",
+        "definition": "Normal knee extension is 0 degrees (fully straight). DC 5261 levels: extension limited to 5 degrees = 0%; 10 degrees = 10%; 15 degrees = 20%; 20 degrees = 30%; 30 degrees = 40%; 45 degrees = 50%.",
+        "options": [
+          {
+            "value": "45_or_more",
+            "label": "45 degrees or more short of straight",
+            "weight": 4
+          },
+          {
+            "value": "30_to_44",
+            "label": "30 to 44 degrees short of straight",
+            "weight": 4
+          },
+          {
+            "value": "20_to_29",
+            "label": "20 to 29 degrees short of straight",
+            "weight": 3
+          },
+          {
+            "value": "15_to_19",
+            "label": "15 to 19 degrees short of straight",
+            "weight": 2
+          },
+          {
+            "value": "10_to_14",
+            "label": "10 to 14 degrees short of straight",
+            "weight": 1
+          },
+          {
+            "value": "under_10",
+            "label": "Less than 10 degrees short of straight, or fully straight",
             "weight": 0
           }
         ],
@@ -465,23 +760,23 @@
       },
       {
         "id": "q2",
-        "question": "Is your knee unstable (gives way, buckles, or feels like it might give out)?",
-        "intent": "Instability can qualify for a separate rating under DC 5257 (recurrent subluxation or lateral instability).",
-        "definition": "Instability: Knee gives way, buckles, shifts, or feels unstable during walking or activities. May indicate ligament damage (ACL, MCL, PCL, LCL).",
+        "question": "Is your knee unstable (gives way, buckles, or feels like it might give out), and has a medical provider prescribed a brace or an assistive device for it?",
+        "intent": "Instability is rated under DC 5257, not DC 5260: 10%, 20% or 30%, by the type of injury and by the brace or assistive device a provider prescribes for walking.",
+        "definition": "DC 5257 levels: 10% = persistent instability with no prescribed brace or assistive device. 20% = a provider prescribes a brace and/or an assistive device (cane, crutch, walker). 30% = a complete ligament tear that was never repaired or whose repair failed, with both an assistive device and bracing prescribed. Kneecap (patellar) instability has its own 10%, 20% and 30% levels.",
         "options": [
           {
-            "value": "severe_recurrent",
-            "label": "Yes, severe and recurrent instability requiring a brace",
+            "value": "both_prescribed",
+            "label": "Yes, and a provider prescribed both a brace and a cane, crutch or walker",
             "weight": 3
           },
           {
-            "value": "moderate",
-            "label": "Yes, moderate instability with frequent episodes",
+            "value": "one_prescribed",
+            "label": "Yes, and a provider prescribed a brace, or a cane, crutch or walker",
             "weight": 2
           },
           {
-            "value": "mild",
-            "label": "Yes, mild occasional instability",
+            "value": "none_prescribed",
+            "label": "Yes, but no provider has prescribed a brace, cane, crutch or walker",
             "weight": 1
           },
           {
@@ -493,24 +788,61 @@
         "required": true
       },
       {
-        "id": "q3",
-        "question": "Do you experience swelling (effusion) in your knee?",
-        "intent": "Chronic effusion can add additional percentage under DC 5260.",
-        "definition": "Effusion: Fluid buildup in the knee joint causing visible swelling.",
+        "id": "q_cause",
+        "question": "What is causing the instability?",
+        "intent": "The level of DC 5257 depends on whether a complete ligament tear was repaired, and on whether the instability is in the ligaments or the kneecap.",
+        "definition": "Ligament: a sprain, an incomplete tear, or a complete tear (repaired, unrepaired, or failed repair). Patellar instability: a diagnosed condition of the quadriceps tendon, the patella, and the patellar tendon (the patellofemoral complex). A procedure that does not repair one of those parts, such as arthroscopy to remove loose bodies, does not count as surgical repair.",
         "options": [
           {
-            "value": "persistent",
-            "label": "Yes, persistent swelling (always present)",
+            "value": "ligament_repaired",
+            "label": "A sprain, an incomplete ligament tear, or a complete tear that was repaired",
+            "weight": 1
+          },
+          {
+            "value": "ligament_unrepaired",
+            "label": "A complete ligament tear that was never repaired, or whose repair failed",
             "weight": 2
           },
           {
-            "value": "recurrent",
-            "label": "Yes, recurrent swelling (comes and goes)",
+            "value": "patellar_repaired",
+            "label": "Kneecap (patellar) instability, after surgery to repair it",
+            "weight": 2
+          },
+          {
+            "value": "patellar_not_repaired",
+            "label": "Kneecap (patellar) instability, without surgery to repair it",
+            "weight": 1
+          },
+          {
+            "value": "not_sure",
+            "label": "I am not sure",
+            "weight": 0
+          }
+        ],
+        "showIf": {
+          "q2": ["one_prescribed", "both_prescribed"]
+        },
+        "required": true
+      },
+      {
+        "id": "q3",
+        "question": "Does your knee lock (catch and stay stuck), with pain and swelling (effusion) in the joint, often?",
+        "intent": "DC 5258 (dislocated semilunar cartilage, a torn meniscus) is 20% when frequent episodes of locking, pain, and effusion into the joint occur together.",
+        "definition": "Effusion: fluid buildup in the knee joint causing visible swelling. Locking: the knee catches and will not fully bend or straighten.",
+        "options": [
+          {
+            "value": "frequent_locking_pain_effusion",
+            "label": "Yes, frequent episodes of locking with pain and swelling",
+            "weight": 3
+          },
+          {
+            "value": "some",
+            "label": "Some swelling or some locking, but not all three together",
             "weight": 1
           },
           {
             "value": "no",
-            "label": "No swelling",
+            "label": "No locking and no swelling",
             "weight": 0
           }
         ],
@@ -519,12 +851,12 @@
     ],
     "rating_calculator": "calculateKneePainRating",
     "exam_tips": [
-      "The examiner will measure knee flexion with a goniometer",
-      "If you wear a knee brace, mention why (instability, pain control, etc.)",
+      "The examiner will measure knee flexion and extension with a goniometer",
+      "If you wear a knee brace, mention why (instability, pain control, etc.) and whether a medical provider prescribed it - the prescription is part of the instability levels",
       "Bring imaging reports (MRI showing meniscus tears, ligament damage, arthritis)",
       "Mention if you've had surgery (meniscectomy, ACL repair, etc.)",
       "If the knee gives out, describe specific incidents",
-      "You may qualify for multiple separate ratings (flexion limitation + instability + arthritis)"
+      "Instability (DC 5257) and limited motion (DC 5260, 5261) are separate codes. Arthritis on X-ray is rated on limited motion (DC 5003), not as an extra rating"
     ]
   },
   "mental_disorders_other": {
