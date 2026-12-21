@@ -151,3 +151,29 @@ describe("_toIsoDay: today's fallback date is a local calendar day, not UTC", ()
     expect(_toIsoDay(now)).toBe(now.toISOString().split("T")[0]);
   });
 });
+
+// S3-12: a letter's effective date can be a few months ahead, so a two-digit
+// year may stay in 20xx up to two years past today; one further out is 19xx.
+describe("_toIsoDay: a two-digit year in a typed string", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["03/01/27", "2027-03-01"],
+    ["3/4/48", "1948-03-04"],
+    ["3/4/15", "2015-03-04"],
+    ["August 22, 2023", "2023-08-22"],
+    ["03/01/2027", "2027-03-01"],
+    ["2024-02-04", "2024-02-04"],
+    ["2024-02-04T08:00:00", "2024-02-04"],
+  ])("reads %s as %s", (value, expected) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0));
+    expect(_toIsoDay(value)).toBe(expected);
+  });
+
+  it.each([[null], [""], ["not a date"]])("gives null for %j", (value) => {
+    expect(_toIsoDay(value)).toBeNull();
+  });
+});

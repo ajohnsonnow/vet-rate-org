@@ -114,6 +114,7 @@ import {
   isSameDate,
   isSameServicePeriod,
   parseExplicitDate,
+  EFFECTIVE_DATE_FUTURE_YEARS,
   isDesignatedCombatZone,
   subtractDuration,
 } from "./dateUtils";
@@ -1777,6 +1778,14 @@ const _sideFromConditionName = (name) => sideFromName(name);
 export const _toIsoDay = (value) => {
   if (!value) return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  // A typed "3/4/48" must not go through new Date(), which reads it as 2048.
+  // Date objects and ISO timestamps keep the local-calendar-day conversion.
+  if (typeof value === "string" && !/^\d{4}-\d{2}-\d{2}/.test(value)) {
+    const explicit = parseExplicitDate(value, {
+      futureYears: EFFECTIVE_DATE_FUTURE_YEARS,
+    });
+    if (explicit) return explicit;
+  }
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
   const pad = (n) => String(n).padStart(2, "0");

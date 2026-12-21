@@ -69,10 +69,27 @@ const MONTH_ABBREVIATIONS = {
   DEC: "12",
 };
 
-const _expandTwoDigitYear = (year) => {
+// Local calendar day `futureYears` years from today, as "YYYY-MM-DD".
+function _localDayIso(futureYears) {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear() + futureYears}-${month}-${day}`;
+}
+
+// Most dates this parser reads (birth, service, separation, deployment) are in
+// the past, so a two-digit year whose 20xx reading would fall after the limit
+// is the 19xx one ("3/4/48" is 1948, not 2048). A four-digit year is never
+// changed.
+const _expandTwoDigitYear = (year, month, day, futureYears) => {
   if (year.length !== 2) return year;
-  return Number(year) > 50 ? `19${year}` : `20${year}`;
+  const twentyFirst = `20${year}`;
+  const candidate = `${twentyFirst}-${month}-${day}`;
+  return candidate > _localDayIso(futureYears) ? `19${year}` : twentyFirst;
 };
+
+/** Years ahead a rating decision's effective date may legitimately be. */
+export const EFFECTIVE_DATE_FUTURE_YEARS = 2;
 
 const MIN_VALID_YEAR = 1900;
 const MAX_VALID_YEAR = 2100;
@@ -130,7 +147,20 @@ function _validCandidate(candidate) {
   return _isValidCalendarDate(candidate) ? candidate : null;
 }
 
-export function parseExplicitDate(value) {
+/**
+ * Reads one of the explicit date shapes above as "YYYY-MM-DD", or null.
+ *
+ * A two-digit year is read as 20xx unless that day is after today, then 19xx:
+ * dates are past by default, so "3/4/48" is 1948. A rating decision's effective
+ * date can be a few months ahead (a reduction or increase "effective 03/01/27"),
+ * so that path passes `futureYears` (EFFECTIVE_DATE_FUTURE_YEARS): a two-digit
+ * year stays 20xx while the day is no more than that many years after today.
+ * A four-digit year is never changed.
+ * @param {string} value
+ * @param {{futureYears?: number}} [options] default 0 = past dates only
+ * @returns {string|null}
+ */
+export function parseExplicitDate(value, { futureYears = 0 } = {}) {
   if (!value) return null;
   const text = String(value).trim();
 
@@ -140,8 +170,10 @@ export function parseExplicitDate(value) {
   const numeric = text.match(/^(\d{1,2})([-/])(\d{1,2})\2(\d{2,4})$/);
   if (numeric) {
     const [, month, , day, year] = numeric;
+    const mm = month.padStart(2, "0");
+    const dd = day.padStart(2, "0");
     return _validCandidate(
-      `${_expandTwoDigitYear(year)}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
+      `${_expandTwoDigitYear(year, mm, dd, futureYears)}-${mm}-${dd}`,
     );
   }
 
