@@ -676,6 +676,85 @@ test.describe("The guided tour with the phone menu open", () => {
   });
 });
 
+const SHORT_SCREENS = [
+  { width: 844, height: 390 },
+  { width: 568, height: 320 },
+];
+
+// The tour starts by itself for a veteran who has not seen it.
+async function openAppAtTheTour(page: Page, size: Size): Promise<void> {
+  await page.setViewportSize(size);
+  await page.addInitScript((version: string) => {
+    localStorage.setItem("vet-rate-tos-accepted", "true");
+    localStorage.setItem("vet_rate_last_seen_version", version);
+    localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+    localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+  }, APP_VERSION);
+  await page.goto("/");
+  await page.locator(".driver-popover").waitFor({ timeout: 30_000 });
+}
+
+/** Every step from `step` on: the notice whole, and every button works. */
+async function walkTour(page: Page, from: number, label: string) {
+  const tour = page.locator(".driver-popover");
+  const next = tour.locator(".driver-popover-next-btn");
+  const title = tour.locator(".driver-popover-title");
+  for (let step = from; step <= 20; step += 1) {
+    const at = `${label}, step ${step}`;
+    await expectNoticeUsable(page, at);
+    await expectPressable(next, `${at}: Next`);
+    await expectPressable(
+      tour.locator(".driver-popover-close-btn"),
+      `${at}: X`,
+    );
+    if (step > 1) {
+      await expectPressable(
+        tour.locator(".driver-popover-prev-btn"),
+        `${at}: Back`,
+      );
+    }
+    const box = (await tour.boundingBox())!;
+    const size = page.viewportSize()!;
+    expect(box.y, `${at}: the step's top`).toBeGreaterThanOrEqual(-0.5);
+    expect(box.y + box.height, `${at}: the step's foot`).toBeLessThanOrEqual(
+      size.height + 0.5,
+    );
+    if (!/next/i.test(await next.innerText())) return;
+    const before = await title.innerText();
+    await next.click();
+    await expect(title).not.toHaveText(before);
+  }
+}
+
+test.describe("The guided tour on a short screen", () => {
+  for (const size of SHORT_SCREENS) {
+    test(`with the notice up first, every step works at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await raiseNotice(page);
+      await openTool(page, "openUserManual");
+      await page
+        .getByRole("button", { name: /Start Interactive Tour/ })
+        .click();
+      await page.locator(".driver-popover").waitFor({ timeout: 30_000 });
+      await walkTour(page, 1, "started with the notice up");
+    });
+
+    test(`turning the phone to ${size.width}x${size.height} at step 4`, async ({
+      page,
+    }) => {
+      await openAppAtTheTour(page, PHONE);
+      for (let step = 1; step < 4; step += 1) {
+        await page.locator(".driver-popover-next-btn").click();
+      }
+      await raiseNotice(page);
+      await page.setViewportSize(size);
+      await walkTour(page, 4, "turned at step 4");
+    });
+  }
+});
+
 test.describe("Quick Exit and the page width", () => {
   for (const size of [{ width: 320, height: 640 }, PHONE, DESKTOP]) {
     test(`Quick Exit can be pressed, in a dialog and out, at ${size.width}px`, async ({
