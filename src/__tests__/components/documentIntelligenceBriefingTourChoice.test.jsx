@@ -180,13 +180,14 @@ describe("Verify & Save while a save is running", () => {
     await verifyAndSave();
     await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
 
-    const button = screen.getByRole("button", { name: /Verify & Save/ });
+    const button = screen.getByRole("button", { name: "Saving, please wait" });
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(onVerify).toHaveBeenCalledTimes(1);
 
     finish();
     await waitFor(() => expect(button).toBeEnabled());
+    expect(button).toHaveAccessibleName(/Verify & Save/);
   });
 });
 

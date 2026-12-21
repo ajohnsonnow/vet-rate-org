@@ -815,10 +815,39 @@ const ImportHeader = ({
 /**
  * Modal footer: cancel + confirm import actions
  */
-const ImportFooter = ({ onCancel, selectedCount, onConfirm, message }) => {
+const IMPORTING_NOTE =
+  "Importing. Cancel stops the import before its next step. A step that has finished stays saved, and you will be told which.";
+const FINISHING_NOTE =
+  "Finishing the last step. It cannot be stopped now, and you will be told when it is done.";
+const STOPPING_NOTE =
+  "Stopping after the step in progress. A step that has finished stays saved, and you will be told which.";
+
+const importNote = (importState) => {
+  if (importState === "finishing") return FINISHING_NOTE;
+  return importState === "stopping" ? STOPPING_NOTE : IMPORTING_NOTE;
+};
+
+const ImportFooter = ({
+  onCancel,
+  selectedCount,
+  onConfirm,
+  message,
+  importState = "idle",
+}) => {
   const text = useDialogText();
+  const importing = importState !== "idle";
+  const cannotImport = selectedCount === 0 || importing;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      {importing && (
+        <p
+          role="status"
+          className="w-full text-sm font-medium text-blue-800 dark:text-blue-200"
+          data-testid="import-working-note"
+        >
+          {importNote(importState)}
+        </p>
+      )}
       {message && (
         <p
           role="alert"
@@ -830,7 +859,8 @@ const ImportFooter = ({ onCancel, selectedCount, onConfirm, message }) => {
       )}
       <button
         onClick={onCancel}
-        className="min-h-[44px] px-4 sm:px-6 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition-colors"
+        disabled={importState === "finishing"}
+        className="min-h-[44px] px-4 sm:px-6 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-60 disabled:cursor-not-allowed text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition-colors"
       >
         ✗ {text("importCancel")}
       </button>
@@ -853,14 +883,16 @@ const ImportFooter = ({ onCancel, selectedCount, onConfirm, message }) => {
         </span>
         <button
           onClick={onConfirm}
-          disabled={selectedCount === 0}
+          disabled={cannotImport}
+          aria-busy={importing}
+          aria-label={importing ? "Importing, please wait" : undefined}
           className={`min-h-[44px] px-4 sm:px-6 py-2.5 font-semibold rounded-lg transition-colors ${
-            selectedCount === 0
+            cannotImport
               ? "bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-500 cursor-not-allowed"
               : "bg-indigo-600 hover:bg-indigo-700 text-white"
           }`}
         >
-          ✓ {text("importSelectedFields")}
+          {importing ? "Importing…" : `✓ ${text("importSelectedFields")}`}
         </button>
       </div>
     </div>
@@ -1137,6 +1169,7 @@ const ProfileImportConfirmModal = ({
   wording = "file",
   problems,
   message,
+  importState = "idle",
   tourSetup,
   savedTours,
   tourProblem,
@@ -1178,6 +1211,7 @@ const ProfileImportConfirmModal = ({
             selectedCount={selectedCount}
             onConfirm={handleConfirm}
             message={message}
+            importState={importState}
           />
         }
         header={

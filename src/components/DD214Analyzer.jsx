@@ -3352,11 +3352,13 @@ export async function _persistDeferredFormationResults(
   extractedTexts,
   analysisResult = {},
   selectedFields = {},
+  shouldStop = () => false,
 ) {
   let filed = 0;
   const notices = [];
   for (const item of extractedTexts) {
     if (!item.deferredResult) continue;
+    if (shouldStop()) break;
     const result = _deferredResultForSave(
       stripIdentifiersFromFormationResult(item.deferredResult),
       analysisResult,
@@ -3401,9 +3403,62 @@ function _failedImportMessage(saved, filedDocuments, documentNotices) {
   return lines.join(" ");
 }
 
+const IMPORT_STEPS = [
+  "your service period, awards and profile fields",
+  "the entry in your Knowledge Base",
+  "the extracted DD-214 data in My Packet",
+];
+
+// Cancel while an import runs cannot undo a step that has finished, so it
+// stops the import before the next step starts and says which steps were done.
+function _stoppedImportMessage(done, documentNotices) {
+  const scans =
+    done.deferred === 1
+      ? "the scanned document, filed in your Knowledge Base and My Packet"
+      : `${done.filed} of ${done.deferred} scanned documents, filed in your Knowledge Base and My Packet`;
+  const copies = done.deferred > 0 ? [scans] : [];
+  const saved = [
+    ...(done.filed > 0 ? copies : []),
+    ...IMPORT_STEPS.slice(0, done.steps),
+  ];
+  const notSaved = [
+    ...(done.filed > 0 ? [] : copies),
+    ...IMPORT_STEPS.slice(done.steps),
+  ];
+  const savedLine =
+    saved.length > 0
+      ? `Already saved: ${saved.join("; ")}.`
+      : "Nothing was saved.";
+  return [
+    `The import was stopped before it finished. ${savedLine} Not saved: ${notSaved.join("; ")}. Choose Import again to finish.`,
+    ...documentNotices,
+  ].join(" ");
+}
+
+// Tells whether the veteran asked to stop; when so, puts the message saying
+// which steps were saved where the dialog shows it.
+function _stopCheck(state, extractedTexts, { filed, documentNotices }) {
+  const deferred = extractedTexts.filter((item) => item.deferredResult).length;
+  return (steps) => {
+    if (!state.stopRef.current) {
+      // Past the last check there is nothing left that Cancel could stop.
+      if (steps === IMPORT_STEPS.length - 1) {
+        state.finishingRef.current = true;
+        state.setFinishing(true);
+      }
+      return false;
+    }
+    state.setImportMessage(
+      _stoppedImportMessage({ filed, deferred, steps }, documentNotices),
+    );
+    return true;
+  };
+}
+
 async function _runDd214Import(state, selectedFields, meta) {
   const { t, analysisResult, pastedText, extractedTexts, onSaveResults } =
     state;
+  const stopRequested = () => state.stopRef.current;
   const dateProblems = _dd214DateProblems(selectedFields);
   if (Object.keys(dateProblems).length > 0) {
     state.setImportProblems(dateProblems);
@@ -3429,7 +3484,13 @@ async function _runDd214Import(state, selectedFields, meta) {
       extractedTexts,
       analysisResult,
       selectedFields,
+      stopRequested,
     );
+  const stoppedAfter = _stopCheck(state, extractedTexts, {
+    filed: filedDocuments,
+    documentNotices,
+  });
+  if (stoppedAfter(0)) return;
 
   // 1. Veteran profile
   const saved = _saveDd214ToProfile(
@@ -3445,6 +3506,7 @@ async function _runDd214Import(state, selectedFields, meta) {
     );
     return;
   }
+  if (stoppedAfter(1)) return;
   const periodLine = [saved?.notice, ...documentNotices]
     .filter(Boolean)
     .map((line) => `\n• ${line}`)
@@ -3461,6 +3523,7 @@ async function _runDd214Import(state, selectedFields, meta) {
     extractedTexts,
     selectedFields,
   );
+  if (stoppedAfter(2)) return;
 
   // 3. My Packet: the full document text and structured data, kept
   await _saveDd214ToPacket(
@@ -3492,7 +3555,12 @@ function _buildDd214SaveHandlers(state) {
     setTourProblem,
     setImportMessage,
     setImportProblems,
+    setImporting,
+    setStopping,
+    setFinishing,
     importingRef,
+    stopRef,
+    finishingRef,
   } = state;
 
   /**
@@ -3517,6 +3585,9 @@ function _buildDd214SaveHandlers(state) {
   const handleConfirmProfileImport = async (selectedFields, meta = {}) => {
     if (importingRef.current) return;
     importingRef.current = true;
+    stopRef.current = false;
+    finishingRef.current = false;
+    setImporting(true);
     try {
       await _runDd214Import(state, selectedFields, meta);
     } catch (err) {
@@ -3525,6 +3596,11 @@ function _buildDd214SaveHandlers(state) {
       setShowProfileImportModal(false);
     } finally {
       importingRef.current = false;
+      stopRef.current = false;
+      finishingRef.current = false;
+      setImporting(false);
+      setStopping(false);
+      setFinishing(false);
     }
   };
 
@@ -3532,6 +3608,12 @@ function _buildDd214SaveHandlers(state) {
    * Cancel profile import
    */
   const handleCancelProfileImport = () => {
+    if (importingRef.current) {
+      if (finishingRef.current) return;
+      stopRef.current = true;
+      setStopping(true);
+      return;
+    }
     setShowProfileImportModal(false);
     setExtractedProfileData(null);
     setTourProblem(null);
@@ -3649,6 +3731,12 @@ function DD214AnalyzerModalContent({ state, handlers }) {
   );
 }
 
+const _importState = ({ importing, stopping, finishing }) => {
+  if (!importing) return "idle";
+  if (finishing) return "finishing";
+  return stopping ? "stopping" : "running";
+};
+
 function DD214AnalyzerExtraModals({ state, handlers }) {
   const {
     showProfileImportModal,
@@ -3660,6 +3748,9 @@ function DD214AnalyzerExtraModals({ state, handlers }) {
     tourProblem,
     importMessage,
     importProblems,
+    importing,
+    stopping,
+    finishing,
   } = state;
   const { handleConfirmProfileImport, handleCancelProfileImport } = handlers;
   const fieldSources = useMemo(
@@ -3715,6 +3806,7 @@ function DD214AnalyzerExtraModals({ state, handlers }) {
             tourProblem={tourProblem}
             problems={importProblems}
             message={importMessage}
+            importState={_importState({ importing, stopping, finishing })}
             onConfirm={handleConfirmProfileImport}
             onCancel={handleCancelProfileImport}
           />,
@@ -3875,8 +3967,21 @@ function useDD214ImportModalsState() {
   const [importMessage, setImportMessage] = useState(null);
   const [importProblems, setImportProblems] = useState(null);
   const importingRef = useRef(false);
+  const stopRef = useRef(false);
+  const finishingRef = useRef(false);
+  const [importing, setImporting] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [finishing, setFinishing] = useState(false);
 
   return {
+    importing,
+    setImporting,
+    stopping,
+    setStopping,
+    finishing,
+    setFinishing,
+    stopRef,
+    finishingRef,
     importProblems,
     setImportProblems,
     importingRef,
