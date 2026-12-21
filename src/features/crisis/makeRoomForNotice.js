@@ -1,0 +1,220 @@
+/**
+ * Vet-Rate.org - Copyright (c) 2024-2026 Anthony Johnson
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The 988 notice is fixed to the bottom of the screen where it has to be
+ * seen whatever the panel does. A fixed notice lies over the foot of the
+ * panel it is in, so the panel gives up that strip: it ends where the notice
+ * begins, and scrolls if its content no longer fits. Every control stays
+ * reachable by scrolling, and the notice covers none of them.
+ *
+ * Each step below returns the functions that undo what it set, so that
+ * whatever is set can be taken back exactly, and set again after a resize.
+ */
+
+// A panel with less than this to spare is left alone: it is a sheet that sits
+// under the notice, and shrinking it would only hide it.
+const LEAST_ROOM = 96;
+const SETTLE_PASSES = 8;
+const CLIPPING = new Set(["visible", "hidden", "clip"]);
+const SCROLLING = new Set(["auto", "scroll"]);
+
+// A guided-tour step with the notice in it is tall and pinned to the bottom of
+// the screen (index.css). Where there is room, it ends its top below the
+// control it points at: its text scrolls, and its title, buttons and the
+// notice stay whole.
+const TOUR = ".driver-popover";
+const DESCRIPTION = ".driver-popover-description";
+const DESCRIPTION_LEAST = 48;
+const TARGET_SHOWN = 160;
+const STEP_GAP = 12;
+
+const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+const px = (value) => Number.parseFloat(value) || 0;
+
+// Sets inline style on `el` and returns the function that puts back what was
+// there before. The tour's own sizes are !important, so a value that has to
+// beat them is set with that priority.
+function hold(el, values, priority = "") {
+  const before = Object.keys(values).map((name) => [
+    kebab(name),
+    el.style.getPropertyValue(kebab(name)),
+    el.style.getPropertyPriority(kebab(name)),
+  ]);
+  for (const [name, value] of Object.entries(values)) {
+    el.style.setProperty(kebab(name), value, priority);
+  }
+  return () => {
+    for (const [name, value, was] of before) {
+      el.style.setProperty(name, value, was);
+    }
+  };
+}
+
+/** The full-screen layer the panel is in, or the panel itself. */
+function layerOf(panel) {
+  let layer = null;
+  for (let el = panel; el && el !== document.body; el = el.parentElement) {
+    if (getComputedStyle(el).position === "fixed") layer = el;
+  }
+  return layer;
+}
+
+// The page has no edge to shrink: whatever scrolls under the notice gets the
+// strip as padding, so the page can scroll up past it.
+function padScrollersUnder(notice, noticeTop) {
+  const undo = [];
+  const centre = window.innerWidth / 2;
+  for (const el of document.elementsFromPoint(centre, noticeTop - 2)) {
+    if (notice.contains(el) || el === document.documentElement) continue;
+    const page = el === document.body;
+    const scrolls = page
+      ? document.documentElement.scrollHeight > window.innerHeight
+      : SCROLLING.has(getComputedStyle(el).overflowY) &&
+        el.scrollHeight > el.clientHeight;
+    if (!scrolls) continue;
+    const foot = page ? window.innerHeight : el.getBoundingClientRect().bottom;
+    const strip = Math.min(foot, window.innerHeight) - noticeTop;
+    const own = px(getComputedStyle(el).paddingBottom);
+    undo.push(hold(el, { paddingBottom: `${own + strip}px` }));
+  }
+  return undo;
+}
+
+// A box centred in its parent loses the part that overflows at its top, which
+// can never be scrolled to. `safe` keeps it from the start instead.
+function keepTopReachable(panel) {
+  const css = getComputedStyle(panel);
+  if (!css.display.includes("flex")) return [];
+  if (css.flexDirection.startsWith("column")) {
+    return css.justifyContent === "center"
+      ? [hold(panel, { justifyContent: "safe center" })]
+      : [];
+  }
+  return css.alignItems === "center"
+    ? [hold(panel, { alignItems: "safe center" })]
+    : [];
+}
+
+// Ending the panel at the notice moves a panel that is centred in its parent,
+// and moves its foot with it, so this settles in a few passes.
+function shrinkToFit(panel, noticeTop) {
+  const undo = [];
+  for (let pass = 0; pass < SETTLE_PASSES; pass += 1) {
+    const box = panel.getBoundingClientRect();
+    const overlap = box.bottom - noticeTop;
+    const room = box.height - overlap;
+    if (overlap < 1 || room < LEAST_ROOM) break;
+    const clipped = CLIPPING.has(getComputedStyle(panel).overflowY);
+    undo.push(
+      hold(panel, {
+        maxHeight: `${room}px`,
+        ...(clipped && { overflowY: "auto" }),
+      }),
+      ...keepTopReachable(panel),
+    );
+  }
+  return undo;
+}
+
+// What a tour step cannot shrink below: its own frame, title, buttons and the
+// notice, and a few lines of its text.
+function leastStepHeight(step) {
+  const css = getComputedStyle(step);
+  let least =
+    px(css.paddingTop) +
+    px(css.paddingBottom) +
+    px(css.borderTopWidth) +
+    px(css.borderBottomWidth) +
+    DESCRIPTION_LEAST;
+  for (const part of step.children) {
+    const own = getComputedStyle(part);
+    if (own.position === "absolute" || own.position === "fixed") continue;
+    if (part.matches(DESCRIPTION)) continue;
+    least +=
+      part.getBoundingClientRect().height +
+      px(own.marginTop) +
+      px(own.marginBottom);
+  }
+  return least;
+}
+
+function keepTourTargetInView(step) {
+  const target = document.querySelector(".driver-active-element");
+  if (!target || target.id === "driver-dummy-element") return [];
+  const aim = target.getBoundingClientRect();
+  const room =
+    step.getBoundingClientRect().bottom -
+    (Math.min(aim.bottom, aim.top + TARGET_SHOWN) + STEP_GAP);
+  return room >= leastStepHeight(step)
+    ? [hold(step, { maxHeight: `${room}px` }, "important")]
+    : [];
+}
+
+// A dialog centred or stretched in its layer moves up with the layer's floor.
+// A panel that is its own layer, or fixed to the layer's top, has to end above
+// the notice itself.
+function makeRoomInDialog(panel, noticeTop) {
+  const undo = [];
+  const layer = layerOf(panel);
+  if (layer && layer !== panel) {
+    const strip = layer.getBoundingClientRect().bottom - noticeTop;
+    const own = px(getComputedStyle(layer).paddingBottom);
+    undo.push(hold(layer, { paddingBottom: `${own + strip}px` }));
+  }
+  return [...undo, ...shrinkToFit(panel, noticeTop)];
+}
+
+function makeRoom(panel, notice) {
+  if (panel.matches(TOUR)) return keepTourTargetInView(panel);
+  if (getComputedStyle(notice).position !== "fixed") return [];
+  const { top } = notice.getBoundingClientRect();
+  return panel === document.body
+    ? padScrollersUnder(notice, top)
+    : makeRoomInDialog(panel, top);
+}
+
+/**
+ * Makes room for `notice` in `panel` for as long as the notice stays. Returns
+ * the function that gives the panel back exactly as it was.
+ */
+export default function makeRoomForNotice(panel, notice) {
+  let undo = [];
+  const release = () => {
+    undo.reverse().forEach((put) => put());
+    undo = [];
+  };
+  const fit = () => {
+    release();
+    undo = makeRoom(panel, notice);
+  };
+
+  let frame = 0;
+  const fitSoon = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fit);
+  };
+
+  fit();
+  const watcher =
+    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fitSoon);
+  watcher?.observe(notice);
+  watcher?.observe(panel);
+  window.addEventListener("resize", fitSoon);
+  // The tour moves its highlight from one control to the next by class.
+  const stepWatcher = new MutationObserver(fitSoon);
+  if (panel.matches(TOUR)) {
+    stepWatcher.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true,
+    });
+  }
+  return () => {
+    cancelAnimationFrame(frame);
+    watcher?.disconnect();
+    stepWatcher.disconnect();
+    window.removeEventListener("resize", fitSoon);
+    release();
+  };
+}

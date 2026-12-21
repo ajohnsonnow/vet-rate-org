@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CRISIS_RESOURCES } from "../../utils/crisisInterceptor";
 import { useLanguage } from "../../contexts/LanguageContext";
+import makeRoomForNotice from "./makeRoomForNotice";
 
 const LINK = "inline-flex min-h-[44px] items-center font-semibold underline";
 
@@ -69,15 +70,17 @@ export default function CrisisNotice({ onDismiss }) {
   return createPortal(<NoticeBar panel={panel} onDismiss={onDismiss} />, panel);
 }
 
-// A column panel makes room for the notice, so it covers none of the tool's
-// own buttons. On a very short screen there is no room to make, so it lies
-// over the foot of the panel. index.css makes the room in a tour step.
-// Anywhere else it is fixed to the bottom of the screen, above the assistant
-// button (z-index 100001), which sits there too.
+// A column panel makes room for the notice in its own flow, so it covers none
+// of the tool's own buttons. Anywhere else, and on a very short screen where
+// the column has no room to give, the notice is fixed to the bottom of the
+// screen, above the assistant button (z-index 100001), which sits there too,
+// and the panel ends above it (makeRoomForNotice). A tour step is the
+// exception: it holds the notice in its own text and buttons (index.css), and
+// makeRoomForNotice keeps the control it points at in view.
 function placementIn(panel) {
   if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
   if (panel.classList.contains("flex-col")) {
-    return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0";
+    return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002]";
   }
   return "fixed inset-x-0 bottom-0 z-[100002]";
 }
@@ -86,6 +89,9 @@ function NoticeBar({ panel, onDismiss }) {
   const { t } = useLanguage();
   const { phone, text, chat } = CRISIS_RESOURCES;
   const cameFrom = useRef(null);
+  const notice = useRef(null);
+
+  useLayoutEffect(() => makeRoomForNotice(panel, notice.current), [panel]);
 
   const handleDismiss = () => {
     const back = document.contains(cameFrom.current)
@@ -97,6 +103,7 @@ function NoticeBar({ panel, onDismiss }) {
 
   return (
     <section /* eslint-disable-line jsx-a11y/no-noninteractive-element-interactions */
+      ref={notice}
       data-crisis-help
       aria-label={t("crisis", "title")}
       onFocus={(e) => {
