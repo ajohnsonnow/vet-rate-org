@@ -88,14 +88,15 @@ export default function CrisisNotice({ onDismiss }) {
 // with the floating buttons lifted above it, and the panel ends above it
 // (makeRoomForNotice). A tour step is the exception: it holds the notice in
 // its own text and buttons (index.css), and makeRoomForNotice keeps the
-// control it points at in view.
+// control it points at in view. A tour step on a short screen cannot hold the
+// notice either, so it floats too, and the step ends above it.
 const FIXED = "fixed inset-x-0 bottom-0 z-[100002]";
 const inAColumn = (panel) =>
-  panel.classList.contains("flex-col") && !panel.matches(TOUR);
+  panel.classList.contains("flex-col") || panel.matches(TOUR);
 
 function placementIn(panel, floats) {
-  if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
   if (!inAColumn(panel) || floats) return FIXED;
+  if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
   return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002]";
 }
 

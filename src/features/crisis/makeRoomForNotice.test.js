@@ -276,3 +276,29 @@ describe("makeRoomForNotice with the phone's bottom bar", () => {
     expect(notice.style.bottom).toBe("");
   });
 });
+
+describe("makeRoomForNotice in a tour step", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    document.documentElement.removeAttribute("style");
+  });
+
+  it("stands a tour step on a notice that is fixed to the screen", () => {
+    Object.defineProperty(window, "innerHeight", {
+      value: 390,
+      configurable: true,
+    });
+    const { panel, notice } = setUp();
+    panel.classList.add("driver-popover");
+    boxOf(notice, { top: 306, height: 84 });
+    const undo = makeRoomForNotice(panel, notice);
+
+    expect(
+      document.documentElement.style.getPropertyValue("--crisis-lift"),
+    ).toBe("84px");
+    undo();
+    expect(
+      document.documentElement.style.getPropertyValue("--crisis-lift"),
+    ).toBe("");
+  });
+});

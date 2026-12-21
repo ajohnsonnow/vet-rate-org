@@ -211,9 +211,20 @@ function makeRoomInDialog(panel, noticeTop) {
   return [...undo, ...shrinkToFit(panel, noticeTop)];
 }
 
+// A step with the notice fixed to the screen ends above it, as a dialog does:
+// the tour's rules in index.css stand it on --crisis-lift.
+function endStepAboveNotice(step, notice) {
+  return [...liftFloatingButtons(notice), ...keepTourTargetInView(step)];
+}
+
 function makeRoom(panel, notice) {
-  if (panel.matches(TOUR)) return keepTourTargetInView(panel);
-  if (getComputedStyle(notice).position !== "fixed") return [];
+  const fixed = getComputedStyle(notice).position === "fixed";
+  if (panel.matches(TOUR)) {
+    return fixed
+      ? endStepAboveNotice(panel, notice)
+      : keepTourTargetInView(panel);
+  }
+  if (!fixed) return [];
   const undo = [...standAboveBottomBar(notice), ...liftFloatingButtons(notice)];
   const { top } = notice.getBoundingClientRect();
   return [

@@ -190,6 +190,59 @@ describe("the 988 notice in a panel that is too short to hold it", () => {
   });
 });
 
+describe("the 988 notice in a tour step", () => {
+  const Step = () => (
+    <LanguageProvider>
+      <CrisisListener />
+      <div className="driver-popover">
+        <button type="button">Next</button>
+      </div>
+    </LanguageProvider>
+  );
+  const step = () => document.querySelector(".driver-popover");
+
+  it("stays in the step while it ends inside the step and the screen", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function () {
+        const foot = this.matches("[data-crisis-help]") ? 300 : 340;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      },
+    );
+    render(<Step />);
+    showNotice();
+    await waitFor(() => expect(step()).toContainElement(notice()));
+    expect(notice()).toHaveClass("mt-4");
+  });
+
+  it("is fixed to the foot of the screen when the step would not hold it", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function () {
+        const foot = this.matches("[data-crisis-help]") ? 409 : 382;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      },
+    );
+    render(<Step />);
+    showNotice();
+    await waitFor(() => expect(step()).toContainElement(notice()));
+    expect(notice()).toHaveClass("fixed", "inset-x-0", "bottom-0");
+    expect(notice()).not.toHaveClass("mt-4");
+  });
+});
+
 describe("the 988 notice with two dialogs open", () => {
   const Dialogs = ({ first, last }) => (
     <LanguageProvider>
