@@ -342,7 +342,7 @@ export function calculateLiveStats() {
  * Format number with commas
  */
 export function formatNumber(num) {
-  // eslint-disable-next-line sonarjs/slow-regex -- input is always `Number.prototype.toString()`, a short bounded numeric string, never attacker-controlled length
+  // eslint-disable-next-line sonarjs/super-linear-regex -- input is always `Number.prototype.toString()`, a short bounded numeric string, never attacker-controlled length
   return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 

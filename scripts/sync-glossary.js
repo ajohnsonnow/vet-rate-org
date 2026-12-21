@@ -253,7 +253,7 @@ function updateUserManual(newGlossaryContent, write = false) {
 
   // Find the glossary section in pageContent
   const glossaryRegex =
-    // eslint-disable-next-line sonarjs/slow-regex -- fuzz-tested (200k adversarial chars, 0ms); operates on this repo's own trusted UserManual.jsx source file
+    // eslint-disable-next-line sonarjs/super-linear-regex -- fuzz-tested (200k adversarial chars, 0ms); operates on this repo's own trusted UserManual.jsx source file
     /(glossary:\s*\{\s*title:\s*"Glossary",\s*content:\s*`)([^`]*?)(`\s*,?\s*\})/s;
   const match = content.match(glossaryRegex);
 

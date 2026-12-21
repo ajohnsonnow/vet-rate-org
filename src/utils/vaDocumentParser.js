@@ -48,80 +48,80 @@ import { latestRatingCodeSheet } from "./vaCodeSheet.js";
 export const VA_SECTION_HEADERS = {
   // Decision Letter sections
   INTRODUCTION:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:INTRODUCTION|Dear\s+(?:Mr\.|Mrs\.|Ms\.|Veteran))/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   DECISION: /(?:^|\n)\s{0,200}(?:DECISION|RATING\s*DECISION|OUR\s*DECISION)/im,
   EVIDENCE:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:EVIDENCE|EVIDENCE\s*(?:CONSIDERED|REVIEWED)|WHAT\s*(?:THE\s*)?EVIDENCE\s*SHOWS)/im,
   REASONS_FOR_DECISION:
-    // eslint-disable-next-line sonarjs/slow-regex, sonarjs/regex-complexity -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:REASONS?\s*FOR\s*(?:THE\s*)?DECISION|WHY\s*WE\s*(?:MADE\s*THIS|DECIDED)|EXPLANATION)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   SERVICE_CONNECTION:
     /(?:^|\n)\s{0,200}(?:SERVICE\s*CONNECTION|SERVICE-CONNECTED)/im,
   WHAT_YOU_SHOULD_DO:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:WHAT\s*(?:YOU\s*SHOULD|TO)\s*DO|YOUR\s*OPTIONS|NEXT\s*STEPS)/im,
   APPEAL_RIGHTS:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:APPEAL\s*RIGHTS|HOW\s*TO\s*APPEAL|YOUR\s*RIGHT\s*TO\s*APPEAL)/im,
 
   // C&P Exam / DBQ sections
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   DBQ_HEADER:
     /(?:^|\n)\s{0,200}(?:DISABILITY\s*BENEFITS\s*QUESTIONNAIRE|DBQ)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   DIAGNOSIS:
     /(?:^|\n)\s{0,200}(?:DIAGNOSIS|DIAGNOS(?:ES|IS)|CURRENT\s*DIAGNOSIS)/im,
   MEDICAL_HISTORY:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:MEDICAL\s*HISTORY|HISTORY|CLINICAL\s*HISTORY)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   SYMPTOMS:
     /(?:^|\n)\s{0,200}(?:SYMPTOMS|CURRENT\s*SYMPTOMS|SYMPTOM(?:ATOLOGY)?)/im,
   FUNCTIONAL_IMPACT:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:FUNCTIONAL\s*(?:IMPACT|LIMITATION)|IMPACT\s*ON\s*(?:WORK|DAILY))/im,
   EXAMINER_REMARKS:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:EXAMINER(?:'S)?\s*REMARKS|REMARKS|ADDITIONAL\s*(?:REMARKS|COMMENTS))/im,
 
   // Code Sheet sections
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   CODE_SHEET:
     /(?:^|\n)\s{0,200}(?:CODE\s*SHEET|RATING\s*CODE\s*SHEET|CODESHEET)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   DIAGNOSTIC_CODE: /(?:^|\n)\s{0,200}(?:DIAGNOSTIC\s*CODE|DC\s*\d{4})/im,
 
   // SOC sections
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   STATEMENT_OF_CASE: /(?:^|\n)\s{0,200}(?:STATEMENT\s*OF\s*THE\s*CASE|SOC)/im,
   ISSUES_ON_APPEAL:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:ISSUE(?:S)?\s*ON\s*APPEAL|APPEAL(?:ED)?\s*ISSUE)/im,
 
   // BVA sections
   BVA_DECISION:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:BOARD\s*OF\s*VETERANS'?\s*APPEALS|BVA\s*DECISION)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   FINDINGS_OF_FACT: /(?:^|\n)\s{0,200}(?:FINDING(?:S)?\s*OF\s*FACT)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   CONCLUSIONS_OF_LAW: /(?:^|\n)\s{0,200}(?:CONCLUSION(?:S)?\s*OF\s*LAW)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   ORDER: /(?:^|\n)\s{0,200}(?:ORDER|ORDERED)/im,
   // Higher Level Review (HLR) sections
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   HLR_HEADER: /(?:^|\n)\s{0,200}(?:HIGHER[\s-]*LEVEL\s*REVIEW|HLR)/im,
   INFORMAL_CONFERENCE:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:INFORMAL\s*CONFERENCE|CONFERENCE\s*NOTES?)/im,
-  // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+  // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
   DUTY_TO_ASSIST: /(?:^|\n)\s{0,200}(?:DUTY\s*TO\s*ASSIST|DTA\s*ERROR)/im,
   CLEAR_UNMISTAKABLE_ERROR:
-    // eslint-disable-next-line sonarjs/slow-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
+    // eslint-disable-next-line sonarjs/super-linear-regex -- verified via adversarial timing test: leading \s bounded to {0,200}, see VA_SECTION_HEADERS comment above and batch test below
     /(?:^|\n)\s{0,200}(?:CLEAR\s*(?:AND\s*)?UNMISTAKABLE\s*ERROR|CUE)/im,
 };
 
@@ -620,7 +620,7 @@ function extractDiagnoses(text) {
  */
 function extractNexusOpinion(text) {
   const nexusPatterns = [
-    // eslint-disable-next-line sonarjs/slow-regex, sonarjs/regex-complexity -- verified via adversarial timing test: runs unbounded against full document text; measured up to 285ms at 1MB of adversarial no-period input (well past realistic document size), 3ms at the realistic 100k-char bound, in vaDocumentParser.test.js
+    // eslint-disable-next-line sonarjs/super-linear-regex, sonarjs/regex-complexity -- verified via adversarial timing test: runs unbounded against full document text; measured up to 285ms at 1MB of adversarial no-period input (well past realistic document size), 3ms at the realistic 100k-char bound, in vaDocumentParser.test.js
     /(?:is\s+)?(?:at\s+least\s+as\s+likely\s+as\s+not|more\s+likely\s+than\s+not|less\s+likely\s+than\s+not)[^.]+\./gi,
     /(?:nexus|relationship|connection)\s+(?:to|with|between)[^.]+service[^.]+\./gi,
     /(?:caused\s+by|result\s+of|due\s+to|related\s+to)\s+(?:military|active\s+duty|service)[^.]+\./gi,
