@@ -14,7 +14,11 @@ import {
   upsertServicePeriod,
 } from "./veteranProfile";
 import { isSameCalendarDay } from "./serviceEntryDate";
-import { planIncomingTour, problemWithChoice } from "./tourReview";
+import {
+  planIncomingTour,
+  problemWithChoice,
+  sameSourceDocument,
+} from "./tourReview";
 import { BECAME_WINDOW_SENTENCE, saveTourForPlan } from "./servicePeriodImport";
 
 // Box 12b (NET ACTIVE SERVICE THIS PERIOD) is stored as a formatted string by
@@ -320,11 +324,23 @@ function correctedTourOf(incoming, savedPeriods) {
   );
 }
 
+// An enlistment and a training window of the same document are two tours even
+// when their dates are the same (see mayCollideWithOwnPrimary), so neither is
+// ever planned against the other, whichever was written first.
+const withoutOwnSiblings = (item, savedPeriods) => {
+  const isWindow = item.periodData.periodScope === "window";
+  return savedPeriods.filter(
+    (saved) =>
+      (saved.periodScope === "window") === isWindow ||
+      !sameSourceDocument(saved, item.options.sourceDocument),
+  );
+};
+
 const upsertTarget = (item, savedPeriods) =>
   findSavedPeriodAnUpsertWouldTouch(
     item.periodData,
     item.options,
-    savedPeriods,
+    withoutOwnSiblings(item, savedPeriods),
   );
 
 /**
@@ -339,7 +355,8 @@ const upsertTarget = (item, savedPeriods) =>
  *    without a choice.
  *  - "none": no date was read.
  */
-export function planFormationTour(item, savedPeriods) {
+export function planFormationTour(item, allSavedPeriods) {
+  const savedPeriods = withoutOwnSiblings(item, allSavedPeriods);
   let plan = planIncomingTour(item.tour, savedPeriods);
   if (plan.kind === "ask") {
     const alias = correctedTourOf(plan.incoming, savedPeriods);
@@ -348,7 +365,7 @@ export function planFormationTour(item, savedPeriods) {
   if (plan.kind !== "add" && plan.kind !== "ask" && plan.kind !== "skip") {
     return plan;
   }
-  const target = upsertTarget(item, savedPeriods);
+  const target = upsertTarget(item, allSavedPeriods);
   const known = plan.kind === "skip" ? [plan.same] : (plan.candidates ?? []);
   if (!target || known.some((saved) => saved.id === target.id)) return plan;
   return {

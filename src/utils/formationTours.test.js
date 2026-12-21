@@ -385,12 +385,8 @@ describe("a training stretch that takes over a saved tour says so", () => {
 });
 
 describe("an NGB-22 whose training window has the dates of its own enlistment", () => {
-  it("adds a window row and an enlistment row when the veteran chooses to add both", () => {
-    saveTour(
-      { serviceStartDate: "2010-01-01", serviceEndDate: "2012-06-01" },
-      "old.pdf",
-    );
-    const items = documentTourItems("ngb.pdf", {
+  const ngbItems = () =>
+    documentTourItems("ngb.pdf", {
       classification: { confidence: 90 },
       extractedData: {
         type: "service_record",
@@ -407,8 +403,16 @@ describe("an NGB-22 whose training window has the dates of its own enlistment", 
         ],
       },
     });
+  const saveOldTour = () =>
+    saveTour(
+      { serviceStartDate: "2010-01-01", serviceEndDate: "2012-06-01" },
+      "old.pdf",
+    );
 
-    const done = saveFormationTours(items, {
+  it("adds a window row and an enlistment row when the veteran chooses to add both", () => {
+    saveOldTour();
+
+    const done = saveFormationTours(ngbItems(), {
       tourChoices: {
         "window:0": { action: "add" },
         primary: { action: "add" },
@@ -424,5 +428,21 @@ describe("an NGB-22 whose training window has the dates of its own enlistment", 
         (p) => p.serviceEndDate === "2016-01-01" && p.periodScope !== "window",
       ),
     ).toHaveLength(1);
+  });
+
+  it("still updates the saved tour the veteran chose for the enlistment when the save is tried again after the window was written", () => {
+    const oldId = saveOldTour();
+    const tourChoices = {
+      "window:0": { action: "add" },
+      primary: { action: "update", periodId: oldId },
+    };
+
+    saveFormationTours(ngbItems().slice(0, 1), { tourChoices });
+    const done = saveFormationTours(ngbItems(), { tourChoices });
+
+    expect(done.unresolved).toEqual([]);
+    const saved = getServicePeriods();
+    expect(saved).toHaveLength(2);
+    expect(saved.find((p) => p.id === oldId).serviceEndDate).toBe("2016-01-01");
   });
 });
