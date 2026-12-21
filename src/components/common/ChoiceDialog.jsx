@@ -5,16 +5,30 @@
  *
  * Asked before the app would replace something the veteran wrote. Focus
  * moves to the first choice, which is always the one that keeps their
- * words; Tab stays inside the dialog; Escape takes the first choice. When
- * the dialog closes, focus goes to the element named by `returnFocusTo`
- * (the draft the question was about) or, when none is named, back to the
- * control that opened the dialog. It never drops to the page body.
+ * words; Tab goes around everything inside the dialog, both choices and
+ * whatever else is in it, such as the 988 notice; Escape takes the first
+ * choice. A click on its words leaves focus on the dialog itself, so Tab and
+ * Escape still work. When the dialog closes, focus goes to the element named by
+ * `returnFocusTo` (the draft the question was about) or, when none is named,
+ * back to the control that opened the dialog. It never drops to the page body.
  */
 import { useEffect, useId, useRef } from "react";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { getFocusables } from "../../hooks/useFocusTrap";
 
 const BUTTON =
   "min-h-[44px] px-4 py-2 rounded-lg font-semibold border-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-700";
+
+// Tab and Shift+Tab step through everything focusable in the dialog and wrap.
+function goRound(dialog, backwards) {
+  const ring = getFocusables(dialog);
+  const at = ring.indexOf(document.activeElement);
+  const step = backwards ? -1 : 1;
+  const start = backwards ? ring.length - 1 : 0;
+  const next =
+    at === -1 ? ring[start] : ring[(at + step + ring.length) % ring.length];
+  next?.focus();
+}
 
 export default function ChoiceDialog({
   title,
@@ -26,6 +40,7 @@ export default function ChoiceDialog({
   returnFocusTo,
 }) {
   const id = useId();
+  const dialogRef = useRef(null);
   const keepRef = useRef(null);
   const replaceRef = useRef(null);
 
@@ -46,9 +61,7 @@ export default function ChoiceDialog({
       onKeep();
     } else if (event.key === "Tab") {
       event.preventDefault();
-      const next =
-        document.activeElement === keepRef.current ? replaceRef : keepRef;
-      next.current?.focus();
+      goRound(dialogRef.current, event.shiftKey);
     }
   };
 
@@ -56,12 +69,14 @@ export default function ChoiceDialog({
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60">
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
+        ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-body`}
+        tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-xl bg-white dark:bg-gray-800 p-5 shadow-2xl border border-gray-300 dark:border-gray-600"
+        className="w-full max-w-md focus:outline-none rounded-xl bg-white dark:bg-gray-800 p-5 shadow-2xl border border-gray-300 dark:border-gray-600"
       >
         <h2
           id={`${id}-title`}

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CRISIS_RESOURCES } from "../../utils/crisisInterceptor";
 import { useLanguage } from "../../contexts/LanguageContext";
+import makeRoomForNotice from "./makeRoomForNotice";
 
 const LINK = "inline-flex min-h-[44px] items-center font-semibold underline";
 
@@ -17,6 +18,11 @@ function layerOf(el) {
 
 const TOUR = ".driver-popover";
 
+// A dialog the screen width hides (the phone menu on a wide screen) is not a
+// panel anyone is working in. A tour step is hidden between steps, so it stays
+// the panel the whole time.
+const isShown = (el) => el.matches(TOUR) || el.getClientRects().length > 0;
+
 /**
  * The panel the veteran is working in: the dialog or guided-tour step painted
  * on top, or the docked chat. While the tour runs, nothing outside its step
@@ -26,6 +32,7 @@ function panelInFront() {
   let front = null;
   let frontLayer = -Infinity;
   for (const el of document.querySelectorAll(`[aria-modal="true"], ${TOUR}`)) {
+    if (!isShown(el)) continue;
     const layer = layerOf(el);
     if (layer >= frontLayer) [front, frontLayer] = [el, layer];
   }
@@ -52,7 +59,11 @@ function usePanelInFront() {
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
   return [panel, hasCard];
 }
@@ -69,23 +80,72 @@ export default function CrisisNotice({ onDismiss }) {
   return createPortal(<NoticeBar panel={panel} onDismiss={onDismiss} />, panel);
 }
 
-// A column panel makes room for the notice, so it covers none of the tool's
-// own buttons. On a very short screen there is no room to make, so it lies
-// over the foot of the panel. index.css makes the room in a tour step.
-// Anywhere else it is fixed to the bottom of the screen, above the assistant
-// button (z-index 100001), which sits there too.
-function placementIn(panel) {
+// A column panel makes room for the notice in its own flow, so it covers none
+// of the tool's own buttons, as long as the notice ends inside the panel and
+// the screen there. A panel that cannot give the room (a docked chat of fixed
+// height, a very short screen) gets the notice fixed to the bottom of the
+// screen instead, on top of the phone's bottom bar where that can be pressed,
+// with the floating buttons lifted above it, and the panel ends above it
+// (makeRoomForNotice). A tour step is the exception: it holds the notice in
+// its own text and buttons (index.css), and makeRoomForNotice keeps the
+// control it points at in view. A tour step on a short screen cannot hold the
+// notice either, so it floats too, and the step ends above it.
+const FIXED = "fixed inset-x-0 bottom-0 z-[100002]";
+const inAColumn = (panel) =>
+  panel.classList.contains("flex-col") || panel.matches(TOUR);
+
+function placementIn(panel, floats) {
+  if (!inAColumn(panel) || floats) return FIXED;
   if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
-  if (panel.classList.contains("flex-col")) {
-    return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:absolute [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:left-0";
-  }
-  return "fixed inset-x-0 bottom-0 z-[100002]";
+  return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002]";
+}
+
+/** The notice, in the flow of its panel, ends inside the panel and the screen. */
+function fitsInFlow(notice, panel) {
+  const foot = Math.min(
+    panel.getBoundingClientRect().bottom,
+    window.innerHeight,
+  );
+  return notice.getBoundingClientRect().bottom <= foot + 1;
+}
+
+// Starts in the flow of a column panel, and floats once the panel cannot hold
+// it. A resize gives the flow another try, with the panel given back first.
+function useFloatsWhenItDoesNotFit(panel, notice) {
+  const [floats, setFloats] = useState(false);
+  const inFlow = inAColumn(panel) && !floats;
+  useLayoutEffect(() => {
+    if (!inFlow) return undefined;
+    const check = () => {
+      if (!fitsInFlow(notice.current, panel)) setFloats(true);
+    };
+    check();
+    const watcher =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    watcher?.observe(panel);
+    watcher?.observe(notice.current);
+    return () => watcher?.disconnect();
+  }, [inFlow, panel, notice]);
+  useLayoutEffect(() => {
+    if (!floats) return undefined;
+    const tryTheFlow = () => setFloats(false);
+    window.addEventListener("resize", tryTheFlow);
+    return () => window.removeEventListener("resize", tryTheFlow);
+  }, [floats]);
+  return floats;
 }
 
 function NoticeBar({ panel, onDismiss }) {
   const { t } = useLanguage();
   const { phone, text, chat } = CRISIS_RESOURCES;
   const cameFrom = useRef(null);
+  const notice = useRef(null);
+  const floats = useFloatsWhenItDoesNotFit(panel, notice);
+
+  useLayoutEffect(
+    () => makeRoomForNotice(panel, notice.current),
+    [panel, floats],
+  );
 
   const handleDismiss = () => {
     const back = document.contains(cameFrom.current)
@@ -97,6 +157,7 @@ function NoticeBar({ panel, onDismiss }) {
 
   return (
     <section /* eslint-disable-line jsx-a11y/no-noninteractive-element-interactions */
+      ref={notice}
       data-crisis-help
       aria-label={t("crisis", "title")}
       onFocus={(e) => {
@@ -104,7 +165,7 @@ function NoticeBar({ panel, onDismiss }) {
           cameFrom.current = e.relatedTarget;
         }
       }}
-      className={`${placementIn(panel)} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
+      className={`${placementIn(panel, floats)} bg-va-blue px-4 py-2 text-sm text-white shadow-lg safe-bottom`}
     >
       <Announcement
         words={`${t("crisis", "youAreNotAlone")} ${t("crisis", "message")}`}

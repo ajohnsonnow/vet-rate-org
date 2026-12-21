@@ -249,6 +249,7 @@ export default function MobileBottomNav({
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0)" }}
       role="navigation"
       aria-label="Main navigation"
+      data-mobile-bottom-nav
     >
       <div className="flex items-stretch justify-around">
         {NAV_ITEMS.map((item) => (

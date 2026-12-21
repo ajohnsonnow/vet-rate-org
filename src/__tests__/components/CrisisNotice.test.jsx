@@ -50,8 +50,22 @@ function Tool() {
 }
 const tool = () => screen.getByRole("dialog", { name: "A tool" });
 
-beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}));
-afterEach(() => vi.restoreAllMocks());
+// jsdom draws nothing, so no element has a box. A dialog is drawn unless the
+// test says the screen hides it.
+const hidden = new Set();
+beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const boxes = Element.prototype.getClientRects;
+  vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function () {
+    return this.matches('[aria-modal="true"]') && !hidden.has(this)
+      ? [{}]
+      : boxes.call(this);
+  });
+});
+afterEach(() => {
+  hidden.clear();
+  vi.restoreAllMocks();
+});
 
 describe("the 988 notice with a tool open", () => {
   it("sits inside the dialog, after its own controls", async () => {
@@ -119,6 +133,113 @@ describe("the 988 notice with a tool open", () => {
       </ResponsiveModal>,
     );
     await waitFor(() => expect(tool()).toContainElement(notice()));
+  });
+});
+
+describe("the 988 notice and a dialog the screen hides", () => {
+  it("goes to the page, and into the dialog again when the screen shows it", async () => {
+    render(<Tool />);
+    hidden.add(tool());
+    showNotice();
+    await waitFor(() => expect(notice()).toBeInTheDocument());
+    // Past the announcement, which changes the page 200 ms after it arrives.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(notice()).toHaveTextContent(/988/);
+    expect(tool()).not.toContainElement(notice());
+
+    hidden.clear();
+    expect(tool()).not.toContainElement(notice());
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+  });
+});
+
+describe("the 988 notice in a panel that is too short to hold it", () => {
+  const boxes = (noticeBottom, panelBottom) =>
+    vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function () {
+        const foot = this.matches("[data-crisis-help]")
+          ? noticeBottom
+          : panelBottom;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      });
+
+  it("stays in the panel's flow while it ends inside the panel and the screen", async () => {
+    boxes(700, 720);
+    render(<Tool />);
+    showNotice();
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+    expect(notice()).toHaveClass("relative");
+  });
+
+  it("is fixed to the foot of the screen when it would end below the panel", async () => {
+    boxes(990, 828);
+    render(<Tool />);
+    showNotice();
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+    expect(notice()).toHaveClass("fixed", "inset-x-0", "bottom-0");
+    expect(notice()).not.toHaveClass("relative");
+  });
+});
+
+describe("the 988 notice in a tour step", () => {
+  const Step = () => (
+    <LanguageProvider>
+      <CrisisListener />
+      <div className="driver-popover">
+        <button type="button">Next</button>
+      </div>
+    </LanguageProvider>
+  );
+  const step = () => document.querySelector(".driver-popover");
+
+  it("stays in the step while it ends inside the step and the screen", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function () {
+        const foot = this.matches("[data-crisis-help]") ? 300 : 340;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      },
+    );
+    render(<Step />);
+    showNotice();
+    await waitFor(() => expect(step()).toContainElement(notice()));
+    expect(notice()).toHaveClass("mt-4");
+  });
+
+  it("is fixed to the foot of the screen when the step would not hold it", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function () {
+        const foot = this.matches("[data-crisis-help]") ? 409 : 382;
+        return {
+          top: foot - 100,
+          bottom: foot,
+          height: 100,
+          left: 0,
+          right: 390,
+          width: 390,
+        };
+      },
+    );
+    render(<Step />);
+    showNotice();
+    await waitFor(() => expect(step()).toContainElement(notice()));
+    expect(notice()).toHaveClass("fixed", "inset-x-0", "bottom-0");
+    expect(notice()).not.toHaveClass("mt-4");
   });
 });
 

@@ -375,6 +375,7 @@ jobs:
           tests/e2e/cfile-canonical-dataflow.spec.ts
           tests/e2e/crisis-every-text-box.spec.ts
           tests/e2e/crisis-notice-every-tool.spec.ts
+          tests/e2e/crisis-notice-placement.spec.ts
           tests/e2e/dialog-stacking.spec.ts
           tests/e2e/duty-station-map.spec.ts
           tests/e2e/first-run-dock-fit.spec.ts
