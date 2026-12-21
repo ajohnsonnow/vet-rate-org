@@ -107,10 +107,12 @@ async function expectNoticeUsable(page: Page, label: string): Promise<void> {
       { message: `${label}: notice on screen` },
     )
     .toBe("");
-  expect(
-    await blockedNoticeControls(page),
-    `${label}: notice controls`,
-  ).toEqual([]);
+  // A floating button lifts clear of the notice over a short transition.
+  await expect
+    .poll(() => blockedNoticeControls(page), {
+      message: `${label}: notice controls`,
+    })
+    .toEqual([]);
 }
 
 /** The panel ends where the notice begins: the notice lies over none of it. */
@@ -255,6 +257,40 @@ test.describe("The phone's bottom bar", () => {
     });
   }
 
+  test("a cover taken off the bar, with no resize, lets the notice stand on it", async ({
+    page,
+  }) => {
+    await openApp(page, PHONE);
+    await page.evaluate(() => {
+      const cover = document.createElement("div");
+      cover.id = "cole-cover";
+      cover.style.cssText =
+        "position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.4)";
+      document.body.append(cover);
+    });
+    await raiseNotice(page);
+    const bar = page
+      .locator('nav[aria-label="Main navigation"]')
+      .filter({ has: page.getByRole("button", { name: /Missions/ }) });
+    // Let the notice's first fit settle, then take the cover away: nothing
+    // is resized, so only the change to the page can tell the notice.
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+        ),
+    );
+    await page.evaluate(() => document.getElementById("cole-cover")!.remove());
+
+    await expectPressable(
+      bar.getByRole("button", { name: /My Packet/ }),
+      "My Packet",
+    );
+    await expectNoticeUsable(page, "cover taken off");
+  });
+
   for (const size of [PHONE, DESKTOP]) {
     test(`the floating buttons are not under the notice at ${size.width}x${size.height}`, async ({
       page,
@@ -281,6 +317,33 @@ test.describe("The phone's bottom bar", () => {
       await expect
         .poll(underTheNotice, { message: "floating buttons under the notice" })
         .toEqual([]);
+    });
+  }
+});
+
+test.describe("The docked AI Navigator", () => {
+  for (const size of [PHONE, { width: 768, height: 1024 }, DESKTOP]) {
+    test(`the notice is whole and its links work at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await openApp(page, size);
+      await page.getByRole("button", { name: /Open AI Navigator/ }).click();
+      const assistant = page.locator("[data-docked-assistant]");
+      await expect(assistant).toBeVisible();
+      await raiseNotice(page);
+
+      await expectNoticeUsable(page, "AI Navigator");
+      await expectEndsAboveNotice(page, assistant, "AI Navigator");
+      for (const link of ["tel:", "sms:", "https:"]) {
+        await expectPressable(
+          notice(page).locator(`a[href^="${link}"]`),
+          `the ${link} link`,
+        );
+      }
+      await expectPressable(
+        assistant.getByRole("textbox"),
+        "the assistant's question box",
+      );
     });
   }
 });
