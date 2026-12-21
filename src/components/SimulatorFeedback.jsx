@@ -22,9 +22,25 @@ function buildPdfLayout(doc) {
   return { pageWidth, pageHeight, margin, contentWidth };
 }
 
+// Text is never drawn below this many mm above the page bottom: the footer
+// (page number line) sits at pageHeight - 10.
+const PDF_FOOTER_CLEARANCE = 8;
+
+// jsPDF's built-in fonts print emoji as garbage, so they become plain words.
+export function pdfPlain(text) {
+  return String(text ?? "")
+    .replace(/\u26A0\uFE0F?/g, "Warning:")
+    .replace(/\u2139\uFE0F?/g, "Note:")
+    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "");
+}
+
+function splitPlain(doc, text, width) {
+  return doc.splitTextToSize(pdfPlain(text), width);
+}
+
 // Check page break and add new page if needed
 function pdfCheckPageBreak(doc, layout, pos, requiredSpace = 30) {
-  if (pos.y > layout.pageHeight - requiredSpace) {
+  if (pos.y > layout.pageHeight - requiredSpace - PDF_FOOTER_CLEARANCE) {
     doc.addPage();
     pos.y = 25;
     return true;
@@ -57,7 +73,7 @@ function _pdfAddWrappedText(
 ) {
   doc.setFontSize(fontSize);
   doc.setFont("helvetica", fontStyle);
-  const lines = doc.splitTextToSize(text, layout.contentWidth - indent);
+  const lines = splitPlain(doc, text, layout.contentWidth - indent);
   const lineHeight = fontSize * 0.5;
 
   lines.forEach((line) => {
@@ -78,7 +94,11 @@ function pdfAddTitleHeader(doc, layout, pos, conditionName, diagnosticCodes) {
 
   doc.setFontSize(14);
   doc.setFont("helvetica", "normal");
-  doc.text(conditionName || "Disability Condition", layout.margin, 30);
+  doc.text(
+    pdfPlain(conditionName) || "Disability Condition",
+    layout.margin,
+    30,
+  );
 
   doc.setFontSize(10);
   const label =
@@ -141,6 +161,18 @@ function pdfAddPredictedRatingBox(
   pos.y += 8;
 }
 
+// Starts a new page when a block of wrapped lines would not fit on this one.
+function pdfKeepTogether(doc, layout, pos, texts, fontSize = 10) {
+  doc.setFontSize(fontSize);
+  const lineCount = texts.reduce(
+    (sum, text) => sum + splitPlain(doc, text, layout.contentWidth - 5).length,
+    0,
+  );
+  const height = lineCount * fontSize * 0.5 + 3;
+  if (height < layout.pageHeight - 60)
+    pdfCheckPageBreak(doc, layout, pos, height + 5);
+}
+
 function pdfAddCodeLevelsSection(doc, layout, pos, codeLevels) {
   if (!codeLevels || codeLevels.length === 0) return;
 
@@ -152,7 +184,10 @@ function pdfAddCodeLevelsSection(doc, layout, pos, codeLevels) {
     [30, 64, 175],
   );
   codeLevels.forEach(({ diagnosticCode, name, percent, text }) => {
-    pdfCheckPageBreak(doc, layout, pos, 20);
+    pdfKeepTogether(doc, layout, pos, [
+      `${percent}%  DC ${diagnosticCode} - ${name}`,
+      text,
+    ]);
     _pdfAddWrappedText(
       doc,
       layout,
@@ -178,7 +213,7 @@ function pdfAddLevelsSection(doc, layout, pos, levels) {
       [30, 64, 175],
     );
     group.ratings.forEach(({ percent, text }) => {
-      pdfCheckPageBreak(doc, layout, pos, 20);
+      pdfKeepTogether(doc, layout, pos, [`${percent}%`, text]);
       _pdfAddWrappedText(doc, layout, pos, `${percent}%`, 10, "bold");
       _pdfAddWrappedText(doc, layout, pos, text, 10, "normal", 5);
       pos.y += 3;
@@ -198,7 +233,7 @@ function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(0, 0, 0);
-  const qLines = doc.splitTextToSize(q.question || "", layout.contentWidth - 5);
+  const qLines = splitPlain(doc, q.question || "", layout.contentWidth - 5);
   qLines.forEach((line) => {
     pdfCheckPageBreak(doc, layout, pos, 8);
     doc.text(line, layout.margin + 5, pos.y);
@@ -211,7 +246,8 @@ function pdfAddQuestionAnswer(doc, layout, pos, q, idx, answers) {
   const answerText = option?.label || answer || "No response";
 
   doc.setFillColor(226, 232, 240);
-  const answerLines = doc.splitTextToSize(
+  const answerLines = splitPlain(
+    doc,
     `Your Answer: ${answerText}`,
     layout.contentWidth - 15,
   );
@@ -265,10 +301,7 @@ function pdfAddWarningsSection(doc, layout, pos, warnings) {
     doc.setTextColor(127, 29, 29);
 
     // Use simple bullet instead of emoji which doesn't render in PDF
-    const wLines = doc.splitTextToSize(
-      `>> ${warning}`,
-      layout.contentWidth - 15,
-    );
+    const wLines = splitPlain(doc, `>> ${warning}`, layout.contentWidth - 15);
     wLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -293,7 +326,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
     // Sub-header within gaps - also needs word wrapping
     doc.setFont("helvetica", "bold");
     const cleanGap = gap.replaceAll("**", "");
-    const headerLines = doc.splitTextToSize(cleanGap, layout.contentWidth - 5);
+    const headerLines = splitPlain(doc, cleanGap, layout.contentWidth - 5);
     headerLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin, pos.y);
@@ -303,7 +336,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
   } else if (gap.startsWith("•")) {
     // Already has bullet point - use as-is but indent
     doc.setFont("helvetica", "normal");
-    const gLines = doc.splitTextToSize(gap, layout.contentWidth - 15);
+    const gLines = splitPlain(doc, gap, layout.contentWidth - 15);
     gLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -313,7 +346,7 @@ function pdfAddGapLine(doc, layout, pos, gap) {
   } else {
     // Regular text - add bullet prefix
     doc.setFont("helvetica", "normal");
-    const gLines = doc.splitTextToSize(`• ${gap}`, layout.contentWidth - 15);
+    const gLines = splitPlain(doc, `• ${gap}`, layout.contentWidth - 15);
     gLines.forEach((line) => {
       pdfCheckPageBreak(doc, layout, pos, 7);
       doc.text(line, layout.margin + 5, pos.y);
@@ -356,7 +389,7 @@ function pdfAddChecklistSection(doc, layout, pos, actionItems) {
     doc.setLineWidth(0.5);
     doc.rect(layout.margin + 2, pos.y - 3, 4, 4);
 
-    const iLines = doc.splitTextToSize(item, layout.contentWidth - 15);
+    const iLines = splitPlain(doc, item, layout.contentWidth - 15);
     iLines.forEach((line, _i) => {
       pdfCheckPageBreak(doc, layout, pos, 6);
       doc.text(line, layout.margin + 10, pos.y);
@@ -391,7 +424,7 @@ function pdfAddDisclaimerFooter(doc, layout, pos) {
   doc.setFontSize(7);
   const disclaimer =
     "This C&P Exam Simulation Report is an educational and preparation tool only. It does NOT constitute legal advice, medical advice, or a guarantee of any specific VA disability rating. The information provided is based on 38 CFR Part 4 criteria as of January 2026. Individual results will vary based on medical evidence, examiner findings, and VA adjudication. Always consult with an accredited Veterans Service Organization (VSO), VA-accredited claims agent, or VA-accredited attorney for personalized guidance on your specific claim.";
-  const dLines = doc.splitTextToSize(disclaimer, layout.contentWidth);
+  const dLines = splitPlain(doc, disclaimer, layout.contentWidth);
   dLines.forEach((line, i) => {
     doc.text(line, layout.margin, pos.y + 10 + i * 4);
   });
@@ -782,7 +815,8 @@ const SimulatorFeedback = ({
     const codes = codeLevels?.length
       ? codeLevels.map((line) => line.diagnosticCode)
       : [diagnosticCode].filter(Boolean);
-    pdfAddTitleHeader(doc, layout, pos, conditionName, codes);
+    const title = codeLevels?.length === 1 ? codeLevels[0].name : conditionName;
+    pdfAddTitleHeader(doc, layout, pos, title, codes);
     pdfAddPredictedRatingBox(
       doc,
       layout,
@@ -798,7 +832,7 @@ const SimulatorFeedback = ({
     pdfAddChecklistSection(doc, layout, pos, actionItems);
     pdfAddDisclaimerFooter(doc, layout, pos);
     pdfAddPageNumbers(doc, layout);
-    pdfSaveFile(doc, conditionName);
+    pdfSaveFile(doc, title);
   };
 
   const ratingColor = getRatingColor(predictedRating);

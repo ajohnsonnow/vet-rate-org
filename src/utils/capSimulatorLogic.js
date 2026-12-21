@@ -91,6 +91,9 @@ function addCodeLevel(result, diagnosticCode, percent, text, quotes) {
  * A single percentage is stated only when exactly one code produced a level and
  * no other code is left unsettled. Otherwise there is no headline number.
  */
+const ZERO_LEVEL =
+  "No level is reached. A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).";
+
 function setHeadline(result) {
   const lines = result.codeLevels ?? [];
   if (result.levels?.length) result.predictedRating = null;
@@ -329,12 +332,16 @@ const PTSD_SOCIAL_LEVEL = {
   none: 0,
 };
 
+const PTSD_STEPS = [0, 10, 30, 50, 70];
+
 function _ptsdImpairment(answers) {
   const work = PTSD_WORK_LEVEL[answers.q2] ?? 0;
   const social = PTSD_SOCIAL_LEVEL[answers.q3] ?? 0;
   if (answers.q2 === "severe" && answers.q3 === "total")
     return { percent: 100, medicated: false, source: "work and relationships" };
   const percent = Math.max(work, social);
+  if (Math.abs(PTSD_STEPS.indexOf(work) - PTSD_STEPS.indexOf(social)) > 1)
+    return { percent, split: { work, social } };
   if (percent === 0 && answers.medication === "continuous")
     return { percent: 10, medicated: true, source: "continuous medication" };
   let source = "work and relationships";
@@ -510,6 +517,15 @@ function _applyPtsdLevel(result, impairment, answers) {
   result.ratingRationale = `${PTSD_SOURCE_NOTE[impairment.source]} ${result.ratingRationale}`;
 }
 
+function _applyPtsdSplit(result, { work, social }) {
+  result.predictedRating = null;
+  result.ratingRationale = `Your answers do not settle one level. Your answer about work describes the ${work}% level and your answer about relationships the ${social}% level of the General Rating Formula for Mental Disorders (38 CFR § 4.130). Those are more than one level apart, so your answers point to different levels, and the regulation's levels are listed below instead of a guess.`;
+  addLevels(result, "9411");
+  result.gaps.push(
+    "• Describe to the examiner how your symptoms affect your work and your relationships on your worst days, so the two answers can be compared.",
+  );
+}
+
 function _applyPtsdDisagreement(result, impairment, floor) {
   result.predictedRating = null;
   result.ratingRationale = `Your answers do not settle one level. Your symptom answers (${floor.reasons.join("; ")}) are listed at the ${floor.percent}% level of the General Rating Formula for Mental Disorders (38 CFR § 4.130), while your answers about work and relationships describe ${impairment.percent}%. VA assigns the level that best fits your overall occupational and social impairment, so the regulation's levels are listed below instead of a guess.`;
@@ -526,7 +542,8 @@ export function calculatePTSDRating(answers) {
   const floor = _ptsdSymptomFloor(answers);
 
   _addSuicidalIdeationWarning(result, answers.q4);
-  if (floor.percent > impairment.percent)
+  if (impairment.split) _applyPtsdSplit(result, impairment.split);
+  else if (floor.percent > impairment.percent)
     _applyPtsdDisagreement(result, impairment, floor);
   else _applyPtsdLevel(result, impairment, answers);
 
@@ -753,18 +770,21 @@ function _spineFormulaLine(result, part, best) {
       best.why.join("; or "),
       best.why,
     );
+  } else {
+    addCodeLevel(result, "5237", 0, ZERO_LEVEL, []);
   }
   return best.percent === 0
     ? `Your answers for your ${part} do not meet any level of the ${SPINE_NAME} (38 CFR § 4.71a). The formula applies "with or without symptoms such as pain," and its lowest level, 10%, needs one of the findings listed under the gap below. A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).`
     : `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a): ${best.why.join("; or ")}.`;
 }
 
+const SPINE_COMBINED_GAP =
+  "• Ask the examiner for the measured combined range of motion (forward flexion, extension, left and right lateral flexion, and left and right rotation, added together) and rerun the simulator.";
+
 function _spineUnsettled(result, part, low, high, withEpisodes) {
   addLevels(result, "5237");
   if (withEpisodes) addLevels(result, "5243");
-  result.gaps.push(
-    "• Ask the examiner for the measured combined range of motion (forward flexion, extension, left and right lateral flexion, and left and right rotation, added together) and rerun the simulator.",
-  );
+  result.gaps.push(SPINE_COMBINED_GAP);
   return `Your answers for your ${part} do not settle one level, because your combined range of motion could place you anywhere from ${low}% to ${high}% under the ${SPINE_NAME} (38 CFR § 4.71a). The regulation's levels are listed below instead of a guess.`;
 }
 
@@ -775,6 +795,33 @@ function _spineEpisodesNotDiagnosed(result, part, best, episodes) {
     "• Ask your doctor whether your records show disc herniation with compression and/or irritation of the adjacent nerve root. If they do, answer yes to the disc question and rerun the simulator.",
   );
   return `Your answers for your ${part} reach ${best.percent}% under the ${SPINE_NAME} (38 CFR § 4.71a), but your episodes answer matches ${episodes}% under the Formula for Rating Intervertebral Disc Syndrome Based on Incapacitating Episodes (DC 5243). DC 5243: "${IVDS_ASSIGNMENT}." You answered not sure to that diagnosis, so your answers do not settle one level. The regulation's levels for both are listed below instead of a guess.`;
+}
+
+function _spineBothMethods(result, part, best, worst, episodes) {
+  const rationale = [];
+  if (best.percent === worst.percent) {
+    _spineFormulaLine(result, part, best);
+    rationale.push(
+      `the ${SPINE_NAME} gives ${best.percent}% on your answers for your ${part}`,
+    );
+  } else {
+    result.levels = [...(result.levels ?? []), levelsFor("5237")];
+    result.gaps.push(SPINE_COMBINED_GAP);
+    rationale.push(
+      `the ${SPINE_NAME} could give anywhere from ${worst.percent}% to ${best.percent}% on your answers for your ${part}`,
+    );
+  }
+  addCodeLevel(
+    result,
+    "5243",
+    episodes,
+    `Incapacitating episodes totaling ${EPISODE_QUOTE[episodes]}`,
+    EPISODE_QUOTE[episodes],
+  );
+  rationale.push(
+    `the episodes formula (DC 5243) gives ${episodes}% on your episodes answer`,
+  );
+  return `Your disc diagnosis lets VA use either method: ${rationale.join(" and ")}. Which one results in the higher evaluation is decided "when all disabilities are combined under § 4.25", and your nerve symptoms are rated separately and are part of that combination, so this simulator does not say which method applies. That comparison is the rater's.`;
 }
 
 function _spineWithDiagnosis(result, part, best, worst, episodes) {
@@ -801,6 +848,12 @@ function _spineSettle(result, part, segment, answers) {
   const best = _spineLevel(segment, answers, 20);
   const worst = _spineLevel(segment, answers, 0);
   const episodes = EPISODE_PERCENT[answers.q2] ?? 0;
+  const nerve =
+    segment === "neck"
+      ? answers.q3_arm === "yes"
+      : Boolean(NERVE_DEGREES[answers.q3]);
+  if (answers.ivds === "yes" && episodes > 0 && nerve)
+    return _spineBothMethods(result, part, best, worst, episodes);
   if (answers.ivds === "yes" && episodes > 0)
     return _spineWithDiagnosis(result, part, best, worst, episodes);
   if (episodes > best.percent && answers.ivds !== "no")
@@ -1158,14 +1211,29 @@ function _kneeLockingLines(result, q3) {
   }
 }
 
+function _kneeZeroMotionLine(result, flexion) {
+  const limited = flexion.degrees !== undefined;
+  addCodeLevel(
+    result,
+    "5260",
+    0,
+    limited
+      ? `Flexion limited to ${flexion.degrees} degrees. ${ZERO_LEVEL}`
+      : `Your flexion and extension answers do not reach a level above 0%. ${ZERO_LEVEL}`,
+    limited ? `Flexion limited to ${flexion.degrees}°` : [],
+  );
+}
+
 function _kneeRationale(result, otherUnsettled) {
-  const codes = (result.codeLevels ?? []).map((line) => line.diagnosticCode);
+  const lines = result.codeLevels ?? [];
+  const codes = lines.map((line) => line.diagnosticCode);
   let rationale;
-  if (codes.length === 0 && !otherUnsettled)
-    rationale =
-      "None of your knee answers reaches a level above 0% under DC 5260 (flexion), DC 5261 (extension), DC 5257 (instability) or DC 5258 (locking). A zero percent evaluation is assigned when the requirements for a compensable evaluation are not met (38 CFR § 4.31).";
-  else if (codes.length === 1 && !otherUnsettled)
-    rationale = `Your answers reach ${result.codeLevels[0].percent}% under DC ${codes[0]}, and under no other knee code.`;
+  if (lines.length === 1 && lines[0].percent === 0 && !otherUnsettled)
+    rationale = `None of your knee answers reaches a level above 0%. ${ZERO_LEVEL}`;
+  else if (lines.length === 1 && !otherUnsettled)
+    rationale = `Your answers reach ${lines[0].percent}% under DC ${codes[0]}, and under no other knee code.`;
+  else if (lines.length === 1)
+    rationale = `Your answers reach ${lines[0].percent}% under DC ${codes[0]}.`;
   else
     rationale =
       "Your answers for your knee are listed by diagnostic code below.";
@@ -1198,6 +1266,7 @@ export function calculateKneePainRating(answers) {
 
   _kneeMotionLines(result, flexion);
   _kneeMotionLines(result, extension);
+  if (result.codeLevels.length === 0) _kneeZeroMotionLine(result, flexion);
   const unsettled = _kneeInstabilityLines(
     result,
     _kneeInstability(answers.q2, answers.q_cause),

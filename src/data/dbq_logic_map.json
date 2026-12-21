@@ -157,7 +157,7 @@
       {
         "id": "q2",
         "question": "How do your symptoms affect your ability to work or maintain employment?",
-        "intent": "Determine occupational impairment level. 10% = mild or transient symptoms that reduce work efficiency only during significant stress. 30% = occasional decrease in work efficiency with intermittent periods of inability to perform work tasks. 50% = reduced reliability and productivity. 70% = deficiencies in most areas.",
+        "intent": "Determine occupational impairment level. 10% = mild or transient symptoms that reduce work efficiency only during significant stress. 30% = occasional decrease in work efficiency with intermittent periods of inability to perform work tasks. 50% = reduced reliability and productivity. 70% = deficiencies in most areas. Your work and relationships answers are compared: when they describe levels more than one step apart, the simulator shows the regulation's levels instead of a guess.",
         "definition": "Occupational impairment ranges from none (0%), through mild or transient symptoms during periods of significant stress (10%), occasional decrease in work efficiency (30%) and reduced reliability and productivity (50%), to deficiencies in most areas (70%) and total impairment (100%).",
         "options": [
           {

@@ -444,7 +444,9 @@ describe("rules the criteria review found wrong: neck and PTSD", () => {
     expect(regRatings("9411")[30]).toContain(
       "panic attacks (weekly or less often)",
     );
-    const thirty = textOf(ptsd({ q1: "occasional", q2: "intermittent" }));
+    const thirty = textOf(
+      ptsd({ q1: "occasional", q2: "intermittent", q3: "moderate" }),
+    );
     expect(thirty).toMatch(/more than once a week/);
     expect(thirty).not.toMatch(/weekly or more/);
     expect(mapText("ptsd")).not.toMatch(/weekly or more/);
@@ -473,7 +475,9 @@ describe("rules the criteria review found wrong: PTSD levels", () => {
       /occasional decreases? in work efficiency/i,
     );
     expect(ptsd({ q2: "occasional" }).predictedRating).toBe(10);
-    expect(ptsd({ q2: "intermittent" }).predictedRating).toBe(30);
+    expect(ptsd({ q2: "intermittent", q3: "moderate" }).predictedRating).toBe(
+      30,
+    );
   });
   it("PTSD: 10% is mild or transient symptoms, or symptoms controlled by continuous medication, and medication is asked", () => {
     expect(regRatings("9411")[10]).toContain("mild or transient symptoms");
@@ -647,7 +651,11 @@ function headlineProblems(where, result, primary) {
 }
 
 function lineProblems(where, result) {
+  const unnamed = (result.codeLevels ?? [])
+    .filter((line) => !line.name || !line.diagnosticCode)
+    .map((line) => `${where}: a ${line.percent}% line has no name or code`);
   return (result.codeLevels ?? [])
+    .filter((line) => line.percent > 0)
     .filter(
       (line) =>
         !(result.claims ?? []).some(
@@ -656,7 +664,8 @@ function lineProblems(where, result) {
             c.percent === line.percent,
         ),
     )
-    .map((line) => `${where}: line ${line.diagnosticCode} has no claim`);
+    .map((line) => `${where}: line ${line.diagnosticCode} has no claim`)
+    .concat(unnamed);
 }
 
 function pathProblems(key, where, result) {
@@ -729,7 +738,9 @@ describe("what the simulator shows when answers cannot settle a level", () => {
   it("an unsettled instability level shows the levels of 5257, and no single percentage", () => {
     const result = knee({ q2: "one_prescribed", q_cause: "not_sure" });
     expect(result.predictedRating).toBeNull();
-    expect(result.codeLevels).toEqual([]);
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [["5260", 0]],
+    );
     const group = result.levels.find((g) => g.diagnosticCode === "5257");
     expect(group.ratings.map((r) => r.percent)).toEqual([30, 20, 10]);
     const withMotion = knee({
@@ -964,12 +975,16 @@ describe("explicit expectations: knee instability", () => {
   ];
   it.each(cases)("%s, %s is DC 5257 %d%%", (q2, q_cause, level) => {
     const result = knee({ q2, q_cause });
-    expect(result.codeLevels).toHaveLength(1);
+    expect(result.codeLevels).toHaveLength(2);
     expect(result.codeLevels[0]).toMatchObject({
+      diagnosticCode: "5260",
+      percent: 0,
+    });
+    expect(result.codeLevels[1]).toMatchObject({
       diagnosticCode: "5257",
       percent: level,
     });
-    expect(result.predictedRating).toBe(level);
+    expect(result.predictedRating).toBeNull();
   });
   it.each([
     ["one_prescribed", "patellar_not_repaired"],
@@ -979,7 +994,9 @@ describe("explicit expectations: knee instability", () => {
   ])("%s, %s settles no level and lists DC 5257", (q2, q_cause) => {
     const result = knee({ q2, q_cause });
     expect(result.predictedRating).toBeNull();
-    expect(result.codeLevels).toEqual([]);
+    expect(result.codeLevels.map((l) => [l.diagnosticCode, l.percent])).toEqual(
+      [["5260", 0]],
+    );
     expect(result.levels[0].diagnosticCode).toBe("5257");
   });
 });
@@ -1077,7 +1094,6 @@ describe("fix round F-1: the knee states one line per code", () => {
     expect(
       handOffBlockedReason(knee({ q1: "16_to_30", q_extension: "30_to_44" })),
     ).toMatch(/more than one/);
-    expect(handOffBlockedReason(knee())).toMatch(/none of your answers/);
     expect(
       handOffBlockedReason(calculateMigraineRating({ q1: "no" })),
     ).toBeNull();
@@ -1102,20 +1118,20 @@ describe("fix round F-1: the knee states one line per code", () => {
 });
 
 describe("fix round F-3: the PTSD level comes from the impairment answers", () => {
-  // [q2 work, q3 relationships, level]
+  // [q2 work, q3 relationships, level]: answers at most one level apart
   const impairment = [
     ["none", "none", 0],
     ["occasional", "none", 10],
     ["none", "mild", 10],
-    ["intermittent", "none", 30],
-    ["none", "moderate", 30],
+    ["occasional", "mild", 10],
     ["intermittent", "mild", 30],
-    ["reduced_reliability", "none", 50],
-    ["none", "severe", 50],
+    ["occasional", "moderate", 30],
+    ["intermittent", "moderate", 30],
     ["reduced_reliability", "moderate", 50],
-    ["severe", "none", 70],
-    ["none", "total", 70],
+    ["intermittent", "severe", 50],
+    ["reduced_reliability", "severe", 50],
     ["severe", "severe", 70],
+    ["reduced_reliability", "total", 70],
     ["severe", "total", 100],
   ];
   it.each(impairment)(
@@ -1125,6 +1141,31 @@ describe("fix round F-3: the PTSD level comes from the impairment answers", () =
       expect(result.predictedRating).toBe(level);
     },
   );
+  // more than one level apart
+  const split = [
+    ["none", "total"],
+    ["severe", "none"],
+    ["intermittent", "none"],
+    ["reduced_reliability", "none"],
+    ["none", "severe"],
+    ["none", "moderate"],
+    ["reduced_reliability", "mild"],
+    ["severe", "moderate"],
+  ];
+  it.each(split)(
+    "work %s and relationships %s point to different levels and list DC 9411",
+    (q2, q3) => {
+      const result = ptsd({ q2, q3 });
+      expect(result.predictedRating).toBeNull();
+      expect(result.levels[0].diagnosticCode).toBe("9411");
+      expect(result.ratingRationale).toMatch(/more than one level apart/);
+      expect(result.ratingRationale).toMatch(/point to different levels/);
+      expect(handOffBlockedReason(result)).toMatch(/do not settle one level/);
+    },
+  );
+});
+
+describe("fix round F-3: the PTSD symptom floors", () => {
   it("near-continuous symptoms with no work or social effect do not settle 30%", () => {
     const result = ptsd({ q1: "near_continuous" });
     expect(result.predictedRating).toBeNull();
@@ -1139,32 +1180,29 @@ describe("fix round F-3: the PTSD level comes from the impairment answers", () =
     expect(textOf(result)).not.toMatch(/mild or transient/);
   });
   it("symptoms listed at a higher level than the impairment answers leave the level unsettled", () => {
+    const both = (q2, q3, over) => ptsd({ q2, q3, ...over }).predictedRating;
+    expect(both("intermittent", "moderate", { q1: "weekly" })).toBeNull();
+    expect(both("reduced_reliability", "severe", { q1: "weekly" })).toBe(50);
+    expect(both("severe", "severe", { q1: "near_continuous" })).toBe(70);
     expect(
-      ptsd({ q1: "weekly", q2: "intermittent" }).predictedRating,
+      both("reduced_reliability", "severe", { q1: "near_continuous" }),
     ).toBeNull();
     expect(
-      ptsd({ q1: "weekly", q2: "reduced_reliability" }).predictedRating,
-    ).toBe(50);
-    expect(ptsd({ q1: "near_continuous", q2: "severe" }).predictedRating).toBe(
-      70,
-    );
-    expect(
-      ptsd({ q1: "near_continuous", q2: "reduced_reliability" })
-        .predictedRating,
+      both("reduced_reliability", "severe", { q4: "yes_occasional" }),
     ).toBeNull();
-    expect(
-      ptsd({ q4: "yes_occasional", q2: "reduced_reliability" }).predictedRating,
-    ).toBeNull();
-    expect(ptsd({ q4: "yes_frequent", q2: "severe" }).predictedRating).toBe(70);
+    expect(both("severe", "severe", { q4: "yes_frequent" })).toBe(70);
     expect(ptsd({ q1: "occasional", q2: "none" }).predictedRating).toBe(0);
   });
   it("the reason shown names the answers that set the level", () => {
-    expect(ptsd({ q2: "intermittent" }).ratingRationale).toMatch(
+    expect(ptsd({ q2: "intermittent", q3: "mild" }).ratingRationale).toMatch(
       /^Your answer about work sets this level\./,
     );
-    expect(ptsd({ q3: "severe" }).ratingRationale).toMatch(
+    expect(ptsd({ q2: "intermittent", q3: "severe" }).ratingRationale).toMatch(
       /^Your answer about relationships sets this level\./,
     );
+    expect(
+      ptsd({ q2: "intermittent", q3: "moderate" }).ratingRationale,
+    ).toMatch(/^Your answers about work and relationships set this level\./);
     expect(ptsd({ medication: "continuous" }).ratingRationale).toMatch(
       /^Your answer about continuous medication sets this level\./,
     );
@@ -1348,5 +1386,137 @@ describe("fix round F-7, F-8 and F-11: notes and assumptions", () => {
     expect(text).not.toMatch(/sufficient/);
     expect(mapText("tinnitus")).toContain(CHARLES);
     expect(mapText("tinnitus")).not.toMatch(/objective evidence|sufficient/);
+  });
+});
+
+const lineList = (result) =>
+  result.codeLevels.map((l) => [l.diagnosticCode, l.percent]);
+
+describe("round 2, R-1 and R-4: a level is never shown under a code that did not produce it", () => {
+  it("a 0% spine beside a leg nerve level is two lines, with no headline and no hand-off", () => {
+    const result = back({ q3: "yes_moderate" });
+    expect(lineList(result)).toEqual([
+      ["5237", 0],
+      ["8520", 20],
+    ]);
+    expect(result.predictedRating).toBeNull();
+    expect(handOffBlockedReason(result)).toMatch(/more than one/);
+  });
+  it.each(["yes_mild", "yes_moderate", "yes_severe", "yes_severe_atrophy"])(
+    "a separately rated nerve level (%s) is never the headline of a spine run",
+    (q3) => {
+      expect(back({ q3 }).predictedRating).toBeNull();
+      expect(back({ q3, q1: "30_to_60" }).predictedRating).toBeNull();
+      expect(neck({ q3_arm: "yes" }).predictedRating).toBeNull();
+    },
+  );
+  it("a spine at 0% with nothing else has one code and offers the hand-off like migraine and PTSD", () => {
+    for (const result of [back(), neck()]) {
+      expect(lineList(result)).toEqual([["5237", 0]]);
+      expect(result.predictedRating).toBe(0);
+      expect(result.codeLevels[0].text).toMatch(/38 CFR § 4\.31/);
+      expect(handOffBlockedReason(result)).toBeNull();
+    }
+    expect(
+      handOffBlockedReason(calculateMigraineRating({ q1: "no" })),
+    ).toBeNull();
+    expect(handOffBlockedReason(ptsd())).toBeNull();
+  });
+  it("a knee at 0% with nothing else has one code, DC 5260, and offers the hand-off", () => {
+    for (const over of [{}, { q1: "46_to_60" }]) {
+      const result = knee(over);
+      expect(lineList(result)).toEqual([["5260", 0]]);
+      expect(result.predictedRating).toBe(0);
+      expect(handOffBlockedReason(result)).toBeNull();
+    }
+    expect(knee().ratingRationale).toMatch(/38 CFR § 4\.31/);
+  });
+  it("instability or locking never becomes the knee headline: DC 5260 at 0% is its own line", () => {
+    const result = knee({ q2: "none_prescribed" });
+    expect(lineList(result)).toEqual([
+      ["5260", 0],
+      ["5257", 10],
+    ]);
+    expect(result.predictedRating).toBeNull();
+    expect(lineList(knee({ q3: "frequent_locking_pain_effusion" }))).toEqual([
+      ["5260", 0],
+      ["5258", 20],
+    ]);
+  });
+  it("a motion level keeps the 5261 line alone, without a 0% 5260 line beside it", () => {
+    expect(lineList(knee({ q_extension: "30_to_44" }))).toEqual([["5261", 40]]);
+  });
+});
+
+describe("round 2, R-2: with a disc diagnosis and a nerve level, no method is called higher", () => {
+  const repro = {
+    q1: "30_to_60",
+    ivds: "yes",
+    q2: "episodes_4_to_6",
+    q3: "yes_severe",
+  };
+  it("shows both methods and the nerve line, and says the rater compares them under 4.25", () => {
+    const result = back(repro);
+    expect(lineList(result)).toEqual([
+      ["5237", 20],
+      ["5243", 40],
+      ["8520", 40],
+    ]);
+    expect(result.predictedRating).toBeNull();
+    expect(result.ratingRationale).toMatch(/does not say which method applies/);
+    expect(result.ratingRationale).toContain(
+      '"when all disabilities are combined under § 4.25"',
+    );
+    expect(result.ratingRationale).toMatch(/the rater's/);
+    expect(result.ratingRationale).not.toMatch(
+      /higher one applies|which is higher/,
+    );
+    expect(handOffBlockedReason(result)).toMatch(/more than one/);
+  });
+  it("the same answers without a nerve level still say the higher method applies", () => {
+    const result = back({ ...repro, q3: "no" });
+    expect(lineList(result)).toEqual([["5243", 40]]);
+    expect(result.ratingRationale).toMatch(/the higher one applies/);
+  });
+  it("a neck with arm symptoms and a disc diagnosis does not call a method higher either", () => {
+    const result = neck({
+      ivds: "yes",
+      q2: "episodes_4_to_6",
+      neck_flexion: "15_to_30",
+      q3_arm: "yes",
+    });
+    expect(result.predictedRating).toBeNull();
+    expect(result.ratingRationale).not.toMatch(/higher one applies/);
+    expect(lineList(result)).toEqual([
+      ["5237", 20],
+      ["5243", 40],
+    ]);
+  });
+  it("an unknown combined motion with a nerve level lists the formula's levels beside the episodes line", () => {
+    const result = back({ ...repro, q1: "normal", combined_lumbar: "unknown" });
+    expect(result.levels.map((g) => g.diagnosticCode)).toEqual(["5237"]);
+    expect(lineList(result)).toEqual([
+      ["5243", 40],
+      ["8520", 40],
+    ]);
+    expect(result.predictedRating).toBeNull();
+  });
+});
+
+describe("round 2, R-6: the knee wording matches what is shown", () => {
+  it("an unsettled instability answer alone shows the 0% motion line and the DC 5257 levels, and says so", () => {
+    const result = knee({ q2: "one_prescribed", q_cause: "not_sure" });
+    expect(lineList(result)).toEqual([["5260", 0]]);
+    expect(result.levels.map((g) => g.diagnosticCode)).toEqual(["5257"]);
+    expect(result.ratingRationale).not.toMatch(/listed by diagnostic code/);
+    expect(result.ratingRationale).toMatch(
+      /Another code could not be settled[^.]*its levels are listed below/,
+    );
+    expect(result.ratingRationale).toMatch(/0% under DC 5260/);
+  });
+  it("two or more lines are described as listed by code", () => {
+    expect(
+      knee({ q1: "16_to_30", q_extension: "30_to_44" }).ratingRationale,
+    ).toMatch(/listed by diagnostic code below/);
   });
 });

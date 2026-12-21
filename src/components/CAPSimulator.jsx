@@ -3834,7 +3834,7 @@ function CAPResultsView({
                 ? () =>
                     onSendToCalculator(
                       simulationResult,
-                      conditionName,
+                      simulationResult.codeLevels?.[0]?.name ?? conditionName,
                       simulationResult.codeLevels?.[0]?.diagnosticCode ??
                         diagnosticCode,
                     )
