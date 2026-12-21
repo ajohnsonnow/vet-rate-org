@@ -391,7 +391,8 @@
       "aliases": [
         "bones, neoplasm, malignant, primary or secondary",
         "BNMPS",
-        "bones neoplasm malignant"
+        "bones neoplasm malignant",
+        "bone cancer"
       ],
       "searchTerms": [
         "musculoskeletal",
@@ -10332,7 +10333,10 @@
       "aliases": [
         "neoplasms malignant respiratory",
         "NMR",
-        "neoplasms, malignant, respiratory"
+        "neoplasms, malignant, respiratory",
+        "lung cancer",
+        "laryngeal cancer",
+        "throat cancer"
       ],
       "searchTerms": [
         "malignant",
@@ -13855,7 +13859,18 @@
       "aliases": [
         "NMD",
         "neoplasms malignant digestive",
-        "neoplasms, malignant, digestive"
+        "neoplasms, malignant, digestive",
+        "colon cancer",
+        "liver cancer",
+        "hepatocellular carcinoma",
+        "pancreatic cancer",
+        "esophageal cancer",
+        "stomach cancer",
+        "gastric cancer",
+        "bile duct cancer",
+        "gallbladder cancer",
+        "small intestine cancer",
+        "salivary gland cancer"
       ],
       "searchTerms": [
         "7343",
@@ -17792,7 +17807,7 @@
       "id": 544,
       "diagnosticCode": "7818",
       "conditionName": "Malignant skin neoplasms",
-      "aliases": ["malignant skin neoplasms", "MSN"],
+      "aliases": ["malignant skin neoplasms", "MSN", "skin cancer"],
       "searchTerms": [
         "7818",
         "skin",
@@ -18738,7 +18753,8 @@
         "cancer of the thyroid",
         "thyroid carcinoma",
         "parathyroid cancer",
-        "adrenal cancer"
+        "adrenal cancer",
+        "pituitary cancer"
       ],
       "searchTerms": [
         "endocrine hormonal",
@@ -24645,7 +24661,8 @@
         "malignant",
         "tissue",
         "9918",
-        "neoplasm"
+        "neoplasm",
+        "salivary gland cancer"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.150",
