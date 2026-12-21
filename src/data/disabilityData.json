@@ -402,7 +402,8 @@
         "bones, neoplasm, malignant, primary or secondary",
         "bones",
         "5012",
-        "neoplasm"
+        "neoplasm",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -594,7 +595,9 @@
         "tenosynovitis, tendinitis, tendinosis or tendinopathy",
         "tendinosis",
         "5024",
-        "tendinopathy"
+        "tendinopathy",
+        "lateral epicondylitis",
+        "medial epicondylitis"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -604,7 +607,8 @@
         "type": "rated-as",
         "ratedUnder": "Evaluate the diseases under diagnostic codes 5013 through 5024 as degenerative arthritis, based on limitation of motion of affected parts."
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["tennis elbow", "golfer's elbow", "golfers elbow"]
     },
     {
       "id": 23,
@@ -615,7 +619,8 @@
         "fibromyalgia",
         "FM",
         "chronic widespread pain",
-        "myofascial pain"
+        "myofascial pain",
+        "gulf war illness"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a#p-4.71a(Fibromyalgia)",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2886,7 +2891,10 @@
         "ankylosis",
         "scapulohumeral articulation, ankylosis",
         "articulation",
-        "scapulohumeral"
+        "scapulohumeral",
+        "shoulder",
+        "shoulder pain",
+        "bad shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2914,7 +2922,10 @@
         "musculoskeletal",
         "motion",
         "limitation",
-        "5201"
+        "5201",
+        "shoulder",
+        "shoulder pain",
+        "bad shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2941,7 +2952,10 @@
         "5202",
         "other",
         "impairment",
-        "humerus"
+        "humerus",
+        "shoulder",
+        "shoulder pain",
+        "bad shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -2976,7 +2990,10 @@
         "musculoskeletal",
         "scapula",
         "impairment",
-        "clavicle"
+        "clavicle",
+        "shoulder",
+        "shoulder pain",
+        "bad shoulder"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4020,7 +4037,9 @@
         "lumbosacral",
         "5237",
         "low back",
-        "lower back"
+        "lower back",
+        "bad back",
+        "back problems"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4253,7 +4272,9 @@
         "arthritis",
         "degenerative arthritis of spine",
         "spine",
-        "5242"
+        "5242",
+        "bad back",
+        "back problems"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -4296,7 +4317,9 @@
         "disc herniation",
         "herniated disc",
         "slipped disc",
-        "disc prolapse"
+        "disc prolapse",
+        "bad back",
+        "back problems"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a#p-4.71a(IntervertebralDiscSyndrome)",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -5123,7 +5146,9 @@
         "valgus",
         "hallux valgus",
         "hallux",
-        "5280"
+        "5280",
+        "bunions",
+        "bunion"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -6281,7 +6306,8 @@
         "soft",
         "sarcoma, soft tissue",
         "tissue",
-        "sarcoma"
+        "sarcoma",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.73",
@@ -7647,7 +7673,9 @@
         "6077",
         "6078",
         "6079",
-        "eye vision"
+        "eye vision",
+        "blurry vision",
+        "blurred vision"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.79",
@@ -7802,7 +7830,8 @@
         "hard of hearing",
         "decreased hearing",
         "6100",
-        "6262"
+        "6262",
+        "trouble hearing"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.85",
       "ratingSchedule": "38 CFR § 4.85",
@@ -7852,7 +7881,9 @@
         "chronic",
         "chronic suppurative otitis media",
         "media",
-        "ear hearing"
+        "ear hearing",
+        "ear infection",
+        "ear infections"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.87",
@@ -7885,7 +7916,9 @@
         "ear hearing",
         "nonsuppurative",
         "6201",
-        "chronic nonsuppurative otitis media"
+        "chronic nonsuppurative otitis media",
+        "ear infection",
+        "ear infections"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.87",
@@ -9149,7 +9182,8 @@
         "CFS",
         "ME",
         "myalgic encephalomyelitis",
-        "extreme fatigue"
+        "extreme fatigue",
+        "gulf war illness"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.88b",
       "ratingSchedule": "38 CFR § 4.88b",
@@ -9254,7 +9288,9 @@
         "chronic sinusitis",
         "sinus infection",
         "sinusitis",
-        "rhinosinusitis"
+        "rhinosinusitis",
+        "sinus problems",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9299,7 +9335,8 @@
         "chronic",
         "respiratory breathing",
         "ethmoid",
-        "sinusitis, ethmoid, chronic"
+        "sinusitis, ethmoid, chronic",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9331,7 +9368,8 @@
         "chronic",
         "respiratory breathing",
         "sinusitis, frontal, chronic",
-        "frontal"
+        "frontal",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9367,7 +9405,8 @@
         "chronic",
         "respiratory breathing",
         "6513",
-        "maxillary"
+        "maxillary",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9399,7 +9438,8 @@
         "sinusitis, sphenoid, chronic",
         "chronic",
         "respiratory breathing",
-        "sphenoid"
+        "sphenoid",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9602,7 +9642,8 @@
         "rhinitis",
         "chronic rhinitis",
         "nasal congestion",
-        "6522"
+        "6522",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9689,7 +9730,8 @@
         "bronchitis",
         "6600",
         "chronic",
-        "respiratory breathing"
+        "respiratory breathing",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9752,7 +9794,8 @@
         "bronchial asthma",
         "reactive airway disease",
         "wheezing",
-        "breathing difficulty"
+        "breathing difficulty",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97#p-4.97(Asthma)",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9800,7 +9843,8 @@
         "respiratory breathing",
         "emphysema",
         "emphysema, pulmonary",
-        "pulmonary"
+        "pulmonary",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -9836,7 +9880,8 @@
         "COPD",
         "chronic obstructive pulmonary disease",
         "emphysema",
-        "chronic bronchitis"
+        "chronic bronchitis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.97#p-4.97(COPD)",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10351,7 +10396,10 @@
         "respiratory",
         "respiratory breathing",
         "6819",
-        "neoplasms, malignant, respiratory"
+        "neoplasms, malignant, respiratory",
+        "burn pits",
+        "agent orange",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10483,7 +10531,8 @@
         "interstitial",
         "respiratory breathing",
         "diffuse",
-        "fibrosis"
+        "fibrosis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10522,7 +10571,8 @@
         "interstitial",
         "respiratory breathing",
         "6826",
-        "desquamative"
+        "desquamative",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10561,7 +10611,8 @@
         "alveolar",
         "respiratory breathing",
         "proteinosis",
-        "pulmonary"
+        "pulmonary",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10604,7 +10655,8 @@
         "eosinophilic granuloma of lung",
         "eosinophilic",
         "6828",
-        "respiratory breathing"
+        "respiratory breathing",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10647,7 +10699,8 @@
         "drug-induced pneumonitis and fibrosis",
         "respiratory breathing",
         "6829",
-        "fibrosis"
+        "fibrosis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10690,7 +10743,8 @@
         "6830",
         "respiratory breathing",
         "radiation-induced",
-        "fibrosis"
+        "fibrosis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10728,7 +10782,8 @@
         "6831",
         "hypersensitivity",
         "respiratory breathing",
-        "hypersensitivity pneumonitis"
+        "hypersensitivity pneumonitis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
@@ -10761,7 +10816,12 @@
       "diagnosticCode": "6832",
       "conditionName": "Pneumoconiosis",
       "aliases": ["pneumoconiosis"],
-      "searchTerms": ["respiratory breathing", "6832", "pneumoconiosis"],
+      "searchTerms": [
+        "respiratory breathing",
+        "6832",
+        "pneumoconiosis",
+        "burn pits"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -10793,7 +10853,12 @@
       "diagnosticCode": "6833",
       "conditionName": "Asbestosis",
       "aliases": ["asbestosis"],
-      "searchTerms": ["asbestosis", "respiratory breathing", "6833"],
+      "searchTerms": [
+        "asbestosis",
+        "respiratory breathing",
+        "6833",
+        "burn pits"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -11251,7 +11316,12 @@
       "diagnosticCode": "6846",
       "conditionName": "Sarcoidosis",
       "aliases": ["sarcoidosis"],
-      "searchTerms": ["sarcoidosis", "respiratory breathing", "6846"],
+      "searchTerms": [
+        "sarcoidosis",
+        "respiratory breathing",
+        "6846",
+        "burn pits"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.97",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -11525,7 +11595,8 @@
         "atherosclerotic",
         "heart failure",
         "congestive heart failure",
-        "CHF"
+        "CHF",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11577,7 +11648,8 @@
         "cardiovascular heart",
         "myocardial",
         "myocardial infarction",
-        "infarction"
+        "infarction",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -11865,7 +11937,8 @@
         "7017",
         "surgery",
         "bypass",
-        "cardiovascular heart"
+        "cardiovascular heart",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -12027,7 +12100,8 @@
         "HTN",
         "hypertensive",
         "blood pressure",
-        "7101"
+        "7101",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.104",
       "ratingSchedule": "38 CFR § 4.104",
@@ -12478,7 +12552,8 @@
         "7123",
         "cardiovascular heart",
         "origin",
-        "soft tissue sarcoma, vascular origin"
+        "soft tissue sarcoma, vascular origin",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.104",
@@ -13278,7 +13353,8 @@
         "irritable bowel syndrome",
         "IBS",
         "spastic colon",
-        "bowel problems"
+        "bowel problems",
+        "gulf war illness"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.114",
       "ratingSchedule": "38 CFR § 4.114",
@@ -13889,7 +13965,10 @@
         "digestive",
         "neoplasms",
         "neoplasms, malignant, digestive",
-        "digestive gastrointestinal"
+        "digestive gastrointestinal",
+        "burn pits",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.114",
@@ -15092,7 +15171,11 @@
         "kidney cancer",
         "testicular cancer",
         "genitourinary cancer",
-        "7528"
+        "7528",
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.115b#p-4.115b(7528)",
       "ratingSchedule": "38 CFR § 4.115b",
@@ -16461,7 +16544,9 @@
         "vaginal cancer",
         "vulvar cancer",
         "endometrial cancer",
-        "fallopian tube cancer"
+        "fallopian tube cancer",
+        "burn pits",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.116",
       "ratingSchedule": "38 CFR § 4.116",
@@ -16593,7 +16678,9 @@
         "invasive breast cancer",
         "ductal carcinoma",
         "lobular carcinoma",
-        "breast neoplasm"
+        "breast neoplasm",
+        "burn pits",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.116",
       "ratingSchedule": "38 CFR § 4.116",
@@ -16752,7 +16839,15 @@
       "diagnosticCode": "7703",
       "conditionName": "Leukemia",
       "aliases": ["leukemia"],
-      "searchTerms": ["leukemia", "7703", "hematologic blood"],
+      "searchTerms": [
+        "leukemia",
+        "7703",
+        "hematologic blood",
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -16890,7 +16985,9 @@
         "7709",
         "hodgkin's",
         "hodgkin's lymphoma",
-        "hematologic blood"
+        "hematologic blood",
+        "burn pits",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -16939,7 +17036,11 @@
         "7712",
         "myeloma",
         "multiple myeloma",
-        "hematologic blood"
+        "hematologic blood",
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -16999,7 +17100,11 @@
         "7715",
         "non-hodgkin's",
         "non-hodgkin's lymphoma",
-        "hematologic blood"
+        "hematologic blood",
+        "burn pits",
+        "agent orange",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17026,7 +17131,8 @@
         "anemia",
         "aplastic",
         "hematologic blood",
-        "7716"
+        "7716",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17060,7 +17166,8 @@
         "primary",
         "amyloidosis",
         "hematologic blood",
-        "7717"
+        "7717",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17090,7 +17197,8 @@
         "essential",
         "7718",
         "hematologic blood",
-        "myelofibrosis"
+        "myelofibrosis",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17126,7 +17234,10 @@
         "chronic",
         "chronic myelogenous leukemia",
         "hematologic blood",
-        "myelogenous"
+        "myelogenous",
+        "burn pits",
+        "radiation exposure",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17308,7 +17419,9 @@
         "myelodysplastic",
         "syndromes",
         "myelodysplastic syndromes",
-        "hematologic blood"
+        "hematologic blood",
+        "burn pits",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.117",
@@ -17686,7 +17799,14 @@
       "diagnosticCode": "7813",
       "conditionName": "Dermatophytosis",
       "aliases": ["dermatophytosis"],
-      "searchTerms": ["7813", "dermatophytosis", "skin dermatologic"],
+      "searchTerms": [
+        "7813",
+        "dermatophytosis",
+        "skin dermatologic",
+        "tinea pedis",
+        "ringworm",
+        "jock itch"
+      ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -17706,7 +17826,8 @@
           "Two or more skin conditions may be combined in accordance with § 4.25 only if separate areas of skin are involved. If two or more skin conditions involve the same area of skin, then only the highest evaluation shall be used."
         ]
       },
-      "lastVerifiedDate": "2026-12-19"
+      "lastVerifiedDate": "2026-12-19",
+      "exactAliases": ["athlete's foot", "athletes foot"]
     },
     {
       "id": 541,
@@ -17718,7 +17839,8 @@
         "bullous",
         "skin dermatologic",
         "bullous disorders",
-        "disorders"
+        "disorders",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
@@ -18159,7 +18281,7 @@
       "diagnosticCode": "7829",
       "conditionName": "Chloracne",
       "aliases": ["chloracne"],
-      "searchTerms": ["skin dermatologic", "7829", "chloracne"],
+      "searchTerms": ["skin dermatologic", "7829", "chloracne", "agent orange"],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
       "documentationRequirements": "Requires medical documentation, diagnosis confirmation, treatment history, and functional impact assessment. Consult 38 CFR Part 4 for specific requirements.",
@@ -18268,7 +18390,8 @@
         "malignant",
         "skin dermatologic",
         "7833",
-        "malignant melanoma"
+        "malignant melanoma",
+        "burn pits"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.118",
@@ -18428,7 +18551,8 @@
         "thyroid deficiency",
         "7903",
         "hashimoto",
-        "thyroid"
+        "thyroid",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.119#p-4.119(7903)",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18714,7 +18838,8 @@
         "type 1 diabetes",
         "type 2 diabetes",
         "blood sugar",
-        "hyperglycemia"
+        "hyperglycemia",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18776,7 +18901,9 @@
         "neoplasm",
         "thyroid cancer",
         "thyroid malignancy",
-        "pituitary cancer"
+        "pituitary cancer",
+        "burn pits",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.119",
@@ -18949,7 +19076,9 @@
         "brain tumor",
         "malignant",
         "8002",
-        "neurological nerve brain"
+        "neurological nerve brain",
+        "burn pits",
+        "radiation exposure"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19013,7 +19142,9 @@
         "agitans",
         "neurological nerve brain",
         "paralysis agitans",
-        "paralysis"
+        "paralysis",
+        "agent orange",
+        "camp lejeune"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19074,7 +19205,8 @@
         "8007",
         "brain, vessels, embolism of",
         "embolism",
-        "neurological nerve brain"
+        "neurological nerve brain",
+        "stroke"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19108,7 +19240,8 @@
         "brain",
         "8008",
         "brain, vessels, thrombosis of",
-        "neurological nerve brain"
+        "neurological nerve brain",
+        "stroke"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19143,7 +19276,8 @@
         "brain",
         "hemorrhage",
         "neurological nerve brain",
-        "8009"
+        "8009",
+        "stroke"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -19594,7 +19728,8 @@
         "TBI",
         "concussion",
         "head injury",
-        "blast injury"
+        "blast injury",
+        "memory loss"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.124a#p-4.124a(ResidualsTBI)",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -21335,7 +21470,8 @@
         "neurogenic",
         "neurological nerve brain",
         "soft-tissue",
-        "origin"
+        "origin",
+        "agent orange"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.124a",
@@ -23259,7 +23395,8 @@
         "mild",
         "neurocognitive",
         "major or mild neurocognitive disorder due to tbi",
-        "9304"
+        "9304",
+        "memory loss"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.130",
@@ -23364,7 +23501,8 @@
         "neurocognitive",
         "alzheimer's",
         "major or mild neurocognitive disorder due to alzheimer's",
-        "9312"
+        "9312",
+        "memory loss"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/chapter-I/part-4",
       "ratingSchedule": "38 CFR § 4.130",
@@ -23591,7 +23729,9 @@
         "post-traumatic stress disorder",
         "posttraumatic stress disorder",
         "combat PTSD",
-        "trauma"
+        "trauma",
+        "nightmares",
+        "PTSD nightmares"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.130#p-4.130(PTSD)",
       "ratingSchedule": "38 CFR § 4.130",
@@ -24737,7 +24877,9 @@
         "hip pain",
         "hip arthritis",
         "hip injury",
-        "hip replacement"
+        "hip replacement",
+        "bad hip",
+        "bad hips"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -24770,7 +24912,10 @@
         "ACL",
         "MCL",
         "meniscus",
-        "knee arthritis"
+        "knee arthritis",
+        "bad knees",
+        "bad knee",
+        "knees"
       ],
       "ecfrUrl": "https://www.ecfr.gov/current/title-38/section-4.71a",
       "ratingSchedule": "38 CFR § 4.71a",
@@ -24852,7 +24997,15 @@
           "The term “incomplete paralysis,” with this and other peripheral nerve injuries, indicates a degree of lost or impaired function substantially less than the type picture for complete paralysis given with each nerve, whether due to varied level of the nerve lesion or to partial regeneration. When the involvement is wholly sensory, the rating should be for the mild, or at most, the moderate degree. The ratings for the peripheral nerves are for unilateral involvement; when bilateral, combine with application of the bilateral factor."
         ]
       },
-      "lastVerifiedDate": "2026-07-15"
+      "lastVerifiedDate": "2026-07-15",
+      "exactAliases": [
+        "numb hands",
+        "numb feet",
+        "numbness in hands",
+        "numbness in feet",
+        "tingling in hands",
+        "tingling in feet"
+      ]
     }
   ],
   "synonymDictionary": {
@@ -24874,7 +25027,9 @@
       "degenerative joint",
       "5002",
       "5003",
-      "5010"
+      "5010",
+      "joint pain",
+      "achy joints"
     ],
     "diabetes": [
       "blood sugar",
@@ -24968,7 +25123,9 @@
       "myocardial",
       "valve",
       "7005",
-      "7000-7020"
+      "7000-7020",
+      "heart problems",
+      "heart trouble"
     ],
     "knee": [
       "knee pain",
@@ -24979,7 +25136,9 @@
       "5259",
       "5260",
       "5261",
-      "5256-5263"
+      "5256-5263",
+      "bad knees",
+      "bad knee"
     ],
     "shoulder": [
       "shoulder pain",
@@ -24989,7 +25148,14 @@
       "5202",
       "5200-5203"
     ],
-    "hip": ["hip pain", "hip injury", "hip replacement", "5250-5255", "5253"],
+    "hip": [
+      "hip pain",
+      "hip injury",
+      "hip replacement",
+      "5250-5255",
+      "5253",
+      "bad hip"
+    ],
     "ankle": ["ankle pain", "ankle injury", "ankle sprain", "5270-5274"],
     "foot": [
       "foot pain",
@@ -25205,7 +25371,13 @@
     "hematologic": ["blood", "anemia", "bleeding", "clotting", "7702-7725"],
     "anemia": ["low blood count", "low hemoglobin", "7720-7723"],
     "allergic rhinitis": ["hay fever", "allergies", "nasal allergies", "6522"],
-    "sinusitis": ["sinus infection", "chronic sinusitis", "6510"],
+    "sinusitis": [
+      "sinus infection",
+      "chronic sinusitis",
+      "6510",
+      "sinus problems",
+      "sinus trouble"
+    ],
     "rhinitis": [
       "nasal inflammation",
       "stuffy nose",
