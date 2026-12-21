@@ -67,8 +67,12 @@ describe("the category counts and lists in the README and the FAQ match the regi
         .find((l) => l.includes(title) && /\(\d+ tools\)/.test(l));
       expect(line, title).toBeTruthy();
       expect(line, title).toContain(`(${tools.length} tools)`);
-      const listed = line.slice(line.indexOf("tools):") + 7).split(", ");
-      expect(listed, title).toHaveLength(tools.length);
+      const listed = line
+        .slice(line.indexOf("tools):") + 7)
+        .replace(/<\/?[a-z]+>/g, "")
+        .split(",")
+        .map((name) => name.trim());
+      expect(listed, title).toEqual(tools.map((t) => t.name));
     }
   });
 });

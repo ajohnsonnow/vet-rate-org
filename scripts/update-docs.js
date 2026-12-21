@@ -59,11 +59,6 @@ const filesToUpdate = [
         replacement: `Smart Disability Search**: Find any of the ${DISABILITY_COUNT} VA-rated conditions`
       },
       {
-        // Data comparison
-        pattern: /Data Comparison\*\*: Rating criteria of \d+ disabilities/g,
-        replacement: `Data Comparison**: Rating criteria of ${DISABILITY_COUNT} disabilities`
-      },
-      {
         // Cost analysis table
         pattern: /Smart Search \| [\d,]+ hrs \| [\d,]+ \| .+ \| \d+ conditions with synonym matching/g,
         replacement: `Smart Search | 520 hrs | 5,200 | 1 Senior, 1 Mid | ${DISABILITY_COUNT} conditions with synonym matching`

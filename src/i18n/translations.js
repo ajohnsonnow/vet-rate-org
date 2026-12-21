@@ -7070,11 +7070,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "의학적으로 인정된 이차 상태가 지원 문서와 함께 주요 장애에 연결됨",
     },
     lastValidated: {
-      en: "Last validated: December 19, 2026",
-      es: "Última validación: 19 de diciembre de 2026",
-      tl: "Huling na-validate: Disyembre 19, 2026",
-      vi: "Xác thực lần cuối: ngày 19 tháng 12 năm 2026",
-      ko: "마지막 검증: 2026년 12월 19일",
+      en: "Last compared: December 19, 2026",
+      es: "Última comparación: 19 de diciembre de 2026",
+      tl: "Huling inihambing: Disyembre 19, 2026",
+      vi: "Đối chiếu lần cuối: ngày 19 tháng 12 năm 2026",
+      ko: "마지막 대조: 2026년 12월 19일",
     },
     againstEcfr: {
       en: "against eCFR Title 38, Part 4",

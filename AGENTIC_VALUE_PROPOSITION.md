@@ -24,19 +24,19 @@ This document presents a real-world case study comparing **Agentic Content Devel
 
 ### VetRate.org - What Was Built
 
-| Category                  | Count     | Description                     |
-| ------------------------- | --------- | ------------------------------- |
-| **Lines of Code**         | 428,934   | Production React/JavaScript     |
-| **Total Files**           | 2,979     | Organized codebase              |
-| **React Components**      | 273       | 45 major tools + 228 supporting |
-| **Utility Modules**       | 354       | Reusable helper functions       |
-| **Disabilities Database** | 725       | Criteria compared 2026-12-19    |
-| **Secondary Conditions**  | 410       | Cross-referenced relationships  |
-| **VA Forms Supported**    | 94        | Integrated form library         |
-| **Local AI Models**       | 6         | On-device inference             |
-| **API Integrations**      | 7         | VA.gov official APIs            |
-| **Git Commits**           | 241       | Tracked development history     |
-| **App Size**              | 353.08 MB | Full production build           |
+| Category                  | Count     | Description                         |
+| ------------------------- | --------- | ----------------------------------- |
+| **Lines of Code**         | 428,934   | Production React/JavaScript         |
+| **Total Files**           | 2,979     | Organized codebase                  |
+| **React Components**      | 273       | 45 major tools + 228 supporting     |
+| **Utility Modules**       | 354       | Reusable helper functions           |
+| **Disabilities Database** | 725       | Criteria of 721 compared 2026-12-19 |
+| **Secondary Conditions**  | 410       | Cross-referenced relationships      |
+| **VA Forms Supported**    | 94        | Integrated form library             |
+| **Local AI Models**       | 6         | On-device inference                 |
+| **API Integrations**      | 7         | VA.gov official APIs                |
+| **Git Commits**           | 241       | Tracked development history         |
+| **App Size**              | 353.08 MB | Full production build               |
 
 ---
 
@@ -256,7 +256,7 @@ Payback Period:     20 days
 - **45 production tools** for veterans
 - **7 VA.gov API integrations** (OAuth + API key)
 - **6 local AI models** (3 desktop + 3 mobile, on-device inference)
-- **725 conditions** (rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
+- **725 conditions** (rating criteria of 721 compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
 - **Multi-language support** (English, Spanish, Vietnamese)
 - **Accessibility compliance** (WCAG 2.1)
 - **Mobile-responsive PWA** (offline capable)

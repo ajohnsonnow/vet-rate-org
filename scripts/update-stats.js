@@ -90,11 +90,6 @@ const readmeReplacements = [
     pattern: /Utilities.{0,40}?[\d,]{1,15}\s{0,5}helper modules/gi,
     replacement: `Utilities**: ${liveStats.utilityCount} helper modules`,
   },
-  // Data comparison disability count
-  {
-    pattern: /Data Comparison.{0,40}?[\d,]{1,15}\s{0,5}disabilities compared/gi,
-    replacement: `Data Comparison**: Rating criteria of ${liveStats.disabilityCount} disabilities compared`,
-  },
   // Professional tools count (matches both "professional tools" and "professional-grade tools")
   {
     pattern: /(\d{1,7})\s{0,5}(professional(?:-grade)?)\s{0,5}tools/gi,

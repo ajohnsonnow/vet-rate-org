@@ -40,7 +40,7 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 ### �-️ Core Intelligence Tools
 
 - **Smart Search**: Find disabilities by condition name, diagnostic code, or synonyms across 725 conditions
-- **725 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (criteria compared with the July 2026 text)
+- **725 VA Disabilities**: Complete coverage of all body systems from 38 CFR Part 4 (rating criteria of 721 compared with the July 2026 text)
 - **Rating Criteria**: Detailed percentage breakdowns for every condition (0%-100%)
 - **PACT Act Navigator**: ☢️ Identify toxic exposure presumptive conditions and eligibility
 - **Web of Conditions**: 🕸️ Interactive force-directed graph visualization of connected disabilities
@@ -108,9 +108,9 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 Vet-Rate.org isn't just a calculator - it's a complete VA claims command center with **45 specialized tools** across 6 categories:
 
 - **📊 Calculate Your Rating** (5 tools): Tactical Calculator, Million Dollar Dashboard, What-If Sandbox, Retro Pay Hunter, Time Machine
-- **🔍 Discover Your Claims** (8 tools): BDD Builder, Claim Navigator, Secondary Scout, C&P Simulator, Pathfinder, MOS Hazard Matcher, PACT Act Navigator, Web of Conditions
-- **📋 Build Your Evidence** (10 tools): C-File Analyzer, Blue Button X-Ray, Record Search, Witness Bench, Nexus Builder, Forms Helper, Symptom Logger, Somatic Target, Evidence Timeline, FOIA Keysmith
-- **✅ Quality Control** (8 tools): Red Team, War Game, Decision Decoder, Denials Decoder, Shark Radar, Consistency Engine, Evidence Gap Finder, Risk Assessment
+- **🔍 Discover Your Claims** (8 tools): BDD Builder, Claim Navigator, Secondary Scout, C&P Exam Simulator, Pathfinder, MOS Hazard Matcher, PACT Act Navigator, Web of Conditions
+- **📋 Build Your Evidence** (10 tools): C-File AI Analyzer, Blue Button X-Ray, Record Search, Witness Bench, Nexus Builder, Forms Helper, Symptom Logger, Somatic Target, Evidence Timeline, FOIA Keysmith
+- **✅ Quality Control** (8 tools): Red Team, The War Game, Decision Decoder, Denials Decoder, Shark Radar, Consistency Engine, Evidence Gap Finder, Risk Assessment
 - **💰 Maximize Your Rating** (6 tools): TDIU Builder, State Benefit Hunter, The Tribunal, Appeals Lane Advisor, Remand Risk Checker, Legislative Watchdog
 - **🤝 Support & Resources** (8 tools): VSO Finder, The Bunker, Cloud Sync, VA.gov Integration, My Packet, Knowledge Base, VA Resources Hub, Field Manual
 
@@ -287,7 +287,7 @@ This comprehensive platform represents significant development effort to create 
 - **App Size**: 483.7 MB
 - **Components**: 273 React components (45 major tools + 228 supporting)
 - **Utilities**: 354 helper modules
-- **Data Comparison**: Rating criteria of 725 disabilities compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026 (250 hours of data work)
+- **Data Comparison**: Rating criteria of 721 disabilities compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026 (250 hours of data work)
 - **VA Glossary**: 150+ VA terms and definitions
 
 ### Cost Analysis by Team Composition
@@ -342,7 +342,7 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 ### Development Breakdown (Traditional Equivalent)
 
 - **13,147 hrs** - Coding (128,477 lines @ 9.77 LOC/hr blended team rate)
-- **250 hrs** - Disability data work (725 disabilities; rating criteria compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
+- **250 hrs** - Disability data work (725 disabilities; rating criteria of 721 compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026)
 - **1,200 hrs** - Testing & QA (15% of dev time)
 - **400 hrs** - UI/UX design & iterations
 - **200 hrs** - Documentation & field manual
