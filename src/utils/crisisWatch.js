@@ -6,6 +6,10 @@
 
 import { detectCrisisLanguage } from "./crisisInterceptor";
 
+// Long enough that "I want to die" is not read while "I want to diet" is still
+// being typed.
+export const SETTLE_MS = 900;
+
 /** `source` names the tool. Never pass anything the veteran typed. */
 export function openCrisisPage(severity, source) {
   window.dispatchEvent(
