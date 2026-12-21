@@ -50,8 +50,22 @@ function Tool() {
 }
 const tool = () => screen.getByRole("dialog", { name: "A tool" });
 
-beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}));
-afterEach(() => vi.restoreAllMocks());
+// jsdom draws nothing, so no element has a box. A dialog is drawn unless the
+// test says the screen hides it.
+const hidden = new Set();
+beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const boxes = Element.prototype.getClientRects;
+  vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function () {
+    return this.matches('[aria-modal="true"]') && !hidden.has(this)
+      ? [{}]
+      : boxes.call(this);
+  });
+});
+afterEach(() => {
+  hidden.clear();
+  vi.restoreAllMocks();
+});
 
 describe("the 988 notice with a tool open", () => {
   it("sits inside the dialog, after its own controls", async () => {
@@ -118,6 +132,20 @@ describe("the 988 notice with a tool open", () => {
         <p>Opened second</p>
       </ResponsiveModal>,
     );
+    await waitFor(() => expect(tool()).toContainElement(notice()));
+  });
+});
+
+describe("the 988 notice and a dialog the screen hides", () => {
+  it("goes to the page, and into the dialog again when the screen shows it", async () => {
+    render(<Tool />);
+    hidden.add(tool());
+    showNotice();
+    await waitFor(() => expect(notice()).toBeInTheDocument());
+    expect(tool()).not.toContainElement(notice());
+
+    hidden.clear();
+    fireEvent(window, new Event("resize"));
     await waitFor(() => expect(tool()).toContainElement(notice()));
   });
 });

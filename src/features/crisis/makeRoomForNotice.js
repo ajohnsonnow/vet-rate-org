@@ -34,7 +34,8 @@ const px = (value) => Number.parseFloat(value) || 0;
 
 // Sets inline style on `el` and returns the function that puts back what was
 // there before. The tour's own sizes are !important, so a value that has to
-// beat them is set with that priority.
+// beat them is set with that priority. A property the app has changed since
+// is left as the app set it.
 function hold(el, values, priority = "") {
   const before = Object.keys(values).map((name) => [
     kebab(name),
@@ -44,20 +45,60 @@ function hold(el, values, priority = "") {
   for (const [name, value] of Object.entries(values)) {
     el.style.setProperty(kebab(name), value, priority);
   }
+  const mine = before.map(([name]) => [
+    el.style.getPropertyValue(name),
+    el.style.getPropertyPriority(name),
+  ]);
   return () => {
-    for (const [name, value, was] of before) {
-      el.style.setProperty(name, value, was);
-    }
+    before.forEach(([name, value, was], at) => {
+      const [set, setPriority] = mine[at];
+      if (
+        el.style.getPropertyValue(name) === set &&
+        el.style.getPropertyPriority(name) === setPriority
+      ) {
+        el.style.setProperty(name, value, was);
+      }
+    });
   };
 }
 
-/** The full-screen layer the panel is in, or the panel itself. */
+/** The nearest fixed layer the panel is in: its backdrop, or the panel itself. */
 function layerOf(panel) {
-  let layer = null;
   for (let el = panel; el && el !== document.body; el = el.parentElement) {
-    if (getComputedStyle(el).position === "fixed") layer = el;
+    if (getComputedStyle(el).position === "fixed") return el;
   }
-  return layer;
+  return null;
+}
+
+// The phone's bottom bar is fixed to the foot of the screen, so the notice
+// stands on top of it, where the bar is what a thumb would press. Under a
+// dialog's backdrop the bar is out of reach, and the notice stays at the foot.
+function standAboveBottomBar(notice) {
+  const bar = document.querySelector("[data-mobile-bottom-nav]");
+  const box = bar?.getBoundingClientRect();
+  if (!box || box.height === 0) return [];
+  const touched = document
+    .elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    .find((el) => !notice.contains(el));
+  return bar.contains(touched)
+    ? [
+        hold(notice, {
+          bottom: `${window.innerHeight - box.top}px`,
+          paddingBottom: "0.5rem",
+        }),
+      ]
+    : [];
+}
+
+// The floating buttons sit above whatever stands at the foot of the screen
+// (index.css), so they are told how tall that now is.
+function liftFloatingButtons(notice) {
+  const { top } = notice.getBoundingClientRect();
+  return [
+    hold(document.documentElement, {
+      "--crisis-lift": `${Math.max(0, window.innerHeight - top)}px`,
+    }),
+  ];
 }
 
 // The page has no edge to shrink: whatever scrolls under the notice gets the
@@ -74,7 +115,7 @@ function padScrollersUnder(notice, noticeTop) {
         el.scrollHeight > el.clientHeight;
     if (!scrolls) continue;
     const foot = page ? window.innerHeight : el.getBoundingClientRect().bottom;
-    const strip = Math.min(foot, window.innerHeight) - noticeTop;
+    const strip = Math.max(0, Math.min(foot, window.innerHeight) - noticeTop);
     const own = px(getComputedStyle(el).paddingBottom);
     undo.push(hold(el, { paddingBottom: `${own + strip}px` }));
   }
@@ -158,7 +199,7 @@ function makeRoomInDialog(panel, noticeTop) {
   const undo = [];
   const layer = layerOf(panel);
   if (layer && layer !== panel) {
-    const strip = layer.getBoundingClientRect().bottom - noticeTop;
+    const strip = Math.max(0, layer.getBoundingClientRect().bottom - noticeTop);
     const own = px(getComputedStyle(layer).paddingBottom);
     undo.push(hold(layer, { paddingBottom: `${own + strip}px` }));
   }
@@ -168,10 +209,14 @@ function makeRoomInDialog(panel, noticeTop) {
 function makeRoom(panel, notice) {
   if (panel.matches(TOUR)) return keepTourTargetInView(panel);
   if (getComputedStyle(notice).position !== "fixed") return [];
+  const undo = [...standAboveBottomBar(notice), ...liftFloatingButtons(notice)];
   const { top } = notice.getBoundingClientRect();
-  return panel === document.body
-    ? padScrollersUnder(notice, top)
-    : makeRoomInDialog(panel, top);
+  return [
+    ...undo,
+    ...(panel === document.body
+      ? padScrollersUnder(notice, top)
+      : makeRoomInDialog(panel, top)),
+  ];
 }
 
 /**

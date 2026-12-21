@@ -18,6 +18,11 @@ function layerOf(el) {
 
 const TOUR = ".driver-popover";
 
+// A dialog the screen width hides (the phone menu on a wide screen) is not a
+// panel anyone is working in. A tour step is hidden between steps, so it stays
+// the panel the whole time.
+const isShown = (el) => el.matches(TOUR) || el.getClientRects().length > 0;
+
 /**
  * The panel the veteran is working in: the dialog or guided-tour step painted
  * on top, or the docked chat. While the tour runs, nothing outside its step
@@ -27,6 +32,7 @@ function panelInFront() {
   let front = null;
   let frontLayer = -Infinity;
   for (const el of document.querySelectorAll(`[aria-modal="true"], ${TOUR}`)) {
+    if (!isShown(el)) continue;
     const layer = layerOf(el);
     if (layer >= frontLayer) [front, frontLayer] = [el, layer];
   }
@@ -53,7 +59,11 @@ function usePanelInFront() {
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
   return [panel, hasCard];
 }
@@ -73,8 +83,9 @@ export default function CrisisNotice({ onDismiss }) {
 // A column panel makes room for the notice in its own flow, so it covers none
 // of the tool's own buttons. Anywhere else, and on a very short screen where
 // the column has no room to give, the notice is fixed to the bottom of the
-// screen, above the assistant button (z-index 100001), which sits there too,
-// and the panel ends above it (makeRoomForNotice). A tour step is the
+// screen, on top of the phone's bottom bar where that can be pressed, with the
+// floating buttons lifted above it, and the panel ends above it
+// (makeRoomForNotice). A tour step is the
 // exception: it holds the notice in its own text and buttons (index.css), and
 // makeRoomForNotice keeps the control it points at in view.
 function placementIn(panel) {

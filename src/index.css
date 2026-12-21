@@ -2748,14 +2748,30 @@ body {
 /* Lift the bottom-left floating buttons clear of the 70px MobileBottomNav
    (`md:hidden`, so phones only) plus the iOS home-indicator safe area. Two
    tiers keep the AI bubble (lower) and the bug button (upper) from stacking on
-   top of each other. */
+   top of each other. --crisis-lift is how far up the 988 notice reaches from
+   the foot of the screen while it is raised (makeRoomForNotice); the buttons
+   stand above it, so the notice covers neither them nor the bar. */
 @media (width <= 767px) {
   .above-mobile-nav {
-    bottom: calc(70px + env(safe-area-inset-bottom) + 1rem) !important;
+    bottom: calc(
+      max(70px + env(safe-area-inset-bottom), var(--crisis-lift, 0px)) + 1rem
+    ) !important;
   }
 
   .above-mobile-nav-stacked {
-    bottom: calc(70px + env(safe-area-inset-bottom) + 5.5rem) !important;
+    bottom: calc(
+      max(70px + env(safe-area-inset-bottom), var(--crisis-lift, 0px)) + 5.5rem
+    ) !important;
+  }
+}
+
+@media (width >= 768px) {
+  .above-mobile-nav {
+    bottom: calc(var(--crisis-lift, 0px) + 1rem) !important;
+  }
+
+  .above-mobile-nav-stacked {
+    bottom: calc(var(--crisis-lift, 0px) + 6rem) !important;
   }
 }
 

@@ -39,6 +39,7 @@ describe("makeRoomForNotice", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.replaceChildren();
+    document.documentElement.removeAttribute("style");
   });
 
   it("ends a panel at the top of a fixed notice, and lets it scroll", () => {
@@ -90,5 +91,101 @@ describe("makeRoomForNotice", () => {
     expect(panel.style.justifyContent).toBe("safe center");
     undo();
     expect(panel.style.justifyContent).toBe("center");
+  });
+});
+
+describe("makeRoomForNotice in a layer, and after the app changed things", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    document.documentElement.removeAttribute("style");
+  });
+
+  it("pads the nearest fixed layer, not an outer one, and never by less than nothing", () => {
+    const outer = document.createElement("div");
+    outer.style.position = "fixed";
+    const inner = document.createElement("div");
+    inner.style.position = "fixed";
+    const { panel, notice } = setUp();
+    inner.append(panel);
+    outer.append(inner);
+    document.body.append(outer);
+    boxOf(outer, { top: 0, height: 844 });
+    boxOf(inner, { top: 0, height: 844 });
+
+    const undo = makeRoomForNotice(panel, notice);
+    expect(inner.style.paddingBottom).toBe("179px");
+    expect(outer.style.paddingBottom).toBe("");
+    undo();
+    expect(inner.style.paddingBottom).toBe("");
+
+    boxOf(inner, { top: 0, height: 600 });
+    makeRoomForNotice(panel, notice);
+    expect(inner.style.paddingBottom).toBe("0px");
+  });
+
+  it("leaves what the app set meanwhile as the app set it", () => {
+    const { panel, notice } = setUp({ panelStyle: "max-height: 700px" });
+    const undo = makeRoomForNotice(panel, notice);
+    expect(panel.style.maxHeight).toBe("585px");
+
+    panel.style.maxHeight = "300px";
+    undo();
+    expect(panel.style.maxHeight).toBe("300px");
+  });
+});
+
+describe("makeRoomForNotice with the phone's bottom bar", () => {
+  const FOOT = 844;
+
+  function withBar(coveredBy) {
+    const { panel, notice } = setUp();
+    const bar = document.createElement("nav");
+    bar.setAttribute("data-mobile-bottom-nav", "");
+    document.body.append(bar);
+    boxOf(bar, { top: FOOT - 70, height: 70 });
+    document.elementsFromPoint = () => [notice, coveredBy?.(bar) ?? bar];
+    return { panel, notice, bar };
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(window, "innerHeight", {
+      value: FOOT,
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    delete document.elementsFromPoint;
+    document.body.replaceChildren();
+    document.documentElement.removeAttribute("style");
+  });
+
+  it("stands on the bar where it can be pressed, and tells the floating buttons", () => {
+    const { panel, notice } = withBar();
+    const undo = makeRoomForNotice(panel, notice);
+
+    expect(notice.style.bottom).toBe("70px");
+    expect(
+      document.documentElement.style.getPropertyValue("--crisis-lift"),
+    ).toBe("179px");
+    undo();
+    expect(notice.style.bottom).toBe("");
+    expect(
+      document.documentElement.style.getPropertyValue("--crisis-lift"),
+    ).toBe("");
+  });
+
+  it("stays at the foot when a dialog's backdrop is over the bar", () => {
+    const backdrop = document.createElement("div");
+    const { panel, notice } = withBar(() => backdrop);
+    makeRoomForNotice(panel, notice);
+    expect(notice.style.bottom).toBe("");
+  });
+
+  it("stays at the foot when the bar is not shown", () => {
+    const { panel, notice, bar } = withBar();
+    boxOf(bar, { top: 0, height: 0 });
+    makeRoomForNotice(panel, notice);
+    expect(notice.style.bottom).toBe("");
   });
 });
