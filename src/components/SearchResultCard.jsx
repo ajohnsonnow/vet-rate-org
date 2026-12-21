@@ -1,7 +1,29 @@
+import { useId } from "react";
 import { PACTActBadge } from "./PACTActIndicator";
 import StaleDataIndicator from "./StaleDataIndicator";
 
+function NoPercentagesNote({ id, text }) {
+  return (
+    <div
+      id={id}
+      className="mb-3 rounded border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 p-3"
+    >
+      <p className="text-xs font-semibold text-amber-900 dark:text-amber-100 mb-1">
+        No percentages of its own. How VA rates it:
+      </p>
+      <p className="text-sm text-gray-700 dark:text-gray-300 break-words">
+        {text}
+      </p>
+    </div>
+  );
+}
+
 function SearchResultCard({ result, onSelect, isSelected }) {
+  const noteId = useId();
+  const { ratings, ratedUnder } = result.ratingCriteria ?? {};
+  const hasNoPercentages =
+    Boolean(ratedUnder) && Object.keys(ratings ?? {}).length === 0;
+
   return (
     <button
       onClick={onSelect}
@@ -11,6 +33,7 @@ function SearchResultCard({ result, onSelect, isSelected }) {
           : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:border-va-blue"
       }`}
       aria-pressed={isSelected}
+      aria-describedby={hasNoPercentages ? noteId : undefined}
       aria-label={`View details for ${result.conditionName}, diagnostic code ${result.diagnosticCode}`}
     >
       <div className="flex justify-between items-start gap-3 mb-2">
@@ -31,6 +54,8 @@ function SearchResultCard({ result, onSelect, isSelected }) {
       <p className="text-sm text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">
         {result.ratingSchedule}
       </p>
+
+      {hasNoPercentages && <NoPercentagesNote id={noteId} text={ratedUnder} />}
 
       {result.aliases && result.aliases.length > 0 && (
         <div className="mb-3">
