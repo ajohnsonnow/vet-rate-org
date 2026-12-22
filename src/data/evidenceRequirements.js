@@ -33,15 +33,15 @@ const entryFor = (code) => {
 };
 
 // The regulation lists alternatives as clauses: "A, or; B", "A; or, B" or "A; or B".
-const CLAUSE_SEPARATOR = /\s*(?:,\s*or;|;\s*or,?|;)\s*/;
-const LEAD_IN = /^At least one of the following:\s*/i;
+const CLAUSE_SEPARATOR = /,\s*or;|;/;
+const LEAD_IN = /^At least one of the following:/i;
 
 export const clausesOf = (text) =>
   text
     .replace(LEAD_IN, "")
     .replace(/\.$/, "")
     .split(CLAUSE_SEPARATOR)
-    .map((clause) => clause.trim())
+    .map((clause) => clause.trim().replace(/^or,?\s+/i, ""))
     .filter(Boolean);
 
 const OTHER_SEGMENT = { cervical: "thoracolumbar", thoracolumbar: "cervical" };
@@ -107,7 +107,10 @@ const plainChecklist = (name, level, criteria) => [
 //    symptoms after "due to such symptoms as" are examples, not requirements.
 const fillFromRegulation = (item, criteria, level) => {
   if (item.from === "impairment") {
-    const [impairment] = criteria.split(/,?\s*due to such symptoms as/);
+    const at = criteria.indexOf(" due to such symptoms as");
+    if (at < 0)
+      throw new Error(`No "due to such symptoms as" in level ${level}`);
+    const impairment = criteria.slice(0, at).replace(/,$/, "");
     return {
       id: item.id,
       label: `Records Showing the ${level}% Level of Impairment`,
@@ -143,7 +146,13 @@ const itemsFor = (advice, level, criteria) => {
 };
 
 function buildCondition(advice) {
-  const { ratingCodes, tiers, formulaLabels, segment, ...shown } = advice;
+  const {
+    ratingCodes,
+    tiers: _tiers,
+    formulaLabels,
+    segment,
+    ...shown
+  } = advice;
   const levels = formulaLabels
     ? Object.keys(formulaLabels)
     : levelsOf(ratingCodes, segment);

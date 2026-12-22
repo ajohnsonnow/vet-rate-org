@@ -117,44 +117,44 @@ describe("evidence requirements follow the rating schedule data", () => {
   );
 });
 
+// Advice written by hand may repeat a figure from the regulation, such as
+// "FEV-1 of 56-70%". Every figure in it must be one the data shows for that
+// level, in the words the built level shows (a spine condition shows only its
+// own segment). A figure the data words differently is listed with the reason.
+const SAME_RANGE_WRITTEN_OUT = {
+  // the one-year period after service in which a chronic disease is presumed
+  // to have started in service (38 CFR 3.307, 3.309), which is not a rating figure
+  hypertension: ["1"],
+  // "once a month" and "one to four times a month" are written as words
+  menieres: ["1", "4"],
+  diabetes: ["1", "2", "3"],
+  // "One or two scars", "Three or four", "Five or more"
+  scars_painful: ["1", "2", "3", "4", "5"],
+};
+
+// Figures a tip may state that no rating level states: the normal ranges of
+// motion are in Plates I, II and V of § 4.71a (images, not in the bundled
+// text), and the rest are periods or codes the tip's own sentence defines.
+const TIP_FIGURES = {
+  lumbar_strain: ["8520"],
+  cervical_strain: ["45", "80"],
+  knee_limitation: ["140", "5257"],
+  ankle_limitation: ["20", "45"],
+  hypertension: ["3"],
+  radiculopathy: ["8510", "8519"],
+  tmj: ["40", "50"],
+  scars_painful: ["7801", "7805"],
+};
+
+// A section number or the DD-214 form is a name, not a figure.
+const citationsRemoved = (text) =>
+  text.replace(/(?:38 CFR )?§ ?[\d.]+[a-z]?/g, "").replace(/DD-214/g, "");
+
+const shownFor = (id, level) =>
+  numbersIn(EVIDENCE_REQUIREMENTS[id].ratings[level].label);
+
 describe("evidence advice and checklists state only what the data says", () => {
   const conditions = Object.entries(EVIDENCE_ADVICE);
-
-  // Advice written by hand may repeat a figure from the regulation, such as
-  // "FEV-1 of 56-70%". Every figure in it must be one the data shows for that
-  // level, in the words the built level shows (a spine condition shows only its
-  // own segment). A figure the data words differently is listed with the reason.
-  const SAME_RANGE_WRITTEN_OUT = {
-    // the one-year period after service in which a chronic disease is presumed
-    // to have started in service (38 CFR 3.307, 3.309), which is not a rating figure
-    hypertension: ["1"],
-    // "once a month" and "one to four times a month" are written as words
-    menieres: ["1", "4"],
-    diabetes: ["1", "2", "3"],
-    // "One or two scars", "Three or four", "Five or more"
-    scars_painful: ["1", "2", "3", "4", "5"],
-  };
-
-  // Figures a tip may state that no rating level states: the normal ranges of
-  // motion are in Plates I, II and V of § 4.71a (images, not in the bundled
-  // text), and the rest are periods or codes the tip's own sentence defines.
-  const TIP_FIGURES = {
-    lumbar_strain: ["8520"],
-    cervical_strain: ["45", "80"],
-    knee_limitation: ["140", "5257"],
-    ankle_limitation: ["20", "45"],
-    hypertension: ["3"],
-    radiculopathy: ["8510", "8519"],
-    tmj: ["40", "50"],
-    scars_painful: ["7801", "7805"],
-  };
-
-  // A section number or the DD-214 form is a name, not a figure.
-  const citationsRemoved = (text) =>
-    text.replace(/(?:38 CFR )?§ ?[\d.]+[a-z]?/g, "").replace(/DD-214/g, "");
-
-  const shownFor = (id, level) =>
-    numbersIn(EVIDENCE_REQUIREMENTS[id].ratings[level].label);
 
   it.each(conditions)(
     "%s advice states no figure the data does not show",
@@ -173,6 +173,10 @@ describe("evidence advice and checklists state only what the data says", () => {
       expect(problems).toEqual([]);
     },
   );
+});
+
+describe("evidence tips and the figures reviewed by hand", () => {
+  const conditions = Object.entries(EVIDENCE_ADVICE);
 
   it.each(conditions)(
     "%s tips state no figure that is not a level, a code or a reviewed one",
@@ -335,12 +339,12 @@ describe("the two spine conditions take only their own segment of code 5237", ()
   });
 });
 
-describe("advice asks for no more than the regulation does", () => {
-  const OFF_THE_LEVEL = new Set(["diagnosis", "stressor", "nexus", "diabetes"]);
-  // Two required items that the regulation does ask for together: both of its
-  // clauses need the restricted diet, so medication and diet are both needed.
-  const BOTH_REQUIRED = new Set(["diabetes 20"]);
+const OFF_THE_LEVEL = new Set(["diagnosis", "stressor", "nexus", "diabetes"]);
+// Two required items that the regulation does ask for together: both of its
+// clauses need the restricted diet, so medication and diet are both needed.
+const BOTH_REQUIRED = new Set(["diabetes 20"]);
 
+describe("advice asks for no more than the regulation does", () => {
   it("a level of several alternatives has one required item for them, not one each", () => {
     const tooMany = [];
     for (const [id, advice] of Object.entries(EVIDENCE_ADVICE)) {
@@ -395,7 +399,9 @@ describe("advice asks for no more than the regulation does", () => {
       "for at least 3 consecutive months during the past 12 months",
     );
   });
+});
 
+describe("advice for particular levels uses the data's words", () => {
   it("diabetes at 100% asks for weight loss or compensable complications, not both", () => {
     const items = getRequirements("diabetes", 100).requirements;
     expect(items.find((r) => r.id === "weight_loss")).toBeUndefined();
@@ -686,35 +692,35 @@ describe("no copy says more was checked than was", () => {
   });
 });
 
-describe("Secondary Scout's condition list pairs names with codes that exist", () => {
-  const lines = read("src/components/SecondaryScoutLauncher.jsx").split("\n");
-  const pairs = lines
-    .map((line) => /^\s*"([^"]+?) \(DC (\d{4})\)",?$/.exec(line))
-    .filter(Boolean)
-    .map(([, name, code]) => ({ name, code }));
-  // The name differs from the code's own in words, but the schedule rates the
-  // condition under it. Each entry names the words that tie the two together in
-  // the bundled regulation, looked up under that code's rows (the regulation's
-  // text for the code, or, where the code only says "rate as", the section it
-  // points to).
-  const RATED_UNDER_THIS_CODE = {
-    "Cholesteatoma 6200": { inRows: /cholesteatoma/i },
-    "Hepatitis B 7345": { inRows: /Hepatitis B/ },
-    "Esophagus, Spasm of 7204": { inRows: /esophageal spasm|spasm/i },
-    "Fecal Incontinence 7332": { inRows: /incontinence/i },
-    "Urinary Incontinence 7542": {
-      inRows: /voiding dysfunction/i,
-      elsewhere: /Urinary Incontinence/,
-    },
-    "Urinary Frequency 7542": {
-      inRows: /voiding dysfunction/i,
-      elsewhere: /urine leakage, frequency/,
-    },
-    "Spleen, Removal of 7706": { inRows: /splenectomy/i },
-    "Pemphigus 7815": { inRows: /pemphigus/i },
-    "Osteoradionecrosis 9900": { inRows: /osteoradionecrosis/i },
-  };
+const lines = read("src/components/SecondaryScoutLauncher.jsx").split("\n");
+const pairs = lines
+  .map((line) => /^\s*"([^"]+?) \(DC (\d{4})\)",?$/.exec(line))
+  .filter(Boolean)
+  .map(([, name, code]) => ({ name, code }));
+// The name differs from the code's own in words, but the schedule rates the
+// condition under it. Each entry names the words that tie the two together in
+// the bundled regulation, looked up under that code's rows (the regulation's
+// text for the code, or, where the code only says "rate as", the section it
+// points to).
+const RATED_UNDER_THIS_CODE = {
+  "Cholesteatoma 6200": { inRows: /cholesteatoma/i },
+  "Hepatitis B 7345": { inRows: /Hepatitis B/ },
+  "Esophagus, Spasm of 7204": { inRows: /esophageal spasm|spasm/i },
+  "Fecal Incontinence 7332": { inRows: /incontinence/i },
+  "Urinary Incontinence 7542": {
+    inRows: /voiding dysfunction/i,
+    elsewhere: /Urinary Incontinence/,
+  },
+  "Urinary Frequency 7542": {
+    inRows: /voiding dysfunction/i,
+    elsewhere: /urine leakage, frequency/,
+  },
+  "Spleen, Removal of 7706": { inRows: /splenectomy/i },
+  "Pemphigus 7815": { inRows: /pemphigus/i },
+  "Osteoradionecrosis 9900": { inRows: /osteoradionecrosis/i },
+};
 
+describe("Secondary Scout's condition list pairs names with codes that exist", () => {
   it("finds the pairs", () => {
     expect(pairs.length).toBeGreaterThan(300);
   });
@@ -749,7 +755,9 @@ describe("Secondary Scout's condition list pairs names with codes that exist", (
       Object.keys(RATED_UNDER_THIS_CODE).filter((k) => !have.has(k)),
     ).toEqual([]);
   });
+});
 
+describe("Secondary Scout's list holds up against the regulation and the lookup", () => {
   it("each listed exception is backed by the bundled regulation's own words", () => {
     const text = readFileSync(
       "public/legal-index/v0.1.0/chunks/ecfr.jsonl",
