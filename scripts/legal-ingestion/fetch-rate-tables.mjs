@@ -69,19 +69,18 @@
  *     skipped rather than risk mislabeling Auto vs. Clothing allowance rows.
  *
  * Output: scripts/legal-ingestion/.work/rate-tables.json — one entry per
- * source COLA article. NOT consumed directly by the app; run
- * apply-smc-rates.mjs afterward, which uses ONLY the current-year entry (see
- * scope decision above) to generate src/data/vaSmcRatesHistorical.js, cross-
- * validating its base-rate deltas against vaPayRatesHistorical.js first and
- * refusing to proceed on any mismatch.
+ * source COLA article. NOT consumed by the app or by any script: the tables
+ * in src/data/vaSmcRatesHistorical.js are written by
+ * scripts/generate-va-rates.mjs from the checked-in fixtures, and
+ * apply-smc-rates.mjs is retired.
  *
  * Env knobs:
  *   RATE_TABLES_PORTAL_ID           override portal id
  *   RATE_TABLES_CURRENT_TOPIC       override "Current > Compensation" topic id
  *   RATE_TABLES_HISTORICAL_TOPIC    override "Historical > Compensation, 2014+" topic id
  *   RATE_TABLES_INCLUDE_HISTORICAL  set to "1" to also fetch/parse historical
- *                                   years — informational only, NOT used by
- *                                   apply-smc-rates.mjs (see scope decision)
+ *                                   years — informational only, not used by
+ *                                   the app (see scope decision)
  */
 
 import { writeFileSync, mkdirSync } from "node:fs";
