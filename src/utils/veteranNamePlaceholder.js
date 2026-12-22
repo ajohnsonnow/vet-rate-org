@@ -25,7 +25,9 @@ const VETERAN_PLACEHOLDER = /\[Veteran(?:['’]s\s+Name|\s+Name|['’]s)?\]/gi;
  */
 export const substituteVeteranNamePlaceholder = (text, veteranName) => {
   if (!text || typeof text !== "string" || !veteranName) return text;
-  return text.replace(VETERAN_PLACEHOLDER, veteranName);
+  // A function, not the name itself: a replacement string would read "$&" or
+  // "$1" in a saved name as a pattern instead of inserting it as typed.
+  return text.replace(VETERAN_PLACEHOLDER, () => veteranName);
 };
 
 // The legacy profile's firstName/lastName are checked FIRST, ahead of VKB's

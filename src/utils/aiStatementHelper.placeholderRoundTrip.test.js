@@ -64,6 +64,17 @@ describe("buddy statement placeholder round-trip", () => {
     expect(finalStatement).not.toContain("[Veteran]");
   });
 
+  it.each(["Jo$&Faketon", "Jo $1 Faketon", "Jo $$ Faketon", "$`Jo$'"])(
+    "inserts a name containing replacement-pattern characters literally: %s",
+    (name) => {
+      const finalStatement = substituteVeteranNamePlaceholder(
+        "About [Veteran] and [Veteran Name].",
+        name,
+      );
+      expect(finalStatement).toBe(`About ${name} and ${name}.`);
+    },
+  );
+
   it("leaves the placeholder untouched when no veteran name is known (never fabricates one)", () => {
     const text = "I have observed [Veteran] struggling.";
     expect(substituteVeteranNamePlaceholder(text, null)).toBe(text);
