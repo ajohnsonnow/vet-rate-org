@@ -103,3 +103,29 @@ ignore:
           hard-coded allow-list, not user input, so no attacker-controlled label
           can trigger the ReDoS pattern.
         expires: 2026-09-08T00:00:00.000Z
+  SNYK-JS-JSZIP-24427184:
+    - '*':
+        reason: >-
+          No fixed jszip version exists. The flaw is in entry-name resolution and
+          matters only to code that writes zip entry names to disk. The app runs in
+          the browser and only builds zips (dbqOfflineStorage.js, pdfDbqFiller.js);
+          mammoth reads uploaded .docx files in memory. Nothing writes to a file
+          system.
+        expires: 2027-03-22T00:00:00.000Z
+  SNYK-JS-NODEFETCH-23982455:
+    - '*':
+        reason: >-
+          No fixed node-fetch 2.x version exists. It comes in only through
+          tesseract.js, whose package.json swaps its Node worker for the browser
+          worker in browser builds. The flaw also needs a caller that sets
+          Authorization or Cookie headers by hand; the app passes none to
+          tesseract.js.
+        expires: 2027-03-22T00:00:00.000Z
+  SNYK-JS-PROTOBUFJS-23786811:
+    - '*':
+        reason: >-
+          No fixed protobufjs version exists. It comes in through onnxruntime-web.
+          The flaw needs a crafted JSON descriptor passed to Root.fromJSON and only
+          makes encode/decode throw a SyntaxError. Nothing in src calls fromJSON,
+          and the worst case is a failed model load, not code execution.
+        expires: 2027-03-22T00:00:00.000Z
