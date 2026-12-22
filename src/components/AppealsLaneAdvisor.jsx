@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Helps veterans choose the right appeals lane based on their situation.
- * Data from 2025 VA analysis and BVA decision patterns.
+ * It shows no processing-time, success-rate or backlog figures: none is held
+ * with an official source and an as-of date (see appealsFiguresHaveSources.test.jsx).
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -172,12 +173,11 @@ function computeRecommendation(answers) {
       lane: "supplementalClaim",
       confidence: "HIGH",
       reasoning: [
-        "You have NEW evidence - this is the fastest lane",
-        "Supplemental Claims averaging just 64 days (Nov 2025)",
-        "VA crushed the backlog - 39.5% reduction in 2025",
+        "You have NEW evidence - a Supplemental Claim is the lane built for it",
+        "The evidence must be new (VA doesn't already have it) and relevant to a point the decision turned on",
         timeSinceDenial === "under1year"
-          ? "✓ Filing within 1 year preserves your original effective date!"
-          : "⚠️ Over 1 year since denial - you'll lose back pay for the gap",
+          ? "✓ Filing within 1 year of the decision keeps your original effective date"
+          : "⚠️ Over 1 year since the decision - you will usually lose back pay for the gap",
       ],
       action: "File Supplemental Claim with your new evidence ASAP",
       warning:
@@ -193,13 +193,12 @@ function computeRecommendation(answers) {
       confidence: "MODERATE",
       reasoning: [
         "HLR is for clear rater errors with existing evidence",
-        "Only 18-20% success rate - most denials aren't rater errors",
-        "Processing: ~140 days average",
-        "Cannot add ANY new evidence or it gets kicked out",
+        "A senior reviewer takes a fresh look at the evidence already in your file",
+        "The reviewer won't consider new evidence - to have new evidence considered, file a Supplemental Claim instead",
       ],
       action: "File HLR pointing out the specific error",
       warning:
-        "If the rater didn't make an error but you just disagree with the decision, HLR won't help. You need new evidence → Supplemental Claim.",
+        "If you can't point to a specific mistake, an HLR may not change the outcome. New evidence → Supplemental Claim.",
     };
   }
 
@@ -209,12 +208,12 @@ function computeRecommendation(answers) {
       confidence: "HIGH",
       reasoning: [
         "You need NEW evidence before filing any appeal",
-        "Resubmitting the same evidence = probable denial",
+        "Evidence VA already has isn't \"new\", so resubmitting it doesn't meet the Supplemental Claim requirement",
         "Focus on getting: private nexus letter, buddy statements, new medical records",
       ],
       action: "Gather new evidence FIRST, then file Supplemental Claim",
       warning:
-        "Don't file anything yet - gather evidence first. File Intent to File NOW to lock your effective date while you prepare.",
+        "Gather evidence first, but don't let the 1-year window run out: file within 1 year of the decision letter to keep your original effective date.",
     };
   }
 
@@ -224,13 +223,13 @@ function computeRecommendation(answers) {
       confidence: "MODERATE",
       reasoning: [
         "Complex cases or multiple prior denials may benefit from BVA review",
-        "Judges review everything more thoroughly than RO raters",
-        "Real timeline: 35.5 months average (not 12-18 VA claims)",
-        "28% of cases get remanded - adds another 2+ years",
+        "A Veterans Law Judge decides the appeal instead of a regional office rater",
+        "The Board can send a case back (a remand), which adds more steps",
       ],
-      action: "Consider Board Appeal, but prepare for 2-3+ year timeline",
+      action:
+        "Consider a Board Appeal after checking the Board's current wait times for each docket",
       warning:
-        "This is the slow lane. Only use if other options exhausted or you have legal issues that need a judge.",
+        "Wait times change, so check the current figures before you choose. Use this lane when other options are used up or when you have legal issues that need a judge.",
     };
   }
 
@@ -266,41 +265,13 @@ function AppealsLaneHeader({ onClose }) {
   );
 }
 
-function StatsBanner() {
+function CurrentTimesNote() {
   return (
-    <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-2xl">📊</span>
-        <span className="font-bold text-green-800 dark:text-green-300">
-          2025 Was Record-Breaking
-        </span>
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-        <div>
-          <div className="text-2xl font-bold text-green-600">3M+</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Claims Completed
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">120 days</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Avg Processing
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">-60%</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Backlog Reduction
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">64 days</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Supplemental Avg
-          </div>
-        </div>
-      </div>
+    <div className="bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg p-4 text-sm text-gray-700 dark:text-gray-300">
+      Processing times and success rates change from month to month, so this
+      tool does not quote them. Ask VA, the Board of Veterans&apos; Appeals, or
+      your accredited representative for the current figures before you pick a
+      lane.
     </div>
   );
 }
@@ -312,8 +283,10 @@ function NewEvidenceQuestion({ value, onAnswer }) {
         1. Do you have NEW evidence that wasn&apos;t in your original claim?
       </h3>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        NEW means: nexus letter dated after denial, medical records dated after
-        denial, buddy statements not previously submitted
+        NEW means VA does not already have it in your claim file, such as a
+        nexus letter, medical records, or a buddy statement you have not
+        submitted before. It also has to be relevant to a point the decision
+        turned on.
       </p>
       <div className="flex gap-3" role="group" aria-label="New evidence">
         <button
@@ -497,27 +470,6 @@ function RecommendationReasoning({ reasoning }) {
   );
 }
 
-function LaneTimelineStats({ laneData }) {
-  if (!laneData) return null;
-
-  return (
-    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600 grid grid-cols-2 gap-4 text-sm">
-      <div>
-        <div className="text-gray-500 dark:text-gray-400">Timeline</div>
-        <div className="font-semibold text-gray-900 dark:text-white">
-          {laneData.actualTimeline || laneData.officialTimeline}
-        </div>
-      </div>
-      <div>
-        <div className="text-gray-500 dark:text-gray-400">Success Rate</div>
-        <div className="font-semibold text-gray-900 dark:text-white">
-          {laneData.favorableRate}%
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function RecommendationCard({ recommendation, laneData }) {
   const laneStyle = LANE_STYLES[recommendation.lane] || DEFAULT_LANE_STYLE;
 
@@ -545,8 +497,6 @@ function RecommendationCard({ recommendation, laneData }) {
           ⚠️ {recommendation.warning}
         </div>
       )}
-
-      <LaneTimelineStats laneData={laneData} />
     </div>
   );
 }
@@ -561,32 +511,13 @@ function LaneComparisonRow({ laneKey, lane }) {
         <div className="font-semibold text-gray-900 dark:text-white">
           {lane.label}
         </div>
-        <span
-          className={`px-2 py-1 rounded text-xs font-bold ${
-            lane.favorableRate >= 50
-              ? "bg-green-200 text-green-800"
-              : "bg-yellow-200 text-yellow-800"
-          }`}
-        >
-          {lane.favorableRate}% success
-        </span>
       </div>
       <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
         {lane.requirement}
       </div>
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <span className="text-gray-500">Official: </span>
-          <span className="text-gray-700 dark:text-gray-300">
-            {lane.officialTimeline}
-          </span>
-        </div>
-        <div>
-          <span className="text-gray-500">Actual: </span>
-          <span className="font-medium text-gray-900 dark:text-white">
-            {lane.actualTimeline}
-          </span>
-        </div>
+      <div className="text-xs text-gray-600 dark:text-gray-400">
+        <span className="text-gray-500">Best for: </span>
+        {lane.bestFor}
       </div>
       <div className="text-xs text-blue-600 dark:text-blue-400 mt-2">
         💡 {lane.tip}
@@ -754,8 +685,7 @@ const AppealsLaneAdvisor = ({ onClose }) => {
       header={<AppealsLaneHeader onClose={onClose} />}
     >
       <div className="space-y-6">
-        {/* 2025 Stats Banner */}
-        <StatsBanner />
+        <CurrentTimesNote />
 
         <RecordsPrefillBanner {...recordsPrefill} />
 

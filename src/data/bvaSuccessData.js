@@ -25,44 +25,35 @@ export const BVA_OVERALL_OUTCOMES = {
 
 // ============================================================
 // APPEALS LANE COMPARISON (AMA - Appeals Modernization Act)
-// Data from 2025 analysis - choose your lane wisely
+// What each lane needs and allows. No timelines, success rates or backlog
+// counts live here: none is held with an official source and an as-of date.
 // ============================================================
 export const APPEALS_LANE_DATA = {
   supplementalClaim: {
     label: "Supplemental Claim",
     requirement:
-      "NEW evidence (nexus letter, medical records, buddy statements)",
-    officialTimeline: "3-6 months",
-    actualTimeline: "64-93 days (as of Nov 2025)",
-    favorableRate: 55, // 50-60% range
+      "NEW and relevant evidence (nexus letter, medical records, buddy statements)",
     bestFor: "When you have new evidence to submit",
-    tip: "Fastest lane - VA crushed the backlog from 467K to 283K in 2025",
-    warning: "Must have NEW evidence dated after your denial",
+    tip: "Use it when you have evidence VA has not seen that bears on the decision",
+    warning: "The evidence must be new and relevant",
     effectiveDateRule:
-      "File within 1 year of denial to preserve original effective date",
+      "File within 1 year of the decision to preserve the original effective date",
   },
   higherLevelReview: {
     label: "Higher Level Review (HLR)",
-    requirement: "VA made clear ERROR with evidence already in file",
-    officialTimeline: "4-5 months",
-    actualTimeline: "135-140 days average",
-    favorableRate: 19, // 18-20% range
-    bestFor: "When rater ignored evidence or made calculation error",
-    tip: "Quick but low success - only works for clear rater mistakes",
-    warning: "CANNOT add new evidence - adding evidence kicks you out",
-    effectiveDateRule: "Preserves effective date if filed within 1 year",
+    requirement: "VA made a clear ERROR with the evidence already in your file",
+    bestFor: "When the rater ignored evidence or made a calculation error",
+    tip: "Works best when you can point to a specific mistake in the existing record",
+    warning: "The reviewer will not consider new evidence",
+    effectiveDateRule:
+      "Preserves the effective date if filed within 1 year of the decision",
   },
   boardAppeal: {
     label: "Board of Veterans Appeals",
-    requirement: "Other lanes failed or complex legal issues",
-    officialTimeline: "12-18 months",
-    actualTimeline: "35.5 months average (real data from 100 cases)",
-    actualTimelineRemanded: "62.5 months if remanded",
-    favorableRate: 35, // 30-40% range
-    remandRate: 28, // 28% get sent back
-    bestFor: "Complex cases, need hearing, or multiple prior denials",
-    tip: "Last resort but highest scrutiny - judges review everything",
-    warning: "Real timeline is 2-3x longer than VA advertises",
+    requirement: "Other lanes used up, or legal issues that need a judge",
+    bestFor: "Complex cases, a hearing, or multiple prior denials",
+    tip: "A Veterans Law Judge decides the appeal; you choose one of three dockets",
+    warning: "Check the Board's current wait times before you choose a docket",
   },
 };
 

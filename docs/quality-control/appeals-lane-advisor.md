@@ -10,13 +10,15 @@ Appeals Lane Advisor helps you choose between the three AMA (Appeals Modernizati
 
 ## The Three Appeal Lanes
 
-| Lane                             | Best When                                                                                                                                                                                              | Speed                                                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🚀 **Supplemental Claim**        | You have **new** evidence not previously submitted (a nexus letter dated after the denial, new medical records, new buddy statements)                                                                  | Fastest — averaging **64 days** per the app's 2025 data                                                                                                          |
-| ⚖️ **Higher-Level Review (HLR)** | The rater made a **clear, specific error** with the evidence already in your file (ignored evidence, misread evidence, a math error, failed duty to assist) — not just a disagreement with the outcome | Moderate — averaging **~140 days**; only about 18-20% of HLRs succeed, since most denials aren't rater errors                                                    |
-| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                              | Slowest — the app's real observed average is **~35.5 months** (not the official 12-18 month estimate), and about 28% of cases get remanded, adding 2+ more years |
+| Lane                             | Best When                                                                                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🚀 **Supplemental Claim**        | You have **new and relevant** evidence VA does not already have (a nexus letter, new medical records, buddy statements you have not submitted before)                                                  |
+| ⚖️ **Higher-Level Review (HLR)** | The rater made a **clear, specific error** with the evidence already in your file (ignored evidence, misread evidence, a math error, failed duty to assist) — not just a disagreement with the outcome |
+| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                              |
 
-**Important:** Higher-Level Review cannot include any new evidence — submitting new evidence gets an HLR kicked out. If you don't have new evidence _and_ don't believe the rater made a clear error, the tool recommends **gathering new evidence first** (a private nexus letter, buddy statements, new medical records) before filing anything, and filing an Intent to File immediately to lock in your effective date while you prepare.
+The tool does not quote processing times, success rates or backlog counts: they change month to month, and none is held with an official source and an as-of date. Ask VA, the Board, or your accredited representative for the current figures.
+
+**Important:** A Higher-Level Review reviewer will not consider new evidence. If you have new evidence, file a Supplemental Claim instead. If you don't have new evidence _and_ don't believe the rater made a clear error, the tool recommends **gathering new evidence first** (a private nexus letter, buddy statements, new medical records) before filing anything, and filing within 1 year of the decision letter to keep your original effective date.
 
 ---
 
@@ -61,7 +63,7 @@ Each recommendation includes a **confidence level** (HIGH or MODERATE), the reas
 The tool illustrates two scenarios side by side:
 
 - **File within 1 year of your denial:** your Supplemental Claim preserves your **original effective date** — you don't lose any backpay for the gap between the denial and the new filing.
-- **File after 1 year:** the effective date resets, and you lose backpay for the time between your original filing and the new one.
+- **File after 1 year:** the effective date usually resets, and you lose backpay for the time between your original filing and the new one.
 
 Expand **"Critical: Effective Date Rules"** in the tool for the exact worked examples.
 
@@ -70,6 +72,6 @@ Expand **"Critical: Effective Date Rules"** in the tool for the exact worked exa
 ## Important Disclaimer
 
 !!! warning "No Guarantee of Outcome"
-Appeals Lane Advisor helps you **spot the appeal path that fits your situation before you file** — it does not guarantee any particular VA rating, claim outcome, or processing timeline. The statistics shown reflect VA-wide and BVA-wide averages, not a prediction for your specific appeal.
+Appeals Lane Advisor helps you **spot the appeal path that fits your situation before you file** — it does not guarantee any particular VA rating, claim outcome, or processing timeline. It does not predict the outcome of your specific appeal.
 
     Before you choose an appeal lane, have an accredited **Veterans Service Officer (VSO)** (free, no fees allowed) or a **VA-accredited attorney or claims agent** review your case. Find one at [va.gov/ogc/apps/accreditation](https://www.va.gov/ogc/apps/accreditation/).
