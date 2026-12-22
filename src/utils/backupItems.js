@@ -96,13 +96,45 @@ const keepGoodRows = (rows, isGood) => {
   return { value: kept, dropped: rows.length - kept.length };
 };
 
-function checkJsonValue(shape, value) {
+// A field a screen prints has to be text (rowText) or text or a number
+// (rowPrintable); a record or a list there stops the screen from opening, and
+// a number where code splits or measures text stops a download.
+const isText = (value) =>
+  value === undefined || value === null || typeof value === "string";
+
+const isPrintable = (value) =>
+  isText(value) || (typeof value === "number" && Number.isFinite(value));
+
+const isGoodRow = (entry) => (row) =>
+  isRecord(row) &&
+  (entry.rowText ?? []).every((f) => isText(row[f])) &&
+  (entry.rowPrintable ?? []).every((f) => isPrintable(row[f]));
+
+function keepGoodEntries(map, isGood) {
+  const kept = Object.entries(map).filter(([, row]) => isGood(row));
+  return {
+    value: Object.fromEntries(kept),
+    dropped: Object.keys(map).length - kept.length,
+  };
+}
+
+function checkJsonValue(entry, value) {
+  const { shape } = entry;
   const isList = Array.isArray(value);
-  if (shape === "list" && isList) return keepGoodRows(value, isRecord);
+  if (
+    (entry.rowText || entry.rowPrintable) &&
+    isRecord(value) &&
+    ["map", "mapOrList"].includes(shape)
+  ) {
+    return keepGoodEntries(value, isGoodRow(entry));
+  }
+  if (shape === "list" && isList) return keepGoodRows(value, isGoodRow(entry));
   if (shape === "textList" && isList) {
     return keepGoodRows(value, (row) => typeof row === "string");
   }
-  if (shape === "mapOrList" && isList) return keepGoodRows(value, isRecord);
+  if (shape === "mapOrList" && isList) {
+    return keepGoodRows(value, isGoodRow(entry));
+  }
   if (shape === "anyJson" && isList) return { value, dropped: 0 };
   if (["record", "map", "mapOrList", "anyJson"].includes(shape)) {
     return isRecord(value) ? { value, dropped: 0 } : null;
@@ -137,7 +169,7 @@ export function checkShape(entry, text) {
     return TEXT_SHAPES[entry.shape](text) ? { ok: true, text } : { ok: false };
   }
   const parsed = parseJson(text);
-  const checked = parsed.ok ? checkJsonValue(entry.shape, parsed.value) : null;
+  const checked = parsed.ok ? checkJsonValue(entry, parsed.value) : null;
   if (!checked) return { ok: false };
   for (const field of entry.inner ?? []) {
     const rows = checked.value[field];

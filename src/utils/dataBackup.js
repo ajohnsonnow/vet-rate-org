@@ -493,6 +493,13 @@ function planLocalItems(data, merge) {
     if (entry) planOneItem(plan, entry, key, text, merge);
     else plan.skipped.push(skippedText(key));
   }
+  for (const [key, value] of Object.entries(data)) {
+    if (value !== null && value !== undefined) continue;
+    const entry = findBackupEntry(key);
+    plan.skipped.push(
+      entry ? `${entry.label}: not in the expected format` : skippedText(key),
+    );
+  }
   if (plan.damaged > 0) {
     plan.skipped.push(`${plan.damaged} damaged entries that could not be read`);
   }

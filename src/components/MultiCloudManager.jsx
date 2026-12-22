@@ -754,8 +754,9 @@ const HipaaPrivacyWarningCard = () => (
       </ul>
       <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
         💡 <strong>Recommendation:</strong> Always use a passphrase for
-        sensitive medical data. Consider using Dropbox Business or OneDrive for
-        Business if you need HIPAA-compliant storage.
+        sensitive medical data. A HIPAA business associate agreement (BAA) is
+        only offered on the providers&apos; business plans, never on personal
+        accounts.
       </p>
     </div>
   </div>
@@ -844,16 +845,10 @@ const GoogleDriveProviderCard = ({
     </div>
     <div className="mt-3 flex flex-wrap gap-2">
       <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-500/20 dark:text-green-300">
-        🔐 TLS Encryption
+        🔐 Encrypted in transit
       </span>
       <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-500/20 dark:text-green-300">
-        🗄️ At-Rest Encryption
-      </span>
-      <span className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
-        SOC 2
-      </span>
-      <span className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
-        ISO 27001
+        🗄️ Encrypted at rest
       </span>
     </div>
   </div>
@@ -925,13 +920,7 @@ const DropboxProviderCard = ({
         🔐 TLS Encryption
       </span>
       <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-500/20 dark:text-green-300">
-        🗄️ AES-256 At-Rest
-      </span>
-      <span className="rounded bg-purple-100 px-2 py-1 text-xs text-purple-700 dark:bg-purple-500/20 dark:text-purple-300">
-        HIPAA Eligible
-      </span>
-      <span className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
-        SOC 2/3
+        🗄️ AES-256 at rest
       </span>
     </div>
   </div>
@@ -1000,16 +989,10 @@ const OneDriveProviderCard = ({
     </div>
     <div className="mt-3 flex flex-wrap gap-2">
       <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-500/20 dark:text-green-300">
-        🔐 TLS Encryption
+        🔐 Encrypted in transit
       </span>
       <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-500/20 dark:text-green-300">
-        🗄️ BitLocker At-Rest
-      </span>
-      <span className="rounded bg-purple-100 px-2 py-1 text-xs text-purple-700 dark:bg-purple-500/20 dark:text-purple-300">
-        HIPAA Eligible
-      </span>
-      <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-300">
-        FedRAMP
+        🗄️ BitLocker + per-file AES-256 at rest
       </span>
     </div>
   </div>
@@ -1389,10 +1372,25 @@ const ProviderComparisonTableHead = () => (
       <th className="text-center py-2">In Transit</th>
       <th className="text-center py-2">At Rest</th>
       <th className="text-center py-2">2FA</th>
-      <th className="text-center py-2">HIPAA</th>
-      <th className="text-center py-2">FedRAMP</th>
+      <th className="text-center py-2">HIPAA BAA</th>
     </tr>
   </thead>
+);
+
+const CHECK_CELL = "text-center text-green-600 dark:text-green-400";
+
+const ProviderComparisonRow = ({ name, isLast }) => (
+  <tr
+    className={isLast ? "" : "border-b border-gray-200 dark:border-gray-700/50"}
+  >
+    <td className="py-2 text-gray-900 dark:text-white">{name}</td>
+    <td className={CHECK_CELL}>✓</td>
+    <td className={CHECK_CELL}>✓</td>
+    <td className={CHECK_CELL}>✓</td>
+    <td className="text-center text-xs text-gray-600 dark:text-gray-400">
+      Business plans only
+    </td>
+  </tr>
 );
 
 const ProviderComparisonTable = () => (
@@ -1404,64 +1402,15 @@ const ProviderComparisonTable = () => (
       <table className="w-full text-sm">
         <ProviderComparisonTableHead />
         <tbody>
-          <tr className="border-b border-gray-200 dark:border-gray-700/50">
-            <td className="py-2 text-gray-900 dark:text-white">Google Drive</td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-yellow-700 dark:text-yellow-400">
-              ~
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-          </tr>
-          <tr className="border-b border-gray-200 dark:border-gray-700/50">
-            <td className="py-2 text-gray-900 dark:text-white">Dropbox</td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-gray-500">-</td>
-          </tr>
-          <tr>
-            <td className="py-2 text-gray-900 dark:text-white">OneDrive</td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-            <td className="text-center text-green-600 dark:text-green-400">
-              ✓
-            </td>
-          </tr>
+          <ProviderComparisonRow name="Google Drive" />
+          <ProviderComparisonRow name="Dropbox" />
+          <ProviderComparisonRow name="OneDrive" isLast />
         </tbody>
       </table>
     </ScrollRegion>
     <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">
-      ~ Google Drive can be HIPAA compliant with Workspace + BAA. Personal
-      accounts are not.
+      A HIPAA business associate agreement (BAA) is only available on the
+      providers&apos; business plans, and never on personal accounts.
     </p>
   </div>
 );
@@ -1481,23 +1430,25 @@ const HipaaComplianceNotice = () => (
       </p>
       <div className="rounded-lg bg-gray-100 p-3 dark:bg-gray-900/50">
         <p className="mb-2 font-medium text-amber-700 dark:text-amber-300">
-          For HIPAA-eligible cloud storage:
+          A HIPAA BAA is only available on these business plans:
         </p>
         <ul className="list-inside list-disc space-y-1 text-xs text-gray-600 dark:text-gray-400">
           <li>
-            <strong>Google:</strong> Requires Google Workspace + Business
-            Associate Agreement (BAA)
+            <strong>Google:</strong> Google Workspace, where an administrator
+            accepts the BAA
           </li>
           <li>
-            <strong>Dropbox:</strong> Dropbox Business with signed BAA
+            <strong>Dropbox:</strong> Standard, Advanced, Enterprise and
+            Education plans, and some team plans, with a signed BAA
           </li>
           <li>
-            <strong>OneDrive:</strong> Microsoft 365 Business/Enterprise with
-            BAA
+            <strong>OneDrive:</strong> OneDrive for Business on enterprise and
+            commercial plans, under Microsoft&apos;s BAA terms
           </li>
         </ul>
         <p className="mt-2 text-xs text-gray-600 dark:text-gray-500">
-          Personal/free accounts are NOT HIPAA compliant regardless of provider.
+          Personal and free accounts never include a HIPAA BAA, whichever
+          provider you use.
         </p>
       </div>
       <p className="text-xs text-gray-600 dark:text-gray-400">

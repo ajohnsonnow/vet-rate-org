@@ -11,7 +11,7 @@
  * - Phone numbers
  * - Names in sensitive contexts
  *
- * HIPAA/GDPR compliant: PII never hits the bug database.
+ * Redacted values are replaced before a report is stored.
  * Built by a fellow veteran. "Your privacy is non-negotiable."
  */
 

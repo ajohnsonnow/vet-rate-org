@@ -30,6 +30,10 @@
  * inner: for a record that holds lists, the lists that merge item by item
  * lists: fields that have to be lists of rows; damage in them is left out, and
  *   the record still merges as a whole
+ * rowText: fields of each row (of each statement, for a map) that code reads
+ *   as text; a row holding anything but text there is left out
+ * rowPrintable: fields that screens print as text or a number; a row holding a
+ *   record, list or true/false there is left out
  */
 
 // 1.1.0 added documents, the knowledge base and the rest of the listed keys.
@@ -42,12 +46,29 @@ export const BACKUP_ENTRIES = Object.freeze([
     label: "Saved claims",
     kind: "work",
     shape: "list",
+    rowText: [
+      "conditionName",
+      "parentCondition",
+      "status",
+      "source",
+      "dateSaved",
+      "dateUpdated",
+    ],
+    rowPrintable: ["diagnosticCode"],
   },
   {
     key: "vet_rate_statements",
     label: "Personal statements",
     kind: "work",
     shape: "mapOrList",
+    rowText: [
+      "condition",
+      "primaryCondition",
+      "statement",
+      "doctorNote",
+      "generatedDate",
+      "savedDate",
+    ],
   },
   {
     key: "vet_rate_veteran_profile",
@@ -72,6 +93,15 @@ export const BACKUP_ENTRIES = Object.freeze([
     label: "Ratings",
     kind: "work",
     shape: "list",
+    rowText: [
+      "name",
+      "bodyPart",
+      "side",
+      "effectiveDate",
+      "dateAdded",
+      "dateUpdated",
+    ],
+    rowPrintable: ["rating"],
   },
   {
     key: "vet_rate_service_history",
