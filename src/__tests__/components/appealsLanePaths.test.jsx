@@ -5,7 +5,13 @@
  * 1-year window (38 CFR 3.2500(a)).
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  within,
+} from "@testing-library/react";
 import AppealsLaneAdvisor from "../../components/AppealsLaneAdvisor.jsx";
 import { domText } from "../helpers/figureScan.js";
 
@@ -167,5 +173,76 @@ describe("no warning before every question is answered", () => {
     expect(over.className).not.toMatch(/orange|red|amber/);
     fireEvent.click(under);
     expect(under.className).not.toMatch(/green/);
+  });
+});
+
+describe("every selected answer option looks the same, and never good or bad", () => {
+  const tokens = (button) => button.className.split(/\s+/).filter(Boolean);
+  const GROUPS = [
+    ["New evidence", [NEW_EVIDENCE, NO_NEW_EVIDENCE], []],
+    [
+      "Type of new evidence",
+      [
+        /Private nexus letter/,
+        /New medical records/,
+        /Buddy statements/,
+        /Records but no nexus letter/,
+      ],
+      [NEW_EVIDENCE],
+    ],
+    [
+      "Decision wrong",
+      ["Yes, clear error", "Yes, I just disagree", "Not sure it was wrong"],
+      [NO_NEW_EVIDENCE],
+    ],
+    ["Time since denial", ["Under 1 year", "Over 1 year"], [NEW_EVIDENCE]],
+  ];
+
+  it("gives each option in every group one shared selected class set", () => {
+    const selectedOnly = [];
+    for (const [group, options, setup] of GROUPS) {
+      cleanup();
+      run(...setup);
+      const buttons = options.map((name) =>
+        within(screen.getByRole("group", { name: group })).getByRole("button", {
+          name,
+        }),
+      );
+      for (const button of buttons) {
+        fireEvent.click(button);
+        const now = within(screen.getByRole("group", { name: group }))
+          .getAllByRole("button")
+          .map((b) => [b, b.getAttribute("aria-pressed") === "true"]);
+        const picked = now.filter(([, pressed]) => pressed);
+        expect(picked).toHaveLength(1);
+        const [chosen] = picked[0];
+        const others = now.filter(([, pressed]) => !pressed).map(([b]) => b);
+        const onlyWhenSelected = tokens(chosen).filter(
+          (token) => !others.some((other) => tokens(other).includes(token)),
+        );
+        expect(onlyWhenSelected).toContain("bg-[#1e3a8a]");
+        expect(onlyWhenSelected).toContain("border-[#111827]");
+        expect(onlyWhenSelected).toContain("dark:border-[#ffffff]");
+        expect(chosen.textContent).toMatch(/Selected$/);
+        for (const other of others) {
+          expect(tokens(other)).not.toContain("bg-[#1e3a8a]");
+          expect(other.textContent).not.toMatch(/Selected/);
+        }
+        selectedOnly.push(onlyWhenSelected.sort().join(" "));
+      }
+    }
+    expect(selectedOnly.length).toBeGreaterThan(8);
+    expect(new Set(selectedOnly).size).toBe(1);
+  });
+
+  it("uses no green, red, yellow, orange or amber on any selected option", () => {
+    run(NO_NEW_EVIDENCE, "Yes, clear error", "Over 1 year");
+    const pressed = screen
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-pressed") === "true");
+    expect(pressed).toHaveLength(3);
+    for (const button of pressed) {
+      expect(button.className).not.toMatch(/green|red-|yellow|orange|amber/);
+    }
   });
 });

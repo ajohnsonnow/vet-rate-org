@@ -318,6 +318,43 @@ function CurrentTimesNote() {
   );
 }
 
+// One selected look for every answer option, so no answer reads as good or
+// bad before the path is complete. The hex colours skip the theme's colour
+// tokens. The marker is a border, not a box-shadow ring: the dark theme
+// replaces every button's box-shadow while it is hovered, and the pointer is
+// still over an answer just after it is clicked. The border, the bold text
+// and the "Selected" word mean the state never depends on colour alone.
+const SELECTED_ANSWER =
+  "bg-[#1e3a8a] text-white font-semibold border-2 border-[#111827] dark:border-[#ffffff]";
+const UNSELECTED_ANSWER =
+  "bg-gray-200 dark:bg-gray-600 border-2 border-gray-300 dark:border-gray-500 hover:bg-gray-300 dark:hover:bg-gray-500";
+
+function AnswerButton({ selected, onClick, className, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`${className} transition-colors ${
+        selected ? SELECTED_ANSWER : UNSELECTED_ANSWER
+      }`}
+    >
+      {children}
+      {selected && (
+        <span
+          aria-hidden="true"
+          className="ml-2 text-xs font-semibold uppercase tracking-wide"
+        >
+          Selected
+        </span>
+      )}
+    </button>
+  );
+}
+
+const CHOICE = "px-4 py-2 rounded-lg font-medium";
+const CARD = "p-3 rounded-lg text-left";
+
 function NewEvidenceQuestion({ value, onAnswer }) {
   return (
     <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
@@ -332,32 +369,31 @@ function NewEvidenceQuestion({ value, onAnswer }) {
         why you qualify).
       </p>
       <div className="flex gap-3" role="group" aria-label="New evidence">
-        <button
+        <AnswerButton
+          className={CHOICE}
+          selected={value === "yes"}
           onClick={() => onAnswer("yes")}
-          aria-pressed={value === "yes"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "yes"
-              ? "bg-green-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-green-100 dark:hover:bg-green-800"
-          }`}
         >
           ✓ Yes, I have new evidence
-        </button>
-        <button
+        </AnswerButton>
+        <AnswerButton
+          className={CHOICE}
+          selected={value === "no"}
           onClick={() => onAnswer("no")}
-          aria-pressed={value === "no"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "no"
-              ? "bg-red-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-red-100 dark:hover:bg-red-800"
-          }`}
         >
           ✗ No new evidence yet
-        </button>
+        </AnswerButton>
       </div>
     </div>
   );
 }
+
+const EVIDENCE_TYPES = [
+  { id: "nexus", label: "Private nexus letter/IMO", icon: "📋" },
+  { id: "records", label: "New medical records", icon: "🏥" },
+  { id: "buddy", label: "Buddy statements", icon: "👥" },
+  { id: "noNexus", label: "Records but no nexus letter", icon: "📄" },
+];
 
 function EvidenceTypeQuestion({ value, onSelect }) {
   return (
@@ -370,38 +406,27 @@ function EvidenceTypeQuestion({ value, onSelect }) {
         role="group"
         aria-label="Type of new evidence"
       >
-        {[
-          {
-            id: "nexus",
-            label: "Private nexus letter/IMO",
-            icon: "📋",
-          },
-          { id: "records", label: "New medical records", icon: "🏥" },
-          { id: "buddy", label: "Buddy statements", icon: "👥" },
-          {
-            id: "noNexus",
-            label: "Records but no nexus letter",
-            icon: "📄",
-          },
-        ].map((opt) => (
-          <button
+        {EVIDENCE_TYPES.map((opt) => (
+          <AnswerButton
             key={opt.id}
+            className={CARD}
+            selected={value === opt.id}
             onClick={() => onSelect(opt.id)}
-            aria-pressed={value === opt.id}
-            className={`p-3 rounded-lg text-left transition-colors ${
-              value === opt.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-gray-600 border border-gray-200 dark:border-gray-500 hover:border-blue-400"
-            }`}
           >
             <span className="mr-2">{opt.icon}</span>
             {opt.label}
-          </button>
+          </AnswerButton>
         ))}
       </div>
     </div>
   );
 }
+
+const RATER_ERROR_ANSWERS = [
+  { id: "yes", label: "Yes, clear error" },
+  { id: "no", label: "Yes, I just disagree" },
+  { id: "unsure", label: "Not sure it was wrong" },
+];
 
 function RaterErrorQuestion({ value, onAnswer }) {
   return (
@@ -419,39 +444,16 @@ function RaterErrorQuestion({ value, onAnswer }) {
         role="group"
         aria-label="Decision wrong"
       >
-        <button
-          onClick={() => onAnswer("yes")}
-          aria-pressed={value === "yes"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "yes"
-              ? "bg-yellow-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-yellow-100"
-          }`}
-        >
-          Yes, clear error
-        </button>
-        <button
-          onClick={() => onAnswer("no")}
-          aria-pressed={value === "no"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "no"
-              ? "bg-blue-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100"
-          }`}
-        >
-          Yes, I just disagree
-        </button>
-        <button
-          onClick={() => onAnswer("unsure")}
-          aria-pressed={value === "unsure"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "unsure"
-              ? "bg-gray-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-gray-300"
-          }`}
-        >
-          Not sure it was wrong
-        </button>
+        {RATER_ERROR_ANSWERS.map((answer) => (
+          <AnswerButton
+            key={answer.id}
+            className={CHOICE}
+            selected={value === answer.id}
+            onClick={() => onAnswer(answer.id)}
+          >
+            {answer.label}
+          </AnswerButton>
+        ))}
       </div>
     </div>
   );
@@ -464,28 +466,20 @@ function TimeSinceDenialQuestion({ value, onAnswer }) {
         3. How long since your denial?
       </h3>
       <div className="flex gap-3" role="group" aria-label="Time since denial">
-        <button
+        <AnswerButton
+          className={CHOICE}
+          selected={value === "under1year"}
           onClick={() => onAnswer("under1year")}
-          aria-pressed={value === "under1year"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "under1year"
-              ? "bg-blue-700 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100 dark:hover:bg-blue-900"
-          }`}
         >
           Under 1 year
-        </button>
-        <button
+        </AnswerButton>
+        <AnswerButton
+          className={CHOICE}
+          selected={value === "over1year"}
           onClick={() => onAnswer("over1year")}
-          aria-pressed={value === "over1year"}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            value === "over1year"
-              ? "bg-blue-700 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100 dark:hover:bg-blue-900"
-          }`}
         >
           Over 1 year
-        </button>
+        </AnswerButton>
       </div>
     </div>
   );
