@@ -1979,6 +1979,10 @@ function CalculatorResultsSection({
 }) {
   return (
     <div className="space-y-6">
+      <p role="status" aria-live="polite" className="sr-only">
+        {t("tacticalCalc", "combined")}: {results.combinedRating}%
+      </p>
+
       <ResultsValidationBadge t={t} />
 
       <MainRatingDisplay t={t} results={results} />
