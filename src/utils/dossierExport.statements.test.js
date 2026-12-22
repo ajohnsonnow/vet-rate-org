@@ -68,6 +68,10 @@ describe("dossier shows what the statement tools saved", () => {
     expect(cards[0].querySelector(".notes b")).toBeNull();
     expect(cards[1].querySelector(".notes")).toBeNull();
   });
+});
+
+describe("dossier shows saved statements", () => {
+  beforeEach(() => localStorage.clear());
 
   it("shows a statement saved from the Nexus Builder under its condition", () => {
     expect(
@@ -168,6 +172,10 @@ describe("dossier warns about statements that still have blanks", () => {
     expect(section.querySelector(".blanks-warning")).toBeNull();
     expect(section.querySelector(".badge.blanks")).toBeNull();
   });
+});
+
+describe("dossier fills the veteran's name into a statement", () => {
+  beforeEach(() => localStorage.clear());
 
   it("fills the veteran's saved name in, as copy and download do", async () => {
     localStorage.setItem(
