@@ -3,9 +3,11 @@
  *
  * A figure is a dollar amount, a percentage, a length of time (days, weeks,
  * months, years) or a large count (3M+, 283K, 467,000). A figure may appear
- * only (a) inside an element that carries both data-source and data-as-of, or
- * (b) as one of the legal windows a caller lists in `allow`, each of which is
- * law rather than a statistic and is cited in the test that lists it.
+ * only (a) inside an element that carries both data-source and data-as-of,
+ * (b) inside an element marked data-computed, a number the screen works out
+ * from the veteran's own entries, or (c) as one of the legal windows a caller
+ * lists in `allow`, each of which is law rather than a statistic and is cited
+ * in the test that lists it.
  */
 
 const FIGURE_PATTERNS = {
@@ -47,13 +49,13 @@ export function domText(root) {
 /**
  * Figures rendered under `root`, leaving out form controls (the rating
  * dropdown lists rating levels, not statistics) and anything inside an element
- * that carries both data-source and data-as-of.
+ * that carries both data-source and data-as-of, or data-computed.
  */
 export function figuresInDom(root, { allow = [] } = {}) {
   const copy = root.cloneNode(true);
   copy.querySelectorAll("select").forEach((el) => el.remove());
   copy
-    .querySelectorAll("[data-source][data-as-of]")
+    .querySelectorAll("[data-source][data-as-of], [data-computed]")
     .forEach((el) => el.remove());
   const allowed = new Set(allow.map((a) => a.toLowerCase()));
   return figuresInText(domText(copy)).filter(

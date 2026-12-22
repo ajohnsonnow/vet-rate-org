@@ -4,24 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Data derived from analysis of 18,609+ BVA decisions (2023-2025)
- * Sources: BVA Decision Analysis, VA Monday Morning Workload Reports
+ * Source: BVA Decision Analysis
  *
  * DISCLAIMER: These are aggregate patterns from cases that made it to BVA.
  * Individual case outcomes depend on specific evidence and circumstances.
  * This is NOT legal advice - work with an accredited representative.
  */
-
-// ============================================================
-// OVERALL BVA OUTCOMES (n=14,600 substantive decisions)
-// ============================================================
-export const BVA_OVERALL_OUTCOMES = {
-  remanded: 40, // Sent back for additional development
-  granted: 32, // Won outright
-  denied: 28, // Denied
-  favorableRate: 72, // Grant + Remand (veteran wins or gets another chance)
-  sampleSize: 14600,
-  note: "These are cases that made it to BVA - many veterans win at RO level and never appear here.",
-};
 
 // ============================================================
 // APPEALS LANE COMPARISON (AMA - Appeals Modernization Act)
@@ -55,40 +43,6 @@ export const APPEALS_LANE_DATA = {
     tip: "A Veterans Law Judge decides the appeal; you choose one of three dockets",
     warning: "Check the Board's current wait times before you choose a docket",
   },
-};
-
-// ============================================================
-// REAL VS ADVERTISED TIMELINES (from 100 BVA case analysis)
-// The VA timeline estimates are NOT accurate
-// ============================================================
-export const REAL_TIMELINE_DATA = {
-  directReview: {
-    label: "Direct Review Docket",
-    officialTimeline: "12-18 months",
-    realAverage: 32.3, // months
-    realMedian: 29,
-    fastest25Percent: 17,
-    slowest25Percent: 42,
-    discrepancy: "+14-20 months longer than advertised",
-  },
-  evidenceSubmission: {
-    label: "Evidence Submission Docket",
-    officialTimeline: "16-20 months",
-    realAverage: 39.9, // months
-    discrepancy: "+19-24 months longer than advertised",
-  },
-  remandImpact: {
-    label: "Remand Impact",
-    nonRemandedAverage: 28.8, // months
-    remandedAverage: 62.5, // months (5.2 years!)
-    additionalTime: 33.8, // months added by remand
-    note: "Getting remanded essentially DOUBLES your wait time",
-  },
-  whyOfficialIsWrong: [
-    'VA measures from "docket date" - excludes 4-7 months of pre-docket processing',
-    "VA doesn't count remand cycles in their estimates",
-    "Remand adds: Appeal (12-18mo) + RO return (6-12mo) + Development (2-4mo) + BVA again (12-18mo)",
-  ],
 };
 
 // ============================================================
@@ -222,48 +176,6 @@ export const SLEEP_APNEA_DATA = {
       strength: "MODERATE",
     },
   ],
-};
-
-// ============================================================
-// 2025 VA CLAIMS PROCESSING DATA
-// The VA actually improved significantly in 2025
-// ============================================================
-export const VA_PROCESSING_2025 = {
-  claimsCompleted: 3000000, // 3M+ claims
-  previousYearCompleted: 2500000, // 2024 was 2.5M
-  improvement: "20% more claims than 2024",
-  processingTime: {
-    january2025: 141.5, // days
-    december2025: 120, // days
-    improvement: 21.5, // days faster
-    target: 125, // VA\'s goal - they beat it
-    note: "First time VA beat their own target in years",
-  },
-  backlog: {
-    january2024Peak: 417000,
-    january2025: 265000,
-    december2025: 105000,
-    reduction: "60% reduction in 2025",
-    note: "Lowest backlog in 6 years",
-  },
-  bestSingleDay: {
-    date: "May 29, 2025",
-    claims: 15364,
-    previousRecord: 10997, // Feb 2024
-    improvement: "40% more than previous record",
-  },
-  supplementalClaims: {
-    january2025Pending: 467000,
-    december2025Pending: 283000,
-    reduction: "39.5% reduction",
-    currentProcessingTime: 64, // days as of Nov 2025
-    note: "File supplementals NOW - fastest processing ever",
-  },
-  filingStrategy: {
-    bestTime: "January-February (backlog at annual low)",
-    avoidTime: "March-May (tax season surge)",
-    tip: "File Intent to File NOW to lock effective date even if not ready",
-  },
 };
 
 // ============================================================
@@ -844,18 +756,19 @@ export function scoreNexusQuality(nexusText) {
  * Get persistence encouragement based on prior denials
  */
 export function getPersistenceMessage(priorDenials) {
-  const data = PRIOR_DENIAL_OUTCOMES[priorDenials >= 3 ? "3+" : priorDenials];
   if (priorDenials >= 3) {
     return {
-      message: `Veterans with 3+ prior denials have a ${data.grantRate}% grant rate - HIGHER than first-time claims! Your persistence is paying off.`,
+      message:
+        "Don't give up! A string of denials is not the end of the road. Your persistence matters.",
       emoji: "💪",
       encouragement:
-        "The data shows veterans who keep fighting often eventually win. You've gathered more evidence each time.",
+        "Each appeal is a chance to add what was missing. Focus on the evidence you did not have before.",
     };
   }
   if (priorDenials >= 1) {
     return {
-      message: `Don't give up! Veterans with ${priorDenials} prior denial(s) still have a ${data.grantPlusRemand}% favorable outcome rate at BVA.`,
+      message:
+        "Don't give up! A prior denial does not close the door on your claim.",
       emoji: "🎯",
       encouragement:
         "Each appeal is a chance to add stronger evidence. Focus on what was missing before.",
@@ -870,7 +783,6 @@ export function getPersistenceMessage(priorDenials) {
 }
 
 export default {
-  BVA_OVERALL_OUTCOMES,
   NEXUS_PROVIDER_OUTCOMES,
   NEXUS_QUALITY_OUTCOMES,
   EXAM_ADEQUACY_OUTCOMES,
@@ -883,12 +795,10 @@ export default {
   TOP_REMAND_REASONS,
   CONDITION_OUTCOMES,
   BVA_JUDGE_QUOTES,
-  // Appeals & timeline data
+  // Appeals data
   APPEALS_LANE_DATA,
-  REAL_TIMELINE_DATA,
   EVIDENCE_TYPE_OUTCOMES,
   SLEEP_APNEA_DATA,
-  VA_PROCESSING_2025,
   EFFECTIVE_DATE_RULES,
   // Helper functions
   getSuccessBadge,
