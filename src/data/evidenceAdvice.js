@@ -2746,7 +2746,7 @@ export const EVIDENCE_ADVICE = {
           label: "Activity Regulation",
           type: "required",
           description:
-            "Medical documentation showing doctor-prescribed regulation of activities to avoid hypoglycemic episodes",
+            "Medical documentation showing regulation of activities (avoidance of strenuous occupational and recreational activities)",
         },
         {
           id: "nexus",
@@ -2780,7 +2780,7 @@ export const EVIDENCE_ADVICE = {
           label: "Activity Regulation",
           type: "required",
           description:
-            "Medical documentation showing doctor-prescribed regulation of activities to avoid hypoglycemic episodes",
+            "Medical documentation showing regulation of activities (avoidance of strenuous occupational and recreational activities)",
         },
         {
           id: "hospitalizations",
