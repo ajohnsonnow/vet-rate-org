@@ -120,7 +120,7 @@ describe("Appeals Lane Advisor shows no unsourced figure", () => {
   it("recommends gathering evidence with none", () => {
     render(<AppealsLaneAdvisor onClose={() => {}} />);
     click("✗ No new evidence yet");
-    click("No, I just disagree");
+    click("Not sure it was wrong");
     expect(screen.getByText(/Gather Evidence First/)).toBeInTheDocument();
     expect(figuresOnScreen()).toEqual([]);
   });

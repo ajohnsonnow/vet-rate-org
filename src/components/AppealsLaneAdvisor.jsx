@@ -176,8 +176,8 @@ function computeRecommendation(answers) {
         "You have NEW evidence - a Supplemental Claim is the lane built for it",
         "The evidence must be new (VA doesn't already have it) and relevant to a point the decision turned on",
         timeSinceDenial === "under1year"
-          ? "✓ Filing within 1 year of the decision keeps your original effective date"
-          : "⚠️ Over 1 year since the decision - you will usually lose back pay for the gap",
+          ? "✓ Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date"
+          : "⚠️ Over 1 year since the decision - the effective date will usually be no earlier than the date VA receives your Supplemental Claim, so you will usually lose back pay for the gap",
       ],
       action: "File Supplemental Claim with your new evidence ASAP",
       warning:
@@ -187,33 +187,39 @@ function computeRecommendation(answers) {
     };
   }
 
-  if (raterMadeError === "yes") {
+  if (raterMadeError === "yes" || raterMadeError === "no") {
     return {
       lane: "higherLevelReview",
       confidence: "MODERATE",
       reasoning: [
-        "HLR is for clear rater errors with existing evidence",
-        "A senior reviewer takes a fresh look at the evidence already in your file",
+        "A Higher-Level Review is a fresh (de novo) look at your claim by an experienced reviewer who didn't take part in the earlier decision",
+        "It can change the decision for a mistake or for a difference of opinion about what the evidence in your file shows",
         "The reviewer won't consider new evidence - to have new evidence considered, file a Supplemental Claim instead",
+        "If the reviewer finds VA missed a duty-to-assist step before the decision and can't grant the full benefit, the claim goes back to fix it and gets a new decision",
       ],
-      action: "File HLR pointing out the specific error",
+      action:
+        raterMadeError === "yes"
+          ? "File a Higher-Level Review pointing out the specific error"
+          : "File a Higher-Level Review explaining why you think the decision was wrong",
       warning:
-        "If you can't point to a specific mistake, an HLR may not change the outcome. New evidence → Supplemental Claim.",
+        "If you have new evidence, file a Supplemental Claim instead: a Higher-Level Review won't consider it.",
     };
   }
 
-  if (hasNewEvidence === "no" && raterMadeError === "no") {
+  if (raterMadeError === "unsure") {
     return {
       lane: "gatherEvidence",
       confidence: "HIGH",
       reasoning: [
-        "You need NEW evidence before filing any appeal",
+        "Without new evidence, a Supplemental Claim has nothing new to review",
         "Evidence VA already has isn't \"new\", so resubmitting it doesn't meet the Supplemental Claim requirement",
         "Focus on getting: private nexus letter, buddy statements, new medical records",
+        "If you decide the decision was wrong, a Higher-Level Review is also open to you",
       ],
-      action: "Gather new evidence FIRST, then file Supplemental Claim",
+      action:
+        "Gather new evidence first, then file a Supplemental Claim, or request a Higher-Level Review if you decide the decision was wrong",
       warning:
-        "Gather evidence first, but don't let the 1-year window run out: file within 1 year of the decision letter to keep your original effective date.",
+        "After a decision, an Intent to File won't hold your date; filing a review within 1 year does. Gather evidence first, but don't let that year run out.",
     };
   }
 
@@ -364,13 +370,18 @@ function RaterErrorQuestion({ value, onAnswer }) {
   return (
     <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
       <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-        2. Did the VA rater make a clear error?
+        2. Do you think VA&apos;s decision was wrong?
       </h3>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Error means: ignored evidence IN your file, misread medical evidence,
-        math error, failed duty to assist
+        A mistake: ignored evidence IN your file, misread medical evidence, math
+        error, a missed duty-to-assist step. Or a difference of opinion about
+        what the evidence in your file shows.
       </p>
-      <div className="flex gap-3" role="group" aria-label="Rater error">
+      <div
+        className="flex flex-wrap gap-3"
+        role="group"
+        aria-label="Decision wrong"
+      >
         <button
           onClick={() => onAnswer("yes")}
           aria-pressed={value === "yes"}
@@ -391,7 +402,18 @@ function RaterErrorQuestion({ value, onAnswer }) {
               : "bg-gray-200 dark:bg-gray-600 hover:bg-red-100"
           }`}
         >
-          No, I just disagree
+          Yes, I just disagree
+        </button>
+        <button
+          onClick={() => onAnswer("unsure")}
+          aria-pressed={value === "unsure"}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+            value === "unsure"
+              ? "bg-gray-600 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-gray-300"
+          }`}
+        >
+          Not sure it was wrong
         </button>
       </div>
     </div>

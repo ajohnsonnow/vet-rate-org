@@ -25,16 +25,18 @@ export const APPEALS_LANE_DATA = {
     tip: "Use it when you have evidence VA has not seen that bears on the decision",
     warning: "The evidence must be new and relevant",
     effectiveDateRule:
-      "File within 1 year of the decision to preserve the original effective date",
+      "File within 1 year of the decision to keep your original claim date as the starting point for your effective date",
   },
   higherLevelReview: {
     label: "Higher Level Review (HLR)",
-    requirement: "VA made a clear ERROR with the evidence already in your file",
-    bestFor: "When the rater ignored evidence or made a calculation error",
-    tip: "Works best when you can point to a specific mistake in the existing record",
+    requirement:
+      "No new evidence: a fresh review of the evidence already in your file",
+    bestFor:
+      "When you have no new evidence and think the decision was wrong, whether VA made a mistake or you disagree with how it weighed the evidence",
+    tip: "An experienced reviewer who didn't take part in the earlier decision looks at it fresh",
     warning: "The reviewer will not consider new evidence",
     effectiveDateRule:
-      "Preserves the effective date if filed within 1 year of the decision",
+      "Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date",
   },
   boardAppeal: {
     label: "Board of Veterans Appeals",
@@ -184,30 +186,36 @@ export const SLEEP_APNEA_DATA = {
 export const EFFECTIVE_DATE_RULES = {
   withinOneYear: {
     scenario: "Supplemental filed within 1 year of denial",
-    result: "Effective date goes back to ORIGINAL filing date",
+    result:
+      "Your original claim date stays the starting point for your effective date",
     example: {
       originalFiled: "Jan 1, 2024",
       denied: "June 1, 2024",
       supplementalFiled: "Nov 1, 2024 (within 1 year)",
       approved: "March 1, 2025",
-      effectiveDate: "Jan 1, 2024 (full back pay)",
+      effectiveDate: "Jan 1, 2024 (your original claim date)",
     },
   },
   afterOneYear: {
     scenario: "Supplemental filed AFTER 1 year of denial",
-    result: "Effective date is when you filed the supplemental",
+    result:
+      "Effective date is usually no earlier than the date VA receives the supplemental",
     example: {
       originalFiled: "Jan 1, 2024",
       denied: "June 1, 2024",
       supplementalFiled: "July 1, 2025 (after 1 year)",
-      effectiveDate: "July 1, 2025 (NO back pay for gap)",
+      effectiveDate:
+        "July 1, 2025 (usually no earlier than the filing date, so no back pay for the gap)",
     },
-    warning: "Every month you wait = lost back pay",
+    warning:
+      "Once the 1 year has passed, each month you wait is usually lost back pay",
   },
   intentToFile: {
-    description: "Locks your effective date for 1 year",
-    tip: "File ITF immediately even if you're not ready to submit claim",
-    benefit: "Gives you 1 year to gather evidence while protecting your date",
+    description:
+      "For a first claim, locks your effective date for 1 year. After a decision, an Intent to File won't hold your date; filing a review within 1 year does",
+    tip: "For a first claim, file an Intent to File even if you're not ready to submit the claim",
+    benefit:
+      "Gives you 1 year to gather evidence while protecting your date on a first claim",
   },
 };
 

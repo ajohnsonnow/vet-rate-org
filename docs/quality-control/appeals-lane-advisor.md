@@ -10,15 +10,15 @@ Appeals Lane Advisor helps you choose between the three AMA (Appeals Modernizati
 
 ## The Three Appeal Lanes
 
-| Lane                             | Best When                                                                                                                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🚀 **Supplemental Claim**        | You have **new and relevant** evidence VA does not already have (a nexus letter, new medical records, buddy statements you have not submitted before)                                                  |
-| ⚖️ **Higher-Level Review (HLR)** | The rater made a **clear, specific error** with the evidence already in your file (ignored evidence, misread evidence, a math error, failed duty to assist) — not just a disagreement with the outcome |
-| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                              |
+| Lane                             | Best When                                                                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🚀 **Supplemental Claim**        | You have **new and relevant** evidence VA does not already have (a nexus letter, new medical records, buddy statements you have not submitted before)                                                                                      |
+| ⚖️ **Higher-Level Review (HLR)** | You have no new evidence and think the decision was wrong: either VA made a mistake (ignored evidence, misread evidence, a math error, a missed duty-to-assist step) or you disagree with how it weighed the evidence already in your file |
+| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                                                                  |
 
 The tool does not quote processing times, success rates or backlog counts: they change month to month, and none is held with an official source and an as-of date. Ask VA, the Board, or your accredited representative for the current figures.
 
-**Important:** A Higher-Level Review reviewer will not consider new evidence. If you have new evidence, file a Supplemental Claim instead. If you don't have new evidence _and_ don't believe the rater made a clear error, the tool recommends **gathering new evidence first** (a private nexus letter, buddy statements, new medical records) before filing anything, and filing within 1 year of the decision letter to keep your original effective date.
+**Important:** A Higher-Level Review is a fresh (de novo) look by an experienced reviewer who didn't take part in the earlier decision. It can change the decision for a mistake or a difference of opinion, but the reviewer won't consider new evidence: if you have new evidence, file a Supplemental Claim instead. If the reviewer finds VA missed a duty-to-assist step before the decision and can't grant the full benefit, the claim goes back to fix it and gets a new decision. If you have no new evidence and aren't sure the decision was wrong, the tool recommends **gathering new evidence first** (a private nexus letter, buddy statements, new medical records). After a decision, an Intent to File won't hold your date; filing a review within 1 year does.
 
 ---
 
@@ -47,10 +47,10 @@ _After answering the three questions — new evidence, evidence type, and time s
 <strong>What type of new evidence?</strong> - Private nexus letter/IMO, new medical records, buddy statements, or records without a nexus letter
 </div>
 <div class="step">
-<strong>Or, did the rater make a clear error?</strong> - Asked instead if you have no new evidence
+<strong>Do you think the decision was wrong?</strong> - Asked instead if you have no new evidence: a clear error, a difference of opinion, or not sure
 </div>
 <div class="step">
-<strong>How long since your denial?</strong> - Determines whether filing now preserves your original effective date
+<strong>How long since your denial?</strong> - Determines whether filing now keeps your original claim date as the starting point for your effective date
 </div>
 </div>
 
@@ -62,8 +62,8 @@ Each recommendation includes a **confidence level** (HIGH or MODERATE), the reas
 
 The tool illustrates two scenarios side by side:
 
-- **File within 1 year of your denial:** your Supplemental Claim preserves your **original effective date** — you don't lose any backpay for the gap between the denial and the new filing.
-- **File after 1 year:** the effective date usually resets, and you lose backpay for the time between your original filing and the new one.
+- **File within 1 year of the decision:** your original claim date stays the starting point for your effective date, so you don't lose back pay for the gap between the decision and the new filing.
+- **File a Supplemental Claim after 1 year:** the effective date will usually be no earlier than the date VA receives it, so you lose back pay for the gap.
 
 Expand **"Critical: Effective Date Rules"** in the tool for the exact worked examples.
 
