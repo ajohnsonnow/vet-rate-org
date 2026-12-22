@@ -96,16 +96,19 @@ const keepGoodRows = (rows, isGood) => {
   return { value: kept, dropped: rows.length - kept.length };
 };
 
-// A field a screen prints has to be text or a number; a record or a list there
-// stops the screen from opening.
+// A field a screen prints has to be text (rowText) or text or a number
+// (rowPrintable); a record or a list there stops the screen from opening, and
+// a number where code splits or measures text stops a download.
+const isText = (value) =>
+  value === undefined || value === null || typeof value === "string";
+
 const isPrintable = (value) =>
-  value === undefined ||
-  value === null ||
-  typeof value === "string" ||
-  (typeof value === "number" && Number.isFinite(value));
+  isText(value) || (typeof value === "number" && Number.isFinite(value));
 
 const isGoodRow = (entry) => (row) =>
-  isRecord(row) && (entry.rowText ?? []).every((f) => isPrintable(row[f]));
+  isRecord(row) &&
+  (entry.rowText ?? []).every((f) => isText(row[f])) &&
+  (entry.rowPrintable ?? []).every((f) => isPrintable(row[f]));
 
 function keepGoodEntries(map, isGood) {
   const kept = Object.entries(map).filter(([, row]) => isGood(row));
@@ -119,7 +122,7 @@ function checkJsonValue(entry, value) {
   const { shape } = entry;
   const isList = Array.isArray(value);
   if (
-    entry.rowText &&
+    (entry.rowText || entry.rowPrintable) &&
     isRecord(value) &&
     ["map", "mapOrList"].includes(shape)
   ) {

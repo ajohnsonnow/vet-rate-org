@@ -146,6 +146,15 @@ describe("a backup with a wrong-typed value", () => {
 
 describe("a backup whose rows hold a record, list or true/false where a screen prints text", () => {
   const ROW_ENTRIES = BACKUP_ENTRIES.filter((entry) => entry.rowText);
+  const BAD = [{ a: 1 }, ["x"], true];
+  const fieldCases = (entry) => [
+    ...entry.rowText.flatMap((field) =>
+      [...BAD, 42].map((bad) => [entry.key, field, bad, entry]),
+    ),
+    ...(entry.rowPrintable ?? []).flatMap((field) =>
+      BAD.map((bad) => [entry.key, field, bad, entry]),
+    ),
+  ];
 
   it("is covered for claims, statements and ratings", () => {
     expect(ROW_ENTRIES.map(({ key }) => key)).toEqual([
@@ -155,13 +164,7 @@ describe("a backup whose rows hold a record, list or true/false where a screen p
     ]);
   });
 
-  it.each(
-    ROW_ENTRIES.flatMap((entry) =>
-      entry.rowText.flatMap((field) =>
-        [{ a: 1 }, ["x"], true].map((bad) => [entry.key, field, bad, entry]),
-      ),
-    ),
-  )(
+  it.each(ROW_ENTRIES.flatMap(fieldCases))(
     "%s with %s = %j leaves that row out and says so",
     async (key, field, bad, entry) => {
       const good = { id: "keep", [entry.rowText[0]]: "Tinnitus" };
@@ -180,12 +183,15 @@ describe("a backup whose rows hold a record, list or true/false where a screen p
     },
   );
 
-  it("keeps a number or text in those fields", async () => {
+  it("keeps a number in a field that is legitimately numeric", async () => {
     const result = await backupApi.restoreBackup({
       ...FILE,
       data: {
         vet_rate_my_ratings: JSON.stringify([
           { id: "r1", name: "Knee", rating: 30, side: null },
+        ]),
+        vet_rate_saved_claims: JSON.stringify([
+          { id: "c1", conditionName: "Knee", diagnosticCode: 5260 },
         ]),
       },
     });
@@ -193,5 +199,26 @@ describe("a backup whose rows hold a record, list or true/false where a screen p
     expect(
       JSON.parse(localStorage.getItem("vet_rate_my_ratings")),
     ).toHaveLength(1);
+    expect(
+      JSON.parse(localStorage.getItem("vet_rate_saved_claims")),
+    ).toHaveLength(1);
+  });
+
+  it("leaves out a statement whose text is a number, which downloads split", async () => {
+    const result = await backupApi.restoreBackup({
+      ...FILE,
+      data: {
+        vet_rate_statements: JSON.stringify({
+          a: { condition: "Knee", statement: 42 },
+          b: { condition: "Back", statement: "Pain." },
+        }),
+      },
+    });
+    expect(result.skipped).toEqual([
+      "1 damaged entries that could not be read",
+    ]);
+    expect(
+      Object.keys(JSON.parse(localStorage.getItem("vet_rate_statements"))),
+    ).toEqual(["b"]);
   });
 });

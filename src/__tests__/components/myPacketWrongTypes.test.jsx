@@ -69,7 +69,7 @@ describe("My Packet after a backup whose records hold wrong-typed values", () =>
       vet_rate_saved_claims: JSON.stringify(CLAIMS),
     });
     expect(result.skipped).toEqual([
-      "2 damaged entries that could not be read",
+      "3 damaged entries that could not be read",
     ]);
     await openTab("claims");
     expect((await screen.findAllByText("Tinnitus")).length).toBeGreaterThan(0);
@@ -82,10 +82,10 @@ describe("My Packet after a backup whose records hold wrong-typed values", () =>
         c3: "just text",
         c4: { statement: { a: 1 }, doctorNote: 5 },
         c1: null,
-        c2: { statement: "Kept text", doctorNote: 5 },
+        c2: { statement: "Kept text", doctorNote: "Kept note" },
       }),
     });
-    expect(result.skipped.join(" ")).toContain("5 damaged entries");
+    expect(result.skipped.join(" ")).toContain("6 damaged entries");
     expect(
       Object.keys(JSON.parse(localStorage.getItem("vet_rate_statements"))),
     ).toEqual(["c2"]);
