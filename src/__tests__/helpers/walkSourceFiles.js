@@ -4,6 +4,12 @@ import path from "node:path";
 const SKIPPED_DIRS = new Set(["__tests__", "node_modules"]);
 const SOURCE_FILE = /\.(jsx?|json)$/;
 
+function stripLineComment(line) {
+  if (line.trimStart().startsWith("//")) return "";
+  const at = line.search(/\s\/\/\s/);
+  return at === -1 ? line : line.slice(0, at);
+}
+
 /**
  * The user-facing text of every .js, .jsx and .json file under `root`, minus
  * tests and comments. Comments are removed by pattern, not by a parser: block
@@ -23,8 +29,9 @@ export function walkSourceFiles(root) {
         if (!entry.name.endsWith(".json")) {
           text = text
             .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
-            .replace(/^\s*\/\/.*$/gm, "")
-            .replace(/\s\/\/\s.*$/gm, "");
+            .split("\n")
+            .map(stripLineComment)
+            .join("\n");
         }
         found.push({ file: path.relative(root, full), text });
       }
