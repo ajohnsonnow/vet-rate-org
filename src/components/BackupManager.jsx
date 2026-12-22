@@ -292,8 +292,8 @@ function ExportSection({ onExport }) {
   );
 }
 
-function handlePreviewDossier(setStatus) {
-  const result = previewDossier();
+async function handlePreviewDossier(setStatus) {
+  const result = await previewDossier();
   if (!result.success) {
     setStatus({
       type: "error",
@@ -302,8 +302,8 @@ function handlePreviewDossier(setStatus) {
   }
 }
 
-function handleDownloadDossier(setStatus) {
-  const result = downloadDossier();
+async function handleDownloadDossier(setStatus) {
+  const result = await downloadDossier();
   if (result.success) {
     setStatus({
       type: "success",

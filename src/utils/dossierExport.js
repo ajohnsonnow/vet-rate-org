@@ -18,12 +18,11 @@ import {
   triggerBlobDownload,
   safeOpenBlobUrl,
 } from "./sanitize";
-import { substituteVeteranNamePlaceholder } from "./veteranNamePlaceholder";
 import {
-  getFullName,
-  getServiceEntry,
-  getServicePeriods,
-} from "./veteranProfile";
+  resolveVeteranDisplayName,
+  substituteVeteranNamePlaceholder,
+} from "./veteranNamePlaceholder";
+import { getServiceEntry, getServicePeriods } from "./veteranProfile";
 
 // Storage keys for different data types
 const DATA_SOURCES = {
@@ -234,6 +233,16 @@ function generateClaimsSection(claims) {
       `
           : ""
       }
+      ${
+        claim.notes
+          ? `
+        <div class="notes">
+          <strong>Notes:</strong>
+          <p>${escapeHtml(claim.notes)}</p>
+        </div>
+      `
+          : ""
+      }
       <p class="timestamp">Saved: ${escapeHtml(formatDate(claim.dateSaved || claim.dateUpdated))}</p>
     </div>
   `;
@@ -255,16 +264,16 @@ const isPlainObject = (value) =>
 
 /**
  * The saved statements, each with its claim's name and the text as the
- * veteran would copy it: the saved profile name stands in for a "[Veteran
- * Name]" blank, exactly as exportBlanks.readyForExport does, and any other
- * square-bracket blank is listed in `blanks`.
+ * veteran would copy it: `veteranName` (from resolveVeteranDisplayName, the
+ * resolver exportBlanks.readyForExport uses) stands in for a "[Veteran
+ * Name]" blank, and any other square-bracket blank is listed in `blanks`.
  * @param {Object} statements - claim id -> statement, as saveStatement writes
  * @param {Array} claims - displayable saved claims
+ * @param {string|null} veteranName - name to fill in, or null to leave it
  * @returns {Array<Object>}
  */
-function describeStatements(statements, claims) {
+function describeStatements(statements, claims, veteranName) {
   if (!isPlainObject(statements)) return [];
-  const veteranName = getFullName();
   return Object.entries(statements)
     .filter(([, stmt]) => isPlainObject(stmt))
     .map(([claimId, stmt], index) => {
@@ -305,10 +314,11 @@ function generateBlanksWarning(items) {
  * Generate HTML for statements section
  * @param {Object} statements - Saved statements keyed by claim id
  * @param {Array} claims - Displayable saved claims, for statement titles
+ * @param {string|null} veteranName - Name that fills a "[Veteran Name]" blank
  * @returns {string} HTML string
  */
-function generateStatementsSection(statements, claims) {
-  const items = describeStatements(statements, claims);
+function generateStatementsSection(statements, claims, veteranName) {
+  const items = describeStatements(statements, claims, veteranName);
   if (items.length === 0) {
     return `
       <section class="section">
@@ -947,9 +957,11 @@ function getDossierStyles() {
 
 /**
  * Generate the complete dossier HTML document
+ * @param {{veteranName?: string|null}} [options] - name that fills a "[Veteran
+ *   Name]" blank in a statement; buildDossierHTML looks it up
  * @returns {string} Complete HTML document
  */
-export function generateDossierHTML() {
+export function generateDossierHTML({ veteranName = null } = {}) {
   const exportDate = new Date().toISOString();
   const formattedDate = formatDate(exportDate);
 
@@ -995,7 +1007,7 @@ export function generateDossierHTML() {
   ${generateProfileSection(profile, serviceHistory)}
   ${generateRatingsSection(ratings)}
   ${generateClaimsSection(claims)}
-  ${generateStatementsSection(statements, claims)}
+  ${generateStatementsSection(statements, claims, veteranName)}
   ${generateFormsSection(forms)}
   
   <div class="raw-data-section">
@@ -1024,12 +1036,34 @@ export function generateDossierHTML() {
 </html>`;
 }
 
+const hasNameBlank = (statements) =>
+  isPlainObject(statements) &&
+  Object.values(statements).some(
+    (stmt) =>
+      isPlainObject(stmt) &&
+      typeof stmt.statement === "string" &&
+      substituteVeteranNamePlaceholder(stmt.statement, "x") !== stmt.statement,
+  );
+
+/**
+ * The dossier with the veteran's name filled in the way copy and download do:
+ * the name is looked up (profile, then knowledge base) only when a saved
+ * statement has a name blank.
+ * @returns {Promise<string>} Complete HTML document
+ */
+export async function buildDossierHTML() {
+  const veteranName = hasNameBlank(getAllStatements())
+    ? await resolveVeteranDisplayName()
+    : null;
+  return generateDossierHTML({ veteranName });
+}
+
 /**
  * Download the dossier as an HTML file
  */
-export function downloadDossier() {
+export async function downloadDossier() {
   try {
-    const html = generateDossierHTML();
+    const html = await buildDossierHTML();
     const date = new Date().toISOString().split("T")[0];
     const filename = `VA-Claims-Dossier-${date}.html`;
 
@@ -1047,9 +1081,9 @@ export function downloadDossier() {
 /**
  * Preview the dossier in a new tab
  */
-export function previewDossier() {
+export async function previewDossier() {
   try {
-    const html = generateDossierHTML();
+    const html = await buildDossierHTML();
     // deepcode ignore javascript/OR: URL.createObjectURL always returns blob: scheme; safeOpenBlobUrl reconstructs from UUID regex capture — window.open receives literal 'blob:' + origin + '/' + UUID
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -1063,6 +1097,7 @@ export function previewDossier() {
 
 export default {
   generateDossierHTML,
+  buildDossierHTML,
   downloadDossier,
   previewDossier,
 };

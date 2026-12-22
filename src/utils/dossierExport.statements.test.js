@@ -6,16 +6,25 @@
  * with conditionName/parentCondition; these tests save through those writers.
  * All names and text are made up.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   saveClaim,
   saveStatement,
   saveStatementForCondition,
 } from "./claimsStorage";
-import { generateDossierHTML } from "./dossierExport";
+import { buildDossierHTML, generateDossierHTML } from "./dossierExport";
+import { loadVKB } from "./veteranKnowledgeBase";
+
+vi.mock("./veteranKnowledgeBase", async (importOriginal) => ({
+  ...(await importOriginal()),
+  loadVKB: vi.fn(async () => null),
+}));
 
 const pageOf = () =>
   new DOMParser().parseFromString(generateDossierHTML(), "text/html");
+
+const builtPageOf = async () =>
+  new DOMParser().parseFromString(await buildDossierHTML(), "text/html");
 
 const sectionFor = (page, heading) =>
   Array.from(page.querySelectorAll("section.section")).find((s) =>
@@ -41,6 +50,23 @@ describe("dossier shows what the statement tools saved", () => {
     expect(section.textContent).toContain("6260");
     expect(section.textContent).toContain("Secondary to: Tinnitus");
     expect(section.textContent).not.toContain("Claim 1");
+  });
+
+  it("prints a claim's notes, escaped", () => {
+    saveClaim({
+      conditionName: "Back",
+      notes: "Gap Analysis: 60% <b>complete</b>",
+    });
+    saveClaim({ conditionName: "Knee" });
+
+    const cards = sectionFor(pageOf(), "Saved Claims").querySelectorAll(
+      ".claim-card",
+    );
+    expect(cards[0].querySelector(".notes").textContent).toContain(
+      "Gap Analysis: 60% <b>complete</b>",
+    );
+    expect(cards[0].querySelector(".notes b")).toBeNull();
+    expect(cards[1].querySelector(".notes")).toBeNull();
   });
 
   it("shows a statement saved from the Nexus Builder under its condition", () => {
@@ -143,7 +169,7 @@ describe("dossier warns about statements that still have blanks", () => {
     expect(section.querySelector(".badge.blanks")).toBeNull();
   });
 
-  it("fills the veteran's saved name in, as copy and download do", () => {
+  it("fills the veteran's saved name in, as copy and download do", async () => {
     localStorage.setItem(
       "vet_rate_veteran_profile",
       JSON.stringify({ firstName: "Pat", lastName: "Example" }),
@@ -152,9 +178,27 @@ describe("dossier warns about statements that still have blanks", () => {
       condition: "Tinnitus",
       statement: "I, [Veteran Name], hear ringing.",
     });
-    const section = sectionFor(pageOf(), "Personal Statements");
+    const section = sectionFor(await builtPageOf(), "Personal Statements");
     expect(section.textContent).toContain("I, Pat Example, hear ringing.");
     expect(section.querySelector(".blanks-warning")).toBeNull();
+  });
+
+  it("falls back to the knowledge base name when the profile has none, as copy and download do", async () => {
+    loadVKB.mockResolvedValueOnce({ personal: { fullName: "Sam Sample" } });
+    saveStatementForCondition({
+      condition: "Tinnitus",
+      statement: "I, [Veteran Name], hear ringing.",
+    });
+    const section = sectionFor(await builtPageOf(), "Personal Statements");
+    expect(section.textContent).toContain("I, Sam Sample, hear ringing.");
+    expect(section.querySelector(".blanks-warning")).toBeNull();
+  });
+
+  it("looks no name up when no statement has a name blank", async () => {
+    loadVKB.mockClear();
+    saveStatementForCondition({ condition: "Knee", statement: "It swells." });
+    await builtPageOf();
+    expect(loadVKB).not.toHaveBeenCalled();
   });
 
   it("warns about the name blank when no name is saved", () => {
