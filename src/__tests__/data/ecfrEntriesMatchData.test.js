@@ -7,9 +7,13 @@ import {
   normalize,
   parseRatingSchedule,
 } from "../../../scripts/rating-criteria/rating-schedule.mjs";
-import { GROUP_ENTRIES } from "../../../scripts/rating-criteria/exceptions.mjs";
+import {
+  EXTRA_NOTES,
+  GROUP_ENTRIES,
+} from "../../../scripts/rating-criteria/exceptions.mjs";
 import {
   MAX_PART_CHARS,
+  OUTSIDE_SCHEDULE_NOTE,
   buildAllEcfrEntries,
   regulationProblems,
   sentencePieces,
@@ -50,7 +54,9 @@ function parse(entry) {
     else if (level)
       items.push({ kind: "level", key: level[1], text: level[2] });
     else if (line.startsWith("- ")) {
-      items.push({ kind: "note", text: line.slice(2) });
+      const outside = line.startsWith(`- ${OUTSIDE_SCHEDULE_NOTE}`);
+      const text = line.slice(outside ? 2 + OUTSIDE_SCHEDULE_NOTE.length : 2);
+      items.push({ kind: "note", outside, text });
     } else if (head) items.push({ kind: "head", key: head[1], text: head[2] });
     else if (part) partLabel = [Number(part[1]), Number(part[2])];
   }
@@ -62,15 +68,17 @@ function parse(entry) {
  * between sentences is rejoined with the one space it replaced.
  */
 function assemble(entries) {
-  const out = { levels: {}, notes: [], head: {}, levelCount: 0 };
+  const out = { levels: {}, notes: [], outside: [], head: {}, levelCount: 0 };
   for (const { items } of entries.map(parse)) {
-    for (const { kind, key, text } of items) {
+    for (const { kind, key, text, outside } of items) {
       if (kind === "level") {
         out.levels[key] = text;
         out.levelCount += 1;
       } else if (kind === "head") out.head[key] = text;
-      else if (kind === "note") out.notes.push(text);
-      else if (key === "Note") out.notes[out.notes.length - 1] += ` ${text}`;
+      else if (kind === "note") {
+        out.notes.push(text);
+        out.outside.push(outside);
+      } else if (key === "Note") out.notes[out.notes.length - 1] += ` ${text}`;
       else if (key.endsWith(" percent"))
         out.levels[key.split(" ")[0]] += ` ${text}`;
       else out.head[key] += ` ${text}`;
@@ -115,6 +123,11 @@ function statedProblems(code, entries) {
   }
   if (JSON.stringify(stated.notes) !== JSON.stringify(rc.notes ?? [])) {
     wrong.push(`${code}: notes differ`);
+  }
+  const marked = stated.notes.filter((_, i) => stated.outside[i]);
+  const outsideWant = EXTRA_NOTES[code] ? [EXTRA_NOTES[code].text] : [];
+  if (JSON.stringify(marked) !== JSON.stringify(outsideWant)) {
+    wrong.push(`${code}: notes marked as outside the schedule differ`);
   }
   return wrong;
 }
@@ -185,6 +198,22 @@ describe("the ECFR entries in diamond_knowledge.json", () => {
 
   it("are the entries the generator writes from disabilityData.json now", () => {
     expect(ecfr).toEqual(buildAllEcfrEntries(disabilities));
+  });
+});
+
+describe("the ECFR entries' notes and parts", () => {
+  it("label every EXTRA_NOTES note as not part of the rating schedule, and no other note", () => {
+    expect(Object.keys(EXTRA_NOTES).length).toBeGreaterThan(0);
+    for (const [code, { text }] of Object.entries(EXTRA_NOTES)) {
+      const stated = assemble(grouped.get(code));
+      expect(stated.notes.filter((_, i) => stated.outside[i])).toEqual([text]);
+    }
+    const others = [...grouped]
+      .filter(([code]) => !(code in EXTRA_NOTES))
+      .filter(([, entries]) =>
+        entries.some((e) => e.output.includes(OUTSIDE_SCHEDULE_NOTE)),
+      );
+    expect(others.map(([code]) => code)).toEqual([]);
   });
 
   it("keep every entry within the context budget, MAX_PART_CHARS", () => {

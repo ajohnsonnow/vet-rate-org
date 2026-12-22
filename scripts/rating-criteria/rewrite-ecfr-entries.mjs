@@ -94,7 +94,12 @@ function pushText(lines, { group, label, first, text, room }) {
   });
 }
 
-function criteriaLines(rc, room) {
+// EXTRA_NOTES holds the notes in disabilityData.json that come from outside
+// 38 CFR Part 4 (service connection and the like). The entry heading names the
+// rating schedule, so these are marked as not being part of it.
+export const OUTSIDE_SCHEDULE_NOTE = "Note (not part of the rating schedule): ";
+
+function criteriaLines(rc, room, code) {
   const lines = [];
   const add = (group, label, first, text) =>
     pushText(lines, { group, label, first, text, room });
@@ -111,7 +116,10 @@ function criteriaLines(rc, room) {
   for (const [level, text] of Object.entries(rc.ratings ?? {})) {
     add("levels", `${level} percent`, `${level} percent: `, text);
   }
-  for (const note of rc.notes ?? []) add("notes", "Note", "- ", note);
+  for (const note of rc.notes ?? []) {
+    const outside = note === EXTRA_NOTES[code]?.text;
+    add("notes", "Note", outside ? `- ${OUTSIDE_SCHEDULE_NOTE}` : "- ", note);
+  }
   return lines;
 }
 
@@ -153,7 +161,7 @@ export function buildEcfrEntries(record) {
     `Rating schedule: ${record.ratingSchedule}`,
   ];
   const room = MAX_PART_CHARS - heading.join("\n").length - 200;
-  const lines = criteriaLines(record.ratingCriteria, room);
+  const lines = criteriaLines(record.ratingCriteria, room, code);
   const parts = splitLines(lines, room);
   return parts.map((partLines, i) => {
     const label =
