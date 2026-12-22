@@ -842,7 +842,7 @@
         "probability": "Medium",
         "mechanism": "Direct",
         "nexus_theory": "The veteran's service-connected obstructive sleep apnea causes or aggravates pulmonary hypertension through chronic hypoxic pulmonary vasoconstriction. The repetitive nocturnal hypoxemia triggers pulmonary arterial vasoconstriction as a physiological response to redirect blood flow to better-ventilated lung regions. Chronic exposure to this hypoxic stimulus causes vascular remodeling, including smooth muscle hypertrophy and endothelial dysfunction in the pulmonary vasculature. The resultant increased pulmonary vascular resistance elevates pulmonary artery pressures. Severe, untreated OSA can lead to sustained pulmonary hypertension and right heart strain, proximately causing or significantly worsening this cardiovascular complication.",
-        "ecfr_diagnostic_code": "DC 7101",
+        "ecfr_diagnostic_code": "DC 6817",
         "medical_evidence": [
           "Sajkov & McEvoy, 'Obstructive sleep apnea and pulmonary hypertension,' Prog Cardiovasc Dis 2009",
           "Chaouat et al., 'Pulmonary hypertension in obstructive sleep apnea,' Thorax 1996",

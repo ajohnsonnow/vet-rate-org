@@ -444,7 +444,6 @@ function useDkbStatsLoader({ setKbStatus }) {
           // Combined totals for display
           totalEntries: entries.length,
           sources: { ...dkbSources },
-          ecfrCurrent: true,
           ecfrDate: "2026-01-27",
           loading: false,
         });
@@ -572,7 +571,6 @@ function useKnowledgeBaseStatus() {
     sources: {},
     // Full DKB source counts (calculated dynamically from cached data)
     fullSources: {},
-    ecfrCurrent: true,
     ecfrDate: "2026-01-27",
     loading: true,
   });
@@ -908,7 +906,7 @@ function CompactDetailsFooter({ kbStatus, formatDate }) {
   return (
     <div className="pt-2 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400">
       <div className="flex items-center justify-between">
-        <span>Last KB Update: {formatDate(kbStatus.ecfrDate)}</span>
+        <span>eCFR copy from {formatDate(kbStatus.ecfrDate)}</span>
         <a
           href="https://www.ecfr.gov/current/title-38/chapter-I/part-4"
           target="_blank"
@@ -994,14 +992,12 @@ function CompactKnowledgeBaseStatus({
         <span className="font-medium text-gray-700 dark:text-gray-200">
           <CompactBadgeLabel kbStatus={kbStatus} />
         </span>
-        {kbStatus.ecfrCurrent && (
-          <span
-            className="text-green-500 dark:text-green-400"
-            aria-label="Diamond Certified - Official VA Sources"
-          >
-            💎
-          </span>
-        )}
+        <span
+          className="text-green-500 dark:text-green-400"
+          aria-label="Diamond Knowledge Base"
+        >
+          💎
+        </span>
 
         {showDetails && (
           <CompactDetailsPanel
@@ -1245,17 +1241,9 @@ function FullKnowledgeBaseFooter({ kbStatus, formatDate }) {
   return (
     <div className="pt-3 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between">
       <div className="text-sm text-gray-500 dark:text-gray-400">
-        <span
-          className={`inline-flex items-center gap-1 ${
-            kbStatus.ecfrCurrent
-              ? "text-green-600 dark:text-green-400"
-              : "text-orange-600 dark:text-orange-400"
-          }`}
-        >
-          {kbStatus.ecfrCurrent ? "✅ eCFR Current" : "🔄 Update Available"}
-        </span>
+        <span className="inline-flex items-center gap-1">eCFR copy</span>
         <span className="ml-2 text-gray-400">
-          as of {formatDate(kbStatus.ecfrDate)}
+          from {formatDate(kbStatus.ecfrDate)}
         </span>
       </div>
       <a

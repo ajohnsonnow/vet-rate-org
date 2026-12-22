@@ -530,22 +530,8 @@ describe("the bundled knowledge files", () => {
     expect(unsupported(entries)).toEqual([]);
   });
 
-  it("src/services/vet_rate_knowledge.json has no OGC entry that is not an official title", () => {
-    const entries = readJson("src/services/vet_rate_knowledge.json")
-      .filter((e) => e.metadata?.source === "OGC")
-      .map((e, i) => ({
-        id: `entry ${i}`,
-        citation: e.instruction,
-        text: String(e.output).replace(/^\*\*[^*]*\*\*\s*\[\w+\]\s*/, ""),
-      }));
-    expect(unsupported(entries)).toEqual([]);
-  });
-
-  it.each([
-    "public/data/diamond_knowledge.json",
-    "src/services/vet_rate_knowledge.json",
-  ])("%s holds no generated opinion text under any label", (rel) => {
-    const text = readText(rel);
+  it("public/data/diamond_knowledge.json holds no generated opinion text under any label", () => {
+    const text = readText("public/data/diamond_knowledge.json");
     expect(text).not.toMatch(/BINDING INTERPRETATION/i);
     expect(text).not.toMatch(/opinion (?:content )?could not be retrieved/i);
   });

@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   getDisabilityCount,
   getFormattedDisabilityCount,
-  getDisabilityCountWithValidation,
 } from "../../utils/disabilityCount";
 
 describe("getDisabilityCount", () => {
@@ -38,27 +37,5 @@ describe("getFormattedDisabilityCount", () => {
     const count = getDisabilityCount();
     const formatted = getFormattedDisabilityCount(false);
     expect(parseInt(formatted)).toBe(count);
-  });
-});
-
-describe("getDisabilityCountWithValidation", () => {
-  it("returns object with count", () => {
-    const result = getDisabilityCountWithValidation();
-    expect(result.count).toBeGreaterThan(0);
-  });
-
-  it("has validated flag", () => {
-    const result = getDisabilityCountWithValidation();
-    expect(result.validated).toBe(true);
-  });
-
-  it("has source reference", () => {
-    const result = getDisabilityCountWithValidation();
-    expect(result.source).toBe("38 CFR Part 4");
-  });
-
-  it("has validation date", () => {
-    const result = getDisabilityCountWithValidation();
-    expect(result.validationDate).toBeTruthy();
   });
 });

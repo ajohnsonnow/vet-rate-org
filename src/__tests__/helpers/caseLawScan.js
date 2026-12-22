@@ -173,10 +173,7 @@ export function listProblems(caseList) {
 
 // The files appCitations.test.js reads as the app's own text, minus the case
 // list itself, whose holdings may name other decisions.
-const NOT_APP_TEXT = new Set([
-  "services/vet_rate_knowledge.json",
-  "data/verifiedCaseLaw.json",
-]);
+const NOT_APP_TEXT = new Set(["data/verifiedCaseLaw.json"]);
 
 const isAppSource = (path) =>
   /\.(?:js|jsx|json)$/.test(path) &&

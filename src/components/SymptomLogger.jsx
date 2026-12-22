@@ -22,8 +22,8 @@ import {
 /**
  * SymptomLogger Component - "The 50% Maker"
  *
- * WHY: Migraines and IBS are rated on FREQUENCY. 50% migraines need "prostrating attacks
- * averaging one per month over the last several months."
+ * WHY: Migraines and IBS are rated on FREQUENCY. 30% migraines need "prostrating attacks
+ * occurring on an average once a month over last several months."
  *
  * PROBLEM: At a C&P exam, veterans are asked "How often do you get migraines?"
  * and they say "Um... I dunno, a lot?" That's not evidence.
