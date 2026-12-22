@@ -1605,18 +1605,24 @@ ${dkbUseInstruction(withVerifiedReference)}
 
   let charCount = context.length;
   let entryCount = 0;
+  let firstSource;
 
+  // An entry too big for what is left is skipped, so smaller ones ranked after
+  // it still fill the budget.
   for (const entry of relevantEntries) {
     const entryText = formatDKBEntry(entry, includeSourceUrls);
 
-    if (charCount + entryText.length > maxChars) break;
+    if (charCount + entryText.length > maxChars) continue;
 
     context += entryText;
     charCount += entryText.length;
     entryCount++;
+    firstSource ??= entry.metadata?.source;
   }
 
-  context += `\n[${entryCount} reference entries provided from ${relevantEntries[0]?.metadata?.source || "official sources"}]
+  const footerSource =
+    firstSource || relevantEntries[0]?.metadata?.source || "official sources";
+  context += `\n[${entryCount} reference entries provided from ${footerSource}]
 === END REFERENCE MATERIAL ===\n`;
 
   return context;

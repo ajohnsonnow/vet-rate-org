@@ -36,7 +36,7 @@ Source: `llm-compiler/knowledge-base/diamond_knowledge_base.json` (the file is n
 | Federal Register                                               | 15          |
 | Community (CKB)                                                | 0           |
 
-A distributed web-tier subset (7,774 entries, `public/data/diamond_knowledge.json`) ships to the browser for the stats-display UI; the full 130,508-entry file (`public/data/diamond_knowledge_full.json`, ~130MB) is desktop-only.
+A distributed web-tier subset (7,784 entries, `public/data/diamond_knowledge.json`) ships to the browser for the stats-display UI; the full 130,508-entry file (`public/data/diamond_knowledge_full.json`, ~130MB) is desktop-only.
 
 ### ⚖️ Live legal-index RAG — queryable via "Ask the Regs"
 
