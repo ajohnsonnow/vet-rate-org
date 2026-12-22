@@ -4,7 +4,7 @@
       "heading": "The Codebase",
       "paragraphs": [
         "Built on {{total_hours}} hours of dedication ({{years_dev}} years full-time equivalent), this project represents what happens when a veteran developer refuses to accept 'good enough.' Every line of code - all {{loc_count}} of them - exists to solve a problem that other VA tools ignore.",
-        "Behind the interface lies {{validation_count}} validated disabilities, each one cross-referenced against the official 38 CFR regulations. I didn't scrape this data from random websites. I spent {{validation_hours}} hours reading the actual federal regulations, line by line, because veterans deserve accuracy, not guesswork.",
+        "Behind the interface lie {{validation_count}} conditions, with rating criteria compared against the text of 38 CFR Part 4 on December 19, 2026. I didn't scrape this data from random websites. I spent {{validation_hours}} hours on it, because veterans deserve accuracy, not guesswork.",
         "The {{research_hours}} hours invested in understanding Title 38 regulations means you're not getting amateur interpretations. You're getting the same criteria VA raters use, translated into tools that actually help instead of confuse.",
         "This isn't a weekend project that got lucky. It's {{total_hours}} hours of architecture decisions, edge case handling, and obsessive testing. The market value? Easily {{market_value}}. The price to you? Free. Because veterans shouldn't have to choose between paying rent and understanding their benefits."
       ]
@@ -23,7 +23,7 @@
     "captions": [
       "I read {{research_hours}} hours of 38 CFR so you don't have to ☕",
       "{{total_hours}} hours of code. Zero ads. Zero data mining. 100% for veterans ☕",
-      "Validated {{validation_count}} conditions by hand. Coffee keeps the validation going ☕",
+      "{{validation_count}} conditions, compared against 38 CFR Part 4. Coffee keeps the comparing going ☕",
       "{{loc_count}} lines of code. One veteran helping others. Buy me a coffee? ☕",
       "Worth {{market_value}}. Free to veterans. Powered by caffeine ☕",
       "{{years_dev}} years of development, condensed into {{actual_hours}} hours. That's a lot of coffee ☕",
@@ -51,7 +51,7 @@
   "uiMessages": {
     "loadingScreens": [
       "Parsing {{loc_count}} lines of code to find your answer...",
-      "Cross-referencing {{validation_count}} conditions...",
+      "Comparing {{validation_count}} conditions...",
       "Running algorithms worth {{total_hours}} hours of development...",
       "Searching {{validation_lines}} lines of disability data...",
       "Processing {{component_count}} components to serve your request...",
@@ -65,7 +65,7 @@
     "welcomeModal": {
       "header": "Welcome to {{total_hours}} Hours of Work",
       "subheader": "Built by a veteran, for veterans. Zero cost, zero catch.",
-      "body": "You're looking at {{years_dev}} years of full-time development ({{total_hours}} hours), condensed into a tool that actually gives a damn about veterans. No ads, no data mining, no subscriptions.\n\n{{validation_count}} disabilities validated. {{loc_count}} lines of code. All free.\n\nOthers charge ${{competitor_price}}+ per use. We charge nothing."
+      "body": "You're looking at {{years_dev}} years of full-time development ({{total_hours}} hours), condensed into a tool that actually gives a damn about veterans. No ads, no data mining, no subscriptions.\n\n{{validation_count}} disabilities compared with the regulation. {{loc_count}} lines of code. All free.\n\nOthers charge ${{competitor_price}}+ per use. We charge nothing."
     },
 
     "footerMicroCopy": [
@@ -109,7 +109,7 @@
       "Others charge ${{competitor_price}}+ per use. We charge $0.",
       "Worth {{market_value}}. Free to veterans.",
       "Built in {{actual_hours}} hours with AI. Equivalent to {{total_hours}} traditional hours.",
-      "{{validation_count}} conditions, all validated. Not scraped from Wikipedia."
+      "{{validation_count}} conditions, compared with the regulation. Not scraped from Wikipedia."
     ]
   },
 

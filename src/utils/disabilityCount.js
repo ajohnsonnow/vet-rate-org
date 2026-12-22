@@ -42,19 +42,6 @@ export function getFormattedDisabilityCount(includeLabel = false) {
   return includeLabel ? `${count} conditions` : `${count}`;
 }
 
-/**
- * Get disability count with validation status
- * @returns {Object} { count, validated, validationDate }
- */
-export function getDisabilityCountWithValidation() {
-  return {
-    count: getDisabilityCount(),
-    validated: true,
-    validationDate: "2026-01-15", // eCFR validation date
-    source: "38 CFR Part 4",
-  };
-}
-
 // Export the raw data array for components that need it
 export const disabilityDataArray =
   disabilityDataJson.disabilities || disabilityDataJson || [];
@@ -62,6 +49,5 @@ export const disabilityDataArray =
 export default {
   getDisabilityCount,
   getFormattedDisabilityCount,
-  getDisabilityCountWithValidation,
   disabilityDataArray,
 };

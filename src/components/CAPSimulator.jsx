@@ -1868,8 +1868,8 @@ function CAPIntroDisclaimer() {
         <strong>Disclaimer:</strong> This is a training tool, not legal advice.
         Always tell the truth during your exam. The C&P examiner&apos;s job is
         to document your condition accurately - be honest about your worst days,
-        not just your best days. This tool is based on 38 CFR Part 4 as of
-        January 2026.
+        not just your best days. This tool is based on the July 2026 text of 38
+        CFR Part 4.
       </p>
     </div>
   );

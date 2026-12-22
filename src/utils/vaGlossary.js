@@ -3,8 +3,8 @@
  * Comprehensive dictionary of VA acronyms and terminology
  * Used for automatic tooltip generation throughout the application
  *
- * Last updated: January 19, 2026
- * Verified against 38 CFR Parts 3 & 4
+ * Plain-language definitions written for this app. They explain terms; the
+ * regulations in 38 CFR Parts 3 and 4 are the authority.
  */
 
 export const VA_GLOSSARY = {
