@@ -136,7 +136,7 @@ describe("Witness Bench notice above the statement", () => {
     expect(statement.value).toContain(
       "They leave the room when fireworks start.",
     );
-    expect(statement.value).toContain("[Witness Signature]");
+    expect(statement.value).toContain("Witness signature");
   });
 
   it("the statement text box has an accessible name", async () => {

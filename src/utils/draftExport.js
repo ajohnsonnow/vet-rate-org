@@ -11,6 +11,7 @@
  */
 import { Document, Packer, Paragraph, TextRun } from "docx";
 import jsPDF from "jspdf";
+import { readyForExport } from "./exportBlanks";
 import { triggerBlobDownload } from "./sanitize";
 
 export const DRAFT_FORMATS = ["txt", "docx", "pdf"];
@@ -78,10 +79,16 @@ export async function draftFileBytes(text, format, { banner } = {}) {
 /**
  * Build the file and hand it to the browser as a download. Rejects when the
  * file cannot be built or the download cannot start; the caller says so and
- * keeps the draft on screen.
+ * keeps the draft on screen. The veteran's name is filled in from the saved
+ * profile, and a draft with any other square-bracket blank left rejects with
+ * an UnfilledBlanksError before any file is made.
  */
 export async function downloadDraft(text, fileName, format, options) {
-  const bytes = await draftFileBytes(text, format, options);
+  const bytes = await draftFileBytes(
+    await readyForExport(text),
+    format,
+    options,
+  );
   const name = `${fileName}.${format}`;
   const started = triggerBlobDownload(
     new Blob([bytes], { type: MIME[format] }),
