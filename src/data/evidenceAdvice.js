@@ -4,6 +4,14 @@
  * from disabilityData.json when evidenceRequirements.js builds the schema, so
  * a level never appears here that the rating schedule does not have. A level
  * with no advice below gets the plain checklist built there.
+ *
+ * An item written as { id, from } is filled in there from the regulation's
+ * words for the level: from "alternatives" lists the "or" clauses as one item
+ * of which any one is enough, and from "impairment" states the level of
+ * impairment that a mental-health level describes. A condition with a
+ * `segment` takes only the clauses that apply to that part of the spine.
+ * Only criteria the regulation states are "required"; anything else that
+ * helps is "recommended".
  */
 
 export const EVIDENCE_ADVICE = {
@@ -98,18 +106,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis of bronchial asthma",
         },
         {
-          id: "pft",
-          label: "Pulmonary Function Tests (PFT)",
-          type: "required",
-          description:
-            "PFT showing FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "inhaler",
-          label: "Inhalational Therapy",
-          type: "required",
+          id: "pft",
+          label: "Pulmonary Function Tests (PFT)",
+          type: "recommended",
           description:
-            "Documentation of intermittent inhalational or oral bronchodilator therapy",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -126,18 +131,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "pft",
-          label: "Pulmonary Function Tests",
-          type: "required",
-          description:
-            "PFT showing FEV-1 of 56-70% predicted, or FEV-1/FVC of 56-70%",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "daily_therapy",
-          label: "Daily Therapy Documentation",
-          type: "required",
+          id: "pft",
+          label: "Pulmonary Function Tests (PFT)",
+          type: "recommended",
           description:
-            "Evidence of daily inhalational or oral bronchodilator therapy",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -154,25 +156,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
+          id: "criteria",
+          from: "alternatives",
+        },
+        {
           id: "pft",
-          label: "Pulmonary Function Tests",
-          type: "required",
-          description:
-            "PFT showing FEV-1 of 40-55% predicted, or FEV-1/FVC of 40-55%",
-        },
-        {
-          id: "exacerbations",
-          label: "Monthly Exacerbation Records",
-          type: "required",
-          description:
-            "Medical records showing at least monthly physician visits for required care of exacerbations",
-        },
-        {
-          id: "steroid_courses",
-          label: "Systemic Corticosteroid Courses",
+          label: "Pulmonary Function Tests (PFT)",
           type: "recommended",
           description:
-            "Documentation of three or more courses of systemic corticosteroids per year",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -189,25 +181,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "pft_severe",
-          label: "Severely Reduced PFT",
-          type: "required",
-          description:
-            "PFT showing FEV-1 less than 40% predicted, or FEV-1/FVC less than 40%",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "weekly_attacks",
-          label: "Weekly Attack Documentation",
-          type: "required",
+          id: "pft",
+          label: "Pulmonary Function Tests (PFT)",
+          type: "recommended",
           description:
-            "Medical records showing more than one attack per week with episodes of respiratory failure",
-        },
-        {
-          id: "daily_steroids",
-          label: "Daily High-Dose Steroids",
-          type: "required",
-          description:
-            "Requirement for daily use of systemic high dose corticosteroids or immuno-suppressive medications",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -252,11 +234,8 @@ export const EVIDENCE_ADVICE = {
           description: "CT scan or clinical diagnosis of chronic sinusitis",
         },
         {
-          id: "episodes",
-          label: "Episode Documentation",
-          type: "required",
-          description:
-            "Medical records showing 1-2 incapacitating episodes per year requiring prolonged antibiotics, OR 3-6 non-incapacitating episodes with headache, pain, and purulent discharge",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -273,11 +252,8 @@ export const EVIDENCE_ADVICE = {
           description: "CT scan or clinical diagnosis",
         },
         {
-          id: "frequent_episodes",
-          label: "Frequent Episode Documentation",
-          type: "required",
-          description:
-            "Medical records showing 3+ incapacitating episodes per year requiring prolonged antibiotics, OR more than 6 non-incapacitating episodes per year",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "antibiotics",
@@ -300,17 +276,8 @@ export const EVIDENCE_ADVICE = {
           description: "CT scan or clinical diagnosis",
         },
         {
-          id: "surgery",
-          label: "Radical Surgery Documentation",
-          type: "required",
-          description: "Records of radical surgery with chronic osteomyelitis",
-        },
-        {
-          id: "constant_symptoms",
-          label: "Near Constant Symptoms",
-          type: "required",
-          description:
-            "Documentation of near constant sinusitis characterized by headaches, pain and tenderness of affected sinus, and purulent discharge or crusting after repeated surgeries",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -397,11 +364,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis of COPD",
         },
         {
+          id: "criteria",
+          from: "alternatives",
+        },
+        {
           id: "pft",
-          label: "Pulmonary Function Tests",
-          type: "required",
+          label: "Pulmonary Function Tests (PFT)",
+          type: "recommended",
           description:
-            "PFT showing FEV-1 of 71-80% predicted, or FEV-1/FVC of 71-80%, or DLCO (SB) of 66-80% predicted",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -419,11 +390,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
+          id: "criteria",
+          from: "alternatives",
+        },
+        {
           id: "pft",
-          label: "Pulmonary Function Tests",
-          type: "required",
+          label: "Pulmonary Function Tests (PFT)",
+          type: "recommended",
           description:
-            "PFT showing FEV-1 of 56-70%, or FEV-1/FVC of 56-70%, or DLCO (SB) of 56-65% predicted",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -440,18 +415,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "pft",
-          label: "Pulmonary Function Tests",
-          type: "required",
-          description:
-            "PFT showing FEV-1 of 40-55%, or FEV-1/FVC of 40-55%, or DLCO (SB) of 40-55% predicted",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "oxygen_consumption",
-          label: "Cardiopulmonary Exercise Test",
+          id: "pft",
+          label: "Pulmonary Function Tests (PFT)",
           type: "recommended",
           description:
-            "Maximum exercise capacity testing showing 15-20 ml/kg/min oxygen consumption",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -468,25 +440,15 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "pft_severe",
-          label: "Severely Reduced PFT",
-          type: "required",
-          description:
-            "PFT showing FEV-1 less than 40%, or FEV-1/FVC less than 40%, or DLCO (SB) less than 40% predicted",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "oxygen_therapy",
-          label: "Supplemental Oxygen Prescription",
-          type: "required",
-          description:
-            "Documentation of requirement for outpatient oxygen therapy",
-        },
-        {
-          id: "cor_pulmonale",
-          label: "Cor Pulmonale or Right Heart Failure",
+          id: "pft",
+          label: "Pulmonary Function Tests (PFT)",
           type: "recommended",
           description:
-            "Cardiac evaluation showing cor pulmonale (right heart failure secondary to lung disease)",
+            "Copies of your PFT results, which show where you fall on the FEV-1 and FEV-1/FVC ranges",
         },
         {
           id: "nexus",
@@ -524,18 +486,11 @@ export const EVIDENCE_ADVICE = {
           description: "Documented stressor event",
         },
         {
-          id: "treatment",
-          label: "Treatment Records",
+          id: "criteria",
+          label: "Records Showing the 10% Criteria",
           type: "required",
           description:
-            "Evidence of symptoms controlled by continuous medication",
-        },
-        {
-          id: "mild_symptoms",
-          label: "Mild Symptoms Documentation",
-          type: "required",
-          description:
-            "Medical notes documenting mild or transient symptoms decreasing work efficiency during stress",
+            "Notes showing mild or transient symptoms that decrease work efficiency and ability to perform occupational tasks only during periods of significant stress, or symptoms controlled by continuous medication",
         },
       ],
       30: [
@@ -552,9 +507,13 @@ export const EVIDENCE_ADVICE = {
           description: "Documented stressor event",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "depression",
           label: "Depressed Mood Documentation",
-          type: "required",
+          type: "recommended",
           description:
             "Medical notes documenting depressed mood, anxiety, suspiciousness, panic attacks (weekly or less), chronic sleep impairment, or mild memory loss",
         },
@@ -587,22 +546,26 @@ export const EVIDENCE_ADVICE = {
           description: "Documented stressor event",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "panic",
           label: "Panic Attacks",
-          type: "required",
+          type: "recommended",
           description: "Documentation of panic attacks more than once a week",
         },
         {
           id: "relationships",
           label: "Relationship Difficulties",
-          type: "required",
+          type: "recommended",
           description:
             "Evidence of difficulty in establishing and maintaining effective work and social relationships",
         },
         {
           id: "judgment",
           label: "Impaired Judgment/Thinking",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of flattened affect, circumstantial speech, impaired judgment, or disturbances of motivation and mood",
         },
@@ -628,22 +591,26 @@ export const EVIDENCE_ADVICE = {
           description: "Documented stressor event",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "suicidal_ideation",
           label: "Suicidal Ideation",
-          type: "required",
+          type: "recommended",
           description: "Documented history of suicidal ideation (even passive)",
         },
         {
           id: "obsessional",
           label: "Obsessional Rituals",
-          type: "required",
+          type: "recommended",
           description:
             "Evidence of obsessional rituals interfering with routine activities",
         },
         {
           id: "continuous_depression",
           label: "Near-Continuous Depression/Panic",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of near-continuous panic or depression affecting ability to function",
         },
@@ -682,36 +649,40 @@ export const EVIDENCE_ADVICE = {
           description: "Documented stressor event",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "danger",
           label: "Persistent Danger to Self/Others",
-          type: "required",
+          type: "recommended",
           description: "Evidence of persistent danger to self or others",
         },
         {
           id: "hallucinations",
           label: "Gross Impairment/Hallucinations",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of gross impairment in thought processes, persistent delusions, or hallucinations",
         },
         {
           id: "memory_severe",
           label: "Severe Memory Impairment",
-          type: "required",
+          type: "recommended",
           description:
             "Evidence of memory loss for names of close relatives, own occupation, or own name",
         },
         {
           id: "adl",
           label: "ADL Impairment",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of inability to perform activities of daily living (including maintenance of minimal personal hygiene)",
         },
         {
           id: "disorientation",
           label: "Disorientation to Time/Place",
-          type: "required",
+          type: "recommended",
           description: "Evidence of disorientation to time or place",
         },
       ],
@@ -737,11 +708,11 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
-          id: "mild_symptoms",
-          label: "Mild Symptoms",
+          id: "criteria",
+          label: "Records Showing the 10% Criteria",
           type: "required",
           description:
-            "Documentation of mild or transient symptoms that decrease work efficiency only during periods of significant stress",
+            "Notes showing mild or transient symptoms that decrease work efficiency and ability to perform occupational tasks only during periods of significant stress, or symptoms controlled by continuous medication",
         },
         {
           id: "nexus",
@@ -758,9 +729,13 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "depression_docs",
           label: "Depressive Symptoms",
-          type: "required",
+          type: "recommended",
           description:
             "Medical notes documenting depressed mood, anxiety, suspiciousness, chronic sleep impairment",
         },
@@ -785,21 +760,25 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "flattened_affect",
           label: "Flattened Affect",
-          type: "required",
+          type: "recommended",
           description: "Documentation of flattened affect",
         },
         {
           id: "panic",
           label: "Panic Attacks",
-          type: "required",
+          type: "recommended",
           description: "Evidence of panic attacks more than once a week",
         },
         {
           id: "relationships",
           label: "Relationship Difficulties",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of difficulty maintaining effective relationships",
         },
@@ -824,22 +803,26 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "suicidal",
           label: "Suicidal Ideation",
-          type: "required",
+          type: "recommended",
           description: "Documented suicidal ideation",
         },
         {
           id: "continuous_depression",
           label: "Near-Continuous Depression",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of near-continuous depression affecting function independently, appropriately, and effectively",
         },
         {
           id: "impulse",
           label: "Impaired Impulse Control",
-          type: "required",
+          type: "recommended",
           description: "Evidence of impaired impulse control",
         },
         {
@@ -863,27 +846,31 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "danger",
           label: "Danger to Self/Others",
-          type: "required",
+          type: "recommended",
           description: "Evidence of persistent danger to self or others",
         },
         {
           id: "memory_severe",
           label: "Severe Memory Loss",
-          type: "required",
+          type: "recommended",
           description: "Memory loss for names of close relatives or own name",
         },
         {
           id: "adl",
           label: "ADL Impairment",
-          type: "required",
+          type: "recommended",
           description: "Inability to perform activities of daily living",
         },
         {
           id: "disorientation",
           label: "Disorientation",
-          type: "required",
+          type: "recommended",
           description: "Disorientation to time or place",
         },
         {
@@ -915,11 +902,11 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
-          id: "mild_symptoms",
-          label: "Mild Symptoms",
+          id: "criteria",
+          label: "Records Showing the 10% Criteria",
           type: "required",
           description:
-            "Documentation of mild symptoms decreasing work efficiency only during significant stress",
+            "Notes showing mild or transient symptoms that decrease work efficiency and ability to perform occupational tasks only during periods of significant stress, or symptoms controlled by continuous medication",
         },
         {
           id: "nexus",
@@ -936,9 +923,13 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "anxiety_docs",
           label: "Anxiety Documentation",
-          type: "required",
+          type: "recommended",
           description:
             "Medical notes showing anxiety, suspiciousness, or panic attacks weekly or less",
         },
@@ -963,21 +954,25 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "panic_weekly",
           label: "Weekly+ Panic Attacks",
-          type: "required",
+          type: "recommended",
           description: "Documentation of panic attacks more than once a week",
         },
         {
           id: "relationships",
           label: "Relationship Difficulties",
-          type: "required",
+          type: "recommended",
           description: "Evidence of difficulty maintaining relationships",
         },
         {
           id: "motivation",
           label: "Disturbances of Motivation",
-          type: "required",
+          type: "recommended",
           description: "Documentation of disturbances of motivation and mood",
         },
         {
@@ -995,15 +990,19 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "suicidal",
           label: "Suicidal Ideation",
-          type: "required",
+          type: "recommended",
           description: "Documented suicidal ideation",
         },
         {
           id: "continuous_panic",
           label: "Near-Continuous Panic",
-          type: "required",
+          type: "recommended",
           description:
             "Documentation of near-continuous panic affecting function",
         },
@@ -1028,21 +1027,25 @@ export const EVIDENCE_ADVICE = {
           description: "Formal diagnosis",
         },
         {
+          id: "criteria",
+          from: "impairment",
+        },
+        {
           id: "danger",
           label: "Danger to Self/Others",
-          type: "required",
+          type: "recommended",
           description: "Persistent danger evidence",
         },
         {
           id: "gross_impairment",
           label: "Gross Impairment",
-          type: "required",
+          type: "recommended",
           description: "Grossly inappropriate behavior",
         },
         {
           id: "disorientation",
           label: "Disorientation",
-          type: "required",
+          type: "recommended",
           description: "Disorientation to time or place",
         },
         {
@@ -1076,11 +1079,8 @@ export const EVIDENCE_ADVICE = {
             "Documented diagnosis of lumbar condition (strain, DDD, etc.)",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM testing showing forward flexion 61-85° OR combined ROM 121-235°, OR muscle spasm, guarding, or localized tenderness not resulting in abnormal gait",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -1097,18 +1097,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM showing forward flexion 31-60° OR combined ROM 120° or less, OR muscle spasm/guarding severe enough to result in abnormal gait or spinal contour",
-        },
-        {
-          id: "muscle_spasm",
-          label: "Muscle Spasm/Guarding",
-          type: "recommended",
-          description:
-            "Evidence of muscle spasm or guarding severe enough to cause abnormal gait or abnormal spinal contour",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -1125,17 +1115,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "rom_severe",
-          label: "Severely Limited ROM",
-          type: "required",
-          description: "ROM testing showing forward flexion 30° or less",
-        },
-        {
-          id: "ankylosis_favorable",
-          label: "Favorable Ankylosis Assessment",
-          type: "recommended",
-          description:
-            "Assessment for favorable ankylosis of entire thoracolumbar spine",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "flare_documentation",
@@ -1159,16 +1140,13 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "ankylosis_unfavorable",
-          label: "Unfavorable Ankylosis",
-          type: "required",
-          description:
-            "Medical evidence of unfavorable ankylosis of entire thoracolumbar spine (fixed in flexion or extension)",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "imaging",
           label: "Imaging Studies",
-          type: "required",
+          type: "recommended",
           description:
             "MRI/X-ray showing structural abnormalities supporting ankylosis",
         },
@@ -1187,22 +1165,19 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "ankylosis_entire",
-          label: "Entire Spine Ankylosis",
-          type: "required",
-          description:
-            "Medical evidence of unfavorable ankylosis of ENTIRE spine (cervical + thoracolumbar)",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "imaging",
           label: "Comprehensive Imaging",
-          type: "required",
+          type: "recommended",
           description: "Full spine imaging showing complete fusion/ankylosis",
         },
         {
           id: "functional",
           label: "Functional Impact",
-          type: "required",
+          type: "recommended",
           description: "Documentation of severe functional limitations",
         },
         {
@@ -1213,6 +1188,7 @@ export const EVIDENCE_ADVICE = {
         },
       ],
     },
+    segment: "thoracolumbar",
   },
   cervical_strain: {
     name: "Cervical Strain / Neck Condition",
@@ -1234,11 +1210,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis of cervical condition",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM showing forward flexion 31-40° OR combined cervical ROM 171-335°, OR muscle spasm/guarding not resulting in abnormal gait",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -1255,11 +1228,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM showing forward flexion 16-30° OR combined ROM 170° or less, OR muscle spasm/guarding severe enough to result in abnormal gait or spinal contour",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -1276,11 +1246,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "rom_severe",
-          label: "Severely Limited ROM",
-          type: "required",
-          description:
-            "ROM showing forward flexion 15° or less, OR favorable ankylosis of entire cervical spine",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "imaging",
@@ -1303,16 +1270,13 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "ankylosis",
-          label: "Unfavorable Ankylosis",
-          type: "required",
-          description:
-            "Medical evidence of unfavorable ankylosis of entire cervical spine",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "imaging",
           label: "Imaging Studies",
-          type: "required",
+          type: "recommended",
           description: "Imaging supporting ankylosis",
         },
         {
@@ -1323,6 +1287,7 @@ export const EVIDENCE_ADVICE = {
         },
       ],
     },
+    segment: "cervical",
   },
   ivds: {
     name: "Intervertebral Disc Syndrome (IVDS)",
@@ -1470,7 +1435,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "imaging",
           label: "Imaging Studies",
-          type: "required",
+          type: "recommended",
           description: "X-ray or MRI showing significant damage",
         },
         {
@@ -1502,7 +1467,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "imaging",
           label: "Imaging Studies",
-          type: "required",
+          type: "recommended",
           description: "Imaging showing structural cause",
         },
         {
@@ -1617,7 +1582,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "dominance",
           label: "Arm Dominance",
-          type: "required",
+          type: "recommended",
           description: "Documentation of whether major (dominant) or minor arm",
         },
         {
@@ -1717,13 +1682,11 @@ export const EVIDENCE_ADVICE = {
     },
   },
   plantar_fasciitis: {
-    name: "Plantar Fasciitis / Foot Injuries",
+    name: "Plantar Fasciitis",
     category: "Musculoskeletal",
-    diagnosticCode: "5276/5284",
-    ratingCodes: ["5276", "5284"],
+    diagnosticCode: "5269",
+    ratingCodes: ["5269"],
     tips: [
-      "Both feet together can be rated or each foot separately depending on DC used",
-      "DC 5284 (other foot injuries) may provide better rating than specific DCs",
       "Document all treatments tried: orthotics, injections, physical therapy",
       "Running and prolonged standing during service establishes nexus",
     ],
@@ -1752,7 +1715,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "audiogram",
           label: "Audiological Exam",
-          type: "required",
+          type: "recommended",
           description:
             "Audiogram or statement from audiologist confirming tinnitus",
         },
@@ -1829,8 +1792,17 @@ export const EVIDENCE_ADVICE = {
       ],
     },
     formulaLabels: {
-      0: "Hearing impairment exists but does not meet compensable level",
-      10: "Per Table VI/VIa and Table VII combination",
+      0: "Table VII result of 0% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      10: "Table VII result of 10% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      20: "Table VII result of 20% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      30: "Table VII result of 30% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      40: "Table VII result of 40% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      50: "Table VII result of 50% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      60: "Table VII result of 60% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      70: "Table VII result of 70% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      80: "Table VII result of 80% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      90: "Table VII result of 90% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      100: "Table VII result of 100% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
     },
   },
   menieres: {
@@ -1935,7 +1907,7 @@ export const EVIDENCE_ADVICE = {
     ratingCodes: ["8100"],
     tips: [
       "Keep a DETAILED headache diary - DATE, TIME, DURATION, SYMPTOMS",
-      '"Prostrating" means you must stop what you are doing and lie down - document this',
+      'The regulation says "prostrating" for the 10% and 30% levels and "completely prostrating" at 50%; write down what each attack stops you from doing',
       "FMLA records and employer statements are GOLD for proving economic impact",
       "Buddy statements from family about your episodes during migraines are valuable",
     ],
@@ -1966,14 +1938,7 @@ export const EVIDENCE_ADVICE = {
           label: "Attack Frequency Documentation",
           type: "required",
           description:
-            "Medical records showing prostrating attacks averaging 1 every 2 months",
-        },
-        {
-          id: "prostrating",
-          label: "Prostrating Nature",
-          type: "required",
-          description:
-            'Documentation that attacks are "prostrating" (must stop activity and lie down)',
+            "Medical records showing prostrating attacks averaging one in 2 months",
         },
         {
           id: "nexus",
@@ -2040,7 +2005,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "headache_log",
           label: "Detailed Headache Diary",
-          type: "required",
+          type: "recommended",
           description: "Comprehensive headache log showing attack patterns",
         },
         {
@@ -2118,7 +2083,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "emg",
           label: "EMG/NCS",
-          type: "required",
+          type: "recommended",
           description: "Nerve conduction studies showing moderate involvement",
         },
         {
@@ -2151,7 +2116,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "emg",
           label: "EMG/NCS",
-          type: "required",
+          type: "recommended",
           description:
             "Nerve conduction studies showing significant involvement",
         },
@@ -2241,7 +2206,8 @@ export const EVIDENCE_ADVICE = {
           id: "nerve_exam",
           label: "Neurological Examination",
           type: "required",
-          description: "Positive Tinel and Phalen signs, sensory deficits",
+          description:
+            "Examination findings of mild incomplete paralysis of the median nerve",
         },
         {
           id: "emg",
@@ -2268,12 +2234,13 @@ export const EVIDENCE_ADVICE = {
           id: "nerve_exam",
           label: "Neurological Examination",
           type: "required",
-          description: "Moderate sensory and motor deficits",
+          description:
+            "Examination findings of moderate incomplete paralysis of the median nerve",
         },
         {
           id: "emg",
           label: "EMG/NCS",
-          type: "required",
+          type: "recommended",
           description: "Nerve conduction studies showing moderate involvement",
         },
         {
@@ -2298,14 +2265,15 @@ export const EVIDENCE_ADVICE = {
         },
         {
           id: "severe_findings",
-          label: "Severe Neurological Findings",
+          label: "Severe Incomplete Paralysis",
           type: "required",
-          description: "Significant sensory loss and thenar atrophy",
+          description:
+            "Examination findings of severe incomplete paralysis of the median nerve",
         },
         {
           id: "emg",
           label: "EMG/NCS",
-          type: "required",
+          type: "recommended",
           description: "Nerve conduction studies showing severe involvement",
         },
         {
@@ -2399,7 +2367,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "emg",
           label: "EMG/NCS",
-          type: "required",
+          type: "recommended",
           description: "Nerve conduction studies showing moderate involvement",
         },
       ],
@@ -2438,7 +2406,7 @@ export const EVIDENCE_ADVICE = {
     ratingCodes: ["8910"],
     tips: [
       "Keep a detailed seizure diary with dates, times, types, duration",
-      '"Major" seizures involve loss of consciousness; "minor" may be partial/focal',
+      "A major seizure is a generalized tonic-clonic convulsion with unconsciousness; a minor seizure is a brief interruption in consciousness or conscious control, such as staring, rhythmic blinking or nodding",
       "Often secondary to TBI - establish TBI service connection first",
       "Witness statements about seizure episodes are valuable evidence",
     ],
@@ -2477,17 +2445,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented seizure disorder",
         },
         {
-          id: "seizure_log",
-          label: "Seizure Frequency Documentation",
-          type: "required",
-          description:
-            "Medical records documenting at least 1 major seizure in last 2 years OR 2+ minor seizures in last 6 months",
-        },
-        {
-          id: "medications",
-          label: "Continuous Medication",
-          type: "required",
-          description: "Evidence of continuous medication requirement",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2504,11 +2463,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented seizure disorder",
         },
         {
-          id: "frequent_seizures",
-          label: "Frequent Seizure Documentation",
-          type: "required",
-          description:
-            "Medical records showing at least 1 major seizure in last 6 months OR 2+ in last year, OR 5-8 minor seizures weekly",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2525,11 +2481,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented seizure disorder",
         },
         {
-          id: "very_frequent",
-          label: "Very Frequent Seizures",
-          type: "required",
-          description:
-            "Documentation of at least 1 major seizure in last 4 months, OR 9-10 minor seizures weekly",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2546,11 +2499,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented seizure disorder",
         },
         {
-          id: "severe_frequency",
-          label: "Severe Seizure Frequency",
-          type: "required",
-          description:
-            "Documentation of at least 1 major seizure in last 3 months, OR more than 10 minor seizures weekly",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2567,11 +2517,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented seizure disorder",
         },
         {
-          id: "monthly_major",
-          label: "Monthly Major Seizures",
-          type: "required",
-          description:
-            "Documentation averaging at least 1 major seizure per month over last year",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2602,18 +2549,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis of hypertension",
         },
         {
-          id: "bp_readings",
-          label: "Blood Pressure Readings",
-          type: "required",
-          description:
-            "Multiple BP readings showing diastolic 100-109 OR systolic 160-199, OR history of diastolic 100+ requiring continuous medication for control",
-        },
-        {
-          id: "medications",
-          label: "Medication Records",
-          type: "required",
-          description:
-            "Prescription records showing continuous antihypertensive medication",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2631,11 +2568,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "bp_readings",
-          label: "Blood Pressure Readings",
-          type: "required",
-          description:
-            "Multiple BP readings showing diastolic predominantly 110-119 OR systolic predominantly 200+",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "medications",
@@ -2658,11 +2592,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "bp_readings",
-          label: "Blood Pressure Readings",
-          type: "required",
-          description:
-            "Multiple BP readings showing diastolic predominantly 120-129",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "end_organ",
@@ -2685,11 +2616,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "bp_readings",
-          label: "Blood Pressure Readings",
-          type: "required",
-          description:
-            "Multiple BP readings showing diastolic predominantly 130 or more",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",
@@ -2714,10 +2642,10 @@ export const EVIDENCE_ADVICE = {
     tiers: {},
   },
   gerd: {
-    name: "GERD / Hiatal Hernia",
+    name: "Gastroesophageal Reflux Disease (GERD)",
     category: "Digestive",
-    diagnosticCode: "7346",
-    ratingCodes: ["7346"],
+    diagnosticCode: "7206",
+    ratingCodes: ["7206"],
     tips: [
       "GERD is commonly rated as secondary to PTSD medications (NSAIDs, etc.)",
       "Keep a food/symptom diary",
@@ -2876,11 +2804,11 @@ export const EVIDENCE_ADVICE = {
             "Records showing 3+ hospitalizations per year for ketoacidosis/hypoglycemic reactions OR weekly diabetic care visits",
         },
         {
-          id: "weight_loss",
-          label: "Progressive Weight/Strength Loss",
+          id: "weight_or_complications",
+          label: "Weight Loss or Compensable Complications",
           type: "required",
           description:
-            "Documented progressive loss of weight and strength attributable to diabetes",
+            "Records showing either progressive loss of weight and strength, or complications that would be compensable if separately evaluated",
         },
         {
           id: "nexus",
@@ -2945,18 +2873,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "body_area",
-          label: "Affected Area Documentation",
-          type: "required",
-          description:
-            "Examination or photos showing 5-20% of body or exposed areas affected",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "systemic_therapy",
-          label: "Systemic Therapy",
-          type: "required",
-          description:
-            "OR documentation of intermittent systemic therapy (corticosteroids, immunosuppressives) for less than 6 weeks/year",
+          id: "photos",
+          label: "Photographs",
+          type: "recommended",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -2973,18 +2897,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "body_area",
-          label: "Affected Area Documentation",
-          type: "required",
-          description:
-            "Documentation showing 20-40% of body or exposed areas affected",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "systemic_therapy",
-          label: "Systemic Therapy 6+ Weeks",
-          type: "required",
-          description:
-            "OR documentation of systemic therapy for 6+ weeks but not constantly",
+          id: "photos",
+          label: "Photographs",
+          type: "recommended",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -3001,18 +2921,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "body_area_severe",
-          label: "Severe Affected Area",
-          type: "required",
-          description:
-            "Documentation showing more than 40% of body or exposed areas affected",
+          id: "criteria",
+          from: "alternatives",
         },
         {
-          id: "constant_therapy",
-          label: "Constant Systemic Therapy",
-          type: "required",
-          description:
-            "OR documentation of constant/near-constant systemic therapy during past 12 months",
+          id: "photos",
+          label: "Photographs",
+          type: "recommended",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -3057,17 +2973,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "body_area",
-          label: "Affected Area",
-          type: "required",
-          description:
-            "Documentation of 5-20% body/exposed area involvement OR intermittent systemic therapy",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "photos",
           label: "Photographs",
           type: "recommended",
-          description: "Photos during flare-ups",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -3084,11 +2997,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "body_area",
-          label: "Affected Area",
-          type: "required",
-          description:
-            "Documentation of 20-40% involvement OR systemic therapy 6+ weeks",
+          id: "criteria",
+          from: "alternatives",
+        },
+        {
+          id: "photos",
+          label: "Photographs",
+          type: "recommended",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -3105,11 +3021,14 @@ export const EVIDENCE_ADVICE = {
           description: "Documented diagnosis",
         },
         {
-          id: "severe_involvement",
-          label: "Severe Involvement",
-          type: "required",
-          description:
-            "Documentation of >40% body involvement OR constant systemic therapy",
+          id: "criteria",
+          from: "alternatives",
+        },
+        {
+          id: "photos",
+          label: "Photographs",
+          type: "recommended",
+          description: "Photos during flare-ups showing affected areas",
         },
         {
           id: "nexus",
@@ -3143,7 +3062,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "examination",
           label: "Physical Examination",
-          type: "required",
+          type: "recommended",
           description:
             "Examination documenting pain on palpation or instability",
         },
@@ -3164,7 +3083,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "examination",
           label: "Physical Examination",
-          type: "required",
+          type: "recommended",
           description: "Examination documenting each scar",
         },
         {
@@ -3184,7 +3103,7 @@ export const EVIDENCE_ADVICE = {
         {
           id: "examination",
           label: "Physical Examination",
-          type: "required",
+          type: "recommended",
           description: "Examination documenting each scar",
         },
         {
@@ -3205,28 +3124,18 @@ export const EVIDENCE_ADVICE = {
       "CKD often secondary to service-connected diabetes or hypertension",
       "Get regular labs showing GFR, creatinine, BUN, and urinalysis",
       "Document ALL symptoms: fatigue, edema, nausea, poor appetite",
-      "Agent Orange exposure may establish presumptive service connection",
     ],
     tiers: {
       100: [
         {
           id: "diagnosis",
-          label: "End-Stage Renal Disease",
+          label: "CKD Diagnosis",
           type: "required",
-          description: "Documented ESRD/CKD Stage 5",
+          description: "Documented chronic kidney disease",
         },
         {
-          id: "dialysis",
-          label: "Dialysis or Transplant",
-          type: "required",
-          description:
-            "Documentation of regular dialysis (hemodialysis or peritoneal) OR kidney transplant",
-        },
-        {
-          id: "gfr",
-          label: "GFR Less Than 15",
-          type: "required",
-          description: "Lab work showing GFR less than 15 ml/min/1.73m²",
+          id: "criteria",
+          from: "alternatives",
         },
         {
           id: "nexus",

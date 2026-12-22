@@ -32,20 +32,52 @@ const entryFor = (code) => {
   return entry;
 };
 
-const levelsOf = (codes) =>
+// The regulation lists alternatives as clauses: "A, or; B", "A; or, B" or "A; or B".
+const CLAUSE_SEPARATOR = /\s*(?:,\s*or;|;\s*or,?|;)\s*/;
+const LEAD_IN = /^At least one of the following:\s*/i;
+
+export const clausesOf = (text) =>
+  text
+    .replace(LEAD_IN, "")
+    .replace(/\.$/, "")
+    .split(CLAUSE_SEPARATOR)
+    .map((clause) => clause.trim())
+    .filter(Boolean);
+
+const OTHER_SEGMENT = { cervical: "thoracolumbar", thoracolumbar: "cervical" };
+
+// General Rating Formula for Diseases and Injuries of the Spine: one code, with
+// clauses for the cervical spine, the thoracolumbar spine or the entire spine.
+// A clause that names only the other segment does not apply.
+const appliesToSegment = (clause, segment) =>
+  !segment ||
+  /entire spine/i.test(clause) ||
+  !new RegExp(OTHER_SEGMENT[segment], "i").test(clause) ||
+  new RegExp(segment, "i").test(clause);
+
+const wordsAt = (code, level, segment) => {
+  const text = entryFor(code).ratingCriteria.ratings?.[level];
+  if (!text || !segment) return text;
+  const kept = clausesOf(text).filter((c) => appliesToSegment(c, segment));
+  return kept.length ? kept.join("; or, ") : undefined;
+};
+
+const levelsOf = (codes, segment) =>
   [
     ...new Set(
       codes.flatMap((code) =>
-        Object.keys(entryFor(code).ratingCriteria.ratings ?? {}),
+        Object.keys(entryFor(code).ratingCriteria.ratings ?? {}).filter(
+          (level) => wordsAt(code, level, segment),
+        ),
       ),
     ),
   ].sort((a, b) => a - b);
 
 // What the regulation says for this level. With more than one code, each
 // code's words are labelled with its code.
-const criteriaAt = (codes, level) => {
+const criteriaAt = (codes, level, segment) => {
   const parts = codes
-    .map((code) => [code, entryFor(code).ratingCriteria.ratings?.[level]])
+    .map((code) => [code, wordsAt(code, level, segment)])
     .filter(([, text]) => text);
   return parts.length === 1 && codes.length === 1
     ? parts[0][1]
@@ -68,18 +100,60 @@ const plainChecklist = (name, level, criteria) => [
   NEXUS,
 ];
 
+// An advice item written as { id, from } is filled in from the regulation's
+// words for the level, so a tier never asks for more than the regulation does.
+//  - "alternatives": the clauses are "or" alternatives, so any one is enough.
+//  - "impairment": a mental-health level is the impairment it describes; the
+//    symptoms after "due to such symptoms as" are examples, not requirements.
+const fillFromRegulation = (item, criteria, level) => {
+  if (item.from === "impairment") {
+    const [impairment] = criteria.split(/,?\s*due to such symptoms as/);
+    return {
+      id: item.id,
+      label: `Records Showing the ${level}% Level of Impairment`,
+      type: "required",
+      description: `Treatment notes and exam findings that show: ${impairment}`,
+    };
+  }
+  const clauses = clausesOf(criteria);
+  return clauses.length > 1
+    ? {
+        id: item.id,
+        label: "Records Showing Any One of These",
+        type: "required",
+        description: `Any one of these is enough: ${clauses.join("; ")}`,
+      }
+    : {
+        id: item.id,
+        label: `Records That Show the ${level}% Criteria`,
+        type: "required",
+        description: `Records showing: ${clauses[0]}`,
+      };
+};
+
+const itemsFor = (advice, level, criteria) => {
+  const hand = advice.tiers[level];
+  if (!hand) return plainChecklist(advice.name, level, criteria);
+  return hand.map((item) => {
+    if (!item.from) return item;
+    if (advice.ratingCodes.length > 1)
+      throw new Error(`${advice.name}: ${item.from} needs a single code`);
+    return fillFromRegulation(item, criteria, level);
+  });
+};
+
 function buildCondition(advice) {
-  const { ratingCodes, tiers, formulaLabels, ...shown } = advice;
+  const { ratingCodes, tiers, formulaLabels, segment, ...shown } = advice;
   const levels = formulaLabels
     ? Object.keys(formulaLabels)
-    : levelsOf(ratingCodes);
+    : levelsOf(ratingCodes, segment);
   const ratings = {};
   for (const level of levels) {
-    const criteria = formulaLabels?.[level] ?? criteriaAt(ratingCodes, level);
+    const criteria =
+      formulaLabels?.[level] ?? criteriaAt(ratingCodes, level, segment);
     ratings[level] = {
       label: `${level}% - ${criteria}`,
-      requirements:
-        tiers[level] ?? plainChecklist(advice.name, level, criteria),
+      requirements: itemsFor(advice, level, criteria),
     };
   }
   const first = entryFor(ratingCodes[0]);
