@@ -27,7 +27,8 @@ import {
 } from "../utils/capSimulatorLogic";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { getSmcSAboveHundredPercent } from "../data/vaSmcRatesHistorical";
-import { formatMoney } from "../utils/rateFormat";
+import { formatMoney, formatRateDate } from "../utils/rateFormat";
+import { getCurrentYearRates } from "../data/vaPayRatesHistorical";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import {
   getDbqLogicMap,
@@ -2600,14 +2601,14 @@ const TERM_CATEGORIES = [
       {
         term: "Higher-Level Review (HLR)",
         definition:
-          "Request for a senior VA employee to review a decision for clear and obvious errors. No new evidence allowed - just a fresh look at existing evidence. Good for examiner errors.",
+          "A fresh (de novo) look at a decision by an experienced reviewer who didn't take part in the earlier decision. The reviewer can change the decision for a mistake or for a difference of opinion, but won't consider new evidence.",
         example:
-          "The examiner ignored my documented in-service injury. I requested an HLR arguing there was clear error, and they granted my claim.",
+          "The examiner ignored my documented in-service injury. I requested an HLR pointing out the error, and they granted my claim.",
       },
       {
         term: "Board Appeal (BVA)",
         definition:
-          "Appeal to the Board of Veterans Appeals. Options: direct review, evidence submission, or hearing with a Veterans Law Judge. Takes longer but can add new evidence.",
+          "Appeal to the Board of Veterans Appeals. Options: direct review, evidence submission, or hearing with a Veterans Law Judge. New evidence is allowed only on the evidence submission and hearing dockets.",
         example:
           "After exhausting other options, I appealed to the Board and requested a hearing. The judge understood my case and granted my appeal.",
       },
@@ -2798,9 +2799,9 @@ const TERM_CATEGORIES = [
           "In 2018, VA acknowledged my in-service back injury even though they denied service connection then. That finding is binding - new adjudicators cannot reverse it.",
       },
       {
-        term: "Rating Stabilization (§3.344)",
+        term: "Rating Protection (§3.344, §3.951(b))",
         definition:
-          "Ratings in effect 5+ years cannot be reduced unless sustained improvement under ordinary conditions of life is shown. After 20 years, ratings are essentially permanent.",
+          "A rating held at or above a level for 20 years or more can't be lowered below that level except for fraud. For a rating held 5 years or more, VA must have evidence that clearly shows sustained improvement before lowering it (this doesn't cover conditions that are still expected to improve).",
         example:
           "I've had 70% for PTSD for 8 years. VA can't reduce it just because one exam looked better - they must show sustained improvement in my daily life.",
       },
@@ -2821,9 +2822,9 @@ const TERM_CATEGORIES = [
       {
         term: "Review Options (§3.2500)",
         definition:
-          "After a decision, you have 1 year to choose: Supplemental Claim (add evidence), Higher-Level Review (error review), or Board Appeal. Each preserves different rights.",
+          "Within 1 year of the decision you can ask for a Higher-Level Review or appeal to the Board. You can file a Supplemental Claim at any time, but filing within 1 year keeps your original date.",
         example:
-          "I got denied and had new evidence, so I filed a Supplemental Claim within 1 year. My original effective date was preserved when I won.",
+          "I got denied and had new evidence, so I filed a Supplemental Claim within 1 year. My original claim date stayed the starting point for my effective date when I won.",
       },
       {
         term: "Secondary Service Connection (§3.310)",
@@ -2839,7 +2840,7 @@ const TERM_CATEGORIES = [
         example:
           "I qualify for SMC(s) because I have 100% for PTSD plus 60% for other conditions that are separate and distinct. That's an extra " +
           formatMoney(getSmcSAboveHundredPercent()) +
-          " a month at current rates.",
+          ` a month (VA's rate tables effective ${formatRateDate(getCurrentYearRates().effectiveDate)}).`,
       },
       {
         term: "Procedural Due Process (§3.103)",
@@ -2864,23 +2865,23 @@ const TERM_CATEGORIES = [
       {
         term: "Direct Review Docket",
         definition:
-          "One of three BVA docket options. The Board reviews your existing record without new evidence or a hearing. Fastest option - typically under 1 year wait time.",
+          "One of three BVA docket options. The Board decides on the record as it stood when VA made its decision: no new evidence and no hearing. Wait times differ by docket and change, so check the Board's current figures.",
         example:
           "My evidence was strong but the regional office misapplied the law. I chose Direct Review because I didn't need to add anything - just needed a fresh look.",
       },
       {
         term: "Evidence Submission Docket",
         definition:
-          "One of three BVA docket options. You can submit new evidence within 90 days of filing, but no hearing. Wait time typically 1-2 years.",
+          "One of three BVA docket options. You can submit new evidence with your Notice of Disagreement and within 90 days after the Board receives it, but there is no hearing.",
         example:
           "I got a new nexus letter after my denial. I chose Evidence Submission docket so I could add this new evidence to my appeal.",
       },
       {
         term: "Hearing Request Docket",
         definition:
-          "One of three BVA docket options. You testify before a Veterans Law Judge and can submit evidence at the hearing. Longest wait (2-4 years) but most comprehensive.",
+          "One of three BVA docket options. You testify before a Veterans Law Judge and can submit evidence at the hearing and within 90 days after it.",
         example:
-          "My case is complex and I want to explain my symptoms directly to the judge. I chose Hearing Request even though it takes longer.",
+          "My case is complex and I want to explain my symptoms directly to the judge. I chose the Hearing Request docket so I could testify in person.",
       },
       {
         term: "Veterans Law Judge (VLJ)",
@@ -2892,21 +2893,21 @@ const TERM_CATEGORIES = [
       {
         term: "Remand",
         definition:
-          "When the Board sends your case back to the regional office for additional development (like a new exam) or to fix errors. NOT a denial - often leads to a grant.",
+          "A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision.",
         example:
           "The Board remanded my case because VA never got my private treatment records. After the remand, the regional office got the records and granted my claim.",
       },
       {
         term: "CAVC (Court of Appeals for Veterans Claims)",
         definition:
-          "The federal court that reviews BVA decisions. You have ONLY 120 days to appeal to CAVC after a Board denial. This deadline is absolute with almost no exceptions.",
+          "The federal court that reviews BVA decisions. You have 120 days after the date notice of the Board's decision is issued to file a Notice of Appeal with CAVC. File within 120 days; don't count on the court accepting a late appeal.",
         example:
-          "The Board denied me and I believed they made a legal error. I filed a Notice of Appeal to CAVC within the strict 120-day deadline.",
+          "The Board denied me and I believed they made a legal error. I filed a Notice of Appeal to CAVC within the 120-day deadline.",
       },
       {
         term: "Joint Motion for Remand (JMR)",
         definition:
-          "An agreement between the veteran and VA at CAVC to send the case back to the Board. Most CAVC cases settle this way rather than going to full court decision.",
+          "An agreement between the veteran and VA at CAVC to send the case back to the Board. It is one way a CAVC appeal can end without a full court decision.",
         example:
           "At CAVC, VA agreed they made an error. We filed a Joint Motion for Remand, and the court sent my case back to the Board with instructions.",
       },
@@ -2920,7 +2921,7 @@ const TERM_CATEGORIES = [
       {
         term: "Aid and Attendance (A&A)",
         definition:
-          "An enhanced pension rate for veterans who need help with daily activities like bathing, dressing, or eating. Can add over $1,000/month to pension.",
+          "An enhanced pension rate for veterans who need help with daily activities like bathing, dressing, or eating. VA publishes the current pension rates.",
         example:
           "My father is a wartime veteran on pension who now needs help bathing and dressing. Adding Aid and Attendance increased his monthly benefit significantly.",
       },

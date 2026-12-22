@@ -15,7 +15,7 @@ export const VA_GLOSSARY = {
     "Compensation & Pension Exam - A medical examination scheduled by the VA to evaluate your claimed disability",
   DBQ: "Disability Benefits Questionnaire - A standardized form used by medical providers to document disability evaluations for VA claims",
   VARO: "VA Regional Office - The local VA office that processes disability claims for your region",
-  DRO: "Decision Review Officer - A senior VA employee who reviews claim decisions during the appeals process",
+  DRO: "Decision Review Officer - A VA reviewer who reviews claim decisions during the appeals process",
   VSO: "Veterans Service Organization - Accredited organizations (like DAV, VFW, American Legion) that provide free help with VA claims",
   NEXUS:
     'Medical link or connection between your service-connected condition and your claimed disability. Often stated as "at least as likely as not"',
@@ -45,7 +45,7 @@ export const VA_GLOSSARY = {
   // Appeals & Review
   BVA: "Board of Veterans' Appeals - The appellate body that reviews claim decisions when higher-level review doesn't resolve the issue",
   NOD: "Notice of Disagreement - The initial appeal filed when you disagree with a VA decision",
-  HLR: "Higher-Level Review - A review of your claim by a senior VA employee using only existing evidence",
+  HLR: "Higher-Level Review - A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion",
   SOC: "Statement of the Case - The VA's detailed explanation of their decision on your claim",
   SSOC: "Supplemental Statement of the Case - Additional VA explanation issued after new evidence or arguments",
   CUE: "Clear and Unmistakable Error - A specific type of appeal arguing the VA made an obvious mistake in law or fact",
@@ -84,7 +84,7 @@ export const VA_GLOSSARY = {
   "VA Form 20-0995":
     "Decision Review Request: Supplemental Claim - Used to submit new evidence on a denied claim",
   "VA Form 20-0996":
-    "Decision Review Request: Higher-Level Review - Used to request senior reviewer look at your claim",
+    "Decision Review Request: Higher-Level Review - Used to ask for a Higher-Level Review: a fresh look at your claim by an experienced reviewer who didn't take part in the earlier decision",
 
   // Medical Records
   STR: "Service Treatment Records - Your official military medical records created during active duty",
@@ -236,11 +236,11 @@ export const VA_GLOSSARY = {
     "Decision Review Request: Board Appeal - The form to file a Notice of Disagreement and appeal to the Board of Veterans Appeals",
   VLJ: "Veterans Law Judge - An attorney employed by the Board of Veterans Appeals who reviews and decides appeals",
   "Direct Review Docket":
-    "Board appeal option where only existing evidence is reviewed with no new evidence or hearing - typically the fastest docket",
+    "Board appeal option where only existing evidence is reviewed with no new evidence or hearing",
   "Evidence Submission Docket":
-    "Board appeal option allowing 90 days to submit new evidence after filing the NOD, but no hearing",
+    "Board appeal option allowing new evidence with the NOD and within 90 days after the Board receives it, but no hearing",
   "Hearing Request Docket":
-    "Board appeal option to testify before a Veterans Law Judge and submit evidence - longest wait but most thorough review",
+    "Board appeal option to testify before a Veterans Law Judge, with new evidence allowed at the hearing and within 90 days after",
   "Ex Parte":
     "The nature of VA proceedings meaning VA is supposed to help develop your claim, not act as an adversary",
   "Favorable Finding":
@@ -284,7 +284,7 @@ export const VA_GLOSSARY = {
   "Proposed Reduction":
     "A notice from VA that they intend to reduce your rating - you have 60 days to respond with evidence",
   "Sustained Improvement":
-    "Improvement that is maintained in ordinary conditions of life - required to reduce ratings held 5+ years",
+    "Improvement that is maintained in ordinary conditions of life - VA must have evidence that clearly shows it before lowering a rating held 5+ years (38 CFR 3.344(a),(c)); this doesn't cover conditions still expected to improve",
   "Section 4.3":
     "Resolution of reasonable doubt in ratings - when disability picture falls between two ratings, assign the higher one",
   "Section 4.7":
@@ -365,7 +365,7 @@ export const VA_GLOSSARY = {
   "Informal Conference":
     "Optional phone call during Higher-Level Review to discuss errors in your claim",
   "Rating Stabilization":
-    "Protection against reduction for ratings held 5+ years - requires sustained improvement to reduce (38 CFR 3.344)",
+    "Protection against reduction: a rating held at or above a level for 20 years or more can't be lowered below that level except for fraud (38 CFR 3.951(b)); for a rating held 5+ years, VA must have evidence that clearly shows sustained improvement before lowering it (38 CFR 3.344(a),(c)), which doesn't cover conditions still expected to improve",
   Deferred:
     "When VA postpones deciding part of your claim pending additional evidence or examination",
 

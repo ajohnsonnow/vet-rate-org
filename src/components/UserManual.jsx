@@ -571,7 +571,7 @@ This manual covers every feature and function of the Vet-Rate.org platform, desi
 | Tool | What It Does |
 |------|--------------|
 | **Appeals Lane Advisor** | Choose Supplemental, HLR, or BVA based on your evidence and error type |
-| **Remand Risk Checker** | Find gaps using 18,609 BVA remand decision patterns before filing |
+| **Remand Risk Checker** | Find gaps that commonly lead to a remand before filing |
 
 ### Protection & Support
 | Tool | What It Does |
@@ -2314,29 +2314,31 @@ Choose the right AMA decision review lane before you file an appeal.
 
 Filing in the wrong lane can cost months or years. The three AMA options are:
 
-- **Supplemental Claim** - fastest; requires new and relevant evidence
-- **Higher-Level Review (HLR)** - same evidence, de novo review by a senior adjudicator; no new evidence allowed
-- **Board of Veterans Appeals (BVA)** - longest wait but reaches a Veterans Law Judge; three docket options
+- **Supplemental Claim** - requires new and relevant evidence
+- **Higher-Level Review (HLR)** - a fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion
+- **Board of Veterans Appeals (BVA)** - reaches a Veterans Law Judge; three docket options
 
 ## BVA Docket Options
 
-| Docket | Avg. Wait | Notes |
-|--------|-----------|-------|
-| **Direct** | 12-18 months | No new evidence or hearing |
-| **Evidence** | 12-24 months | Submit new evidence without a hearing |
-| **Hearing** | 36-48 months | Testify before a VLJ (in person or by video) |
+| Docket | What it allows |
+|--------|----------------|
+| **Direct** | A decision on the evidence VA already considered: no new evidence and no hearing |
+| **Evidence** | New evidence with your appeal and within 90 days after the Board receives it; no hearing |
+| **Hearing** | Testify before a Veterans Law Judge (in person or by video); new evidence at the hearing and within 90 days after |
+
+Ask VA or the Board for the current wait on each docket; this tool does not quote wait times.
 
 ## How Appeals Lane Advisor Helps
 
 Analyzes your situation based on:
 - What went wrong (rating error, nexus denial, error of fact)
 - Whether you have new and relevant evidence
-- How long you can wait
+- How long ago VA's decision was (a Higher-Level Review and a Board appeal must be requested within 1 year of the decision notice)
 - Your specific conditions and percentages
 
 ## When to Use
 
-Use before filing any appeal to confirm you're on the fastest path to the outcome you need.
+Use before filing any appeal to confirm which lane fits your situation.
 
 > This tool provides educational guidance only. Consult an accredited VSO or attorney for case-specific advice.
     `,
@@ -2349,11 +2351,11 @@ Identify gaps in your claim before the BVA sends it back for more development.
 
 ## What Is a Remand?
 
-When the BVA cannot grant or deny your appeal - often because the record is incomplete - it remands (returns) the claim to the Regional Office for further development. Remands add 1-3 years to your wait.
+A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision.
 
 ## How This Tool Helps
 
-Analyzes patterns from 18,609 BVA remand decisions to identify the most common failure modes:
+Checks your answers against common remand reasons:
 
 | Remand Reason | Description |
 |---------------|-------------|
@@ -2371,7 +2373,7 @@ Analyzes patterns from 18,609 BVA remand decisions to identify the most common f
 
 ## Remand vs. Denial
 
-A remand is not a denial - the BVA believes you may have a viable claim but needs a more complete record. This tool helps you provide that record before your file is reviewed.
+A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision. This tool helps you provide a complete record before your file is reviewed.
     `,
   },
 
@@ -3588,9 +3590,9 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **Development** - The process of gathering evidence for your claim - VA has a duty to assist in this process
 - **Diagnostic Code** - Specific numerical code in 38 CFR used to rate a particular condition (e.g., DC 5003 for arthritis)
 - **DIC** - Dependency and Indemnity Compensation - Benefits for surviving spouses and dependents of veterans who died from servi...
-- **Direct Review Docket** - Board appeal option where only existing evidence is reviewed with no new evidence or hearing - typically the fastest ...
+- **Direct Review Docket** - Board appeal option where only existing evidence is reviewed with no new evidence or hearing
 - **Direct Service Connection** - A disability directly caused by an event, injury, or disease during military service
-- **DRO** - Decision Review Officer - A senior VA employee who reviews claim decisions during the appeals process
+- **DRO** - Decision Review Officer - A VA reviewer who reviews claim decisions during the appeals process
 - **DSM-5** - Diagnostic and Statistical Manual of Mental Disorders, 5th Edition - Mental health diagnosis criteria
 - **duty to assist** - VA's legal obligation to help veterans develop evidence for their claims
 - **Duty to Notify** - VA obligation to inform you what evidence is needed to substantiate your claim (38 CFR 3.159(b))
@@ -3598,7 +3600,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **EED** - Earliest Effective Date - The date VA uses to calculate when benefits begin, usually the claim filing date
 - **Effective Date** - The date from which VA compensation payments begin
 - **EPTS** - Existed Prior to Service - A condition that existed before military service that may have been aggravated
-- **Evidence Submission Docket** - Board appeal option allowing 90 days to submit new evidence after filing the NOD, but no hearing
+- **Evidence Submission Docket** - Board appeal option allowing new evidence with the NOD and within 90 days after the Board receives it, but no hearing
 - **Ex Parte** - The nature of VA proceedings meaning VA is supposed to help develop your claim, not act as an adversary
 - **Extraschedular Rating** - A rating above the schedule maximum for exceptional cases (38 CFR 3.321)
 - **favorable finding** - Evidence or testimony that supports the veteran's claim
@@ -3611,9 +3613,9 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **GAF** - Global Assessment of Functioning - Outdated mental health rating scale (no longer used by VA)
 - **Goniometer** - Device used to measure range of motion in joints during C&P exams - critical for musculoskeletal ratings
 - **Gulf War Illness** - Medically unexplained chronic symptoms affecting Gulf War veterans, presumed service-connected
-- **Hearing Request Docket** - Board appeal option to testify before a Veterans Law Judge and submit evidence - longest wait but most thorough review
+- **Hearing Request Docket** - Board appeal option to testify before a Veterans Law Judge, with new evidence allowed at the hearing and within 90 days after
 - **Herbicide Exposure** - Exposure to tactical herbicides like Agent Orange during military service
-- **HLR** - Higher-Level Review - A review of your claim by a senior VA employee using only existing evidence
+- **HLR** - Higher-Level Review - A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion
 - **Housebound** - Additional benefit for veterans substantially confined to their home
 - **IADL** - Instrumental Activities of Daily Living - Complex tasks like cooking, cleaning, managing finances
 - **IBS** - Irritable Bowel Syndrome - Functional GI disorder presumptive for Gulf War veterans
@@ -3674,7 +3676,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **Rating Criteria** - The specific symptoms, findings, or functional limitations listed in 38 CFR Part 4 for each disability rating level
 - **Rating Decision** - The official VA document explaining the decision on your claim including ratings assigned and effective dates
 - **Rating Reduction** - When VA lowers your disability percentage - subject to due process protections under 38 CFR 3.105(e)
-- **Rating Stabilization** - Protection against reduction for ratings held 5+ years - requires sustained improvement to reduce (38 CFR 3.344)
+- **Rating Stabilization** - Protection against reduction: a rating held at or above a level for 20 years or more can't be lowered below that level except for fraud (38 CFR 3.951(b)); for a rating held 5+ years, VA must have evidence that clearly shows sustained improvement before lowering it (38 CFR 3.344(a),(c)), which doesn't cover conditions still expected to improve
 - **Remand** - When the BVA sends a case back to the regional office for additional development
 - **Reserve/Guard** - Part-time military service that may qualify for VA benefits during certain periods of active duty
 - **ROM** - Range of Motion - Measurement of joint flexibility, critical for musculoskeletal ratings
@@ -3697,7 +3699,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **STR** - Service Treatment Records - Your official military medical records created during active duty
 - **Stressor** - A traumatic event during service that caused PTSD - must be documented or corroborated for non-combat PTSD claims
 - **Supplemental Claim** - An appeal lane where you submit new and relevant evidence to reopen a denied claim
-- **Sustained Improvement** - Improvement that is maintained in ordinary conditions of life - required to reduce ratings held 5+ years
+- **Sustained Improvement** - Improvement that is maintained in ordinary conditions of life - VA must have evidence that clearly shows it before lowering a rating held 5+ years (38 CFR 3.344(a),(c)); this doesn't cover conditions still expected to improve
 
 ## T-Z
 
@@ -3713,7 +3715,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **VA** - Department of Veterans Affairs - The federal agency responsible for providing benefits and services to veterans
 - **VA Form 10182** - Decision Review Request: Board Appeal - The form to file a Notice of Disagreement and appeal to the Board of Veterans...
 - **VA Form 20-0995** - Decision Review Request: Supplemental Claim - Used to submit new evidence on a denied claim
-- **VA Form 20-0996** - Decision Review Request: Higher-Level Review - Used to request senior reviewer look at your claim
+- **VA Form 20-0996** - Decision Review Request: Higher-Level Review - Used to ask for a Higher-Level Review: a fresh look at your claim by an experienced reviewer who didn't take part in the earlier decision
 - **VA Form 21-0781** - Statement in Support of Claim for PTSD - Specialized form for describing PTSD stressors
 - **VA Form 21-0966** - Intent to File - Locks in your effective date for up to 1 year while you gather evidence
 - **VA Form 21-10210** - Lay/Witness Statement - Form for buddy statements from people who observed your condition

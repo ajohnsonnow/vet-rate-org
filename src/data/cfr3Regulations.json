@@ -145,9 +145,9 @@
           "keyPoints": [
             "Decisions become final if not appealed within the timeframe",
             "Review options: Supplemental Claim, Higher-Level Review, or Board Appeal",
-            "Modern review system gives 1 year to choose a review option"
+            "A Higher-Level Review or Board appeal must be requested within 1 year of the decision notice; a Supplemental Claim can be filed at any time"
           ],
-          "veteranTip": "You have 1 year from a decision to choose a review option without losing your effective date. Don't let that deadline pass!"
+          "veteranTip": "A Higher-Level Review or Board appeal must be requested within 1 year of the decision notice. You can file a Supplemental Claim at any time, but filing within 1 year keeps your original claim date as the starting point for your effective date. Don't let that deadline pass!"
         },
         {
           "section": "§3.104(c)",
@@ -485,14 +485,14 @@
         {
           "section": "§3.2601",
           "title": "Higher-Level Review",
-          "summary": "A senior reviewer examines whether VA made an error based on evidence in the record at time of decision. No new evidence allowed.",
+          "summary": "A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision. It can change the decision for an error or a difference of opinion. No new evidence is considered.",
           "keyPoints": [
-            "Review by more experienced adjudicator",
-            "No new evidence - only what was in record",
-            "Can request informal telephone conference",
-            "Good for clear errors in applying law"
+            "Review by an experienced reviewer who didn't take part in the earlier decision",
+            "Fresh (de novo) review: it can change the decision for an error or a difference of opinion",
+            "No new evidence is considered - only what was in the record",
+            "Can request informal telephone conference"
           ],
-          "veteranTip": "HLR is best when VA clearly misread your evidence or incorrectly applied the law. If you need to add new evidence, file supplemental instead.",
+          "veteranTip": "HLR fits when you have no new evidence and think VA got the decision wrong: it can fix a mistake in reading the evidence or applying the law, or change the decision on a difference of opinion. If you need to add new evidence, file a supplemental claim instead.",
           "forms": ["VA Form 20-0996"]
         }
       ]
@@ -567,20 +567,20 @@
           "keyPoints": [
             "Ratings under 5 years: standard for reduction",
             "Ratings 5-20 years: stabilization protections apply",
-            "Ratings 20+ years: cannot be reduced except for fraud"
+            "Ratings held at or above a level for 20+ years: can't be lowered below that level except for fraud"
           ],
-          "veteranTip": "If you've had your rating for 20 years, it's essentially permanent. VA cannot reduce it except in cases of fraud."
+          "veteranTip": "If a rating has been at or above a level for 20 years, VA can't lower it below that level except for fraud."
         },
         {
           "section": "§3.951(b)",
           "title": "Total Disability Rating Protection",
-          "summary": "A total rating (100%) in effect for 20 years is protected and cannot be reduced. TDIU held for 20 years is also protected.",
+          "summary": "A total (100%) rating continuously in effect for 20 years or more can't be lowered unless VA shows it was based on fraud (38 U.S.C. 110). A TDIU rating has its own reduction rules in 38 CFR 3.343(c).",
           "keyPoints": [
-            "100% schedular rating for 20 years = permanent",
-            "TDIU for 20 years = protected at 100% rate",
+            "100% schedular rating held for 20 years: can't be lowered except for fraud",
+            "TDIU: we haven't confirmed that VA applies the 20-year rule to it; 38 CFR 3.343(c) sets its own reduction rules",
             "Only fraud can overcome this protection"
           ],
-          "veteranTip": "If you've been at 100% (schedular or TDIU) for 20 years, that rate is protected for life. Document when your total rating began."
+          "veteranTip": "If your 100% rating has been in effect continuously for 20 years, it can't be lowered except for fraud. If you have TDIU, ask an accredited representative how the 20-year rule applies to you. Keep a record of when your total rating began."
         }
       ]
     },

@@ -233,7 +233,7 @@ export const TOOLKIT_CATEGORIES = [
       {
         name: "Remand Risk Checker",
         description:
-          "Identify claim gaps before submission using patterns from 18,609 BVA remand decisions",
+          "Identify claim gaps before submission by checking your answers against common remand reasons",
         isNew: true,
       },
       {

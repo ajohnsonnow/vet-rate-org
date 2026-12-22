@@ -1079,7 +1079,7 @@ function _drawCfrPart3Rights(ctx) {
     {
       name: "§3.344 - Rating Stabilization",
       description:
-        'Ratings in effect for 5+ years are "stabilized" and cannot be reduced without sustained improvement shown by the full body of evidence. 20+ years = permanent.',
+        'Ratings in effect for 5+ years are "stabilized" and cannot be reduced without evidence that clearly shows sustained improvement (unless the condition was still expected to improve). A rating in effect for 20 years or more cannot be lowered below that level except for fraud (§3.951(b)).',
     },
     {
       name: "§3.400 - Effective Date Rules",
@@ -1089,7 +1089,7 @@ function _drawCfrPart3Rights(ctx) {
     {
       name: "§3.2500 - Review Options (AMA)",
       description:
-        "After a decision, you have 3 review lanes: Supplemental Claim (new evidence), Higher-Level Review (same evidence, new reviewer), or Board Appeal. You have 1 year to choose.",
+        "After a decision, you have 3 review lanes: Supplemental Claim (new evidence), Higher-Level Review (same evidence, new reviewer), or Board Appeal. A Higher-Level Review or Board appeal must be requested within 1 year of the decision notice; a Supplemental Claim can be filed at any time.",
     },
     {
       name: "§3.103 - Procedural Due Process",

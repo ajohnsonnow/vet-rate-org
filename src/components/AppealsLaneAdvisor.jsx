@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Helps veterans choose the right appeals lane based on their situation.
- * Data from 2025 VA analysis and BVA decision patterns.
+ * It shows no processing-time, success-rate or backlog figures: none is held
+ * with an official source and an as-of date (see appealsFiguresHaveSources.test.jsx).
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -154,87 +155,127 @@ const DEFAULT_LANE_STYLE = {
   icon: "📋",
 };
 
+const ONE_YEAR_LIMIT =
+  "A Higher-Level Review and a Board appeal are only available within 1 year of the decision notice.";
+
+const LATE_EFFECTIVE_DATE =
+  "⚠️ Over 1 year since the decision - the effective date will usually be no earlier than the date VA receives your Supplemental Claim, so you will usually lose back pay for the gap";
+
+// The recommendation waits for every question on the veteran's path,
+// including how long ago the decision was, because the lanes open to them
+// depend on it: a Higher-Level Review and a Board appeal must be requested
+// within 1 year of the decision notice (38 CFR 3.2500(a)).
+function pathIsAnswered(answers) {
+  const { hasNewEvidence, evidenceType, raterMadeError, timeSinceDenial } =
+    answers;
+  if (hasNewEvidence === null || timeSinceDenial === null) return false;
+  if (hasNewEvidence === "yes") return evidenceType !== null;
+  return raterMadeError !== null;
+}
+
+function supplementalWithNewEvidence({ timeSinceDenial, evidenceType }) {
+  return {
+    lane: "supplementalClaim",
+    confidence: "HIGH",
+    reasoning: [
+      "You have NEW evidence - a Supplemental Claim is the lane built for it",
+      "The evidence must be new (not already in the record VA considered) and it has to tend to prove or disprove something at issue in your claim (including a new theory for why you qualify)",
+      timeSinceDenial === "under1year"
+        ? "✓ Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date"
+        : LATE_EFFECTIVE_DATE,
+    ],
+    action: "File Supplemental Claim with your new evidence ASAP",
+    warning:
+      evidenceType === "noNexus"
+        ? "Consider getting a nexus letter - new records alone show current status but don't prove service connection"
+        : null,
+  };
+}
+
+function supplementalAfterOneYear() {
+  return {
+    lane: "supplementalClaim",
+    confidence: "MODERATE",
+    reasoning: [
+      ONE_YEAR_LIMIT,
+      "It has been over 1 year, so a Higher-Level Review and a Board appeal are no longer open to you for this decision",
+      "A Supplemental Claim with new and relevant evidence is the option that remains, and you can file one at any time",
+      LATE_EFFECTIVE_DATE,
+    ],
+    action:
+      "Gather new and relevant evidence (a private nexus letter, buddy statements, new medical records), then file a Supplemental Claim",
+    warning:
+      "After a decision, an Intent to File won't hold your date, and the date is already late. Gather the evidence promptly.",
+  };
+}
+
+function higherLevelReviewRecommendation({ raterMadeError }) {
+  return {
+    lane: "higherLevelReview",
+    confidence: "MODERATE",
+    reasoning: [
+      "You must ask for a Higher-Level Review within 1 year of the decision notice.",
+      "A Higher-Level Review is a fresh (de novo) look at your claim by an experienced reviewer who didn't take part in the earlier decision",
+      "It can change the decision for a mistake or for a difference of opinion about what the evidence in your file shows",
+      "The reviewer won't consider new evidence - to have new evidence considered, file a Supplemental Claim instead",
+      "If the reviewer finds VA missed a duty-to-assist step before the decision and can't grant the full benefit, the claim goes back to fix it and gets a new decision",
+    ],
+    action:
+      raterMadeError === "yes"
+        ? "File a Higher-Level Review pointing out the specific error"
+        : "File a Higher-Level Review explaining why you think the decision was wrong",
+    warning:
+      "If you have new evidence, file a Supplemental Claim instead: a Higher-Level Review won't consider it.",
+  };
+}
+
+function gatherEvidenceRecommendation() {
+  return {
+    lane: "gatherEvidence",
+    confidence: "HIGH",
+    reasoning: [
+      "Without new evidence, a Supplemental Claim has nothing new to review",
+      "Evidence already in the record VA considered isn't \"new\", so resubmitting it doesn't meet the Supplemental Claim requirement",
+      "Focus on getting: private nexus letter, buddy statements, new medical records",
+      "If you decide the decision was wrong, you can ask for a Higher-Level Review, but only within 1 year of the decision notice",
+    ],
+    action:
+      "Gather new evidence first, then file a Supplemental Claim, or ask for a Higher-Level Review within 1 year of the decision notice if you decide the decision was wrong",
+    warning:
+      "After a decision, an Intent to File won't hold your date; filing a review within 1 year does. Gather evidence first, but don't let that year run out.",
+  };
+}
+
+function boardAppealRecommendation() {
+  return {
+    lane: "boardAppeal",
+    confidence: "MODERATE",
+    reasoning: [
+      "You must file a Board appeal within 1 year of the decision notice.",
+      "Complex cases or multiple prior denials may benefit from BVA review",
+      "A Veterans Law Judge decides the appeal instead of a regional office rater",
+      "The Board can send a case back (a remand), which adds more steps",
+    ],
+    action:
+      "Consider a Board Appeal after checking the Board's current wait times for each docket",
+    warning:
+      "Wait times change, so check the current figures before you choose. Use this lane when other options are used up or when you have legal issues that need a judge.",
+  };
+}
+
 function computeRecommendation(answers) {
-  const {
-    hasNewEvidence,
-    raterMadeError,
-    timeSinceDenial,
-    complexity,
-    priorAppeals,
-  } = answers;
+  if (!pathIsAnswered(answers)) return null;
 
-  // Not enough answers yet
-  if (hasNewEvidence === null) return null;
+  const { hasNewEvidence, raterMadeError, timeSinceDenial } = answers;
+  const withinYear = timeSinceDenial === "under1year";
 
-  // Decision tree
-  if (hasNewEvidence === "yes") {
-    return {
-      lane: "supplementalClaim",
-      confidence: "HIGH",
-      reasoning: [
-        "You have NEW evidence - this is the fastest lane",
-        "Supplemental Claims averaging just 64 days (Nov 2025)",
-        "VA crushed the backlog - 39.5% reduction in 2025",
-        timeSinceDenial === "under1year"
-          ? "✓ Filing within 1 year preserves your original effective date!"
-          : "⚠️ Over 1 year since denial - you'll lose back pay for the gap",
-      ],
-      action: "File Supplemental Claim with your new evidence ASAP",
-      warning:
-        hasNewEvidence === "yes" && answers.evidenceType === "noNexus"
-          ? "Consider getting a nexus letter - new records alone show current status but don't prove service connection"
-          : null,
-    };
+  if (hasNewEvidence === "yes") return supplementalWithNewEvidence(answers);
+  if (!withinYear) return supplementalAfterOneYear();
+  if (raterMadeError === "unsure") return gatherEvidenceRecommendation();
+  if (answers.complexity === "high" || answers.priorAppeals >= 2) {
+    return boardAppealRecommendation();
   }
-
-  if (raterMadeError === "yes") {
-    return {
-      lane: "higherLevelReview",
-      confidence: "MODERATE",
-      reasoning: [
-        "HLR is for clear rater errors with existing evidence",
-        "Only 18-20% success rate - most denials aren't rater errors",
-        "Processing: ~140 days average",
-        "Cannot add ANY new evidence or it gets kicked out",
-      ],
-      action: "File HLR pointing out the specific error",
-      warning:
-        "If the rater didn't make an error but you just disagree with the decision, HLR won't help. You need new evidence → Supplemental Claim.",
-    };
-  }
-
-  if (hasNewEvidence === "no" && raterMadeError === "no") {
-    return {
-      lane: "gatherEvidence",
-      confidence: "HIGH",
-      reasoning: [
-        "You need NEW evidence before filing any appeal",
-        "Resubmitting the same evidence = probable denial",
-        "Focus on getting: private nexus letter, buddy statements, new medical records",
-      ],
-      action: "Gather new evidence FIRST, then file Supplemental Claim",
-      warning:
-        "Don't file anything yet - gather evidence first. File Intent to File NOW to lock your effective date while you prepare.",
-    };
-  }
-
-  if (complexity === "high" || priorAppeals >= 2) {
-    return {
-      lane: "boardAppeal",
-      confidence: "MODERATE",
-      reasoning: [
-        "Complex cases or multiple prior denials may benefit from BVA review",
-        "Judges review everything more thoroughly than RO raters",
-        "Real timeline: 35.5 months average (not 12-18 VA claims)",
-        "28% of cases get remanded - adds another 2+ years",
-      ],
-      action: "Consider Board Appeal, but prepare for 2-3+ year timeline",
-      warning:
-        "This is the slow lane. Only use if other options exhausted or you have legal issues that need a judge.",
-    };
-  }
-
-  return null;
+  return higherLevelReviewRecommendation(answers);
 }
 
 function AppealsLaneHeader({ onClose }) {
@@ -266,41 +307,13 @@ function AppealsLaneHeader({ onClose }) {
   );
 }
 
-function StatsBanner() {
+function CurrentTimesNote() {
   return (
-    <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-lg p-4">
-      <div className="flex items-center gap-2 mb-2">
-        <span className="text-2xl">📊</span>
-        <span className="font-bold text-green-800 dark:text-green-300">
-          2025 Was Record-Breaking
-        </span>
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-        <div>
-          <div className="text-2xl font-bold text-green-600">3M+</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Claims Completed
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">120 days</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Avg Processing
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">-60%</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Backlog Reduction
-          </div>
-        </div>
-        <div>
-          <div className="text-2xl font-bold text-green-600">64 days</div>
-          <div className="text-xs text-gray-600 dark:text-gray-400">
-            Supplemental Avg
-          </div>
-        </div>
-      </div>
+    <div className="bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-lg p-4 text-sm text-gray-700 dark:text-gray-300">
+      Processing times and success rates change from month to month, so this
+      tool does not quote them. Ask VA, the Board of Veterans&apos; Appeals, or
+      your accredited representative for the current figures before you pick a
+      lane.
     </div>
   );
 }
@@ -312,8 +325,11 @@ function NewEvidenceQuestion({ value, onAnswer }) {
         1. Do you have NEW evidence that wasn&apos;t in your original claim?
       </h3>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        NEW means: nexus letter dated after denial, medical records dated after
-        denial, buddy statements not previously submitted
+        NEW means it was not already in the record VA considered, such as a
+        nexus letter, medical records, or a buddy statement you have not
+        submitted before. It also has to be relevant: it tends to prove or
+        disprove something at issue in your claim (including a new theory for
+        why you qualify).
       </p>
       <div className="flex gap-3" role="group" aria-label="New evidence">
         <button
@@ -391,13 +407,18 @@ function RaterErrorQuestion({ value, onAnswer }) {
   return (
     <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
       <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-        2. Did the VA rater make a clear error?
+        2. Do you think VA&apos;s decision was wrong?
       </h3>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Error means: ignored evidence IN your file, misread medical evidence,
-        math error, failed duty to assist
+        A mistake: ignored evidence IN your file, misread medical evidence, math
+        error, a missed duty-to-assist step. Or a difference of opinion about
+        what the evidence in your file shows.
       </p>
-      <div className="flex gap-3" role="group" aria-label="Rater error">
+      <div
+        className="flex flex-wrap gap-3"
+        role="group"
+        aria-label="Decision wrong"
+      >
         <button
           onClick={() => onAnswer("yes")}
           aria-pressed={value === "yes"}
@@ -414,11 +435,22 @@ function RaterErrorQuestion({ value, onAnswer }) {
           aria-pressed={value === "no"}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             value === "no"
-              ? "bg-red-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-red-100"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100"
           }`}
         >
-          No, I just disagree
+          Yes, I just disagree
+        </button>
+        <button
+          onClick={() => onAnswer("unsure")}
+          aria-pressed={value === "unsure"}
+          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+            value === "unsure"
+              ? "bg-gray-600 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-gray-300"
+          }`}
+        >
+          Not sure it was wrong
         </button>
       </div>
     </div>
@@ -497,27 +529,6 @@ function RecommendationReasoning({ reasoning }) {
   );
 }
 
-function LaneTimelineStats({ laneData }) {
-  if (!laneData) return null;
-
-  return (
-    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600 grid grid-cols-2 gap-4 text-sm">
-      <div>
-        <div className="text-gray-500 dark:text-gray-400">Timeline</div>
-        <div className="font-semibold text-gray-900 dark:text-white">
-          {laneData.actualTimeline || laneData.officialTimeline}
-        </div>
-      </div>
-      <div>
-        <div className="text-gray-500 dark:text-gray-400">Success Rate</div>
-        <div className="font-semibold text-gray-900 dark:text-white">
-          {laneData.favorableRate}%
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function RecommendationCard({ recommendation, laneData }) {
   const laneStyle = LANE_STYLES[recommendation.lane] || DEFAULT_LANE_STYLE;
 
@@ -545,8 +556,6 @@ function RecommendationCard({ recommendation, laneData }) {
           ⚠️ {recommendation.warning}
         </div>
       )}
-
-      <LaneTimelineStats laneData={laneData} />
     </div>
   );
 }
@@ -561,33 +570,19 @@ function LaneComparisonRow({ laneKey, lane }) {
         <div className="font-semibold text-gray-900 dark:text-white">
           {lane.label}
         </div>
-        <span
-          className={`px-2 py-1 rounded text-xs font-bold ${
-            lane.favorableRate >= 50
-              ? "bg-green-200 text-green-800"
-              : "bg-yellow-200 text-yellow-800"
-          }`}
-        >
-          {lane.favorableRate}% success
-        </span>
       </div>
       <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
         {lane.requirement}
       </div>
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <span className="text-gray-500">Official: </span>
-          <span className="text-gray-700 dark:text-gray-300">
-            {lane.officialTimeline}
-          </span>
-        </div>
-        <div>
-          <span className="text-gray-500">Actual: </span>
-          <span className="font-medium text-gray-900 dark:text-white">
-            {lane.actualTimeline}
-          </span>
-        </div>
+      <div className="text-xs text-gray-600 dark:text-gray-400">
+        <span className="text-gray-500">Best for: </span>
+        {lane.bestFor}
       </div>
+      {lane.effectiveDateRule && (
+        <div className="text-xs text-gray-600 dark:text-gray-400 mt-2">
+          ⏱ {lane.effectiveDateRule}
+        </div>
+      )}
       <div className="text-xs text-blue-600 dark:text-blue-400 mt-2">
         💡 {lane.tip}
       </div>
@@ -710,7 +705,7 @@ function QuestionFlow({ answers, setAnswers }) {
         />
       )}
 
-      {answers.hasNewEvidence === "yes" && (
+      {answers.hasNewEvidence !== null && (
         <TimeSinceDenialQuestion
           value={answers.timeSinceDenial}
           onAnswer={(v) =>
@@ -754,8 +749,7 @@ const AppealsLaneAdvisor = ({ onClose }) => {
       header={<AppealsLaneHeader onClose={onClose} />}
     >
       <div className="space-y-6">
-        {/* 2025 Stats Banner */}
-        <StatsBanner />
+        <CurrentTimesNote />
 
         <RecordsPrefillBanner {...recordsPrefill} />
 

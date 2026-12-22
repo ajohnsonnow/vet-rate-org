@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Helps veterans identify gaps BEFORE submitting claims.
- * Based on top remand reasons from 18,609 BVA decisions.
+ * It quotes no Board grant, remand or denial rates: none is held with an
+ * official source and an as-of date (see remandRiskFiguresHaveSources.test.jsx).
  */
 
 import { useState, useMemo } from "react";
 import {
   TOP_REMAND_REASONS,
   TOP_DENIAL_REASONS,
-  BVA_OVERALL_OUTCOMES,
   getPersistenceMessage,
 } from "../data/bvaSuccessData";
 import ResponsiveModal from "./common/ResponsiveModal";
@@ -30,7 +30,7 @@ const questions = [
     question: "Do you have a nexus opinion linking your condition to service?",
     risk: "Nexus gap",
     weight: 4,
-    tip: 'This is the #1 reason for denials. A doctor needs to say "it is at least as likely as not" that your condition is related to service.',
+    tip: 'VA needs a medical opinion that links the condition to service. A doctor needs to say "it is at least as likely as not" that your condition is related to service.',
   },
   {
     id: "nexusRationale",
@@ -38,7 +38,7 @@ const questions = [
       "Does your nexus letter include detailed rationale explaining WHY the conditions are connected?",
     risk: "Inadequate nexus opinion",
     weight: 3,
-    tip: "Conclusory opinions without explanation are frequently remanded. Ask your doctor to explain the medical mechanism.",
+    tip: "An opinion without an explanation carries little weight. Ask your doctor to explain the medical mechanism.",
   },
   {
     id: "serviceRecordEvent",
@@ -54,7 +54,7 @@ const questions = [
       "Have you provided personal and/or buddy statements about your condition?",
     risk: "Lay evidence gap",
     weight: 2,
-    tip: "Lay evidence showing symptom continuity from service to now is often decisive at BVA.",
+    tip: "Lay evidence showing symptom continuity from service to now can matter a great deal.",
   },
   {
     id: "medicalRecordsContinuity",
@@ -160,35 +160,13 @@ function useRemandRiskAnalysis(answers) {
   }, [answers]);
 }
 
-function BvaStatsBanner() {
+function BoardOutcomesNote() {
   return (
-    <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 flex flex-wrap gap-4 justify-around text-center">
-      <div>
-        <div className="text-3xl font-bold text-green-600">
-          {BVA_OVERALL_OUTCOMES.granted}%
-        </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400">Granted</div>
-      </div>
-      <div>
-        <div className="text-3xl font-bold text-yellow-600 dark:text-yellow-300">
-          {BVA_OVERALL_OUTCOMES.remanded}%
-        </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400">Remanded</div>
-      </div>
-      <div>
-        <div className="text-3xl font-bold text-red-600">
-          {BVA_OVERALL_OUTCOMES.denied}%
-        </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400">Denied</div>
-      </div>
-      <div>
-        <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-200">
-          {BVA_OVERALL_OUTCOMES.favorableRate}%
-        </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400">
-          Favorable (Grant+Remand)
-        </div>
-      </div>
+    <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 text-sm text-gray-700 dark:text-gray-300">
+      Board grant, remand and denial rates change over time, so this checker
+      does not quote them. It checks your evidence against reasons the Board
+      gives for remanding or denying claims. Ask the Board or your accredited
+      representative for current figures.
     </div>
   );
 }
@@ -335,7 +313,10 @@ function AnalysisResults({ analysis }) {
       {/* Risk Score */}
       <div className={`p-5 rounded-lg ${riskStyle.bg}`}>
         <div className="flex items-center gap-4">
-          <div className={`text-5xl font-bold ${riskStyle.percentage}`}>
+          <div
+            data-computed="your answers"
+            className={`text-5xl font-bold ${riskStyle.percentage}`}
+          >
             {analysis.riskPercentage}%
           </div>
           <div>
@@ -345,6 +326,10 @@ function AnalysisResults({ analysis }) {
             <div className="text-sm text-gray-600 dark:text-gray-400">
               {analysis.yesCount}/{analysis.totalQuestions} evidence
               requirements met
+            </div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              A checklist score from your answers, not a prediction of the
+              outcome.
             </div>
           </div>
         </div>
@@ -360,8 +345,8 @@ function AnalysisResults({ analysis }) {
             Your Evidence Looks Strong!
           </div>
           <p className="text-sm text-green-600 dark:text-green-500 mt-1">
-            Based on BVA decision patterns, your claim appears well-documented.
-            You&apos;ve addressed the most common remand reasons.
+            Your answers show the evidence this checker looks for. You&apos;ve
+            addressed the remand reasons it screens for.
           </p>
         </div>
       )}
@@ -376,44 +361,38 @@ function RemandReasonsReference({ showDetails, setShowDetails }) {
         onClick={() => setShowDetails(!showDetails)}
         className="text-amber-600 dark:text-amber-400 hover:underline text-sm font-medium"
       >
-        {showDetails ? "▼ Hide" : "▶ Show"} Top BVA Remand & Denial Reasons
+        {showDetails ? "▼ Hide" : "▶ Show"} Remand & Denial Reasons to Check
       </button>
 
       {showDetails && (
         <div className="mt-4 grid md:grid-cols-2 gap-4">
           <div className="bg-yellow-50 dark:bg-yellow-900/30 rounded-lg p-4">
             <h5 className="font-semibold text-yellow-700 dark:text-yellow-300 mb-2">
-              Top Remand Reasons
+              Remand Reasons to Check
             </h5>
-            {TOP_REMAND_REASONS.slice(0, 5).map((item) => (
-              <div
-                key={item.reason}
-                className="flex justify-between text-sm mb-1"
-              >
-                <span className="text-yellow-600 dark:text-yellow-400">
+            {TOP_REMAND_REASONS.map((item) => (
+              <div key={item.reason} className="text-sm mb-2">
+                <div className="font-medium text-yellow-800 dark:text-yellow-300">
                   {item.reason}
-                </span>
-                <span className="text-yellow-800 dark:text-yellow-300 font-mono">
-                  {item.count}
-                </span>
+                </div>
+                <div className="text-yellow-600 dark:text-yellow-400">
+                  {item.remedy}
+                </div>
               </div>
             ))}
           </div>
           <div className="bg-red-50 dark:bg-red-900/30 rounded-lg p-4">
             <h5 className="font-semibold text-red-700 dark:text-red-300 mb-2">
-              Top Denial Reasons
+              Denial Reasons to Check
             </h5>
-            {TOP_DENIAL_REASONS.slice(0, 5).map((item) => (
-              <div
-                key={item.reason}
-                className="flex justify-between text-sm mb-1"
-              >
-                <span className="text-red-600 dark:text-red-400">
+            {TOP_DENIAL_REASONS.map((item) => (
+              <div key={item.reason} className="text-sm mb-2">
+                <div className="font-medium text-red-800 dark:text-red-300">
                   {item.reason}
-                </span>
-                <span className="text-red-800 dark:text-red-300 font-mono">
-                  {item.count}
-                </span>
+                </div>
+                <div className="text-red-600 dark:text-red-400">
+                  {item.description}
+                </div>
               </div>
             ))}
           </div>
@@ -470,7 +449,7 @@ const RemandRiskChecker = ({ onClose }) => {
       }
     >
       <div className="space-y-6">
-        <BvaStatsBanner />
+        <BoardOutcomesNote />
         <PriorDenialsInput
           priorDenials={priorDenials}
           setPriorDenials={setPriorDenials}

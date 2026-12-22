@@ -105,32 +105,29 @@
             "title": "Three Docket Options",
             "summary": "Under the Appeals Modernization Act (AMA), you choose one of three dockets when filing a Board appeal.",
             "keyPoints": [
-              "Direct Review: Fastest, based only on existing record, no new evidence",
-              "Evidence Submission: Submit additional evidence within 90 days, no hearing",
-              "Hearing Request: Present testimony to a Board member, submit evidence"
+              "Direct Review: Decided on the existing record, no new evidence",
+              "Evidence Submission: Submit new evidence with your NOD and within 90 days after the Board receives it, no hearing",
+              "Hearing Request: Testify before a Veterans Law Judge; submit new evidence at the hearing and within 90 days after"
             ],
-            "veteranTip": "Hearing Request is often best for complex cases where you can explain your situation. Direct Review is fastest if you believe the evidence already proves your case.",
+            "veteranTip": "Choose the docket by what it allows: Direct Review decides on the existing record, Evidence Submission lets you add evidence, and Hearing Request lets you testify.",
             "docketDetails": [
               {
                 "name": "Direct Review Docket",
                 "description": "Board reviews existing record only. No new evidence, no hearing.",
-                "avgWait": "Fastest - typically under 1 year",
                 "bestFor": "Clear cases where evidence already supports claim but was misread",
                 "limitation": "Cannot add ANY new evidence after filing"
               },
               {
                 "name": "Evidence Submission Docket",
-                "description": "Submit additional evidence within 90 days of NOD. No hearing.",
-                "avgWait": "Moderate - typically 1-2 years",
+                "description": "Submit new evidence with your NOD and within 90 days after the Board receives it. No hearing.",
                 "bestFor": "Cases where you have specific new evidence to submit",
-                "limitation": "Must submit all evidence within 90 days"
+                "limitation": "New evidence is limited to the 90-day window"
               },
               {
                 "name": "Hearing Request Docket",
-                "description": "Testify before a Veterans Law Judge. Can submit evidence at hearing.",
-                "avgWait": "Longest - typically 2-4 years",
+                "description": "Testify before a Veterans Law Judge. New evidence is allowed at the hearing and within 90 days after.",
                 "bestFor": "Complex cases, credibility issues, or cases needing explanation",
-                "limitation": "Longer wait times"
+                "limitation": "Requires a hearing before a Veterans Law Judge"
               }
             ]
           }
@@ -196,10 +193,10 @@
             "keyPoints": [
               "Grant: Board rules in your favor - you win",
               "Denial: Board upholds the original decision",
-              "Remand: Board sends case back for more development or new exam",
+              "Remand: The appeal goes back to VA to correct an error made before its decision; VA then makes a new decision",
               "Partial Grant/Denial: Some issues granted, others denied"
             ],
-            "veteranTip": "A remand is NOT a denial. It means the Board found problems with how VA handled your case. Remands often lead to grants after the regional office fixes the errors."
+            "veteranTip": "A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision."
           },
           {
             "section": "§20.904",
@@ -218,13 +215,13 @@
             "title": "Appeal to Court of Appeals for Veterans Claims",
             "summary": "If the Board denies your appeal, you can appeal to the U.S. Court of Appeals for Veterans Claims (CAVC) within 120 days.",
             "keyPoints": [
-              "Must file Notice of Appeal within 120 DAYS (strict deadline)",
+              "Must file Notice of Appeal within 120 days after the Board's decision notice is issued",
               "CAVC reviews legal errors, not factual disputes",
               "Can represent yourself or hire an attorney",
-              "Many cases settled through Joint Motion for Remand"
+              "A case can end with a Joint Motion for Remand"
             ],
-            "veteranTip": "The 120-day deadline for CAVC appeals is ABSOLUTE - there are almost no exceptions. If you're considering CAVC, consult an accredited attorney immediately.",
-            "importantWarning": "The 120-day CAVC deadline is one of the strictest in all of federal law. Missing it by even one day means you cannot appeal."
+            "veteranTip": "Your notice of appeal is due within 120 days after the Board's decision notice is issued. Don't count on the court accepting a late appeal; if you're considering the Court of Appeals for Veterans Claims, talk to an accredited attorney or agent early.",
+            "importantWarning": "File within 120 days after the Board's decision notice is issued; don't count on the court accepting a late appeal."
           }
         ]
       }
@@ -264,7 +261,7 @@
       {
         "deadline": "120 Days from Board Decision",
         "description": "Appeal to Court of Appeals for Veterans Claims (CAVC)",
-        "consequence": "This deadline is ABSOLUTE - missing it means no further appeal is possible"
+        "consequence": "File within 120 days after the Board's decision notice is issued; don't count on the court accepting a late appeal."
       }
     ]
   },
@@ -442,7 +439,7 @@
       {
         "section": "§3.344",
         "name": "Rating Stabilization",
-        "summary": "Protected ratings after 5+ years"
+        "summary": "A rating held 5+ years can be lowered only on evidence that clearly shows sustained improvement (unless the condition was still expected to improve)"
       },
       {
         "section": "§4.3",

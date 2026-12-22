@@ -465,7 +465,8 @@ export const VA_FORMS = {
   "20-0996": {
     number: "20-0996",
     name: "Higher-Level Review",
-    purpose: "Request senior rater review for error",
+    purpose:
+      "Request a fresh review by an experienced reviewer who didn't take part in the earlier decision",
     whenToUse: "When VA made a mistake - NO new evidence allowed",
     url: "https://www.va.gov/find-forms/about-form-20-0996/",
     deadline: 365,
