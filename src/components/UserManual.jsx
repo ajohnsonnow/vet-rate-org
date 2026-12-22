@@ -3674,7 +3674,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **Rating Criteria** - The specific symptoms, findings, or functional limitations listed in 38 CFR Part 4 for each disability rating level
 - **Rating Decision** - The official VA document explaining the decision on your claim including ratings assigned and effective dates
 - **Rating Reduction** - When VA lowers your disability percentage - subject to due process protections under 38 CFR 3.105(e)
-- **Rating Stabilization** - Protection against reduction for ratings held 5+ years - requires sustained improvement to reduce (38 CFR 3.344)
+- **Rating Stabilization** - Protection against reduction: a rating held at or above a level for 20 years or more can't be lowered below that level except for fraud (38 CFR 3.951(b)); for a rating held 5+ years, VA must have evidence that clearly shows sustained improvement before lowering it (38 CFR 3.344(a),(c)), which doesn't cover conditions still expected to improve
 - **Remand** - When the BVA sends a case back to the regional office for additional development
 - **Reserve/Guard** - Part-time military service that may qualify for VA benefits during certain periods of active duty
 - **ROM** - Range of Motion - Measurement of joint flexibility, critical for musculoskeletal ratings
@@ -3697,7 +3697,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **STR** - Service Treatment Records - Your official military medical records created during active duty
 - **Stressor** - A traumatic event during service that caused PTSD - must be documented or corroborated for non-combat PTSD claims
 - **Supplemental Claim** - An appeal lane where you submit new and relevant evidence to reopen a denied claim
-- **Sustained Improvement** - Improvement that is maintained in ordinary conditions of life - required to reduce ratings held 5+ years
+- **Sustained Improvement** - Improvement that is maintained in ordinary conditions of life - VA must have evidence that clearly shows it before lowering a rating held 5+ years (38 CFR 3.344(a),(c)); this doesn't cover conditions still expected to improve
 
 ## T-Z
 
@@ -3713,7 +3713,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **VA** - Department of Veterans Affairs - The federal agency responsible for providing benefits and services to veterans
 - **VA Form 10182** - Decision Review Request: Board Appeal - The form to file a Notice of Disagreement and appeal to the Board of Veterans...
 - **VA Form 20-0995** - Decision Review Request: Supplemental Claim - Used to submit new evidence on a denied claim
-- **VA Form 20-0996** - Decision Review Request: Higher-Level Review - Used to request senior reviewer look at your claim
+- **VA Form 20-0996** - Decision Review Request: Higher-Level Review - Used to ask for a Higher-Level Review: a fresh look at your claim by an experienced reviewer who didn't take part in the earlier decision
 - **VA Form 21-0781** - Statement in Support of Claim for PTSD - Specialized form for describing PTSD stressors
 - **VA Form 21-0966** - Intent to File - Locks in your effective date for up to 1 year while you gather evidence
 - **VA Form 21-10210** - Lay/Witness Statement - Form for buddy statements from people who observed your condition

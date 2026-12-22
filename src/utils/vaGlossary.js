@@ -84,7 +84,7 @@ export const VA_GLOSSARY = {
   "VA Form 20-0995":
     "Decision Review Request: Supplemental Claim - Used to submit new evidence on a denied claim",
   "VA Form 20-0996":
-    "Decision Review Request: Higher-Level Review - Used to request senior reviewer look at your claim",
+    "Decision Review Request: Higher-Level Review - Used to ask for a Higher-Level Review: a fresh look at your claim by an experienced reviewer who didn't take part in the earlier decision",
 
   // Medical Records
   STR: "Service Treatment Records - Your official military medical records created during active duty",
