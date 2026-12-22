@@ -1159,6 +1159,8 @@ export const searchStateBenefits = async (state, rating) => {
           "Contact your local county office",
         sourceUrl: b.sourceUrl || b.source_url || b.officialSource,
         verified: b.verified || false,
+        verificationStatus: b.verificationStatus || null,
+        lastVerified: b.lastVerified || null,
         quality: b.quality || "template",
       })),
     };

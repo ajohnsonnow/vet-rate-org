@@ -3,6 +3,7 @@ import ReportBugLink from "./ReportBugLink";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import BuyMeCoffee from "./BuyMeCoffee";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { formatRateDate } from "../utils/rateFormat";
 import { searchStateBenefits, isAIAvailable } from "../utils/aiStatementHelper";
 import { generateAI } from "../utils/unifiedAIService";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
@@ -18,14 +19,10 @@ import { checkTypedText } from "../utils/crisisWatch";
  * StateBenefitHunter Component
  * "Money on the Table" - Finds state-specific veteran benefits
  *
- * ✅ NOW USING REAL SCRAPED DATA:
- * ==================================
- * This feature uses data scraped from official state .gov sources (178 benefits across 51 states).
- * Last Update: January 24, 2026
- *
- * VERIFICATION STATUS:
- * - ✓ Verified (3 states): Texas, California, Florida - Manually verified high-quality data
- * - ⚠ Pending Verification (48 states): Template-generated from state profiles, needs manual review
+ * Reads the state benefit records in src/data/states. Each card carries its
+ * own record's verification mark: a benefit shows "Verified" only when its own
+ * record says verified and carries an official source and a date; otherwise it
+ * shows the pending-verification notice.
  *
  * DATA COLLECTION:
  * - Property tax exemption laws
@@ -235,6 +232,84 @@ const _groupBenefitsByCategory = (benefits) => {
   return grouped;
 };
 
+const VerifiedDataNotice = ({ lastUpdated }) => (
+  <>
+    <p className="text-xs text-green-700 dark:text-green-300 leading-relaxed">
+      <strong>Manually Verified:</strong> This data has been scraped and
+      verified from official state sources. Includes legal citations, dollar
+      amounts, and eligibility requirements.
+    </p>
+    <p className="text-xs text-green-700 dark:text-green-300 leading-relaxed mt-2">
+      <strong>Last Updated:</strong> {lastUpdated || "January 24, 2026"}
+    </p>
+  </>
+);
+
+const PendingVerificationNotice = () => (
+  <>
+    <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+      <strong>Template-Generated:</strong> This data was auto-generated from
+      state profiles and needs manual verification. Benefits shown are typical
+      for this state but may not reflect current laws.
+    </p>
+    <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed mt-2">
+      <strong>Always verify</strong> with your state&apos;s official Department
+      of Veterans Affairs before applying.
+    </p>
+  </>
+);
+
+const httpsHost = (url) => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" ? parsed.hostname : null;
+  } catch {
+    return null;
+  }
+};
+
+// A benefit is shown as verified only when its own record says verified and
+// carries an official https source and a date. The state-level flag is not
+// enough: a verified state file can hold benefits that are not.
+const isBenefitVerified = (benefit) =>
+  benefit.verified === true &&
+  benefit.verificationStatus === "verified" &&
+  Boolean(benefit.lastVerified) &&
+  httpsHost(benefit.sourceUrl) !== null;
+
+const BenefitVerificationMark = ({ benefit }) => {
+  if (!isBenefitVerified(benefit)) {
+    return (
+      <div
+        data-verification="pending"
+        className="mt-3 p-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg"
+      >
+        <p className="text-xs font-semibold text-amber-800 dark:text-amber-200 mb-1">
+          ⚠ Pending Verification
+        </p>
+        <PendingVerificationNotice />
+      </div>
+    );
+  }
+
+  return (
+    <p
+      data-verification="verified"
+      className="text-xs text-green-700 dark:text-green-300 mt-3"
+    >
+      ✓ Verified {formatRateDate(benefit.lastVerified)} · Source:{" "}
+      <a
+        href={benefit.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline"
+      >
+        {httpsHost(benefit.sourceUrl)}
+      </a>
+    </p>
+  );
+};
+
 const BenefitCard = ({ benefit }) => {
   const config = getCategoryConfig(benefit.category);
 
@@ -250,6 +325,7 @@ const BenefitCard = ({ benefit }) => {
 
   return (
     <div
+      data-testid="benefit-card"
       className={`${config.bgLight} ${config.borderColor} border rounded-xl p-4 transition-all hover:shadow-lg hover:-translate-y-0.5`}
     >
       <div className="flex items-start gap-3">
@@ -289,6 +365,7 @@ const BenefitCard = ({ benefit }) => {
               <span className="font-medium">Requirement:</span> {requirement}
             </p>
           )}
+          <BenefitVerificationMark benefit={benefit} />
         </div>
       </div>
     </div>
@@ -376,10 +453,10 @@ const InfoBanner = () => (
           Did you know?
         </h3>
         <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-          Many veterans miss out on <strong>thousands of dollars</strong> in
-          state benefits each year. These include property tax exemptions, free
-          vehicle registration, hunting/fishing licenses, and education benefits
-          that &quot;Claim Sharks&quot; never tell you about.
+          Veterans can miss <strong>state benefits</strong> they qualify for.
+          These include property tax exemptions, free vehicle registration,
+          hunting/fishing licenses, and education benefits that &quot;Claim
+          Sharks&quot; never tell you about.
         </p>
       </div>
     </div>
@@ -726,55 +803,43 @@ const OfficialLinkCard = ({ link }) => {
   );
 };
 
-const VerifiedDataNotice = ({ lastUpdated }) => (
-  <>
-    <p className="text-xs text-green-700 dark:text-green-300 leading-relaxed">
-      <strong>Manually Verified:</strong> This data has been scraped and
-      verified from official state sources. Includes legal citations, dollar
-      amounts, and eligibility requirements.
-    </p>
-    <p className="text-xs text-green-700 dark:text-green-300 leading-relaxed mt-2">
-      <strong>Last Updated:</strong> {lastUpdated || "January 24, 2026"}
-    </p>
-  </>
-);
+const DataSourceNotice = ({ benefits, lastUpdated }) => {
+  const total = benefits?.length ?? 0;
+  const pendingCount = (benefits ?? []).filter(
+    (b) => !isBenefitVerified(b),
+  ).length;
+  const verified = total > 0 && pendingCount === 0;
+  const mixed = pendingCount > 0 && pendingCount < total;
+  let heading = "⚠ Pending Verification";
+  if (verified) heading = "✓ Verified Data";
+  else if (mixed) heading = "⚠ Some Benefits Are Pending Verification";
 
-const PendingVerificationNotice = () => (
-  <>
-    <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
-      <strong>Template-Generated:</strong> This data was auto-generated from
-      state profiles and needs manual verification. Benefits shown are typical
-      for this state but may not reflect current laws.
-    </p>
-    <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed mt-2">
-      <strong>Always verify</strong> with your state&apos;s official Department
-      of Veterans Affairs before applying. We&apos;re working to manually verify
-      all 48 remaining states.
-    </p>
-  </>
-);
-
-const DataSourceNotice = ({ verified, lastUpdated }) => (
-  <div className="mt-6 p-5 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 border-2 border-green-300 dark:border-green-600 rounded-lg">
-    <div className="flex items-start gap-3">
-      <span className="text-2xl">{verified ? "✓" : "⚠️"}</span>
-      <div className="flex-1">
-        <p className="text-sm font-semibold text-green-800 dark:text-green-200 mb-2">
-          {verified ? "✓ Verified Data" : "⚠ Pending Verification"}
-        </p>
-        {verified ? (
-          <VerifiedDataNotice lastUpdated={lastUpdated} />
-        ) : (
-          <PendingVerificationNotice />
-        )}
-        <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
-          <strong>Report Issues:</strong> Found outdated info? Use the
-          &quot;Report Issue&quot; link below.
-        </p>
+  return (
+    <div className="mt-6 p-5 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/30 dark:to-emerald-900/30 border-2 border-green-300 dark:border-green-600 rounded-lg">
+      <div className="flex items-start gap-3">
+        <span className="text-2xl">{verified ? "✓" : "⚠️"}</span>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-green-800 dark:text-green-200 mb-2">
+            {heading}
+          </p>
+          {verified && <VerifiedDataNotice lastUpdated={lastUpdated} />}
+          {mixed && (
+            <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed mb-2">
+              {pendingCount} of {total} benefits above are marked pending
+              verification on their own cards. The others show the date they
+              were verified and their official source.
+            </p>
+          )}
+          {!verified && <PendingVerificationNotice />}
+          <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
+            <strong>Report Issues:</strong> Found outdated info? Use the
+            &quot;Report Issue&quot; link below.
+          </p>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ResultsSection = ({ results }) => {
   if (!results) return null;
@@ -801,7 +866,7 @@ const ResultsSection = ({ results }) => {
       <BenefitsGrid benefits={results.benefits} />
       <OfficialLinkCard link={results.link} />
       <DataSourceNotice
-        verified={results.verified}
+        benefits={results.benefits}
         lastUpdated={results.lastUpdated}
       />
     </div>
@@ -838,9 +903,6 @@ const LoadingState = ({ isLoading, selectedState }) => {
           programs...
         </p>
       </div>
-      <p className="text-xs text-green-600 dark:text-green-400 mt-4">
-        This usually takes 10-30 seconds
-      </p>
     </div>
   );
 };
