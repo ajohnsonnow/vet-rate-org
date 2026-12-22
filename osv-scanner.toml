@@ -10,3 +10,8 @@ reason = "braces <=3.0.3 has no patched release. Dev-only (markdownlint-cli2 mic
 id = "GHSA-hp3w-g68c-fv3c"
 ignoreUntil = 2027-01-08
 reason = "sprintf-js <=1.1.3 has no patched release. 1.0.3 is used only by mammoth's CLI (bin/mammoth), 1.1.3 only by node-only onnxruntime-node via global-agent/roarr; neither is in dist/, and a fix would need changes to mammoth or @huggingface/transformers."
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-21
+reason = "pillow <=13.0.0 (ImageMath integer division can crash the process) has no patched release. pillow comes only from docs/requirements.txt (weasyprint via mkdocs-with-pdf) for a manual local docs build; no CI job or Render build installs it, and it never reaches dist/."
