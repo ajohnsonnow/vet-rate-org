@@ -37,6 +37,8 @@ function getAvailableRatingsForCondition(conditionId) {
 function computeDefaultRating(conditionId) {
   const condition = EVIDENCE_REQUIREMENTS[conditionId];
   if (!condition) return null;
+  // A condition whose level comes from a test (hearing loss) names its own
+  if (condition.defaultRating) return condition.defaultRating;
   // Set default to highest rating that isn't 100
   const ratings = Object.keys(condition.ratings)
     .map((r) => Number.parseInt(r))

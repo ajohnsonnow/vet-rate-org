@@ -6,12 +6,12 @@
  * with no advice below gets the plain checklist built there.
  *
  * An item written as { id, from } is filled in there from the regulation's
- * words for the level: from "alternatives" lists the "or" clauses as one item
- * of which any one is enough, and from "impairment" states the level of
- * impairment that a mental-health level describes. A condition with a
- * `segment` takes only the clauses that apply to that part of the spine.
- * Only criteria the regulation states are "required"; anything else that
- * helps is "recommended".
+ * words for the level. From "alternatives" lists the "or" clauses as one item
+ * of which any one is enough; from "impairment" states the level of
+ * impairment that a mental-health level describes; from "criteria" quotes the
+ * level's words as they are. A condition with a `segment` takes only the
+ * clauses that apply to that part of the spine. Only criteria the regulation
+ * states are "required"; anything else that helps is "recommended".
  */
 
 export const EVIDENCE_ADVICE = {
@@ -1198,7 +1198,7 @@ export const EVIDENCE_ADVICE = {
     tips: [
       "Cervical conditions often cause upper extremity radiculopathy - rate separately",
       "Document headaches caused by cervical strain",
-      "Normal cervical ROM: flexion 45°, extension 45°, lateral 45° each, rotation 80° each",
+      "Normal cervical motion in the General Rating Formula (38 CFR 4.71a, Note (2)): flexion zero to 45°, extension zero to 45°, lateral flexion zero to 45° each side, rotation zero to 80° each side",
       "Sleep position difficulties are important functional impact evidence",
     ],
     tiers: {
@@ -1338,7 +1338,7 @@ export const EVIDENCE_ADVICE = {
     tips: [
       "You can get SEPARATE ratings for flexion AND extension limitations",
       "Instability (DC 5257) can be rated IN ADDITION to ROM limitations",
-      "Normal knee ROM: 0° extension to 140° flexion",
+      "Normal knee motion is full extension to 140° of flexion (38 CFR 4.71, Plate II)",
       "Document flare-ups and additional ROM loss during flares",
       "Bilateral knees are each rated separately with bilateral factor applied",
     ],
@@ -1573,11 +1573,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented shoulder condition",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM showing arm can only be raised to shoulder level (90°)",
+          id: "criteria",
+          from: "criteria",
         },
         {
           id: "dominance",
@@ -1600,11 +1597,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented shoulder condition",
         },
         {
-          id: "rom",
-          label: "Range of Motion Testing",
-          type: "required",
-          description:
-            "ROM showing arm limited to midway between side and shoulder level (approximately 45°)",
+          id: "criteria",
+          from: "criteria",
         },
         {
           id: "nexus",
@@ -1621,10 +1615,8 @@ export const EVIDENCE_ADVICE = {
           description: "Documented shoulder condition",
         },
         {
-          id: "rom_severe",
-          label: "Severe ROM Limitation",
-          type: "required",
-          description: "ROM showing arm limited to 25° from side",
+          id: "criteria",
+          from: "criteria",
         },
         {
           id: "imaging",
@@ -1647,7 +1639,7 @@ export const EVIDENCE_ADVICE = {
     diagnosticCode: "5271",
     ratingCodes: ["5271"],
     tips: [
-      "Normal ankle: 20° dorsiflexion, 45° plantar flexion",
+      "Normal ankle motion is 20° of dorsiflexion and 45° of plantar flexion (38 CFR 4.71, Plate II)",
       "20% is maximum for limitation of motion alone",
       "Document impact on walking, running, stairs",
     ],
@@ -1710,7 +1702,7 @@ export const EVIDENCE_ADVICE = {
           label: "Tinnitus Diagnosis",
           type: "required",
           description:
-            "Documented diagnosis of tinnitus (ringing, buzzing, hissing in ears)",
+            "Documented diagnosis of recurrent tinnitus (ringing, buzzing, hissing in ears)",
         },
         {
           id: "audiogram",
@@ -1792,18 +1784,19 @@ export const EVIDENCE_ADVICE = {
       ],
     },
     formulaLabels: {
-      0: "Table VII result of 0% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      10: "Table VII result of 10% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      20: "Table VII result of 20% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      30: "Table VII result of 30% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      40: "Table VII result of 40% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      50: "Table VII result of 50% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      60: "Table VII result of 60% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      70: "Table VII result of 70% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      80: "Table VII result of 80% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      90: "Table VII result of 90% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
-      100: "Table VII result of 100% (38 CFR § 4.85); the level comes from your audiogram, not from this list",
+      0: "Result of 0% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      10: "Result of 10% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      20: "Result of 20% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      30: "Result of 30% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      40: "Result of 40% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      50: "Result of 50% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      60: "Result of 60% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      70: "Result of 70% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      80: "Result of 80% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      90: "Result of 90% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
+      100: "Result of 100% on the Table VII percentage table (38 CFR 4.85, Table VII); the level comes from your audiogram, not from this list",
     },
+    defaultRating: 10,
   },
   menieres: {
     name: "Meniere's Disease",
@@ -2647,7 +2640,6 @@ export const EVIDENCE_ADVICE = {
     diagnosticCode: "7206",
     ratingCodes: ["7206"],
     tips: [
-      "GERD is commonly rated as secondary to PTSD medications (NSAIDs, etc.)",
       "Keep a food/symptom diary",
       "Document any esophageal damage from endoscopy (erosions, Barrett's, stricture)",
       "Weight loss must be documented with actual weight records",
@@ -2720,7 +2712,7 @@ export const EVIDENCE_ADVICE = {
           id: "diet",
           label: "Restricted Diet",
           type: "required",
-          description: "Evidence of required dietary restrictions",
+          description: "Medical records showing a restricted diet",
         },
         {
           id: "nexus",
@@ -2740,7 +2732,14 @@ export const EVIDENCE_ADVICE = {
           id: "insulin",
           label: "Insulin Requirement",
           type: "required",
-          description: "Prescription records showing insulin requirement",
+          description:
+            "Prescription records showing one or more daily injection of insulin",
+        },
+        {
+          id: "diet",
+          label: "Restricted Diet",
+          type: "required",
+          description: "Medical records showing a restricted diet",
         },
         {
           id: "activity_regulation",
@@ -2767,7 +2766,21 @@ export const EVIDENCE_ADVICE = {
           id: "insulin",
           label: "Insulin Requirement",
           type: "required",
-          description: "Insulin prescription",
+          description:
+            "Prescription records showing one or more daily injection of insulin",
+        },
+        {
+          id: "diet",
+          label: "Restricted Diet",
+          type: "required",
+          description: "Medical records showing a restricted diet",
+        },
+        {
+          id: "activity_regulation",
+          label: "Activity Regulation",
+          type: "required",
+          description:
+            "Medical documentation showing doctor-prescribed regulation of activities to avoid hypoglycemic episodes",
         },
         {
           id: "hospitalizations",
@@ -2775,6 +2788,13 @@ export const EVIDENCE_ADVICE = {
           type: "required",
           description:
             "Records showing 1-2 hospitalizations per year for ketoacidosis/hypoglycemic reactions OR twice monthly diabetic care visits",
+        },
+        {
+          id: "complications",
+          label: "Complications Not Compensable on Their Own",
+          type: "required",
+          description:
+            "Records showing complications that would not be compensable if separately evaluated",
         },
         {
           id: "nexus",
@@ -2795,6 +2815,19 @@ export const EVIDENCE_ADVICE = {
           label: "Multiple Daily Injections",
           type: "required",
           description: "Documentation of more than one insulin injection daily",
+        },
+        {
+          id: "diet",
+          label: "Restricted Diet",
+          type: "required",
+          description: "Medical records showing a restricted diet",
+        },
+        {
+          id: "activity_regulation",
+          label: "Activity Regulation",
+          type: "required",
+          description:
+            "Medical documentation showing regulation of activities (avoidance of strenuous occupational and recreational activities)",
         },
         {
           id: "hospitalizations_severe",
@@ -2857,6 +2890,10 @@ export const EVIDENCE_ADVICE = {
           label: "Photographs",
           type: "recommended",
           description: "Photos during flare-ups showing affected areas",
+        },
+        {
+          id: "criteria",
+          from: "criteria",
         },
         {
           id: "nexus",
@@ -2957,6 +2994,10 @@ export const EVIDENCE_ADVICE = {
           label: "Psoriasis Diagnosis",
           type: "required",
           description: "Documented psoriasis diagnosis",
+        },
+        {
+          id: "criteria",
+          from: "criteria",
         },
         {
           id: "nexus",
@@ -3175,9 +3216,10 @@ export const EVIDENCE_ADVICE = {
   dry_eye: {
     name: "Dry Eye Syndrome",
     category: "Eye",
-    diagnosticCode: "6025",
+    diagnosticCode: "6025, by analogy",
     ratingCodes: ["6025"],
     tips: [
+      "No eye code names dry eye; it is rated by analogy to DC 6025, disorders of the lacrimal apparatus (38 CFR 4.79)",
       "Common condition for desert deployment veterans",
       "LASIK surgery during service can cause dry eye",
       "Document ALL eye drops used and frequency",
@@ -3191,7 +3233,7 @@ export const EVIDENCE_ADVICE = {
     diagnosticCode: "9905",
     ratingCodes: ["9905"],
     tips: [
-      "Normal interincisal opening is 40-50 mm (measured between front teeth)",
+      "The regulation's normal maximum unassisted jaw opening is 35 to 50 mm (38 CFR 4.150, DC 9905); the rating also depends on dietary restrictions, not the measurement alone",
       "Often secondary to PTSD (teeth grinding/bruxism)",
       "Get measured during C&P exam with calipers",
       "Document all treatments tried: night guard, physical therapy, medications",

@@ -36,13 +36,24 @@ const entryFor = (code) => {
 const CLAUSE_SEPARATOR = /,\s*or;|;/;
 const LEAD_IN = /^At least one of the following:/i;
 
-export const clausesOf = (text) =>
-  text
+// A ";" is an "or" boundary when "or" comes just before or after it. In other
+// texts it joins parts of one description ("Complete; the hand inclined...").
+const semicolonIsOr = (text, at) =>
+  /,\s*or$/.test(text.slice(0, at)) || /^\s*or\b/i.test(text.slice(at + 1));
+
+export const isAlternatives = (text) =>
+  [...text.matchAll(/;/g)].every((match) => semicolonIsOr(text, match.index));
+
+export const clausesOf = (text) => {
+  if (!isAlternatives(text))
+    throw new Error(`A ";" in this text is not an "or" boundary: ${text}`);
+  return text
     .replace(LEAD_IN, "")
     .replace(/\.$/, "")
     .split(CLAUSE_SEPARATOR)
     .map((clause) => clause.trim().replace(/^or,?\s+/i, ""))
     .filter(Boolean);
+};
 
 const OTHER_SEGMENT = { cervical: "thoracolumbar", thoracolumbar: "cervical" };
 
@@ -59,7 +70,9 @@ const wordsAt = (code, level, segment) => {
   const text = entryFor(code).ratingCriteria.ratings?.[level];
   if (!text || !segment) return text;
   const kept = clausesOf(text).filter((c) => appliesToSegment(c, segment));
-  return kept.length ? kept.join("; or, ") : undefined;
+  if (!kept.length) return undefined;
+  const joined = kept.join("; or, ");
+  return joined[0].toUpperCase() + joined.slice(1);
 };
 
 const levelsOf = (codes, segment) =>
@@ -103,6 +116,7 @@ const plainChecklist = (name, level, criteria) => [
 // An advice item written as { id, from } is filled in from the regulation's
 // words for the level, so a tier never asks for more than the regulation does.
 //  - "alternatives": the clauses are "or" alternatives, so any one is enough.
+//  - "criteria": the level's words, quoted as the plain checklist does.
 //  - "impairment": a mental-health level is the impairment it describes; the
 //    symptoms after "due to such symptoms as" are examples, not requirements.
 const fillFromRegulation = (item, criteria, level) => {
@@ -118,6 +132,13 @@ const fillFromRegulation = (item, criteria, level) => {
       description: `Treatment notes and exam findings that show: ${impairment}`,
     };
   }
+  if (item.from === "criteria")
+    return {
+      id: item.id,
+      label: `Records That Show the ${level}% Criteria`,
+      type: "required",
+      description: `Treatment notes, test results or exam findings that show: ${criteria}`,
+    };
   const clauses = clausesOf(criteria);
   return clauses.length > 1
     ? {
