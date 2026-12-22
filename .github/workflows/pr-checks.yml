@@ -379,6 +379,7 @@ jobs:
           npx playwright test --project=chromium --retries=2 --reporter=list,html
           --shard="$SHARD/3"
           tests/e2e/aaa-high-contrast.spec.ts
+          tests/e2e/appeals-lane-selected-answers.spec.ts
           tests/e2e/ask-the-regs.spec.ts
           tests/e2e/boot-migration.spec.ts
           tests/e2e/cfile-canonical-dataflow.spec.ts
