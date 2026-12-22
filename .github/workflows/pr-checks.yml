@@ -392,6 +392,7 @@ jobs:
           tests/e2e/first-run-safety.spec.ts
           tests/e2e/full-knowledge-switch.spec.ts
           tests/e2e/header-large-text-fit.spec.ts
+          tests/e2e/large-text-phone.spec.ts
           tests/e2e/my-packet-summary.spec.ts
           tests/e2e/palette-axe.spec.ts
           tests/e2e/panel-reachable-controls.spec.ts

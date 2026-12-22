@@ -59,6 +59,11 @@ const KNOWN_AT_200: Record<
     // A control drawn under the sticky strip: one of its tabs, or the strip.
     cause: /is under (button "[^"]*" py-2\.5 px-3 border-b-2|nav "Tabs")/,
   },
+  "My Packet 390x844": {
+    reason:
+      "F-6: the floating Close button of a scrolled panel covers the last tab (the 2rem body padding at 200% text moved the strip 16px, onto it)",
+    cause: CLOSE_FLOATS,
+  },
   "My Packet 390x568": {
     reason:
       "F-6: the floating Close button of a scrolled panel covers the last tab",
@@ -79,15 +84,6 @@ const KNOWN_AT_200: Record<
       "F-6: the floating Close button of a scrolled panel covers a body-region button (the overlap shows with Windows font metrics and not on the Linux CI runner's fonts)",
     cause: CLOSE_FLOATS,
     mayBeAbsent: true,
-  },
-  "Forms Helper 844x390": {
-    reason: "F-6: the floating Close button of a scrolled panel is cut off",
-    cause: CLOSE_FLOATS,
-  },
-  "Forms Helper 320x480": {
-    reason:
-      "F-6: at 320x480 the floating Close button sits under a paragraph, and the sticky footer (about a third of the screen) covers the form buttons a click scrolls to",
-    cause: /Close dialog|modal-footer sticky bottom-0/,
   },
 };
 

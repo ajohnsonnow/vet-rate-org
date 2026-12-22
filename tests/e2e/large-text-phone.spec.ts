@@ -1,0 +1,289 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { test, expect, Page } from "@playwright/test";
+import { bootForSweep, describeFindings, sweep } from "./sweep";
+
+/**
+ * A phone with its text size turned to 200% (the browser or phone setting,
+ * which scales the root font size). On every tool, and on every tab inside
+ * each tool, at 390px wide:
+ *
+ *  - the page and the tool's dialog do not scroll sideways, and no scrolling
+ *    pane inside it does;
+ *  - no button, link or field sits past the left or right edge;
+ *  - no heading is cut off at its edge;
+ *  - a Close button is on screen with nothing painted over it, both with the
+ *    tool scrolled to the top and scrolled to the end.
+ *
+ * The measurements for every screen are written to
+ * test-results/sweeps/large-text-phone.json for a person to read.
+ */
+
+test.use({
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+  reducedMotion: "reduce",
+});
+
+type Measurement = {
+  screen: string;
+  pageOverflow: number;
+  dialogOverflow: number;
+  paneOverflow: number;
+  closeAtTop: string;
+  closeAtEnd: string;
+};
+
+type Inspection = {
+  measurement: Omit<Measurement, "screen">;
+  problems: string[];
+};
+
+async function inspectScreen(page: Page): Promise<Inspection> {
+  return page.evaluate(() => {
+    const describe = (el: Element | null) => {
+      if (!el) return "nothing";
+      const label =
+        el.getAttribute("aria-label") ||
+        (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 30);
+      const cls = String((el as HTMLElement).className ?? "").slice(0, 50);
+      return `<${el.tagName.toLowerCase()}${label ? ` "${label}"` : ""}${cls ? ` class="${cls}"` : ""}>`;
+    };
+    const drawn = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return (
+        r.width > 1 &&
+        r.height > 1 &&
+        cs.visibility !== "hidden" &&
+        cs.display !== "none"
+      );
+    };
+    const problems: string[] = [];
+    const root = document.documentElement;
+    const width = root.clientWidth;
+    const pageOverflow = Math.max(0, root.scrollWidth - width);
+    if (pageOverflow > 1)
+      problems.push(`page scrolls sideways by ${pageOverflow}px`);
+
+    const dialogs = [
+      ...document.querySelectorAll('[role="dialog"], [aria-modal="true"]'),
+    ].filter(drawn) as HTMLElement[];
+    const dialog = dialogs.at(-1);
+    if (!dialog) {
+      return {
+        measurement: {
+          pageOverflow,
+          dialogOverflow: 0,
+          paneOverflow: 0,
+          closeAtTop: "no dialog",
+          closeAtEnd: "no dialog",
+        },
+        problems: [...problems, "no dialog is open"],
+      };
+    }
+
+    const dialogOverflow = Math.max(0, dialog.scrollWidth - dialog.clientWidth);
+    if (dialogOverflow > 1)
+      problems.push(`the dialog is ${dialogOverflow}px wider than it shows`);
+
+    let paneOverflow = 0;
+    for (const el of [dialog, ...dialog.querySelectorAll("*")]) {
+      const cs = getComputedStyle(el);
+      const scrollsDown = cs.overflowY === "auto" || cs.overflowY === "scroll";
+      const extra = el.scrollWidth - el.clientWidth;
+      if (scrollsDown && el.scrollHeight > el.clientHeight && extra > 1) {
+        paneOverflow = Math.max(paneOverflow, extra);
+        problems.push(`${describe(el)} pane scrolls sideways by ${extra}px`);
+      }
+    }
+
+    const inSidewaysScroller = (el: Element) => {
+      for (let p = el.parentElement; p && p !== dialog; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (
+          (cs.overflowX === "auto" || cs.overflowX === "scroll") &&
+          p.scrollWidth > p.clientWidth + 1
+        )
+          return true;
+      }
+      return false;
+    };
+    const off = new Set<string>();
+    for (const el of dialog.querySelectorAll(
+      'button, a[href], input, select, textarea, [role="tab"], [role="button"]',
+    )) {
+      if (!drawn(el)) continue;
+      const r = el.getBoundingClientRect();
+      if ((r.left < -1 || r.right > width + 1) && !inSidewaysScroller(el)) {
+        off.add(
+          `${describe(el)} is off-screen (x ${Math.round(r.left)} to ${Math.round(r.right)} of ${width})`,
+        );
+      }
+    }
+    problems.push(...[...off].slice(0, 4));
+
+    const titleId = dialog.getAttribute("aria-labelledby");
+    const title = titleId ? document.getElementById(titleId) : null;
+    if (title && title.getBoundingClientRect().width < 120) {
+      problems.push(
+        `the title ${describe(title)} is ${Math.round(title.getBoundingClientRect().width)}px wide`,
+      );
+    }
+
+    const cut = new Set<string>();
+    for (const el of dialog.querySelectorAll("h1, h2, h3, [role='heading']")) {
+      if (!drawn(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (el.scrollWidth > el.clientWidth + 1 || r.right > width + 1) {
+        cut.add(`heading ${describe(el)} is cut off`);
+      }
+    }
+    problems.push(...[...cut].slice(0, 3));
+
+    return {
+      measurement: {
+        pageOverflow,
+        dialogOverflow,
+        paneOverflow,
+        closeAtTop: "",
+        closeAtEnd: "",
+      },
+      problems,
+    };
+  });
+}
+
+// Scrolls the dialog's scrolling pane to its top or its end, and waits for the
+// floating Close (which appears once the header has scrolled away) to settle.
+async function scrollPane(page: Page, where: "top" | "end"): Promise<void> {
+  await page.evaluate((to) => {
+    const dialogs = [
+      ...document.querySelectorAll('[role="dialog"], [aria-modal="true"]'),
+    ];
+    const dialog = dialogs.at(-1);
+    const body = [...(dialog?.querySelectorAll("*") ?? [])].find(
+      (c) =>
+        /(auto|scroll)/.test(getComputedStyle(c).overflowY) &&
+        c.scrollHeight > c.clientHeight &&
+        c.clientHeight > 100,
+    ) as HTMLElement | undefined;
+    body?.scrollTo({
+      top: to === "end" ? body.scrollHeight : 0,
+      behavior: "instant",
+    });
+  }, where);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve, 150)),
+        ),
+      ),
+  );
+}
+
+// "ok" when a Close button is fully on screen with nothing painted over it;
+// otherwise what is wrong with the last one looked at.
+function closeState(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const describe = (el: Element | null) => {
+      if (!el) return "nothing";
+      const label =
+        el.getAttribute("aria-label") ||
+        (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 30);
+      const cls = String((el as HTMLElement).className ?? "").slice(0, 50);
+      return `<${el.tagName.toLowerCase()}${label ? ` "${label}"` : ""}${cls ? ` class="${cls}"` : ""}>`;
+    };
+    const dialogs = [
+      ...document.querySelectorAll('[role="dialog"], [aria-modal="true"]'),
+    ];
+    const dialog = dialogs.at(-1);
+    if (!dialog) return "no dialog";
+    const width = document.documentElement.clientWidth;
+    const candidates = [...dialog.querySelectorAll("button, a")].filter(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 1 &&
+          r.height > 1 &&
+          getComputedStyle(el).visibility !== "hidden" &&
+          /^close\b/i.test(
+            (el.getAttribute("aria-label") || el.textContent || "").trim(),
+          )
+        );
+      },
+    );
+    if (candidates.length === 0) return "no Close button";
+    let why = "";
+    for (const el of candidates) {
+      const r = el.getBoundingClientRect();
+      const inside =
+        r.top >= 0 &&
+        r.left >= 0 &&
+        r.bottom <= window.innerHeight &&
+        r.right <= width + 1;
+      if (!inside) {
+        why = `${describe(el)} is off the screen (y ${Math.round(r.top)} to ${Math.round(r.bottom)})`;
+        continue;
+      }
+      const hit = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      if (hit && (el.contains(hit) || hit.contains(el))) return "ok";
+      why = `${describe(el)} is covered by ${describe(hit)}`;
+    }
+    return why;
+  });
+}
+
+test("390px wide at 200% text: no tool or tab scrolls sideways, and each has a Close within reach", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "html{font-size:200% !important}";
+      document.head.appendChild(style);
+    });
+  });
+  await bootForSweep(page);
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).fontSize,
+    ),
+  ).toBe("32px");
+
+  const measurements: Measurement[] = [];
+  const result = await sweep(page, async (p, screen) => {
+    if (screen === "Home") {
+      return p.evaluate(() => {
+        const root = document.documentElement;
+        const extra = root.scrollWidth - root.clientWidth;
+        return extra > 1 ? [`page scrolls sideways by ${extra}px`] : [];
+      });
+    }
+    const { measurement, problems } = await inspectScreen(p);
+    await scrollPane(p, "top");
+    measurement.closeAtTop = await closeState(p);
+    await scrollPane(p, "end");
+    measurement.closeAtEnd = await closeState(p);
+    await scrollPane(p, "top");
+    if (measurement.closeAtTop !== "ok")
+      problems.push(`at the top, ${measurement.closeAtTop}`);
+    if (measurement.closeAtEnd !== "ok")
+      problems.push(`at the end, ${measurement.closeAtEnd}`);
+    measurements.push({ screen, ...measurement });
+    return problems;
+  });
+
+  mkdirSync("test-results/sweeps", { recursive: true });
+  writeFileSync(
+    "test-results/sweeps/large-text-phone.json",
+    JSON.stringify({ measurements, findings: result.findings }, null, 2),
+  );
+  expect(measurements.length).toBeGreaterThan(48);
+  expect(describeFindings(result.findings)).toBe("");
+});
