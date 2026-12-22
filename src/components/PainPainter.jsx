@@ -21,6 +21,7 @@ import { savePainMap } from "../utils/veteranProfile";
 import ReportBugLink from "./ReportBugLink";
 import { logger } from "../utils/logger";
 import { highestLevel } from "../utils/ratingLevels";
+import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 
 // Diagnostic codes by body region
 const REGION_CODES = {
@@ -1765,6 +1766,7 @@ const PainPainterMapControls = ({
       className="flex bg-gray-800 rounded-lg p-1"
       role="tablist"
       aria-label="Body view selector"
+      onKeyDown={handleTablistKeyDown}
     >
       {Object.entries(STANDARD_VIEWS).map(([key, viewData]) => (
         <button

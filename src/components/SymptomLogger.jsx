@@ -13,6 +13,7 @@ import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { AIStatusBadge, AIModeSelector } from "./AIModeSelector";
 import VoiceInputButton from "./VoiceInput";
 import CrisisWatch from "./CrisisWatch";
+import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 import {
   getVeteranAIContext,
   saveAnalysisResults,
@@ -718,7 +719,12 @@ const TabNavigation = ({
   symptomType,
 }) => (
   <div className="px-6 pt-4 border-b dark:border-gray-700">
-    <nav className="flex gap-1">
+    <nav
+      role="tablist"
+      aria-label="Symptom logger sections"
+      onKeyDown={handleTablistKeyDown}
+      className="flex gap-1"
+    >
       {[
         { id: "log", label: "➕ Log Attack", icon: "📝" },
         {
@@ -731,6 +737,11 @@ const TabNavigation = ({
         <button
           type="button"
           key={tab.id}
+          role="tab"
+          id={`symptom-tab-${tab.id}`}
+          aria-selected={activeTab === tab.id}
+          aria-controls={`symptom-panel-${tab.id}`}
+          tabIndex={activeTab === tab.id ? 0 : -1}
           onClick={() => setActiveTab(tab.id)}
           className={`px-4 py-3 text-sm font-medium rounded-t-lg transition-colors ${
             activeTab === tab.id
@@ -2051,6 +2062,17 @@ function useSymptomLoggerState() {
   };
 }
 
+const SymptomLoggerTabPanel = ({ activeTab, children }) => (
+  <div
+    role="tabpanel"
+    id={`symptom-panel-${activeTab}`}
+    aria-labelledby={`symptom-tab-${activeTab}`}
+    className="p-6"
+  >
+    {children}
+  </div>
+);
+
 const SymptomLogger = ({ onClose, onReportBug }) => {
   const s = useSymptomLoggerState();
 
@@ -2090,7 +2112,7 @@ const SymptomLogger = ({ onClose, onReportBug }) => {
         />
 
         {/* Content */}
-        <div className="p-6">
+        <SymptomLoggerTabPanel activeTab={s.activeTab}>
           {s.activeTab === "log" && (
             <LogAttackTab
               newLog={s.newLog}
@@ -2129,7 +2151,7 @@ const SymptomLogger = ({ onClose, onReportBug }) => {
               handleExportPDF={s.handleExportPDF}
             />
           )}
-        </div>
+        </SymptomLoggerTabPanel>
       </div>
     </ResponsiveModal>
   );

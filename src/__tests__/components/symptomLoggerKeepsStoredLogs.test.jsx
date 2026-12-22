@@ -91,7 +91,7 @@ describe.each([
   it("shows the stored logs in the history tab", () => {
     localStorage.setItem(KEY, JSON.stringify(LOGS));
     open({ strict });
-    fireEvent.click(screen.getByRole("button", { name: /History \(\d+\)/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /History \(\d+\)/ }));
     expect(screen.getByText(/invented entry one/)).toBeTruthy();
     expect(screen.getByText(/invented entry two/)).toBeTruthy();
   });

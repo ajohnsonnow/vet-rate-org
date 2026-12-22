@@ -70,7 +70,7 @@ describe("Symptom Logger with non-entry items in the stored list", () => {
     localStorage.setItem(KEY, RAW);
     const setItem = vi.spyOn(localStorage, "setItem");
     open();
-    fireEvent.click(screen.getByRole("button", { name: /History \(2\)/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /History \(2\)/ }));
     expect(screen.getByText(/invented first/)).toBeTruthy();
     expect(screen.getByText(/invented second/)).toBeTruthy();
     expect(setItem).not.toHaveBeenCalled();
