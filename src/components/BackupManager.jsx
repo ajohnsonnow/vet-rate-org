@@ -320,7 +320,7 @@ async function handleDownloadDossier(setStatus) {
 function DossierExportSection({ setStatus }) {
   return (
     <div className="border-2 border-purple-300 dark:border-purple-700 rounded-lg p-6 bg-purple-50 dark:bg-purple-900/20">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
         <div>
           <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
             📋 Download Full Dossier (HTML)
@@ -330,7 +330,7 @@ function DossierExportSection({ setStatus }) {
             forever. The file stays on your device and is not encrypted.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => handlePreviewDossier(setStatus)}
             className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-3 rounded-lg font-semibold transition-colors"
@@ -409,7 +409,7 @@ function DbqCacheStatsRow({ dbqCacheStats }) {
 function DbqLibrarySection({ dbqCacheStats, onOpenDbqBrowser }) {
   return (
     <div className="border-2 border-indigo-300 dark:border-indigo-700 rounded-lg p-6 bg-indigo-50 dark:bg-indigo-900/20">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
         <div>
           <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
             📋 DBQ Library (Offline Forms)

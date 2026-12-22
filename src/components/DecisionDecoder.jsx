@@ -1767,9 +1767,9 @@ const ClaimPhaseExplainer = ({
     <button
       type="button"
       onClick={() => setShowPhaseExplainer(!showPhaseExplainer)}
-      className="w-full flex items-center justify-between"
+      className="w-full flex items-center justify-between gap-2 text-left"
     >
-      <h4 className="font-semibold text-teal-800 dark:text-teal-200 flex items-center gap-2">
+      <h4 className="min-w-0 font-semibold text-teal-800 dark:text-teal-200 flex flex-wrap items-center gap-2">
         <span>📊</span> Claim Status Phase Explainer{""}
         <span className="text-xs bg-teal-200 dark:bg-teal-800 text-teal-900 dark:text-teal-100 px-2 py-0.5 rounded-full">
           VA Reference Data

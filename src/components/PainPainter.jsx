@@ -1403,10 +1403,10 @@ const PainPainterHeader = ({ onClose, onReportBug }) => (
 // purely to keep its function body under the line-count limit. Same markup,
 // same behavior.
 const PainPainterTabNav = ({ activeTab, setActiveTab }) => (
-  <div className="flex bg-gray-800 rounded-lg p-1 mb-6">
+  <div className="flex flex-wrap bg-gray-800 rounded-lg p-1 mb-6">
     <button
       onClick={() => setActiveTab("map")}
-      className={`flex-1 px-4 py-2 rounded-md transition-colors flex items-center justify-center gap-2 ${
+      className={`flex-1 basis-40 px-4 py-2 rounded-md transition-colors flex items-center justify-center gap-2 ${
         activeTab === "map"
           ? "bg-pink-600 text-white"
           : "text-gray-400 hover:text-white"
@@ -1416,7 +1416,7 @@ const PainPainterTabNav = ({ activeTab, setActiveTab }) => (
     </button>
     <button
       onClick={() => setActiveTab("config")}
-      className={`flex-1 px-4 py-2 rounded-md transition-colors flex items-center justify-center gap-2 ${
+      className={`flex-1 basis-40 px-4 py-2 rounded-md transition-colors flex items-center justify-center gap-2 ${
         activeTab === "config"
           ? "bg-purple-600 text-white"
           : "text-gray-400 hover:text-white"
@@ -1960,7 +1960,7 @@ const PainPainterActionButtons = ({
   setShowSaveModal,
   handleExport,
 }) => (
-  <div className="mt-6 flex justify-center gap-4">
+  <div className="mt-6 flex flex-wrap justify-center gap-4">
     <button
       onClick={() => setShowSaveModal(true)}
       disabled={Object.keys(painPoints).length === 0}

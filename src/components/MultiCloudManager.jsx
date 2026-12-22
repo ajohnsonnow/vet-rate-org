@@ -798,7 +798,7 @@ const GoogleDriveProviderCard = ({
         : "border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-gray-600"
     }`}
   >
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-3">
         <input
           type="radio"
@@ -870,7 +870,7 @@ const DropboxProviderCard = ({
         : "border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-gray-600"
     }`}
   >
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-3">
         <input
           type="radio"
@@ -943,7 +943,7 @@ const OneDriveProviderCard = ({
         : "border-gray-200 bg-gray-50 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-gray-600"
     }`}
   >
-    <div className="flex items-center justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-center gap-3">
         <input
           type="radio"
