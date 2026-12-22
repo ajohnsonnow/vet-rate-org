@@ -528,6 +528,31 @@ describe("the body map's highest levels are read from the data", () => {
     expect(suggested.filter((c) => !BY_CODE.has(c))).toEqual([]);
   });
 
+  it("each body-map entry is named for what its code is", () => {
+    const entries = [
+      ...source.matchAll(/code: "(\d{4})",\s*name: "([^"]+)"/g),
+    ].map(([, code, name]) => ({ code, name }));
+    expect(entries.length).toBeGreaterThan(40);
+    const strangers = entries
+      // 8510 is the upper radicular group, which is how the schedule rates
+      // radiculopathy of the neck nerves.
+      .filter(({ name, code }) => !shareAWord(name, BY_CODE.get(code)))
+      .filter(
+        ({ name, code }) => `${name} ${code}` !== "Cervical Radiculopathy 8510",
+      )
+      .map(
+        ({ name, code }) =>
+          `${name}: ${code} ${BY_CODE.get(code).conditionName}`,
+      );
+    expect(strangers).toEqual([]);
+  });
+
+  it("GERD is the reflux code and the hiatal hernia has its own entry", () => {
+    expect(source).toMatch(/code: "7206",\s*name: "GERD"/);
+    expect(source).toMatch(/code: "7346",\s*name: "Hiatal Hernia"/);
+    expect(source).not.toMatch(/GERD\/Hiatal/);
+  });
+
   it.each([
     ["5297", undefined, 50],
     ["7346", undefined, 80],
