@@ -258,7 +258,7 @@ async function format(file, source) {
   return prettier.format(source, { ...options, filepath: file });
 }
 
-async function main() {
+export async function generateSources() {
   const pay = buildPayTables(JSON.parse(readFileSync(PAY_FIXTURE, "utf8")));
   const payCode = `export const VA_PAY_RATES_HISTORICAL = ${JSON.stringify(pay)};`;
   const paySource = replaceBlock(
@@ -266,7 +266,6 @@ async function main() {
     "VA pay tables",
     payCode,
   );
-  writeFileSync(PAY_FILE, await format(PAY_FILE, paySource));
 
   const smcFixture = JSON.parse(readFileSync(SMC_FIXTURE, "utf8"));
   const smc = buildSmcTable(smcFixture);
@@ -284,13 +283,20 @@ async function main() {
     "VA SMC table",
     smcCode,
   );
-  writeFileSync(SMC_FILE, await format(SMC_FILE, smcSource));
-  process.stdout.write(
-    `[generate-va-rates] wrote ${path.relative(ROOT, PAY_FILE)}\n`,
-  );
-  process.stdout.write(
-    `[generate-va-rates] wrote ${path.relative(ROOT, SMC_FILE)}\n`,
-  );
+  return {
+    [PAY_FILE]: await format(PAY_FILE, paySource),
+    [SMC_FILE]: await format(SMC_FILE, smcSource),
+  };
+}
+
+async function main() {
+  const sources = await generateSources();
+  for (const [file, source] of Object.entries(sources)) {
+    writeFileSync(file, source);
+    process.stdout.write(
+      `[generate-va-rates] wrote ${path.relative(ROOT, file)}\n`,
+    );
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

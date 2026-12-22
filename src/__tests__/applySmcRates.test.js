@@ -1,62 +1,34 @@
 import { describe, it, expect } from "vitest";
-import {
-  appYearFor,
-  crossValidate,
-} from "../../scripts/legal-ingestion/apply-smc-rates.mjs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
-describe("appYearFor", () => {
-  it("maps a December effective date to the following app rate year", () => {
-    expect(appYearFor("12/01/2025")).toBe(2026);
-    expect(appYearFor("12/1/2019")).toBe(2020);
-  });
+const ROOT = process.cwd();
+const SCRIPT = path.join(ROOT, "scripts/legal-ingestion/apply-smc-rates.mjs");
+const SMC_FILE = path.join(ROOT, "src/data/vaSmcRatesHistorical.js");
 
-  it("maps a non-December effective date to its own year", () => {
-    expect(appYearFor("06/15/2024")).toBe(2024);
-  });
-
-  it("returns null for an unparseable date", () => {
-    expect(appYearFor("not a date")).toBeNull();
-    expect(appYearFor(null)).toBeNull();
-  });
-});
-
-describe("crossValidate", () => {
-  const existingYearData = {
-    solo: { 30: 552.47, 100: 3938.58 },
-    spouse: { 30: 65.0, 100: 219.59 },
-    childUnder18: { 30: 32.0 },
-    childSchool: { 30: 105.0 },
-    parentOne: { 30: 52.0 },
-    parentTwo: { 30: 104.0 },
-  };
-
-  const cleanParsed = {
-    veteran: { 30: 552.47, 100: 3938.58 },
-    spouse: { 30: 617.47, 100: 4158.17 },
-    childUnder18: { 30: 32.0 },
-    childSchool: { 30: 105.0 },
-    parentOne: { 30: 604.47 },
-    parentTwo: { 30: 656.47 },
-  };
-
-  it("returns no mismatches when parsed deltas exactly match existing data", () => {
-    expect(crossValidate(cleanParsed, existingYearData)).toEqual([]);
-  });
-
-  it("flags a real discrepancy instead of silently accepting it", () => {
-    const drifted = {
-      ...cleanParsed,
-      spouse: { ...cleanParsed.spouse, 30: 618.47 }, // off by $1
-    };
-    const mismatches = crossValidate(drifted, existingYearData);
-    expect(mismatches.some((m) => m.startsWith("spouse[30]"))).toBe(true);
-  });
-
-  it("does not flag the trivial 0%-disability row (not published in the source table)", () => {
-    const mismatches = crossValidate(cleanParsed, {
-      ...existingYearData,
-      solo: { ...existingYearData.solo, 0: 0 },
+function runScript() {
+  try {
+    const stdout = execFileSync(process.execPath, [SCRIPT], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
     });
-    expect(mismatches).toEqual([]);
+    return { status: 0, output: stdout };
+  } catch (error) {
+    return {
+      status: error.status,
+      output: `${error.stderr ?? ""}${error.stdout ?? ""}`,
+    };
+  }
+}
+
+describe("apply-smc-rates.mjs is retired", () => {
+  it("exits non-zero, points to the generator and leaves the SMC table untouched", () => {
+    const before = readFileSync(SMC_FILE);
+    const run = runScript();
+    expect(run.status).not.toBe(0);
+    expect(run.output).toContain("node scripts/generate-va-rates.mjs");
+    expect(readFileSync(SMC_FILE).equals(before)).toBe(true);
   });
 });

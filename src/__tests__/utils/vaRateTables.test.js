@@ -17,6 +17,7 @@ import {
 import {
   buildPayTables,
   buildSmcTable,
+  generateSources,
   PAY_ADDED_KEYS,
 } from "../../../scripts/generate-va-rates.mjs";
 
@@ -279,5 +280,21 @@ describe("SMC tables", () => {
     expect(getCurrentSmcYear(new Date(2026, 10, 30))).toBe(2026);
     expect(getCurrentSmcYear(new Date(2026, 11, 1))).toBe(2027);
     expect(getCurrentSmcYear(new Date(2031, 5, 1))).toBe(2027);
+  });
+});
+
+describe("running the generator leaves the committed tables unchanged", () => {
+  it("its output equals both data files byte for byte", async () => {
+    const sources = await generateSources();
+    const files = Object.keys(sources);
+    expect(files.map((f) => path.basename(f)).sort()).toEqual([
+      "vaPayRatesHistorical.js",
+      "vaSmcRatesHistorical.js",
+    ]);
+    for (const [file, source] of Object.entries(sources)) {
+      expect(readFileSync(file, "utf8") === source, path.basename(file)).toBe(
+        true,
+      );
+    }
   });
 });
