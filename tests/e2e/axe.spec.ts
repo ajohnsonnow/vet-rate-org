@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { test, expect, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { dismissDisclaimer } from "./helpers";
+import { bootForSweep } from "./sweep";
 
 // Current release, read from package.json (Playwright's cwd is the repo root).
 // Used by the returning-user fixture to suppress the What's New modal.
@@ -72,6 +73,48 @@ const MODAL_SURFACES: { label: string; event: string; ready?: string }[] = [
   { label: "The Tribunal", event: "openTheTribunal" },
   { label: "Body Map Selector", event: "openBodyMapSelector" },
 ];
+
+/**
+ * Screens whose controls once shipped without a name, a label or enough
+ * contrast (audit A11Y-07, A11Y-08). They open with saved claims and ratings in
+ * place, in both themes and at desktop and phone widths, because several
+ * findings only appear with data on screen (the per-claim status selects in My
+ * Packet) or at one width (the Field Manual icon button on a phone).
+ */
+const NAMED_CONTROL_SURFACES: {
+  label: string;
+  event: string;
+  ready?: string;
+}[] = [
+  { label: "Publications Library", event: "openPublicationsLibrary" },
+  { label: "Field Manual", event: "openUserManual" },
+  { label: "Evidence Gap Finder", event: "openEvidenceGapVisualizer" },
+  { label: "Risk Assessment", event: "openRiskAssessment" },
+  { label: "My Packet", event: "openMyPacket" },
+  { label: "Feature Request", event: "openFeatureRequest" },
+  { label: "Bug Squasher", event: "openBugSquasher" },
+  { label: "Remand Risk Checker", event: "openRemandRiskChecker" },
+  { label: "Knowledge Base", event: "openVKBViewer" },
+  { label: "Cloud Sync", event: "openCloudSyncManager" },
+  { label: "Claim Navigator", event: "openClaimNavigator" },
+  { label: "Million Dollar Dashboard", event: "openMillionDollarDashboard" },
+  { label: "Pain Painter", event: "openPainPainter" },
+  { label: "Ask the Regs", event: "openAskTheRegs" },
+  {
+    label: "Community Roadmap",
+    event: "openCommunityRoadmap",
+    ready: "span.font-mono",
+  },
+  { label: "AI Settings", event: "openAISettings" },
+  { label: "Global Command Search", event: "openGlobalCommandSearch" },
+  { label: "Tactical Calculator", event: "openTacticalCalculator" },
+  { label: "Symptom Logger", event: "openSymptomLogger" },
+];
+
+const SCREEN_SIZES = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "phone", width: 390, height: 844 },
+] as const;
 
 /**
  * Set the returning-user fixture so the only dialog on screen is the one under
@@ -147,7 +190,9 @@ async function openModalByEvent(
   const dialog = dialogs.first();
   await dialog.waitFor({ state: "visible" });
   await dialog
-    .locator("button, a, h1, h2, h3, input, [role='button']")
+    .locator(
+      "button:visible, a:visible, h1:visible, h2:visible, h3:visible, input:visible, [role='button']:visible",
+    )
     .first()
     .waitFor({ state: "visible" });
   if (ready) await dialog.locator(ready).first().waitFor({ state: "visible" });
@@ -414,3 +459,26 @@ test.describe("axe: WCAG 2.2 AA — serious/critical", () => {
     });
   }
 });
+
+for (const theme of ["light", "dark"] as const) {
+  for (const size of SCREEN_SIZES) {
+    test.describe(`axe: names, labels and contrast (${theme}, ${size.name})`, () => {
+      test.use({ viewport: { width: size.width, height: size.height } });
+
+      test.beforeEach(async ({ page }) => {
+        await bootForSweep(page, theme);
+      });
+
+      for (const surface of NAMED_CONTROL_SURFACES) {
+        test(`${surface.label} dialog`, async ({ page }) => {
+          const blocking = await scanDialogViolations(
+            page,
+            surface.event,
+            surface.ready,
+          );
+          expect(blocking, summarize(blocking)).toEqual([]);
+        });
+      }
+    });
+  }
+}
