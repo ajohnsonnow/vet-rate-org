@@ -9,7 +9,7 @@
  * - BugReports: Main table for sanitized error logs
  * - AuditLog: Tracks who accessed what and when
  *
- * HIPAA/GDPR compliant: Only stores sanitized data.
+ * Only stores data that bugSanitizer.js has already redacted.
  * Built by a fellow veteran. "No bug report left behind."
  */
 

@@ -42,8 +42,7 @@ const PROVIDERS = {
       encryptionInTransit: true,
       encryptionAtRest: true,
       twoFactorAvailable: true,
-      hipaaCompliant: false, // Not BAA by default
-      certifications: ["SOC 2", "ISO 27001"],
+      hipaaCompliant: false, // BAA only on Google Workspace
     },
   },
   DROPBOX: {
@@ -57,8 +56,7 @@ const PROVIDERS = {
       encryptionInTransit: true,
       encryptionAtRest: true,
       twoFactorAvailable: true,
-      hipaaCompliant: true, // Dropbox Business has BAA
-      certifications: ["SOC 2", "SOC 3", "ISO 27001", "HIPAA"],
+      hipaaCompliant: false, // BAA only on business plans
     },
   },
   ONEDRIVE: {
@@ -72,8 +70,7 @@ const PROVIDERS = {
       encryptionInTransit: true,
       encryptionAtRest: true,
       twoFactorAvailable: true,
-      hipaaCompliant: true, // Microsoft 365 has BAA
-      certifications: ["SOC 1", "SOC 2", "ISO 27001", "HIPAA", "FedRAMP"],
+      hipaaCompliant: false, // BAA only on OneDrive for Business
     },
   },
 };
