@@ -126,6 +126,6 @@ ignore:
         reason: >-
           No fixed protobufjs version exists. It comes in through onnxruntime-web.
           The flaw needs a crafted JSON descriptor passed to Root.fromJSON and only
-          makes encode/decode throw a SyntaxError. Nothing in src calls fromJSON,
-          and the worst case is a failed model load, not code execution.
+          makes encode/decode throw a SyntaxError, which is the impact the advisory
+          states. Nothing in src calls fromJSON.
         expires: 2027-03-22T00:00:00.000Z
