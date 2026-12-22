@@ -155,91 +155,127 @@ const DEFAULT_LANE_STYLE = {
   icon: "📋",
 };
 
+const ONE_YEAR_LIMIT =
+  "A Higher-Level Review and a Board appeal are only available within 1 year of the decision notice.";
+
+const LATE_EFFECTIVE_DATE =
+  "⚠️ Over 1 year since the decision - the effective date will usually be no earlier than the date VA receives your Supplemental Claim, so you will usually lose back pay for the gap";
+
+// The recommendation waits for every question on the veteran's path,
+// including how long ago the decision was, because the lanes open to them
+// depend on it: a Higher-Level Review and a Board appeal must be requested
+// within 1 year of the decision notice (38 CFR 3.2500(a)).
+function pathIsAnswered(answers) {
+  const { hasNewEvidence, evidenceType, raterMadeError, timeSinceDenial } =
+    answers;
+  if (hasNewEvidence === null || timeSinceDenial === null) return false;
+  if (hasNewEvidence === "yes") return evidenceType !== null;
+  return raterMadeError !== null;
+}
+
+function supplementalWithNewEvidence({ timeSinceDenial, evidenceType }) {
+  return {
+    lane: "supplementalClaim",
+    confidence: "HIGH",
+    reasoning: [
+      "You have NEW evidence - a Supplemental Claim is the lane built for it",
+      "The evidence must be new (not already in the record VA considered) and it has to tend to prove or disprove something at issue in your claim (including a new theory for why you qualify)",
+      timeSinceDenial === "under1year"
+        ? "✓ Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date"
+        : LATE_EFFECTIVE_DATE,
+    ],
+    action: "File Supplemental Claim with your new evidence ASAP",
+    warning:
+      evidenceType === "noNexus"
+        ? "Consider getting a nexus letter - new records alone show current status but don't prove service connection"
+        : null,
+  };
+}
+
+function supplementalAfterOneYear() {
+  return {
+    lane: "supplementalClaim",
+    confidence: "MODERATE",
+    reasoning: [
+      ONE_YEAR_LIMIT,
+      "It has been over 1 year, so a Higher-Level Review and a Board appeal are no longer open to you for this decision",
+      "A Supplemental Claim with new and relevant evidence is the option that remains, and you can file one at any time",
+      LATE_EFFECTIVE_DATE,
+    ],
+    action:
+      "Gather new and relevant evidence (a private nexus letter, buddy statements, new medical records), then file a Supplemental Claim",
+    warning:
+      "After a decision, an Intent to File won't hold your date, and the date is already late. Gather the evidence promptly.",
+  };
+}
+
+function higherLevelReviewRecommendation({ raterMadeError }) {
+  return {
+    lane: "higherLevelReview",
+    confidence: "MODERATE",
+    reasoning: [
+      "You must ask for a Higher-Level Review within 1 year of the decision notice.",
+      "A Higher-Level Review is a fresh (de novo) look at your claim by an experienced reviewer who didn't take part in the earlier decision",
+      "It can change the decision for a mistake or for a difference of opinion about what the evidence in your file shows",
+      "The reviewer won't consider new evidence - to have new evidence considered, file a Supplemental Claim instead",
+      "If the reviewer finds VA missed a duty-to-assist step before the decision and can't grant the full benefit, the claim goes back to fix it and gets a new decision",
+    ],
+    action:
+      raterMadeError === "yes"
+        ? "File a Higher-Level Review pointing out the specific error"
+        : "File a Higher-Level Review explaining why you think the decision was wrong",
+    warning:
+      "If you have new evidence, file a Supplemental Claim instead: a Higher-Level Review won't consider it.",
+  };
+}
+
+function gatherEvidenceRecommendation() {
+  return {
+    lane: "gatherEvidence",
+    confidence: "HIGH",
+    reasoning: [
+      "Without new evidence, a Supplemental Claim has nothing new to review",
+      "Evidence already in the record VA considered isn't \"new\", so resubmitting it doesn't meet the Supplemental Claim requirement",
+      "Focus on getting: private nexus letter, buddy statements, new medical records",
+      "If you decide the decision was wrong, you can ask for a Higher-Level Review, but only within 1 year of the decision notice",
+    ],
+    action:
+      "Gather new evidence first, then file a Supplemental Claim, or ask for a Higher-Level Review within 1 year of the decision notice if you decide the decision was wrong",
+    warning:
+      "After a decision, an Intent to File won't hold your date; filing a review within 1 year does. Gather evidence first, but don't let that year run out.",
+  };
+}
+
+function boardAppealRecommendation() {
+  return {
+    lane: "boardAppeal",
+    confidence: "MODERATE",
+    reasoning: [
+      "You must file a Board appeal within 1 year of the decision notice.",
+      "Complex cases or multiple prior denials may benefit from BVA review",
+      "A Veterans Law Judge decides the appeal instead of a regional office rater",
+      "The Board can send a case back (a remand), which adds more steps",
+    ],
+    action:
+      "Consider a Board Appeal after checking the Board's current wait times for each docket",
+    warning:
+      "Wait times change, so check the current figures before you choose. Use this lane when other options are used up or when you have legal issues that need a judge.",
+  };
+}
+
 function computeRecommendation(answers) {
-  const {
-    hasNewEvidence,
-    raterMadeError,
-    timeSinceDenial,
-    complexity,
-    priorAppeals,
-  } = answers;
+  if (!pathIsAnswered(answers)) return null;
 
-  // Not enough answers yet
-  if (hasNewEvidence === null) return null;
+  const { hasNewEvidence, raterMadeError, timeSinceDenial } = answers;
+  const withinYear = timeSinceDenial === "under1year";
 
-  // Decision tree
-  if (hasNewEvidence === "yes") {
-    return {
-      lane: "supplementalClaim",
-      confidence: "HIGH",
-      reasoning: [
-        "You have NEW evidence - a Supplemental Claim is the lane built for it",
-        "The evidence must be new (VA doesn't already have it) and relevant to a point the decision turned on",
-        timeSinceDenial === "under1year"
-          ? "✓ Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date"
-          : "⚠️ Over 1 year since the decision - the effective date will usually be no earlier than the date VA receives your Supplemental Claim, so you will usually lose back pay for the gap",
-      ],
-      action: "File Supplemental Claim with your new evidence ASAP",
-      warning:
-        hasNewEvidence === "yes" && answers.evidenceType === "noNexus"
-          ? "Consider getting a nexus letter - new records alone show current status but don't prove service connection"
-          : null,
-    };
+  if (hasNewEvidence === "yes") return supplementalWithNewEvidence(answers);
+  if (!withinYear) return supplementalAfterOneYear();
+  if (raterMadeError === "unsure") return gatherEvidenceRecommendation();
+  if (answers.complexity === "high" || answers.priorAppeals >= 2) {
+    return boardAppealRecommendation();
   }
-
-  if (raterMadeError === "yes" || raterMadeError === "no") {
-    return {
-      lane: "higherLevelReview",
-      confidence: "MODERATE",
-      reasoning: [
-        "A Higher-Level Review is a fresh (de novo) look at your claim by an experienced reviewer who didn't take part in the earlier decision",
-        "It can change the decision for a mistake or for a difference of opinion about what the evidence in your file shows",
-        "The reviewer won't consider new evidence - to have new evidence considered, file a Supplemental Claim instead",
-        "If the reviewer finds VA missed a duty-to-assist step before the decision and can't grant the full benefit, the claim goes back to fix it and gets a new decision",
-      ],
-      action:
-        raterMadeError === "yes"
-          ? "File a Higher-Level Review pointing out the specific error"
-          : "File a Higher-Level Review explaining why you think the decision was wrong",
-      warning:
-        "If you have new evidence, file a Supplemental Claim instead: a Higher-Level Review won't consider it.",
-    };
-  }
-
-  if (raterMadeError === "unsure") {
-    return {
-      lane: "gatherEvidence",
-      confidence: "HIGH",
-      reasoning: [
-        "Without new evidence, a Supplemental Claim has nothing new to review",
-        "Evidence VA already has isn't \"new\", so resubmitting it doesn't meet the Supplemental Claim requirement",
-        "Focus on getting: private nexus letter, buddy statements, new medical records",
-        "If you decide the decision was wrong, a Higher-Level Review is also open to you",
-      ],
-      action:
-        "Gather new evidence first, then file a Supplemental Claim, or request a Higher-Level Review if you decide the decision was wrong",
-      warning:
-        "After a decision, an Intent to File won't hold your date; filing a review within 1 year does. Gather evidence first, but don't let that year run out.",
-    };
-  }
-
-  if (complexity === "high" || priorAppeals >= 2) {
-    return {
-      lane: "boardAppeal",
-      confidence: "MODERATE",
-      reasoning: [
-        "Complex cases or multiple prior denials may benefit from BVA review",
-        "A Veterans Law Judge decides the appeal instead of a regional office rater",
-        "The Board can send a case back (a remand), which adds more steps",
-      ],
-      action:
-        "Consider a Board Appeal after checking the Board's current wait times for each docket",
-      warning:
-        "Wait times change, so check the current figures before you choose. Use this lane when other options are used up or when you have legal issues that need a judge.",
-    };
-  }
-
-  return null;
+  return higherLevelReviewRecommendation(answers);
 }
 
 function AppealsLaneHeader({ onClose }) {
@@ -289,10 +325,11 @@ function NewEvidenceQuestion({ value, onAnswer }) {
         1. Do you have NEW evidence that wasn&apos;t in your original claim?
       </h3>
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        NEW means VA does not already have it in your claim file, such as a
+        NEW means it was not already in the record VA considered, such as a
         nexus letter, medical records, or a buddy statement you have not
-        submitted before. It also has to be relevant to a point the decision
-        turned on.
+        submitted before. It also has to be relevant: it tends to prove or
+        disprove something at issue in your claim (including a new theory for
+        why you qualify).
       </p>
       <div className="flex gap-3" role="group" aria-label="New evidence">
         <button
@@ -398,8 +435,8 @@ function RaterErrorQuestion({ value, onAnswer }) {
           aria-pressed={value === "no"}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             value === "no"
-              ? "bg-red-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-red-100"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100"
           }`}
         >
           Yes, I just disagree
@@ -541,6 +578,11 @@ function LaneComparisonRow({ laneKey, lane }) {
         <span className="text-gray-500">Best for: </span>
         {lane.bestFor}
       </div>
+      {lane.effectiveDateRule && (
+        <div className="text-xs text-gray-600 dark:text-gray-400 mt-2">
+          ⏱ {lane.effectiveDateRule}
+        </div>
+      )}
       <div className="text-xs text-blue-600 dark:text-blue-400 mt-2">
         💡 {lane.tip}
       </div>
@@ -663,7 +705,7 @@ function QuestionFlow({ answers, setAnswers }) {
         />
       )}
 
-      {answers.hasNewEvidence === "yes" && (
+      {answers.hasNewEvidence !== null && (
         <TimeSinceDenialQuestion
           value={answers.timeSinceDenial}
           onAnswer={(v) =>

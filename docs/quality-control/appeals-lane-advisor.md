@@ -10,11 +10,11 @@ Appeals Lane Advisor helps you choose between the three AMA (Appeals Modernizati
 
 ## The Three Appeal Lanes
 
-| Lane                             | Best When                                                                                                                                                                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🚀 **Supplemental Claim**        | You have **new and relevant** evidence VA does not already have (a nexus letter, new medical records, buddy statements you have not submitted before)                                                                                      |
-| ⚖️ **Higher-Level Review (HLR)** | You have no new evidence and think the decision was wrong: either VA made a mistake (ignored evidence, misread evidence, a math error, a missed duty-to-assist step) or you disagree with how it weighed the evidence already in your file |
-| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                                                                  |
+| Lane                             | Best When                                                                                                                                                                                                                                                                          |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🚀 **Supplemental Claim**        | You have **new and relevant** evidence not already in the record VA considered, that tends to prove or disprove something at issue in your claim, including a new theory for why you qualify (a nexus letter, new medical records, buddy statements you have not submitted before) |
+| ⚖️ **Higher-Level Review (HLR)** | You have no new evidence and think the decision was wrong: either VA made a mistake (ignored evidence, misread evidence, a math error, a missed duty-to-assist step) or you disagree with how it weighed the evidence already in your file                                         |
+| 🏛️ **Board Appeal**              | Complex cases, or multiple prior denials, that need a full review by a Veterans Law Judge                                                                                                                                                                                          |
 
 The tool does not quote processing times, success rates or backlog counts: they change month to month, and none is held with an official source and an as-of date. Ask VA, the Board, or your accredited representative for the current figures.
 
@@ -33,7 +33,7 @@ Appeals Lane Advisor doesn't have a home page card or command-palette entry — 
 ## What You'll See
 
 ![Appeals Lane Advisor with a Supplemental Claim recommendation](../assets/images/screenshots/appeals-lane-advisor/recommendation.png)
-_After answering the three questions — new evidence, evidence type, and time since denial — the tool shows a confidence-rated recommendation with its reasoning._
+_The tool shows no recommendation until every question on your path is answered — new evidence, then evidence type (or whether the decision was wrong), and always how long ago the decision was. A Higher-Level Review and a Board appeal must be requested within 1 year of the decision notice (38 CFR 3.2500(a)), so over 1 year the tool recommends a Supplemental Claim with new and relevant evidence and warns that the effective date will usually be no earlier than the date VA receives it._
 
 ---
 

@@ -39,8 +39,14 @@ function advisorTextAfter(...clicks) {
 
 describe("Appeals Lane Advisor legal wording", () => {
   it.each([
-    ["clear error", ["✗ No new evidence yet", "Yes, clear error"]],
-    ["just disagree", ["✗ No new evidence yet", "Yes, I just disagree"]],
+    [
+      "clear error",
+      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year ✓"],
+    ],
+    [
+      "just disagree",
+      ["✗ No new evidence yet", "Yes, I just disagree", "Under 1 year ✓"],
+    ],
   ])(
     "recommends a Higher-Level Review on the no-new-evidence path: %s",
     (_label, clicks) => {
@@ -66,6 +72,7 @@ describe("Appeals Lane Advisor legal wording", () => {
     const text = advisorTextAfter(
       "✗ No new evidence yet",
       "Not sure it was wrong",
+      "Under 1 year ✓",
     );
     expect(screen.getByText(/Gather Evidence First/)).toBeInTheDocument();
     expect(text).toMatch(
@@ -95,12 +102,19 @@ describe("Appeals Lane Advisor legal wording", () => {
         expect(text).not.toMatch(wrong);
     },
   );
+});
 
+describe("Appeals Lane Advisor Intent to File wording", () => {
   it("never says an Intent to File protects a denied claim or a Supplemental Claim", () => {
     const paths = [
-      ["✓ Yes, I have new evidence", /Records but no nexus letter/],
-      ["✗ No new evidence yet", "Yes, clear error"],
-      ["✗ No new evidence yet", "Not sure it was wrong"],
+      [
+        "✓ Yes, I have new evidence",
+        /Records but no nexus letter/,
+        "Under 1 year ✓",
+      ],
+      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year ✓"],
+      ["✗ No new evidence yet", "Not sure it was wrong", "Under 1 year ✓"],
+      ["✗ No new evidence yet", "Yes, clear error", "Over 1 year ⚠️"],
     ];
     for (const path of paths) {
       const text = advisorTextAfter(...path);

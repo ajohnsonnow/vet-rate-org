@@ -25,7 +25,7 @@ export const APPEALS_LANE_DATA = {
     tip: "Use it when you have evidence VA has not seen that bears on the decision",
     warning: "The evidence must be new and relevant",
     effectiveDateRule:
-      "File within 1 year of the decision to keep your original claim date as the starting point for your effective date",
+      "You can file a Supplemental Claim at any time. Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date.",
   },
   higherLevelReview: {
     label: "Higher Level Review (HLR)",
@@ -36,7 +36,7 @@ export const APPEALS_LANE_DATA = {
     tip: "An experienced reviewer who didn't take part in the earlier decision looks at it fresh",
     warning: "The reviewer will not consider new evidence",
     effectiveDateRule:
-      "Filing within 1 year of the decision keeps your original claim date as the starting point for your effective date",
+      "You must ask for a Higher-Level Review within 1 year of the decision notice. Filing within that year keeps your original claim date as the starting point for your effective date.",
   },
   boardAppeal: {
     label: "Board of Veterans Appeals",
@@ -44,6 +44,8 @@ export const APPEALS_LANE_DATA = {
     bestFor: "Complex cases, a hearing, or multiple prior denials",
     tip: "A Veterans Law Judge decides the appeal; you choose one of three dockets",
     warning: "Check the Board's current wait times before you choose a docket",
+    effectiveDateRule:
+      "You must file a Board appeal within 1 year of the decision notice.",
   },
 };
 
