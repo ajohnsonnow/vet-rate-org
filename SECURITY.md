@@ -1,20 +1,12 @@
 # Security Policy
 
-## 🛡️ Our Philosophy: "Trust No One (Not Even Us)"
+This file describes how to report a security problem in vet-rate.org and what the code does with your data. The code is open source under the GNU AGPL v3 or later, so anyone can check these statements against it.
 
-Vet-Rate.org is built on a **Zero-Trust, Client-Side Architecture**. We believe that the safest place for veteran data is on the veteran's own device, never on our servers.
+## Reporting a Vulnerability
 
-Our security model relies on three pillars:
+If you find a vulnerability, please report it privately so it can be fixed before it is public.
 
-1. **Client-Side Execution**: Code runs in the browser. We have no backend database to hack.
-2. **Transparency**: Our code is open source (AGPLv3) so it can be audited by anyone.
-3. **Data Isolation**: User data never leaves the current session unless explicitly exported by the user.
-
-## 🐛 Reporting a Vulnerability
-
-We take security issues seriously. If you discover a vulnerability, please report it responsibly so we can fix it before bad actors exploit it.
-
-**DO NOT file a public issue on GitHub.**
+**Do not file a public issue on GitHub.**
 
 ### How to Report
 
@@ -26,265 +18,55 @@ Report it by email to **<Anth@StructuredForGrowth.com>**, the contact listed in 
 
 The **Contact Us** form in the application prepares an email to the same address. It opens in your own email app, and nothing is sent until you press Send there.
 
-We aim to acknowledge reports within **48 hours** and will provide a timeline for the fix.
+### Disclosure
 
-## 🔒 Security Architecture
+This is a small project. Please give us reasonable time to fix a problem before you make it public.
 
-### 1. Data Residency
+## Where Your Data Goes
 
-- **Storage**: All user inputs (ratings, medical history, logs) are stored in the browser's `localStorage` or `sessionStorage`.
-- **Encryption**: Sensitive data exported to "The Bunker" (backup files) is AES-encrypted before being generated.
-- **Transmission**: We do not transmit user data to any first-party server.
+- **Stored in your browser.** The app runs in your browser. It keeps your entries in browser storage (`localStorage` and IndexedDB) on your device. vet-rate.org is a static site: the app has no server of ours that receives your claim data.
+- **Downloaded files are not encrypted.** A backup or dossier you download is a plain file. Anyone who has the file can read it.
+- **Cloud backups are encrypted first.** If you back up to your own Google Drive, Dropbox or OneDrive, the backup is encrypted in your browser with AES-256-GCM before it is uploaded. New Google Drive backups are locked with a passphrase you choose; nothing is uploaded without one. Dropbox and OneDrive backups use a passphrase if you give one, and otherwise a random key that is kept on your device.
 
-### 2. AI Safety (Google Gemini & Local LLMs)
+### AI features
 
-- **Consent**: Users must explicitly enable AI features.
-- **Anonymization**: The application logic strips PII (names, SSNs, addresses) before sending prompts to the Google Gemini API.
-- **Local Option**: Users are encouraged to use the "Local AI" (WebLLM) features, which run entirely on-device with zero network requests after model download.
+- **Local AI** runs in your browser or on a model server on your own computer (`localhost`). The models are downloaded when you turn them on.
+- **Cloud AI** uses Google Gemini, and only if you save your own Gemini API key in the app. The key is kept in your browser's `localStorage`. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready.
+- **Documents stay on your device.** Text from documents you upload or paste (scans, C-File pages, DD-214, VA letters) is only sent to an AI that runs on your device. The app refuses to send it to Gemini. Any AI call that is not marked as plain context is treated as a document.
+- **What is sent to Gemini.** The context the tool builds and the text you type into AI tools (questions, statements, notes) go to Google. Before sending, the app removes:
+  - the values saved in your profile: your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address;
+  - anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number.
+- **What is not removed.** A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. The AI Assistant shows a notice near its input when the app has no name saved. Pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.
 
-### 3. Third-Party Services
+## Outside Connections
 
-We minimize external dependencies. Our only external connections are:
+These are the outside hosts the app's code contacts. The libraries it uses for local AI may also fetch files from the other hosts that the Content Security Policy below allows.
 
-- **Google Gemini API** (Optional, for Cloud AI features)
-- **Google Drive API** (Optional, for user-managed Cloud Sync)
-- **eCFR.gov** (For fetching updated regulations)
+- **Google Gemini API** (`generativelanguage.googleapis.com`): Cloud AI, only with your own key, as described above.
+- **Google sign-in and Google Drive** (`accounts.google.com`, `apis.google.com`, `www.googleapis.com`): only if you connect Google Drive for backups.
+- **Dropbox** (`www.dropbox.com` for sign-in, `api.dropboxapi.com`, `content.dropboxapi.com`) and **Microsoft OneDrive** (`login.microsoftonline.com`, `graph.microsoft.com`): only if you connect them for backups.
+- **Hugging Face** (`huggingface.co` and its `hf.co` download hosts): downloads of local AI model files and the on-device search model.
+- **jsDelivr** (`cdn.jsdelivr.net`): a public CDN. Every page load fetches the flag-icons stylesheet from it. It also serves runtime files for document reading (OCR and PDF) and for on-device search.
+- **Federal Register API** (`www.federalregister.gov`): the Legislative Watchdog tool looks up public notices.
+- **VA API status page** (`valighthouse.statuspage.io`): status of VA's public APIs in their sandbox and production environments.
+- **VA's API hosts** (`sandbox-api.va.gov`, `api.va.gov`): every VA API feature, including sign-in with VA.gov, is off unless the build sets `VITE_VA_API_ENABLED=true`. The default is off.
+- **flagcdn.com**: country flag images.
+- **GoatCounter** (`gc.zgo.at`, `vet-rate-org.goatcounter.com`): web analytics. The script is not loaded when your browser sends Global Privacy Control or the older Do Not Track setting.
 
-### 4. Content Security Policy (CSP)
+Links to sites such as ecfr.gov and va.gov are ordinary links; the app does not fetch from them when you are not following one.
 
-We enforce a strict CSP to prevent Cross-Site Scripting (XSS).
+## Content Security Policy
 
-- `script-src`: 'self' (and necessary analytics if applicable, otherwise strict)
-- `connect-src`: 'self', `generativelanguage.googleapis.com` (Gemini), `www.googleapis.com` (Drive)
+[`index.html`](index.html) carries a Content-Security-Policy `<meta>` tag. It limits where the page may load scripts, styles, fonts, images and frames from, and which hosts it may connect to (`connect-src`). It blocks plugins (`object-src 'none'`) and limits `<base>` and form targets to the site itself. Plain `http://` and `ws://` connections are allowed only to `localhost` and `127.0.0.1` (your own computer), for a local model server. `index.html` is the source of truth for the exact list.
 
-## 🚫 Out of Scope
+[`render.yaml`](render.yaml) defines response headers for the static host (a CSP with the same sources, HSTS, X-Frame-Options and others). It is configuration in the repository; this file makes no claim about which headers the live site sends.
 
-The following are **not** considered security vulnerabilities:
+## Out of Scope
 
-- Attacks requiring physical access to the user's unlocked device.
+These are not considered security vulnerabilities:
+
+- Attacks that need physical access to the user's unlocked device.
 - Social engineering (phishing) of the user.
 - Vulnerabilities in the user's own browser or operating system.
-- "Self-XSS" (pasting malicious code into the console).
-
-## 📜 Disclosure Policy
-
-We follow a **90-day disclosure deadline**. We ask that you give us reasonable time to fix the issue before making it public. In return, we commit to being transparent about the fix.
-
----
-
-_Last Updated: January 2026_
-
-## Prevent clickjacking
-
-X-Frame-Options: DENY
-
-## Enforce HTTPS
-
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-
-## Referrer policy
-
-Referrer-Policy: no-referrer
-
-## Permissions policy
-
-Permissions-Policy: geolocation=(), microphone=(), camera=()
-
-````
-
-### Nginx Configuration Example
-
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name yourdomain.com;
-
-    ssl_certificate /path/to/certificate.crt;
-    ssl_certificate_key /path/to/private.key;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-
-    # Security Headers
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-XSS-Protection "1; mode=block" always;
-    add_header X-Frame-Options "DENY" always;
-    add_header Referrer-Policy "no-referrer" always;
-    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-
-    location / {
-        root /var/www/vet-disability-search/dist;
-        try_files $uri $uri/ /index.html;
-    }
-}
-````
-
-### Apache Configuration Example
-
-```apache
-<IfModule mod_headers.c>
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-XSS-Protection "1; mode=block"
-    Header always set X-Frame-Options "DENY"
-    Header always set Referrer-Policy "no-referrer"
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-</IfModule>
-
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteBase /
-    RewriteRule ^index\.html$ - [L]
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule . /index.html [L]
-</IfModule>
-```
-
-## Dependency Security
-
-### Regular Updates
-
-```bash
-# Check for vulnerabilities
-npm audit
-
-# Fix automatically
-npm audit fix
-
-# Update packages
-npm update
-
-# Check outdated packages
-npm outdated
-```
-
-### Dependency List (Audited)
-
-Production dependencies are minimal:
-
-- **react**: 18.2.0 - UI framework
-- **react-dom**: 18.2.0 - DOM renderer
-- **jspdf**: 2.5.1 - PDF generation
-- **html2canvas**: 1.4.1 - HTML to canvas
-
-All dependencies are from reputable sources and regularly audited.
-
-## Secure Development Practices
-
-### Code Review Checklist
-
-- [ ] No hardcoded secrets or API keys
-- [ ] Input validation on all user inputs
-- [ ] No console.log with sensitive data
-- [ ] No eval() or dynamic code execution
-- [ ] XSS protection in place
-- [ ] CORS properly configured
-
-### Git Security
-
-```bash
-# Install git secrets to prevent commits with secrets
-brew install git-secrets
-git secrets --install
-git secrets --register-aws
-```
-
-### Environment Variables
-
-Never commit `.env` files:
-
-```bash
-# Copy template
-cp .env.example .env.local
-
-# Add to gitignore
-echo ".env.local" >> .gitignore
-```
-
-## Deployment Security Checklist
-
-### Pre-Deployment
-
-- [ ] Run `npm audit` - no vulnerabilities
-- [ ] Run `npm run build` - successful build
-- [ ] Test all features in staging
-- [ ] Security headers configured
-- [ ] HTTPS/SSL certificate installed
-- [ ] Firewall rules configured
-- [ ] Rate limiting enabled
-
-### Post-Deployment
-
-- [ ] Monitor error logs for suspicious activity
-- [ ] Regular security scans
-- [ ] Update dependencies monthly
-- [ ] Review access logs periodically
-
-## Incident Response
-
-### Reporting Security Issues
-
-**DO NOT** open public GitHub issues for security vulnerabilities.
-
-Instead, email the contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt) (also at <https://vet-rate.org/.well-known/security.txt>).
-
-Include:
-
-- Description of the vulnerability
-- Steps to reproduce
-- Potential impact
-- Suggested fix (if any)
-
-We will respond within 24-48 hours.
-
-## Third-Party Services
-
-### External Links
-
-The application links to:
-
-- <https://www.ecfr.gov> - Official eCFR data
-- <https://www.va.gov> - Official VA website
-- <https://www.va.gov/health-care/manage-health/> - VA health portal
-
-These are trusted government sources.
-
-### No Analytics or Tracking
-
-This application does NOT use:
-
-- Google Analytics
-- Mixpanel
-- Amplitude
-- Any third-party trackers
-
-## Legal Compliance
-
-### WCAG 2.1 Accessibility
-
-- Level AA compliant
-- Keyboard navigation
-- Screen reader support
-- Proper color contrast
-
-### Browser Compatibility
-
-- No deprecated APIs
-- Progressive enhancement
-- Tested on major browsers
-
-## Maintenance
-
-### Security Updates
-
-- Node.js security patches: Applied immediately
-- npm packages: Checked weekly
-- Browser compatibility: Tested monthly
-
-## Questions?
-
-For security questions:
-
-- Contact: see [`public/.well-known/security.txt`](public/.well-known/security.txt) or <https://vet-rate.org/support.html>
-- GitHub Issues: For non-sensitive questions only
+- "Self-XSS" (the user pasting malicious code into their own console).
+- A downloaded backup file being readable by whoever has it (see above).
