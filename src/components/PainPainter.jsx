@@ -20,32 +20,29 @@ import { useScreenshot } from "../hooks/useScreenshot";
 import { savePainMap } from "../utils/veteranProfile";
 import ReportBugLink from "./ReportBugLink";
 import { logger } from "../utils/logger";
+import { highestLevel } from "../utils/ratingLevels";
 
 // Diagnostic codes by body region
-const DIAGNOSTIC_CODES = {
+const REGION_CODES = {
   head: [
     {
       code: "8100",
       name: "Migraine Headaches",
-      maxRating: 50,
       description: "Characteristic prostrating attacks",
     },
     {
       code: "8045",
       name: "TBI Residuals",
-      maxRating: 100,
       description: "Traumatic brain injury residuals",
     },
     {
       code: "6260",
       name: "Tinnitus",
-      maxRating: 10,
       description: "Ringing in the ears",
     },
     {
       code: "9304",
       name: "Dementia (TBI)",
-      maxRating: 100,
       description: "Dementia due to brain trauma",
     },
   ],
@@ -53,19 +50,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5237",
       name: "Cervical Strain",
-      maxRating: 100,
       description: "Neck strain/sprain",
     },
     {
       code: "5242",
       name: "Cervical DDD",
-      maxRating: 100,
       description: "Degenerative disc disease",
     },
     {
       code: "8510",
       name: "Cervical Radiculopathy",
-      maxRating: 70,
       description: "Nerve root compression",
     },
   ],
@@ -73,19 +67,19 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5201",
       name: "Shoulder Limitation of Motion (Minor)",
-      maxRating: 30,
+      hand: "minor",
       description: "Limited arm movement",
     },
     {
       code: "5200",
       name: "Shoulder Ankylosis (Minor)",
-      maxRating: 40,
+      hand: "minor",
       description: "Frozen shoulder",
     },
     {
       code: "5203",
       name: "Clavicle/Scapula Impairment (Minor)",
-      maxRating: 20,
+      hand: "minor",
       description: "Collarbone issues",
     },
   ],
@@ -93,19 +87,19 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5201",
       name: "Shoulder Limitation of Motion (Major)",
-      maxRating: 40,
+      hand: "major",
       description: "Limited arm movement",
     },
     {
       code: "5200",
       name: "Shoulder Ankylosis (Major)",
-      maxRating: 50,
+      hand: "major",
       description: "Frozen shoulder",
     },
     {
       code: "5203",
       name: "Clavicle/Scapula Impairment (Major)",
-      maxRating: 20,
+      hand: "major",
       description: "Collarbone issues",
     },
   ],
@@ -113,13 +107,11 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5237",
       name: "Thoracic Strain",
-      maxRating: 100,
       description: "Upper back strain",
     },
     {
       code: "5242",
       name: "Thoracic DDD",
-      maxRating: 100,
       description: "Degenerative disc disease",
     },
   ],
@@ -127,25 +119,21 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5237",
       name: "Lumbosacral Strain",
-      maxRating: 100,
       description: "Lower back strain",
     },
     {
       code: "5243",
       name: "IVDS",
-      maxRating: 60,
       description: "Intervertebral disc syndrome",
     },
     {
       code: "8520",
       name: "Sciatic Nerve",
-      maxRating: 80,
       description: "Sciatica/nerve damage",
     },
     {
       code: "5242",
       name: "Lumbar DDD",
-      maxRating: 100,
       description: "Degenerative disc disease",
     },
   ],
@@ -153,19 +141,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5252",
       name: "Hip Limitation of Flexion",
-      maxRating: 40,
       description: "Limited hip bending",
     },
     {
       code: "5251",
       name: "Hip Limitation of Extension",
-      maxRating: 10,
       description: "Limited hip extension",
     },
     {
       code: "5250",
       name: "Hip Ankylosis",
-      maxRating: 90,
       description: "Fused hip joint",
     },
   ],
@@ -173,19 +158,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5252",
       name: "Hip Limitation of Flexion",
-      maxRating: 40,
       description: "Limited hip bending",
     },
     {
       code: "5251",
       name: "Hip Limitation of Extension",
-      maxRating: 10,
       description: "Limited hip extension",
     },
     {
       code: "5250",
       name: "Hip Ankylosis",
-      maxRating: 90,
       description: "Fused hip joint",
     },
   ],
@@ -193,25 +175,21 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5260",
       name: "Knee Limitation of Flexion",
-      maxRating: 30,
       description: "Limited knee bending",
     },
     {
       code: "5261",
       name: "Knee Limitation of Extension",
-      maxRating: 50,
       description: "Limited knee straightening",
     },
     {
       code: "5257",
       name: "Knee Instability",
-      maxRating: 30,
       description: "Lateral instability",
     },
     {
       code: "5258",
       name: "Torn Meniscus",
-      maxRating: 20,
       description: "Cartilage damage with locking",
     },
   ],
@@ -219,25 +197,21 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5260",
       name: "Knee Limitation of Flexion",
-      maxRating: 30,
       description: "Limited knee bending",
     },
     {
       code: "5261",
       name: "Knee Limitation of Extension",
-      maxRating: 50,
       description: "Limited knee straightening",
     },
     {
       code: "5257",
       name: "Knee Instability",
-      maxRating: 30,
       description: "Lateral instability",
     },
     {
       code: "5258",
       name: "Torn Meniscus",
-      maxRating: 20,
       description: "Cartilage damage with locking",
     },
   ],
@@ -245,19 +219,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5271",
       name: "Ankle Limitation of Motion",
-      maxRating: 20,
       description: "Limited ankle movement",
     },
     {
       code: "5270",
       name: "Ankle Ankylosis",
-      maxRating: 40,
       description: "Fused ankle",
     },
     {
       code: "5284",
       name: "Foot Injuries",
-      maxRating: 30,
       description: "Other foot injuries",
     },
   ],
@@ -265,19 +236,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5271",
       name: "Ankle Limitation of Motion",
-      maxRating: 20,
       description: "Limited ankle movement",
     },
     {
       code: "5270",
       name: "Ankle Ankylosis",
-      maxRating: 40,
       description: "Fused ankle",
     },
     {
       code: "5284",
       name: "Foot Injuries",
-      maxRating: 30,
       description: "Other foot injuries",
     },
   ],
@@ -285,13 +253,13 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5206",
       name: "Elbow Flexion Limitation (Minor)",
-      maxRating: 40,
+      hand: "minor",
       description: "Limited elbow bending",
     },
     {
       code: "5207",
       name: "Elbow Extension Limitation (Minor)",
-      maxRating: 40,
+      hand: "minor",
       description: "Limited elbow straightening",
     },
   ],
@@ -299,13 +267,13 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5206",
       name: "Elbow Flexion Limitation (Major)",
-      maxRating: 50,
+      hand: "major",
       description: "Limited elbow bending",
     },
     {
       code: "5207",
       name: "Elbow Extension Limitation (Major)",
-      maxRating: 50,
+      hand: "major",
       description: "Limited elbow straightening",
     },
   ],
@@ -313,13 +281,13 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5215",
       name: "Wrist Limitation of Motion (Minor)",
-      maxRating: 10,
+      hand: "minor",
       description: "Limited wrist movement",
     },
     {
       code: "8515",
       name: "Carpal Tunnel (Minor)",
-      maxRating: 40,
+      hand: "minor",
       description: "Median nerve compression",
     },
   ],
@@ -327,13 +295,13 @@ const DIAGNOSTIC_CODES = {
     {
       code: "5215",
       name: "Wrist Limitation of Motion (Major)",
-      maxRating: 10,
+      hand: "major",
       description: "Limited wrist movement",
     },
     {
       code: "8515",
       name: "Carpal Tunnel (Major)",
-      maxRating: 50,
+      hand: "major",
       description: "Median nerve compression",
     },
   ],
@@ -341,19 +309,16 @@ const DIAGNOSTIC_CODES = {
     {
       code: "6604",
       name: "COPD/Asthma",
-      maxRating: 100,
       description: "Chronic obstructive pulmonary disease",
     },
     {
       code: "7005",
       name: "Heart Disease",
-      maxRating: 100,
       description: "Arteriosclerotic heart disease",
     },
     {
       code: "5297",
       name: "Rib Removal",
-      maxRating: 40,
       description: "Removal of ribs",
     },
   ],
@@ -361,23 +326,31 @@ const DIAGNOSTIC_CODES = {
     {
       code: "7346",
       name: "GERD/Hiatal Hernia",
-      maxRating: 60,
       description: "Acid reflux disease",
     },
     {
       code: "7319",
       name: "IBS",
-      maxRating: 30,
       description: "Irritable bowel syndrome",
     },
     {
       code: "7301",
       name: "Peritoneal Adhesions",
-      maxRating: 50,
       description: "Scar tissue in abdomen",
     },
   ],
 };
+
+// The most a code can reach is read from the rating schedule data, never typed here.
+const DIAGNOSTIC_CODES = Object.fromEntries(
+  Object.entries(REGION_CODES).map(([region, codes]) => [
+    region,
+    codes.map((entry) => ({
+      ...entry,
+      maxRating: highestLevel(entry.code, entry.hand),
+    })),
+  ]),
+);
 
 // Nexus patterns - common connections between conditions
 const NEXUS_PATTERNS = [
