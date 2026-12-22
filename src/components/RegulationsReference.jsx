@@ -342,9 +342,6 @@ const AppealRegulationItem = ({ reg }) => (
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {docket.description}
             </p>
-            <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
-              ? {docket.avgWait}
-            </p>
             <p className="text-xs text-green-600 dark:text-green-400">
               ? Best for: {docket.bestFor}
             </p>

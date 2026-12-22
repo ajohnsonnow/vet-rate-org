@@ -248,7 +248,7 @@ function applyYearsRule(
     severity: "high",
     rule: PROTECTION_RULES.FIVE_YEAR,
     message: `Your rating has only been in effect for ${yearsRated.toFixed(1)} years. Ratings under 5 years are NOT stabilized and can be reduced with a single C&P exam showing improvement.`,
-    action: `In ${(5 - yearsRated).toFixed(1)} more years, a rating held 5 years or more can be lowered only on evidence that clearly shows sustained improvement.`,
+    action: `In ${(5 - yearsRated).toFixed(1)} more years, a rating held 5 years or more can be lowered only on evidence that clearly shows sustained improvement (unless the condition was still expected to improve).`,
   });
 
   return !isPermanentTotal ? RISK_LEVELS.HIGH : null;

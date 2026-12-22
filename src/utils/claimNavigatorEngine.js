@@ -671,7 +671,7 @@ const determineDenialActions = (decisionInfo) => {
         type: ACTION_TYPES.FILE_APPEAL,
         title: "Appeal Path: Higher-Level Review",
         description:
-          "The VA made an error. The evidence was there but wasn't considered. File a HIGHER-LEVEL REVIEW (VA Form 20-0996). A senior rater will review your case.",
+          "The VA made an error. The evidence was there but wasn't considered. File a HIGHER-LEVEL REVIEW (VA Form 20-0996). An experienced reviewer who didn't take part in the earlier decision will review your case.",
         urgency: URGENCY_LEVELS.HIGH.code,
         form: "20-0996",
         recommendedLane: "HLR",
@@ -728,7 +728,7 @@ const determineAppealActions = (claim) => {
           type: ACTION_TYPES.CHECK_STATUS,
           title: "Higher-Level Review Submitted",
           description:
-            "A senior rater will review your case. You may request an informal conference to explain why the original decision was wrong. Wait time: typically 4-5 months.",
+            "An experienced reviewer who didn't take part in the earlier decision will review your case. You may request an informal conference to explain why the original decision was wrong.",
           urgency: URGENCY_LEVELS.MEDIUM.code,
         });
         break;
@@ -738,7 +738,7 @@ const determineAppealActions = (claim) => {
           type: ACTION_TYPES.WAIT,
           title: "Board Appeal In Progress",
           description:
-            "Your case is with the Board of Veterans' Appeals. A Veterans Law Judge will review it. Wait time: often 1-2+ years. You can check status on VA.gov.",
+            "Your case is with the Board of Veterans' Appeals. A Veterans Law Judge will review it. You can check status on VA.gov.",
           urgency: URGENCY_LEVELS.LOW.code,
         });
         break;

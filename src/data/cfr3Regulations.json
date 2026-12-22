@@ -145,9 +145,9 @@
           "keyPoints": [
             "Decisions become final if not appealed within the timeframe",
             "Review options: Supplemental Claim, Higher-Level Review, or Board Appeal",
-            "Modern review system gives 1 year to choose a review option"
+            "A Higher-Level Review or Board appeal must be requested within 1 year of the decision notice; a Supplemental Claim can be filed at any time"
           ],
-          "veteranTip": "You have 1 year from a decision to choose a review option without losing your effective date. Don't let that deadline pass!"
+          "veteranTip": "A Higher-Level Review or Board appeal must be requested within 1 year of the decision notice. You can file a Supplemental Claim at any time, but filing within 1 year keeps your original claim date as the starting point for your effective date. Don't let that deadline pass!"
         },
         {
           "section": "§3.104(c)",
@@ -574,13 +574,13 @@
         {
           "section": "§3.951(b)",
           "title": "Total Disability Rating Protection",
-          "summary": "A total rating (100%) in effect for 20 years is protected and cannot be reduced. TDIU held for 20 years is also protected.",
+          "summary": "A total rating (100%) in effect for 20 years can't be lowered except for fraud. TDIU held for 20 years is also protected.",
           "keyPoints": [
-            "100% schedular rating for 20 years = permanent",
+            "100% schedular rating held for 20 years: can't be lowered except for fraud",
             "TDIU for 20 years = protected at 100% rate",
             "Only fraud can overcome this protection"
           ],
-          "veteranTip": "If you've been at 100% (schedular or TDIU) for 20 years, that rate is protected for life. Document when your total rating began."
+          "veteranTip": "If you've been at 100% (schedular or TDIU) for 20 years, that rate can't be lowered except for fraud. Document when your total rating began."
         }
       ]
     },

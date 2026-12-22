@@ -571,7 +571,7 @@ This manual covers every feature and function of the Vet-Rate.org platform, desi
 | Tool | What It Does |
 |------|--------------|
 | **Appeals Lane Advisor** | Choose Supplemental, HLR, or BVA based on your evidence and error type |
-| **Remand Risk Checker** | Find gaps using 18,609 BVA remand decision patterns before filing |
+| **Remand Risk Checker** | Find gaps that commonly lead to a remand before filing |
 
 ### Protection & Support
 | Tool | What It Does |
@@ -2320,23 +2320,25 @@ Filing in the wrong lane can cost months or years. The three AMA options are:
 
 ## BVA Docket Options
 
-| Docket | Avg. Wait | Notes |
-|--------|-----------|-------|
-| **Direct** | 12-18 months | No new evidence or hearing |
-| **Evidence** | 12-24 months | Submit new evidence without a hearing |
-| **Hearing** | 36-48 months | Testify before a VLJ (in person or by video) |
+| Docket | What it allows |
+|--------|----------------|
+| **Direct** | A decision on the evidence VA already considered: no new evidence and no hearing |
+| **Evidence** | New evidence with your appeal and within 90 days after the Board receives it; no hearing |
+| **Hearing** | Testify before a Veterans Law Judge (in person or by video); new evidence at the hearing and within 90 days after |
+
+Ask VA or the Board for the current wait on each docket; this tool does not quote wait times.
 
 ## How Appeals Lane Advisor Helps
 
 Analyzes your situation based on:
 - What went wrong (rating error, nexus denial, error of fact)
 - Whether you have new and relevant evidence
-- How long you can wait
+- How long ago VA's decision was (a Higher-Level Review and a Board appeal must be requested within 1 year of the decision notice)
 - Your specific conditions and percentages
 
 ## When to Use
 
-Use before filing any appeal to confirm you're on the fastest path to the outcome you need.
+Use before filing any appeal to confirm which lane fits your situation.
 
 > This tool provides educational guidance only. Consult an accredited VSO or attorney for case-specific advice.
     `,
@@ -2349,11 +2351,11 @@ Identify gaps in your claim before the BVA sends it back for more development.
 
 ## What Is a Remand?
 
-When the BVA cannot grant or deny your appeal - often because the record is incomplete - it remands (returns) the claim to the Regional Office for further development. Remands add 1-3 years to your wait.
+A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision.
 
 ## How This Tool Helps
 
-Analyzes patterns from 18,609 BVA remand decisions to identify the most common failure modes:
+Checks your answers against common remand reasons:
 
 | Remand Reason | Description |
 |---------------|-------------|
@@ -2371,7 +2373,7 @@ Analyzes patterns from 18,609 BVA remand decisions to identify the most common f
 
 ## Remand vs. Denial
 
-A remand is not a denial - the BVA believes you may have a viable claim but needs a more complete record. This tool helps you provide that record before your file is reviewed.
+A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision. This tool helps you provide a complete record before your file is reviewed.
     `,
   },
 
@@ -3588,7 +3590,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **Development** - The process of gathering evidence for your claim - VA has a duty to assist in this process
 - **Diagnostic Code** - Specific numerical code in 38 CFR used to rate a particular condition (e.g., DC 5003 for arthritis)
 - **DIC** - Dependency and Indemnity Compensation - Benefits for surviving spouses and dependents of veterans who died from servi...
-- **Direct Review Docket** - Board appeal option where only existing evidence is reviewed with no new evidence or hearing - typically the fastest ...
+- **Direct Review Docket** - Board appeal option where only existing evidence is reviewed with no new evidence or hearing
 - **Direct Service Connection** - A disability directly caused by an event, injury, or disease during military service
 - **DRO** - Decision Review Officer - A VA reviewer who reviews claim decisions during the appeals process
 - **DSM-5** - Diagnostic and Statistical Manual of Mental Disorders, 5th Edition - Mental health diagnosis criteria
@@ -3598,7 +3600,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **EED** - Earliest Effective Date - The date VA uses to calculate when benefits begin, usually the claim filing date
 - **Effective Date** - The date from which VA compensation payments begin
 - **EPTS** - Existed Prior to Service - A condition that existed before military service that may have been aggravated
-- **Evidence Submission Docket** - Board appeal option allowing 90 days to submit new evidence after filing the NOD, but no hearing
+- **Evidence Submission Docket** - Board appeal option allowing new evidence with the NOD and within 90 days after the Board receives it, but no hearing
 - **Ex Parte** - The nature of VA proceedings meaning VA is supposed to help develop your claim, not act as an adversary
 - **Extraschedular Rating** - A rating above the schedule maximum for exceptional cases (38 CFR 3.321)
 - **favorable finding** - Evidence or testimony that supports the veteran's claim
@@ -3611,7 +3613,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **GAF** - Global Assessment of Functioning - Outdated mental health rating scale (no longer used by VA)
 - **Goniometer** - Device used to measure range of motion in joints during C&P exams - critical for musculoskeletal ratings
 - **Gulf War Illness** - Medically unexplained chronic symptoms affecting Gulf War veterans, presumed service-connected
-- **Hearing Request Docket** - Board appeal option to testify before a Veterans Law Judge and submit evidence - longest wait but most thorough review
+- **Hearing Request Docket** - Board appeal option to testify before a Veterans Law Judge, with new evidence allowed at the hearing and within 90 days after
 - **Herbicide Exposure** - Exposure to tactical herbicides like Agent Orange during military service
 - **HLR** - Higher-Level Review - A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion
 - **Housebound** - Additional benefit for veterans substantially confined to their home

@@ -236,11 +236,11 @@ export const VA_GLOSSARY = {
     "Decision Review Request: Board Appeal - The form to file a Notice of Disagreement and appeal to the Board of Veterans Appeals",
   VLJ: "Veterans Law Judge - An attorney employed by the Board of Veterans Appeals who reviews and decides appeals",
   "Direct Review Docket":
-    "Board appeal option where only existing evidence is reviewed with no new evidence or hearing - typically the fastest docket",
+    "Board appeal option where only existing evidence is reviewed with no new evidence or hearing",
   "Evidence Submission Docket":
-    "Board appeal option allowing 90 days to submit new evidence after filing the NOD, but no hearing",
+    "Board appeal option allowing new evidence with the NOD and within 90 days after the Board receives it, but no hearing",
   "Hearing Request Docket":
-    "Board appeal option to testify before a Veterans Law Judge and submit evidence - longest wait but most thorough review",
+    "Board appeal option to testify before a Veterans Law Judge, with new evidence allowed at the hearing and within 90 days after",
   "Ex Parte":
     "The nature of VA proceedings meaning VA is supposed to help develop your claim, not act as an adversary",
   "Favorable Finding":
