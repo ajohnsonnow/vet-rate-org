@@ -493,78 +493,94 @@ describe("advice for particular levels uses the data's words", () => {
   });
 });
 
+const STOP = new Set([
+  "more",
+  "than",
+  "least",
+  "less",
+  "over",
+  "per",
+  "from",
+  "that",
+  "which",
+  "each",
+  "only",
+  "both",
+  "such",
+  "must",
+]);
+const significant = (text) =>
+  [...words(text)].filter((w) => w.length > 3 && !STOP.has(w));
+
+const withoutParentheses = (text) =>
+  text
+    .split("(")
+    .map((part, i) => (i ? part.slice(part.indexOf(")") + 1) : part))
+    .join("");
+
+const upTo = (text, markers) =>
+  markers.reduce((kept, m) => kept.split(m)[0], text);
+
+const splitOn = (parts, separators) =>
+  separators.reduce(
+    (list, sep) => list.flatMap((part) => part.split(sep)),
+    parts,
+  );
+
+// The elements the data joins with "and" in one clause: "insulin, restricted
+// diet, and regulation of activities" is three. Text after "with" or "plus"
+// describes a further condition and is an element of its own.
+const elementsOf = (clause) =>
+  splitOn(
+    [
+      upTo(withoutParentheses(clause), [
+        " due to such symptoms as",
+        " such as ",
+      ]),
+    ],
+    [" with ", " plus ", ", and ", ", ", " and "],
+  )
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+// Words the regulation uses to say what a level lacks or allows, which are
+// not things to gather records for.
+const NOT_AN_ELEMENT = new Set([
+  'sleep_apnea 0%: "Asymptomatic but"',
+  'allergic_rhinitis 10%: "Without polyps"',
+  'menieres 30%: "or without tinnitus"',
+  'menieres 60%: "or without tinnitus"',
+  'menieres 100%: "or without tinnitus"',
+]);
+
+const gapsAt = (id, advice, level) => {
+  const text = BY_CODE.get(advice.ratingCodes[0]).ratingCriteria.ratings?.[
+    level
+  ];
+  if (!text || advice.ratingCodes.length > 1 || !isAlternatives(text))
+    return [];
+  const required = EVIDENCE_REQUIREMENTS[id].ratings[level].requirements
+    .filter((r) => r.type === "required")
+    .map((r) => `${r.label} ${r.description}`)
+    .join(" ")
+    .toLowerCase();
+  return clausesOf(text)
+    .map(elementsOf)
+    .filter((elements) => elements.length > 1)
+    .flat()
+    .filter((element) => {
+      const keys = significant(element);
+      return keys.length && !keys.some((w) => required.includes(w.slice(0, 6)));
+    })
+    .map((element) => `${id} ${level}%: "${element}"`);
+};
+
+const gaps = () =>
+  Object.entries(EVIDENCE_ADVICE).flatMap(([id, advice]) =>
+    Object.keys(advice.tiers).flatMap((level) => gapsAt(id, advice, level)),
+  );
+
 describe("every element the regulation joins with 'and' has a required item", () => {
-  const STOP = new Set([
-    "more",
-    "than",
-    "least",
-    "less",
-    "over",
-    "per",
-    "from",
-    "that",
-    "which",
-    "each",
-    "only",
-    "both",
-    "such",
-    "must",
-  ]);
-  const significant = (text) =>
-    [...words(text)].filter((w) => w.length > 3 && !STOP.has(w));
-
-  // The elements the data joins with "and" in one clause: "insulin, restricted
-  // diet, and regulation of activities" is three. Text after "with" describes
-  // a further condition and is a clause of its own.
-  const elementsOf = (clause) =>
-    clause
-      .replace(/\([^)]*\)/g, "")
-      .split(/ due to such symptoms as| such as /)[0]
-      .split(/\s+(?:with|plus)\s+/)
-      .flatMap((part) => part.split(/,\s*(?:and\s+)?|\s+and\s+/))
-      .map((part) => part.trim())
-      .filter(Boolean);
-
-  // Words the regulation uses to say what a level lacks or allows, which are
-  // not things to gather records for.
-  const NOT_AN_ELEMENT = new Set([
-    'sleep_apnea 0%: "Asymptomatic but"',
-    'allergic_rhinitis 10%: "Without polyps"',
-    'menieres 30%: "or without tinnitus"',
-    'menieres 60%: "or without tinnitus"',
-    'menieres 100%: "or without tinnitus"',
-  ]);
-
-  const gaps = () => {
-    const missing = [];
-    for (const [id, advice] of Object.entries(EVIDENCE_ADVICE)) {
-      for (const level of Object.keys(advice.tiers)) {
-        const text = BY_CODE.get(advice.ratingCodes[0]).ratingCriteria
-          .ratings?.[level];
-        if (!text || advice.ratingCodes.length > 1 || !isAlternatives(text))
-          continue;
-        const required = EVIDENCE_REQUIREMENTS[id].ratings[level].requirements
-          .filter((r) => r.type === "required")
-          .map((r) => `${r.label} ${r.description}`)
-          .join(" ")
-          .toLowerCase();
-        for (const clause of clausesOf(text)) {
-          const elements = elementsOf(clause);
-          if (elements.length < 2) continue;
-          for (const element of elements) {
-            const keys = significant(element);
-            if (
-              keys.length &&
-              !keys.some((w) => required.includes(w.slice(0, 6)))
-            )
-              missing.push(`${id} ${level}%: "${element}"`);
-          }
-        }
-      }
-    }
-    return missing;
-  };
-
   it("no element is left without a required item that names it", () => {
     expect(gaps().filter((gap) => !NOT_AN_ELEMENT.has(gap))).toEqual([]);
   });
