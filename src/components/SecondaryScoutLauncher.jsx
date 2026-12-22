@@ -96,7 +96,7 @@ const conditionsBySystem = {
     "Leg, Limitation of Extension (DC 5261)",
     "Tibia and Fibula, Impairment of (DC 5262)",
     "Genu Recurvatum (DC 5263)",
-    "Medial Tibial Stress Syndrome (Shin Splints) (DC 5262)",
+    "Medial Tibial Stress Syndrome (Shin Splints)",
     "Knee, Resurfacing or Replacement (DC 5055)",
     "Knee Degenerative Arthritis (rated under DC 5003, 5260, 5261)",
     "Knee Instability (rated under DC 5257)",
@@ -152,10 +152,10 @@ const conditionsBySystem = {
   "👁️ Eye Conditions (DC 6000-6091)": [
     "Cataracts (DC 6027-6029)",
     "Glaucoma (DC 6012, 6013)",
-    "Macular Degeneration (DC 6007)",
+    "Macular Degeneration",
     "Diabetic Retinopathy (DC 6006)",
     "Retinal Detachment (DC 6008)",
-    "Iridocyclitis (Uveitis/Iritis) (DC 6003)",
+    "Iridocyclitis (Uveitis/Iritis)",
     "Keratopathy (Keratitis) (DC 6001)",
     "Scleritis (DC 6002)",
     "Conjunctivitis (DC 6017, 6018)",
@@ -184,8 +184,8 @@ const conditionsBySystem = {
     "Chronic Otitis Media (DC 6200)",
     "Chronic Otitis Externa (DC 6210)",
     "Tympanic Membrane, Perforation of (DC 6211)",
-    "Mastoiditis, Chronic (DC 6201)",
-    "Labyrinthitis, Chronic (DC 6202)",
+    "Mastoiditis, Chronic",
+    "Labyrinthitis, Chronic",
     "Cholesteatoma (DC 6200)",
     "Otosclerosis (DC 6202)",
     "Loss of Sense of Smell (DC 6275)",
@@ -200,11 +200,11 @@ const conditionsBySystem = {
     "HIV-Related Illness (DC 6351)",
     "Lyme Disease (DC 6319)",
     "Tuberculosis, Pulmonary, Chronic Active (DC 6730)",
-    "Tuberculosis, Miliary (DC 6314)",
+    "Tuberculosis, Miliary",
     "Hepatitis B (DC 7345)",
     "Hepatitis C (DC 7354)",
     "Malaria (DC 6304)",
-    "Brucellosis (DC 6305)",
+    "Brucellosis",
     "Leishmaniasis (DC 6301)",
     "Leprosy (Hansen's Disease) (DC 6302)",
     "Syphilis (DC 6310)",
@@ -236,7 +236,7 @@ const conditionsBySystem = {
     "Sarcoidosis (DC 6846)",
     "Sleep Apnea Syndromes (DC 6847)",
     "Pulmonary Vascular Disease (DC 6817)",
-    "Pleural Effusion, Chronic (DC 6844)",
+    "Pleural Effusion, Chronic",
     "Residuals of Lung Surgery (rated under DC 6844)",
   ],
   // ═══════════════════════════════════════════════════════════════════
@@ -275,7 +275,7 @@ const conditionsBySystem = {
     "Esophagus, Spasm of (DC 7204)",
     "Diverticulum of the Esophagus (DC 7205)",
     "Stomach, Injury Residuals (DC 7310)",
-    "Ulcer Disease, Duodenal (DC 7305)",
+    "Ulcer Disease, Duodenal",
     "Ulcer Disease, Gastric (DC 7304)",
     "Gastritis, Chronic, Hypertrophic (DC 7307)",
     "Post-Gastrectomy Syndromes (DC 7308)",
@@ -299,7 +299,7 @@ const conditionsBySystem = {
     "Cholecystitis, Chronic (DC 7314)",
     "Cholelithiasis (DC 7314)",
     "Inguinal Hernia (DC 7338)",
-    "Ventral Hernia (DC 7339)",
+    "Ventral Hernia",
     "Celiac Disease (DC 7325)",
     "Malabsorption Syndrome (DC 7325)",
     "Fecal Incontinence (DC 7332)",
@@ -316,7 +316,7 @@ const conditionsBySystem = {
     "Hydronephrosis (DC 7509)",
     "Pyelonephritis, Chronic (DC 7504)",
     "Nephritis, Chronic (DC 7501, 7502)",
-    "Ureterolithiasis (DC 7510)",
+    "Ureterolithiasis",
     "Ureter, Stricture of (DC 7511)",
     "Cystitis, Chronic (DC 7512)",
     "Bladder, Injury, Residuals (DC 7516, 7517)",
@@ -355,22 +355,22 @@ const conditionsBySystem = {
   // HEMATOLOGIC AND LYMPHATIC SYSTEMS (§ 4.117)
   // ═══════════════════════════════════════════════════════════════════
   "🩸 Hematologic & Lymphatic (DC 7700-7725)": [
-    "Anemia, Hypochromic-Microcytic and Megaloblastic (DC 7700)",
-    "Anemia, Pernicious (DC 7700)",
+    "Anemia, Hypochromic-Microcytic and Megaloblastic",
+    "Anemia, Pernicious",
     "Sickle Cell Anemia (DC 7714)",
     "Leukemia (DC 7703)",
     "Hodgkin's Disease (DC 7709)",
     "Non-Hodgkin's Lymphoma (DC 7715)",
-    "Multiple Myeloma (DC 7709)",
+    "Multiple Myeloma",
     "Polycythemia Vera (DC 7704)",
     "Thrombocytopenia, Idiopathic or Immune (DC 7705)",
     "Spleen, Removal of (DC 7706)",
     "Spleen, Injury, Residuals (DC 7707)",
-    "Lymphadenitis (DC 7710)",
+    "Lymphadenitis",
     "Agranulocytosis (DC 7702)",
     "Aplastic Anemia (DC 7716)",
-    "Hemophilia (DC 7705)",
-    "Bone Marrow Transplant (DC 7717)",
+    "Hemophilia",
+    "Bone Marrow Transplant",
   ],
   // ═══════════════════════════════════════════════════════════════════
   // SKIN CONDITIONS (§ 4.118)
@@ -385,7 +385,7 @@ const conditionsBySystem = {
     "Acne (DC 7828)",
     "Chloracne (DC 7829)",
     "Dermatophytosis (Tinea/Fungal Infections) (DC 7813)",
-    "Tinea Barbae (DC 7814)",
+    "Tinea Barbae",
     "Urticaria (DC 7825)",
     "Hyperhidrosis (DC 7832)",
     "Alopecia Areata (DC 7831)",
@@ -397,7 +397,7 @@ const conditionsBySystem = {
     "Bullous Disorders (DC 7815)",
     "Lupus Erythematosus, Cutaneous (DC 7809)",
     "Erythroderma (DC 7817)",
-    "Hidradenitis Suppurativa (DC 7820)",
+    "Hidradenitis Suppurativa",
     "Leishmaniasis, Cutaneous (DC 7807)",
   ],
   // ═══════════════════════════════════════════════════════════════════
@@ -410,15 +410,15 @@ const conditionsBySystem = {
     "Diabetic Peripheral Neuropathy (rated under DC 8520)",
     "Hypothyroidism (DC 7903)",
     "Hyperthyroidism (Toxic Diffuse Goiter, Graves' Disease) (DC 7900)",
-    "Thyroiditis (DC 7902)",
+    "Thyroiditis",
     "Thyroid Enlargement, Nontoxic (DC 7901)",
     "Hyperparathyroidism (DC 7904)",
     "Hypoparathyroidism (DC 7905)",
     "Cushing's Syndrome (DC 7907)",
     "Addison's Disease (DC 7911)",
     "Acromegaly (DC 7908)",
-    "Hyperpituitarism (DC 7909)",
-    "Hypopituitarism (DC 7906)",
+    "Hyperpituitarism",
+    "Hypopituitarism",
     "Pheochromocytoma (DC 7915)",
     "C-Cell Hyperplasia of Thyroid (DC 7914)",
   ],
@@ -497,7 +497,7 @@ const conditionsBySystem = {
     "Panic Disorder with or without Agoraphobia (DC 9412)",
     "Social Anxiety Disorder (DC 9403)",
     "Specific Phobias (DC 9403)",
-    "Agoraphobia (DC 9403)",
+    "Agoraphobia",
   ],
   "🧩 Mental Health - Other": [
     "Obsessive-Compulsive Disorder (OCD) (DC 9404)",
@@ -2222,10 +2222,15 @@ function _buildSecondaryScoutSelectionHandlers(state) {
     const exactMatch = conditionToDCCode[conditionName.toLowerCase()];
     if (exactMatch) return exactMatch;
 
-    // Try partial match - find if the condition name contains or is contained in a known condition
+    // Try partial match - find if the condition name contains or is contained in a known condition.
+    // Two-letter aliases such as "RA" sit inside many words, so a side of 5 characters or fewer
+    // only counts when the whole name matches, above.
     const lowerName = conditionName.toLowerCase();
     for (const [key, code] of Object.entries(conditionToDCCode)) {
-      if (lowerName.includes(key) || key.includes(lowerName)) {
+      if (
+        (key.length > 5 && lowerName.includes(key)) ||
+        (lowerName.length > 5 && key.includes(lowerName))
+      ) {
         return code;
       }
     }

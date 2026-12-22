@@ -2,30 +2,30 @@ import { useState, useMemo } from "react";
 import { getAllConditions } from "../services/knowledgeQuery";
 import { saveClaim, isClaimSaved } from "../utils/claimsStorage";
 
-// Map rating schedules to user-friendly body system names with emojis
+// Map rating schedules to user-friendly body system names with emojis. The
+// range of codes shown beside each name is read from the data below.
 const systemNameMap = {
-  "38 CFR § 4.71a": "🦴 Musculoskeletal System (DC 5000-5299)",
-  "38 CFR § 4.79": "👁️ Eyes (DC 6000-6091)",
-  "38 CFR § 4.75-4.84": "👁️ Eyes - General (DC 6000-6091)",
-  "38 CFR § 4.85": "👂 Ears - Hearing Loss (DC 6100-6260)",
-  "38 CFR § 4.87": "👂 Ears - Other Conditions (DC 6200-6260)",
-  "38 CFR § 4.87 or § 4.87a": "👂 Ears - Diseases (DC 6200-6260)",
+  "38 CFR § 4.71a": "🦴 Musculoskeletal System",
+  "38 CFR § 4.79": "👁️ Eyes",
+  "38 CFR § 4.75-4.84": "👁️ Eyes - General",
+  "38 CFR § 4.85": "👂 Ears - Hearing Loss",
+  "38 CFR § 4.87": "👂 Ears - Other Conditions",
+  "38 CFR § 4.87 or § 4.87a": "👂 Ears - Diseases",
   "38 CFR § 4.88b":
-    "🦠 Infectious Diseases, Immune Disorders & Nutritional Deficiencies (DC 6300-6399)",
-  "38 CFR § 4.97": "🫁 Respiratory System (DC 6502-6847)",
-  "38 CFR § 4.104": "❤️ Cardiovascular System (DC 7000-7199)",
-  "38 CFR § 4.114": "🍽️ Digestive System (DC 7200-7399)",
-  "38 CFR § 4.115a": "🚽 Genitourinary System - Renal (DC 7500-7599)",
-  "38 CFR § 4.115b": "🚽 Genitourinary System - Other (DC 7500-7599)",
-  "38 CFR § 4.115a or § 4.115b": "🚽 Genitourinary System (DC 7500-7599)",
-  "38 CFR § 4.116": "♀️ Gynecological Conditions (DC 7610-7699)",
-  "38 CFR § 4.117": "🩸 Hemic & Lymphatic Systems (DC 7700-7799)",
-  "38 CFR § 4.118": "🧴 Skin (DC 7800-7899)",
-  "38 CFR § 4.119": "⚗️ Endocrine System (DC 7900-7999)",
-  "38 CFR § 4.124a":
-    "🧠 Neurological Conditions & Convulsive Disorders (DC 8000-8999)",
-  "38 CFR § 4.130": "🧠 Mental Disorders (DC 9201-9499)",
-  "38 CFR § 4.150": "🦷 Dental & Oral Conditions (DC 9900-9999)",
+    "🦠 Infectious Diseases, Immune Disorders & Nutritional Deficiencies",
+  "38 CFR § 4.97": "🫁 Respiratory System",
+  "38 CFR § 4.104": "❤️ Cardiovascular System",
+  "38 CFR § 4.114": "🍽️ Digestive System",
+  "38 CFR § 4.115a": "🚽 Genitourinary System - Renal",
+  "38 CFR § 4.115b": "🚽 Genitourinary System - Other",
+  "38 CFR § 4.115a or § 4.115b": "🚽 Genitourinary System",
+  "38 CFR § 4.116": "♀️ Gynecological Conditions",
+  "38 CFR § 4.117": "🩸 Hemic & Lymphatic Systems",
+  "38 CFR § 4.118": "🧴 Skin",
+  "38 CFR § 4.119": "⚗️ Endocrine System",
+  "38 CFR § 4.124a": "🧠 Neurological Conditions & Convulsive Disorders",
+  "38 CFR § 4.130": "🧠 Mental Disorders",
+  "38 CFR § 4.150": "🦷 Dental & Oral Conditions",
 };
 
 // Sort order for body systems
@@ -58,6 +58,7 @@ const conditionMatchesFilter = (condition, filter) =>
 const useConditionCatalog = () => {
   const conditionsBySystem = useMemo(() => {
     const systemMap = {};
+    const codeRange = {};
 
     getAllConditions().forEach((disability) => {
       const schedule = disability.ratingSchedule;
@@ -66,6 +67,13 @@ const useConditionCatalog = () => {
       if (!systemMap[systemName]) {
         systemMap[systemName] = [];
       }
+
+      const codes = (disability.diagnosticCode.match(/\d{4}/g) || []).map(
+        Number,
+      );
+      const range = (codeRange[systemName] ??= { low: Infinity, high: 0 });
+      range.low = Math.min(range.low, ...codes);
+      range.high = Math.max(range.high, ...codes);
 
       systemMap[systemName].push({
         name: disability.conditionName,
@@ -83,7 +91,12 @@ const useConditionCatalog = () => {
       });
     });
 
-    return systemMap;
+    return Object.fromEntries(
+      Object.entries(systemMap).map(([name, list]) => [
+        `${name} (DC ${codeRange[name].low}-${codeRange[name].high})`,
+        list,
+      ]),
+    );
   }, []);
 
   // Sort system names in a logical order
