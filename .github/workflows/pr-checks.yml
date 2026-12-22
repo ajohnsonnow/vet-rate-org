@@ -329,11 +329,17 @@ jobs:
 
   # --------------------------------------------------------- e2e-user-journeys --
   e2e-user-journeys:
-    name: E2E User Journeys
+    name: E2E User Journeys (shard ${{ matrix.shard }}/3)
     needs: [detect]
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.RUNNER_LABEL || 'ubuntu-latest' }}
     timeout-minutes: 30
     if: needs.detect.outputs.code == 'true'
+    # One worker per job keeps the suite steady (playwright.config.ts), so the
+    # list is split across three jobs to stay under the time limit.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -367,8 +373,11 @@ jobs:
           fi
 
       - name: Run E2E tests
+        env:
+          SHARD: ${{ matrix.shard }}
         run: >-
           npx playwright test --project=chromium --retries=2 --reporter=list,html
+          --shard="$SHARD/3"
           tests/e2e/aaa-high-contrast.spec.ts
           tests/e2e/ask-the-regs.spec.ts
           tests/e2e/boot-migration.spec.ts
@@ -405,14 +414,14 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
 
       - name: Upload JSON results
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results/
 
   # ---------------------------------------------------------- required-checks --
