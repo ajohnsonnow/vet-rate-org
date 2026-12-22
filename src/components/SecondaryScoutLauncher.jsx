@@ -9,6 +9,7 @@ import { analyzePDF, OCR_STATES, formatFileSize } from "../utils/ocr";
 import { calculateVARating } from "../utils/vaCalculator";
 import BilateralIssuesSummary from "./BilateralIssuesSummary";
 import { searchDisabilityData } from "../utils/searchUtils";
+import { findDCCode } from "../utils/findDCCode";
 import disabilityData from "../data/disabilityData.json";
 
 /**
@@ -257,14 +258,14 @@ const conditionsBySystem = {
     "Endocarditis (DC 7001)",
     "Pacemaker Implant (DC 7018)",
     "Aortic Aneurysm (DC 7110, 7111)",
-    "Arteriosclerosis Obliterans (DC 7114)",
+    "Arteriosclerosis Obliterans",
     "Thromboangiitis Obliterans (DC 7115)",
     "Varicose Veins (DC 7120)",
     "Post-Phlebitic Syndrome (DC 7121)",
     "Raynaud's Syndrome (DC 7117)",
     "Cold Injury Residuals (DC 7122)",
     "Arteriovenous Fistula (DC 7113)",
-    "Lymphedema (DC 7121)",
+    "Lymphedema",
     "Angioneurotic Edema (DC 7118)",
   ],
   // ═══════════════════════════════════════════════════════════════════
@@ -281,7 +282,7 @@ const conditionsBySystem = {
     "Post-Gastrectomy Syndromes (DC 7308)",
     "Stomach, Stenosis of (DC 7309)",
     "Hiatal Hernia (DC 7346)",
-    "GERD (rated under DC 7346)",
+    "GERD (DC 7206)",
     "Irritable Colon Syndrome (DC 7319)",
     "Colitis, Ulcerative (DC 7323)",
     "Ileitis (Crohn's Disease) (DC 7323)",
@@ -296,12 +297,12 @@ const conditionsBySystem = {
     "Cirrhosis of Liver (DC 7312)",
     "Liver, Chronic Disease (DC 7345, 7354)",
     "Pancreatitis, Chronic (DC 7347)",
-    "Cholecystitis, Chronic (DC 7314)",
-    "Cholelithiasis (DC 7314)",
+    "Cholecystitis, Chronic",
+    "Cholelithiasis (DC 7315)",
     "Inguinal Hernia (DC 7338)",
     "Ventral Hernia",
-    "Celiac Disease (DC 7325)",
-    "Malabsorption Syndrome (DC 7325)",
+    "Celiac Disease (DC 7355)",
+    "Malabsorption Syndrome",
     "Fecal Incontinence (DC 7332)",
   ],
   // ═══════════════════════════════════════════════════════════════════
@@ -323,7 +324,7 @@ const conditionsBySystem = {
     "Voiding Dysfunction (DC 7542)",
     "Urinary Incontinence (DC 7542)",
     "Urinary Frequency (DC 7542)",
-    "Urinary Tract Infection (DC 7512)",
+    "Urinary Tract Infection",
     "Prostate Gland Injuries, Infections (DC 7527)",
     "Benign Prostatic Hyperplasia (DC 7527)",
     "Prostatitis (DC 7527)",
@@ -419,7 +420,7 @@ const conditionsBySystem = {
     "Acromegaly (DC 7908)",
     "Hyperpituitarism",
     "Hypopituitarism",
-    "Pheochromocytoma (DC 7915)",
+    "Pheochromocytoma (DC 7918)",
     "C-Cell Hyperplasia of Thyroid (DC 7914)",
   ],
   // ═══════════════════════════════════════════════════════════════════
@@ -2216,26 +2217,8 @@ function _buildSecondaryScoutSelectionHandlers(state) {
     setInputMethod,
   } = state;
 
-  // Helper function to get DC code for a condition
-  const getDCCode = (conditionName) => {
-    // Try exact match first (case-insensitive)
-    const exactMatch = conditionToDCCode[conditionName.toLowerCase()];
-    if (exactMatch) return exactMatch;
-
-    // Try partial match - find if the condition name contains or is contained in a known condition.
-    // Two-letter aliases such as "RA" sit inside many words, so a side of 5 characters or fewer
-    // only counts when the whole name matches, above.
-    const lowerName = conditionName.toLowerCase();
-    for (const [key, code] of Object.entries(conditionToDCCode)) {
-      if (
-        (key.length > 5 && lowerName.includes(key)) ||
-        (lowerName.length > 5 && key.includes(lowerName))
-      ) {
-        return code;
-      }
-    }
-    return null;
-  };
+  const getDCCode = (conditionName) =>
+    findDCCode(conditionName, conditionToDCCode);
 
   const toggleCondition = (condition) => {
     setSelectedConditions((prev) =>

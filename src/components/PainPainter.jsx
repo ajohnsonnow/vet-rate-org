@@ -324,9 +324,14 @@ const REGION_CODES = {
   ],
   abdomen: [
     {
-      code: "7346",
-      name: "GERD/Hiatal Hernia",
+      code: "7206",
+      name: "GERD",
       description: "Acid reflux disease",
+    },
+    {
+      code: "7346",
+      name: "Hiatal Hernia",
+      description: "Part of the stomach pushes up into the chest",
     },
     {
       code: "7319",
