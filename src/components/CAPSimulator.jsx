@@ -2608,7 +2608,7 @@ const TERM_CATEGORIES = [
       {
         term: "Board Appeal (BVA)",
         definition:
-          "Appeal to the Board of Veterans Appeals. Options: direct review, evidence submission, or hearing with a Veterans Law Judge. Takes longer but can add new evidence.",
+          "Appeal to the Board of Veterans Appeals. Options: direct review, evidence submission, or hearing with a Veterans Law Judge. New evidence is allowed only on the evidence submission and hearing dockets.",
         example:
           "After exhausting other options, I appealed to the Board and requested a hearing. The judge understood my case and granted my appeal.",
       },

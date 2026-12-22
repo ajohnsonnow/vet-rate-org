@@ -79,7 +79,10 @@ describe("C&P simulator figures", () => {
     );
     expect(text).toMatch(/evidence at the hearing and within 90 days after it/);
     expect(text).not.toMatch(
-      /Wait time typically|Longest wait|typically under 1 year/,
+      /Wait time typically|Longest wait|typically under 1 year|Takes longer/,
+    );
+    expect(text).toMatch(
+      /New evidence is allowed only on the evidence submission and hearing dockets/,
     );
   });
 });
