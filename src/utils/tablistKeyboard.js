@@ -1,6 +1,7 @@
 const TAB_KEYS = ["ArrowRight", "ArrowLeft", "Home", "End"];
 
 export function handleTablistKeyDown(event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (!TAB_KEYS.includes(event.key)) return;
   const current = event.target.closest?.('[role="tab"]');
   if (!current) return;

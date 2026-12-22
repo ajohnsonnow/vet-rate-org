@@ -44,6 +44,9 @@ function arrowThrough(tabs) {
   fireEvent.keyDown(tabs[0], { key: "Home" });
   expect(document.activeElement).toBe(tabs[0]);
   expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+  fireEvent.keyDown(tabs[0], { key: "ArrowLeft", altKey: true });
+  expect(document.activeElement).toBe(tabs[0]);
+  expect(tabs[0].getAttribute("aria-selected")).toBe("true");
   fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
   expect(document.activeElement).toBe(tabs[1]);
   expect(tabs[1].getAttribute("aria-selected")).toBe("true");
