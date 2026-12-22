@@ -21,15 +21,10 @@ import reference from "../../data/verifiedReference.json";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-// An unused scrape placeholder ("[Content would be scraped ...]") that writes
-// diagnostic codes as section numbers. Nothing under src/ imports it.
-const NOT_APP_TEXT = new Set(["services/vet_rate_knowledge.json"]);
-
 const isAppSource = (path) =>
   /\.(?:js|jsx|json)$/.test(path) &&
   !/(?:^|\/)(?:__tests__|fixtures|generated)\//.test(path) &&
-  !/\.test\.jsx?$/.test(path) &&
-  !NOT_APP_TEXT.has(path);
+  !/\.test\.jsx?$/.test(path);
 
 function appSourceFiles(dir = SRC) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
