@@ -44,6 +44,16 @@ describe("EvidenceGapVisualizer quick-picks from records", () => {
     ).toBeInTheDocument();
   });
 
+  it("defaults hearing loss to its lowest compensable level, not to a high one", () => {
+    saveClaim({ conditionName: "Hearing Loss" });
+
+    renderVisualizer();
+
+    expect(
+      screen.getByRole("button", { name: /Hearing Loss.*→ target 10%/i }),
+    ).toBeInTheDocument();
+  });
+
   it("loads the selected condition and target rating on click, without wiping evidence checklist state until then", () => {
     saveMyRatings([
       { name: "Tinnitus", bodyPart: "ear", rating: 0, side: "none" },

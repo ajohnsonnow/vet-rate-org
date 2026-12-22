@@ -10,6 +10,7 @@ import { EVIDENCE_ADVICE } from "../data/evidenceAdvice";
 import {
   EVIDENCE_REQUIREMENTS,
   clausesOf,
+  isAlternatives,
   getRequirements,
 } from "../data/evidenceRequirements";
 import { findDCCode } from "../utils/findDCCode";
@@ -25,15 +26,28 @@ const BY_CODE = new Map(
 );
 const read = (path) => readFileSync(path, "utf8");
 const numbersIn = (text) => new Set(text.match(/\d+(?:\.\d+)?/g) ?? []);
+// Words that many unrelated conditions share, which say nothing about whether
+// two names mean the same condition.
+const GENERIC_WORDS = new Set([
+  "and",
+  "the",
+  "other",
+  "with",
+  "chronic",
+  "disease",
+  "disorder",
+  "syndrome",
+  "injury",
+  "residual",
+  "condition",
+]);
 const words = (text) =>
   new Set(
     text
       .toLowerCase()
       .replace(/[^a-z ]/g, " ")
       .split(/\s+/)
-      .filter(
-        (w) => w.length > 2 && !["and", "the", "other", "with"].includes(w),
-      )
+      .filter((w) => w.length > 2 && !GENERIC_WORDS.has(w))
       .map((w) => w.replace(/s$/, "")),
   );
 const shareAWord = (name, entry) => {
@@ -132,9 +146,10 @@ const SAME_RANGE_WRITTEN_OUT = {
   scars_painful: ["1", "2", "3", "4", "5"],
 };
 
-// Figures a tip may state that no rating level states: the normal ranges of
-// motion are in Plates I, II and V of § 4.71a (images, not in the bundled
-// text), and the rest are periods or codes the tip's own sentence defines.
+// Figures a tip may state that no rating level states. The cervical and jaw
+// figures are in the data's own notes (checked below). The knee and ankle
+// normal ranges are only in the Plate II image of 38 CFR 4.71, so the text
+// cannot confirm them. The rest are codes or periods the tip itself names.
 const TIP_FIGURES = {
   lumbar_strain: ["8520"],
   cervical_strain: ["45", "80"],
@@ -142,13 +157,15 @@ const TIP_FIGURES = {
   ankle_limitation: ["20", "45"],
   hypertension: ["3"],
   radiculopathy: ["8510", "8519"],
-  tmj: ["40", "50"],
+  tmj: ["35", "50"],
   scars_painful: ["7801", "7805"],
 };
 
 // A section number or the DD-214 form is a name, not a figure.
 const citationsRemoved = (text) =>
-  text.replace(/(?:38 CFR )?§ ?[\d.]+[a-z]?/g, "").replace(/DD-214/g, "");
+  text
+    .replace(/38 CFR (?:§ ?)?[\d.]+[a-z]?|§ ?[\d.]+[a-z]?/g, "")
+    .replace(/Note \(\d\)|DD-214/g, "");
 
 const shownFor = (id, level) =>
   numbersIn(EVIDENCE_REQUIREMENTS[id].ratings[level].label);
@@ -181,7 +198,10 @@ describe("evidence tips and the figures reviewed by hand", () => {
   it.each(conditions)(
     "%s tips state no figure that is not a level, a code or a reviewed one",
     (id, advice) => {
-      const allowed = new Set(TIP_FIGURES[id] ?? []);
+      const allowed = new Set([
+        ...(TIP_FIGURES[id] ?? []),
+        ...advice.ratingCodes,
+      ]);
       const levelsShown = new Set(
         Object.values(EVIDENCE_REQUIREMENTS[id].ratings).flatMap((r) => [
           ...numbersIn(r.label),
@@ -333,7 +353,7 @@ describe("the two spine conditions take only their own segment of code 5237", ()
   it("the criterion lists keep the data's own clauses for their segment", () => {
     const text = BY_CODE.get("5237").ratingCriteria.ratings;
     expect(cervical[30].label).toContain(clausesOf(text[30])[0]);
-    expect(lumbar[40].label).toContain(clausesOf(text[40])[1]);
+    expect(lumbar[40].label.toLowerCase()).toContain(clausesOf(text[40])[1]);
     expect(lumbar[10].label).toContain("muscle spasm, guarding, or localized");
     expect(cervical[10].label).toContain("vertebral body fracture");
   });
@@ -352,7 +372,8 @@ describe("advice asks for no more than the regulation does", () => {
       for (const [level, tier] of Object.entries(
         EVIDENCE_REQUIREMENTS[id].ratings,
       )) {
-        const clauses = clausesOf(tier.label.replace(/^\d+% - /, ""));
+        const text = tier.label.replace(/^\d+% - /, "");
+        const clauses = isAlternatives(text) ? clausesOf(text) : [text];
         const required = tier.requirements.filter(
           (r) => r.type === "required" && !OFF_THE_LEVEL.has(r.id),
         );
@@ -378,17 +399,20 @@ describe("advice asks for no more than the regulation does", () => {
     ["chronic_kidney_disease", 100],
     ["hypertension", 10],
     ["seizures", 20],
-  ])("%s %i%% lists every alternative as 'any one of these'", (id, level) => {
-    const text = BY_CODE.get(EVIDENCE_ADVICE[id].ratingCodes[0]).ratingCriteria
-      .ratings[level];
-    const item = getRequirements(id, level).requirements.find(
-      (r) => r.id === "criteria",
-    );
-    expect(item.type).toBe("required");
-    expect(item.label).toBe("Records Showing Any One of These");
-    for (const clause of clausesOf(text))
-      expect(item.description).toContain(clause);
-  });
+  ])(
+    "%s at %i percent lists every alternative as 'any one of these'",
+    (id, level) => {
+      const text = BY_CODE.get(EVIDENCE_ADVICE[id].ratingCodes[0])
+        .ratingCriteria.ratings[level];
+      const item = getRequirements(id, level).requirements.find(
+        (r) => r.id === "criteria",
+      );
+      expect(item.type).toBe("required");
+      expect(item.label).toBe("Records Showing Any One of These");
+      for (const clause of clausesOf(text))
+        expect(item.description).toContain(clause);
+    },
+  );
 
   it("kidney disease at 100% keeps 'for at least 3 consecutive months' with the GFR clause", () => {
     const item = getRequirements(
@@ -421,7 +445,7 @@ describe("advice for particular levels uses the data's words", () => {
     [60, "Averaging at least 1 major seizure in 4 months over the last year"],
     [80, "Averaging at least 1 major seizure in 3 months over the last year"],
   ])(
-    "seizures at %i%% uses the data's wording of the major-seizure rate",
+    "seizures at %i percent uses the data's wording of the major-seizure rate",
     (level, words) => {
       const item = getRequirements("seizures", level).requirements.find(
         (r) => r.id === "criteria",
@@ -466,6 +490,232 @@ describe("advice for particular levels uses the data's words", () => {
       "brief interruption in consciousness or conscious control",
     );
     expect(tips).not.toMatch(/partial|focal/i);
+  });
+});
+
+describe("every element the regulation joins with 'and' has a required item", () => {
+  const STOP = new Set([
+    "more",
+    "than",
+    "least",
+    "less",
+    "over",
+    "per",
+    "from",
+    "that",
+    "which",
+    "each",
+    "only",
+    "both",
+    "such",
+    "must",
+  ]);
+  const significant = (text) =>
+    [...words(text)].filter((w) => w.length > 3 && !STOP.has(w));
+
+  // The elements the data joins with "and" in one clause: "insulin, restricted
+  // diet, and regulation of activities" is three. Text after "with" describes
+  // a further condition and is a clause of its own.
+  const elementsOf = (clause) =>
+    clause
+      .replace(/\([^)]*\)/g, "")
+      .split(/ due to such symptoms as| such as /)[0]
+      .split(/\s+(?:with|plus)\s+/)
+      .flatMap((part) => part.split(/,\s*(?:and\s+)?|\s+and\s+/))
+      .map((part) => part.trim())
+      .filter(Boolean);
+
+  // Words the regulation uses to say what a level lacks or allows, which are
+  // not things to gather records for.
+  const NOT_AN_ELEMENT = new Set([
+    'sleep_apnea 0%: "Asymptomatic but"',
+    'allergic_rhinitis 10%: "Without polyps"',
+    'menieres 30%: "or without tinnitus"',
+    'menieres 60%: "or without tinnitus"',
+    'menieres 100%: "or without tinnitus"',
+  ]);
+
+  const gaps = () => {
+    const missing = [];
+    for (const [id, advice] of Object.entries(EVIDENCE_ADVICE)) {
+      for (const level of Object.keys(advice.tiers)) {
+        const text = BY_CODE.get(advice.ratingCodes[0]).ratingCriteria
+          .ratings?.[level];
+        if (!text || advice.ratingCodes.length > 1 || !isAlternatives(text))
+          continue;
+        const required = EVIDENCE_REQUIREMENTS[id].ratings[level].requirements
+          .filter((r) => r.type === "required")
+          .map((r) => `${r.label} ${r.description}`)
+          .join(" ")
+          .toLowerCase();
+        for (const clause of clausesOf(text)) {
+          const elements = elementsOf(clause);
+          if (elements.length < 2) continue;
+          for (const element of elements) {
+            const keys = significant(element);
+            if (
+              keys.length &&
+              !keys.some((w) => required.includes(w.slice(0, 6)))
+            )
+              missing.push(`${id} ${level}%: "${element}"`);
+          }
+        }
+      }
+    }
+    return missing;
+  };
+
+  it("no element is left without a required item that names it", () => {
+    expect(gaps().filter((gap) => !NOT_AN_ELEMENT.has(gap))).toEqual([]);
+  });
+
+  it.each([
+    [40, ["insulin", "diet", "activity_regulation"]],
+    [
+      60,
+      [
+        "insulin",
+        "diet",
+        "activity_regulation",
+        "hospitalizations",
+        "complications",
+      ],
+    ],
+    [
+      100,
+      [
+        "multiple_injections",
+        "diet",
+        "activity_regulation",
+        "hospitalizations_severe",
+        "weight_or_complications",
+      ],
+    ],
+  ])("diabetes at %i percent requires each element of 7913", (level, ids) => {
+    const required = getRequirements("diabetes", level)
+      .requirements.filter((r) => r.type === "required")
+      .map((r) => r.id);
+    expect(required).toEqual(["diagnosis", ...ids, "nexus"]);
+    const text = getRequirements("diabetes", level)
+      .requirements.map((r) => r.description)
+      .join(" ");
+    expect(text).toContain("restricted diet");
+    expect(text).toContain("regulation of activities");
+  });
+});
+
+describe("the clause splitter refuses text whose semicolons are not 'or'", () => {
+  it("throws for a description that uses ';' to join its own parts", () => {
+    const complete = BY_CODE.get("8515").ratingCriteria.ratings[70];
+    expect(isAlternatives(complete)).toBe(false);
+    expect(() => clausesOf(complete)).toThrow(/not an "or" boundary/);
+    const pronounced = BY_CODE.get("5276").ratingCriteria.ratings[50];
+    expect(() => clausesOf(pronounced)).toThrow(/not an "or" boundary/);
+  });
+
+  it("splits the two ways the data writes alternatives", () => {
+    expect(clausesOf("A, or; B, or; C.")).toEqual(["A", "B", "C"]);
+    expect(clausesOf("At least one of the following: A; or B; or, C")).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
+    expect(clausesOf("Just one thing")).toEqual(["Just one thing"]);
+  });
+
+  it("is only used on texts it can split", () => {
+    expect(() => EVIDENCE_REQUIREMENTS).not.toThrow();
+  });
+});
+
+describe("shoulder, hearing and the other readings the second review corrected", () => {
+  it("shoulder levels quote the data's words for both arms", () => {
+    for (const level of [20, 30, 40]) {
+      const item = getRequirements(
+        "shoulder_limitation",
+        level,
+      ).requirements.find((r) => r.id === "criteria");
+      const words = BY_CODE.get("5201").ratingCriteria.ratings[level];
+      expect(item.description).toContain(words);
+    }
+    const thirty = getRequirements("shoulder_limitation", 30).requirements.find(
+      (r) => r.id === "criteria",
+    );
+    expect(thirty.description).toContain("25° from side (non-dominant)");
+    expect(thirty.description).toContain("45°) (dominant)");
+  });
+
+  it("hearing loss names 10% as its default target", () => {
+    expect(EVIDENCE_REQUIREMENTS.hearing_loss.defaultRating).toBe(10);
+    for (const tier of Object.values(
+      EVIDENCE_REQUIREMENTS.hearing_loss.ratings,
+    ))
+      expect(tier.label).toContain("38 CFR 4.85, Table VII");
+  });
+
+  it("cervical levels start with a capital letter", () => {
+    for (const tier of Object.values(
+      EVIDENCE_REQUIREMENTS.cervical_strain.ratings,
+    ))
+      expect(tier.label).toMatch(/^\d+% - [A-Z]/);
+    for (const tier of Object.values(
+      EVIDENCE_REQUIREMENTS.lumbar_strain.ratings,
+    ))
+      expect(tier.label).toMatch(/^\d+% - [A-Z]/);
+  });
+
+  it("the GERD tips do not blame PTSD medicines", () => {
+    expect(EVIDENCE_ADVICE.gerd.tips.join(" ")).not.toMatch(/NSAID|PTSD/);
+  });
+
+  it("the jaw opening and spine motion tips state the data's own notes", () => {
+    const jaw = BY_CODE.get("9905").ratingCriteria.notes.join(" ");
+    expect(jaw).toContain("from 35 to 50 mm");
+    const tmj = EVIDENCE_ADVICE.tmj.tips.join(" ");
+    expect(tmj).toContain("35 to 50 mm");
+    expect(tmj).toContain("38 CFR 4.150");
+    expect(tmj).toMatch(/not the measurement alone/);
+    const spine = BY_CODE.get("5237").ratingCriteria.notes.join(" ");
+    expect(spine).toContain("cervical spine is zero to 45 degrees");
+    expect(spine).toContain("rotation are zero to 80 degrees");
+    expect(EVIDENCE_ADVICE.cervical_strain.tips.join(" ")).toContain(
+      "Note (2)",
+    );
+  });
+
+  it("knee and ankle normal ranges cite the image they come from", () => {
+    expect(EVIDENCE_ADVICE.knee_limitation.tips.join(" ")).toContain(
+      "38 CFR 4.71, Plate II",
+    );
+    expect(EVIDENCE_ADVICE.ankle_limitation.tips.join(" ")).toContain(
+      "38 CFR 4.71, Plate II",
+    );
+  });
+
+  it("dry eye is shown as rated by analogy to 6025, not listed there", () => {
+    expect(EVIDENCE_ADVICE.dry_eye.diagnosticCode).toBe("6025, by analogy");
+    expect(EVIDENCE_REQUIREMENTS.dry_eye.cfr).toMatch(/by analogy/);
+    expect(EVIDENCE_ADVICE.dry_eye.tips[0]).toMatch(
+      /No eye code names dry eye/,
+    );
+    expect(read("src/components/SecondaryScoutLauncher.jsx")).toContain(
+      '"Dry Eye Syndrome (rated analogously under DC 6025)"',
+    );
+  });
+});
+
+describe("the code lookup matches whole words only", () => {
+  it("does not find cystitis inside cholecystitis", () => {
+    const toCode = { "cystitis, chronic": "7512", cystitis: "7512" };
+    expect(findDCCode("Cholecystitis, Chronic", toCode)).toBeNull();
+    expect(findDCCode("Cystitis, Chronic, Interstitial", toCode)).toBe("7512");
+  });
+
+  it("takes the longest name inside the one given", () => {
+    const toCode = { "plantar fasciitis": "5269", "foot conditions": "5276" };
+    expect(findDCCode("Plantar Fasciitis - Left Foot Conditions", toCode)).toBe(
+      "5269",
+    );
   });
 });
 
@@ -829,7 +1079,7 @@ describe("the symptom logger's migraine levels are the data's words", () => {
   const source = read("src/components/SymptomLogger.jsx").replace(/\s+/g, " ");
 
   it.each(Object.entries(BY_CODE.get("8100").ratingCriteria.ratings))(
-    "%s%% says what the data says",
+    "%s percent says what the data says",
     (level, words) => {
       expect(source).toContain(`rating: ${level}, description: "${words}"`);
     },
