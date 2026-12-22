@@ -1016,11 +1016,11 @@ function renderModalHeader({ onClose, onReportBug }) {
 function renderProgressSteps({ step }) {
   return (
     <div className="max-w-4xl mx-auto px-2 pt-2">
-      <div className="flex items-center justify-center gap-4 mb-6">
+      <div className="flex items-center justify-center gap-[min(1rem,3vw)] mb-6">
         {[1, 2, 3, 4].map((s) => (
           <div key={s} className="flex items-center">
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+              className={`w-[min(2rem,9vw)] h-[min(2rem,9vw)] shrink-0 rounded-full flex items-center justify-center font-bold ${
                 step >= s
                   ? "bg-blue-600 text-white"
                   : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
@@ -1030,7 +1030,7 @@ function renderProgressSteps({ step }) {
             </div>
             {s < 4 && (
               <div
-                className={`w-12 h-1 ${step > s ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"}`}
+                className={`w-[min(3rem,12vw)] h-1 ${step > s ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"}`}
               ></div>
             )}
           </div>

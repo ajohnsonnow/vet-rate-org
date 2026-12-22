@@ -1312,11 +1312,11 @@ const FOIAModalHeader = ({ onClose, onReportBug }) => (
 
 const ProgressSteps = ({ step }) => (
   <div className="px-6 pt-6">
-    <div className="flex items-center justify-center gap-4 mb-6">
+    <div className="flex items-center justify-center gap-[min(1rem,3vw)] mb-6">
       {[1, 2, 3].map((s) => (
         <div key={s} className="flex items-center">
           <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${
+            className={`w-[min(2rem,9vw)] h-[min(2rem,9vw)] shrink-0 rounded-full flex items-center justify-center font-bold ${
               step >= s
                 ? "bg-amber-500 text-white"
                 : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
@@ -1326,7 +1326,7 @@ const ProgressSteps = ({ step }) => (
           </div>
           {s < 3 && (
             <div
-              className={`w-16 h-1 ${step > s ? "bg-amber-500" : "bg-gray-200 dark:bg-gray-700"}`}
+              className={`w-[min(4rem,16vw)] h-1 ${step > s ? "bg-amber-500" : "bg-gray-200 dark:bg-gray-700"}`}
             ></div>
           )}
         </div>

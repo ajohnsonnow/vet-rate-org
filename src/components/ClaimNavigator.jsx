@@ -477,12 +477,12 @@ const NavigatorHeader = ({
   // wasn't QA-named but the DOM-enumerated e2e spec caught it too).
   <header className="bg-slate-800/80 border-b border-slate-700 px-4 py-3 flex-shrink-0 sm:pr-28">
     <HeaderCloseSlot close={<NavigatorCloseButton onClose={onClose} />}>
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <Map className="w-6 h-6 shrink-0 text-amber-500" />
         <div className="min-w-0">
           <h1
             id="claim-navigator-title"
-            className="text-lg font-bold text-white"
+            className="text-[length:min(1.125rem,8vw)] font-bold text-white"
           >
             Claim Navigator
           </h1>
@@ -750,8 +750,8 @@ const MissionReadinessPanel = ({ milestoneProgress }) => {
   );
   return (
     <div className="bg-gradient-to-r from-slate-800/50 to-blue-900/30 border border-blue-500/30 rounded-lg p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Award className="w-5 h-5 text-blue-400" />
           <h3 className="text-blue-400 font-semibold">Mission Readiness</h3>
           <span className="text-xs text-slate-400">
@@ -944,12 +944,12 @@ const CommunityInsightsPanel = () => {
     <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-600/50 rounded-xl overflow-hidden">
       {/* Header */}
       <div className="p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="p-2 bg-orange-500/20 rounded-lg">
             <MessageSquare className="w-5 h-5 text-orange-400" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-white font-semibold">Community Insights</h3>
               <span className="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded-full uppercase">
                 Coming Soon

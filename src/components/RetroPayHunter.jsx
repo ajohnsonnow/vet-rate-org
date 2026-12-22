@@ -505,12 +505,12 @@ function EffectiveDateField({ newEntry, setNewEntry }) {
     <div>
       <label
         htmlFor="retro-pay-effective-date"
-        className="text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2"
+        className="relative text-sm font-semibold text-gray-300 mb-2 flex items-center gap-2"
       >
         Effective Date *{" "}
-        <span className="group relative">
+        <span className="group">
           <span className="text-blue-400 cursor-help text-xs">ℹ️</span>
-          <span className="invisible group-hover:visible absolute z-10 w-72 p-3 text-xs bg-gray-900 border border-gray-700 rounded-lg shadow-xl -left-16 top-6">
+          <span className="invisible group-hover:visible absolute z-10 w-72 max-w-full p-3 text-xs bg-gray-900 border border-gray-700 rounded-lg shadow-xl left-0 top-full mt-1">
             <strong className="text-amber-400">
               Effective Date vs Payment Date:
             </strong>

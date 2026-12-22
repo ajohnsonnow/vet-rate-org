@@ -438,7 +438,7 @@ function useDutyStationForm({ loadServiceHistory }) {
 
 function DutyStationsHeader({ onAdd, t }) {
   return (
-    <div className="flex items-center justify-between mb-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
       <div>
         <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
           🗺️ {t("myPacketSection.dutyStations")}

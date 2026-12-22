@@ -2952,7 +2952,7 @@ function DD214SectionHeader({
         )}
       </h3>
       {!showDD214Processor && !_hasServiceData(serviceHistory) && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setShowDD214Processor(true)}
