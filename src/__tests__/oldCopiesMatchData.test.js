@@ -5,11 +5,14 @@ import { readFileSync } from "node:fs";
 import disabilityData from "../data/disabilityData.json";
 import dynamicCopy from "../data/dynamicCopy.json";
 import secondaryDb from "../data/secondary_conditions_db.json";
+import pactActData from "../data/pactActData.json";
 import { EVIDENCE_ADVICE } from "../data/evidenceAdvice";
 import {
   EVIDENCE_REQUIREMENTS,
+  clausesOf,
   getRequirements,
 } from "../data/evidenceRequirements";
+import { findDCCode } from "../utils/findDCCode";
 import { highestLevel } from "../utils/ratingLevels";
 
 // Places outside disabilityData.json that name a diagnostic code and say what
@@ -22,6 +25,34 @@ const BY_CODE = new Map(
 );
 const read = (path) => readFileSync(path, "utf8");
 const numbersIn = (text) => new Set(text.match(/\d+(?:\.\d+)?/g) ?? []);
+const words = (text) =>
+  new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z ]/g, " ")
+      .split(/\s+/)
+      .filter(
+        (w) => w.length > 2 && !["and", "the", "other", "with"].includes(w),
+      )
+      .map((w) => w.replace(/s$/, "")),
+  );
+const shareAWord = (name, entry) => {
+  const theirs = words(
+    `${entry.conditionName} ${(entry.aliases ?? []).join(" ")}`,
+  );
+  return [...words(name)].some((w) => theirs.has(w));
+};
+
+// A clause of the General Rating Formula applies to a segment of the spine if
+// it names that segment, the entire spine, or neither segment.
+const inSegment = (clause, segment) => {
+  const other = segment === "cervical" ? "thoracolumbar" : "cervical";
+  return (
+    /entire spine/i.test(clause) ||
+    !new RegExp(other, "i").test(clause) ||
+    new RegExp(segment, "i").test(clause)
+  );
+};
 
 describe("evidence requirements follow the rating schedule data", () => {
   const conditions = Object.entries(EVIDENCE_ADVICE);
@@ -55,13 +86,21 @@ describe("evidence requirements follow the rating schedule data", () => {
         ).toBe(0);
         return;
       }
-      expect(Object.keys(built.ratings)).toEqual(
-        [...dataLevels].sort((a, b) => a - b),
-      );
+      const wanted = [...dataLevels]
+        .filter((level) =>
+          advice.segment
+            ? BY_CODE.get(advice.ratingCodes[0])
+                .ratingCriteria.ratings[level].split(/;\s*or,?\s*/)
+                .some((clause) => inSegment(clause, advice.segment))
+            : true,
+        )
+        .sort((a, b) => a - b);
+      expect(Object.keys(built.ratings)).toEqual(wanted);
       for (const [level, tier] of Object.entries(built.ratings)) {
         for (const code of advice.ratingCodes) {
-          const words = BY_CODE.get(code).ratingCriteria.ratings[level];
-          if (words) expect(tier.label, `${code} at ${level}`).toContain(words);
+          const text = BY_CODE.get(code).ratingCriteria.ratings[level];
+          if (text && !advice.segment)
+            expect(tier.label, `${code} at ${level}`).toContain(text);
         }
         expect(tier.label.startsWith(`${level}% - `)).toBe(true);
       }
@@ -83,24 +122,39 @@ describe("evidence advice and checklists state only what the data says", () => {
 
   // Advice written by hand may repeat a figure from the regulation, such as
   // "FEV-1 of 56-70%". Every figure in it must be one the data shows for that
-  // level. A figure the data words differently is listed with the reason:
-  // ranges written out (61-85 for "greater than 60"), counts the data spells
-  // as words, and CKD stage 5, which is GFR under 15.
+  // level, in the words the built level shows (a spine condition shows only its
+  // own segment). A figure the data words differently is listed with the reason.
   const SAME_RANGE_WRITTEN_OUT = {
-    sinusitis: ["1", "2", "3", "6"],
-    lumbar_strain: ["61", "121", "31"],
-    cervical_strain: ["31", "171", "16"],
-    shoulder_limitation: ["20", "30"],
-    hypertension: ["109", "199", "119", "129", "1"],
+    // the one-year period after service in which a chronic disease is presumed
+    // to have started in service (38 CFR 3.307, 3.309), which is not a rating figure
+    hypertension: ["1"],
+    // "once a month" and "one to four times a month" are written as words
     menieres: ["1", "4"],
-    migraines: ["1"],
-    carpal_tunnel: ["20", "40", "60"],
     diabetes: ["1", "2", "3"],
+    // "One or two scars", "Three or four", "Five or more"
     scars_painful: ["1", "2", "3", "4", "5"],
-    seizures: ["1"],
-    asthma: ["1"],
-    chronic_kidney_disease: ["5"],
   };
+
+  // Figures a tip may state that no rating level states: the normal ranges of
+  // motion are in Plates I, II and V of § 4.71a (images, not in the bundled
+  // text), and the rest are periods or codes the tip's own sentence defines.
+  const TIP_FIGURES = {
+    lumbar_strain: ["8520"],
+    cervical_strain: ["45", "80"],
+    knee_limitation: ["140", "5257"],
+    ankle_limitation: ["20", "45"],
+    hypertension: ["3"],
+    radiculopathy: ["8510", "8519"],
+    tmj: ["40", "50"],
+    scars_painful: ["7801", "7805"],
+  };
+
+  // A section number or the DD-214 form is a name, not a figure.
+  const citationsRemoved = (text) =>
+    text.replace(/(?:38 CFR )?§ ?[\d.]+[a-z]?/g, "").replace(/DD-214/g, "");
+
+  const shownFor = (id, level) =>
+    numbersIn(EVIDENCE_REQUIREMENTS[id].ratings[level].label);
 
   it.each(conditions)(
     "%s advice states no figure the data does not show",
@@ -108,14 +162,9 @@ describe("evidence advice and checklists state only what the data says", () => {
       const allowed = new Set(SAME_RANGE_WRITTEN_OUT[id] ?? []);
       const problems = [];
       for (const [level, items] of Object.entries(advice.tiers)) {
-        const shown = numbersIn(
-          advice.ratingCodes
-            .map((c) => BY_CODE.get(c).ratingCriteria.ratings?.[level] ?? "")
-            .join(" ") +
-            ` ${level}` +
-            (advice.formulaLabels?.[level] ?? ""),
-        );
+        const shown = shownFor(id, level);
         for (const item of items) {
+          if (item.from) continue;
           for (const n of numbersIn(`${item.label} ${item.description}`))
             if (!shown.has(n) && !allowed.has(n))
               problems.push(`${level}%: ${n} in "${item.description}"`);
@@ -125,9 +174,47 @@ describe("evidence advice and checklists state only what the data says", () => {
     },
   );
 
+  it.each(conditions)(
+    "%s tips state no figure that is not a level, a code or a reviewed one",
+    (id, advice) => {
+      const allowed = new Set(TIP_FIGURES[id] ?? []);
+      const levelsShown = new Set(
+        Object.values(EVIDENCE_REQUIREMENTS[id].ratings).flatMap((r) => [
+          ...numbersIn(r.label),
+        ]),
+      );
+      const problems = [];
+      for (const tip of advice.tips)
+        for (const n of numbersIn(citationsRemoved(tip)))
+          if (!levelsShown.has(n) && !allowed.has(n))
+            problems.push(`${n} in "${tip}"`);
+      expect(problems).toEqual([]);
+    },
+  );
+
+  it("every figure on a reviewed list is used by that condition's advice", () => {
+    const unused = [];
+    for (const [id, figures] of Object.entries(SAME_RANGE_WRITTEN_OUT)) {
+      const text = Object.values(EVIDENCE_ADVICE[id].tiers)
+        .flat()
+        .filter((i) => !i.from)
+        .map((i) => `${i.label} ${i.description}`)
+        .join(" ");
+      const used = numbersIn(text);
+      for (const n of figures) if (!used.has(n)) unused.push(`${id} ${n}`);
+    }
+    for (const [id, figures] of Object.entries(TIP_FIGURES)) {
+      const used = numbersIn(
+        citationsRemoved(EVIDENCE_ADVICE[id].tips.join(" ")),
+      );
+      for (const n of figures) if (!used.has(n)) unused.push(`${id} tip ${n}`);
+    }
+    expect(unused).toEqual([]);
+  });
+
   it("a level with no advice gets a checklist that quotes the data", () => {
     const tier = getRequirements("gerd", 30);
-    const words = BY_CODE.get("7346").ratingCriteria.ratings["30"];
+    const words = BY_CODE.get("7206").ratingCriteria.ratings["30"];
     expect(tier.ratingLabel).toBe(`30% - ${words}`);
     expect(
       tier.requirements.find((r) => r.id === "criteria").description,
@@ -155,6 +242,275 @@ describe("evidence advice and checklists state only what the data says", () => {
   });
 });
 
+describe("evidence advice is filed under the code the data gives the condition", () => {
+  const conditions = Object.entries(EVIDENCE_ADVICE);
+
+  // A condition whose plain name shares no word with the schedule's name for
+  // the code. Each is the schedule's own name for it.
+  const NAMED_DIFFERENTLY = {
+    dry_eye:
+      "no code names dry eye; 6025, the lacrimal apparatus, is the code the schedule offers for it",
+    urinary_frequency:
+      "7542 is Neurogenic bladder, which the schedule rates as voiding dysfunction",
+  };
+
+  it.each(conditions)(
+    "%s is named in words the data's name for its first code shares",
+    (id, advice) => {
+      const entry = BY_CODE.get(advice.ratingCodes[0]);
+      if (id in NAMED_DIFFERENTLY) return;
+      expect(
+        shareAWord(advice.name, entry),
+        `${advice.name} is filed under ${entry.diagnosticCode} (${entry.conditionName})`,
+      ).toBe(true);
+    },
+  );
+
+  it("plantar fasciitis is rated under its own code, and says nothing of another foot code", () => {
+    expect(EVIDENCE_ADVICE.plantar_fasciitis.ratingCodes).toEqual(["5269"]);
+    expect(BY_CODE.get("5269").conditionName).toMatch(/Plantar fasciitis/i);
+    expect(EVIDENCE_ADVICE.plantar_fasciitis.tips.join(" ")).not.toMatch(
+      /5276|5284/,
+    );
+    expect(
+      Object.keys(EVIDENCE_REQUIREMENTS.plantar_fasciitis.ratings),
+    ).toEqual(Object.keys(BY_CODE.get("5269").ratingCriteria.ratings));
+  });
+
+  it("GERD is filed under the reflux code, not the hiatal hernia code", () => {
+    expect(EVIDENCE_ADVICE.gerd.ratingCodes).toEqual(["7206"]);
+    expect(BY_CODE.get("7206").conditionName).toMatch(/GERD/);
+  });
+
+  it("each listed exception is still needed", () => {
+    expect(
+      Object.keys(NAMED_DIFFERENTLY).filter(
+        (id) =>
+          !(id in EVIDENCE_ADVICE) ||
+          shareAWord(
+            EVIDENCE_ADVICE[id].name,
+            BY_CODE.get(EVIDENCE_ADVICE[id].ratingCodes[0]),
+          ),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("the two spine conditions take only their own segment of code 5237", () => {
+  const cervical = EVIDENCE_REQUIREMENTS.cervical_strain.ratings;
+  const lumbar = EVIDENCE_REQUIREMENTS.lumbar_strain.ratings;
+
+  it("cervical strain has no 50% level and lumbar strain has no 30% level", () => {
+    expect(Object.keys(cervical)).not.toContain("50");
+    expect(Object.keys(lumbar)).not.toContain("30");
+    expect(Object.keys(cervical)).toContain("30");
+    expect(Object.keys(lumbar)).toContain("50");
+  });
+
+  it("both reach 100% only through the entire spine", () => {
+    for (const ratings of [cervical, lumbar])
+      expect(ratings[100].label).toBe(
+        "100% - Unfavorable ankylosis of the entire spine",
+      );
+  });
+
+  it("no cervical criterion names the thoracolumbar spine, or the reverse, unless it is the whole spine", () => {
+    const crossed = [];
+    for (const [name, ratings, other] of [
+      ["cervical", cervical, /thoracolumbar/i],
+      ["lumbar", lumbar, /cervical/i],
+    ])
+      for (const [level, tier] of Object.entries(ratings))
+        for (const clause of clausesOf(tier.label.replace(/^\d+% - /, "")))
+          if (other.test(clause)) crossed.push(`${name} ${level}%: ${clause}`);
+    expect(crossed).toEqual([]);
+  });
+
+  it("the criterion lists keep the data's own clauses for their segment", () => {
+    const text = BY_CODE.get("5237").ratingCriteria.ratings;
+    expect(cervical[30].label).toContain(clausesOf(text[30])[0]);
+    expect(lumbar[40].label).toContain(clausesOf(text[40])[1]);
+    expect(lumbar[10].label).toContain("muscle spasm, guarding, or localized");
+    expect(cervical[10].label).toContain("vertebral body fracture");
+  });
+});
+
+describe("advice asks for no more than the regulation does", () => {
+  const OFF_THE_LEVEL = new Set(["diagnosis", "stressor", "nexus", "diabetes"]);
+  // Two required items that the regulation does ask for together: both of its
+  // clauses need the restricted diet, so medication and diet are both needed.
+  const BOTH_REQUIRED = new Set(["diabetes 20"]);
+
+  it("a level of several alternatives has one required item for them, not one each", () => {
+    const tooMany = [];
+    for (const [id, advice] of Object.entries(EVIDENCE_ADVICE)) {
+      if (advice.ratingCodes.length > 1) continue;
+      for (const [level, tier] of Object.entries(
+        EVIDENCE_REQUIREMENTS[id].ratings,
+      )) {
+        const clauses = clausesOf(tier.label.replace(/^\d+% - /, ""));
+        const required = tier.requirements.filter(
+          (r) => r.type === "required" && !OFF_THE_LEVEL.has(r.id),
+        );
+        if (
+          clauses.length > 1 &&
+          required.length > 1 &&
+          !BOTH_REQUIRED.has(`${id} ${level}`)
+        )
+          tooMany.push(
+            `${id} ${level}%: ${required.map((r) => r.id).join(", ")}`,
+          );
+      }
+    }
+    expect(tooMany).toEqual([]);
+  });
+
+  it.each([
+    ["asthma", 10],
+    ["asthma", 100],
+    ["copd", 100],
+    ["sinusitis", 50],
+    ["eczema", 60],
+    ["chronic_kidney_disease", 100],
+    ["hypertension", 10],
+    ["seizures", 20],
+  ])("%s %i%% lists every alternative as 'any one of these'", (id, level) => {
+    const text = BY_CODE.get(EVIDENCE_ADVICE[id].ratingCodes[0]).ratingCriteria
+      .ratings[level];
+    const item = getRequirements(id, level).requirements.find(
+      (r) => r.id === "criteria",
+    );
+    expect(item.type).toBe("required");
+    expect(item.label).toBe("Records Showing Any One of These");
+    for (const clause of clausesOf(text))
+      expect(item.description).toContain(clause);
+  });
+
+  it("kidney disease at 100% keeps 'for at least 3 consecutive months' with the GFR clause", () => {
+    const item = getRequirements(
+      "chronic_kidney_disease",
+      100,
+    ).requirements.find((r) => r.id === "criteria");
+    expect(item.description).toContain(
+      "for at least 3 consecutive months during the past 12 months",
+    );
+  });
+
+  it("diabetes at 100% asks for weight loss or compensable complications, not both", () => {
+    const items = getRequirements("diabetes", 100).requirements;
+    expect(items.find((r) => r.id === "weight_loss")).toBeUndefined();
+    expect(
+      items.find((r) => r.id === "weight_or_complications").description,
+    ).toMatch(
+      /either progressive loss of weight and strength, or complications/,
+    );
+  });
+
+  it("seizures at 20% does not ask for continuous medication", () => {
+    const items = getRequirements("seizures", 20).requirements;
+    expect(items.map((r) => r.id)).toEqual(["diagnosis", "criteria", "nexus"]);
+  });
+
+  it.each([
+    [60, "Averaging at least 1 major seizure in 4 months over the last year"],
+    [80, "Averaging at least 1 major seizure in 3 months over the last year"],
+  ])(
+    "seizures at %i%% uses the data's wording of the major-seizure rate",
+    (level, words) => {
+      const item = getRequirements("seizures", level).requirements.find(
+        (r) => r.id === "criteria",
+      );
+      expect(item.description).toContain(words);
+      expect(BY_CODE.get("8910").ratingCriteria.ratings[level]).toContain(
+        words,
+      );
+    },
+  );
+
+  it("mental-health levels require the impairment, and list the symptoms as examples", () => {
+    for (const id of ["ptsd", "depression", "anxiety"])
+      for (const level of [30, 50, 70, 100]) {
+        const tier = getRequirements(id, level).requirements;
+        const required = tier.filter(
+          (r) => r.type === "required" && !OFF_THE_LEVEL.has(r.id),
+        );
+        expect(
+          required.map((r) => r.id),
+          `${id} ${level}`,
+        ).toEqual(["criteria"]);
+        expect(required[0].description).not.toMatch(/such symptoms as/);
+      }
+  });
+
+  it("migraine at 10% does not ask for lying down, which 8100 does not say", () => {
+    const text = JSON.stringify(EVIDENCE_REQUIREMENTS.migraines);
+    expect(text).not.toMatch(/lie down|stop activity|stop what you are doing/);
+    expect(
+      getRequirements("migraines", 10).requirements.map((r) => r.id),
+    ).toEqual(["diagnosis", "frequency", "nexus"]);
+  });
+
+  it("the seizure tip defines a minor seizure as Note (2) of 8910 does", () => {
+    const notes = BY_CODE.get("8910").ratingCriteria.notes.join(" ");
+    expect(notes).toContain(
+      "brief interruption in consciousness or conscious control",
+    );
+    const tips = EVIDENCE_ADVICE.seizures.tips.join(" ");
+    expect(tips).toContain(
+      "brief interruption in consciousness or conscious control",
+    );
+    expect(tips).not.toMatch(/partial|focal/i);
+  });
+});
+
+describe("a claim of a presumption names a code the PACT Act data maps", () => {
+  const mapped = pactActData.diagnosticCodePactMapping;
+  // Presumptions that do not run through the PACT Act mapping: none reviewed.
+  const OTHER_PRESUMPTIONS = new Set([]);
+
+  it("every tip or item that says 'presum' is for a mapped code", () => {
+    const unbacked = [];
+    for (const [id, advice] of Object.entries(EVIDENCE_ADVICE)) {
+      const texts = [
+        ...advice.tips,
+        ...Object.values(advice.tiers).flatMap((items) =>
+          items
+            .filter((i) => !i.from)
+            .map((i) => `${i.label} ${i.description}`),
+        ),
+      ].filter((t) => /presum/i.test(t));
+      if (
+        texts.length &&
+        !mapped[advice.ratingCodes[0]] &&
+        !OTHER_PRESUMPTIONS.has(id)
+      )
+        unbacked.push(`${id} (${advice.ratingCodes[0]}): ${texts[0]}`);
+    }
+    expect(unbacked).toEqual([]);
+  });
+
+  it("kidney disease makes no presumption claim, because code 7502 is not mapped", () => {
+    expect(mapped["7502"] ?? null).toBeNull();
+    expect(JSON.stringify(EVIDENCE_ADVICE.chronic_kidney_disease)).not.toMatch(
+      /presum|Agent Orange/i,
+    );
+  });
+});
+
+describe("hearing loss does not offer a target list that stops at 10", () => {
+  it("offers the Table VII levels and says the level comes from the audiogram", () => {
+    const levels = Object.keys(EVIDENCE_REQUIREMENTS.hearing_loss.ratings).map(
+      Number,
+    );
+    expect(Math.max(...levels)).toBe(100);
+    expect(levels.length).toBeGreaterThan(2);
+    for (const tier of Object.values(
+      EVIDENCE_REQUIREMENTS.hearing_loss.ratings,
+    ))
+      expect(tier.label).toMatch(/Table VII.*from your audiogram/);
+  });
+});
+
 describe("the body map's highest levels are read from the data", () => {
   const source = read("src/components/PainPainter.jsx");
 
@@ -175,6 +531,7 @@ describe("the body map's highest levels are read from the data", () => {
   it.each([
     ["5297", undefined, 50],
     ["7346", undefined, 80],
+    ["7206", undefined, 80],
     ["7301", undefined, 80],
     ["5243", undefined, 100],
     ["5201", "minor", 30],
@@ -310,40 +667,28 @@ describe("Secondary Scout's condition list pairs names with codes that exist", (
     .map((line) => /^\s*"([^"]+?) \(DC (\d{4})\)",?$/.exec(line))
     .filter(Boolean)
     .map(([, name, code]) => ({ name, code }));
-  const words = (text) =>
-    new Set(
-      text
-        .toLowerCase()
-        .replace(/[^a-z ]/g, " ")
-        .split(/\s+/)
-        .filter(
-          (w) => w.length > 2 && !["and", "the", "other", "with"].includes(w),
-        )
-        .map((w) => w.replace(/s$/, "")),
-    );
-
-  // The code names a different thing in words, but the schedule rates the
-  // condition under it: hepatitis under chronic liver disease, urinary
-  // incontinence under voiding dysfunction, and so on.
-  const RATED_UNDER_THIS_CODE = new Set([
-    "Cholesteatoma 6200",
-    "Hepatitis B 7345",
-    "Arteriosclerosis Obliterans 7114",
-    "Lymphedema 7121",
-    "Esophagus, Spasm of 7204",
-    "Cholecystitis, Chronic 7314",
-    "Cholelithiasis 7314",
-    "Celiac Disease 7325",
-    "Malabsorption Syndrome 7325",
-    "Fecal Incontinence 7332",
-    "Urinary Incontinence 7542",
-    "Urinary Frequency 7542",
-    "Urinary Tract Infection 7512",
-    "Spleen, Removal of 7706",
-    "Pemphigus 7815",
-    "Pheochromocytoma 7915",
-    "Osteoradionecrosis 9900",
-  ]);
+  // The name differs from the code's own in words, but the schedule rates the
+  // condition under it. Each entry names the words that tie the two together in
+  // the bundled regulation, looked up under that code's rows (the regulation's
+  // text for the code, or, where the code only says "rate as", the section it
+  // points to).
+  const RATED_UNDER_THIS_CODE = {
+    "Cholesteatoma 6200": { inRows: /cholesteatoma/i },
+    "Hepatitis B 7345": { inRows: /Hepatitis B/ },
+    "Esophagus, Spasm of 7204": { inRows: /esophageal spasm|spasm/i },
+    "Fecal Incontinence 7332": { inRows: /incontinence/i },
+    "Urinary Incontinence 7542": {
+      inRows: /voiding dysfunction/i,
+      elsewhere: /Urinary Incontinence/,
+    },
+    "Urinary Frequency 7542": {
+      inRows: /voiding dysfunction/i,
+      elsewhere: /urine leakage, frequency/,
+    },
+    "Spleen, Removal of 7706": { inRows: /splenectomy/i },
+    "Pemphigus 7815": { inRows: /pemphigus/i },
+    "Osteoradionecrosis 9900": { inRows: /osteoradionecrosis/i },
+  };
 
   it("finds the pairs", () => {
     expect(pairs.length).toBeGreaterThan(300);
@@ -361,13 +706,9 @@ describe("Secondary Scout's condition list pairs names with codes that exist", (
     const strangers = pairs
       .filter(({ code }) => BY_CODE.has(code))
       .filter(({ name, code }) => {
-        const entry = BY_CODE.get(code);
-        const theirs = words(
-          `${entry.conditionName} ${(entry.aliases ?? []).join(" ")}`,
-        );
         return (
-          ![...words(name)].some((w) => theirs.has(w)) &&
-          !RATED_UNDER_THIS_CODE.has(`${name} ${code}`)
+          !shareAWord(name, BY_CODE.get(code)) &&
+          !(`${name} ${code}` in RATED_UNDER_THIS_CODE)
         );
       })
       .map(
@@ -379,12 +720,67 @@ describe("Secondary Scout's condition list pairs names with codes that exist", (
 
   it("the listed exceptions are still in the list", () => {
     const have = new Set(pairs.map(({ name, code }) => `${name} ${code}`));
-    expect([...RATED_UNDER_THIS_CODE].filter((k) => !have.has(k))).toEqual([]);
+    expect(
+      Object.keys(RATED_UNDER_THIS_CODE).filter((k) => !have.has(k)),
+    ).toEqual([]);
+  });
+
+  it("each listed exception is backed by the bundled regulation's own words", () => {
+    const text = readFileSync(
+      "public/legal-index/v0.1.0/chunks/ecfr.jsonl",
+      "utf8",
+    )
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line).text)
+      .join("\n");
+    const rowsOf = (code) => {
+      const start = text.indexOf(`| ${code} `);
+      if (start < 0) return "";
+      const rest = text.slice(start + 6);
+      const next = /\n\| \d{4}[ \-/]/.exec(rest);
+      return text.slice(start, start + 6 + (next ? next.index : rest.length));
+    };
+    const unbacked = Object.entries(RATED_UNDER_THIS_CODE)
+      .filter(([key, { inRows, elsewhere }]) => {
+        const code = key.slice(-4);
+        return !(
+          inRows.test(rowsOf(code)) &&
+          (!elsewhere || elsewhere.test(text))
+        );
+      })
+      .map(([key]) => key);
+    expect(unbacked).toEqual([]);
+  });
+
+  it("names that lost their code do not pick up a wrong one from the lookup", () => {
+    const toCode = {};
+    for (const e of disabilityData.disabilities) {
+      toCode[e.conditionName.toLowerCase()] = e.diagnosticCode;
+      for (const alias of e.aliases ?? [])
+        toCode[alias.toLowerCase()] = e.diagnosticCode;
+    }
+    const bare = lines
+      .map((line) => /^\s*"([^"()]+)",?$/.exec(line))
+      .filter(Boolean)
+      .map(([, name]) => name);
+    expect(bare.length).toBeGreaterThan(20);
+    const wrong = bare
+      .map((name) => [name, findDCCode(name, toCode)])
+      .filter(([name, code]) => code && !shareAWord(name, BY_CODE.get(code)))
+      .map(
+        ([name, code]) => `${name}: ${code} ${BY_CODE.get(code).conditionName}`,
+      );
+    expect(wrong).toEqual([]);
   });
 
   it("the code lookup does not match a short alias inside a longer name", () => {
-    const source = read("src/components/SecondaryScoutLauncher.jsx");
-    expect(source).toMatch(/key\.length > 5 && lowerName\.includes\(key\)/);
+    const toCode = { ra: "5002", "rheumatoid arthritis": "5002" };
+    expect(findDCCode("Macular Degeneration", toCode)).toBeNull();
+    expect(findDCCode("RA", toCode)).toBe("5002");
+    expect(findDCCode("Rheumatoid Arthritis, Seropositive", toCode)).toBe(
+      "5002",
+    );
   });
 });
 
