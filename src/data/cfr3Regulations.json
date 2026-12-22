@@ -574,13 +574,13 @@
         {
           "section": "§3.951(b)",
           "title": "Total Disability Rating Protection",
-          "summary": "A total rating (100%) in effect for 20 years can't be lowered except for fraud. TDIU held for 20 years is also protected.",
+          "summary": "A total (100%) rating continuously in effect for 20 years or more can't be lowered unless VA shows it was based on fraud (38 U.S.C. 110). A TDIU rating has its own reduction rules in 38 CFR 3.343(c).",
           "keyPoints": [
             "100% schedular rating held for 20 years: can't be lowered except for fraud",
-            "TDIU for 20 years = protected at 100% rate",
+            "TDIU: we haven't confirmed that VA applies the 20-year rule to it; 38 CFR 3.343(c) sets its own reduction rules",
             "Only fraud can overcome this protection"
           ],
-          "veteranTip": "If you've been at 100% (schedular or TDIU) for 20 years, that rate can't be lowered except for fraud. Document when your total rating began."
+          "veteranTip": "If your 100% rating has been in effect continuously for 20 years, it can't be lowered except for fraud. If you have TDIU, ask an accredited representative how the 20-year rule applies to you. Keep a record of when your total rating began."
         }
       ]
     },
