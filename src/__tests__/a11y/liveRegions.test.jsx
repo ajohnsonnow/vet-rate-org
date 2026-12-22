@@ -100,7 +100,7 @@ describe("Tactical Calculator combined rating announcement", () => {
       ),
     );
     await screen.findByRole("dialog");
-    fireEvent.click(screen.getByRole("tab", { name: /^🧮|calculator/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /calculator/i }));
     const region = screen
       .getAllByRole("status")
       .find((node) => /combined/i.test(node.textContent));
