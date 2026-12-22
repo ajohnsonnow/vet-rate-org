@@ -274,11 +274,14 @@ const ConditionRatingSelectors = ({
 }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
     <div>
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-semibold text-gray-300 mb-2">
+      <label
+        htmlFor="evidence-gap-condition"
+        className="block text-sm font-semibold text-gray-300 mb-2"
+      >
         Select Condition
       </label>
       <select
+        id="evidence-gap-condition"
         value={selectedCondition}
         onChange={(e) => handleConditionChange(e.target.value)}
         className="w-full px-4 py-3 bg-gray-800 border-2 border-gray-700 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
@@ -293,11 +296,14 @@ const ConditionRatingSelectors = ({
     </div>
 
     <div>
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-semibold text-gray-300 mb-2">
+      <label
+        htmlFor="evidence-gap-target-rating"
+        className="block text-sm font-semibold text-gray-300 mb-2"
+      >
         Target Rating
       </label>
       <select
+        id="evidence-gap-target-rating"
         value={targetRating}
         onChange={(e) => setTargetRating(Number.parseInt(e.target.value))}
         disabled={!selectedCondition}

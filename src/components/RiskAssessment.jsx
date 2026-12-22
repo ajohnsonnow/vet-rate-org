@@ -142,11 +142,14 @@ function CurrentRatingCard({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label
+            htmlFor="risk-current-rating"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          >
             Combined Rating Percentage *
           </label>
           <select
+            id="risk-current-rating"
             value={currentRating}
             onChange={(e) => setCurrentRating(e.target.value)}
             className="w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 dark:focus:ring-orange-900 outline-none"
@@ -161,11 +164,14 @@ function CurrentRatingCard({
         </div>
 
         <div>
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label
+            htmlFor="risk-rating-date"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          >
             Date Rating Awarded *
           </label>
           <input
+            id="risk-rating-date"
             type="date"
             value={ratingDate}
             onChange={(e) => setRatingDate(e.target.value)}
@@ -201,11 +207,14 @@ function AdditionalInfoCard({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label
+            htmlFor="risk-birth-year"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          >
             Your Birth Year
           </label>
           <input
+            id="risk-birth-year"
             type="number"
             value={birthYear}
             onChange={(e) => setBirthYear(e.target.value)}
@@ -220,11 +229,14 @@ function AdditionalInfoCard({
         </div>
 
         <div>
-          {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <label
+            htmlFor="risk-proposed-claim"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          >
             Proposed New Claim
           </label>
           <input
+            id="risk-proposed-claim"
             type="text"
             value={proposedClaim}
             onChange={(e) => setProposedClaim(e.target.value)}
@@ -235,11 +247,14 @@ function AdditionalInfoCard({
       </div>
 
       <div className="mt-4">
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="risk-current-conditions"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
           Current Service-Connected Conditions
         </label>
         <textarea
+          id="risk-current-conditions"
           value={currentConditions}
           onChange={(e) => setCurrentConditions(e.target.value)}
           placeholder="List your current rated conditions (e.g., PTSD 70%, Lower Back 20%, Tinnitus 10%)"

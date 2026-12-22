@@ -803,6 +803,7 @@ const GoogleDriveProviderCard = ({
         <input
           type="radio"
           name="provider"
+          aria-label="Google Drive"
           checked={selectedProvider === "google_drive"}
           onChange={() => setSelectedProvider("google_drive")}
           className="text-cyan-500"
@@ -874,6 +875,7 @@ const DropboxProviderCard = ({
         <input
           type="radio"
           name="provider"
+          aria-label="Dropbox"
           checked={selectedProvider === "dropbox"}
           onChange={() => setSelectedProvider("dropbox")}
           className="text-cyan-500"
@@ -946,6 +948,7 @@ const OneDriveProviderCard = ({
         <input
           type="radio"
           name="provider"
+          aria-label="Microsoft OneDrive"
           checked={selectedProvider === "onedrive"}
           onChange={() => setSelectedProvider("onedrive")}
           className="text-cyan-500"

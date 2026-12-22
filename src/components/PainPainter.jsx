@@ -1900,7 +1900,7 @@ const PainPainterBodyMapPanel = ({
       <button
         onClick={() => setPainPoints({})}
         className="px-3 py-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 rounded-lg border border-red-500/40 flex items-center gap-2 transition-colors"
-        aria-label="Clear all pain points from the map"
+        aria-label="Tactical Reset: clear all pain points from the map"
       >
         <svg
           className="w-4 h-4"
