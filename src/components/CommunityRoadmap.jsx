@@ -341,13 +341,13 @@ const RoadmapCard = ({ item, onVote, hasVoted, isSubmitting }) => {
         <div className="flex items-center gap-2">
           {/* Version tag */}
           {item.version && (
-            <span className="text-xs text-gray-400 dark:text-gray-500 font-mono">
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">
               v{item.version}
             </span>
           )}
           {/* Date */}
           {item.dateAdded && item.dateAdded !== "N/A" && (
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-400">
               {item.dateAdded}
             </span>
           )}

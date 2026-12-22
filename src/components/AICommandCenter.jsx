@@ -59,7 +59,7 @@ const getLocalAICardBorderClass = (aiStatus, webGPUStatus) => {
   if (webGPUStatus.supported) {
     return "border-gray-200 bg-gray-50 hover:border-cyan-500/50 dark:border-gray-700 dark:bg-gray-800/50";
   }
-  return "border-gray-200 bg-gray-50 opacity-60 dark:border-gray-700 dark:bg-gray-800/30";
+  return "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/30";
 };
 
 async function checkWebGPU(setWebGPUStatus) {

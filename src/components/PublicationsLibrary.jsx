@@ -95,7 +95,7 @@ const PublicationCard = ({ publication, onViewDetails }) => {
           <span className="text-sm font-medium">
             {BRANCH_ICONS[publication.branch]} {publication.branch}
           </span>
-          <span className="text-xs opacity-80">
+          <span className="text-xs">
             {CATEGORY_ICONS[publication.category]}{" "}
             {CATEGORY_NAMES[publication.category]}
           </span>
