@@ -1,0 +1,9 @@
+# OSV-Scanner configuration for docs/requirements.txt. osv-scanner reads the
+# osv-scanner.toml next to each file it scans, so the root file does not apply
+# here. Every entry needs an advisory id, a reason and an expiry no more than
+# 90 days out; remove the entry as soon as a fix ships.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-21
+reason = "pillow <=13.0.0 (ImageMath integer division can crash the process) has no patched release. pillow comes only from this folder's requirements.txt (weasyprint via mkdocs-with-pdf) for a manual local docs build; no CI job or Render build installs it, and it never reaches dist/."
