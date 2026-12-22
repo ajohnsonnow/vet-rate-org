@@ -2601,9 +2601,9 @@ const TERM_CATEGORIES = [
       {
         term: "Higher-Level Review (HLR)",
         definition:
-          "Request for a senior VA employee to review a decision for clear and obvious errors. No new evidence allowed - just a fresh look at existing evidence. Good for examiner errors.",
+          "A fresh (de novo) look at a decision by an experienced reviewer who didn't take part in the earlier decision. The reviewer can change the decision for a mistake or for a difference of opinion, but won't consider new evidence.",
         example:
-          "The examiner ignored my documented in-service injury. I requested an HLR arguing there was clear error, and they granted my claim.",
+          "The examiner ignored my documented in-service injury. I requested an HLR pointing out the error, and they granted my claim.",
       },
       {
         term: "Board Appeal (BVA)",
@@ -2799,9 +2799,9 @@ const TERM_CATEGORIES = [
           "In 2018, VA acknowledged my in-service back injury even though they denied service connection then. That finding is binding - new adjudicators cannot reverse it.",
       },
       {
-        term: "Rating Stabilization (§3.344)",
+        term: "Rating Protection (§3.344, §3.951(b))",
         definition:
-          "Ratings in effect 5+ years cannot be reduced unless sustained improvement under ordinary conditions of life is shown. After 20 years, ratings are essentially permanent.",
+          "A rating held at or above a level for 20 years or more can't be lowered below that level except for fraud. For a rating held 5 years or more, VA must have evidence that clearly shows sustained improvement before lowering it (this doesn't cover conditions that are still expected to improve).",
         example:
           "I've had 70% for PTSD for 8 years. VA can't reduce it just because one exam looked better - they must show sustained improvement in my daily life.",
       },
@@ -2822,9 +2822,9 @@ const TERM_CATEGORIES = [
       {
         term: "Review Options (§3.2500)",
         definition:
-          "After a decision, you have 1 year to choose: Supplemental Claim (add evidence), Higher-Level Review (error review), or Board Appeal. Each preserves different rights.",
+          "Within 1 year of the decision you can ask for a Higher-Level Review or appeal to the Board. You can file a Supplemental Claim at any time, but filing within 1 year keeps your original date.",
         example:
-          "I got denied and had new evidence, so I filed a Supplemental Claim within 1 year. My original effective date was preserved when I won.",
+          "I got denied and had new evidence, so I filed a Supplemental Claim within 1 year. My original claim date stayed the starting point for my effective date when I won.",
       },
       {
         term: "Secondary Service Connection (§3.310)",
@@ -2865,7 +2865,7 @@ const TERM_CATEGORIES = [
       {
         term: "Direct Review Docket",
         definition:
-          "One of three BVA docket options. The Board reviews your existing record without new evidence or a hearing. Wait times differ by docket and change, so check the Board's current figures.",
+          "One of three BVA docket options. The Board decides on the record as it stood when VA made its decision: no new evidence and no hearing. Wait times differ by docket and change, so check the Board's current figures.",
         example:
           "My evidence was strong but the regional office misapplied the law. I chose Direct Review because I didn't need to add anything - just needed a fresh look.",
       },
@@ -2893,14 +2893,14 @@ const TERM_CATEGORIES = [
       {
         term: "Remand",
         definition:
-          "When the Board sends your case back to the regional office for additional development (like a new exam) or to fix errors. A remand is not a denial; the case gets a new decision afterward.",
+          "A remand sends the appeal back to VA to correct an error made before its decision; VA then makes a new decision.",
         example:
           "The Board remanded my case because VA never got my private treatment records. After the remand, the regional office got the records and granted my claim.",
       },
       {
         term: "CAVC (Court of Appeals for Veterans Claims)",
         definition:
-          "The federal court that reviews BVA decisions. You have 120 days from the date the Board mails its decision to file a Notice of Appeal with CAVC. The court can extend that deadline only in limited cases, so do not count on an extension.",
+          "The federal court that reviews BVA decisions. You have 120 days after the date notice of the Board's decision is issued to file a Notice of Appeal with CAVC. File within 120 days; don't count on the court accepting a late appeal.",
         example:
           "The Board denied me and I believed they made a legal error. I filed a Notice of Appeal to CAVC within the 120-day deadline.",
       },

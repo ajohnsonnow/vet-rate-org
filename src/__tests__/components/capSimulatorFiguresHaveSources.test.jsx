@@ -63,10 +63,10 @@ describe("C&P simulator figures", () => {
     );
   });
 
-  it("states the CAVC deadline as 120 days from the Board's mailing, with an extension only in limited cases", () => {
+  it("states the CAVC deadline as 120 days after notice of the Board's decision is issued", () => {
     const text = openGlossary();
     expect(text).toMatch(
-      /120 days from the date the Board mails its decision to file a Notice of Appeal/,
+      /120 days after the date notice of the Board's decision is issued to file a Notice of Appeal/,
     );
     expect(text).not.toMatch(/absolute with almost no exceptions/);
     expect(text).not.toMatch(/ONLY 120 days/);
