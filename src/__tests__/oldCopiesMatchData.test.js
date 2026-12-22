@@ -826,20 +826,22 @@ describe("the body map's highest levels are read from the data", () => {
   });
 
   it.each([
-    ["5297", undefined, 50],
-    ["7346", undefined, 80],
-    ["7206", undefined, 80],
-    ["7301", undefined, 80],
-    ["5243", undefined, 100],
+    ["5297", "either hand", 50],
+    ["7346", "either hand", 80],
+    ["7206", "either hand", 80],
+    ["7301", "either hand", 80],
+    ["5243", "either hand", 100],
     ["5201", "minor", 30],
     ["5201", "major", 40],
     ["5200", "minor", 40],
     ["5200", "major", 50],
     ["8515", "minor", 60],
     ["8515", "major", 70],
-    ["6260", undefined, 10],
-  ])("%s %s tops out at %i", (code, hand, expected) => {
-    expect(highestLevel(code, hand)).toBe(expected);
+    ["6260", "either hand", 10],
+  ])("%s (%s) tops out at %i", (code, hand, expected) => {
+    expect(highestLevel(code, hand === "either hand" ? undefined : hand)).toBe(
+      expected,
+    );
   });
 
   it("gives nothing for a code with no levels of its own", () => {
