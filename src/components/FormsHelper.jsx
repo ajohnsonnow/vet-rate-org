@@ -19,6 +19,7 @@ import {
   standardDraftNote,
 } from "../utils/writerTemplates";
 import { downloadDraft } from "../utils/draftExport";
+import { exportFailureMessage } from "../utils/exportBlanks";
 import { plainAIError } from "../utils/writerErrorMessage";
 import { applyAcceptedRewordings } from "../utils/writerDraftCheck";
 import { fillAndDownloadForm, hasOfficialPdf } from "../utils/pdfFormFiller";
@@ -8188,8 +8189,9 @@ function _buildFormsHelperDownloadHandlers(ctx) {
         format,
       );
     } catch (error) {
-      console.error("Forms Helper download failed:", error);
-      setImportStatus({ type: "error", message: DOWNLOAD_FAILED });
+      const message = exportFailureMessage(error, null);
+      if (!message) console.error("Forms Helper download failed:", error);
+      setImportStatus({ type: "error", message: message ?? DOWNLOAD_FAILED });
     }
   };
 

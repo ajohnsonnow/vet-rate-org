@@ -21,6 +21,7 @@ import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import BuyMeCoffee from "./BuyMeCoffee";
 import ReportBugLink from "./ReportBugLink";
 import { downloadDraft } from "../utils/draftExport";
+import { copyDraftText, exportFailureMessage } from "../utils/exportBlanks";
 import { updatePacketDocument } from "../utils/myPacketManager";
 import { saveForm, updateSavedForm } from "../utils/veteranProfile";
 import { isAnyAIAvailable, getAIStatus } from "../utils/unifiedAIService";
@@ -423,10 +424,12 @@ function useAIStatusPolling() {
  */
 async function copyBox18Statement(vocationalAnalysis) {
   try {
-    await navigator.clipboard.writeText(vocationalAnalysis.summary_argument);
+    await copyDraftText(vocationalAnalysis.summary_argument);
     alert("Box 18 statement copied to clipboard!");
   } catch (err) {
-    console.error("Copy failed:", err);
+    const message = exportFailureMessage(err, null);
+    if (message) alert(message);
+    else console.error("Copy failed:", err);
   }
 }
 
@@ -528,8 +531,9 @@ function useTdiuResults(workHistory) {
         format,
       );
     } catch (error) {
-      console.error("TDIU Builder download failed:", error);
-      setDownloadError(DOWNLOAD_FAILED);
+      const message = exportFailureMessage(error, null);
+      if (!message) console.error("TDIU Builder download failed:", error);
+      setDownloadError(message ?? DOWNLOAD_FAILED);
     }
   };
 

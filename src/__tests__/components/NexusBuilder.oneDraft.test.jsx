@@ -107,7 +107,9 @@ function answerEverything(kind, onSave = () => true) {
   type(2, "Marker17 examples");
   next();
   fireEvent.change(statementField(), {
-    target: { value: `${statementField().value}\n\n${EDIT}` },
+    target: {
+      value: `${statementField().value.replace(/\[[^[\]\n]{2,160}\]/g, "an answer typed on screen")}\n\n${EDIT}`,
+    },
   });
   fireEvent.click(screen.getAllByRole("checkbox").at(-1));
   return [...CLAIMS[kind].printed, EDIT];

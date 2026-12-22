@@ -26,6 +26,7 @@ import {
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { DRAFT_PATH } from "../utils/writerDraftCheck";
 import { downloadDraft } from "../utils/draftExport";
+import { copyDraftText, exportFailureMessage } from "../utils/exportBlanks";
 import {
   WITNESS_DRAFT_NOTE,
   buildWitnessStatementBody,
@@ -403,7 +404,7 @@ export const _compileWitnessStatement = (relationship, condition, answers) => ({
 
 const ATTESTATION_WARNING =
   "Before signing, read every sentence and confirm it describes something YOU personally witnessed and know to be true. A buddy/lay statement is submitted to the VA under penalty of law (18 U.S.C. § 1001) - a knowingly false statement is a federal crime. Edit anything that is not accurate.";
-const WITNESS_NAME_BLANK = "[Witness Printed Name]";
+const WITNESS_NAME_BLANK = "Witness printed name";
 
 /**
  * Fill in, on the device and after any model call, the names the app and
@@ -418,7 +419,13 @@ export const _finishWitnessStatement = (
 ) => {
   const named = substituteVeteranNamePlaceholder(statement, veteranName);
   const printed = (witnessName ?? "").trim();
-  return printed ? named.replace(WITNESS_NAME_BLANK, printed) : named;
+  if (!printed) return named;
+  const at = named.lastIndexOf(WITNESS_NAME_BLANK);
+  return at < 0
+    ? named
+    : named.slice(0, at) +
+        printed +
+        named.slice(at + WITNESS_NAME_BLANK.length);
 };
 
 /**
@@ -449,11 +456,11 @@ const compileStatementWithoutAI = (relationship, condition, answers) => {
   statement += `By signing below, I attest that I have read the statement above, that it reflects my own personal knowledge, and that it is true and correct to the best of my knowledge and belief:\n\n`;
   statement += `Respectfully submitted,\n\n`;
   statement += `_______________________________\n`;
-  statement += `[Witness Signature]\n\n`;
+  statement += `Witness signature\n\n`;
   statement += `_______________________________\n`;
   statement += `${WITNESS_NAME_BLANK}\n\n`;
   statement += `_______________________________\n`;
-  statement += `[Date]\n\n`;
+  statement += `Date signed\n\n`;
   statement += `Contact Information:\n`;
   statement += `Phone: ___________________\n`;
   statement += `Email: ___________________\n`;
@@ -545,15 +552,19 @@ const SIGNING_NOTICE =
 const WITNESS_FILE_BANNER = `DRAFT - not a sworn statement. ${SIGNING_NOTICE}`;
 
 /**
- * Copy to clipboard
+ * Copy to clipboard. Returns the message to show when the copy was stopped
+ * because a blank is still in the statement, otherwise null.
  */
 const copyWitnessStatement = async (generatedStatement, t) => {
   try {
-    await navigator.clipboard.writeText(generatedStatement);
+    await copyDraftText(generatedStatement);
     alert(t("witnessBench", "statementCopied"));
   } catch (err) {
+    const message = exportFailureMessage(err, null);
+    if (message) return message;
     console.error("Copy failed:", err);
   }
+  return null;
 };
 
 const getQuestionNavButtonClass = (isCurrent, isAnswered) => {
@@ -1629,8 +1640,9 @@ const WitnessOutput = ({ t, wb }) => {
         { banner: WITNESS_FILE_BANNER },
       );
     } catch (error) {
-      console.error("Witness Bench download failed:", error);
-      output.setOutputError(DOWNLOAD_FAILED);
+      const message = exportFailureMessage(error, null);
+      if (!message) console.error("Witness Bench download failed:", error);
+      output.setOutputError(message ?? DOWNLOAD_FAILED);
     }
   };
   const save = () => {
@@ -1662,9 +1674,14 @@ const WitnessOutput = ({ t, wb }) => {
       outputError={output.outputError}
       generatedStatement={output.generatedStatement}
       onGeneratedStatementChange={output.setGeneratedStatement}
-      onCopyToClipboard={() =>
-        copyWitnessStatement(output.generatedStatement, t)
-      }
+      onCopyToClipboard={async () => {
+        output.setOutputError(null);
+        const stopped = await copyWitnessStatement(
+          output.generatedStatement,
+          t,
+        );
+        if (stopped) output.setOutputError(stopped);
+      }}
       showDownloadMenu={output.showDownloadMenu}
       onToggleDownloadMenu={() =>
         output.setShowDownloadMenu(!output.showDownloadMenu)

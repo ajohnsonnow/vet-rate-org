@@ -41,11 +41,11 @@ describe("Appeals Lane Advisor legal wording", () => {
   it.each([
     [
       "clear error",
-      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year ✓"],
+      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year"],
     ],
     [
       "just disagree",
-      ["✗ No new evidence yet", "Yes, I just disagree", "Under 1 year ✓"],
+      ["✗ No new evidence yet", "Yes, I just disagree", "Under 1 year"],
     ],
   ])(
     "recommends a Higher-Level Review on the no-new-evidence path: %s",
@@ -72,7 +72,7 @@ describe("Appeals Lane Advisor legal wording", () => {
     const text = advisorTextAfter(
       "✗ No new evidence yet",
       "Not sure it was wrong",
-      "Under 1 year ✓",
+      "Under 1 year",
     );
     expect(screen.getByText(/Gather Evidence First/)).toBeInTheDocument();
     expect(text).toMatch(
@@ -81,7 +81,7 @@ describe("Appeals Lane Advisor legal wording", () => {
     for (const wrong of WRONG_ADVISOR_PHRASES) expect(text).not.toMatch(wrong);
   });
 
-  it.each([["Under 1 year ✓"], ["Over 1 year ⚠️"]])(
+  it.each([["Under 1 year"], ["Over 1 year"]])(
     "states the Supplemental Claim effective date rule: %s",
     (time) => {
       const text = advisorTextAfter(
@@ -110,11 +110,11 @@ describe("Appeals Lane Advisor Intent to File wording", () => {
       [
         "✓ Yes, I have new evidence",
         /Records but no nexus letter/,
-        "Under 1 year ✓",
+        "Under 1 year",
       ],
-      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year ✓"],
-      ["✗ No new evidence yet", "Not sure it was wrong", "Under 1 year ✓"],
-      ["✗ No new evidence yet", "Yes, clear error", "Over 1 year ⚠️"],
+      ["✗ No new evidence yet", "Yes, clear error", "Under 1 year"],
+      ["✗ No new evidence yet", "Not sure it was wrong", "Under 1 year"],
+      ["✗ No new evidence yet", "Yes, clear error", "Over 1 year"],
     ];
     for (const path of paths) {
       const text = advisorTextAfter(...path);

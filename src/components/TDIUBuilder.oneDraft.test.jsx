@@ -103,7 +103,26 @@ async function generate(work = WORK) {
   await screen.findByLabelText(BOX_18);
 }
 
+/** Replace every bracketed blank on screen and tick a kind of work, as a veteran must before a copy or download. */
+function fillEveryBlank() {
+  for (const field of screen.getAllByRole("textbox")) {
+    if (/\[[^[\]\n]{2,160}\]/.test(field.value)) {
+      fireEvent.change(field, {
+        target: {
+          value: field.value.replace(
+            /\[[^[\]\n]{2,160}\]/g,
+            "typed in on screen",
+          ),
+        },
+      });
+    }
+  }
+  const sedentary = screen.getByRole("checkbox", { name: /sedentary work/i });
+  if (!sedentary.checked) fireEvent.click(sedentary);
+}
+
 function editBox18() {
+  fillEveryBlank();
   const box = screen.getByLabelText(BOX_18);
   fireEvent.change(box, { target: { value: `${box.value} ${EDIT}` } });
   return screen.getByLabelText(BOX_18).value;
@@ -115,6 +134,7 @@ beforeEach(() => {
   saveAnalysisResults.mockClear();
   mergeAnalysisIntoVkb.mockClear();
   updatePacketDocument.mockClear();
+  triggerBlobDownload.mockClear();
   triggerBlobDownload.mockReturnValue(true);
 });
 
@@ -162,6 +182,7 @@ describe("TDIU Builder work history", () => {
 
   it("prints an answer in the download even when only a later one was given", async () => {
     await generate({ ...WORK, lastWorked: "", reasonLeft: "" });
+    fillEveryBlank();
     fireEvent.click(screen.getByRole("button", { name: /download$/i }));
     fireEvent.click(screen.getByRole("button", { name: /Download as DOCX/ }));
 
@@ -249,5 +270,38 @@ describe("TDIU Builder support banner", () => {
     expect(document.body.textContent).toMatch(
       /This tool is free\. Help keep it available for every veteran/,
     );
+  });
+});
+
+describe("TDIU Builder download or copy with a blank left", () => {
+  it("makes no file and names what is still to fill in", async () => {
+    await generate();
+    fireEvent.click(screen.getByRole("button", { name: /download$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Download as PDF/ }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/Still to fill in:/);
+    expect(alert.textContent).toContain("[how these conditions combine");
+    expect(alert.textContent).not.toMatch(/download did not work/i);
+    expect(triggerBlobDownload).not.toHaveBeenCalled();
+  });
+
+  it("does not copy Box 18 while it has a blank, and says why", async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    const shown = vi.spyOn(window, "alert").mockImplementation(() => {});
+    await generate();
+    expect(screen.getByLabelText(BOX_18).value).toContain("[");
+    fireEvent.click(
+      screen.getByRole("button", { name: /copy the box 18 statement/i }),
+    );
+
+    await waitFor(() => expect(shown).toHaveBeenCalledTimes(1));
+    expect(shown.mock.calls[0][0]).toMatch(/Still to fill in:/);
+    expect(writeText).not.toHaveBeenCalled();
+    shown.mockRestore();
   });
 });

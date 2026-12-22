@@ -135,7 +135,7 @@ describe("AppealsLaneAdvisor prefill from records - never overwrites", () => {
 
     await screen.findByText(/we filled this in from your records/i);
     const overButton = screen.getByRole("button", { name: /over 1 year/i });
-    expect(overButton.className).toMatch(/bg-orange-600/);
+    expect(overButton).toHaveAttribute("aria-pressed", "true");
   });
 });
 

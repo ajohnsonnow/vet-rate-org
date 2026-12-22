@@ -104,13 +104,13 @@ describe("WitnessBench._finishWitnessStatement", () => {
 
     expect(finished).toContain("observations of Jordan Placeholder.");
     expect(finished).toContain("Sam Example");
-    expect(finished).not.toContain("[Witness Printed Name]");
+    expect(finished).not.toContain("Witness printed name");
     expect(generateAI).not.toHaveBeenCalled();
   });
 
   it("leaves the blanks when a name is not known", () => {
     const finished = _finishWitnessStatement(statement, {});
 
-    expect(finished).toContain("[Witness Printed Name]");
+    expect(finished).toContain("Witness printed name");
   });
 });

@@ -125,6 +125,19 @@ describe.each(FORMS)("Forms Helper %s", (formType, formName) => {
     },
   );
 
+  it("starts no file and names the blank while the draft still has one", async () => {
+    fillAndGenerate(formType, formName);
+    fireEvent.change(draft(), {
+      target: { value: `${draft().value}\n[witness phone number]` },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /\.txt$/i }));
+
+    expect(
+      await screen.findByText(/Still to fill in: \[witness phone number\]/),
+    ).toBeTruthy();
+    expect(triggerBlobDownload).not.toHaveBeenCalled();
+  });
+
   it("saves that same text, every answer once, to My Packet", () => {
     const printed = fillAndGenerate(formType, formName);
     const onScreen = draft().value;

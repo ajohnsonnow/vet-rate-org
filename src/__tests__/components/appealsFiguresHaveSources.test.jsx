@@ -91,13 +91,9 @@ describe("Appeals Lane Advisor shows no unsourced figure", () => {
     [
       "new evidence, under a year",
       "✓ Yes, I have new evidence",
-      "Under 1 year ✓",
+      "Under 1 year",
     ],
-    [
-      "new evidence, over a year",
-      "✓ Yes, I have new evidence",
-      "Over 1 year ⚠️",
-    ],
+    ["new evidence, over a year", "✓ Yes, I have new evidence", "Over 1 year"],
   ])("recommends a Supplemental Claim with none: %s", (_label, yes, time) => {
     render(<AppealsLaneAdvisor onClose={() => {}} />);
     click(yes);
@@ -111,7 +107,7 @@ describe("Appeals Lane Advisor shows no unsourced figure", () => {
     render(<AppealsLaneAdvisor onClose={() => {}} />);
     click("✗ No new evidence yet");
     click("Yes, clear error");
-    click("Under 1 year ✓");
+    click("Under 1 year");
     expect(screen.getAllByText(/Higher Level Review/).length).toBeGreaterThan(
       0,
     );
@@ -122,7 +118,7 @@ describe("Appeals Lane Advisor shows no unsourced figure", () => {
     render(<AppealsLaneAdvisor onClose={() => {}} />);
     click("✗ No new evidence yet");
     click("Not sure it was wrong");
-    click("Under 1 year ✓");
+    click("Under 1 year");
     expect(screen.getByText(/Gather Evidence First/)).toBeInTheDocument();
     expect(figuresOnScreen()).toEqual([]);
   });
@@ -158,7 +154,7 @@ describe("Appeals Lane Advisor shows no unsourced figure", () => {
     render(<AppealsLaneAdvisor onClose={() => {}} />);
     click("✗ No new evidence yet");
     click("Yes, clear error");
-    click("Under 1 year ✓");
+    click("Under 1 year");
     const text = document.body.textContent;
     expect(text).not.toMatch(/kicked out/i);
     expect(text).toMatch(/won't consider new evidence/);

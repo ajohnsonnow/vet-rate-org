@@ -23,6 +23,7 @@ import StandardDraftNotice from "./common/StandardDraftNotice";
 import ChoiceDialog, { EditedDraftDialog } from "./common/ChoiceDialog";
 import { applyAcceptedRewordings } from "../utils/writerDraftCheck";
 import { downloadDraft } from "../utils/draftExport";
+import { exportFailureMessage } from "../utils/exportBlanks";
 import { plainAIError } from "../utils/writerErrorMessage";
 import {
   isAIAvailable,
@@ -53,6 +54,9 @@ function generateDoctorNote({
   primaryCondition,
   isSecondary,
 }) {
+  const mechanism = answers.aggravationExplanation
+    ? ` through: ${answers.aggravationExplanation}`
+    : "";
   return `Dear Healthcare Provider,
 
 I am filing a VA disability claim for ${condition}${isSecondary ? ` as secondary to my service-connected ${primaryCondition}` : ""}.
@@ -61,12 +65,14 @@ Could you please review my medical records and, if clinically accurate, document
 
 "It is at least as likely as not (50% or greater probability) that the veteran's ${condition} is ${isSecondary ? "aggravated by or caused by" : "related to"} ${isSecondary ? `their service-connected ${primaryCondition}` : "their military service"}."
 
-${isSecondary ? `\nSpecifically, the ${primaryCondition} appears to contribute to ${condition} through: ${answers.aggravationExplanation || "[mechanism to be discussed]"}.` : ""}
+${isSecondary ? `\nSpecifically, the ${primaryCondition} appears to contribute to ${condition}${mechanism}.` : ""}
 
 This clinical opinion is important for my VA claim evaluation. Thank you for your consideration.
 
 Sincerely,
-[Your Name]`;
+
+_______________________________
+Veteran's printed name and signature`;
 }
 
 const DOWNLOAD_FAILED =
@@ -1593,8 +1599,9 @@ function useNexusDocumentOutput({
       );
       setNexusDownloaded(true);
     } catch (error) {
-      console.error("Nexus Builder download failed:", error);
-      setOutputError(DOWNLOAD_FAILED);
+      const message = exportFailureMessage(error, null);
+      if (!message) console.error("Nexus Builder download failed:", error);
+      setOutputError(message ?? DOWNLOAD_FAILED);
     }
   };
 

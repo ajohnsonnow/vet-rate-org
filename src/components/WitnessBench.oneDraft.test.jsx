@@ -16,6 +16,7 @@ import {
   occurrences,
 } from "../__tests__/helpers/draftFileText";
 import { getSavedClaims } from "../utils/claimsStorage";
+import { saveVeteranProfile } from "../utils/veteranProfile";
 
 const ai = vi.hoisted(() => ({ available: false }));
 
@@ -47,6 +48,7 @@ vi.mock("../utils/myPacketManager", async (importOriginal) => ({
 }));
 
 const { downloadDraft } = await import("../utils/draftExport");
+const { triggerBlobDownload } = await import("../utils/sanitize");
 const { generateAI } = await import("../utils/unifiedAIService");
 const { saveAnalysisResults } = await import("../utils/veteranContextProvider");
 const { updatePacketDocument } = await import("../utils/myPacketManager");
@@ -125,9 +127,11 @@ const once = (printed) => printed.map(() => 1);
 
 beforeEach(() => {
   localStorage.clear();
+  saveVeteranProfile({ firstName: "Jordan", lastName: "Faketon" });
   ai.available = false;
   generateAI.mockReset();
   downloadDraft.mockClear();
+  triggerBlobDownload.mockClear();
   saveAnalysisResults.mockClear();
   updatePacketDocument.mockClear();
 });
@@ -278,4 +282,66 @@ describe("Witness Bench, with AI set up", () => {
       ).toEqual([]);
     },
   );
+});
+
+describe("Witness Bench, no square-bracket blank leaves in a copy or download", () => {
+  const BRACKETS = /\[[^[\]\n]{2,160}\]/;
+  const clipboard = () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    return writeText;
+  };
+
+  it("has no bracket anywhere in the statement once every answer is in and the name is saved", async () => {
+    await answerEverything();
+
+    expect(statementField().value).not.toMatch(BRACKETS);
+    expect(statementField().value).toContain("Witness signature");
+    expect(statementField().value).toContain("Date signed");
+  });
+
+  it("stops the copy and names the veteran's name when none is saved", async () => {
+    localStorage.clear();
+    const writeText = clipboard();
+    await answerEverything();
+    expect(statementField().value).toContain("[Veteran]");
+    fireEvent.click(screen.getByRole("button", { name: /copy/i }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/Still to fill in: \[Veteran\]/);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("stops the download the same way and starts no file", async () => {
+    localStorage.clear();
+    await answerEverything();
+    fireEvent.click(screen.getByRole("button", { name: /download/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Download as PDF/ }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/Still to fill in: \[Veteran\]/);
+    expect(alert.textContent).not.toMatch(/download did not work/i);
+    expect(triggerBlobDownload).not.toHaveBeenCalled();
+  });
+
+  it("lets the witness fix it on screen, then the copy goes through", async () => {
+    localStorage.clear();
+    const writeText = clipboard();
+    vi.spyOn(window, "alert").mockImplementation(() => {});
+    await answerEverything();
+    fireEvent.change(statementField(), {
+      target: {
+        value: statementField().value.replaceAll("[Veteran]", "Pat Example"),
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /copy/i }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(writeText.mock.calls[0][0]).not.toMatch(BRACKETS);
+    expect(screen.queryByRole("alert")).toBeNull();
+    vi.restoreAllMocks();
+  });
 });

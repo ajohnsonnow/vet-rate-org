@@ -17,6 +17,8 @@ const DRAFT = [
   "A long line that has to wrap in a PDF: I cannot stand at the sink long enough to wash the dishes, and I need help putting on my socks (most mornings).",
 ].join("\n");
 
+const FILLED_IN = DRAFT.replace("[date the symptoms began]", "March 2019");
+
 beforeEach(() => {
   triggerBlobDownload.mockClear();
   triggerBlobDownload.mockReturnValue(true);
@@ -44,7 +46,7 @@ describe.each(DRAFT_FORMATS)("a %s file", (format) => {
 
   it("is handed to the browser under the tool's file name", async () => {
     const { bytes, fileName } = await downloadDraft(
-      DRAFT,
+      FILLED_IN,
       "VA-Statement",
       format,
     );
@@ -58,7 +60,7 @@ describe.each(DRAFT_FORMATS)("a %s file", (format) => {
 
   it("rejects when the download cannot start", async () => {
     triggerBlobDownload.mockReturnValue(false);
-    await expect(downloadDraft(DRAFT, "x", format)).rejects.toThrow(
+    await expect(downloadDraft(FILLED_IN, "x", format)).rejects.toThrow(
       /could not start/,
     );
   });
