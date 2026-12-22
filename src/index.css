@@ -2567,7 +2567,63 @@ body {
 /* Modal Content Padding - More breathing room on mobile */
 @media (width <= 768px) {
   .modal-content > div:not(.modal-header, .modal-footer) {
-    padding: 16px;
+    padding: 1rem;
+  }
+
+  /* At 200% text a 390px phone is about 195 text-sized pixels wide: a long
+     word or a nowrap label must wrap instead of pushing the dialog sideways.
+     Tab strips, chip rows that scroll on purpose and tooltips keep their one line. */
+  .modal-content {
+    overflow-wrap: anywhere;
+  }
+
+  .modal-content table {
+    overflow-wrap: normal;
+  }
+
+  .modal-content
+    .whitespace-nowrap:not(
+      nav *,
+      [role="tablist"] *,
+      .overflow-x-auto *,
+      .overflow-x-scroll *,
+      .absolute,
+      [role="tooltip"]
+    ) {
+    white-space: normal;
+  }
+
+  /* A tool's header bar: with text at 200% the rem-sized padding, icon and
+     Close button leave the title a sliver, so the bar's own padding stays at
+     1rem, the icon and the title may stack, and a title never grows past
+     what fits one word of it across the phone. */
+  .modal-header > [class*="bg-gradient"],
+  .modal-header > div > [class*="bg-gradient"] {
+    padding-inline: 1rem;
+  }
+
+  .modal-header .flex.min-w-0.items-center {
+    flex-wrap: wrap;
+  }
+
+  .modal-header :is(h1, h2).text-lg {
+    font-size: min(1.125rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2).text-xl {
+    font-size: min(1.25rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2).text-2xl {
+    font-size: min(1.5rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2).text-3xl {
+    font-size: min(1.875rem, 8vw);
+    line-height: 1.25;
   }
 
   /* Modal headers - reduce padding on very small screens */
