@@ -396,7 +396,7 @@ export default function ResponsiveModal({
         // cost but needs each dialog's real height at render time, which the
         // shared shell doesn't have; a flat, always-on offset is the
         // fewest-touch fix that still guarantees the whole 640-1920 sweep.
-        className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
+        className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden overflow-clip ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
           SIZE[size] || SIZE.lg
         } ${className}`}
       >

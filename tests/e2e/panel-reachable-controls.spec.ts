@@ -59,26 +59,6 @@ const KNOWN_AT_200: Record<
     // A control drawn under the sticky strip: one of its tabs, or the strip.
     cause: /is under (button "[^"]*" py-2\.5 px-3 border-b-2|nav "Tabs")/,
   },
-  "My Packet 390x844": {
-    reason:
-      "F-6: the floating Close button of a scrolled panel covers the last tab (the 2rem body padding at 200% text moved the strip 16px, onto it)",
-    cause: CLOSE_FLOATS,
-  },
-  "My Packet 390x568": {
-    reason:
-      "F-6: the floating Close button of a scrolled panel covers the last tab",
-    cause: CLOSE_FLOATS,
-  },
-  "My Packet 320x568": {
-    reason:
-      "F-6: the floating Close button of a scrolled panel covers the last tab",
-    cause: CLOSE_FLOATS,
-  },
-  "My Packet 320x480": {
-    reason:
-      "F-6: the floating Close button of a scrolled panel covers the last tab",
-    cause: CLOSE_FLOATS,
-  },
   "Body Map Selector 844x390": {
     reason:
       "F-6: the floating Close button of a scrolled panel covers a body-region button (the overlap shows with Windows font metrics and not on the Linux CI runner's fonts)",
