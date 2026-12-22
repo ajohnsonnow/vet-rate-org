@@ -659,7 +659,7 @@ const VAResourcesFooterInfo = ({ t }) => (
       {t("vaResources.callMainLine")}{" "}
       <a
         href="tel:1-800-698-2411"
-        className="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+        className="inline-block text-blue-600 dark:text-blue-400 hover:underline font-semibold"
       >
         800-698-2411
       </a>{" "}
@@ -668,7 +668,7 @@ const VAResourcesFooterInfo = ({ t }) => (
         href="https://www.va.gov/get-help-from-accredited-representative"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-blue-600 dark:text-blue-400 hover:underline"
+        className="inline-block text-blue-600 dark:text-blue-400 hover:underline"
       >
         {t("vaResources.findVSOHelp")}
       </a>

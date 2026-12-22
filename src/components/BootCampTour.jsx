@@ -42,6 +42,13 @@ const tabThroughSafetyControls = (event) => {
   if (event.defaultPrevented) event.stopImmediatePropagation();
 };
 
+// The page footer is hidden while the tour runs, and comes back when the tour
+// ends or fails to start.
+const setFooterHidden = (hidden) => {
+  const footer = document.querySelector("footer");
+  if (footer) footer.style.display = hidden ? "none" : "";
+};
+
 /**
  * Custom CSS overrides for driver.js to match Vet-Rate dark theme
  */
@@ -168,6 +175,27 @@ const tourStyles = `
      the two safety exits must stay tappable. */
   .driver-active [data-safety-control] {
     pointer-events: auto !important;
+  }
+
+  /* A short screen (a phone held sideways, or large text): the popover is
+     given more of the height and scrolls as a whole, so Back, Next and the
+     X can always be scrolled to and pressed. Its pointer arrow would be
+     clipped by the scroll box, so it goes. Rem here is the browser's own text
+     size, so larger text takes this branch on taller screens too. */
+  @media (max-height: 31rem) {
+    .driver-popover {
+      max-height: calc(100dvh - 4.25rem - 2 * env(safe-area-inset-top, 0px)) !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+    }
+
+    .driver-popover-description {
+      min-height: 3rem !important;
+    }
+
+    .driver-popover-arrow {
+      display: none !important;
+    }
   }
 
   /* FIXED: Minimal overlay - almost transparent */
@@ -688,10 +716,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
     window.dispatchEvent(navigatorCloseEvent);
 
     // Hide footer during tour to prevent interference
-    const footer = document.querySelector("footer");
-    if (footer) {
-      footer.style.display = "none";
-    }
+    setFooterHidden(true);
 
     // Small delay to ensure Navigator is closed before tour starts
     setTimeout(() => {
@@ -711,10 +736,7 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
         smoothScroll: true,
         onDestroyStarted: () => {
           // Show footer again when tour ends
-          const footer = document.querySelector("footer");
-          if (footer) {
-            footer.style.display = "";
-          }
+          setFooterHidden(false);
           setTourActive(false);
           setPhoneMenuOpen(false);
           // Mark tour as completed
@@ -726,7 +748,12 @@ const BootCampTour = ({ forceShow = false, onComplete }) => {
       });
 
       driverRef.current = driverObj;
-      driverObj.drive();
+      try {
+        driverObj.drive();
+      } catch (error) {
+        setFooterHidden(false);
+        throw error;
+      }
       setTourActive(true);
     }, 100); // End of setTimeout delay
   };

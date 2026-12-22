@@ -10,10 +10,11 @@ import { AIStatusBadge } from "./AIModeSelector";
 import { useTheme } from "../contexts/ThemeContext";
 import { hasUnsavedChanges } from "../utils/dataPersistence";
 import { useColorSchemas } from "../hooks/useColorSchemas";
-import useFocusTrap from "../hooks/useFocusTrap";
+import useFocusTrap, { getFocusables } from "../hooks/useFocusTrap";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import { useLanguage } from "../contexts/LanguageContext";
 import { DESKTOP_NAV_ID, PHONE_MENU_EVENT } from "../utils/phoneTour";
+import { useHeaderRowFit } from "../hooks/useHeaderRowFit";
 
 const VETERAN_RESOURCES = [
   // CRISIS - Always first
@@ -1546,11 +1547,17 @@ const DesktopNav = (props) => (
   </nav>
 );
 
-const MobileMenuButton = ({ showMobileMenu, setShowMobileMenu }) => (
+const MobileMenuButton = ({
+  showMobileMenu,
+  setShowMobileMenu,
+  always,
+  buttonRef,
+}) => (
   <button
+    ref={buttonRef}
     type="button"
     onClick={() => setShowMobileMenu(!showMobileMenu)}
-    className="md:hidden p-2.5 rounded-lg bg-va-blue/10 dark:bg-gray-700 hover:bg-va-blue/20 dark:hover:bg-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold flex-shrink-0"
+    className={`${always ? "" : "md:hidden "}p-2.5 rounded-lg bg-va-blue/10 dark:bg-gray-700 hover:bg-va-blue/20 dark:hover:bg-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold flex-shrink-0`}
     aria-label="Toggle menu"
     aria-expanded={showMobileMenu}
     data-e2e-menu-trigger="mobile-drawer"
@@ -1587,13 +1594,23 @@ const MobileMenuButton = ({ showMobileMenu, setShowMobileMenu }) => (
   </button>
 );
 
+// While the drawer stands in for it (`compact`) the row is still laid out, so
+// its width can be read, but out of sight, out of the page's layout, out of the
+// tab order and out of what a screen reader reads.
 const LowerHeaderRow = ({
   t,
+  rowRef,
+  compact,
   onAISettingsClick,
   onCommunityRoadmapClick,
   onFeatureRequestClick,
 }) => (
-  <div className="hidden md:flex items-center justify-center gap-3 mt-3 pt-3 border-t border-white/20">
+  <div
+    ref={rowRef}
+    className={`hidden md:flex items-center justify-center gap-3 mt-3 pt-3 border-t border-white/20${compact ? " invisible absolute inset-x-0 overflow-hidden pointer-events-none" : ""}`}
+    aria-hidden={compact ? "true" : undefined}
+    inert={compact ? "" : undefined}
+  >
     <KnowledgeBaseStatus compact />
     <VersionDropdown />
     <AIStatusBadge showLabel={false} onClick={onAISettingsClick} />
@@ -1660,7 +1677,7 @@ const LowerHeaderRow = ({
   </div>
 );
 
-const MobileMenuHeader = ({ setShowMobileMenu }) => (
+const MobileMenuHeader = ({ setShowMobileMenu, always }) => (
   // pt-20 below `md` reserves the same Quick Exit gutter as
   // ResponsiveModal.jsx (D3, 52a1edd8): this drawer's own left edge sits
   // close enough to the viewport's left edge at 320-360px that the fixed
@@ -1670,7 +1687,11 @@ const MobileMenuHeader = ({ setShowMobileMenu }) => (
   // 640-767px band with just 16px of clearance from Quick Exit, which moves
   // to top-right at that same `sm:` breakpoint and reached this header's own
   // close button there (measured at 640x800/700x900).
-  <div className="sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 md:pt-4 flex justify-between items-center shadow-md z-10">
+  // `always`: the drawer is standing in for the header's second row at `md` and
+  // up, where Quick Exit is top-right over this header's close button.
+  <div
+    className={`sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 ${always ? "" : "md:pt-4 "}flex justify-between items-center shadow-md z-10`}
+  >
     <div>
       <h2 id="mobile-menu-title" className="text-lg font-bold">
         Menu
@@ -1823,6 +1844,8 @@ const MobileMenuSettingsSection = ({ t, isDark, toggleTheme }) => (
         <span className="font-medium">{t("header", "helpingRowLabel")}</span>
         <HelperModeToggle compact />
       </div>
+
+      <VersionDropdown inline />
     </div>
   </div>
 );
@@ -2064,7 +2087,7 @@ const MobileMenuDrawer = (props) => {
 
   return (
     <div /* eslint-disable-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
-      className="md:hidden fixed inset-0 z-50 bg-black/50"
+      className={`${props.always ? "" : "md:hidden "}fixed inset-0 z-50 bg-black/50`}
       onClick={() => props.setShowMobileMenu(false)}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
@@ -2087,7 +2110,10 @@ const MobileMenuDrawer = (props) => {
         className="absolute right-0 top-0 bottom-0 w-[85vw] max-w-sm bg-white text-gray-900 dark:bg-gray-800 dark:text-white shadow-2xl overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <MobileMenuHeader setShowMobileMenu={props.setShowMobileMenu} />
+        <MobileMenuHeader
+          setShowMobileMenu={props.setShowMobileMenu}
+          always={props.always}
+        />
 
         <div className="p-4 space-y-2" data-e2e-menu-panel="mobile-drawer">
           <MobileMenuCoreNav {...props} />
@@ -2130,6 +2156,63 @@ function useDrawerForTour(setShowMobileMenu, showMobileMenu) {
   return openedByTour;
 }
 
+// The second row gives way to the drawer when it does not fit (see
+// useHeaderRowFit), and takes its place back when it does. Focus goes where it
+// can still be seen at each change.
+function useDrawerStandIn({
+  lowerRowRef,
+  menuButtonRef,
+  mobileMenuRef,
+  showMobileMenu,
+  setShowMobileMenu,
+}) {
+  const focusMenuButton = useRef(false);
+  const focusNavOnClose = useRef(false);
+  // Focus that was in the row when it gave way moves to the menu button,
+  // which takes its place.
+  const drawerStandsIn = useHeaderRowFit(lowerRowRef, () => {
+    focusMenuButton.current = true;
+  });
+
+  useEffect(() => {
+    if (drawerStandsIn && focusMenuButton.current) {
+      focusMenuButton.current = false;
+      menuButtonRef.current?.focus();
+    }
+  }, [drawerStandsIn, menuButtonRef]);
+
+  // The drawer is hidden from `md` up unless it stands in for the row; one
+  // left open when it stops doing so would hold the page's scroll and focus
+  // while out of sight.
+  useEffect(() => {
+    if (
+      !drawerStandsIn &&
+      mobileMenuRef.current &&
+      window.matchMedia("(min-width: 768px)").matches
+    ) {
+      focusNavOnClose.current = true;
+      setShowMobileMenu(false);
+    }
+  }, [drawerStandsIn, mobileMenuRef, setShowMobileMenu]);
+
+  // Closing the drawer hands focus back to the button that opened it; that
+  // button is gone when the drawer closed because the window got wider, and
+  // focus would fall to the page. It goes to the header's first control.
+  useEffect(() => {
+    if (showMobileMenu || !focusNavOnClose.current) return undefined;
+    focusNavOnClose.current = false;
+    const frame = requestAnimationFrame(() => {
+      const nav = document.getElementById(DESKTOP_NAV_ID);
+      const active = document.activeElement;
+      if (!nav || (active && active !== document.body)) return;
+      getFocusables(nav)[0]?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showMobileMenu]);
+
+  return drawerStandsIn;
+}
+
 function Header(props) {
   const { isDark, toggleTheme } = useTheme();
   const { getDropdownClasses } = useColorSchemas();
@@ -2140,6 +2223,17 @@ function Header(props) {
   const [showToolsMenu, setShowToolsMenu] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const mobileMenuRef = useRef(null);
+  const lowerRowRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  // True while the second row is too wide for the window and the drawer
+  // stands in for it, at any width.
+  const drawerStandsIn = useDrawerStandIn({
+    lowerRowRef,
+    menuButtonRef,
+    mobileMenuRef,
+    showMobileMenu,
+    setShowMobileMenu,
+  });
 
   // The mobile drawer is a modal overlay, so lock background scroll and trap
   // focus while it is open (ESC closes it). The desktop Tools/Resources menus
@@ -2183,11 +2277,18 @@ function Header(props) {
           <MobileMenuButton
             showMobileMenu={showMobileMenu}
             setShowMobileMenu={setShowMobileMenu}
+            always={drawerStandsIn}
+            buttonRef={menuButtonRef}
           />
         </div>
 
         {/* Lower Header Row - Status badges and quick actions */}
-        <LowerHeaderRow {...props} t={t} />
+        <LowerHeaderRow
+          {...props}
+          t={t}
+          rowRef={lowerRowRef}
+          compact={drawerStandsIn}
+        />
 
         {/* Mobile Menu Drawer - Full screen overlay */}
         <MobileMenuDrawer
@@ -2198,6 +2299,7 @@ function Header(props) {
           showMobileMenu={showMobileMenu}
           setShowMobileMenu={setShowMobileMenu}
           mobileMenuRef={mobileMenuRef}
+          always={drawerStandsIn}
         />
       </div>
     </header>

@@ -1114,7 +1114,7 @@ export function MyPacketTabNav({
   return (
     <div className="border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 bg-white dark:bg-gray-800 sticky top-0 z-10 flex-shrink-0">
       <nav
-        className="flex gap-1 overflow-x-auto pb-px scrollbar-hide"
+        className="flex gap-1 overflow-x-auto pb-px scrollbar-hide [&>button]:shrink-0"
         role="tablist"
         aria-label="Tabs"
         onKeyDown={handleTabListKeyDown}

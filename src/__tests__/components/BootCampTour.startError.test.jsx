@@ -62,6 +62,48 @@ describe("BootCampTour start failure", () => {
     expect(escapeReaches()).toBe(true);
   });
 
+  it("shows the page footer again when drive() throws", () => {
+    driveMock.mockImplementation(() => {
+      throw new Error("driver failed to start");
+    });
+    const footer = document.createElement("footer");
+    document.body.appendChild(footer);
+    try {
+      render(
+        <LanguageProvider>
+          <BootCampTour forceShow />
+        </LanguageProvider>,
+      );
+      act(() => {
+        expect(() => vi.advanceTimersByTime(2000)).toThrow(
+          "driver failed to start",
+        );
+      });
+      expect(footer.style.display).toBe("");
+    } finally {
+      footer.remove();
+    }
+  });
+
+  it("keeps the page footer hidden while the tour is running", () => {
+    driveMock.mockImplementation(() => {});
+    const footer = document.createElement("footer");
+    document.body.appendChild(footer);
+    try {
+      render(
+        <LanguageProvider>
+          <BootCampTour forceShow />
+        </LanguageProvider>,
+      );
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(footer.style.display).toBe("none");
+    } finally {
+      footer.remove();
+    }
+  });
+
   it("still blocks Escape from dialogs while the tour is running", () => {
     driveMock.mockImplementation(() => {});
     render(

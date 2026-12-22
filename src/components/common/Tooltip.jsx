@@ -165,7 +165,6 @@ function clampTooltipToViewport(el, placement) {
 
 function useTooltipVisibility(delay) {
   const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
   const showTimer = useRef(null);
   const hideTimer = useRef(null);
 
@@ -186,7 +185,6 @@ function useTooltipVisibility(delay) {
   };
 
   const hide = () => {
-    if (pinned) return;
     clearTimers();
     hideTimer.current = setTimeout(() => setOpen(false), HIDE_DELAY_MS);
   };
@@ -194,7 +192,6 @@ function useTooltipVisibility(delay) {
   const hideImmediate = () => {
     clearTimers();
     setOpen(false);
-    setPinned(false);
   };
 
   useEffect(() => {
@@ -212,7 +209,7 @@ function useTooltipVisibility(delay) {
 
   useEffect(() => () => clearTimers(), []);
 
-  return { open, pinned, setPinned, show, hide, hideImmediate, clearTimers };
+  return { open, show, hide, hideImmediate, clearTimers };
 }
 
 export function Tooltip({
@@ -225,7 +222,7 @@ export function Tooltip({
   const id = useId();
   const wrapperRef = useRef(null);
   const tooltipRef = useRef(null);
-  const { open, setPinned, show, hide, hideImmediate, clearTimers } =
+  const { open, show, hide, hideImmediate, clearTimers } =
     useTooltipVisibility(delay);
 
   useLayoutEffect(() => {
@@ -262,7 +259,9 @@ export function Tooltip({
     },
     onFocus: (e) => {
       child.props.onFocus?.(e);
-      show();
+      // Focus a dialog gives its first control on opening is not a request
+      // for the tip; keyboard focus is.
+      if (e.target.matches(":focus-visible")) show();
     },
     onBlur: (e) => {
       child.props.onBlur?.(e);
@@ -274,20 +273,16 @@ export function Tooltip({
     <span ref={wrapperRef} className="relative inline-flex">
       {trigger}
       {open && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- mouse-only hover-pin so the bubble stays open while the pointer is over it; keyboard users already get show/hide via the trigger's onFocus/onBlur and Escape (hideImmediate above)
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- WCAG 1.4.13 (hoverable): a pointer that moves onto the tip keeps it open; keyboard users get show/hide via the trigger's onFocus/onBlur and Escape (hideImmediate above)
         <span
           ref={tooltipRef}
           id={id}
           role="tooltip"
-          onMouseEnter={() => {
-            clearTimers();
-            setPinned(true);
-          }}
-          onMouseLeave={() => {
-            setPinned(false);
-            hide();
-          }}
-          className={`pointer-events-auto absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded shadow-lg whitespace-nowrap ${placementClasses[placement]} ${className}`}
+          onMouseEnter={clearTimers}
+          onMouseLeave={hide}
+          // Only a mouse can move onto the tip; on touch it never takes a tap
+          // meant for what is under it.
+          className={`pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:pointer-events-auto absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 dark:bg-gray-700 rounded shadow-lg whitespace-nowrap ${placementClasses[placement]} ${className}`}
         >
           {content}
         </span>

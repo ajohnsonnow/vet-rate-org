@@ -80,8 +80,14 @@ function PermanentTotalToggle({ isPermanentTotal, setIsPermanentTotal }) {
   return (
     <div className="mt-4">
       <label className="flex items-center gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          className="sr-only peer"
+          checked={isPermanentTotal}
+          onChange={(e) => setIsPermanentTotal(e.target.checked)}
+        />
         <div
-          className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all ${
+          className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-orange-500 peer-focus-visible:ring-offset-2 ${
             isPermanentTotal
               ? "bg-orange-600 border-orange-600 text-white"
               : "border-gray-300 dark:border-gray-600"
@@ -113,13 +119,6 @@ function PermanentTotalToggle({ isPermanentTotal, setIsPermanentTotal }) {
           </p>
         </div>
       </label>
-      <button
-        type="button"
-        onClick={() => setIsPermanentTotal(!isPermanentTotal)}
-        className="sr-only"
-      >
-        Toggle P&T status
-      </button>
     </div>
   );
 }

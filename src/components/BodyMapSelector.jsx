@@ -780,7 +780,7 @@ function BodyDiagramColumn({
   onZoneClick,
 }) {
   return (
-    <div className="relative bg-gray-800 rounded-lg p-4 min-h-[340px] sm:min-h-[500px] flex items-center justify-center">
+    <div className="bg-gray-800 rounded-lg p-4 min-h-[340px] sm:min-h-[500px] flex flex-col items-center justify-center gap-3">
       <BodySvgDiagram view={view} zoneProps={zoneProps} />
 
       <BodyMapLegend />
@@ -800,7 +800,7 @@ function BodyMapLegend() {
   return (
     // Legend - thin vs thick border mirrors the zones' stroke weight so
     // the logged state never relies on the red fill alone
-    <div className="absolute bottom-4 left-4 bg-gray-900/90 p-2 rounded text-xs">
+    <div className="self-start bg-gray-900/90 p-2 rounded text-xs">
       <div className="flex items-center gap-2 mb-1">
         <div className="w-4 h-4 bg-gray-600 border border-yellow-500 rounded"></div>
         <span className="text-gray-300">No symptoms (thin border)</span>
@@ -815,7 +815,7 @@ function BodyMapLegend() {
 
 function QuickSelectPanel({ activeCategory, zones, activeZones, onZoneClick }) {
   return (
-    <div className="absolute bottom-4 right-4 bg-gray-900/90 p-2 rounded max-w-[200px]">
+    <div className="self-stretch bg-gray-900/90 p-2 rounded">
       <p className="text-xs text-gray-400 mb-2">
         Quick Select ({CATEGORIES[activeCategory]?.name}):
       </p>

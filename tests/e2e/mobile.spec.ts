@@ -2836,6 +2836,9 @@ async function tooltipViewportViolation(
   // that's detached or re-rendered mid-sweep otherwise waits forever and
   // burns the whole test timeout on one stamped node (measured live: a
   // detached target hung for 14,972ms against a 15s test timeout).
+  // A tip opens for keyboard focus, not for focus a script gives; a key press
+  // first makes the focus below keyboard focus, as it is for a person tabbing.
+  await page.keyboard.press("Shift");
   await control.focus({ timeout: 5000 }).catch(() => {});
   const tooltip = page.locator('[role="tooltip"]').first();
   const appeared = await tooltip
