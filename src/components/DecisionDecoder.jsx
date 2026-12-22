@@ -4,6 +4,7 @@ import ReportBugLink from "./ReportBugLink";
 import BuyMeCoffee from "./BuyMeCoffee";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import DecisionNextSteps from "./DecisionNextSteps";
 import DecisionReviewOptions, {
   FieldCorrections,
 } from "./DecisionReviewOptions";
@@ -1431,7 +1432,7 @@ const DeadlineWarningSection = ({ results }) => {
   );
 };
 
-export const ResultsContent = ({ results }) => {
+export const ResultsContent = ({ results, onClose }) => {
   if (!results) return null;
 
   return (
@@ -1473,6 +1474,12 @@ export const ResultsContent = ({ results }) => {
 
       {/* Deadline Warning */}
       <DeadlineWarningSection results={results} />
+
+      {/* Where to go from here */}
+      <DecisionNextSteps
+        decisionType={results.decision_type}
+        onClose={onClose}
+      />
     </div>
   );
 };
@@ -1550,12 +1557,13 @@ const DecisionDecoderResultsSection = ({
   onRetry,
   elapsedMs,
   budgetMs,
+  onClose,
 }) => (
   <div>
     <ResultsErrorNotice error={error} onRetry={onRetry} isLoading={isLoading} />
 
     {results && <SmallModelCaveat className="mb-4" />}
-    <ResultsContent results={results} />
+    <ResultsContent results={results} onClose={onClose} />
 
     {/* Loading State - Shows progress while AI is working */}
     {isLoading && (
@@ -1896,6 +1904,7 @@ const DecisionDecoder = ({ onClose, onReportBug, onOpenAISettings }) => {
           onRetry={() => handleDecode(denialText)}
           elapsedMs={elapsedMs}
           budgetMs={budgetMs}
+          onClose={onClose}
         />
       </div>
 
