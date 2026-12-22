@@ -100,6 +100,16 @@ describe("the rejected legal wording appears nowhere in src", () => {
     /almost no exceptions/i,
     /is ABSOLUTE/,
     /kicked out/i,
+    /senior rater/i,
+    /=\s*permanent/i,
+    /1 year to choose/i,
+    /not a denial/i,
+    /often lead to grants/i,
+    /longest wait/i,
+    /fastest[^.\n]{0,30}(docket|lane|path|appeal|review)/i,
+    /(docket|lane|path|appeal|review)[^.\n]{0,30}fastest/i,
+    /typically\s+(under\s+)?\d+(-\d+)?\+?\s+(day|week|month|year)/i,
+    /(docket|appeal|review|remand|board|HLR)[^.\n]{0,60}(wait|takes?)[^.\n]{0,40}\d\+?\s+(day|week|month|year)/i,
   ];
   const FIVE_YEARS = /5\+ years|5 years or more|5-year/i;
 
