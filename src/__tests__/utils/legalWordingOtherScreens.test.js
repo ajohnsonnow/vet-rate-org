@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
+import { walkSourceFiles } from "../helpers/walkSourceFiles.js";
 import VA_GLOSSARY from "../../utils/vaGlossary.js";
 import cfr3 from "../../data/cfr3Regulations.json";
 import title38 from "../../data/title38Regulations.json";
@@ -87,5 +88,49 @@ describe("legal wording on the manual, glossary and regulation summaries", () =>
     expect(tips).toContain(
       "Your notice of appeal is due within 120 days after the Board's decision notice is issued. Don't count on the court accepting a late appeal; if you're considering the Court of Appeals for Veterans Claims, talk to an accredited attorney or agent early.",
     );
+  });
+});
+
+describe("the rejected legal wording appears nowhere in src", () => {
+  const BANNED = [
+    /senior reviewer/i,
+    /senior adjudicator/i,
+    /senior VA employee/i,
+    /essentially permanent/i,
+    /almost no exceptions/i,
+    /is ABSOLUTE/,
+    /kicked out/i,
+  ];
+  const FIVE_YEARS = /5\+ years|5 years or more|5-year/i;
+
+  const lines = walkSourceFiles(path.join(process.cwd(), "src")).flatMap(
+    ({ file, text }) =>
+      text.split("\n").map((line, i) => ({ where: `${file}:${i + 1}`, line })),
+  );
+
+  it("reads the source tree", () => {
+    expect(lines.length).toBeGreaterThan(10000);
+  });
+
+  it.each(BANNED.map((b) => [String(b), b]))(
+    "no user-facing text says %s",
+    (_label, banned) => {
+      expect(
+        lines.filter(({ line }) => banned.test(line)).map((l) => l.where),
+      ).toEqual([]);
+    },
+  );
+
+  it("no line offers '5+ years' rating protection without saying the evidence must clearly show improvement", () => {
+    expect(
+      lines
+        .filter(
+          ({ line }) =>
+            FIVE_YEARS.test(line) &&
+            /protect/i.test(line) &&
+            !/clearly/i.test(line),
+        )
+        .map((l) => l.where),
+    ).toEqual([]);
   });
 });

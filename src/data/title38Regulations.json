@@ -218,13 +218,13 @@
             "title": "Appeal to Court of Appeals for Veterans Claims",
             "summary": "If the Board denies your appeal, you can appeal to the U.S. Court of Appeals for Veterans Claims (CAVC) within 120 days.",
             "keyPoints": [
-              "Must file Notice of Appeal within 120 DAYS (strict deadline)",
+              "Must file Notice of Appeal within 120 days after the Board's decision notice is issued",
               "CAVC reviews legal errors, not factual disputes",
               "Can represent yourself or hire an attorney",
-              "Many cases settled through Joint Motion for Remand"
+              "A case can end with a Joint Motion for Remand"
             ],
             "veteranTip": "Your notice of appeal is due within 120 days after the Board's decision notice is issued. Don't count on the court accepting a late appeal; if you're considering the Court of Appeals for Veterans Claims, talk to an accredited attorney or agent early.",
-            "importantWarning": "The 120-day CAVC deadline is one of the strictest in all of federal law. Missing it by even one day means you cannot appeal."
+            "importantWarning": "File within 120 days after the Board's decision notice is issued; don't count on the court accepting a late appeal."
           }
         ]
       }
@@ -264,7 +264,7 @@
       {
         "deadline": "120 Days from Board Decision",
         "description": "Appeal to Court of Appeals for Veterans Claims (CAVC)",
-        "consequence": "This deadline is ABSOLUTE - missing it means no further appeal is possible"
+        "consequence": "File within 120 days after the Board's decision notice is issued; don't count on the court accepting a late appeal."
       }
     ]
   },
@@ -442,7 +442,7 @@
       {
         "section": "§3.344",
         "name": "Rating Stabilization",
-        "summary": "Protected ratings after 5+ years"
+        "summary": "A rating held 5+ years can be lowered only on evidence that clearly shows sustained improvement"
       },
       {
         "section": "§4.3",

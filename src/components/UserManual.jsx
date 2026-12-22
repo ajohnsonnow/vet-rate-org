@@ -2314,9 +2314,9 @@ Choose the right AMA decision review lane before you file an appeal.
 
 Filing in the wrong lane can cost months or years. The three AMA options are:
 
-- **Supplemental Claim** - fastest; requires new and relevant evidence
-- **Higher-Level Review (HLR)** - same evidence, de novo review by a senior adjudicator; no new evidence allowed
-- **Board of Veterans Appeals (BVA)** - longest wait but reaches a Veterans Law Judge; three docket options
+- **Supplemental Claim** - requires new and relevant evidence
+- **Higher-Level Review (HLR)** - a fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion
+- **Board of Veterans Appeals (BVA)** - reaches a Veterans Law Judge; three docket options
 
 ## BVA Docket Options
 
@@ -3590,7 +3590,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **DIC** - Dependency and Indemnity Compensation - Benefits for surviving spouses and dependents of veterans who died from servi...
 - **Direct Review Docket** - Board appeal option where only existing evidence is reviewed with no new evidence or hearing - typically the fastest ...
 - **Direct Service Connection** - A disability directly caused by an event, injury, or disease during military service
-- **DRO** - Decision Review Officer - A senior VA employee who reviews claim decisions during the appeals process
+- **DRO** - Decision Review Officer - A VA reviewer who reviews claim decisions during the appeals process
 - **DSM-5** - Diagnostic and Statistical Manual of Mental Disorders, 5th Edition - Mental health diagnosis criteria
 - **duty to assist** - VA's legal obligation to help veterans develop evidence for their claims
 - **Duty to Notify** - VA obligation to inform you what evidence is needed to substantiate your claim (38 CFR 3.159(b))
@@ -3613,7 +3613,7 @@ Common VA claims terminology. Auto-generated from vaGlossary.js (195 terms).
 - **Gulf War Illness** - Medically unexplained chronic symptoms affecting Gulf War veterans, presumed service-connected
 - **Hearing Request Docket** - Board appeal option to testify before a Veterans Law Judge and submit evidence - longest wait but most thorough review
 - **Herbicide Exposure** - Exposure to tactical herbicides like Agent Orange during military service
-- **HLR** - Higher-Level Review - A review of your claim by a senior VA employee using only existing evidence
+- **HLR** - Higher-Level Review - A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision; no new evidence is considered; it can change the decision for an error or a difference of opinion
 - **Housebound** - Additional benefit for veterans substantially confined to their home
 - **IADL** - Instrumental Activities of Daily Living - Complex tasks like cooking, cleaning, managing finances
 - **IBS** - Irritable Bowel Syndrome - Functional GI disorder presumptive for Gulf War veterans

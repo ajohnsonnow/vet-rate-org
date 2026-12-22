@@ -7793,7 +7793,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "제출 의사 (§3.155): 최대 1년간 유효 날짜 보호",
     },
     regulationsKeyInfo4: {
-      en: "Rating Stabilization (§3.344): Ratings held 5+ years have extra protection",
+      en: "Rating Stabilization (§3.344): A rating held 5+ years can be lowered only on evidence that clearly shows sustained improvement",
       es: "Estabilización de Calificación (§3.344): Las calificaciones mantenidas por más de 5 años tienen protección adicional",
       tl: "Rating Stabilization (§3.344): Ang ratings na hawak ng 5+ taon ay may extra protection",
       vi: "Ổn định Xếp hạng (§3.344): Xếp hạng giữ hơn 5 năm có bảo vệ bổ sung",

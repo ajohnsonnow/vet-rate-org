@@ -487,12 +487,12 @@
           "title": "Higher-Level Review",
           "summary": "A fresh (de novo) review by an experienced reviewer who didn't take part in the earlier decision. It can change the decision for an error or a difference of opinion. No new evidence is considered.",
           "keyPoints": [
-            "Review by more experienced adjudicator",
-            "No new evidence - only what was in record",
-            "Can request informal telephone conference",
-            "Good for clear errors in applying law"
+            "Review by an experienced reviewer who didn't take part in the earlier decision",
+            "Fresh (de novo) review: it can change the decision for an error or a difference of opinion",
+            "No new evidence is considered - only what was in the record",
+            "Can request informal telephone conference"
           ],
-          "veteranTip": "HLR is best when VA clearly misread your evidence or incorrectly applied the law. If you need to add new evidence, file supplemental instead.",
+          "veteranTip": "HLR fits when you have no new evidence and think VA got the decision wrong: it can fix a mistake in reading the evidence or applying the law, or change the decision on a difference of opinion. If you need to add new evidence, file a supplemental claim instead.",
           "forms": ["VA Form 20-0996"]
         }
       ]
@@ -567,7 +567,7 @@
           "keyPoints": [
             "Ratings under 5 years: standard for reduction",
             "Ratings 5-20 years: stabilization protections apply",
-            "Ratings 20+ years: cannot be reduced except for fraud"
+            "Ratings held at or above a level for 20+ years: can't be lowered below that level except for fraud"
           ],
           "veteranTip": "If a rating has been at or above a level for 20 years, VA can't lower it below that level except for fraud."
         },
