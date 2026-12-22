@@ -46,9 +46,14 @@ test.beforeEach(async ({ page }) => {
 // Each case still runs in full. It passes only while every problem it finds is
 // the known one (`cause` matches the problem text) and there is at least one:
 // any other problem fails the case, and so does the known cause being gone,
-// which is the cue to remove the entry.
+// which is the cue to remove the entry. An entry marked `mayBeAbsent` is the
+// one exception: its cause depends on the machine's fonts, so finding nothing
+// is accepted, while anything it does find must still match `cause`.
 const CLOSE_FLOATS = /Close dialog/;
-const KNOWN_AT_200: Record<string, { reason: string; cause: RegExp }> = {
+const KNOWN_AT_200: Record<
+  string,
+  { reason: string; cause: RegExp; mayBeAbsent?: boolean }
+> = {
   "My Packet 844x390": {
     reason: "F-3b: the sticky tab strip leaves a cramped scroller under it",
     // A control drawn under the sticky strip: one of its tabs, or the strip.
@@ -71,8 +76,9 @@ const KNOWN_AT_200: Record<string, { reason: string; cause: RegExp }> = {
   },
   "Body Map Selector 844x390": {
     reason:
-      "F-6: the floating Close button of a scrolled panel covers a body-region button",
+      "F-6: the floating Close button of a scrolled panel covers a body-region button (the overlap shows with Windows font metrics and not on the Linux CI runner's fonts)",
     cause: CLOSE_FLOATS,
+    mayBeAbsent: true,
   },
   "Forms Helper 844x390": {
     reason: "F-6: the floating Close button of a scrolled panel is cut off",
@@ -228,10 +234,12 @@ for (const textPercent of [100, 200]) {
           expect(problems, "controls that cannot be reached").toEqual([]);
           return;
         }
-        expect(
-          problems.length,
-          `${known.reason} (no longer found: remove its entry from KNOWN_AT_200)`,
-        ).toBeGreaterThan(0);
+        if (!known.mayBeAbsent) {
+          expect(
+            problems.length,
+            `${known.reason} (no longer found: remove its entry from KNOWN_AT_200)`,
+          ).toBeGreaterThan(0);
+        }
         expect(
           problems.filter((p) => !known.cause.test(p)),
           `problems other than the known one: ${known.reason}`,
