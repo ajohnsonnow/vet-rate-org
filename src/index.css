@@ -2619,23 +2619,11 @@ body {
     white-space: normal;
   }
 
-  /* A tool's header bar: with text at 200% the rem-sized padding, icon and
-     Close button leave the title a sliver, so the bar's own padding stays at
-     1rem, the icon and the title may stack, and a title never grows past
-     what fits one word of it across the phone. */
-  .modal-header > [class*="bg-gradient"],
-  .modal-header > div > [class*="bg-gradient"] {
-    padding-inline: 1rem;
-  }
-
-  .modal-header .flex.min-w-0.items-center {
-    flex-wrap: wrap;
-  }
-
-  /* The title may share the row with the icon down to 9rem, which is about
-     what is left at 100% text; at 200% it drops below the icon. */
-  .modal-header .flex.min-w-0.items-center > .min-w-0 {
-    flex: 1 1 9rem;
+  /* The header is the container its own size rules below are asked of: a
+     width measured in rem shrinks as the text grows, which a media query on
+     the screen's width cannot see. */
+  .modal-header {
+    container: dialog-header / inline-size;
   }
 
   /* Modal headers - reduce padding on very small screens */
@@ -2648,6 +2636,25 @@ body {
   .grid-cols-3 > div,
   .grid-cols-2 > div {
     padding: 12px 8px;
+  }
+}
+
+/* With text large enough that a header holds under 20rem (a 390px phone at
+   about 125% and up), the bar's own padding stays at 1rem, the icon and the
+   title may stack, and the title may share the row with the icon down to 6rem.
+   At 100% a header lays out as it always did. */
+@container dialog-header (width < 20rem) {
+  .modal-header > [class*="bg-gradient"],
+  .modal-header > div > [class*="bg-gradient"] {
+    padding-inline: 1rem;
+  }
+
+  .flex.min-w-0.items-center {
+    flex-wrap: wrap;
+  }
+
+  .flex.min-w-0.items-center > .min-w-0 {
+    flex: 1 1 6rem;
   }
 }
 
