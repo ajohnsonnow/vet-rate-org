@@ -10,18 +10,23 @@
  * This ensures veterans own their data independent of the platform.
  */
 
+import { getAllStatements, getDisplayableClaims } from "./claimsStorage";
 import { exportData } from "./dataBackup";
+import { findUnfilledBlanks } from "./exportBlanks";
 import {
   escapeHtml as escapeText,
   triggerBlobDownload,
   safeOpenBlobUrl,
 } from "./sanitize";
-import { getServiceEntry, getServicePeriods } from "./veteranProfile";
+import { substituteVeteranNamePlaceholder } from "./veteranNamePlaceholder";
+import {
+  getFullName,
+  getServiceEntry,
+  getServicePeriods,
+} from "./veteranProfile";
 
 // Storage keys for different data types
 const DATA_SOURCES = {
-  claims: "vet_rate_saved_claims",
-  statements: "vet_rate_statements",
   profile: "vet_rate_veteran_profile",
   forms: "vet_rate_saved_forms",
   ratings: "vet_rate_my_ratings",
@@ -200,17 +205,18 @@ function generateClaimsSection(claims) {
   }
 
   const claimCards = claims
-    .map(
-      (claim, index) => `
-    <div class="claim-card ${claim.claimType === "secondary" ? "secondary" : "primary"}">
+    .map((claim, index) => {
+      const kind = claim.parentCondition ? "secondary" : "primary";
+      return `
+    <div class="claim-card ${kind}">
       <div class="claim-header">
-        <h3>${escapeHtml(claim.name || claim.condition || `Claim ${index + 1}`)}</h3>
-        <span class="badge ${claim.claimType === "secondary" ? "secondary" : "primary"}">${escapeHtml(claim.claimType || "Primary")}</span>
+        <h3>${escapeHtml(claim.conditionName || `Claim ${index + 1}`)}</h3>
+        <span class="badge ${kind}">${kind === "secondary" ? "Secondary" : "Primary"}</span>
       </div>
       ${
-        claim.primaryCondition
+        claim.parentCondition
           ? `
-        <p class="secondary-link">Secondary to: <strong>${escapeHtml(claim.primaryCondition)}</strong></p>
+        <p class="secondary-link">Secondary to: <strong>${escapeHtml(claim.parentCondition)}</strong></p>
       `
           : ""
       }
@@ -228,27 +234,10 @@ function generateClaimsSection(claims) {
       `
           : ""
       }
-      ${
-        claim.rating
-          ? `
-        <p><strong>Expected Rating:</strong> ${escapeHtml(claim.rating)}%</p>
-      `
-          : ""
-      }
-      ${
-        claim.notes
-          ? `
-        <div class="notes">
-          <strong>Notes:</strong>
-          <p>${escapeHtml(claim.notes)}</p>
-        </div>
-      `
-          : ""
-      }
-      <p class="timestamp">Added: ${escapeHtml(formatDate(claim.dateAdded || claim.createdAt))}</p>
+      <p class="timestamp">Saved: ${escapeHtml(formatDate(claim.dateSaved || claim.dateUpdated))}</p>
     </div>
-  `,
-    )
+  `;
+    })
     .join("");
 
   return `
@@ -261,13 +250,66 @@ function generateClaimsSection(claims) {
   `;
 }
 
+const isPlainObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+/**
+ * The saved statements, each with its claim's name and the text as the
+ * veteran would copy it: the saved profile name stands in for a "[Veteran
+ * Name]" blank, exactly as exportBlanks.readyForExport does, and any other
+ * square-bracket blank is listed in `blanks`.
+ * @param {Object} statements - claim id -> statement, as saveStatement writes
+ * @param {Array} claims - displayable saved claims
+ * @returns {Array<Object>}
+ */
+function describeStatements(statements, claims) {
+  if (!isPlainObject(statements)) return [];
+  const veteranName = getFullName();
+  return Object.entries(statements)
+    .filter(([, stmt]) => isPlainObject(stmt))
+    .map(([claimId, stmt], index) => {
+      const claim = claims.find((c) => c.id === claimId);
+      const rawText = typeof stmt.statement === "string" ? stmt.statement : "";
+      const text = substituteVeteranNamePlaceholder(rawText, veteranName);
+      return {
+        stmt,
+        text,
+        blanks: findUnfilledBlanks(text),
+        title:
+          (typeof stmt.condition === "string" && stmt.condition) ||
+          claim?.conditionName ||
+          `Statement ${index + 1}`,
+      };
+    });
+}
+
+function generateBlanksWarning(items) {
+  const withBlanks = items.filter((item) => item.blanks.length > 0);
+  if (withBlanks.length === 0) return "";
+  return `
+      <div class="blanks-warning" role="alert">
+        <h3>Fill in the blanks before you use these statements</h3>
+        <p>These statements still have square-bracket blanks. Open each one in its statement tool, replace every blank (brackets included) with your own details, and save it again.</p>
+        <ul>
+          ${withBlanks
+            .map(
+              (item) =>
+                `<li><strong>${escapeHtml(item.title)}</strong>: ${item.blanks.map(escapeHtml).join(", ")}</li>`,
+            )
+            .join("")}
+        </ul>
+      </div>`;
+}
+
 /**
  * Generate HTML for statements section
- * @param {Array} statements - Statements data
+ * @param {Object} statements - Saved statements keyed by claim id
+ * @param {Array} claims - Displayable saved claims, for statement titles
  * @returns {string} HTML string
  */
-function generateStatementsSection(statements) {
-  if (!statements || !Array.isArray(statements) || statements.length === 0) {
+function generateStatementsSection(statements, claims) {
+  const items = describeStatements(statements, claims);
+  if (items.length === 0) {
     return `
       <section class="section">
         <h2>📝 Personal Statements</h2>
@@ -276,36 +318,29 @@ function generateStatementsSection(statements) {
     `;
   }
 
-  const statementCards = statements
+  const statementCards = items
     .map(
-      (stmt, index) => `
+      ({ stmt, text, blanks, title }) => `
     <div class="statement-card">
       <div class="statement-header">
-        <h3>${escapeHtml(stmt.condition || stmt.title || `Statement ${index + 1}`)}</h3>
-        ${stmt.aiEnhanced ? '<span class="badge ai">AI Enhanced</span>' : ""}
+        <h3>${escapeHtml(title)}</h3>
+        ${blanks.length > 0 ? '<span class="badge blanks">Has blanks to fill in</span>' : ""}
       </div>
-      ${
-        stmt.claimType
-          ? `
-        <p><strong>Claim Type:</strong> ${escapeHtml(stmt.claimType)}</p>
-      `
-          : ""
-      }
       ${
         stmt.primaryCondition
           ? `
-        <p><strong>Primary Condition:</strong> ${escapeHtml(stmt.primaryCondition)}</p>
+        <p><strong>Secondary to:</strong> ${escapeHtml(stmt.primaryCondition)}</p>
       `
           : ""
       }
       <div class="statement-content">
         <h4>Statement Text:</h4>
         <div class="statement-text">
-          ${escapeHtml(stmt.statement || stmt.content || "No content").replaceAll("\n", "<br>")}
+          ${escapeHtml(text || "No content").replaceAll("\n", "<br>")}
         </div>
       </div>
       ${
-        stmt.answers
+        isPlainObject(stmt.answers)
           ? `
         <div class="statement-answers">
           <h4>Original Answers:</h4>
@@ -324,7 +359,7 @@ function generateStatementsSection(statements) {
       `
           : ""
       }
-      <p class="timestamp">Created: ${escapeHtml(formatDate(stmt.dateCreated || stmt.createdAt))}</p>
+      <p class="timestamp">Saved: ${escapeHtml(formatDate(stmt.savedDate || stmt.generatedDate))}</p>
     </div>
   `,
     )
@@ -332,7 +367,8 @@ function generateStatementsSection(statements) {
 
   return `
     <section class="section">
-      <h2>📝 Personal Statements (${statements.length})</h2>
+      <h2>📝 Personal Statements (${items.length})</h2>
+      ${generateBlanksWarning(items)}
       ${statementCards}
     </section>
   `;
@@ -709,6 +745,21 @@ function getStatementsStyles() {
       color: #2d3748;
     }
     
+    .badge.blanks { background: #fff3cd; color: #856404; }
+
+    .blanks-warning {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      color: #856404;
+    }
+
+    .blanks-warning ul {
+      margin: 8px 0 0 20px;
+    }
+
     .statement-divider {
       border: none;
       border-top: 1px dashed #e2e8f0;
@@ -904,8 +955,8 @@ export function generateDossierHTML() {
 
   // Gather all data
   const profile = safeGetData(DATA_SOURCES.profile);
-  const claims = safeGetData(DATA_SOURCES.claims);
-  const statements = safeGetData(DATA_SOURCES.statements);
+  const claims = getDisplayableClaims();
+  const statements = getAllStatements();
   const ratings = safeGetData(DATA_SOURCES.ratings);
   const forms = safeGetData(DATA_SOURCES.forms);
   const serviceHistory = safeGetData(DATA_SOURCES.serviceHistory);
@@ -944,7 +995,7 @@ export function generateDossierHTML() {
   ${generateProfileSection(profile, serviceHistory)}
   ${generateRatingsSection(ratings)}
   ${generateClaimsSection(claims)}
-  ${generateStatementsSection(statements)}
+  ${generateStatementsSection(statements, claims)}
   ${generateFormsSection(forms)}
   
   <div class="raw-data-section">

@@ -32,29 +32,25 @@ const dataWith = (v) => ({
   },
   vet_rate_saved_claims: [
     {
-      name: v,
-      claimType: v,
-      primaryCondition: v,
+      id: "claim_a",
+      conditionName: v,
+      parentCondition: v,
       diagnosticCode: v,
       status: v,
-      rating: v,
-      notes: v,
-      dateAdded: v,
+      dateSaved: v,
     },
-    { condition: v, claimType: "secondary", createdAt: v },
+    { id: "claim_b", conditionName: v, dateUpdated: v },
   ],
-  vet_rate_statements: [
-    {
+  vet_rate_statements: {
+    claim_a: {
       condition: v,
-      aiEnhanced: v,
-      claimType: v,
       primaryCondition: v,
       statement: v,
       answers: { [v]: v },
-      dateCreated: v,
+      savedDate: v,
     },
-    { title: v, content: v, createdAt: v },
-  ],
+    claim_b: { statement: `Begins [${v}] here.`, generatedDate: v },
+  },
   vet_rate_my_ratings: [
     { condition: v, rating: v, diagnosticCode: v, status: v },
     { name: v, percentage: v, dc: v },
@@ -119,7 +115,9 @@ describe("dossier escapes every value it prints", () => {
   it("prints an object where text was expected instead of failing", () => {
     localStorage.setItem(
       "vet_rate_saved_claims",
-      JSON.stringify([{ name: { toString: "x" }, rating: { a: "<b>" } }]),
+      JSON.stringify([
+        { conditionName: { toString: "x" }, status: { a: "<b>" } },
+      ]),
     );
     expect(() => generateDossierHTML()).not.toThrow();
   });
