@@ -277,6 +277,20 @@ const isBenefitVerified = (benefit) =>
   Boolean(benefit.lastVerified) &&
   httpsHost(benefit.sourceUrl) !== null;
 
+// Template-generated records (legacy files, or no status at all) keep the
+// template notice. A record that says "unverified" was researched against a
+// state source but had a detail that could not be confirmed.
+const isTemplateBenefit = (benefit) =>
+  !benefit.verificationStatus || benefit.verificationStatus === "template";
+
+const UnconfirmedBenefitNotice = () => (
+  <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+    <strong>⚠ Pending verification:</strong> we couldn&apos;t confirm every
+    detail of this benefit with the state. Check with the state veterans agency
+    before relying on it.
+  </p>
+);
+
 const BenefitVerificationMark = ({ benefit }) => {
   if (!isBenefitVerified(benefit)) {
     return (
@@ -284,10 +298,16 @@ const BenefitVerificationMark = ({ benefit }) => {
         data-verification="pending"
         className="mt-3 p-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg"
       >
-        <p className="text-xs font-semibold text-amber-800 dark:text-amber-200 mb-1">
-          ⚠ Pending Verification
-        </p>
-        <PendingVerificationNotice />
+        {isTemplateBenefit(benefit) ? (
+          <>
+            <p className="text-xs font-semibold text-amber-800 dark:text-amber-200 mb-1">
+              ⚠ Pending Verification
+            </p>
+            <PendingVerificationNotice />
+          </>
+        ) : (
+          <UnconfirmedBenefitNotice />
+        )}
       </div>
     );
   }
@@ -810,6 +830,8 @@ const DataSourceNotice = ({ benefits, lastUpdated }) => {
   ).length;
   const verified = total > 0 && pendingCount === 0;
   const mixed = pendingCount > 0 && pendingCount < total;
+  const allPending = !verified && !mixed;
+  const allTemplate = (benefits ?? []).every(isTemplateBenefit);
   let heading = "⚠ Pending Verification";
   if (verified) heading = "✓ Verified Data";
   else if (mixed) heading = "⚠ Some Benefits Are Pending Verification";
@@ -830,7 +852,12 @@ const DataSourceNotice = ({ benefits, lastUpdated }) => {
               were verified and their official source.
             </p>
           )}
-          {!verified && <PendingVerificationNotice />}
+          {allPending &&
+            (allTemplate ? (
+              <PendingVerificationNotice />
+            ) : (
+              <UnconfirmedBenefitNotice />
+            ))}
           <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mt-2">
             <strong>Report Issues:</strong> Found outdated info? Use the
             &quot;Report Issue&quot; link below.

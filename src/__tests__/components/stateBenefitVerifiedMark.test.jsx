@@ -99,8 +99,10 @@ describe("State Benefit Hunter verified mark", () => {
         } else {
           pendingMarks += 1;
           pendingInState += 1;
-          expect(mark.textContent).toContain("Pending Verification");
-          expect(mark.textContent).toContain("needs manual verification");
+          expect(mark.textContent).toContain(
+            "Pending verification: we couldn't confirm every detail of this benefit with the state. Check with the state veterans agency before relying on it.",
+          );
+          expect(mark.textContent).not.toContain("Template-Generated");
         }
       }
 
@@ -108,6 +110,9 @@ describe("State Benefit Hunter verified mark", () => {
       if (pendingInState > 0) {
         expect(bannerText, `${file.stateCode} banner`).not.toContain(
           "✓ Verified Data",
+        );
+        expect(bannerText, `${file.stateCode} banner`).not.toContain(
+          "Template-Generated",
         );
       } else {
         expect(bannerText, `${file.stateCode} banner`).toContain(
