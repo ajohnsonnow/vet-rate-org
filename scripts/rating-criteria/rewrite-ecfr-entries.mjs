@@ -46,24 +46,72 @@ export const isEcfrEntry = (entry) => entry?.metadata?.source === ECFR_SOURCE;
 export const entryId = (code, part, parts) =>
   parts > 1 ? `DKB-ECFR-${code}-p${part}` : `DKB-ECFR-${code}`;
 
-function criteriaLines(rc) {
-  const lines = [];
-  if (rc.formula) lines.push({ group: "head", text: `Formula: ${rc.formula}` });
-  if (rc.ratedUnder) {
-    lines.push({ group: "head", text: `Rated under: ${rc.ratedUnder}` });
+// A period that ends one of these is not the end of a sentence.
+const ABBREVIATION =
+  /(?:^|[\s(])(?:No|Nos|Pub|L|Sec|Secs|Fig|vs|etc|approx|Dr|Mr|Ms|St|U\.S|e\.g|i\.e)\.$/;
+
+/**
+ * Cuts text into pieces of at most `max` characters at sentence ends (a ". "
+ * before a capital letter, quote or bracket, not after an abbreviation), so
+ * that joining the pieces with one space gives the text back exactly. Throws
+ * when one sentence alone is longer than `max`.
+ */
+export function sentencePieces(text, max) {
+  if (text.length <= max) return [text];
+  const sentences = [];
+  let from = 0;
+  for (const m of text.matchAll(/\. (?=[A-Z\u201c"(])/g)) {
+    const end = m.index + 1;
+    if (ABBREVIATION.test(text.slice(from, end))) continue;
+    sentences.push(text.slice(from, end));
+    from = end + 1;
   }
-  if (rc.specialInstructions) {
+  sentences.push(text.slice(from));
+  const pieces = [];
+  for (const sentence of sentences) {
+    if (sentence.length > max) {
+      throw new Error(
+        `one sentence is ${sentence.length} characters: ${sentence.slice(0, 60)}`,
+      );
+    }
+    const last = pieces.length - 1;
+    if (last >= 0 && pieces[last].length + 1 + sentence.length <= max) {
+      pieces[last] += ` ${sentence}`;
+    } else pieces.push(sentence);
+  }
+  return pieces;
+}
+
+const CONTINUED = " (continued): ";
+
+function pushText(lines, { group, label, first, text, room }) {
+  const max = room - Math.max(first.length, label.length + CONTINUED.length);
+  sentencePieces(text, max).forEach((piece, i) => {
     lines.push({
-      group: "head",
-      text: `Special instructions: ${rc.specialInstructions}`,
+      group,
+      text: i === 0 ? `${first}${piece}` : `${label}${CONTINUED}${piece}`,
     });
+  });
+}
+
+function criteriaLines(rc, room) {
+  const lines = [];
+  const add = (group, label, first, text) =>
+    pushText(lines, { group, label, first, text, room });
+  if (rc.formula) add("head", "Formula", "Formula: ", rc.formula);
+  if (rc.ratedUnder) add("head", "Rated under", "Rated under: ", rc.ratedUnder);
+  if (rc.specialInstructions) {
+    add(
+      "head",
+      "Special instructions",
+      "Special instructions: ",
+      rc.specialInstructions,
+    );
   }
   for (const [level, text] of Object.entries(rc.ratings ?? {})) {
-    lines.push({ group: "levels", text: `${level} percent: ${text}` });
+    add("levels", `${level} percent`, `${level} percent: `, text);
   }
-  for (const note of rc.notes ?? []) {
-    lines.push({ group: "notes", text: `- ${note}` });
-  }
+  for (const note of rc.notes ?? []) add("notes", "Note", "- ", note);
   return lines;
 }
 
@@ -104,9 +152,9 @@ export function buildEcfrEntries(record) {
     `Diagnostic Code ${code}: ${record.conditionName}`,
     `Rating schedule: ${record.ratingSchedule}`,
   ];
-  const lines = criteriaLines(record.ratingCriteria);
-  const reserve = heading.join("\n").length + 200;
-  const parts = splitLines(lines, MAX_PART_CHARS - reserve);
+  const room = MAX_PART_CHARS - heading.join("\n").length - 200;
+  const lines = criteriaLines(record.ratingCriteria, room);
+  const parts = splitLines(lines, room);
   return parts.map((partLines, i) => {
     const label =
       parts.length > 1

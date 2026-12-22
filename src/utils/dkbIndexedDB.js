@@ -27,11 +27,11 @@ const WEB_DKB_URL = "/data/diamond_knowledge.json";
 // no version matching DKB_FILE_VERSION, so isFullDKBCached() below is false and
 // the web file replaces it.
 export const FULL_DATABASE_COUNT = 130508;
-export const WEB_DATABASE_COUNT = 7782;
+export const WEB_DATABASE_COUNT = 7783;
 
 // The "version" of public/data/diamond_knowledge.json. A copy cached under any
 // other version is stale and is downloaded again; a test pins this to the file.
-export const DKB_FILE_VERSION = "2.4.0";
+export const DKB_FILE_VERSION = "2.5.0";
 
 /**
  * Check if device is mobile
