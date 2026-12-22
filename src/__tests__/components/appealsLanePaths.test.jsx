@@ -23,8 +23,8 @@ const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
 const NO_NEW_EVIDENCE = "✗ No new evidence yet";
 const NEW_EVIDENCE = "✓ Yes, I have new evidence";
 const EVIDENCE_TYPE = /Records but no nexus letter/;
-const UNDER = "Under 1 year ✓";
-const OVER = "Over 1 year ⚠️";
+const UNDER = "Under 1 year";
+const OVER = "Over 1 year";
 
 const recommendationShown = () =>
   /confidence recommendation/.test(document.body.textContent);
@@ -143,5 +143,29 @@ describe("the disagree answer", () => {
     run(NO_NEW_EVIDENCE, "Yes, I just disagree");
     const button = screen.getByRole("button", { name: "Yes, I just disagree" });
     expect(button.className).not.toMatch(/red/);
+  });
+});
+
+describe("no warning before every question is answered", () => {
+  it.each([
+    ["new evidence", NEW_EVIDENCE],
+    ["no new evidence", NO_NEW_EVIDENCE],
+  ])(
+    "shows no warning mark or alert after only the first answer: %s",
+    (_l, first) => {
+      run(first);
+      expect(document.body.textContent).not.toMatch(/⚠/);
+      expect(screen.queryByRole("alert")).toBeNull();
+    },
+  );
+
+  it("does not mark either time answer as good or bad", () => {
+    run(NEW_EVIDENCE);
+    const under = screen.getByRole("button", { name: "Under 1 year" });
+    const over = screen.getByRole("button", { name: "Over 1 year" });
+    fireEvent.click(over);
+    expect(over.className).not.toMatch(/orange|red|amber/);
+    fireEvent.click(under);
+    expect(under.className).not.toMatch(/green/);
   });
 });

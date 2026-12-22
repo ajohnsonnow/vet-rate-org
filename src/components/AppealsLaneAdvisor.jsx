@@ -381,7 +381,7 @@ function EvidenceTypeQuestion({ value, onSelect }) {
           {
             id: "noNexus",
             label: "Records but no nexus letter",
-            icon: "⚠️",
+            icon: "📄",
           },
         ].map((opt) => (
           <button
@@ -469,22 +469,22 @@ function TimeSinceDenialQuestion({ value, onAnswer }) {
           aria-pressed={value === "under1year"}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             value === "under1year"
-              ? "bg-green-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-green-100"
+              ? "bg-blue-700 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100 dark:hover:bg-blue-900"
           }`}
         >
-          Under 1 year ✓
+          Under 1 year
         </button>
         <button
           onClick={() => onAnswer("over1year")}
           aria-pressed={value === "over1year"}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             value === "over1year"
-              ? "bg-orange-600 text-white"
-              : "bg-gray-200 dark:bg-gray-600 hover:bg-orange-100"
+              ? "bg-blue-700 text-white"
+              : "bg-gray-200 dark:bg-gray-600 hover:bg-blue-100 dark:hover:bg-blue-900"
           }`}
         >
-          Over 1 year ⚠️
+          Over 1 year
         </button>
       </div>
     </div>
