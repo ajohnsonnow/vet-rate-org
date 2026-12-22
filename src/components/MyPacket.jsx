@@ -3977,6 +3977,7 @@ function ClaimEntry({
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
           <select
             value={claim.status}
+            aria-label={`${t("common", "status")}: ${claim.conditionName}`}
             onChange={(e) => handleStatusChange(claim.id, e.target.value)}
             className="w-full sm:w-auto px-2 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:text-gray-100 col-span-2 sm:col-span-1"
           >

@@ -45,92 +45,58 @@ const SECTIONS = [
   { id: "insights", label: "AI Insights", icon: "🤖" },
 ];
 
+const PERSONAL_FIELDS = [
+  { key: "fullName", id: "vkbFullName", label: "Full Name", type: "text" },
+  {
+    key: "dateOfBirth",
+    id: "vkbDateOfBirth",
+    label: "Date of Birth",
+    type: "date",
+  },
+  { key: "email", id: "vkbEmail", label: "Email", type: "email" },
+  { key: "phone", id: "vkbPhone", label: "Phone", type: "tel" },
+];
+
 const PersonalSection = ({ vkb, setVkb, editMode }) => (
   <div className="space-y-4">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Full Name
-        </label>
-        <input
-          type="text"
-          value={vkb.personal.fullName || ""}
-          onChange={(e) =>
-            setVkb({
-              ...vkb,
-              personal: { ...vkb.personal, fullName: e.target.value },
-            })
-          }
-          disabled={!editMode}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50"
-        />
-      </div>
-      <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Date of Birth
-        </label>
-        <input
-          type="date"
-          value={vkb.personal.dateOfBirth || ""}
-          onChange={(e) =>
-            setVkb({
-              ...vkb,
-              personal: { ...vkb.personal, dateOfBirth: e.target.value },
-            })
-          }
-          disabled={!editMode}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50"
-        />
-      </div>
-      <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Email
-        </label>
-        <input
-          type="email"
-          value={vkb.personal.email || ""}
-          onChange={(e) =>
-            setVkb({
-              ...vkb,
-              personal: { ...vkb.personal, email: e.target.value },
-            })
-          }
-          disabled={!editMode}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50"
-        />
-      </div>
-      <div>
-        {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Phone
-        </label>
-        <input
-          type="tel"
-          value={vkb.personal.phone || ""}
-          onChange={(e) =>
-            setVkb({
-              ...vkb,
-              personal: { ...vkb.personal, phone: e.target.value },
-            })
-          }
-          disabled={!editMode}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50"
-        />
-      </div>
+      {PERSONAL_FIELDS.map((field) => (
+        <div key={field.key}>
+          <label
+            htmlFor={field.id}
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+          >
+            {field.label}
+          </label>
+          <input
+            id={field.id}
+            type={field.type}
+            value={vkb.personal[field.key] || ""}
+            onChange={(e) =>
+              setVkb({
+                ...vkb,
+                personal: { ...vkb.personal, [field.key]: e.target.value },
+              })
+            }
+            disabled={!editMode}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 disabled:opacity-50"
+          />
+        </div>
+      ))}
     </div>
   </div>
 );
 
 const ServiceHistoryBranchField = ({ vkb, setVkb, editMode }) => (
   <div>
-    {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    <label
+      htmlFor="vkbBranch"
+      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+    >
       Branch
     </label>
     <select
+      id="vkbBranch"
       value={vkb.serviceHistory.branch || ""}
       onChange={(e) =>
         setVkb({
@@ -157,11 +123,14 @@ const ServiceHistoryBranchField = ({ vkb, setVkb, editMode }) => (
 
 const ServiceHistoryCharacterField = ({ vkb, setVkb, editMode }) => (
   <div>
-    {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    <label
+      htmlFor="vkbCharacterOfService"
+      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+    >
       Character of Service
     </label>
     <select
+      id="vkbCharacterOfService"
       value={vkb.serviceHistory.characterOfService || ""}
       onChange={(e) =>
         setVkb({
@@ -231,11 +200,14 @@ const ServiceHistoryEntryDateField = ({ vkb, setVkb, editMode }) => (
 
 const ServiceHistorySeparationDateField = ({ vkb, setVkb, editMode }) => (
   <div>
-    {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+    <label
+      htmlFor="vkbSeparationDate"
+      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+    >
       Separation Date
     </label>
     <input
+      id="vkbSeparationDate"
       type="date"
       value={vkb.serviceHistory.separationDate || ""}
       onChange={(e) =>

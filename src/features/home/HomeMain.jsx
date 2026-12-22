@@ -22,8 +22,29 @@ function SearchResultsPanel({
   hasSearched,
   searchTerm,
 }) {
+  const noMatches =
+    !isLoading &&
+    hasSearched &&
+    searchTerm.trim() !== "" &&
+    results.length === 0 &&
+    !error;
+  const foundMessage =
+    !isLoading && results.length > 0
+      ? `Search Results (${results.length} found)`
+      : "";
+
   return (
     <>
+      <div role="status" aria-live="polite">
+        <p className="sr-only">{foundMessage}</p>
+        {noMatches && (
+          <div className="text-center py-8">
+            <p className="text-gray-600 dark:text-gray-400 text-lg">
+              No matching disabilities found.
+            </p>
+          </div>
+        )}
+      </div>
       {/* SEARCH RESULTS - Directly under search bar */}
       {error && (
         <div
@@ -59,18 +80,6 @@ function SearchResultsPanel({
           </div>
         </div>
       )}
-
-      {!isLoading &&
-        hasSearched &&
-        searchTerm.trim() !== "" &&
-        results.length === 0 &&
-        !error && (
-          <div className="text-center py-8">
-            <p className="text-gray-600 dark:text-gray-400 text-lg">
-              No matching disabilities found.
-            </p>
-          </div>
-        )}
     </>
   );
 }

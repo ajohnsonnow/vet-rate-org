@@ -67,6 +67,17 @@ const CATEGORY_NAMES = {
   assignments: "Assignments & Deployments",
 };
 
+const PublicationDetailsButton = ({ publication, onViewDetails }) => (
+  <button
+    type="button"
+    onClick={() => onViewDetails(publication)}
+    aria-label={`Details for ${publication.shortTitle}`}
+    className="px-3 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors"
+  >
+    <Info className="w-4 h-4" />
+  </button>
+);
+
 /**
  * Publication Card Component
  */
@@ -84,7 +95,7 @@ const PublicationCard = ({ publication, onViewDetails }) => {
           <span className="text-sm font-medium">
             {BRANCH_ICONS[publication.branch]} {publication.branch}
           </span>
-          <span className="text-xs opacity-80">
+          <span className="text-xs">
             {CATEGORY_ICONS[publication.category]}{" "}
             {CATEGORY_NAMES[publication.category]}
           </span>
@@ -143,12 +154,10 @@ const PublicationCard = ({ publication, onViewDetails }) => {
               View Online
             </a>
           )}
-          <button
-            onClick={() => onViewDetails(publication)}
-            className="px-3 py-2 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm transition-colors"
-          >
-            <Info className="w-4 h-4" />
-          </button>
+          <PublicationDetailsButton
+            publication={publication}
+            onViewDetails={onViewDetails}
+          />
         </div>
       </div>
     </div>
@@ -406,11 +415,14 @@ const FilterOptions = ({
   <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 grid grid-cols-1 md:grid-cols-2 gap-4">
     {/* Branch Filter */}
     <div>
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="pub-filter-branch"
+        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+      >
         Branch
       </label>
       <select
+        id="pub-filter-branch"
         value={selectedBranch}
         onChange={(e) => setSelectedBranch(e.target.value)}
         className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
@@ -426,11 +438,14 @@ const FilterOptions = ({
 
     {/* Category Filter */}
     <div>
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+      <label
+        htmlFor="pub-filter-category"
+        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+      >
         Category
       </label>
       <select
+        id="pub-filter-category"
         value={selectedCategory}
         onChange={(e) => setSelectedCategory(e.target.value)}
         className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"

@@ -174,11 +174,14 @@ function BoardOutcomesNote() {
 function PriorDenialsInput({ priorDenials, setPriorDenials, persistenceMsg }) {
   return (
     <div className="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-4">
-      {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-      <label className="block text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2">
+      <label
+        htmlFor="remand-prior-denials"
+        className="block text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2"
+      >
         How many times has this claim been previously denied? (0 if first time)
       </label>
       <input
+        id="remand-prior-denials"
         type="number"
         min="0"
         max="10"

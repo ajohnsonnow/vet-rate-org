@@ -111,7 +111,7 @@ describe("TacticalCalculator My Ratings tab", () => {
     ]);
     renderCalculator();
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /my ratings/i })[0]);
+    fireEvent.click(screen.getAllByRole("tab", { name: /my ratings/i })[0]);
     const notice = await screen.findByRole("status", {
       name: /bilateral factor not applied/i,
     });
@@ -174,7 +174,7 @@ describe("TacticalCalculator What-If tab", () => {
       ],
     });
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /what-if/i })[0]);
+    fireEvent.click(screen.getAllByRole("tab", { name: /what-if/i })[0]);
 
     expect(
       screen.getByText(/both arms or both legs have a compensable rating/i),

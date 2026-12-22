@@ -291,9 +291,13 @@ function FeatureRequestFooter({
 
       {step < 3 ? (
         <div className="flex flex-col items-end gap-1">
-          {step === 2 && !canProceedStep2 && (
-            <p className="text-xs text-red-500 dark:text-red-400">
-              {step2ValidationMessage}
+          {step === 2 && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-xs text-red-600 dark:text-red-400"
+            >
+              {canProceedStep2 ? "" : step2ValidationMessage}
             </p>
           )}
           <button
@@ -449,6 +453,10 @@ function FeatureRequestTitleField({ t, formData, handleInputChange }) {
         onChange={(e) => handleInputChange("title", e.target.value)}
         placeholder={t("featureRequest", "featureTitlePlaceholder")}
         maxLength={100}
+        aria-invalid={
+          formData.title.trim().length > 0 && formData.title.trim().length < 5
+        }
+        aria-describedby="feature-request-title-hint"
         className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
           formData.title.trim().length > 0 && formData.title.trim().length < 5
             ? "border-red-400 dark:border-red-500"
@@ -456,6 +464,7 @@ function FeatureRequestTitleField({ t, formData, handleInputChange }) {
         }`}
       />
       <p
+        id="feature-request-title-hint"
         className={`text-xs mt-1 ${_charCountClass(formData.title.trim().length, 5)}`}
       >
         {formData.title.trim().length >= 5
@@ -482,6 +491,11 @@ function FeatureRequestDescriptionField({ t, formData, handleInputChange }) {
         onChange={(e) => handleInputChange("description", e.target.value)}
         placeholder={t("featureRequest", "describeIdeaPlaceholder")}
         rows={4}
+        aria-invalid={
+          formData.description.trim().length > 0 &&
+          formData.description.trim().length < 20
+        }
+        aria-describedby="feature-request-description-hint"
         className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none ${
           formData.description.trim().length > 0 &&
           formData.description.trim().length < 20
@@ -490,6 +504,7 @@ function FeatureRequestDescriptionField({ t, formData, handleInputChange }) {
         }`}
       />
       <p
+        id="feature-request-description-hint"
         className={`text-xs mt-1 ${_charCountClass(formData.description.trim().length, 20)}`}
       >
         {formData.description.trim().length >= 20
@@ -621,6 +636,8 @@ function FeatureRequestPrivacySection({
           value={formData.veteranEmail}
           onChange={(e) => handleInputChange("veteranEmail", e.target.value)}
           placeholder="email@example.com"
+          aria-invalid={Boolean(emailError)}
+          aria-describedby="feature-request-email-hint"
           className={`w-full px-3 py-2 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm ${
             emailError
               ? "border-red-500 dark:border-red-400"
@@ -628,11 +645,18 @@ function FeatureRequestPrivacySection({
           }`}
         />
         {emailError ? (
-          <p className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1">
+          <p
+            id="feature-request-email-hint"
+            role="alert"
+            className="text-xs text-red-600 dark:text-red-400 mt-1 flex items-center gap-1"
+          >
             <span>⚠️</span> {emailError}
           </p>
         ) : (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic">
+          <p
+            id="feature-request-email-hint"
+            className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic"
+          >
             {t("featureRequest", "emailPrivacyNote")}
           </p>
         )}

@@ -100,7 +100,7 @@ function AskTheRegsQuestionForm({
           disabled={isAsking}
           className="w-full min-h-[44px] rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         />
-        <div className="text-right text-xs text-gray-400">
+        <div className="text-right text-xs text-gray-600 dark:text-gray-400">
           {question.length}/{MAX_QUESTION_LENGTH}
         </div>
       </form>

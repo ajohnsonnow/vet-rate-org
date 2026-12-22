@@ -27,6 +27,7 @@ import {
 import { formatMoney, formatRateDate } from "../utils/rateFormat";
 import RateTableNotice from "./RateTableNotice";
 import { checkTDIUEligibility } from "../utils/smcDetector";
+import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 import {
   getMyRatings,
   saveMyRatings,
@@ -1978,6 +1979,10 @@ function CalculatorResultsSection({
 }) {
   return (
     <div className="space-y-6">
+      <p role="status" aria-live="polite" className="sr-only">
+        {t("tacticalCalc", "combined")}: {results.combinedRating}%
+      </p>
+
       <ResultsValidationBadge t={t} />
 
       <MainRatingDisplay t={t} results={results} />
@@ -3245,6 +3250,11 @@ function TacticalCalculatorTabButton({ tab, activeTab, setActiveTab }) {
   return (
     <button
       type="button"
+      role="tab"
+      id={`calculator-tab-${tab.id}`}
+      aria-selected={activeTab === tab.id}
+      aria-controls={`calculator-panel-${tab.id}`}
+      tabIndex={activeTab === tab.id ? 0 : -1}
       onClick={() => setActiveTab(tab.id)}
       className={`flex-1 sm:flex-none min-w-[70px] sm:min-w-[80px] px-2 sm:px-3 md:px-4 py-2 sm:py-2.5 md:py-3 text-xs sm:text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap flex items-center justify-center gap-1 sm:gap-2 min-h-[44px] ${getTabButtonClasses(activeTab, tab.id)}`}
     >
@@ -3276,7 +3286,12 @@ function TacticalCalculatorTabNav({ t, activeTab, setActiveTab, capResults }) {
           it, so the bar is pulled over that padding (-mx-4 -mt-4 -top-4) to
           keep scrolled rows from showing above and beside it. Tabs wrap on a
           phone instead of scrolling sideways out of sight. */}
-      <nav className="flex flex-wrap gap-1 pb-1">
+      <nav
+        role="tablist"
+        aria-label={t("tacticalCalc", "title")}
+        onKeyDown={handleTablistKeyDown}
+        className="flex flex-wrap gap-1 pb-1"
+      >
         {tabs.map((tab) => (
           <TacticalCalculatorTabButton
             key={tab.id}
@@ -3297,7 +3312,12 @@ function TacticalCalculatorContent({
   onClearCapResults,
 }) {
   return (
-    <div className="p-3 sm:p-4 md:p-6">
+    <div
+      role="tabpanel"
+      id={`calculator-panel-${activeTab}`}
+      aria-labelledby={`calculator-tab-${activeTab}`}
+      className="p-3 sm:p-4 md:p-6"
+    >
       {/* My Ratings Tab - Save and manage your actual VA ratings */}
       {activeTab === "myratings" && <MyRatingsTab {...state} />}
 

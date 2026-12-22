@@ -21,6 +21,7 @@ import { savePainMap } from "../utils/veteranProfile";
 import ReportBugLink from "./ReportBugLink";
 import { logger } from "../utils/logger";
 import { highestLevel } from "../utils/ratingLevels";
+import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 
 // Diagnostic codes by body region
 const REGION_CODES = {
@@ -1765,6 +1766,7 @@ const PainPainterMapControls = ({
       className="flex bg-gray-800 rounded-lg p-1"
       role="tablist"
       aria-label="Body view selector"
+      onKeyDown={handleTablistKeyDown}
     >
       {Object.entries(STANDARD_VIEWS).map(([key, viewData]) => (
         <button
@@ -1900,7 +1902,7 @@ const PainPainterBodyMapPanel = ({
       <button
         onClick={() => setPainPoints({})}
         className="px-3 py-1.5 bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 rounded-lg border border-red-500/40 flex items-center gap-2 transition-colors"
-        aria-label="Clear all pain points from the map"
+        aria-label="Tactical Reset: clear all pain points from the map"
       >
         <svg
           className="w-4 h-4"

@@ -271,7 +271,7 @@ function CommandSearchInputBar({
           aria-label="Search query"
         />
         <kbd
-          className={`hidden sm:inline-block px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-800 text-gray-400" : "bg-slate-100 text-slate-500"}`}
+          className={`hidden sm:inline-block px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-800 text-gray-400" : "bg-slate-100 text-slate-600"}`}
         >
           ESC
         </kbd>
@@ -295,7 +295,7 @@ function ToolResultsSection({
   return (
     <div className="p-2">
       <p
-        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-400"}`}
+        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
       >
         Tools
       </p>
@@ -315,14 +315,14 @@ function ToolResultsSection({
           <div className="flex-1 min-w-0">
             <p className="font-semibold truncate">{tool.name}</p>
             <p
-              className={`text-xs ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-500"}`}
+              className={`text-xs ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
             >
               {tool.category}
             </p>
           </div>
           {index === selectedIndex && (
             <kbd
-              className={`px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-700 text-gray-400" : "bg-slate-200 text-slate-500"}`}
+              className={`px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-700 text-gray-400" : "bg-slate-200 text-slate-600"}`}
             >
               ↵
             </kbd>
@@ -346,7 +346,7 @@ function ConditionResultsSection({
   return (
     <div className="p-2">
       <p
-        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-400"}`}
+        className={`px-3 py-2 text-xs font-bold uppercase tracking-wider ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
       >
         Diagnostic Codes
       </p>
@@ -370,14 +370,14 @@ function ConditionResultsSection({
             <div className="flex-1 min-w-0">
               <p className="font-semibold truncate">{condition.name}</p>
               <p
-                className={`text-xs ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-500"}`}
+                className={`text-xs ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
               >
                 {condition.category}
               </p>
             </div>
             {index === selectedIndex && (
               <kbd
-                className={`px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-700 text-gray-400" : "bg-slate-200 text-slate-500"}`}
+                className={`px-2 py-1 text-xs font-mono rounded ${isDark || isTbiComfort ? "bg-gray-700 text-gray-400" : "bg-slate-200 text-slate-600"}`}
               >
                 ↵
               </kbd>
@@ -396,7 +396,7 @@ function CommandSearchFooter({ isDark, isTbiComfort }) {
     >
       <div className="flex items-center justify-between text-xs">
         <div
-          className={`flex items-center gap-4 ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-500"}`}
+          className={`flex items-center gap-4 ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
         >
           <span>
             <kbd className="font-mono">↑↓</kbd> Navigate
@@ -409,7 +409,7 @@ function CommandSearchFooter({ isDark, isTbiComfort }) {
           </span>
         </div>
         <span
-          className={`${isDark || isTbiComfort ? "text-gray-600" : "text-slate-400"}`}
+          className={`${isDark || isTbiComfort ? "text-gray-600" : "text-slate-600"}`}
         >
           Powered by Local Search
         </span>
@@ -520,7 +520,7 @@ function _handleCommandSearchKeyDown(e, ctx) {
 function NoSearchResults({ isDark, isTbiComfort }) {
   return (
     <div
-      className={`p-8 text-center ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-400"}`}
+      className={`p-8 text-center ${isDark || isTbiComfort ? "text-gray-500" : "text-slate-600"}`}
     >
       <p className="text-lg">No results found</p>
       <p className="text-sm mt-1">

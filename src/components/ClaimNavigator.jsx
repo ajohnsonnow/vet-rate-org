@@ -437,16 +437,14 @@ const NavigatorActions = ({ onReportBug, onShowHelp, onExport, onImport }) => (
       <Download className="w-5 h-5" />
     </button>
 
-    <label
-      className="p-2 text-slate-400 hover:text-white transition-colors cursor-pointer"
-      aria-label="Import Claims"
-    >
+    <label className="relative p-2 text-slate-400 hover:text-white transition-colors cursor-pointer rounded-lg focus-within:ring-2 focus-within:ring-blue-400">
       <Upload className="w-5 h-5" />
+      <span className="sr-only">Import Claims</span>
       <input
         type="file"
         accept=".json"
         onChange={onImport}
-        className="hidden"
+        className="sr-only"
       />
     </label>
   </>

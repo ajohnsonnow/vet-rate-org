@@ -71,7 +71,7 @@ function open() {
 const pickType = (label) =>
   fireEvent.click(screen.getByRole("button", { name: new RegExp(label) }));
 const openTab = (name) =>
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+  fireEvent.click(screen.getByRole("tab", { name: new RegExp(name) }));
 
 beforeEach(() => {
   localStorage.clear();
