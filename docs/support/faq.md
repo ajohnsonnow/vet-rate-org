@@ -36,7 +36,7 @@ Vet-Rate.org is a free, educational toolkit for veterans navigating the VA disab
 
 What you enter stays on your device. It is stored in your browser (localStorage and IndexedDB), not on our servers, and it is **not encrypted** there. Your data leaves your device only if you turn on an optional outside service, such as Google Gemini or a cloud backup. The [Privacy Policy](../legal/privacy-policy.md) lists every outside service, its hosts, what is sent and when.
 
-**With Cloud AI (Google Gemini):** The context the tool builds and the text you type are sent to Google. The app first removes the values saved in your profile (name, SSN, dates and similar). A name you only type into an AI tool is not removed. The full text of a document you upload is never sent to Gemini, but what the app saved from your documents (decisions, diagnoses, examiner opinions, evidence VA asked for, C-File findings, DD-214 service details) is part of the context.
+**With Cloud AI (Google Gemini):** The context the tool builds and the text you type are sent to Google. The app first removes the values saved in your profile (name, SSN, dates and similar). A name you only type into an AI tool is not removed. The full text of a document you upload is never sent to Gemini, but what the app saved from your documents (decisions, diagnoses, treatments and medications, examiner opinions, the names of examiners and doctors, exam and service dates, evidence VA asked for, C-File findings, DD-214 service details) is part of the context.
 
 **With Local AI (Faraday Cage):** The AI model runs on your GPU, on your device. With a Gemini key saved, a request that fails can fall back to Gemini, so remove the key to guarantee no Gemini use.
 

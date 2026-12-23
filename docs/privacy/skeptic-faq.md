@@ -101,7 +101,7 @@ Don't trust my service record, my promises, or my privacy policy.
 4. **We don't log requests or responses**
 5. **Optional** - all features work without AI
 6. **A failed Local AI request can fall back to Gemini while a key is saved.** Remove the key to guarantee no Gemini use
-7. **The full text of a document is never sent to Gemini.** What the app saved from your documents (decisions, diagnoses, examiner opinions, evidence VA asked for, C-File findings, DD-214 service details) is part of the context other tools send
+7. **The full text of a document is never sent to Gemini.** What the app saved from your documents (decisions, diagnoses, treatments and medications, examiner opinions, the names of examiners and doctors, exam and service dates, evidence VA asked for, C-File findings, DD-214 service details) is part of the context other tools send
 
 **Google's responsibility:** Their privacy policy applies to API usage, not ours (because we never touch the data).
 

@@ -175,9 +175,11 @@ const OptionalAICard = () => (
       AI tool is not removed, and text you paste into a chat or question box
       counts as typed text. The full text of a document is read only on your
       device, but what the app read from your documents and saved (conditions,
-      decisions, diagnoses, examiner opinions, evidence VA asked for, C-File
-      findings, DD-214 service details) is part of the context. Use Local AI to
-      keep it on your device. A Local AI request that fails can fall back to
+      decisions, diagnoses, treatments and medications, examiner opinions, the
+      names of examiners and doctors on those documents, exam and service dates,
+      evidence VA asked for, C-File findings, DD-214 service details) is part of
+      the context. Names of examiners and doctors are not removed. Use Local AI
+      to keep it on your device. A Local AI request that fails can fall back to
       Gemini while a key is saved, so remove the key to guarantee no Gemini use.
     </p>
     <p className="text-sm text-blue-800 dark:text-blue-200">

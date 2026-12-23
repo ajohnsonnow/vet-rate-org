@@ -137,7 +137,7 @@ Before anything goes to Gemini, the app removes:
 
 | Not removed                                                                                                                                            | Why                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| A name that is not saved in your profile (yours or anyone else's)                                                                                      | The app does not recognise a name it does not have |
+| A name that is not saved in your profile (yours or anyone else's), including the names of examiners and doctors on your documents                      | The app does not recognise a name it does not have |
 | Dates written as 3/15/98, 1998-03-15 or March 15, 1998, unless they follow a birth-date label or match your saved date of birth; places and unit names | They are not matched by the patterns               |
 | Text you paste into a chat or question box                                                                                                             | It counts as typed text and is sent                |
 | Details in other scripts or unusual formats                                                                                                            | The pattern matching may miss them                 |
@@ -202,7 +202,7 @@ Vet-Rate.org does not charge for it. Gemini runs on your own key, so Google's te
 
 **The full text of a document is read only on your device.** When you upload a document to, or paste it into, a document tool (C-File pages, scans, DD-214s, VA letters, contracts), the app refuses to send that text to Gemini.
 
-**What the app read from your documents and saved is not covered by that.** It is part of the context that other AI tools send to Gemini after the removals above, when you have saved a key and use a tool that adds your saved context. That includes conditions, rating decisions and dates, diagnoses, examiner opinions and the reasons given, the evidence VA asked for, C-File findings, and service details from a DD-214. Text you paste into a chat or question box counts as typed text and is sent.
+**What the app read from your documents and saved is not covered by that.** It is part of the context that other AI tools send to Gemini after the removals above, when you have saved a key and use a tool that adds your saved context. That includes conditions, rating decisions and dates, diagnoses, treatments and medications, examiner opinions and the reasons given, the names of examiners and doctors on those documents, exam and service dates, the evidence VA asked for, C-File findings, and service details from a DD-214. Text you paste into a chat or question box counts as typed text and is sent.
 
 | Aspect              | Statement Assistant       | C-File Analyzer          |
 | ------------------- | ------------------------- | ------------------------ |

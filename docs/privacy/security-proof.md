@@ -65,7 +65,7 @@ _Note: This test requires a Gemini key saved in the app and an AI feature that u
 
 - You will see the prompt text being sent. This request only happens if you saved your own Gemini key and used an AI tool, or if a failed Local AI request fell back to Gemini.
 - **Verify**: The values saved in your profile (name, date of birth, SSN, email, phone, address) and anything that looks like an identifier should be removed. Text you typed is sent as you typed it, so a name that is not saved in your profile will appear.
-- The full text of a document you upload to a document tool is never in this request. What the app saved from your documents (decisions, diagnoses, examiner opinions, evidence VA asked for, C-File findings, DD-214 service details) can be, because it is part of the context.
+- The full text of a document you upload to a document tool is never in this request. What the app saved from your documents (decisions, diagnoses, treatments and medications, examiner opinions, the names of examiners and doctors, exam and service dates, evidence VA asked for, C-File findings, DD-214 service details) can be, because it is part of the context.
 
 ---
 

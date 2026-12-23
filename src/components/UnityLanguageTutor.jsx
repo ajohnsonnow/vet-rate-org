@@ -443,8 +443,8 @@ function UnityTutorHeader({ onClose }) {
 function UnityTutorFooter() {
   return (
     <p className="text-center text-xs text-gray-600 dark:text-slate-500">
-      🤝 Building unity through language • 100% Private • No data leaves your
-      device
+      🤝 Building unity through language • Read-aloud uses your browser's
+      voices, and some browser voices may be generated on its maker's servers
     </p>
   );
 }

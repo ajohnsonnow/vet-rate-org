@@ -620,7 +620,7 @@ Get up and running with Vet-Rate.org in minutes.
 
 ## Before You Begin
 
-**No account needed!** Vet-Rate.org works entirely in your browser. Your data stays on your device.
+**No account needed!** Vet-Rate.org works in your browser. What you save stays on your device unless you export it or turn on an outside service such as Gemini.
 
 ## Recommended First Steps
 

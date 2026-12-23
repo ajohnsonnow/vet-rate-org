@@ -4724,8 +4724,7 @@ export const APP_TRANSLATIONS = {
       ko: "재향군인 프로필",
     },
     profileDescription: {
-      en: "Save your information once, and it'll automatically fill VA forms throughout the app. All data stays on your device.",
-      es: "Guarda tu información una vez, y se completará automáticamente en los formularios del VA. Todos los datos permanecen en tu dispositivo.",
+      en: "Save your information once, and it'll automatically fill VA forms throughout the app. It is saved on your device, and outside services run only if you turn them on.",
       tl: "I-save ang iyong impormasyon isang beses, at awtomatikong pupunan ang mga VA forms sa buong app. Lahat ng data ay nananatili sa iyong device.",
       vi: "Lưu thông tin của bạn một lần, và nó sẽ tự động điền vào các biểu mẫu VA trong toàn bộ ứng dụng. Tất cả dữ liệu được lưu trên thiết bị của bạn.",
       ko: "정보를 한 번 저장하면 앱 전체에서 VA 양식이 자동으로 채워집니다. 모든 데이터는 기기에 저장됩니다.",
@@ -10668,8 +10667,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Footer
     footerPrivacy: {
-      en: "All data stays in your browser. We never store your personal information.",
-      es: "Todos los datos permanecen en tu navegador. Nunca almacenamos tu información personal.",
+      en: "What you enter stays on your device, and we do not run a server that receives it. Outside services such as Gemini run only if you turn them on.",
       tl: "Lahat ng data ay nananatili sa browser mo. Hindi namin kailanman iniimbak ang personal na impormasyon mo.",
       vi: "Tất cả dữ liệu ở trong trình duyệt của bạn. Chúng tôi không bao giờ lưu trữ thông tin cá nhân của bạn.",
       ko: "모든 데이터는 브라우저에 남습니다. 개인 정보를 저장하지 않습니다.",
@@ -11239,7 +11237,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "양식 빌더 열기",
     },
 
-    // Local File Drop Input (files stay in your browser - never sent to any server)
+    // Local File Drop Input (files are read in your browser)
     dropPdfFiles: {
       en: "Drop PDF files here (stays local)",
       es: "Suelta archivos PDF aquí (se queda local)",
@@ -12976,7 +12974,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "위 헤더의 AI 버튼을 클릭하여 보안 로컬 AI를 로드하거나 Gemini API 키를 입력하여 거부 서신을 분석하세요.",
     },
 
-    // Local Image Selection (images stay in your browser - never sent to any server)
+    // Local Image Selection (images are read in your browser)
     takePhoto: {
       en: "Take Photo",
       es: "Tomar Foto",
@@ -16482,13 +16480,13 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (the full text of a document is still never sent to Gemini). Remove your key to guarantee no Gemini use.",
     },
     section7AIItem2: {
-      en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes, and text you paste into a chat or question box) go from your browser to Google. The context includes what the app read from your documents and saved: conditions, rating decisions and dates, diagnoses, examiner opinions and the reasons given, the evidence VA asked for, C-File findings, and service details from a DD-214. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, a date of birth, a date written as month/day/four-digit year, a phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
+      en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes, and text you paste into a chat or question box) go from your browser to Google. The context includes what the app read from your documents and saved: conditions, rating decisions and dates, diagnoses, treatments and medications, examiner opinions and the reasons given, the names of examiners and doctors on those documents, exam and service dates, the evidence VA asked for, C-File findings, and service details from a DD-214. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, a date of birth, a date written as month/day/four-digit year, a phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
     },
     section7AIItem3: {
       en: "Document text is read only on your device: The full text of a document you upload to, or paste into, a document tool (scans, C-File pages, DD-214, VA letters, contracts) is sent only to an AI that runs on your device. The app refuses to send it to Gemini. What the app read from your documents and saved is covered in the item above.",
     },
     section7AIItem4: {
-      en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. Text you paste into a chat or question box counts as typed text and is sent. Dates written in other ways, such as 3/15/98, 1998-03-15 or March 15, 1998, are not removed unless they follow a birth-date label or match your saved date of birth. The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
+      en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. Text you paste into a chat or question box counts as typed text and is sent. The names of examiners and doctors on your documents are part of that saved context and are not removed, because the app only removes names saved in your profile. Dates written in other ways, such as 3/15/98, 1998-03-15 or March 15, 1998, are not removed unless they follow a birth-date label or match your saved date of birth. The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
     },
     section7TransparencyNote: {
       en: "For the most privacy, use Local AI and remove your Gemini key. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.",
@@ -16517,7 +16515,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Google Gemini (generativelanguage.googleapis.com):",
     },
     svcGeminiText: {
-      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds (including what the app read from your documents and saved), and the text you type into AI tools, after the removals described in section 7. The full text of a document you upload or paste into a document tool is not sent to Gemini.",
+      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds (including what the app read from your documents and saved, such as conditions, decisions and the names of examiners and doctors), and the text you type into AI tools, after the removals described in section 7. The full text of a document you upload or paste into a document tool is not sent to Gemini.",
     },
     svcGoogleTitle: {
       en: "Google sign-in and Google Drive (accounts.google.com, apis.google.com, www.googleapis.com, and googleusercontent.com hosts):",

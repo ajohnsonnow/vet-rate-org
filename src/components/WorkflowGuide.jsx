@@ -84,7 +84,7 @@ const WORKFLOWS = {
           "Save the uploaded DD214 to My Packet for easy access. This will be required for most VA claims.",
         tool: "my-packet",
         toolName: "My Packet",
-        tip: "Your DD214 stays in your browser - it's never sent to any server.",
+        tip: "Your DD214 is read on your device and its full text is never sent to Gemini. Service details the app saves from it can be part of what Gemini gets if you turn Gemini on.",
       },
       {
         id: "explore",
