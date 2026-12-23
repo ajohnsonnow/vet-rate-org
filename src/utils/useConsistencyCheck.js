@@ -11,11 +11,7 @@
 import { useState, useEffect } from "react";
 import { readVeteranProfileQuiet, getMyRatings } from "./veteranProfile";
 import { statementText } from "./statementText";
-import {
-  claimsTotalInability,
-  findOppositeSides,
-  sidesByPart,
-} from "./statementWording";
+import { claimsTotalInability, findOppositeSides } from "./statementWording";
 
 const about = (statement) =>
   statement.condition ? ` about ${statement.condition}` : "";
@@ -107,19 +103,24 @@ const CONSISTENCY_RULES = [
     check: (data) => {
       const contradictions = [];
 
-      // Check for inconsistent body part references (left vs right)
+      // Free text cannot tell a contradiction from a cause or a second limb, so
+      // only a statement that speaks of the other side than its own condition
+      // is flagged.
       if (data.statements) {
         Object.values(data.statements).forEach((statement) => {
-          const parts = [...sidesByPart(statement.content).values()];
+          const wrong = findOppositeSides(
+            statement.condition,
+            statement.content,
+          );
 
-          if (parts.some((sides) => sides.size > 1)) {
+          if (wrong) {
             contradictions.push({
               type: "body_part",
-              location1: "Personal Statement",
+              location1: "Claimed Condition",
               location2: "Personal Statement",
-              issue: `Your statement${about(statement)} mentions both left and right. Check which one you mean.`,
+              issue: `Your statement for ${statement.condition} only mentions your ${wrong.mentioned} ${wrong.part}. Check that it describes the ${wrong.named} one.`,
               severity: "critical",
-              fix: "If only one side is affected, name that side each time. If both are, say both.",
+              fix: "If the statement describes the wrong side, correct it. If the condition's name has the wrong side, change that.",
             });
           }
         });
@@ -144,7 +145,7 @@ const CONSISTENCY_RULES = [
                   type: "body_part",
                   location1: "VA Form",
                   location2: "Personal Statement",
-                  issue: `Your saved form says "${opposite.form}" and your statement${about(matchingStatement)} says "${opposite.statement}".`,
+                  issue: `Your saved form says "${opposite.named}" and your statement${about(matchingStatement)} says "${opposite.mentioned}".`,
                   severity: "critical",
                   fix: "Check which side is affected, then correct the one that is wrong.",
                 });

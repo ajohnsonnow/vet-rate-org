@@ -42,6 +42,11 @@ const statements = (...entries) => ({
   ),
 });
 
+// The one left and right case that is flagged: the other side from the condition.
+const WRONG_SIDE = { condition: "Right Knee", content: "My left knee hurts." };
+const WRONG_SIDE_FOUND =
+  "Your statement for Right Knee only mentions your left knee. Check that it describes the right one.";
+
 // What Nexus Builder saves: the text is in `statement`.
 const nexus = (statement) => ({
   primaryCondition: "",
@@ -127,23 +132,18 @@ describe("Consistency Engine when it could not read something", () => {
 
   it("still reports what it can when the profile is unreadable", () => {
     store({
-      ...statements({ content: "My left knee and my right knee hurt." }),
+      ...statements(WRONG_SIDE),
       vet_rate_veteran_profile: "{not json",
     });
     const dialog = open();
-    expect(dialog).toHaveTextContent(/mentions both left and right/i);
+    expect(dialog).toHaveTextContent(WRONG_SIDE_FOUND);
     expect(dialog).toHaveTextContent(/this list may be incomplete/i);
   });
 
   it("says the list is incomplete when something else was found", () => {
-    store(
-      statements(
-        { content: "My left knee and my right knee hurt." },
-        { content: "" },
-      ),
-    );
+    store(statements(WRONG_SIDE, { content: "" }));
     const dialog = open();
-    expect(dialog).toHaveTextContent(/mentions both left and right/i);
+    expect(dialog).toHaveTextContent(WRONG_SIDE_FOUND);
     expect(dialog).toHaveTextContent(/this list may be incomplete/i);
   });
 
@@ -169,18 +169,14 @@ describe("Consistency Engine results in plain words", () => {
   });
 
   it("flags an issue without a siren", () => {
-    store(statements({ content: "My left knee and my right knee hurt." }));
+    store(statements(WRONG_SIDE));
     const dialog = open();
     expect(dialog).toHaveTextContent(/please check/i);
     expect(dialog.textContent).not.toContain("\u{1F6A8}");
   });
 
   it.each([
-    [
-      "left and right",
-      statements({ content: "My left knee and my right knee hurt." }),
-      "Your statement about Knee mentions both left and right. Check which one you mean.",
-    ],
+    ["the wrong side", statements(WRONG_SIDE), WRONG_SIDE_FOUND],
     [
       "a form naming the other side",
       {
@@ -354,11 +350,14 @@ describe("Consistency Engine stays quiet on ordinary statements", () => {
 
 describe("Consistency Engine still finds the true cases", () => {
   it.each([
-    "My left knee was hurt in 2010. Last spring my right knee gave out.",
-    "My left knee hurts and my right injured knee does not.",
-  ])("flags the same part on both sides: %s", (content) => {
-    expect(openSaved(content)).toHaveTextContent(
-      /mentions both left and right/i,
+    ["Right Knee Strain", "My left knee was hurt on a march and still swells."],
+    ["Left Shoulder Strain", "I hurt my right shoulder lifting ammunition."],
+    ["Right Ankle", "My left ankle rolls. My left knee is fine."],
+    ["Right Knee", "I left the Army right after my left knee was operated on."],
+  ])("flags %s when the text names only the other side", (condition, text) => {
+    store(statements({ condition, ...nexus(text) }));
+    expect(open()).toHaveTextContent(
+      `Your statement for ${condition} only mentions your`,
     );
   });
 
@@ -373,11 +372,6 @@ describe("Consistency Engine still finds the true cases", () => {
     expect(openSaved(content, lowRating)).toHaveTextContent(
       /says you are unable to work, and your saved rating for it is 20%/i,
     );
-  });
-
-  it("still flags a part that was not said to be on both sides", () => {
-    const text = "Both knees hurt. My left ankle and my right ankle roll.";
-    expect(openSaved(text)).toHaveTextContent(/mentions both left and right/i);
   });
 
   it("does not set a form against a statement about both sides", () => {
@@ -437,19 +431,25 @@ describe("Consistency Engine and symptom logs without a condition", () => {
 
 describe("Consistency Engine reads what the app saves", () => {
   it("checks a Nexus Builder statement", () => {
-    store(statements(nexus("My left knee hurts. My right knee hurts.")));
-    expect(open()).toHaveTextContent(/mentions both left and right/i);
+    store(
+      statements({
+        condition: "Right Knee",
+        ...nexus("My left knee hurts."),
+      }),
+    );
+    expect(open()).toHaveTextContent(WRONG_SIDE_FOUND);
   });
 
   it("checks every part of a demo-data statement", () => {
     store(
       statements({
-        inServiceEvent: "I hurt my left knee on a march.",
+        condition: "Right Knee",
+        inServiceEvent: "I hurt it on a march.",
         currentDiagnosis: "",
-        nexusStatement: "My right knee has hurt ever since.",
+        nexusStatement: "My left knee has hurt ever since.",
       }),
     );
-    expect(open()).toHaveTextContent(/mentions both left and right/i);
+    expect(open()).toHaveTextContent(WRONG_SIDE_FOUND);
   });
 
   it("raises nothing on the demo statements", () => {
@@ -470,5 +470,52 @@ describe("Consistency Engine reads what the app saves", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /re-check now/i }));
     expect(dialog).toHaveTextContent(QUIET);
+  });
+});
+
+describe("Consistency Engine and a condition that names a side", () => {
+  const secondary =
+    "I am submitting this statement in support of my claim for Right Knee Strain as secondary to my service-connected Left Knee Strain.";
+  const cause =
+    "My right knee pain is caused by my service-connected left knee injury.";
+  const favor = "I favor my left knee, which put strain on my right knee.";
+  const bothHurt = "My left knee and my right knee both hurt.";
+  const oneToo = "My left knee hurts. My right knee hurts too.";
+
+  const openFor = (condition, text) => {
+    store(statements({ condition, ...nexus(text) }));
+    return open();
+  };
+
+  it.each([
+    ["Right Knee Strain", secondary],
+    ["Right Knee Strain", cause],
+    ["Right Knee Strain", favor],
+    ["Right Knee Strain", bothHurt],
+    ["Left Knee Strain", bothHurt],
+    ["Right Knee Strain", oneToo],
+    ["Left Knee Strain", oneToo],
+    ["Left Knee Strain", "Both my left and right knees ache."],
+    ["Left Knee Strain", "My right and left knee ache."],
+    ["Right Knee Strain", "My right-knee pain followed my left knee injury."],
+    ["Right Knee Strain", "My R knee hurts since I injured my left knee."],
+    ["Right Knee Strain", "My left knee went first, and now the right one."],
+    ["Right Knee Strain", "My left knee was hurt and now the other knee is."],
+    ["Right Knee Strain", "I hurt my knees on a march, mostly the left knee."],
+    ["Right Knee Strain", "My knee hurts after I stand."],
+    ["Knee Strain", "My left knee hurts."],
+    ["Bilateral Knee Strain", "My left knee hurts."],
+    ["Tinnitus", "The ringing is worse in my left ear."],
+  ])("stays quiet for %s: %s", (condition, text) => {
+    expect(openFor(condition, text)).toHaveTextContent(QUIET);
+  });
+
+  it("stays quiet on the app's own unedited secondary draft", () => {
+    const draft = buildPersonalStatementTemplate(
+      {},
+      "Right Knee Strain",
+      "Left Knee Strain",
+    );
+    expect(openFor("Right Knee Strain", draft)).toHaveTextContent(QUIET);
   });
 });
