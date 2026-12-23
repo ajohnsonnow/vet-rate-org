@@ -26,7 +26,7 @@ import {
 import { initializeVKB } from "../../utils/veteranKnowledgeBase";
 
 const EXIT_NOTE =
-  "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker.";
+  "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker, or clear this site's data and cached files in your browser settings.";
 
 const ABSOLUTE_CLAIMS = [
   /everything/i,
@@ -41,6 +41,13 @@ const LEFT_BEHIND = [
   /sent to an outside service/i,
   /history and saved form entries/i,
   /backup AI engine may also stay/i,
+];
+
+const DELETED_KINDS = [
+  /documents in my packet/i,
+  /profile and service history/i,
+  /timeline/i,
+  /knowledge base/i,
 ];
 
 function expectHonest(text) {
@@ -141,6 +148,10 @@ describe("the data wipe says what stays", () => {
     const dialog = screen.getByRole("dialog", { name: "ATOMIC WIPE" });
 
     expectHonest(dialog.textContent);
+    const deleted = within(dialog).getByRole("list");
+    for (const kind of DELETED_KINDS) {
+      expect(deleted).toHaveTextContent(kind);
+    }
     within(dialog).getByRole("button", { name: /confirm wipe/i });
   });
 
@@ -182,6 +193,16 @@ describe("the published pages say what stays", () => {
     ["privacy/index.md", /all stored data/i],
   ])("%s makes no absolute claim", (path, oldClaim) => {
     expect(page(path)).not.toMatch(oldClaim);
+  });
+
+  it("lists what is deleted on the Atomic Wipe page", () => {
+    const text = page("resources-tools/atomic-wipe.md");
+    const deleted = text.slice(
+      text.indexOf("## What Gets Deleted"),
+      text.indexOf("## What Stays"),
+    );
+    for (const kind of DELETED_KINDS) expect(deleted).toMatch(kind);
+    expect(text).not.toMatch(/exactly what will be/i);
   });
 
   it("lists what stays on the Atomic Wipe page", () => {

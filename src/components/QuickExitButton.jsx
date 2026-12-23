@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { triggerPanicRedirect, triggerSoftExit } from "../utils/safetyRedirect";
 
 const EXIT_NOTE =
-  "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker.";
+  "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker, or clear this site's data and cached files in your browser settings.";
 
 // Above the tour's popover (z-index 100001, BootCampTour.jsx) and every dialog,
 // so Quick Exit is tappable at every step of the first run.

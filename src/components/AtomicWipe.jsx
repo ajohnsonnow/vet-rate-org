@@ -486,6 +486,16 @@ function AtomicWipeFooter({ isWiping, onConfirm, onCancel }) {
   );
 }
 
+const DELETED_ITEMS = [
+  "Saved conditions and claims data",
+  "Documents in My Packet and the knowledge base",
+  "Your profile and service history",
+  "Your timeline",
+  "Local AI models and vector databases",
+  "Preferences and settings",
+  "Cached files and offline data",
+];
+
 function AtomicWipeBody() {
   return (
     <>
@@ -494,20 +504,11 @@ function AtomicWipeBody() {
       </p>
 
       <ul className="text-sm text-slate-600 dark:text-gray-400 space-y-2 mb-6">
-        <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> Saved conditions and claims
-          data
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> Local AI models and vector
-          databases
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> Preferences and settings
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> Cached files and offline data
-        </li>
+        {DELETED_ITEMS.map((item) => (
+          <li key={item} className="flex items-center gap-2">
+            <span className="text-red-500">✗</span> {item}
+          </li>
+        ))}
       </ul>
 
       <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800">

@@ -12,14 +12,17 @@ Files you downloaded from the app, such as backups, the dossier and letters, are
 
 ## Screenshots
 
-![Atomic Wipe confirmation dialog listing exactly what will be permanently deleted](../assets/images/screenshots/atomic-wipe/confirmation.png)
-_The Atomic Wipe confirmation screen - it lists exactly what will be deleted and reminds you to export a backup first. This screen requires an explicit click to proceed; nothing is deleted by opening it._
+![Atomic Wipe confirmation dialog listing the kinds of data that will be permanently deleted](../assets/images/screenshots/atomic-wipe/confirmation.png)
+_The Atomic Wipe confirmation screen - it lists the main kinds of data that will be deleted and reminds you to export a backup first. This screen requires an explicit click to proceed; nothing is deleted by opening it._
 
 ---
 
 ## What Gets Deleted
 
 - Saved conditions and claims data
+- Documents in My Packet and the knowledge base
+- Your profile and service history
+- Your timeline
 - Local AI models and vector databases, apart from the backup AI engine's model files (see [What Stays](#what-stays))
 - Preferences and settings
 - Cached files and offline data
@@ -59,7 +62,7 @@ Backup Manager's **"Clear All Data"** deletes the same data, after its own confi
 <strong>Scroll to Utilities</strong> - Atomic Wipe's trigger ("🔥 Clear Data") sits alongside storage stats and the restore-point control
 </div>
 <div class="step">
-<strong>Read the confirmation screen carefully</strong> - It lists exactly what will be deleted and reminds you to export a backup first if you want to keep anything
+<strong>Read the confirmation screen carefully</strong> - It lists the main kinds of data that will be deleted and reminds you to export a backup first if you want to keep anything
 </div>
 <div class="step">
 <strong>Confirm only if certain</strong> - There is no undo once you click "Confirm Wipe"
