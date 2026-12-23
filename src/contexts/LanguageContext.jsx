@@ -3,9 +3,11 @@
  * Full app-wide language switching with native language UI + English form submission
  *
  * Offers: English (en), Spanish (es), Tagalog (tl), Vietnamese (vi), Korean (ko).
- * The menu is built from the translation data: a language appears only if
- * APP_TRANSLATIONS carries it. SUPPORTED_LANGUAGES lists more, because crisis
- * messages and keywords (multilingualTone.json) exist for each of those.
+ * The menu is built from the translation coverage that
+ * scripts/generate-locales.mjs writes to src/generated/i18n/meta.json: a
+ * language appears only if enough of src/i18n/translations.js is translated
+ * into it. SUPPORTED_LANGUAGES lists more, because crisis messages and
+ * keywords (multilingualTone.json) exist for each of those.
  *
  * English and the crisis strings (every language) ship with the first screen;
  * each other language loads when it is chosen. scripts/generate-locales.mjs
@@ -795,16 +797,19 @@ function resolveTranslation(
           language,
           crisisLanguage,
         ).text
-      : stringFor(language, section, actualKey) || actualKey;
+      : stringFor(language, crisisLanguage, section, actualKey) || actualKey;
 
   return interpolateParams(result, interpolationParams);
 }
 
-// A string in `language`, else English. Crisis strings come from the copy that
-// ships in every language, so they never wait for a language file.
-function stringFor(language, section, key) {
+// A string in `language`, else English. Every crisis, 988 and Quick Exit
+// string comes from the copy that ships in every language, in the crisis
+// language, so it never waits for, or falls back with, a language file.
+function stringFor(language, crisisLanguage, section, key) {
   const crisisLeaf = CRISIS_STRINGS[section]?.[key];
-  if (crisisLeaf) return crisisLeaf[language] || crisisLeaf.en;
+  if (crisisLeaf) {
+    return crisisLeaf[crisisLanguage] || crisisLeaf[language] || crisisLeaf.en;
+  }
   return localeCache[language]?.[section]?.[key] || EN_STRINGS[section]?.[key];
 }
 
@@ -952,16 +957,16 @@ function useLocaleLoading(requested) {
 }
 
 // Get all translations for a section
-function useSectionGetter(language) {
+function useSectionGetter(language, crisisLanguage) {
   return useCallback(
     (section) => {
       const result = {};
       for (const key of Object.keys(EN_STRINGS[section] || {})) {
-        result[key] = stringFor(language, section, key) || key;
+        result[key] = stringFor(language, crisisLanguage, section, key) || key;
       }
       return result;
     },
-    [language],
+    [language, crisisLanguage],
   );
 }
 
@@ -999,7 +1004,7 @@ export const LanguageProvider = ({ children }) => {
 
   const { t, crisisTextLang } = useTranslators(language, crisisLanguage);
 
-  const getSection = useSectionGetter(language);
+  const getSection = useSectionGetter(language, crisisLanguage);
 
   // Get current language metadata
   const getCurrentLanguage = useCallback(() => {

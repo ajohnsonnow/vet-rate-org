@@ -102,6 +102,52 @@ describe("a returning visitor whose saved language is Spanish", () => {
   });
 });
 
+describe("a returning visitor whose saved language is Korean", () => {
+  const expectEveryCrisisStringInKorean = async () => {
+    const { default: CRISIS } =
+      await import("../../generated/i18n/crisis.json");
+    let checked = 0;
+    for (const [section, keys] of Object.entries(CRISIS)) {
+      const sectionStrings = seen.getSection(section);
+      for (const [key, leaf] of Object.entries(keys)) {
+        if (!leaf.ko) continue;
+        checked += 1;
+        expect(seen.t(section, key), `${section}.${key}`).toBe(leaf.ko);
+        expect(sectionStrings[key], `${section}.${key}`).toBe(leaf.ko);
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  };
+
+  it("gets the 988 notice in Korean when the Korean file fails to load", async () => {
+    vi.doMock(KO_FILE, () => {
+      throw new Error("Failed to fetch dynamically imported module");
+    });
+    localStorage.setItem("vetrate_language", "ko");
+    await renderProvider();
+
+    await waitFor(() => expect(seen.failedLanguage).toBe("ko"));
+    expect(seen.language).toBe("en");
+    expect(seen.t("crisis", "youAreNotAlone")).toBe(
+      APP_TRANSLATIONS.crisis.youAreNotAlone.ko,
+    );
+    expect(seen.t("crisis", "message")).toBe(
+      APP_TRANSLATIONS.crisis.message.ko,
+    );
+    await expectEveryCrisisStringInKorean();
+  });
+
+  it("gets every crisis string in Korean while the Korean file is still loading", async () => {
+    vi.doMock(KO_FILE, () => new Promise(() => {}));
+    localStorage.setItem("vetrate_language", "ko");
+    await renderProvider();
+
+    expect(seen.pendingLanguage).toBe("ko");
+    expect(seen.language).toBe("en");
+    await expectEveryCrisisStringInKorean();
+  });
+});
+
 describe("an English visitor", () => {
   it("is ready at once, with nothing to load", async () => {
     await renderProvider();
