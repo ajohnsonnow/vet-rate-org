@@ -84,7 +84,18 @@ describe("Pathfinder: text the app read from a file stays a document", () => {
     expect(options.additionalContextIsDocument).toBe(true);
   });
 
-  it("analyses new typed text as context once the box has been emptied", async () => {
+  it("is still a document when the box is emptied and the file text is put back", async () => {
+    renderPathfinder();
+    const box = await loadFile();
+    const original = box.value;
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.change(box, { target: { value: original } });
+    const { context, options } = await analyzeAndRead();
+    expect(context).toContain("DOCTEXTPROBE");
+    expect(options.additionalContextIsDocument).toBe(true);
+  });
+
+  it("is still a document when the box is emptied and new text is typed", async () => {
     renderPathfinder();
     const box = await loadFile();
     fireEvent.change(box, { target: { value: "" } });
@@ -92,8 +103,8 @@ describe("Pathfinder: text the app read from a file stays a document", () => {
       target: { value: "My own note about how badly I sleep." },
     });
     const { context, options } = await analyzeAndRead();
-    expect(context).not.toContain("DOCTEXTPROBE");
-    expect(options.additionalContextIsDocument).toBe(false);
+    expect(context).toBe("My own note about how badly I sleep.");
+    expect(options.additionalContextIsDocument).toBe(true);
   });
 
   it("analyses new typed text as context after Clear All", async () => {

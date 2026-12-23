@@ -36,6 +36,9 @@ vi.mock("./VoiceInput", () => ({
   ),
 }));
 
+const TYPED =
+  "My own statement about my knee pain that I typed after emptying the box.";
+
 const SPOKEN =
   "SPOKENWORDS my knee gives out on the stairs and I cannot kneel at work.";
 
@@ -87,18 +90,35 @@ describe("RedTeam: text the app read from a PDF stays a document", () => {
     expect(options.isDocument).toBe(true);
   });
 
-  it("sends new typed text as context once the box has been emptied", async () => {
+  it("is still a document when the box is emptied and the PDF text is put back", async () => {
+    render(<RedTeam onClose={() => {}} />);
+    const box = await dropPdf();
+    const original = box.value;
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.change(box, { target: { value: original } });
+    const [text, options] = await submitAndRead();
+    expect(text).toContain("PDFTEXTPROBE");
+    expect(options.isDocument).toBe(true);
+  });
+
+  it("is still a document when the box is emptied and new text is typed", async () => {
     render(<RedTeam onClose={() => {}} />);
     const box = await dropPdf();
     fireEvent.change(box, { target: { value: "" } });
-    fireEvent.change(box, {
-      target: {
-        value:
-          "My own statement about my knee pain that I typed after clearing the box.",
-      },
-    });
+    fireEvent.change(box, { target: { value: TYPED } });
     const [text, options] = await submitAndRead();
-    expect(text).not.toContain("PDFTEXTPROBE");
+    expect(text).toBe(TYPED);
+    expect(options.isDocument).toBe(true);
+  });
+
+  it("sends new typed text as context after the Clear button", async () => {
+    render(<RedTeam onClose={() => {}} />);
+    const box = await dropPdf();
+    fireEvent.click(screen.getByText("Clear"));
+    expect(box.value).toBe("");
+    fireEvent.change(box, { target: { value: TYPED } });
+    const [text, options] = await submitAndRead();
+    expect(text).toBe(TYPED);
     expect(options.isDocument).toBe(false);
   });
 
@@ -110,13 +130,9 @@ describe("RedTeam: text the app read from a PDF stays a document", () => {
     fireEvent.click(screen.getByText(/Paste Text/));
     const box = document.querySelector("textarea");
     expect(box.value).toBe("");
-    fireEvent.change(box, {
-      target: {
-        value:
-          "My own statement about my knee pain that I typed after removing the file.",
-      },
-    });
-    const [, options] = await submitAndRead();
+    fireEvent.change(box, { target: { value: TYPED } });
+    const [text, options] = await submitAndRead();
+    expect(text).toBe(TYPED);
     expect(options.isDocument).toBe(false);
   });
 

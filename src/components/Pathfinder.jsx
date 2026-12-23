@@ -1707,15 +1707,12 @@ function usePathfinderHandlers({
 
   return {
     handleConsent: () => _consentToAI(setHasConsented),
-    // Text the app read from a file stays a document when the veteran edits
-    // it: the edit still carries the file's words. Only an emptied box (or
-    // Clear All) makes the next text "typed". See
-    // additionalContextIsDocument's declaration for why that distinction
-    // controls whether analyzeStrategy's call can reach an off-device AI.
-    handleAdditionalContextChange: (value) => {
-      setAdditionalContext(value);
-      if (value.trim() === "") setAdditionalContextIsDocument(false);
-    },
+    // Typing, deleting and pasting never change the flag: an emptied box can
+    // be refilled with the file's words (undo, paste), so only Clear All
+    // resets it. See additionalContextIsDocument's declaration for why that
+    // distinction controls whether analyzeStrategy's call can reach an
+    // off-device AI.
+    handleAdditionalContextChange: (value) => setAdditionalContext(value),
     ...ratingsHandlers,
     ...fileHandlers,
     ...actionHandlers,

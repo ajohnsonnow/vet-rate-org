@@ -358,6 +358,7 @@ const PasteInputPanel = ({
   inputMethod,
   draftStatement,
   setDraftStatement,
+  onClear,
 }) => {
   if (inputMethod !== "paste") return null;
   return (
@@ -390,7 +391,7 @@ Example: 'My back hurts sometimes after standing for a while, but I try to push 
           {draftStatement.length} characters
         </span>
         <button
-          onClick={() => setDraftStatement("")}
+          onClick={onClear}
           className="text-xs text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
         >
           Clear
@@ -940,22 +941,18 @@ function useDraftStatementInput() {
     useState(false);
   const pdf = usePdfDropIn(setDraftStatement, setDraftStatementIsDocument);
 
-  // Text the app read from a PDF stays a document when the veteran edits it:
-  // the edit still carries the PDF's words. Only an emptied box (or a removed
-  // file, see usePdfDropIn) makes the next text "typed".
-  const handleDraftStatementChange = (value) => {
-    setDraftStatement(value);
-    // Dictation passes an updater function; it only ever appends, so it
-    // leaves the flag as it was.
-    if (typeof value === "string" && value.trim() === "") {
-      setDraftStatementIsDocument(false);
-    }
-  };
+  // Typing, deleting, pasting and dictating never change the flag: an emptied
+  // box can be refilled with the PDF's words (undo, paste), so only the two
+  // explicit actions reset it - Remove file (usePdfDropIn) and Clear.
+  const handleDraftStatementChange = (value) => setDraftStatement(value);
+  const handleDraftStatementClear = () =>
+    _clearDraftStatement(setDraftStatement, setDraftStatementIsDocument);
 
   return {
     draftStatement,
     draftStatementIsDocument,
     handleDraftStatementChange,
+    handleDraftStatementClear,
     pdf,
   };
 }
@@ -984,6 +981,7 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
     draftStatement,
     draftStatementIsDocument,
     handleDraftStatementChange,
+    handleDraftStatementClear,
     pdf,
   } = useDraftStatementInput();
   const { results, isLoading, error, crisisLevel, runStressTest } =
@@ -1029,6 +1027,7 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
               inputMethod={inputMethod}
               draftStatement={draftStatement}
               setDraftStatement={handleDraftStatementChange}
+              onClear={handleDraftStatementClear}
             />
             <PdfInputPanel
               inputMethod={inputMethod}
