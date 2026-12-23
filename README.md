@@ -77,7 +77,7 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 ### 🎯 Quality Control Tools
 
 - **Red Team**: 🔴 AI devil's advocate - finds weak language before the VA does
-- **The War Game**: 🎮 🆕 Adversarial review - AI Skeptical Examiner stress-tests your claim
+- **The War Game**: 🎮 🆕 Adversarial review - Skeptical Examiner questions stress-test your claim
 - **Decision Decoder**: 📄 AI translation of VA decision letters to plain English
 - **Denials Decoder**: 🔍 🆕 OCR scan denial letters + AI analysis (camera or upload)
 - **Shark Radar**: 🦈 Identify predatory claim services and avoid scams

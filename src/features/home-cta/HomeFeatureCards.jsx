@@ -850,14 +850,11 @@ function WarGameCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             The War Game
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-slate-600 to-gray-700 text-white text-xs font-bold rounded-full">
-            AI
-          </span>
         </div>
       </div>
       <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 flex-1 leading-relaxed">
-        <strong>Red Team Your Claim.</strong> AI adopts a{" "}
-        <strong>Skeptical C&P Examiner</strong> persona. Find weaknesses{" "}
+        <strong>Red Team Your Claim.</strong> Face the questions of a{" "}
+        <strong>Skeptical C&P Examiner</strong>. Find weaknesses{" "}
         <strong>before</strong> the VA does. Practice tough questions now.
       </p>
       <button

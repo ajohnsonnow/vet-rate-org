@@ -116,7 +116,7 @@ const PresetExplanations = () => (
           </strong>
           <p className="ml-2">
             Temperature 0.4 = Critical, skeptical evaluation. Simulates VA
-            reviewers who scrutinize claims. Use for &quot;War Game&quot;
+            reviewers who scrutinize claims. Use for &quot;Red Team&quot;
             preparation.
           </p>
         </div>

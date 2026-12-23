@@ -3,7 +3,8 @@
  * "The War Game" - Prepare for the toughest C&P examiner questions
  *
  * The Problem: Veterans submit claims thinking they're perfect, then get blindsided
- * The Solution: AI-powered adversarial review that finds weaknesses before the VA does
+ * The Solution: fixed pattern checks that flag weaknesses before the VA does.
+ * No AI model is called.
  */
 
 import { useState, useEffect } from "react";
@@ -13,7 +14,6 @@ import {
   getAllStatements,
 } from "../utils/claimsStorage";
 import { getVeteranProfile, getSavedForms } from "../utils/veteranProfile";
-import { isAnyAIAvailable } from "../utils/unifiedAIService";
 import ReportBugLink from "./ReportBugLink";
 import VoiceInputButton from "./VoiceInput";
 import ResponsiveModal from "./common/ResponsiveModal";
@@ -283,7 +283,7 @@ const analyzeClaimWeaknesses = (claim) => {
     });
 
     questions.push({
-      question: `Your statement appears solid in the automated review. However, I still recommend having a VSO or attorney review it for nuances that AI cannot catch. Are you working with a VSO?`,
+      question: `Your statement appears solid in the automated review. However, I still recommend having a VSO or attorney review it for nuances that this check cannot catch. Are you working with a VSO?`,
       category: "Professional Review",
       threat_level: "Low",
     });
@@ -323,9 +323,6 @@ const StressTestHeader = ({ onClose, onReportBug }) => (
           className="mb-2 flex flex-wrap items-center gap-2 text-2xl font-bold text-red-600 dark:text-red-400"
         >
           ⚔️ The War Game - Red Team Simulator{" "}
-          <span className="rounded bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            AI
-          </span>
           <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
             BETA
           </span>
@@ -475,6 +472,38 @@ const SelectedPacketIndicator = ({ selectedPacketItem, onClear }) => (
   </div>
 );
 
+const StressTestRunButton = ({ onRun, isAnalyzing, hasNothingToCheck }) => {
+  const isOff = isAnalyzing || hasNothingToCheck;
+  return (
+    <>
+      <button
+        onClick={onRun}
+        disabled={isOff}
+        aria-describedby={
+          hasNothingToCheck ? "stress-test-run-help" : undefined
+        }
+        className={`mt-4 w-full py-3 font-bold rounded transition ${
+          isOff
+            ? "bg-gray-300 text-gray-600 cursor-not-allowed dark:bg-gray-700 dark:text-gray-300"
+            : "bg-red-600 hover:bg-red-700 text-white"
+        }`}
+      >
+        {isAnalyzing
+          ? "🔄 Analyzing Your Claim..."
+          : "⚔️ Run Red Team Analysis"}
+      </button>
+      {hasNothingToCheck && (
+        <p
+          id="stress-test-run-help"
+          className="mt-2 text-sm text-gray-700 dark:text-gray-300"
+        >
+          Paste or load your claim text above to turn this button on.
+        </p>
+      )}
+    </>
+  );
+};
+
 const StressTestInputSection = ({
   hasPacketData,
   savedClaims,
@@ -533,19 +562,11 @@ const StressTestInputSection = ({
       </div>
     </div>
 
-    <button
-      onClick={runStressTest}
-      disabled={
-        isAnalyzing || (!selectedClaim && Object.keys(claimData).length === 0)
-      }
-      className={`mt-4 w-full py-3 font-bold rounded transition ${
-        isAnalyzing
-          ? "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-600 dark:text-gray-400"
-          : "bg-red-500 hover:bg-red-600 text-white"
-      }`}
-    >
-      {isAnalyzing ? "🔄 Analyzing Your Claim..." : "⚔️ Run Red Team Analysis"}
-    </button>
+    <StressTestRunButton
+      onRun={runStressTest}
+      isAnalyzing={isAnalyzing}
+      hasNothingToCheck={!selectedClaim && Object.keys(claimData).length === 0}
+    />
   </div>
 );
 
@@ -863,8 +884,8 @@ const StressTestMissionBrief = () => (
       <span className="font-bold text-red-600 dark:text-red-400">
         Skeptical VA Rater
       </span>
-      {"."} It will identify logical gaps, timeline issues, and missing evidence
-      in your claim.
+      {"."} It checks your text on your device against fixed rules for logical
+      gaps, timeline issues and missing evidence. It does not use AI.
     </p>
     <p className="text-xs font-semibold text-yellow-700 dark:text-yellow-400">
       Better to panic now in the safety of this app than freeze up in the exam
@@ -872,27 +893,6 @@ const StressTestMissionBrief = () => (
     </p>
   </div>
 );
-
-const AIRequiredWarning = () => {
-  if (isAnyAIAvailable()) return null;
-  return (
-    <div className="mb-6 rounded-r-lg border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-900/30">
-      <div className="flex items-start gap-3">
-        <span className="text-2xl">💡</span>
-        <div>
-          <h3 className="font-bold text-amber-700 dark:text-amber-300">
-            AI Required for Analysis
-          </h3>
-          <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
-            Click the <strong>AI Status button</strong> in the header above to
-            load your secure Local AI (runs on your device) or enter your Gemini
-            API key.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const StressTestFooterWarning = () => (
   <div className="mt-6 rounded border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-500/30 dark:bg-yellow-900/20">
@@ -934,7 +934,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
       className="border border-red-300 dark:border-red-500/30"
     >
       <StressTestMissionBrief />
-      <AIRequiredWarning />
 
       {/* Input Section */}
       {!testResults && (

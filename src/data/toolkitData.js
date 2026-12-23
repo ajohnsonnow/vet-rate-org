@@ -169,7 +169,7 @@ export const TOOLKIT_CATEGORIES = [
       {
         name: "The War Game",
         description:
-          "Adversarial review - AI Skeptical Examiner stress-tests your claim",
+          "Adversarial review - Skeptical Examiner questions stress-test your claim",
         isNew: true,
       },
       {
