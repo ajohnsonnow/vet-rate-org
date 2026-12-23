@@ -10,6 +10,7 @@
  * Prevents cryptic errors for veterans using older devices or library computers.
  */
 
+import { FEEDBACK_EMAIL } from "../config/feedbackAddress";
 import { createQuickExitButton, initializePanicKey } from "./safetyRedirect";
 
 /**
@@ -426,7 +427,7 @@ export function renderBrowserWarning(results) {
     </div>
     
     <div class="footer">
-      <p>Questions? Contact us at <a href="mailto:support@vet-rate.org">support@vet-rate.org</a></p>
+      <p>Questions? Contact us at <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a></p>
       <p style="margin-top: 8px;">Vet-Rate.org - Supporting those who served 🇺🇸</p>
     </div>
   </div>

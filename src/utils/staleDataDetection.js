@@ -7,6 +7,8 @@
  * Helps prevent submitting claims based on old VASRD data
  */
 
+import { FEEDBACK_EMAIL } from "../config/feedbackAddress";
+
 /**
  * Check if a disability data item is stale (needs verification)
  * @param {Object} disability - Disability object from disabilityData.json
@@ -106,7 +108,7 @@ export function generateReportOutdatedLink(disability) {
       `Thank you for helping keep Vet-Rate.org accurate!`,
   );
 
-  return `mailto:support@vet-rate.org?subject=${subject}&body=${body}`;
+  return `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`;
 }
 
 /**
