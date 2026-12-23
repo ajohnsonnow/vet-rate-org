@@ -119,3 +119,53 @@ describe("The War Game loads a saved statement as text", () => {
     expect(loadFirstClaim()).toHaveValue(expected);
   });
 });
+
+describe("The War Game names the claims in My Packet", () => {
+  // What DisabilityDetails and QuickConditionPicker save.
+  const appSaved = {
+    conditionName: "Tinnitus",
+    diagnosticCode: "6260",
+    parentCondition: null,
+    status: "Drafting",
+  };
+  const box = () => screen.getByPlaceholderText(/paste your claim text/i);
+
+  const listEntry = (claim) => {
+    saveClaim(claim);
+    openWarGame();
+    fireEvent.click(screen.getByRole("button", { name: /my packet/i }));
+    const section = screen.getByText(/saved claims/i).parentElement;
+    return within(section).getAllByRole("button")[0];
+  };
+
+  it("shows the name in the list, the banner and the box", () => {
+    const entry = listEntry(appSaved);
+    expect(entry.textContent).toBe("Tinnitus");
+    fireEvent.click(entry);
+    expect(screen.getByText(/loaded:/i)).toHaveTextContent("Loaded: Tinnitus");
+    expect(box()).toHaveValue("Condition: Tinnitus");
+  });
+
+  it("keeps the notes a claim does have", () => {
+    fireEvent.click(listEntry({ ...appSaved, notes: "Since 2010." }));
+    expect(box()).toHaveValue("Condition: Tinnitus\nNotes: Since 2010.");
+  });
+
+  it("falls back to an older claim's condition field", () => {
+    const entry = listEntry({ condition: "Knee", code: "5260", rating: 10 });
+    expect(entry.textContent).toBe("Knee(5260)10%");
+    fireEvent.click(entry);
+    expect(box()).toHaveValue("Condition: Knee\nCode: 5260\nRating: 10%");
+  });
+
+  it.each([
+    ["no name", {}],
+    ["a name that is not text", { conditionName: { a: 1 } }],
+  ])("leaves the name out cleanly for %s", (_name, claim) => {
+    const entry = listEntry({ ...claim, status: "Drafting" });
+    expect(entry.textContent).toBe("Unnamed claim");
+    fireEvent.click(entry);
+    expect(screen.getByText(/loaded:/i)).toHaveTextContent("Unnamed claim");
+    expect(box()).toHaveValue("");
+  });
+});

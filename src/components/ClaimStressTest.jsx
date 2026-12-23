@@ -9,7 +9,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  getSavedClaims,
+  getDisplayableClaims,
   getStatement,
   getAllStatements,
 } from "../utils/claimsStorage";
@@ -344,6 +344,21 @@ const StressTestHeader = ({ onClose, onReportBug }) => (
   </div>
 );
 
+// Saved claims carry `conditionName`; older records may only have `condition`.
+const claimName = (claim) => claim.conditionName || claim.condition || "";
+
+// Only what the claim has, so a missing field never prints as "undefined".
+const claimSummary = (claim) =>
+  [
+    ["Condition", claimName(claim)],
+    ["Code", claim.code],
+    ["Rating", claim.rating && `${claim.rating}%`],
+    ["Notes", claim.notes],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
+
 const PacketSelectorDropdown = ({
   savedClaims,
   savedForms,
@@ -369,11 +384,13 @@ const PacketSelectorDropdown = ({
               className="w-full rounded bg-gray-200 p-2 text-left text-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
             >
               <span className="font-medium text-gray-900 dark:text-white">
-                {claim.condition}
+                {claimName(claim) || "Unnamed claim"}
               </span>
-              <span className="ml-2 text-gray-600 dark:text-gray-400">
-                ({claim.code})
-              </span>
+              {claim.code && (
+                <span className="ml-2 text-gray-600 dark:text-gray-400">
+                  ({claim.code})
+                </span>
+              )}
               {claim.rating && (
                 <span className="ml-2 text-green-700 dark:text-green-400">
                   {claim.rating}%
@@ -459,9 +476,10 @@ const SelectedPacketIndicator = ({ selectedPacketItem, onClear }) => (
     <span className="text-sm text-blue-700 dark:text-blue-300">
       📁 Loaded:{" "}
       <strong>
-        {selectedPacketItem.condition ||
+        {claimName(selectedPacketItem) ||
           selectedPacketItem.title ||
-          selectedPacketItem.formName}
+          selectedPacketItem.formName ||
+          "Unnamed claim"}
       </strong>
     </span>
     <button
@@ -767,10 +785,7 @@ const getThreatBadge = (level) => {
 const resolvePacketItemText = (item, type) => {
   if (type === "claim") {
     const statement = statementText(getStatement(item.id));
-    return (
-      statement ||
-      `Condition: ${item.condition}\nCode: ${item.code}\nRating: ${item.rating || "N/A"}%\nNotes: ${item.notes || "None"}`
-    );
+    return statement || claimSummary(item);
   }
   if (type === "statement") {
     return item.content || item.generatedContent || "";
@@ -798,7 +813,7 @@ const useStressTestState = (claimData) => {
 
   // Load data from My Packet on mount
   useEffect(() => {
-    const claims = getSavedClaims();
+    const claims = getDisplayableClaims();
     const statements = getAllStatements();
     const forms = getSavedForms();
     const profile = getVeteranProfile();
