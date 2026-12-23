@@ -312,3 +312,33 @@ test.describe("a translated header close", () => {
     await expectOnlyThePinnedClose(page);
   });
 });
+
+// The pinned Close takes a column from `sm` up, so a tool has that much less
+// width on a short screen, and nothing in it may push sideways.
+test.describe("beside the pinned Close at 844x390 and 200% text", () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+
+  for (const [name, event] of [
+    ["Forms Helper", "openFormsHelper"],
+    ["Retro Pay Hunter", "openRetroPayHunter"],
+  ]) {
+    test(`${name} does not scroll sideways`, async ({ page }) => {
+      await openTool(page, event, true);
+      await expect(
+        page.getByRole("button", { name: CLOSE_DIALOG }),
+      ).toHaveCount(1);
+      await page.waitForLoadState("networkidle");
+      const sideways = () =>
+        page
+          .locator('[role="dialog"]')
+          .first()
+          .evaluate((dialog) => {
+            const body = [...dialog.children].find((child) =>
+              /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+            ) as HTMLElement;
+            return body.scrollWidth - body.clientWidth;
+          });
+      await expect.poll(sideways).toBe(0);
+    });
+  }
+});

@@ -152,8 +152,9 @@ describe("ResponsiveModal close button when the header scrolls", () => {
     const close = screen.getByRole("button", { name: "Close dialog" });
     expect(body().contains(close)).toBe(false);
     expect(close.parentElement.nextElementSibling).toBe(body());
+    // By English label and by mark, so a translated close is hidden too.
     expect(body().querySelector("[data-modal-header]").className).toContain(
-      "[&_button[aria-label^=Close]]:invisible",
+      "button[aria-label^=Close],button[data-header-close],[data-header-close]_button)]:invisible",
     );
     fireEvent.click(close);
     expect(onClose).toHaveBeenCalledTimes(1);
