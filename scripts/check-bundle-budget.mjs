@@ -18,7 +18,7 @@
  *   when a tool opens, are not.
  *
  *   The worst case adds the largest language file (src/generated/i18n/lang/),
- *   which a returning visitor whose saved language it is waits for before the
+ *   which any visitor whose saved or browser language it is waits for before the
  *   splash's Enter button. It is reported, and fails only over the same budget.
  *
  * Per chunk (informational unless STRICT_BUNDLE=true):
@@ -346,7 +346,7 @@ function main() {
     `\n  total ${kB(firstScreen.totalGz)} gzipped, ${kB(firstScreen.totalBr)} brotli (quality 4), ${firstScreen.files.length} files; budget ${kB(FIRST_SCREEN_LIMIT_BYTES)} gzipped`,
   );
   console.log(
-    `  worst case, a returning visitor waiting for the largest language file (${worstCase.language}, ${worstCase.files.join(", ")} ${kB(worstCase.gzBytes)}): ${kB(worstCase.totalGz)} gzipped`,
+    `  worst case, a non-English visitor waiting for the largest language file (${worstCase.language}, ${worstCase.files.join(", ")} ${kB(worstCase.gzBytes)}): ${kB(worstCase.totalGz)} gzipped`,
   );
 
   const firstScreenBreaches = [firstScreen.breach, worstCase.breach].filter(

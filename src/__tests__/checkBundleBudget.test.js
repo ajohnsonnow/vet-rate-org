@@ -217,7 +217,7 @@ describe("the script's exit code, without STRICT_BUNDLE", () => {
     const dist = fakeDist({ html: HTML, manifest: manifest(), files: FILES });
     const run = runScript(dist);
     expect(run.status, run.stderr).toBe(0);
-    expect(run.stdout).toMatch(/worst case, a returning visitor .*\(ko, /);
+    expect(run.stdout).toMatch(/worst case, a non-English visitor .*\(ko, /);
   });
 
   it("is 1 when the first screen is over 600 kB", () => {
