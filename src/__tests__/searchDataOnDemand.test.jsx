@@ -114,6 +114,18 @@ describe("knowledgeQueryLoader", () => {
   });
 });
 
+describe("where the prefetch starts", () => {
+  it("starts from HomeMain, which mounts after the boot screen, not from App's boot-time search hook", () => {
+    expect(read("src/features/home/HomeMain.jsx")).toContain(
+      "useEffect(() => prefetchKnowledgeQuery(), [])",
+    );
+    expect(read("src/features/search/useDisabilitySearch.js")).not.toContain(
+      "prefetchKnowledgeQuery",
+    );
+    expect(read("src/App.jsx")).not.toContain("prefetchKnowledgeQuery");
+  });
+});
+
 describe("disability search", () => {
   it("finds conditions once the data has loaded", async () => {
     const { useDisabilitySearch } =

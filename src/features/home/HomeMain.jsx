@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import CommandersChecklist from "../../components/CommandersChecklist";
 import SearchBar from "../../components/SearchBar";
 import QuickConditionPicker from "../../components/QuickConditionPicker";
@@ -7,6 +7,7 @@ import ErrorBoundary from "../../components/common/ErrorBoundary";
 import HomeFeatureCards from "../home-cta/HomeFeatureCards";
 import { dispatchToolById } from "../../utils/dispatchToolById";
 import { PROJECT_STATS } from "../../data/projectStats";
+import { prefetchKnowledgeQuery } from "../../services/knowledgeQueryLoader";
 
 // Results only exist once the search data has loaded, so their views (and
 // the PACT Act data they show) load with it, not with the first screen.
@@ -211,6 +212,10 @@ export default function HomeMain({
   handleBuildStatementFromSearch,
   handleSecondaryConditionClick,
 }) {
+  // HomeMain mounts only once the boot screen is gone, so this is the first
+  // moment the screen is usable; the search data downloads after it.
+  useEffect(() => prefetchKnowledgeQuery(), []);
+
   return (
     <main
       id="main-content"

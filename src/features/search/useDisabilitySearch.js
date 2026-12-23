@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { validateSearchTerm } from "../../utils/searchUtils";
 import {
   loadKnowledgeQuery,
-  prefetchKnowledgeQuery,
   SEARCH_DATA_LOAD_ERROR,
 } from "../../services/knowledgeQueryLoader";
 
@@ -126,8 +125,6 @@ export function useDisabilitySearch() {
       window.removeEventListener("searchDisability", searchDisabilityBridge);
     };
   }, []);
-
-  useEffect(() => prefetchKnowledgeQuery(), []);
 
   useDebouncedSearch(searchTerm, {
     setResults,
