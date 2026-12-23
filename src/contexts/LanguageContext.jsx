@@ -748,13 +748,22 @@ function resolveCrisisText(keyData, key, language, crisisLanguage) {
   return { text: keyData.en || key, lang: "en" };
 }
 
-// The language code a crisisModal text is written in: the saved language when
-// the text exists in it, otherwise the one it falls back to. Marks the text so
-// a screen reader pronounces it in that language, not the page's.
-function crisisTextLanguage(key, language, crisisLanguage) {
-  const keyData = CRISIS_STRINGS.crisisModal?.[key];
+// The language code a crisis text is written in: the saved language when the
+// text exists in it, otherwise the one it falls back to. Marks the text so a
+// screen reader pronounces it in that language, not the page's.
+function crisisTextLanguage(key, language, crisisLanguage, section) {
+  const keyData = CRISIS_STRINGS[section]?.[key];
   if (!keyData) return language;
-  return resolveCrisisText(keyData, key, language, crisisLanguage).lang;
+  if (section === "crisisModal") {
+    return resolveCrisisText(keyData, key, language, crisisLanguage).lang;
+  }
+  return crisisLeafLanguage(keyData, language, crisisLanguage);
+}
+
+function crisisLeafLanguage(leaf, language, crisisLanguage) {
+  if (leaf[crisisLanguage]) return crisisLanguage;
+  if (leaf[language]) return language;
+  return "en";
 }
 
 function resolveTranslation(
@@ -808,7 +817,7 @@ function resolveTranslation(
 function stringFor(language, crisisLanguage, section, key) {
   const crisisLeaf = CRISIS_STRINGS[section]?.[key];
   if (crisisLeaf) {
-    return crisisLeaf[crisisLanguage] || crisisLeaf[language] || crisisLeaf.en;
+    return crisisLeaf[crisisLeafLanguage(crisisLeaf, language, crisisLanguage)];
   }
   return localeCache[language]?.[section]?.[key] || EN_STRINGS[section]?.[key];
 }
@@ -878,7 +887,8 @@ function useTranslators(language, crisisLanguage) {
     [language, crisisLanguage],
   );
   const crisisTextLang = useCallback(
-    (key) => crisisTextLanguage(key, language, crisisLanguage),
+    (key, section = "crisisModal") =>
+      crisisTextLanguage(key, language, crisisLanguage, section),
     [language, crisisLanguage],
   );
   return { t, crisisTextLang };

@@ -24,7 +24,7 @@ import { OPEN_ADVICE_HELD_MESSAGE } from "../utils/openAdviceHold";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { useHelperMode } from "../contexts/HelperModeContext";
-import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES, useLanguage } from "../contexts/LanguageContext";
 import { getTotalToolCount } from "../data/toolkitData";
 import { getConditionCount as getDisabilityCount } from "../services/knowledgeQuery";
 import { AIStatusBadge } from "./AIModeSelector";
@@ -126,6 +126,7 @@ async function sendMessage({
   isHelperMode,
   veteranContext,
   t,
+  crisisTextLang,
   setMessages,
   setInput,
   setIsLoading,
@@ -194,6 +195,10 @@ async function sendMessage({
       {
         role: "assistant",
         content: errorMessage,
+        lang:
+          error?.message === "CRISIS_DETECTED"
+            ? crisisTextLang("errorCrisis", "aiAssistant")
+            : undefined,
         timestamp: new Date(),
         isError: true,
       },
@@ -490,6 +495,7 @@ function useNavigatorConversation({
   onClose,
   messagesEndRef,
 }) {
+  const { crisisTextLang } = useLanguage();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -540,6 +546,7 @@ function useNavigatorConversation({
       isHelperMode,
       veteranContext,
       t,
+      crisisTextLang,
       setMessages,
       setInput,
       setIsLoading,
@@ -715,7 +722,11 @@ function MessageBubble({
         className={`${v.bubbleClass} ${getMessageBubbleColorClasses(msg, v.assistantBg)}`}
       >
         {/* Markdown-style formatting */}
-        <div className="prose prose-sm dark:prose-invert max-w-none">
+        <div
+          lang={msg.lang}
+          dir={SUPPORTED_LANGUAGES[msg.lang]?.direction}
+          className="prose prose-sm dark:prose-invert max-w-none"
+        >
           <AssistantMarkdown
             content={msg.content}
             spacingClass={v.textSpacing}

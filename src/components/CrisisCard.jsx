@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { CRISIS_RESOURCES } from "../utils/crisisInterceptor";
-import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES, useLanguage } from "../contexts/LanguageContext";
 
 const LINK =
   "inline-flex min-h-[44px] items-center font-semibold underline hover:no-underline";
@@ -16,7 +16,8 @@ const LINK =
  * changes, for a tool that adds content above it.
  */
 export default function CrisisCard({ keepInView }) {
-  const { t } = useLanguage();
+  const { t, language, crisisTextLang } = useLanguage();
+  const cardLang = crisisTextLang("title", "crisis");
   const card = useRef(null);
   useEffect(() => {
     card.current?.scrollIntoView?.({ block: "nearest" });
@@ -28,11 +29,17 @@ export default function CrisisCard({ keepInView }) {
       data-crisis-help
       role="status"
       aria-label={t("crisis", "title")}
+      lang={cardLang}
+      dir={SUPPORTED_LANGUAGES[cardLang]?.direction}
       className="my-3 rounded-lg border-2 border-blue-700 bg-blue-50 p-3 text-sm text-blue-950 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-50"
     >
       <p className="font-semibold">{t("crisis", "youAreNotAlone")}</p>
       <p>{t("crisis", "message")}</p>
-      <div className="flex flex-wrap gap-x-5">
+      <div
+        lang={language}
+        dir={SUPPORTED_LANGUAGES[language]?.direction}
+        className="flex flex-wrap gap-x-5"
+      >
         <a href={phone.tel} className={LINK}>
           {phone.display}
         </a>
