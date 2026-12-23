@@ -1890,6 +1890,21 @@ const DOB_MONTHS = [
   "Dec",
 ];
 
+const DOB_MONTHS_FULL = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 // ISO ("YYYY-MM-DD", the VKB's own stored format) or US ("MM/DD/YYYY", how
 // the legacy profile/VKB viewer can store a typed DOB) are both normalized
 // into {y, mo, d} so every variant below is generated regardless of which
@@ -1903,6 +1918,32 @@ function _parseDobParts(dob) {
     return { y: us[3], mo: us[1].padStart(2, "0"), d: us[2].padStart(2, "0") };
   }
   return null;
+}
+
+// "March 5, 1998", "5 Mar 1998" (military), "Mar. 5th, 1998", "Sept 5,1998":
+// every month spelling, with or without the leading zero or an ordinal on
+// the day, and with or without the comma and the space after it.
+function _writtenMonthVariants(monthNum, padDay, dayNum, y) {
+  const abbreviated = DOB_MONTHS[monthNum - 1];
+  const spellings = new Set([abbreviated, `${abbreviated}.`]);
+  spellings.add(DOB_MONTHS_FULL[monthNum - 1]);
+  if (monthNum === 9) spellings.add("Sept").add("Sept.");
+  const days = new Set([padDay, String(dayNum), _ordinalDay(dayNum)]);
+  const out = [];
+  for (const m of spellings) {
+    for (const day of days) {
+      out.push(`${m} ${day}, ${y}`, `${m} ${day},${y}`);
+      out.push(`${m} ${day} ${y}`, `${day} ${m} ${y}`);
+    }
+  }
+  return out;
+}
+
+function _ordinalDay(dayNum) {
+  const lastTwo = dayNum % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${dayNum}th`;
+  const suffix = { 1: "st", 2: "nd", 3: "rd" }[dayNum % 10] ?? "th";
+  return `${dayNum}${suffix}`;
 }
 
 // Military/service records overwhelmingly print DOB as "DD Mon YYYY" (e.g.
@@ -1930,8 +1971,7 @@ function _dobVariants(dob) {
   );
   if (monthName) {
     const monthUpper = monthName.toUpperCase();
-    variants.push(`${monthName} ${dayNum}, ${y}`);
-    variants.push(`${dayNum} ${monthName} ${y}`); // military: "15 Mar 1984"
+    variants.push(..._writtenMonthVariants(monthNum, d, dayNum, y));
     variants.push(`${d}${monthUpper}${y}`, `${d}${monthUpper}${yy}`); // "15MAR1984" / "15MAR84"
   }
   return variants;

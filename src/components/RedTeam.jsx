@@ -36,8 +36,10 @@ function useStressTest() {
   const [crisisLevel, setCrisisLevel] = useState(null);
 
   // A dropped PDF is a record, so it gets the notice and the test goes on.
-  const isInDanger = (draftStatement, isDocument) => {
-    if (isDocument) {
+  // Once the veteran changes the box, what is in it is partly their own words
+  // and gets the typed-text check, whatever the privacy flag says.
+  const isInDanger = (draftStatement, isUntouchedDocument) => {
+    if (isUntouchedDocument) {
       scanDocumentForCrisis(draftStatement);
       setCrisisLevel(null);
       return false;
@@ -47,13 +49,21 @@ function useStressTest() {
     return level === "page";
   };
 
-  const runStressTest = async (draftStatement, draftStatementIsDocument) => {
+  const runStressTest = async (
+    draftStatement,
+    { isDocument: draftStatementIsDocument, edited: draftStatementEdited },
+  ) => {
     if (!draftStatement.trim()) {
       setError("Please paste your draft statement first.");
       return;
     }
 
-    if (isInDanger(draftStatement, draftStatementIsDocument)) {
+    if (
+      isInDanger(
+        draftStatement,
+        draftStatementIsDocument && !draftStatementEdited,
+      )
+    ) {
       setError(null);
       setResults(null);
       return;
@@ -358,6 +368,7 @@ const PasteInputPanel = ({
   inputMethod,
   draftStatement,
   setDraftStatement,
+  onClear,
 }) => {
   if (inputMethod !== "paste") return null;
   return (
@@ -390,7 +401,7 @@ Example: 'My back hurts sometimes after standing for a while, but I try to push 
           {draftStatement.length} characters
         </span>
         <button
-          onClick={() => setDraftStatement("")}
+          onClick={onClear}
           className="text-xs text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
         >
           Clear
@@ -936,20 +947,35 @@ const WeakLanguageTipsCard = () => (
 // to keep RedTeam's main component under the line-count limit.
 function useDraftStatementInput() {
   const [draftStatement, setDraftStatement] = useState("");
-  const [draftStatementIsDocument, setDraftStatementIsDocument] =
-    useState(false);
+  const [draftStatementIsDocument, setDocumentFlag] = useState(false);
+  // Has the veteran changed the box since a file last filled (or emptied) it?
+  // Only picks which crisis check runs; it holds a yes/no, never the text.
+  const [draftStatementEdited, setDraftStatementEdited] = useState(false);
+  const setDraftStatementIsDocument = (value) => {
+    setDocumentFlag(value);
+    setDraftStatementEdited(false);
+  };
   const pdf = usePdfDropIn(setDraftStatement, setDraftStatementIsDocument);
 
-  // A manual edit or dictation always means "typed", never "document".
+  // Typing, deleting, pasting and dictating never change the privacy flag: an
+  // emptied box can be refilled with the PDF's words (undo, paste), so only
+  // the explicit actions reset it - Remove file (usePdfDropIn) and Clear. They
+  // do mark the box as edited, which is what sends it to the typed-text check.
   const handleDraftStatementChange = (value) => {
     setDraftStatement(value);
-    setDraftStatementIsDocument(false);
+    setDraftStatementEdited(true);
   };
+  const handleDraftStatementClear = () =>
+    _clearDraftStatement(setDraftStatement, setDraftStatementIsDocument);
 
   return {
     draftStatement,
-    draftStatementIsDocument,
+    draftProvenance: {
+      isDocument: draftStatementIsDocument,
+      edited: draftStatementEdited,
+    },
     handleDraftStatementChange,
+    handleDraftStatementClear,
     pdf,
   };
 }
@@ -976,8 +1002,9 @@ const RedTeamFooter = ({ hasResults, onClose }) => (
 const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
   const {
     draftStatement,
-    draftStatementIsDocument,
+    draftProvenance,
     handleDraftStatementChange,
+    handleDraftStatementClear,
     pdf,
   } = useDraftStatementInput();
   const { results, isLoading, error, crisisLevel, runStressTest } =
@@ -985,8 +1012,7 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
   const [inputMethod, setInputMethod] = useState("paste"); // 'paste' or 'pdf'
   useAIStatusPolling();
 
-  const handleStressTest = () =>
-    runStressTest(draftStatement, draftStatementIsDocument);
+  const handleStressTest = () => runStressTest(draftStatement, draftProvenance);
 
   const footer = (
     <RedTeamFooter hasResults={results !== null} onClose={onClose} />
@@ -1023,6 +1049,7 @@ const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {
               inputMethod={inputMethod}
               draftStatement={draftStatement}
               setDraftStatement={handleDraftStatementChange}
+              onClear={handleDraftStatementClear}
             />
             <PdfInputPanel
               inputMethod={inputMethod}

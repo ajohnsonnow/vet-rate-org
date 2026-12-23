@@ -406,13 +406,7 @@ export const APP_TRANSLATIONS = {
       vi: "Mẹo: Kiểm tra Secondary Scout để tìm tình trạng liên kết",
       ko: "팁: 연결된 상태를 위해 Secondary Scout를 확인하세요",
     },
-    tip3: {
-      en: "Tip: Your data stays on YOUR device - 100% private",
-      es: "Consejo: Tus datos se quedan en TU dispositivo - 100% privado",
-      tl: "Tip: Ang data mo ay nananatili sa IYONG device - 100% private",
-      vi: "Mẹo: Dữ liệu của bạn ở trên thiết bị CỦA BẠN - 100% riêng tư",
-      ko: "팁: 데이터는 당신의 기기에 저장됩니다 - 100% 비공개",
-    },
+    tip3: { en: "Tip: What you save stays on YOUR device, not on our servers" },
   },
 
   // Disclaimer Splash Screen
@@ -2580,24 +2574,6 @@ export const APP_TRANSLATIONS = {
     },
   },
 
-  // Privacy & Data
-  privacy: {
-    yourDataStaysHere: {
-      en: "Your data stays on YOUR device. We never see it.",
-      es: "Tus datos permanecen en TU dispositivo. Nosotros nunca los vemos.",
-      tl: "Ang data mo ay nananatili sa SARILI mong device. Hindi namin ito nakikita.",
-      vi: "Dữ liệu của bạn ở trên thiết bị CỦA BẠN. Chúng tôi không bao giờ thấy nó.",
-      ko: "당신의 데이터는 당신의 기기에 남습니다. 우리는 절대 보지 않습니다.",
-    },
-    zeroDataCollection: {
-      en: "Zero personal data collection. Tiny bit of privacy-first analytics (GoatCounter). Your privacy is our honor.",
-      es: "Cero recolección de datos personales. Un poco de análisis respetuoso (GoatCounter). Tu privacidad es nuestro honor.",
-      tl: "Zero personal data collection. Kaunting privacy-first analytics (GoatCounter). Ang privacy mo ay karangalan namin.",
-      vi: "Không thu thập dữ liệu cá nhân. Phân tích tối thiểu (GoatCounter). Sự riêng tư của bạn là danh dự của chúng tôi.",
-      ko: "개인 데이터 수집 없음. 최소한의 개인정보 보호 분석 (GoatCounter). 당신의 프라이버시는 우리의 명예입니다.",
-    },
-  },
-
   // Funding Modal - Luna's Treat Fund
   fundingModal: {
     title: {
@@ -4748,11 +4724,7 @@ export const APP_TRANSLATIONS = {
       ko: "재향군인 프로필",
     },
     profileDescription: {
-      en: "Save your information once, and it'll automatically fill VA forms throughout the app. All data stays on your device.",
-      es: "Guarda tu información una vez, y se completará automáticamente en los formularios del VA. Todos los datos permanecen en tu dispositivo.",
-      tl: "I-save ang iyong impormasyon isang beses, at awtomatikong pupunan ang mga VA forms sa buong app. Lahat ng data ay nananatili sa iyong device.",
-      vi: "Lưu thông tin của bạn một lần, và nó sẽ tự động điền vào các biểu mẫu VA trong toàn bộ ứng dụng. Tất cả dữ liệu được lưu trên thiết bị của bạn.",
-      ko: "정보를 한 번 저장하면 앱 전체에서 VA 양식이 자동으로 채워집니다. 모든 데이터는 기기에 저장됩니다.",
+      en: "Save your information once, and it'll automatically fill VA forms throughout the app. It is saved on your device, and outside services run only if you turn them on.",
     },
     privacyFirst: {
       en: "Privacy First",
@@ -4762,11 +4734,7 @@ export const APP_TRANSLATIONS = {
       ko: "개인정보 보호 우선",
     },
     privacyDetails: {
-      en: "All information is stored only on your device. Never sent to any server or database. Only you can see this data. Clear it anytime from The Bunker.",
-      es: "Toda la información se almacena solo en tu dispositivo. Nunca se envía a ningún servidor o base de datos. Solo tú puedes ver estos datos. Bórralo en cualquier momento desde El Búnker.",
-      tl: "Lahat ng impormasyon ay naka-store lamang sa iyong device. Hindi kailanman ipinapadala sa anumang server o database. Ikaw lang ang makakakita ng data na ito. I-clear ito anumang oras mula sa The Bunker.",
-      vi: "Tất cả thông tin chỉ được lưu trữ trên thiết bị của bạn. Không bao giờ gửi đến bất kỳ máy chủ hoặc cơ sở dữ liệu nào. Chỉ bạn có thể xem dữ liệu này. Xóa bất cứ lúc nào từ The Bunker.",
-      ko: "모든 정보는 기기에만 저장됩니다. 서버나 데이터베이스로 전송되지 않습니다. 오직 당신만 이 데이터를 볼 수 있습니다. The Bunker에서 언제든지 삭제하세요.",
+      en: "What you save here is stored on your device, not on our servers, and it is not encrypted there. It leaves your device only when you export it, back it up to your own cloud account, or use a feature that contacts an outside service (see the Privacy Policy). Clear it anytime from The Bunker.",
     },
     personalInformation: {
       en: "Personal Information",
@@ -5128,11 +5096,7 @@ export const APP_TRANSLATIONS = {
       ko: "또는 클릭하여 찾아보기 • 전체 OCR 지원으로 DD214 분석기에서 열기",
     },
     dd214PrivacyNote: {
-      en: "Your DD214 stays 100% private - processed locally on your device",
-      es: "Tu DD214 permanece 100% privado - procesado localmente en tu dispositivo",
-      tl: "Ang iyong DD214 ay nananatiling 100% pribado - pinoproseso locally sa iyong device",
-      vi: "DD214 của bạn vẫn 100% riêng tư - được xử lý cục bộ trên thiết bị của bạn",
-      ko: "DD214는 100% 비공개로 유지됩니다 - 기기에서 로컬로 처리됩니다",
+      en: "Your DD214 is read on your device. Its full text is never sent to Gemini.",
     },
     pasteDD214Instructions: {
       en: "Paste the text from your DD214 below. AI will extract key information automatically.",
@@ -5142,11 +5106,7 @@ export const APP_TRANSLATIONS = {
       ko: "아래에 DD214의 텍스트를 붙여넣으세요. AI가 주요 정보를 자동으로 추출합니다.",
     },
     dd214SensitiveWarning: {
-      en: "Your DD214 contains sensitive information - data stays on your device only.",
-      es: "Tu DD214 contiene información sensible - los datos permanecen solo en tu dispositivo.",
-      tl: "Ang iyong DD214 ay naglalaman ng sensitibong impormasyon - ang data ay nananatili lamang sa iyong device.",
-      vi: "DD214 của bạn chứa thông tin nhạy cảm - dữ liệu chỉ được lưu trên thiết bị của bạn.",
-      ko: "DD214에는 민감한 정보가 포함되어 있습니다 - 데이터는 기기에만 저장됩니다.",
+      en: "Your DD214 contains sensitive information. It is stored on your device, not on our servers.",
     },
     pasteDD214Placeholder: {
       en: "Paste your DD214 text here (copy from PDF or scanned document)...",
@@ -5809,11 +5769,11 @@ export const APP_TRANSLATIONS = {
       ko: "복무지",
     },
     dutyStationsDescription: {
-      en: "Add where you served. Your locations are never sent anywhere - they stay on this device.",
-      es: "Agrega dónde serviste. Tus ubicaciones nunca se envían a ningún lado, permanecen en este dispositivo.",
-      tl: "Idagdag kung saan ka naglingkod. Ang iyong mga lokasyon ay hindi kailanman ipinapadala kahit saan - nananatili ito sa device na ito.",
-      vi: "Thêm nơi bạn đã phục vụ. Vị trí của bạn không bao giờ được gửi đi đâu cả - chúng chỉ lưu trên thiết bị này.",
-      ko: "복무했던 장소를 추가하세요. 위치 정보는 어디로도 전송되지 않으며 이 기기에만 저장됩니다.",
+      en: "Add where you served. Your locations are stored on this device, not on our servers.",
+      es: "Agrega dónde serviste. Tus ubicaciones se guardan en este dispositivo, no en nuestros servidores.",
+      tl: "Idagdag kung saan ka naglingkod. Ang iyong mga lokasyon ay naka-save sa device na ito, hindi sa aming mga server.",
+      vi: "Thêm nơi bạn đã phục vụ. Vị trí của bạn được lưu trên thiết bị này, không phải trên máy chủ của chúng tôi.",
+      ko: "복무했던 장소를 추가하세요. 위치 정보는 이 기기에 저장되며 당사 서버에는 저장되지 않습니다.",
     },
     addDutyStation: {
       en: "Add Duty Station",
@@ -6124,11 +6084,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "Enter로 보내기 • Shift+Enter로 줄바꿈 • 🎤 음성 입력 가능",
     },
     keyboardHintsShort: {
-      en: "Press Enter to send • 🎤 Tap mic to speak (stays on your device)",
-      es: "Presiona Enter para enviar • 🎤 Toca el mic para hablar (se queda en tu dispositivo)",
-      tl: "Pindutin ang Enter para ipadala • 🎤 I-tap ang mic para magsalita (nananatili sa device mo)",
-      vi: "Nhấn Enter để gửi • 🎤 Nhấn mic để nói (lưu trên thiết bị của bạn)",
-      ko: "Enter로 보내기 • 🎤 마이크 탭하여 말하기 (기기에 저장)",
+      en: "Press Enter to send • 🎤 Tap mic to speak (your browser turns your voice into text)",
     },
     sendMessage: {
       en: "Send message",
@@ -6725,13 +6681,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Quyền Riêng Tư Của Bạn",
       ko: "개인정보 보호",
     },
-    noDataCollected: {
-      en: "No data collected or sold",
-      es: "Sin recolección ni venta de datos",
-      tl: "Walang data na kinokolekta o ibinebenta",
-      vi: "Không thu thập hoặc bán dữ liệu",
-      ko: "데이터 수집 또는 판매 없음",
-    },
+    noDataCollected: { en: "We do not collect or sell what you enter" },
     veteranBuilt: {
       en: "Veteran-Built",
       es: "Hecho por Veterano",
@@ -6891,19 +6841,9 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Không đăng ký. Không phí ẩn. Mãi mãi.",
       ko: "구독 없음. 숨겨진 수수료 없음. 영원히.",
     },
-    hundredPercentPrivate: {
-      en: "100% PRIVATE",
-      es: "100% PRIVADO",
-      tl: "100% PRIBADO",
-      vi: "100% RIÊNG TƯ",
-      ko: "100% 비공개",
-    },
+    hundredPercentPrivate: { en: "PRIVATE BY DEFAULT" },
     privateDesc: {
-      en: "Your data stays on YOUR device.",
-      es: "Tus datos permanecen en TU dispositivo.",
-      tl: "Ang data mo ay nananatili sa IYONG device.",
-      vi: "Dữ liệu của bạn nằm trên thiết bị CỦA BẠN.",
-      ko: "귀하의 데이터는 귀하의 장치에 남습니다.",
+      en: "What you save stays on YOUR device. Outside services run only if you turn them on.",
     },
     noTracking: {
       en: "NO TRACKING",
@@ -7106,11 +7046,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: '비싼 컨설턴트 없음. 끝없는 구글 검색 없음. 소급금의 30%를 가져가는 약탈적 "청구 상어" 없음. 청구를 담당하는 데 필요한 완전한 무기고 - 초기 연구부터 항소까지 - 모두 한 곳에.',
     },
     whyIBuiltThisDesc3: {
-      en: "This comprehensive platform is 100% free and runs entirely in your browser - no accounts, no data collection, and no PII storage. Your searches, calculations, and documents remain private.",
-      es: "Esta plataforma integral es 100% gratuita y funciona completamente en tu navegador - sin cuentas, sin recopilación de datos, y sin almacenamiento de PII. Tus búsquedas, cálculos y documentos permanecen privados.",
-      tl: "Ang komprehensibong platform na ito ay 100% libre at tumatakbo sa iyong browser - walang accounts, walang data collection, at walang PII storage. Ang iyong mga searches, calculations, at documents ay nananatiling pribado.",
-      vi: "Nền tảng toàn diện này hoàn toàn miễn phí và chạy hoàn toàn trong trình duyệt của bạn - không có tài khoản, không thu thập dữ liệu và không lưu trữ PII. Các tìm kiếm, tính toán và tài liệu của bạn vẫn riêng tư.",
-      ko: "이 포괄적인 플랫폼은 100% 무료이며 브라우저에서 완전히 실행됩니다 - 계정 없음, 데이터 수집 없음, PII 저장 없음. 검색, 계산 및 문서는 비공개로 유지됩니다.",
+      en: "This comprehensive platform is 100% free and runs in your browser - no accounts, and no server of ours that receives what you enter. What you save stays on your device. Your documents are read on your device.",
     },
     // Who I Am
     whoIAm: {
@@ -7335,11 +7271,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "커피 한 잔 사주기",
     },
     supportHelpsKeepFree: {
-      en: "Your support helps keep this tool free and accessible for all veterans. We intentionally avoid using advertising networks to protect veteran privacy - no third-party trackers, no data collection.",
-      es: "Tu apoyo ayuda a mantener esta herramienta gratuita y accesible para todos los veteranos. Evitamos intencionalmente usar redes de publicidad para proteger la privacidad de los veteranos - sin rastreadores de terceros, sin recopilación de datos.",
-      tl: "Ang iyong suporta ay nakakatulong na mapanatiling libre at accessible ang tool na ito para sa lahat ng beterano. Sinadya naming iwasan ang paggamit ng advertising networks para protektahan ang privacy ng mga beterano - walang third-party trackers, walang data collection.",
-      vi: "Sự hỗ trợ của bạn giúp giữ công cụ này miễn phí và có thể truy cập cho tất cả cựu chiến binh. Chúng tôi cố ý tránh sử dụng mạng quảng cáo để bảo vệ quyền riêng tư của cựu chiến binh - không có trình theo dõi bên thứ ba, không thu thập dữ liệu.",
-      ko: "귀하의 지원은 이 도구를 모든 재향군인에게 무료로 접근 가능하게 유지하는 데 도움이 됩니다. 재향군인 개인 정보를 보호하기 위해 의도적으로 광고 네트워크 사용을 피합니다 - 제3자 추적기 없음, 데이터 수집 없음.",
+      en: "Your support helps keep this tool free and accessible for all veterans. We intentionally avoid using advertising networks to protect veteran privacy - no advertising networks, and the only analytics is cookieless page-view counts.",
     },
     allContributionsGo: {
       en: "100% of contributions go toward hosting, development, and keeping Vet-Rate.org running for the veteran community.",
@@ -9930,11 +9862,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "정보 입력 (한 번 입력, 어디서나 사용!)",
     },
     profileDesc: {
-      en: "Enter your information here once and it will automatically fill in ALL VA forms. Your data stays 100% on your device.",
-      es: "Ingresa tu información aquí una vez y se llenará automáticamente en TODOS los formularios VA. Tus datos permanecen 100% en tu dispositivo.",
-      tl: "Ilagay ang impormasyon mo dito isang beses at automatic itong magfi-fill sa LAHAT ng VA forms. Ang data mo ay nananatili 100% sa device mo.",
-      vi: "Nhập thông tin một lần và nó sẽ tự động điền vào TẤT CẢ biểu mẫu VA. Dữ liệu của bạn 100% ở trên thiết bị.",
-      ko: "정보를 한 번 입력하면 모든 VA 양식에 자동으로 입력됩니다. 데이터는 100% 기기에 저장됩니다.",
+      en: "Enter your information here once and it will automatically fill in ALL VA forms. It is stored on your device, not on our servers.",
     },
     saved: {
       en: "Saved!",
@@ -10218,11 +10146,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "개인정보 안내:",
     },
     privacyNoticeText: {
-      en: "Full SSN is only needed for certain forms. This data is stored locally on your device only and is never sent to any server. Clear your browser data to remove this information.",
-      es: "El SSN completo solo se necesita para ciertos formularios. Estos datos se almacenan solo localmente en tu dispositivo y nunca se envían a ningún servidor.",
-      tl: "Ang full SSN ay kailangan lang para sa ilang forms. Ang data na ito ay naka-store locally sa device mo lang at hindi kailanman ipinapadala sa anumang server.",
-      vi: "SSN đầy đủ chỉ cần cho một số biểu mẫu nhất định. Dữ liệu này chỉ được lưu trữ cục bộ trên thiết bị của bạn và không bao giờ được gửi đến bất kỳ máy chủ nào.",
-      ko: "전체 SSN은 특정 양식에만 필요합니다. 이 데이터는 기기에만 로컬로 저장되며 서버로 전송되지 않습니다.",
+      en: "Full SSN is only needed for certain forms. This data is stored on your device, not on our servers, and it is not encrypted there. The app removes saved values like this before anything is sent to Gemini. A backup you export or send to your own cloud account can include it. Clear your browser data to remove this information.",
     },
     fullSSN: {
       en: "Full SSN",
@@ -10246,11 +10170,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "원적지",
     },
     dataStoredLocally: {
-      en: "Your data is stored locally on your device. Nothing is sent to any server.",
-      es: "Tus datos se almacenan localmente en tu dispositivo. Nada se envía a ningún servidor.",
-      tl: "Ang data mo ay naka-store locally sa device mo. Walang ipinapadala sa anumang server.",
-      vi: "Dữ liệu của bạn được lưu trữ cục bộ trên thiết bị. Không có gì được gửi đến máy chủ.",
-      ko: "데이터는 기기에 로컬로 저장됩니다. 서버로 전송되지 않습니다.",
+      en: "Your data is stored on your device, not on our servers. It leaves your device only when you use a feature that contacts an outside service.",
     },
 
     // Pro Tips
@@ -10408,13 +10328,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Tất cả các mô hình AI đều hoạt động tốt cho việc viết tuyên bố!",
       ko: "모든 AI 모델이 명세서 작성에 잘 작동합니다!",
     },
-    privateDataNeverLeaves: {
-      en: "100% Private - Your data never leaves your device",
-      es: "100% Privado - Tus datos nunca salen de tu dispositivo",
-      tl: "100% Private - Hindi kailanman aalis ang data mo sa device mo",
-      vi: "100% Riêng Tư - Dữ liệu không bao giờ rời khỏi thiết bị",
-      ko: "100% 비공개 - 데이터가 기기를 떠나지 않습니다",
-    },
     enhanceWithAI: {
       en: "Enhance with AI",
       es: "Mejorar con IA",
@@ -10571,11 +10484,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "민감한 정보 (전체 SSN - 선택)",
     },
     privacyLocalStorage: {
-      en: "Your data is stored locally on your device. Nothing is sent to any server.",
-      es: "Tus datos se almacenan localmente en tu dispositivo. Nada se envía a ningún servidor.",
-      tl: "Ang data mo ay naka-store locally sa device mo. Walang ipinapadala sa anumang server.",
-      vi: "Dữ liệu của bạn được lưu trữ cục bộ trên thiết bị. Không có gì được gửi đến máy chủ.",
-      ko: "데이터는 기기에 로컬로 저장됩니다. 서버로 전송되지 않습니다.",
+      en: "Your data is stored on your device, not on our servers. It leaves your device only when you use a feature that contacts an outside service.",
     },
     edit: {
       en: "Edit",
@@ -10623,11 +10532,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "모든 AI 모델이 명세서 작성에 잘 작동합니다!",
     },
     aiPrivateNotice: {
-      en: "100% Private - Your data never leaves your device",
-      es: "100% Privado - Tus datos nunca salen de tu dispositivo",
-      tl: "100% Private - Hindi kailanman aalis ang data mo sa device mo",
-      vi: "100% Riêng Tư - Dữ liệu không bao giờ rời khỏi thiết bị",
-      ko: "100% 비공개 - 데이터가 기기를 떠나지 않습니다",
+      en: "Local AI runs on your device. With a Gemini key saved, a request that fails can fall back to Gemini.",
     },
     viewingAIVersion: {
       en: "Viewing AI-enhanced version",
@@ -10759,11 +10664,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Footer
     footerPrivacy: {
-      en: "All data stays in your browser. We never store your personal information.",
-      es: "Todos los datos permanecen en tu navegador. Nunca almacenamos tu información personal.",
-      tl: "Lahat ng data ay nananatili sa browser mo. Hindi namin kailanman iniimbak ang personal na impormasyon mo.",
-      vi: "Tất cả dữ liệu ở trong trình duyệt của bạn. Chúng tôi không bao giờ lưu trữ thông tin cá nhân của bạn.",
-      ko: "모든 데이터는 브라우저에 남습니다. 개인 정보를 저장하지 않습니다.",
+      en: "What you enter stays on your device, and we do not run a server that receives it. Outside services such as Gemini run only if you turn them on.",
     },
   },
 
@@ -10832,11 +10733,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredDesc: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón de Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang iyong secure Local AI (100% private) o ilagay ang iyong Gemini API key.",
-      vi: "Nhấp vào nút Trạng thái AI ở tiêu đề phía trên để tải AI Cục bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
     aiTip: { en: "Tip:", es: "Consejo:", tl: "Tip:", vi: "Mẹo:", ko: "팁:" },
     aiTipText: {
@@ -11232,18 +11129,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Privacy Notice
     privateProcessing: {
-      en: "100% Private Processing",
-      es: "Procesamiento 100% Privado",
-      tl: "100% Private Processing",
-      vi: "Xử Lý 100% Riêng Tư",
-      ko: "100% 비공개 처리",
+      en: "Processed on Your Device",
     },
     privateProcessingLocal: {
-      en: "Your DD214 is processed entirely on your device. Nothing is sent to external servers.",
-      es: "Tu DD214 se procesa completamente en tu dispositivo. Nada se envía a servidores externos.",
-      tl: "Ang DD214 mo ay pinoproseso nang buo sa device mo. Walang ipinapadala sa external servers.",
-      vi: "DD214 của bạn được xử lý hoàn toàn trên thiết bị của bạn. Không gì được gửi đến máy chủ bên ngoài.",
-      ko: "DD214는 기기에서 완전히 처리됩니다. 외부 서버로 아무것도 전송되지 않습니다.",
+      en: "Your DD214 is read on your device. Its full text is never sent to Gemini or to external servers.",
     },
     privateProcessingCloud: {
       en: "Using Cloud AI - your data is sent to Google's servers for processing. For maximum privacy, switch to Local AI in settings.",
@@ -11292,11 +11181,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "DD214 PDF에서 텍스트를 복사하여 여기에 붙여넣으세요...\n\n팁: 여러 DD214(재입대)가 있는 경우 모두 함께 붙여넣으세요. AI가 식별하고 통합합니다.",
     },
     piiWarning: {
-      en: "⚠️ Your DD214 contains sensitive PII. Data stays on your device only.",
-      es: "⚠️ Tu DD214 contiene información personal sensible. Los datos permanecen solo en tu dispositivo.",
-      tl: "⚠️ Ang DD214 mo ay naglalaman ng sensitibong PII. Ang data ay nananatili sa device mo lamang.",
-      vi: "⚠️ DD214 của bạn chứa PII nhạy cảm. Dữ liệu chỉ được lưu trên thiết bị của bạn.",
-      ko: "⚠️ DD214에는 민감한 개인정보가 포함되어 있습니다. 데이터는 기기에만 저장됩니다.",
+      en: "⚠️ Your DD214 contains sensitive PII. It is stored on your device, not on our servers.",
     },
 
     // Manual Entry
@@ -11329,11 +11214,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "여러 DD214를 내 패킷에 저장",
     },
     dataStaysPrivate: {
-      en: "Data stays 100% on your device",
-      es: "Los datos permanecen 100% en tu dispositivo",
-      tl: "Ang data ay nananatili 100% sa device mo",
-      vi: "Dữ liệu được lưu 100% trên thiết bị của bạn",
-      ko: "데이터는 100% 기기에 저장됩니다",
+      en: "Stored on your device, not on our servers",
     },
     guidedFormLabels: {
       en: "Guided form with field labels",
@@ -11350,7 +11231,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "양식 빌더 열기",
     },
 
-    // Local File Drop Input (files stay in your browser - never sent to any server)
+    // Local File Drop Input (files are read in your browser)
     dropPdfFiles: {
       en: "Drop PDF files here (stays local)",
       es: "Suelta archivos PDF aquí (se queda local)",
@@ -12340,11 +12221,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "답변됨",
     },
     voiceInputTip: {
-      en: "Voice Input: Click the microphone to speak - your voice stays on your device, not our servers. Be specific with examples.",
-      es: "Entrada de Voz: Haz clic en el micrófono para hablar - tu voz permanece en tu dispositivo, no en nuestros servidores. Sé específico con ejemplos.",
-      tl: "Voice Input: I-click ang microphone para magsalita - ang boses mo ay nananatili sa device mo, hindi sa servers namin. Maging specific sa mga halimbawa.",
-      vi: "Nhập Giọng Nói: Nhấp vào micrô để nói - giọng nói của bạn ở trên thiết bị của bạn, không phải máy chủ của chúng tôi. Hãy cụ thể với các ví dụ.",
-      ko: "음성 입력: 마이크를 클릭하여 말하세요 - 음성은 서버가 아닌 장치에 저장됩니다. 예시와 함께 구체적으로 말하세요.",
+      en: "Voice Input: Click the microphone to speak. Your browser turns your voice into text. Nothing is sent to our servers, but depending on your browser, its maker may process the audio on its own servers. Be specific with examples.",
     },
     ctrlEnterTip: {
       en: "Tip: Press Ctrl+Enter to advance, or use the microphone to speak your answer",
@@ -12530,11 +12407,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredExplanation: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang secure Local AI mo (100% private) o ilagay ang Gemini API key mo.",
-      vi: "Nhấp vào nút Trạng Thái AI trong tiêu đề phía trên để tải AI Cục Bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
   },
 
@@ -12574,11 +12447,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "보안 알림",
     },
     securityNoticeDesc: {
-      en: "Your C-File contains highly sensitive information. This tool processes everything locally in your browser. Only the extracted text is sent to Google's AI service using YOUR API key. We never see or store your data.",
-      es: "Tu C-File contiene información altamente sensible. Esta herramienta procesa todo localmente en tu navegador. Solo el texto extraído se envía al servicio de IA de Google usando TU clave API. Nunca vemos ni almacenamos tus datos.",
-      tl: "Ang C-File mo ay naglalaman ng highly sensitive na impormasyon. Pinoproseso ng tool na ito ang lahat locally sa browser mo. Ang extracted text lang ang ipinapadala sa Google AI service gamit ang API key MO. Hindi namin nakikita o sino-store ang data mo.",
-      vi: "C-File của bạn chứa thông tin rất nhạy cảm. Công cụ này xử lý mọi thứ cục bộ trong trình duyệt của bạn. Chỉ văn bản đã trích xuất được gửi đến dịch vụ AI của Google bằng khóa API CỦA BẠN. Chúng tôi không bao giờ xem hoặc lưu trữ dữ liệu của bạn.",
-      ko: "C-File에는 매우 민감한 정보가 포함되어 있습니다. 이 도구는 브라우저에서 모든 것을 로컬로 처리합니다. 추출된 텍스트만 귀하의 API 키를 사용하여 Google AI 서비스로 전송됩니다. 우리는 귀하의 데이터를 보거나 저장하지 않습니다.",
+      en: "Your C-File contains highly sensitive information. This tool reads it in your browser and analyzes the text with an AI that runs on your device. The full text of your C-File is never sent to Google Gemini or to us. What the app saves from it (such as conditions and findings) can be part of the context other AI tools send to Gemini if you have saved a key. Your browser may keep working data for the analysis on your device, and it is not encrypted.",
     },
 
     // AI Tip
@@ -12694,11 +12563,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredDesc: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang secure Local AI mo (100% private) o ilagay ang Gemini API key mo.",
-      vi: "Nhấp vào nút Trạng Thái AI trong tiêu đề phía trên để tải AI Cục Bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
 
     // Buttons
@@ -13071,11 +12936,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Privacy Notice
     privacyProtected: {
-      en: "100% Privacy Protected",
-      es: "100% Privacidad Protegida",
-      tl: "100% Privacy Protected",
-      vi: "100% Bảo Vệ Quyền Riêng Tư",
-      ko: "100% 개인정보 보호",
+      en: "The full text of your letter stays on your device",
     },
     ocrProcessingLocal: {
       en: "OCR processing happens locally in your browser.",
@@ -13085,18 +12946,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "OCR 처리는 브라우저에서 로컬로 수행됩니다.",
     },
     aiAnalysisLocal: {
-      en: "AI analysis also runs locally - your data never leaves your device!",
-      es: "El análisis de IA también se ejecuta localmente - ¡tus datos nunca salen de tu dispositivo!",
-      tl: "Ang AI analysis ay tumatakbo rin locally - hindi aalis ang data mo sa device mo!",
-      vi: "Phân tích AI cũng chạy cục bộ - dữ liệu của bạn không bao giờ rời khỏi thiết bị!",
-      ko: "AI 분석도 로컬에서 실행됩니다 - 데이터가 기기를 떠나지 않습니다!",
+      en: "AI analysis of your letter runs on your device. The full text of your letter is never sent to Gemini.",
     },
     onlyTextSentToAi: {
-      en: "Only the extracted text (not the image) is sent to AI for analysis.",
-      es: "Solo el texto extraído (no la imagen) se envía a la IA para el análisis.",
-      tl: "Ang extracted text lang (hindi ang image) ang ipinapadala sa AI para sa analysis.",
-      vi: "Chỉ văn bản đã trích xuất (không phải hình ảnh) được gửi đến AI để phân tích.",
-      ko: "추출된 텍스트만 (이미지 아님) AI로 분석을 위해 전송됩니다.",
+      en: "The full text of your letter is only read by an AI that runs on your device. It is never sent to Gemini. What the app saves from it (such as the decision and the reasons) can be part of the context other AI tools send to Gemini if you have saved a key. If no on-device AI is ready, the app shows what its built-in reader found.",
     },
 
     // AI Setup
@@ -13115,7 +12968,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "위 헤더의 AI 버튼을 클릭하여 보안 로컬 AI를 로드하거나 Gemini API 키를 입력하여 거부 서신을 분석하세요.",
     },
 
-    // Local Image Selection (images stay in your browser - never sent to any server)
+    // Local Image Selection (images are read in your browser)
     takePhoto: {
       en: "Take Photo",
       es: "Tomar Foto",
@@ -16343,7 +16196,12 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "Vet-Rate.org에 오신 것을 환영합니다. 저는 동료 재향군인들이 VA 장애 등급 절차를 탐색할 수 있도록 이 사이트를 구축한 복무 관련 장애 재향군인입니다. 이 개인정보 처리방침은 이 웹사이트를 방문할 때 정보가 어떻게 처리되는지 설명합니다. 이 사이트를 사용함으로써 이 정책에 설명된 관행에 동의하는 것입니다.",
     },
 
-    // Section 2: Information Collection
+    // Keys with only an `en` value replace text that said nothing is saved or sent. Their older es/tl/vi/ko versions were removed so those languages show the English instead of a false claim.
+    section1Summary: {
+      en: "In short: there are no accounts, and we do not run a server that receives what you enter. What you save is stored on your device, not on our servers. It is not encrypted there. A few features, which you start or turn on yourself, contact outside services. Section 8 lists every one of them, with its hosts, what is sent and when.",
+    },
+
+    // Section 2: Information Collection and Storage
     section2Title: {
       en: "2. Information Collection",
       es: "2. Recopilación de Información",
@@ -16352,46 +16210,25 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "2. 정보 수집",
     },
     section2_1Title: {
-      en: "2.1 Personal Information",
-      es: "2.1 Información Personal",
-      tl: "2.1 Personal na Impormasyon",
-      vi: "2.1 Thông Tin Cá Nhân",
-      ko: "2.1 개인 정보",
+      en: "2.1 What Is Stored on Your Device",
     },
     section2_1Text: {
-      en: "This site does NOT collect Personally Identifiable Information (PII). The application operates entirely client-side in your browser. No data is stored, transmitted, or processed including:",
-      es: "Este sitio NO recopila Información de Identificación Personal (PII). La aplicación opera completamente del lado del cliente en tu navegador. No se almacena, transmite ni procesa ningún dato, incluyendo:",
-      tl: "Ang site na ito ay HINDI nangongolekta ng Personally Identifiable Information (PII). Ang application ay gumagana entirely client-side sa browser mo. Walang data na sine-store, transmit, o process kabilang ang:",
-      vi: "Trang web này KHÔNG thu thập Thông tin Nhận dạng Cá nhân (PII). Ứng dụng hoạt động hoàn toàn phía máy khách trong trình duyệt của bạn. Không có dữ liệu nào được lưu trữ, truyền hoặc xử lý bao gồm:",
-      ko: "이 사이트는 개인 식별 정보(PII)를 수집하지 않습니다. 애플리케이션은 브라우저에서 완전히 클라이언트 측에서 작동합니다. 다음을 포함하여 데이터가 저장, 전송 또는 처리되지 않습니다:",
+      en: "This site has no accounts, and we do not run a server that receives what you enter. What you enter and save is stored in your browser on your device (in localStorage and IndexedDB), not on our servers. This can include:",
     },
     piiItem1: {
-      en: "Names, addresses, or contact information",
-      es: "Nombres, direcciones o información de contacto",
-      tl: "Mga pangalan, address, o contact information",
-      vi: "Tên, địa chỉ hoặc thông tin liên lạc",
-      ko: "이름, 주소 또는 연락처 정보",
+      en: "Your profile and service details, such as your name, date of birth, Social Security number, VA file and claim numbers, service number, address, email and phone",
     },
     piiItem2: {
-      en: "Social Security Numbers or military service records",
-      es: "Números de Seguro Social o registros de servicio militar",
-      tl: "Social Security Numbers o military service records",
-      vi: "Số An sinh Xã hội hoặc hồ sơ quân ngũ",
-      ko: "사회보장번호 또는 군 복무 기록",
+      en: "Service records and DD-214 details, and what the tools read from documents you load",
     },
     piiItem3: {
-      en: "Medical information or disability details",
-      es: "Información médica o detalles de discapacidad",
-      tl: "Medical information o disability details",
-      vi: "Thông tin y tế hoặc chi tiết khuyết tật",
-      ko: "의료 정보 또는 장애 세부 정보",
+      en: "Medical conditions, symptoms, ratings, statements, notes, forms and saved packets",
     },
     piiItem4: {
-      en: "Search queries or browsing history",
-      es: "Consultas de búsqueda o historial de navegación",
-      tl: "Search queries o browsing history",
-      vi: "Truy vấn tìm kiếm hoặc lịch sử duyệt web",
-      ko: "검색 쿼리 또는 검색 기록",
+      en: "Settings, automatic backup copies kept in your browser, and your own Gemini API key if you save one",
+    },
+    section2_1NotEncrypted: {
+      en: "What is stored on your device is not encrypted at rest. Anyone who can use your browser profile, or read your device's files, can read it. Files you export or download (backups, packets, dossiers, letters and forms) are not encrypted either. The only exception is a backup you send to your own Google Drive, Dropbox or OneDrive, which is encrypted in your browser before it is uploaded (section 8). You can remove what is stored by clearing this site's data in your browser. Files you downloaded stay where you saved them until you delete them.",
     },
 
     // Section 2.2: Analytics
@@ -16417,11 +16254,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "기본적인 사이트 사용을 이해하기 위해 개인정보를 존중하는 오픈소스 분석 도구인 GoatCounter를 사용합니다.",
     },
     analyticsCollects: {
-      en: "What GoatCounter collects:",
-      es: "Qué recopila GoatCounter:",
-      tl: "Ano ang kinokolekta ng GoatCounter:",
-      vi: "GoatCounter thu thập gì:",
-      ko: "GoatCounter가 수집하는 것:",
+      en: "What GoatCounter says it records, as aggregate counts:",
     },
     analyticsItem1: {
       en: "Page views (which pages are visited)",
@@ -16438,46 +16271,22 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "리퍼러 (사이트를 어떻게 찾았는지)",
     },
     analyticsItem3: {
-      en: "Browser type and screen size (aggregated)",
-      es: "Tipo de navegador y tamaño de pantalla (agregado)",
-      tl: "Browser type at screen size (aggregated)",
-      vi: "Loại trình duyệt và kích thước màn hình (tổng hợp)",
-      ko: "브라우저 유형 및 화면 크기 (집계)",
+      en: "Browser, operating system, language and screen width",
     },
     analyticsItem4: {
-      en: "Country-level location (no city or precise location)",
-      es: "Ubicación a nivel de país (sin ciudad ni ubicación precisa)",
-      tl: "Country-level location (walang city o precise location)",
-      vi: "Vị trí cấp quốc gia (không có thành phố hoặc vị trí chính xác)",
-      ko: "국가 수준 위치 (도시 또는 정확한 위치 없음)",
+      en: "A location derived from your IP address (for example, a country)",
     },
     analyticsNotCollect: {
-      en: "What GoatCounter does NOT collect:",
-      es: "Qué NO recopila GoatCounter:",
-      tl: "Ano ang HINDI kinokolekta ng GoatCounter:",
-      vi: "GoatCounter KHÔNG thu thập gì:",
-      ko: "GoatCounter가 수집하지 않는 것:",
+      en: "What GoatCounter says it does not do:",
     },
     analyticsNotItem1: {
-      en: "No cookies are used",
-      es: "No se usan cookies",
-      tl: "Walang cookies na ginagamit",
-      vi: "Không sử dụng cookie",
-      ko: "쿠키 사용 안 함",
+      en: "No cookies or other browser storage",
     },
     analyticsNotItem2: {
-      en: "No personal identifiers or fingerprinting",
-      es: "Sin identificadores personales ni fingerprinting",
-      tl: "Walang personal identifiers o fingerprinting",
-      vi: "Không có định danh cá nhân hoặc dấu vân tay",
-      ko: "개인 식별자 또는 핑거프린팅 없음",
+      en: "No persistent tracker IDs",
     },
     analyticsNotItem3: {
-      en: "No tracking across sites",
-      es: "Sin rastreo entre sitios",
-      tl: "Walang tracking across sites",
-      vi: "Không theo dõi qua các trang web",
-      ko: "사이트 간 추적 없음",
+      en: "No sharing of information with third parties",
     },
     analyticsNotItem4: {
       en: "No IP address storage",
@@ -16493,12 +16302,11 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Không có hồ sơ quảng cáo",
       ko: "광고 프로필 없음",
     },
+    analyticsWhen: {
+      en: "When it runs: GoatCounter loads only after you accept the Terms, and not at all when your browser sends Global Privacy Control or the older Do Not Track setting. Its hosts are gc.zgo.at and vet-rate-org.goatcounter.com. What it records and keeps is governed by GoatCounter's privacy policy.",
+    },
     analyticsGDPR: {
-      en: "GoatCounter is GDPR-compliant by design. You can read their privacy policy.",
-      es: "GoatCounter cumple con GDPR por diseño. Puedes leer su política de privacidad.",
-      tl: "Ang GoatCounter ay GDPR-compliant by design. Maaari mong basahin ang privacy policy nila.",
-      vi: "GoatCounter tuân thủ GDPR theo thiết kế. Bạn có thể đọc chính sách bảo mật của họ.",
-      ko: "GoatCounter는 설계상 GDPR을 준수합니다. 그들의 개인정보 처리방침을 읽을 수 있습니다.",
+      en: "GoatCounter publishes its own description of what it records. Read their privacy policy.",
     },
 
     // Section 2.3: Hosting
@@ -16510,11 +16318,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "2.3 호스팅 지표 (Render.com)",
     },
     section2_3Text: {
-      en: "Our hosting provider (Render.com) collects standard server logs including IP addresses, timestamps, and request URLs. This is standard for all web hosting and is required for security and abuse prevention. These logs are not used for tracking or advertising.",
-      es: "Nuestro proveedor de alojamiento (Render.com) recopila registros de servidor estándar, incluyendo direcciones IP, marcas de tiempo y URLs de solicitud. Esto es estándar para todo el alojamiento web y es necesario para la seguridad y prevención de abuso. Estos registros no se utilizan para rastreo o publicidad.",
-      tl: "Ang hosting provider namin (Render.com) ay nangongolekta ng standard server logs kabilang ang IP addresses, timestamps, at request URLs. Ito ay standard para sa lahat ng web hosting at kinakailangan para sa security at abuse prevention. Ang mga log na ito ay hindi ginagamit para sa tracking o advertising.",
-      vi: "Nhà cung cấp lưu trữ của chúng tôi (Render.com) thu thập nhật ký máy chủ tiêu chuẩn bao gồm địa chỉ IP, dấu thời gian và URL yêu cầu. Điều này là tiêu chuẩn cho tất cả lưu trữ web và được yêu cầu để bảo mật và ngăn chặn lạm dụng. Những nhật ký này không được sử dụng để theo dõi hoặc quảng cáo.",
-      ko: "호스팅 제공업체(Render.com)는 IP 주소, 타임스탬프 및 요청 URL을 포함한 표준 서버 로그를 수집합니다. 이것은 모든 웹 호스팅에 표준이며 보안 및 남용 방지에 필요합니다. 이러한 로그는 추적이나 광고에 사용되지 않습니다.",
+      en: "When you load this site, our hosting provider (Render.com) receives the request. Render's request logs can include the client IP address, the time and the requested URL. We do not control those logs. What Render does with them is governed by Render's privacy policy, and Render describes its logging in its documentation.",
     },
 
     // Section 2.4: No Advertising
@@ -16526,11 +16330,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "2.4 광고 네트워크 없음",
     },
     section2_4Text: {
-      en: "This site does not use advertising networks or third-party trackers. To protect veteran privacy, I have intentionally avoided implementing any tracking technologies that could collect your personal data or create advertising profiles.",
-      es: "Este sitio no utiliza redes publicitarias ni rastreadores de terceros. Para proteger la privacidad de los veteranos, he evitado intencionalmente implementar cualquier tecnología de rastreo que pueda recopilar tus datos personales o crear perfiles publicitarios.",
-      tl: "Ang site na ito ay hindi gumagamit ng advertising networks o third-party trackers. Para protektahan ang privacy ng mga beterano, sinadya kong iwasan ang pag-implement ng anumang tracking technologies na maaaring mangolekta ng personal data mo o lumikha ng advertising profiles.",
-      vi: "Trang web này không sử dụng mạng quảng cáo hoặc trình theo dõi của bên thứ ba. Để bảo vệ quyền riêng tư của cựu chiến binh, tôi đã cố ý tránh triển khai bất kỳ công nghệ theo dõi nào có thể thu thập dữ liệu cá nhân của bạn hoặc tạo hồ sơ quảng cáo.",
-      ko: "이 사이트는 광고 네트워크나 제3자 추적기를 사용하지 않습니다. 재향군인의 개인정보를 보호하기 위해 개인 데이터를 수집하거나 광고 프로필을 생성할 수 있는 추적 기술의 구현을 의도적으로 피했습니다.",
+      en: "This site does not use advertising networks, and we do not build advertising profiles about you. The only analytics tool is GoatCounter (section 2.2). The outside services in section 8 are used only for the features described there.",
     },
 
     // Section 3: Cookies
@@ -16542,11 +16342,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "3. 쿠키 및 추적",
     },
     section3Text: {
-      en: "This site does not use cookies for tracking or advertising purposes. Any cookies used are strictly for essential functionality (such as saving your preferences locally in your browser). No information is shared with third-party advertisers.",
-      es: "Este sitio no utiliza cookies con fines de rastreo o publicidad. Cualquier cookie utilizada es estrictamente para funcionalidad esencial (como guardar tus preferencias localmente en tu navegador). No se comparte información con anunciantes de terceros.",
-      tl: "Ang site na ito ay hindi gumagamit ng cookies para sa tracking o advertising purposes. Anumang cookies na ginagamit ay strictly para sa essential functionality (tulad ng pag-save ng preferences mo locally sa browser mo). Walang impormasyon na shine-share sa third-party advertisers.",
-      vi: "Trang web này không sử dụng cookie cho mục đích theo dõi hoặc quảng cáo. Bất kỳ cookie nào được sử dụng đều hoàn toàn dành cho chức năng thiết yếu (chẳng hạn như lưu tùy chọn của bạn cục bộ trong trình duyệt). Không có thông tin nào được chia sẻ với các nhà quảng cáo bên thứ ba.",
-      ko: "이 사이트는 추적 또는 광고 목적으로 쿠키를 사용하지 않습니다. 사용되는 모든 쿠키는 필수 기능(예: 브라우저에 로컬로 기본 설정 저장)에만 사용됩니다. 제3자 광고주와 정보가 공유되지 않습니다.",
+      en: "This site's own code does not set cookies. Your preferences and work are saved in your browser's localStorage and IndexedDB (section 2.1), not in cookies. If you connect Google, Dropbox or Microsoft, their sign-in pages belong to them and may set their own cookies under their own privacy policies.",
     },
 
     // Section 4: How Information Is Used
@@ -16558,11 +16354,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "4. 정보 사용 방법",
     },
     section4Intro: {
-      en: "Since this site does not collect PII or use tracking technologies:",
-      es: "Dado que este sitio no recopila PII ni utiliza tecnologías de rastreo:",
-      tl: "Dahil ang site na ito ay hindi nangongolekta ng PII o gumagamit ng tracking technologies:",
-      vi: "Vì trang web này không thu thập PII hoặc sử dụng công nghệ theo dõi:",
-      ko: "이 사이트는 PII를 수집하거나 추적 기술을 사용하지 않으므로:",
+      en: "We do not receive what you enter, so we do not use it. On your device:",
     },
     section4Item1: {
       en: "Your search queries remain private in your browser",
@@ -16572,18 +16364,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "검색 쿼리가 브라우저에서 비공개로 유지됩니다",
     },
     section4Item2: {
-      en: "Your disability research is never transmitted to any server",
-      es: "Tu investigación sobre discapacidad nunca se transmite a ningún servidor",
-      tl: "Ang disability research mo ay hindi kailanman nai-transmit sa anumang server",
-      vi: "Nghiên cứu về khuyết tật của bạn không bao giờ được truyền đến bất kỳ máy chủ nào",
-      ko: "장애 연구가 어떤 서버로도 전송되지 않습니다",
+      en: "What you enter goes to an outside service only when you start a feature that uses one (section 8)",
     },
     section4Item3: {
-      en: 'Your "My Packet" saved items are stored only in your browser\'s local storage',
-      es: 'Tus elementos guardados en "Mi Paquete" se almacenan solo en el almacenamiento local de tu navegador',
-      tl: 'Ang mga naka-save na item sa "My Packet" mo ay naka-store lang sa local storage ng browser mo',
-      vi: 'Các mục "Hồ Sơ Của Tôi" đã lưu của bạn chỉ được lưu trữ trong bộ nhớ cục bộ của trình duyệt',
-      ko: '"내 패킷"에 저장된 항목은 브라우저의 로컬 저장소에만 저장됩니다',
+      en: 'Your "My Packet" saved items are stored in your browser, on your device, not on our servers',
     },
     section4Item4: {
       en: "No advertising profiles are created about you",
@@ -16602,11 +16386,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "5. 데이터 공유 및 공개",
     },
     section5Text: {
-      en: "Your personal information is never sold, traded, rented, or shared with anyone. Since no data is collected, there is nothing to share. Your privacy is protected by design.",
-      es: "Tu información personal nunca se vende, intercambia, alquila ni comparte con nadie. Como no se recopilan datos, no hay nada que compartir. Tu privacidad está protegida por diseño.",
-      tl: "Ang personal information mo ay hindi kailanman ibinebenta, itinatrade, pinapaupa, o shine-share sa kahit sino. Dahil walang data na kinokolekta, walang maiishe-share. Ang privacy mo ay protektado by design.",
-      vi: "Thông tin cá nhân của bạn không bao giờ được bán, trao đổi, cho thuê hoặc chia sẻ với bất kỳ ai. Vì không có dữ liệu nào được thu thập, nên không có gì để chia sẻ. Quyền riêng tư của bạn được bảo vệ theo thiết kế.",
-      ko: "귀하의 개인 정보는 절대 판매, 거래, 임대 또는 누구와도 공유되지 않습니다. 데이터가 수집되지 않으므로 공유할 것이 없습니다. 귀하의 개인정보는 설계에 의해 보호됩니다.",
+      en: "We do not sell, trade or rent your information, and we do not receive what you enter. Information leaves your device only when you start a feature that uses an outside service (section 8), or when you export, download or share a file yourself.",
     },
 
     // Section 6: Your Privacy Rights
@@ -16618,11 +16398,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "6. 귀하의 개인정보 권리",
     },
     section6Intro: {
-      en: "Since this site does not collect personal data, your privacy is inherently protected. However, you always have the right to:",
-      es: "Dado que este sitio no recopila datos personales, tu privacidad está inherentemente protegida. Sin embargo, siempre tienes derecho a:",
-      tl: "Dahil ang site na ito ay hindi nangongolekta ng personal data, ang privacy mo ay inherently protected. Gayunpaman, lagi mong may karapatan na:",
-      vi: "Vì trang web này không thu thập dữ liệu cá nhân, quyền riêng tư của bạn được bảo vệ vốn có. Tuy nhiên, bạn luôn có quyền:",
-      ko: "이 사이트는 개인 데이터를 수집하지 않으므로 귀하의 개인정보는 본질적으로 보호됩니다. 그러나 귀하는 항상 다음 권리가 있습니다:",
+      en: "You control what is stored and what is sent. You can always:",
     },
     section6Item1Title: {
       en: "Clear Local Storage:",
@@ -16632,11 +16408,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "로컬 저장소 지우기:",
     },
     section6Item1Text: {
-      en: "Delete any locally saved preferences from your browser",
-      es: "Elimina cualquier preferencia guardada localmente de tu navegador",
-      tl: "Tanggalin ang anumang locally saved preferences mula sa browser mo",
-      vi: "Xóa bất kỳ tùy chọn đã lưu cục bộ nào khỏi trình duyệt của bạn",
-      ko: "브라우저에서 로컬에 저장된 기본 설정을 삭제합니다",
+      en: "Delete everything this site saved on your device by clearing this site's data in your browser",
     },
     section6Item2Title: {
       en: "Browse Privately:",
@@ -16651,6 +16423,12 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       tl: "Gamitin ang private/incognito mode ng browser mo",
       vi: "Sử dụng chế độ riêng tư/ẩn danh của trình duyệt",
       ko: "브라우저의 비공개/시크릿 모드 사용",
+    },
+    section6Item4Title: {
+      en: "Keep Everything on Your Device:",
+    },
+    section6Item4Text: {
+      en: "Use Local AI instead of Gemini, remove your Gemini key (a Local AI request that fails can fall back to Gemini while a key is saved, so removing the key is the way to guarantee no Gemini use), and do not connect a cloud backup. The outside services in section 8 are contacted only when a feature needs them.",
     },
     section6Item3Title: {
       en: "Contact Me:",
@@ -16683,11 +16461,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "자체 키 가져오기(BYOK) 모델:",
     },
     section7OptionalAIText: {
-      en: "Vet-Rate.org does NOT provide AI services directly. To use AI-powered features (such as statement enhancement, document analysis, or recommendations), you must supply your own Google Gemini API key. No other AI providers are enabled by default. This BYOK approach ensures that: (1) You maintain direct control over your data, (2) Your API key and usage are solely between you and Google, (3) Vet-Rate.org never sees, stores, or transmits your AI interactions.",
-      es: "Vet-Rate.org NO proporciona servicios de IA directamente. Para usar funciones impulsadas por IA (como mejora de declaraciones, análisis de documentos o recomendaciones), debes proporcionar tu propia clave API de Google Gemini. Ningún otro proveedor de IA está habilitado de forma predeterminada. Este enfoque BYOK garantiza que: (1) Mantienes control directo sobre tus datos, (2) Tu clave API y uso son únicamente entre tú y Google, (3) Vet-Rate.org nunca ve, almacena ni transmite tus interacciones de IA.",
-      tl: "Ang Vet-Rate.org ay HINDI nag-provide ng AI services directly. Para gamitin ang AI-powered features (tulad ng statement enhancement, document analysis, o recommendations), dapat mong i-supply ang sarili mong Google Gemini API key. Walang ibang AI providers na enabled by default. Ang BYOK approach na ito ay nagsisiguro na: (1) Ikaw ay may direktang kontrol sa data mo, (2) Ang API key at paggamit mo ay exclusively sa pagitan mo at ng Google, (3) Ang Vet-Rate.org ay hindi nakakakita, nag-store, o nag-transmit ng AI interactions mo.",
-      vi: "Vet-Rate.org KHÔNG cung cấp dịch vụ AI trực tiếp. Để sử dụng các tính năng được hỗ trợ bởi AI (chẳng hạn như cải thiện tuyên bố, phân tích tài liệu hoặc đề xuất), bạn phải cung cấp khóa API Google Gemini của riêng mình. Không có nhà cung cấp AI nào khác được kích hoạt theo mặc định. Cách tiếp cận BYOK này đảm bảo rằng: (1) Bạn duy trì quyền kiểm soát trực tiếp đối với dữ liệu của mình, (2) Khóa API và việc sử dụng của bạn chỉ giữa bạn và Google, (3) Vet-Rate.org không bao giờ nhìn thấy, lưu trữ hoặc truyền các tương tác AI của bạn.",
-      ko: "Vet-Rate.org는 AI 서비스를 직접 제공하지 않습니다. AI 기반 기능(예: 진술 개선, 문서 분석 또는 권장 사항)을 사용하려면 자체 Google Gemini API 키를 제공해야 합니다. 다른 AI 제공업체는 기본적으로 활성화되어 있지 않습니다. 이 BYOK 접근 방식은 다음을 보장합니다: (1) 귀하가 데이터에 대한 직접적인 통제권을 유지합니다, (2) API 키와 사용은 귀하와 Google 간에만 이루어집니다, (3) Vet-Rate.org는 귀하의 AI 상호작용을 보거나 저장하거나 전송하지 않습니다.",
+      en: "Vet-Rate.org does not run AI for you. The app has two kinds of AI. Local AI runs in your browser, or on a model server on your own computer, and needs no key. Cloud AI uses Google Gemini and works only if you save your own Gemini API key in the app. Your key is kept in your browser's localStorage and is sent to Google, in a request header, with each Gemini request. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready. A Local AI request that fails can fall back to Gemini while a Gemini key is saved. Removing the key is the way to be sure the app never uses Gemini.",
     },
     section7WhatThisMeans: {
       en: "Your Privacy Options:",
@@ -16697,106 +16471,177 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "귀하의 개인정보 보호 옵션:",
     },
     section7AIItem1: {
-      en: "Local AI Models: Run AI entirely on your device using WebGPU/WebLLM for maximum privacy (no internet connection required for processing)",
-      es: "Modelos de IA Locales: Ejecuta IA completamente en tu dispositivo usando WebGPU/WebLLM para máxima privacidad (no se requiere conexión a internet para procesar)",
-      tl: "Local AI Models: Patakbuhin ang AI entirely sa device mo gamit ang WebGPU/WebLLM para sa maximum privacy (walang internet connection na kailangan para sa processing)",
-      vi: "Mô Hình AI Cục Bộ: Chạy AI hoàn toàn trên thiết bị của bạn bằng WebGPU/WebLLM để đảm bảo quyền riêng tư tối đa (không cần kết nối internet để xử lý)",
-      ko: "로컬 AI 모델: WebGPU/WebLLM을 사용하여 기기에서 AI를 완전히 실행하여 최대 개인정보 보호 (처리에 인터넷 연결 필요 없음)",
+      en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (the full text of a document is still never sent to Gemini). Remove your key to guarantee no Gemini use.",
     },
     section7AIItem2: {
-      en: "Google Gemini (BYOK Required): If you choose to use cloud AI, you must provide your own API key. Your data goes directly from your browser to Google - Vet-Rate.org is not involved in the transmission",
-      es: "Google Gemini (BYOK Requerido): Si eliges usar IA en la nube, debes proporcionar tu propia clave API. Tus datos van directamente de tu navegador a Google - Vet-Rate.org no está involucrado en la transmisión",
-      tl: "Google Gemini (BYOK Required): Kung pipiliin mong gumamit ng cloud AI, dapat kang magbigay ng sarili mong API key. Ang data mo ay direktang pumupunta mula sa browser mo papunta sa Google - Ang Vet-Rate.org ay hindi involved sa transmission",
-      vi: "Google Gemini (Yêu Cầu BYOK): Nếu bạn chọn sử dụng AI đám mây, bạn phải cung cấp khóa API của riêng mình. Dữ liệu của bạn đi trực tiếp từ trình duyệt của bạn đến Google - Vet-Rate.org không tham gia vào việc truyền tải",
-      ko: "Google Gemini (BYOK 필수): 클라우드 AI를 사용하려면 자체 API 키를 제공해야 합니다. 귀하의 데이터는 브라우저에서 Google로 직접 전송됩니다 - Vet-Rate.org는 전송에 관여하지 않습니다",
+      en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes, and text you paste into a chat or question box) go from your browser to Google. The context includes what the app read from your documents and saved: conditions, rating decisions and dates, diagnoses, treatments and medications, examiner opinions and the reasons given, the names of examiners and doctors on those documents, exam and service dates, the evidence VA asked for, C-File findings, and service details from a DD-214. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, a date of birth, a date written as month/day/four-digit year, a phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
     },
     section7AIItem3: {
-      en: "No Third-Party AI by Default: Other AI providers (Anthropic, OpenAI, etc.) are NOT enabled unless you explicitly choose to enable them and provide your own API keys",
-      es: "Sin IA de Terceros por Defecto: Otros proveedores de IA (Anthropic, OpenAI, etc.) NO están habilitados a menos que elijas explícitamente habilitarlos y proporcionar tus propias claves API",
-      tl: "Walang Third-Party AI by Default: Ang ibang AI providers (Anthropic, OpenAI, etc.) ay HINDI enabled maliban kung explicitly mong piliin na i-enable sila at magbigay ng sarili mong API keys",
-      vi: "Không Có AI Bên Thứ Ba Theo Mặc Định: Các nhà cung cấp AI khác (Anthropic, OpenAI, v.v.) KHÔNG được kích hoạt trừ khi bạn chọn rõ ràng để kích hoạt chúng và cung cấp khóa API của riêng bạn",
-      ko: "기본적으로 제3자 AI 없음: 다른 AI 제공업체(Anthropic, OpenAI 등)는 명시적으로 활성화하고 자체 API 키를 제공하지 않는 한 활성화되지 않습니다",
+      en: "Document text is read only on your device: The full text of a document you upload to, or paste into, a document tool (scans, C-File pages, DD-214, VA letters, contracts) is sent only to an AI that runs on your device. The app refuses to send it to Gemini. What the app read from your documents and saved is covered in the item above.",
     },
     section7AIItem4: {
-      en: "You Have Complete Control: You decide which AI model to use (local or cloud), what data to process, and can disable all AI features at any time",
-      es: "Tienes Control Completo: Tú decides qué modelo de IA usar (local o en la nube), qué datos procesar y puedes desactivar todas las funciones de IA en cualquier momento",
-      tl: "Mayroon Kang Complete Control: Ikaw ang nagpapasya kung aling AI model ang gagamitin (local o cloud), kung anong data ang i-process, at maaari mong i-disable ang lahat ng AI features anumang oras",
-      vi: "Bạn Có Toàn Quyền Kiểm Soát: Bạn quyết định mô hình AI nào sẽ sử dụng (cục bộ hoặc đám mây), dữ liệu nào cần xử lý và có thể tắt tất cả các tính năng AI bất kỳ lúc nào",
-      ko: "완전한 통제권: 사용할 AI 모델(로컬 또는 클라우드), 처리할 데이터를 결정하고 언제든지 모든 AI 기능을 비활성화할 수 있습니다",
+      en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. Text you paste into a chat or question box counts as typed text and is sent. The names of examiners and doctors on your documents are part of that saved context and are not removed, because the app only removes names saved in your profile. Dates written in other ways, such as 3/15/98, 1998-03-15 or March 15, 1998, are not removed unless they follow a birth-date label or are your saved date of birth written in a common form (a date split by a line break or extra spaces can be missed). The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
     },
     section7TransparencyNote: {
-      en: "Maximum Privacy Design: For the highest level of privacy, use Local AI models that run entirely on your device. If you choose to use cloud AI with your own Google Gemini API key, please review Google's Gemini API Terms and Privacy Policy. When using your own API keys, data handling is governed by your direct agreement with Google, not by Vet-Rate.org. We recommend using local models whenever possible for maximum privacy and data security.",
-      es: "Diseño de Máxima Privacidad: Para el más alto nivel de privacidad, usa modelos de IA Locales que se ejecutan completamente en tu dispositivo. Si eliges usar IA en la nube con tu propia clave API de Google Gemini, revisa los Términos de la API de Gemini de Google y la Política de Privacidad. Al usar tus propias claves API, el manejo de datos se rige por tu acuerdo directo con Google, no por Vet-Rate.org. Recomendamos usar modelos locales siempre que sea posible para máxima privacidad y seguridad de datos.",
-      tl: "Maximum Privacy Design: Para sa pinakamataas na antas ng privacy, gumamit ng Local AI models na tumatakbo entirely sa device mo. Kung pipiliin mong gumamit ng cloud AI gamit ang sarili mong Google Gemini API key, mangyaring suriin ang Google's Gemini API Terms at Privacy Policy. Kapag gumagamit ng sarili mong API keys, ang data handling ay pinamamahalaan ng direktang agreement mo sa Google, hindi ng Vet-Rate.org. Inirerekomenda namin na gumamit ng local models kung possible para sa maximum privacy at data security.",
-      vi: "Thiết Kế Quyền Riêng Tư Tối Đa: Để có mức độ bảo mật cao nhất, hãy sử dụng các mô hình AI cục bộ chạy hoàn toàn trên thiết bị của bạn. Nếu bạn chọn sử dụng AI đám mây với khóa API Google Gemini của riêng bạn, vui lòng xem lại Điều khoản API Gemini và Chính sách Bảo mật của Google. Khi sử dụng khóa API của riêng bạn, việc xử lý dữ liệu được điều chỉnh bởi thỏa thuận trực tiếp của bạn với Google, không phải bởi Vet-Rate.org. Chúng tôi khuyên bạn nên sử dụng các mô hình cục bộ bất cứ khi nào có thể để đảm bảo quyền riêng tư và bảo mật dữ liệu tối đa.",
-      ko: "최대 개인정보 보호 설계: 최고 수준의 개인정보 보호를 위해 기기에서 완전히 실행되는 로컬 AI 모델을 사용하십시오. 자체 Google Gemini API 키로 클라우드 AI를 사용하려면 Google의 Gemini API 약관 및 개인정보 처리방침을 검토하십시오. 자체 API 키를 사용할 때 데이터 처리는 Vet-Rate.org가 아닌 Google과의 직접 계약에 의해 관리됩니다. 최대 개인정보 보호 및 데이터 보안을 위해 가능한 한 로컬 모델을 사용하는 것이 좋습니다.",
+      en: "For the most privacy, use Local AI and remove your Gemini key. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.",
     },
 
-    // Section 8: Children's Privacy
+    // Section 8: Outside Services (new)
     section8Title: {
-      en: "8. Children's Privacy",
-      es: "8. Privacidad de los Niños",
-      tl: "8. Privacy ng mga Bata",
-      vi: "8. Quyền Riêng Tư Của Trẻ Em",
-      ko: "8. 아동 개인정보 보호",
+      en: "8. Outside Services This App Can Contact",
     },
-    section8Text: {
+    section8Intro: {
+      en: "This site is a set of files served from one host. Its own code does not send what you enter to us. The app can contact the outside services below. For each one: what it is, its hosts, what is sent, and when. Whenever your browser contacts an outside host, that host can see your IP address and basic browser details, as with any website. What a provider does with what it receives is governed by that provider's own privacy policy, linked below.",
+    },
+    svcSiteTitle: {
+      en: "This site (vet-rate.org, hosted by Render):",
+    },
+    svcSiteText: {
+      en: "When: always. Your browser downloads the app, its data files and its images from this site. Render's request logs can include your IP address, the time and the requested URL (section 2.3).",
+    },
+    svcGoatTitle: {
+      en: "GoatCounter analytics (gc.zgo.at and vet-rate-org.goatcounter.com):",
+    },
+    svcGoatText: {
+      en: "When: after you accept the Terms, and never when your browser sends Global Privacy Control or Do Not Track. What is sent: a page-view count request (section 2.2). The app adds nothing you type or save to it.",
+    },
+    svcGeminiTitle: {
+      en: "Google Gemini (generativelanguage.googleapis.com):",
+    },
+    svcGeminiText: {
+      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds (including what the app read from your documents and saved, such as conditions, decisions and the names of examiners and doctors), and the text you type into AI tools, after the removals described in section 7. The full text of a document you upload or paste into a document tool is not sent to Gemini.",
+    },
+    svcGoogleTitle: {
+      en: "Google sign-in and Google Drive (accounts.google.com, apis.google.com, www.googleapis.com, and googleusercontent.com hosts):",
+    },
+    svcGoogleText: {
+      en: "When: only if you use cloud backup with Google Drive. Using the Google Drive backup screen loads Google's sign-in scripts. Connecting signs you in with Google. Backing up uploads an encrypted backup file to your own Google Drive. After you sign in, your Google profile picture is loaded from Google and shown on that screen.",
+    },
+    svcDropboxTitle: {
+      en: "Dropbox (www.dropbox.com, api.dropboxapi.com, content.dropboxapi.com):",
+    },
+    svcDropboxText: {
+      en: "When: only if you connect Dropbox for backups. You sign in on Dropbox's site. Backing up uploads an encrypted backup file to your own Dropbox.",
+    },
+    svcOneDriveTitle: {
+      en: "Microsoft OneDrive (login.microsoftonline.com, graph.microsoft.com):",
+    },
+    svcOneDriveText: {
+      en: "When: only if you connect OneDrive for backups. You sign in on Microsoft's site. Backing up uploads an encrypted backup file to your own OneDrive.",
+    },
+    svcBackupNote: {
+      en: "Cloud backups are encrypted in your browser (AES-256-GCM) before they are uploaded. Google Drive backups are locked with a passphrase you choose, and nothing is uploaded to Google Drive without one. Dropbox and OneDrive backups use a passphrase if you give one, and otherwise a random key that is kept on your device. The provider holds the encrypted file under its own privacy policy.",
+    },
+    svcHuggingFaceTitle: {
+      en: "Hugging Face (huggingface.co, and its download hosts under hf.co):",
+    },
+    svcHuggingFaceText: {
+      en: "When: only when you use a feature that needs a model, such as turning on Local AI, on-device search, or document reading with an on-device model. Model files are downloaded to your device. Nothing you entered is sent. The request itself shows your IP address and which file you asked for.",
+    },
+    svcJsDelivrTitle: {
+      en: "jsDelivr (cdn.jsdelivr.net):",
+    },
+    svcJsDelivrText: {
+      en: "When: only when you use document reading or on-device search. OCR fetches its Tesseract worker, core and English data when you start OCR. PDF reading fetches font and character-map files. On-device search fetches its runtime files. Files are downloaded to your device. Nothing you entered is sent.",
+    },
+    svcGitHubTitle: {
+      en: "GitHub (raw.githubusercontent.com):",
+    },
+    svcGitHubText: {
+      en: "When: only when you load a local AI model in your browser. The in-browser AI library may download compiled model runtime files from this host. Nothing you entered is sent.",
+    },
+    svcFedRegTitle: {
+      en: "Federal Register (www.federalregister.gov):",
+    },
+    svcFedRegText: {
+      en: "When: only when you open Legislative Watchdog, and only if the weekly copy of notices saved on this site is missing or older than 14 days. What is sent: a fixed search for Department of Veterans Affairs notices under Title 38. Nothing you entered is sent. What the Federal Register does with the request is governed by the Federal Register's own privacy policy.",
+    },
+    svcVaStatusTitle: {
+      en: "VA API status page (valighthouse.statuspage.io):",
+    },
+    svcVaStatusText: {
+      en: "When: only in a build of the app with the VA API features turned on. They are off unless the app is built with them on, and the standard build leaves them off. What is read: the public status of VA's APIs.",
+    },
+    svcVaApiTitle: {
+      en: "VA API hosts (sandbox-api.va.gov and api.va.gov):",
+    },
+    svcVaApiText: {
+      en: "When: only in a build of the app with the VA API features turned on (off in the standard build). They support signing in with VA.gov and requests to VA's APIs.",
+    },
+    svcLocalTitle: {
+      en: "A model server on your own computer (localhost and 127.0.0.1):",
+    },
+    svcLocalText: {
+      en: "When: only if you run one and choose it. This traffic stays on your computer.",
+    },
+    svcVoiceTitle: {
+      en: "Voice input (your browser):",
+    },
+    svcVoiceText: {
+      en: "When: only when you use the microphone button. Voice input uses your browser's built-in speech recognition. Depending on your browser, its maker may process your audio on its own servers, under its own privacy policy. This site does not receive your audio.",
+    },
+    svcLinksNote: {
+      en: "Links to other sites (VA.gov, eCFR and others) are ordinary links. The app does not contact those sites unless you follow a link, and their own privacy policies apply.",
+    },
+
+    // Sections 9-12 (numbers moved down by one; the text of 9, 11 and 12 is unchanged)
+    section9Title: {
+      en: "9. Children's Privacy",
+      es: "9. Privacidad de los Niños",
+      tl: "9. Privacy ng mga Bata",
+      vi: "9. Quyền Riêng Tư Của Trẻ Em",
+      ko: "9. 아동 개인정보 보호",
+    },
+    section9Text: {
       en: "This website is not intended for children under the age of 13. No information is knowingly collected from children under 13. If you believe any such information has been inadvertently collected, please contact me immediately.",
       es: "Este sitio web no está destinado a niños menores de 13 años. No se recopila información a sabiendas de niños menores de 13 años. Si crees que se ha recopilado inadvertidamente dicha información, contáctame de inmediato.",
       tl: "Ang website na ito ay hindi para sa mga batang wala pang 13 taong gulang. Walang impormasyon na knowingly kinokolekta mula sa mga bata na wala pang 13. Kung naniniwala ka na may ganitong impormasyon na inadvertently nakolekta, mangyaring makipag-ugnayan sa akin agad.",
       vi: "Trang web này không dành cho trẻ em dưới 13 tuổi. Không có thông tin nào được cố ý thu thập từ trẻ em dưới 13 tuổi. Nếu bạn tin rằng bất kỳ thông tin nào như vậy đã vô tình được thu thập, vui lòng liên hệ với tôi ngay lập tức.",
       ko: "이 웹사이트는 13세 미만의 어린이를 대상으로 하지 않습니다. 13세 미만의 어린이로부터 고의로 정보를 수집하지 않습니다. 이러한 정보가 실수로 수집되었다고 생각되면 즉시 연락해 주세요.",
     },
-
-    // Section 9: Security
-    section9Title: {
-      en: "9. Security",
-      es: "9. Seguridad",
-      tl: "9. Seguridad",
-      vi: "9. Bảo Mật",
-      ko: "9. 보안",
-    },
-    section9Text: {
-      en: "This application operates entirely client-side and does not transmit or store PII. Your searches and interactions remain private on your device. We use only GoatCounter for minimal, privacy-respecting analytics. No advertising networks or invasive tracking services are used.",
-      es: "Esta aplicación opera completamente del lado del cliente y no transmite ni almacena PII. Tus búsquedas e interacciones permanecen privadas en tu dispositivo. Solo usamos GoatCounter para análisis mínimos que respetan la privacidad. No se utilizan redes publicitarias ni servicios de rastreo invasivos.",
-      tl: "Ang application na ito ay gumagana entirely client-side at hindi nag-transmit o nag-store ng PII. Ang searches at interactions mo ay nananatiling private sa device mo. Gumagamit lang kami ng GoatCounter para sa minimal, privacy-respecting analytics. Walang advertising networks o invasive tracking services na ginagamit.",
-      vi: "Ứng dụng này hoạt động hoàn toàn phía máy khách và không truyền hoặc lưu trữ PII. Các tìm kiếm và tương tác của bạn vẫn riêng tư trên thiết bị của bạn. Chúng tôi chỉ sử dụng GoatCounter cho phân tích tối thiểu, tôn trọng quyền riêng tư. Không sử dụng mạng quảng cáo hoặc dịch vụ theo dõi xâm phạm.",
-      ko: "이 애플리케이션은 완전히 클라이언트 측에서 작동하며 PII를 전송하거나 저장하지 않습니다. 검색 및 상호작용은 기기에서 비공개로 유지됩니다. 최소한의 개인정보 보호 분석을 위해 GoatCounter만 사용합니다. 광고 네트워크나 침해적인 추적 서비스는 사용되지 않습니다.",
-    },
-
-    // Section 10: Changes
     section10Title: {
-      en: "10. Changes to This Privacy Policy",
-      es: "10. Cambios a Esta Política de Privacidad",
-      tl: "10. Mga Pagbabago sa Privacy Policy na Ito",
-      vi: "10. Thay Đổi Chính Sách Quyền Riêng Tư Này",
-      ko: "10. 이 개인정보 처리방침의 변경",
+      en: "10. Security",
+      es: "10. Seguridad",
+      tl: "10. Seguridad",
+      vi: "10. Bảo Mật",
+      ko: "10. 보안",
     },
     section10Text: {
+      en: "What you save stays in your browser on your device, and it is not encrypted there. Anyone who can use your browser profile or read your device's files can read it, so keep your device secure. Connections to this site and to the outside services above use HTTPS, except a model server you run on your own computer. Files you export or download are not encrypted. Backups sent to your own Google Drive, Dropbox or OneDrive are encrypted in your browser first. We use GoatCounter for page-view counts (section 2.2). No advertising networks are used.",
+    },
+    section11Title: {
+      en: "11. Changes to This Privacy Policy",
+      es: "11. Cambios a Esta Política de Privacidad",
+      tl: "11. Mga Pagbabago sa Privacy Policy na Ito",
+      vi: "11. Thay Đổi Chính Sách Quyền Riêng Tư Này",
+      ko: "11. 이 개인정보 처리방침의 변경",
+    },
+    section11Text: {
       en: 'This Privacy Policy may be updated from time to time. Changes will be posted on this page with an updated "Last Updated" date. Your continued use of the website after changes constitutes acceptance of the updated policy.',
       es: 'Esta Política de Privacidad puede actualizarse de vez en cuando. Los cambios se publicarán en esta página con una fecha de "Última Actualización" actualizada. Tu uso continuado del sitio web después de los cambios constituye la aceptación de la política actualizada.',
       tl: 'Ang Privacy Policy na ito ay maaaring i-update paminsan-minsan. Ang mga pagbabago ay ipo-post sa page na ito na may updated na "Huling Na-update" na petsa. Ang patuloy mong paggamit ng website pagkatapos ng mga pagbabago ay nangangahulugang pagtanggap sa updated policy.',
       vi: 'Chính sách Quyền riêng tư này có thể được cập nhật theo thời gian. Các thay đổi sẽ được đăng trên trang này với ngày "Cập nhật lần cuối" được cập nhật. Việc bạn tiếp tục sử dụng trang web sau khi thay đổi đồng nghĩa với việc chấp nhận chính sách cập nhật.',
       ko: '이 개인정보 처리방침은 수시로 업데이트될 수 있습니다. 변경 사항은 업데이트된 "최종 업데이트" 날짜와 함께 이 페이지에 게시됩니다. 변경 후 웹사이트를 계속 사용하면 업데이트된 정책에 동의하는 것입니다.',
     },
-
-    // Section 11: Contact
-    section11Title: {
-      en: "11. Contact",
-      es: "11. Contacto",
-      tl: "11. Makipag-ugnayan",
-      vi: "11. Liên Hệ",
-      ko: "11. 연락처",
+    section12Title: {
+      en: "12. Contact",
+      es: "12. Contacto",
+      tl: "12. Makipag-ugnayan",
+      vi: "12. Liên Hệ",
+      ko: "12. 연락처",
     },
-    section11Text: {
+    section12Text: {
       en: "If you have questions about this Privacy Policy, please reach out via the Contact page.",
       es: "Si tienes preguntas sobre esta Política de Privacidad, comunícate a través de la página de Contacto.",
       tl: "Kung may mga tanong ka tungkol sa Privacy Policy na ito, mangyaring makipag-ugnayan sa pamamagitan ng Contact page.",
       vi: "Nếu bạn có câu hỏi về Chính sách Quyền riêng tư này, vui lòng liên hệ qua trang Liên hệ.",
       ko: "이 개인정보 처리방침에 대한 질문이 있으시면 문의 페이지를 통해 연락해 주세요.",
     },
+    section12Note: {
+      en: "The Contact Us form in the app opens your own email app with a message addressed to us. Nothing is sent until you press Send there.",
+    },
 
-    // Privacy First Design Banner
+    // Privacy First Design Banner (in-app only)
     privacyFirstTitle: {
       en: "🛡️ Privacy-First Design:",
       es: "🛡️ Diseño con Privacidad Primero:",
@@ -16805,11 +16650,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "🛡️ 개인정보 보호 우선 설계:",
     },
     privacyFirstText: {
-      en: "Vet-Rate.org is built with veteran privacy as a top priority. This site does not collect, store, or transmit your personal information. We use only GoatCounter for minimal, cookie-free analytics. No advertising networks or invasive trackers are used. Your searches and disability research remain completely private.",
-      es: "Vet-Rate.org está construido con la privacidad del veterano como máxima prioridad. Este sitio no recopila, almacena ni transmite tu información personal. Solo usamos GoatCounter para análisis mínimos sin cookies. No se usan redes publicitarias ni rastreadores invasivos. Tus búsquedas e investigación sobre discapacidad permanecen completamente privadas.",
-      tl: "Ang Vet-Rate.org ay binuo na ang veteran privacy ang top priority. Ang site na ito ay hindi nangongolekta, nag-store, o nag-transmit ng personal information mo. Gumagamit lang kami ng GoatCounter para sa minimal, cookie-free analytics. Walang advertising networks o invasive trackers na ginagamit. Ang searches mo at disability research ay nananatiling completely private.",
-      vi: "Vet-Rate.org được xây dựng với quyền riêng tư của cựu chiến binh là ưu tiên hàng đầu. Trang web này không thu thập, lưu trữ hoặc truyền thông tin cá nhân của bạn. Chúng tôi chỉ sử dụng GoatCounter cho phân tích tối thiểu, không có cookie. Không sử dụng mạng quảng cáo hoặc trình theo dõi xâm phạm. Các tìm kiếm và nghiên cứu về khuyết tật của bạn vẫn hoàn toàn riêng tư.",
-      ko: "Vet-Rate.org는 재향군인의 개인정보 보호를 최우선으로 하여 구축되었습니다. 이 사이트는 개인 정보를 수집, 저장 또는 전송하지 않습니다. 최소한의 쿠키 없는 분석을 위해 GoatCounter만 사용합니다. 광고 네트워크나 침해적인 추적기는 사용되지 않습니다. 귀하의 검색 및 장애 연구는 완전히 비공개로 유지됩니다.",
+      en: "Vet-Rate.org is built so that what you enter stays on your device. We do not run a server that receives it. What you save is not encrypted on your device. Outside services are contacted only as described in section 8.",
     },
   },
 

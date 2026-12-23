@@ -12,7 +12,7 @@ Understanding how Vet-Rate.org protects your privacy and keeps your data secure.
 
 Vet-Rate.org is built on a fundamental principle: **your data stays with you**.
 
-We believe veterans' personal information deserves the highest level of protection, which is why we designed a system that processes everything locally on your device.
+We believe veterans' personal information deserves the highest level of protection, which is why the tools run on your device and we do not run a server that receives what you enter.
 
 ---
 
@@ -66,38 +66,40 @@ We believe veterans' personal information deserves the highest level of protecti
 
 ### What We DON'T Collect
 
-| Data Type | Collected? |
-|-----------|------------|
-| Personal Information | ❌ No |
-| Email Addresses | ❌ No |
-| IP Addresses | ❌ No |
-| Usage Analytics | ❌ No |
-| Your Saved Conditions | ❌ No |
-| Your Statements | ❌ No |
-| Your Forms | ❌ No |
-| Anything You Enter | ❌ No |
+| Data Type             | Collected?                                                         |
+| --------------------- | ------------------------------------------------------------------ |
+| Personal Information  | ❌ Not received by us                                              |
+| Email Addresses       | ❌ Not received by us                                              |
+| Your Saved Conditions | ❌ Not received by us                                              |
+| Your Statements       | ❌ Not received by us                                              |
+| Your Forms            | ❌ Not received by us                                              |
+| Anything You Enter    | ❌ Not received by us                                              |
+| IP Addresses          | ⚠️ Our host (Render) can log them in request logs                  |
+| Usage Analytics       | ⚠️ Page-view counts only (GoatCounter), after you accept the Terms |
+
+Outside services you turn on, such as Gemini or a cloud backup, receive what the [Privacy Policy](../legal/privacy-policy.md) says they receive.
 
 ### What We DO
 
-| Feature | How |
-|---------|-----|
-| **Process Locally** | Everything runs in your browser |
-| **Store Locally** | Data saved in your browser storage |
-| **No Accounts** | No registration required |
-| **No Tracking** | No analytics or tracking scripts |
-| **Open Information** | Disability data from public sources |
+| Feature                  | How                                                                     |
+| ------------------------ | ----------------------------------------------------------------------- |
+| **Process Locally**      | The tools run in your browser                                           |
+| **Store Locally**        | Data saved in your browser storage on your device, not encrypted        |
+| **No Accounts**          | No registration required                                                |
+| **No Tracking Profiles** | No ads; page-view counts only (GoatCounter), after you accept the Terms |
+| **Open Information**     | Disability data from public sources                                     |
 
 ### Optional AI Feature
 
-| Aspect | Details |
-|--------|---------|
-| **Provider** | Google Gemini (free tier) |
-| **Where Available** | Nexus Builder, Forms Helper (Buddy/PTSD/Personal statements), My Packet |
-| **When Used** | Only when you click "Enhance with AI" |
-| **What's Sent** | Condition names and symptom descriptions |
-| **What's NOT Sent** | Names, SSN, dates, addresses, or any PII |
-| **Your Control** | Explicit consent required each time |
-| **Toggle Option** | Switch between AI and original versions anytime |
+| Aspect                 | Details                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Provider**           | Google Gemini, with your own API key                                                                                                  |
+| **Where Available**    | Nexus Builder, Forms Helper (Buddy/PTSD/Personal statements), My Packet                                                               |
+| **When Used**          | Only when you click "Enhance with AI"                                                                                                 |
+| **What's Sent**        | The context the tool builds and the text you type, after profile values and identifier patterns are removed. Never document text      |
+| **What's NOT Removed** | A name you type that is not saved in your profile, and other details you write                                                        |
+| **Your Control**       | Explicit consent; remove your key to guarantee no Gemini use (a failed Local AI request can fall back to Gemini while a key is saved) |
+| **Toggle Option**      | Switch between AI and original versions anytime                                                                                       |
 
 [Learn more about AI privacy →](ai-assistant/)
 
@@ -117,7 +119,7 @@ We believe veterans' personal information deserves the highest level of protecti
 │   │   │                                  │   │   │
 │   │   │   ┌─────────────────────────┐   │   │   │
 │   │   │   │   YOUR DATA             │   │   │   │
-│   │   │   │   (Never leaves here)   │   │   │   │
+│   │   │   │ (Stored on this device) │   │   │   │
 │   │   │   └─────────────────────────┘   │   │   │
 │   │   │                                  │   │   │
 │   │   └─────────────────────────────────┘   │   │
@@ -131,7 +133,7 @@ We believe veterans' personal information deserves the highest level of protecti
 
 ## Your Control
 
-You have complete control over your data:
+You control what is stored and what is sent:
 
 ### View Your Data
 

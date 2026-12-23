@@ -2269,8 +2269,9 @@ const DataHelpSection = () => (
   <section>
     <h3 className="text-amber-400 font-semibold mb-2">💾 Your Data</h3>
     <p className="text-slate-300 text-sm">
-      All your claim data is stored locally on your device. Nothing is sent to
-      any server. Use the Export/Import buttons to back up your data.
+      Your claim data is stored on your device, and we do not run a server that
+      receives it. Outside services such as Gemini run only if you turn them on.
+      Use the Export/Import buttons to back up your data.
     </p>
   </section>
 );

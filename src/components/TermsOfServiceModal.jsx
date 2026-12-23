@@ -31,7 +31,7 @@ const TosModalHeader = () => (
 const TosModalFooter = ({ canAccept, countdown, onAccept }) => (
   <div className="flex items-center justify-between gap-4">
     <div className="text-xs text-gray-600">
-      <p>Effective Date: January 18, 2026</p>
+      <p>Effective Date: December 23, 2026</p>
       <p className="mt-1">
         Review full terms anytime at{" "}
         <a href="/terms" className="text-blue-600 hover:underline">
@@ -209,7 +209,10 @@ const TosClauseDataVolatility = () => (
           All data is stored locally in your web browser&apos;s{" "}
           <code className="bg-gray-200 px-1 rounded">localStorage</code>
         </li>
-        <li>Data never leaves your device unless you explicitly export it</li>
+        <li>
+          Data stays on your device unless you export it or turn on an outside
+          service, such as Cloud AI or a cloud backup
+        </li>
         <li>No cloud backups are created automatically</li>
       </ul>
       <p className="mt-3 bg-red-50 border-2 border-red-500 p-4 rounded">

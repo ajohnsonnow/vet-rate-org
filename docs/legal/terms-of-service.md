@@ -2,7 +2,7 @@
 
 Terms and conditions for using Vet-Rate.org.
 
-*Last Updated: January 2026*
+_Last Updated: December 2026_
 
 ---
 
@@ -93,7 +93,7 @@ Content you create using the Service (statements, forms, notes) belongs to you. 
 
 Your privacy is important to us. Please review our [Privacy Policy](privacy-policy.md) for information on how we handle data.
 
-**Summary:** We don't collect your data. Everything is stored locally in your browser.
+**Summary:** What you save is stored on your device, and we run no server that receives it. Outside services such as Cloud AI or a cloud backup run only if you turn them on; the Privacy Policy lists what each one receives.
 
 ---
 

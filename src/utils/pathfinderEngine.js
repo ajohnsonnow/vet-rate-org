@@ -272,15 +272,15 @@ export function getPathfinderPrivacyDisclosure() {
   const status = getAIStatus();
 
   if (status.isPrivate) {
-    return `🔒 LOCAL AI MODE - 100% PRIVATE
+    return `🔒 LOCAL AI MODE - PRIVATE ON YOUR DEVICE
 
 When you analyze your strategy:
 
 1. WHAT HAPPENS: Your condition names and ratings are processed ENTIRELY ON YOUR DEVICE by the Local AI model.
 
-2. ZERO DATA TRANSMISSION: Nothing is sent over the internet. All processing happens in your browser using WebGPU.
+2. NOTHING SENT BY LOCAL AI: Local AI itself sends nothing over the internet. A request that fails can fall back to Gemini while a Gemini key is saved. Remove your Gemini key to guarantee no Gemini use.
 
-3. COMPLETE PRIVACY: Your information never leaves your device - not even to us.
+3. NOT SENT TO US: Your information is not sent to Vet-Rate.org.
 
 4. LOCAL RESULTS: Analysis results exist only on your device.
 
@@ -293,17 +293,17 @@ When you analyze your strategy:
 
 When you analyze your strategy:
 
-1. WHAT IS SENT: Only the condition names and ratings you enter are sent to Google's Gemini AI.
+1. WHAT IS SENT: The condition names and ratings you enter, and any text you type into this tool, are sent to Google's Gemini AI, together with the saved details the app adds to every request: your service history (branch, MOS or rating, entry and separation dates, years of service, character of service, verified combat service), your saved profile details (current and target rating, age, state), your saved conditions with their ratings, diagnostic codes and bilateral flag, your saved claims with their type and status, and how many statements you have drafted.
 
-2. NO PERSONAL INFO: Your name, SSN, medical records, and personal details are NOT sent.
+2. WHAT IS REMOVED: Before sending, the app removes the values saved in your profile (your saved name, date of birth, SSN, VA file and claim numbers, email, phone and address) and anything that looks like one. A name you type that is not saved in your profile is sent as you typed it.
 
-3. YOUR API KEY: You use your own free Gemini API key. We never see or store it.
+3. YOUR API KEY: You use your own Gemini API key. It is kept in your browser on your device, and we do not receive it.
 
-4. LOCAL RESULTS: Analysis results are displayed locally and not stored on any server.
+4. LOCAL RESULTS: Analysis results are displayed on your device and are not stored on our servers.
 
 5. EDUCATIONAL ONLY: This tool provides strategic guidance, not medical or legal advice.
 
-💡 TIP: For 100% privacy, switch to Local AI in settings (requires WebGPU-compatible browser).
+💡 TIP: For the most privacy, switch to Local AI in settings and remove your Gemini key (requires a WebGPU-compatible browser).
 
 By proceeding, you acknowledge that all suggestions should be verified with medical professionals and VA-accredited representatives.`;
 }

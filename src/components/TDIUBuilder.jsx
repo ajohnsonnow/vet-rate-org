@@ -1397,7 +1397,9 @@ function TriedToWorkField({
         </div>
       </div>
       <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-        🔒 Voice input is 100% on-device. Nothing leaves your browser.
+        🎤 Voice input: your browser turns your voice into text. Nothing is sent
+        to our servers, but depending on your browser, its maker may process the
+        audio on its own servers.
       </p>
     </div>
   );

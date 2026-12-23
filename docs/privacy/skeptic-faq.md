@@ -25,7 +25,7 @@
 
 - **No servers to pay for** - Static hosting costs ~$0/month (Render free tier)
 - **No employees** - Built by one veteran (me, AJ Johnson) volunteering time
-- **No infrastructure** - No databases, no APIs, no backend processing
+- **No user-data infrastructure** - No user database, no API that receives what you enter, no backend processing of it
 - **Passion project** - This is about helping veterans, not making money
 
 **The actual "product":** Putting predatory claim sharks (who charge 20-30% of backpay) out of business.
@@ -56,13 +56,13 @@ There's an optional donation link if people want to support hosting/development,
 
 - ❌ No sync across devices (must manually backup/restore)
 - ❌ No collaborative features (can't share packets with VSO)
-- ❌ No cloud backups (must export yourself)
+- ❌ No automatic cloud backups (you export yourself, or choose to connect your own Google Drive, Dropbox or OneDrive)
 - ❌ Limited to browser capabilities
 
 **Benefits:**
 
-- ✅ Complete privacy
-- ✅ No data breaches possible
+- ✅ What you save stays on your device, not on our servers
+- ✅ No user database on our side to breach
 - ✅ No account to manage
 - ✅ Works offline (after initial load)
 - ✅ You own your data
@@ -95,11 +95,13 @@ Don't trust my service record, my promises, or my privacy policy.
 
 **Here's how AI features work:**
 
-1. **You provide your own API key** (Google Gemini - free tier available)
-2. **Only condition names/symptoms sent** (no names, SSN, dates, etc.)
+1. **You provide your own API key** (Google Gemini)
+2. **The context the tool builds and the text you type are sent**, after the values saved in your profile and anything that looks like an identifier are removed. A name you type that is not saved in your profile is not removed
 3. **Sent directly from YOUR browser to Google** (we never see it)
 4. **We don't log requests or responses**
-5. **100% optional** - all features work without AI
+5. **Optional** - all features work without AI
+6. **A failed Local AI request can fall back to Gemini while a key is saved.** Remove the key to guarantee no Gemini use
+7. **The full text of a document is never sent to Gemini.** What the app saved from your documents (decisions, diagnoses, treatments and medications, examiner opinions, the names of examiners and doctors, exam and service dates, evidence VA asked for, C-File findings, DD-214 service details) is part of the context other tools send
 
 **Google's responsibility:** Their privacy policy applies to API usage, not ours (because we never touch the data).
 
@@ -123,23 +125,24 @@ Don't trust my service record, my promises, or my privacy policy.
 
 ### Q: "What data do you actually collect?"
 
-**A: Zero personal data.**
+**A: We do not receive what you enter.**
 
-| Data Type          | Collected? | Stored Where?                       |
-| ------------------ | ---------- | ----------------------------------- |
-| Name               | ❌ No      | Your browser only                   |
-| Email              | ❌ No      | N/A                                 |
-| SSN                | ❌ No      | Your browser only                   |
-| Service dates      | ❌ No      | Your browser only                   |
-| Medical conditions | ❌ No      | Your browser only                   |
-| Search queries     | ❌ No      | Browser memory (cleared on refresh) |
-| Usage analytics    | ❌ No      | N/A                                 |
-| IP addresses       | ❌ No      | N/A                                 |
-| Cookies            | ✅ Yes     | Session management only             |
+| Data Type          | Received by us?  | Stored Where?                                 |
+| ------------------ | ---------------- | --------------------------------------------- |
+| Name               | ❌ No            | Your browser, on your device, not encrypted   |
+| Email              | ❌ No            | Your browser, if you save it, not encrypted   |
+| SSN                | ❌ No            | Your browser, if you save it, not encrypted   |
+| Service dates      | ❌ No            | Your browser, on your device, not encrypted   |
+| Medical conditions | ❌ No            | Your browser, on your device, not encrypted   |
+| Search queries     | ❌ No            | Your browser                                  |
+| Usage analytics    | Page-view counts | GoatCounter, after you accept the Terms       |
+| IP addresses       | In host logs     | Render's request logs (IP address, time, URL) |
+| Cookies            | ❌ None set      | This site's own code sets no cookies          |
 
 **What we see:**
 
-- Number of site visits (hosting provider analytics - no personal info)
+- Page-view counts from GoatCounter, after you accept the Terms
+- Our host's request logs can include IP addresses, times and requested URLs
 - That's it
 
 ---
@@ -150,17 +153,21 @@ Don't trust my service record, my promises, or my privacy policy.
 
 **Normal Requests:**
 
-| Domain                  | Purpose                   | Your Data Sent? |
-| ----------------------- | ------------------------- | --------------- |
-| `vet-rate.org/assets/*` | App files (HTML/CSS/JS)   | ❌ No           |
-| `fonts.googleapis.com`  | Font files                | ❌ No           |
-| `ecfr.gov`              | External regulation links | ❌ No           |
+| Domain                                      | Purpose                                                | Your Data Sent? |
+| ------------------------------------------- | ------------------------------------------------------ | --------------- |
+| `vet-rate.org/assets/*`                     | App files (HTML/CSS/JS)                                | ❌ No           |
+| `gc.zgo.at`, `vet-rate-org.goatcounter.com` | Page-view counter, after you accept the Terms          | ❌ No           |
+| `cdn.jsdelivr.net`                          | Library files when a feature needs them                | ❌ No           |
+| `huggingface.co`, `hf.co`                   | Model files, when you turn on a feature that needs one | ❌ No           |
+| `ecfr.gov`                                  | External regulation links                              | ❌ No           |
 
 **Optional AI Requests:**
 
-| Domain                              | Purpose           | Your Data Sent?           |
-| ----------------------------------- | ----------------- | ------------------------- |
-| `generativelanguage.googleapis.com` | Google Gemini API | ⚠️ Symptoms only (no PII) |
+| Domain                              | Purpose           | Your Data Sent?                                                                           |
+| ----------------------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+| `generativelanguage.googleapis.com` | Google Gemini API | ⚠️ The context the tool builds and the text you type, after removals. Never document text |
+
+The full host list, with what is sent and when, is in the [Privacy Policy](../legal/privacy-policy.md).
 
 **🚨 RED FLAG - Report these:**
 
@@ -193,7 +200,7 @@ Your data travels to servers.
 Browser → Static Files → Local Processing → Browser Storage
 ```
 
-Everything stays on your device.
+What you save stays on your device, not on our servers.
 
 **What we serve:**
 
@@ -207,7 +214,7 @@ Everything stays on your device.
 
 ### Q: "Where is my data actually stored?"
 
-**A: Browser localStorage on YOUR device.**
+**A: In your browser's storage (localStorage and IndexedDB) on YOUR device, not encrypted.**
 
 **Verify it yourself:**
 
@@ -229,7 +236,7 @@ Everything stays on your device.
 
 **Why we can't access it:**
 
-- No backend to receive transmissions
+- No backend to receive what you enter, unless you turn on an outside service
 - Browser security model prevents cross-origin access
 - We'd need malicious JavaScript (which you can audit on GitHub)
 - If we added tracking later, you'd see it in DevTools
@@ -242,7 +249,7 @@ Everything stays on your device.
 
 ### Q: "What exactly gets sent when I use AI features?"
 
-**A: Only what's necessary for the AI to help, minus any PII.**
+**A: What the tool builds and what you type, minus the identifiers the app removes.**
 
 **Example: Nexus Builder**
 
@@ -256,18 +263,19 @@ Everything stays on your device.
 }
 ```
 
-**NOT sent:**
+**Removed before sending** (values saved in your profile, and anything that looks like one):
 
 ```json
 {
-  "name": "John Doe", // ❌ Never sent
-  "ssn": "123-45-6789", // ❌ Never sent
-  "dob": "1980-01-01", // ❌ Never sent
-  "service_dates": "...", // ❌ Never sent
-  "address": "...", // ❌ Never sent
-  "medical_records": "..." // ❌ Never sent
+  "name": "John Doe", // removed if saved in your profile
+  "ssn": "123-45-6789", // removed
+  "dob": "1980-01-01", // removed
+  "address": "...", // removed if saved in your profile
+  "medical_record_number": "..." // removed
 }
 ```
+
+**Not removed:** a name, dates, places or unit names that you type into the tool and that are not saved in your profile. The full text of a document is never sent to Gemini, but what the app saved from your documents is part of the context.
 
 **Where it goes:**
 
@@ -279,7 +287,7 @@ Everything stays on your device.
 
 ### Q: "Can I use the site without AI?"
 
-**A: Yes. 100% of features work without AI.**
+**A: Yes. Every feature has a version that works without AI.**
 
 **AI is enhancement, not requirement:**
 
@@ -297,15 +305,11 @@ Everything stays on your device.
 **A: See Google's privacy policy:**
 
 - [Google AI API Privacy Policy](https://policies.google.com/privacy)
-- [Gemini API Terms](https://ai.google.dev/terms)
+- [Gemini API Terms](https://aistudio.google.com/docs/terms)
 
-**Our understanding:**
+Vet-Rate.org cannot vouch for how Google retains, reviews or trains on what you send. What Google does with it is governed by those documents, not by us.
 
-- Used to improve models (per Google's TOS)
-- Not tied to your Google account (API key is anonymous)
-- Ephemeral by default (not stored long-term per Google)
-
-**Our recommendation:** Only send what you're comfortable with Google seeing.
+**Our recommendation:** Only send what you're comfortable with Google seeing, or use Local AI.
 
 ---
 
@@ -313,16 +317,16 @@ Everything stays on your device.
 
 ### Q: "How is this different from other VA tools?"
 
-| Feature              | Typical VA Tools | Vet-Rate.org      |
-| -------------------- | ---------------- | ----------------- |
-| **Account Required** | ✅ Yes           | ❌ No             |
-| **Email Collection** | ✅ Yes           | ❌ No             |
-| **Server Storage**   | ✅ Yes           | ❌ No             |
-| **Open Source**      | ❌ No            | ✅ Yes (GitHub)   |
-| **Verifiable**       | ❌ No            | ✅ Yes (DevTools) |
-| **Analytics**        | ✅ Yes           | ❌ No             |
-| **Tracking Pixels**  | ✅ Often         | ❌ Never          |
-| **Premium Tiers**    | ✅ Often         | ❌ Never          |
+| Feature              | Typical VA Tools | Vet-Rate.org                                                    |
+| -------------------- | ---------------- | --------------------------------------------------------------- |
+| **Account Required** | ✅ Yes           | ❌ No                                                           |
+| **Email Collection** | ✅ Yes           | ❌ No                                                           |
+| **Server Storage**   | ✅ Yes           | ❌ No                                                           |
+| **Open Source**      | ❌ No            | ✅ Yes (GitHub)                                                 |
+| **Verifiable**       | ❌ No            | ✅ Yes (DevTools)                                               |
+| **Analytics**        | ✅ Yes           | Page-view counts only (GoatCounter), after you accept the Terms |
+| **Tracking Pixels**  | ✅ Often         | ❌ No                                                           |
+| **Premium Tiers**    | ✅ Often         | ❌ Never                                                        |
 
 ---
 
@@ -340,7 +344,7 @@ Everything stays on your device.
 
 - "Verify we don't collect data" (proof-based)
 - Open source (audit the code)
-- Architecture makes collection impossible
+- Architecture means we do not receive what you enter
 
 **Difference:** You can PROVE our claims using DevTools and source code.
 
@@ -357,9 +361,9 @@ Everything stays on your device.
 1. Open DevTools (F12) → Network tab
 2. Use the site normally
 3. Watch for suspicious requests
-4. See zero POST requests with your data
+4. See no requests that carry what you entered, unless you have turned on an outside service
 
-**Expected:** Only asset loading (HTML/CSS/JS)
+**Expected:** Asset loading (HTML/CSS/JS), the GoatCounter page-view request after you accept the Terms, and any outside service you turned on
 
 #### Method 2: Local Storage Inspection (Easy)
 
@@ -372,8 +376,8 @@ Everything stays on your device.
 
 1. Visit: `github.com/ajohnsonnow/vet-rate-org`
 2. Search for `fetch`, `axios`, API calls
-3. Verify they only call Google Gemini (optional) or eCFR (external)
-4. See NO analytics, tracking, or data collection code
+3. Compare them with the host list in the [Privacy Policy](../legal/privacy-policy.md)
+4. See that the only analytics is the GoatCounter page-view counter, loaded after the Terms are accepted
 
 **Full guide:** [Security Proof - No BS Transparency](./security-proof.md)
 
@@ -438,7 +442,7 @@ Everything stays on your device.
 
 ### Q: "What if there's a data breach?"
 
-**A: Can't breach what doesn't exist.**
+**A: We hold no user database to breach.**
 
 **Traditional breach:**
 
@@ -450,7 +454,7 @@ Everything stays on your device.
 
 1. Hackers compromise... nothing (no servers with data)
 2. Steal... static HTML files (public anyway)
-3. Your data... never left your device
+3. Your data... was never sent to us (it sits on your device, not encrypted, so device security matters)
 
 **Only risk:** Your device getting compromised (true for ANY website).
 

@@ -819,7 +819,8 @@ function _infoBannerAIMessage(onDeviceReady, aiAvailable) {
     return (
       <>
         🤖 <strong>AI-Powered:</strong> Uses your on-device AI to intelligently
-        extract diagnoses. Your data never leaves your device!
+        extract diagnoses. The full text of your report is read only on your
+        device.
       </>
     );
   }

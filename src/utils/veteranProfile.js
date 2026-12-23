@@ -4418,7 +4418,8 @@ export const removeAward = (awardId) => {
  * Save DD214 extracted data. A field the new reading leaves empty keeps the
  * value already saved; only clearDD214Data removes a record.
  * Includes sensitive PII fields for form autofill (SSN, service number, etc.)
- * ⚠️ SECURITY: All data is stored LOCALLY ONLY using encrypted localStorage
+ * ⚠️ SECURITY: Saved in this browser's localStorage, on the device. It is not
+ * encrypted at rest, and this function sends nothing off the device.
  * @param {Object} dd214Data - Extracted DD214 information
  * @returns {boolean} Success status
  */

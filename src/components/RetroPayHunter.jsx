@@ -459,7 +459,7 @@ function AIModeStatusBar({ aiStatus, onAISettingsClick }) {
           <AIStatusBadge showLabel={true} onClick={onAISettingsClick} />
           <span className="text-sm text-gray-400">
             {aiStatus.isPrivate
-              ? "🔒 100% Private - runs on your device"
+              ? "🔒 Runs on your device"
               : "☁️ Cloud AI - fast & powerful"}
           </span>
         </div>

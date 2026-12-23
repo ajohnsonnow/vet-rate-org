@@ -6,13 +6,13 @@ A comprehensive, production-ready web application for veterans to research VA di
 
 ## 🔒 Privacy & Security First
 
-**TL;DR: Your data NEVER leaves your device. We can prove it.**
+**TL;DR: What you enter is stored on your device, not on our servers, and it is not encrypted there. Apart from page-view analytics (after you accept the Terms), outside services are contacted only when you use a feature that needs one. We can prove it.**
 
 - **100% Client-Side Processing**: Everything runs in your browser - no backend servers
-- **No PII Collection**: No accounts, no PII storage, no cross-site tracking — only privacy-respecting GoatCounter analytics (cookieless aggregate page-view counts, no personal identifiers)
+- **No Server for Your Entries**: No accounts, no server of ours that receives what you enter, no advertising profiles — only GoatCounter page-view counts, and only after you accept the Terms (see the [Privacy Policy](docs/legal/privacy-policy.md) for every outside service)
 - **Open Source & Verifiable**: [Audit the code yourself](https://github.com/ajohnsonnow/vet-rate-org) or use DevTools to watch network traffic
 - **No "If It's Free, You're the Product"**: Static hosting costs ~$0/month. Built by a veteran for veterans.
-- **AI Options**: Custom local LLMs (100% private) or optional Google Gemini (BYOK) - your choice
+- **AI Options**: Local AI models that run on your device, or optional Google Gemini (BYOK) - your choice
 
 **Don't trust - verify:** See [Security Proof Documentation](./docs/privacy/security-proof.md) for step-by-step verification guide.
 
@@ -22,14 +22,14 @@ A comprehensive, production-ready web application for veterans to research VA di
 
 While other platforms charge $500+ per feature or take 30% of your backpay, Vet-Rate.org provides **45 professional-grade tools completely free**:
 
-| What Others Charge                 | Vet-Rate.org                                             |
-| ---------------------------------- | -------------------------------------------------------- |
-| **$500-1,500** for C-File analysis | ✅ Free AI-powered C-File Analyzer                       |
-| **$1,500-2,000** per nexus letter  | ✅ Free Nexus Builder with AI assistance                 |
-| **30% of backpay** for claims help | ✅ Free complete claims toolkit                          |
-| **$100-300** for buddy statements  | ✅ Free Witness Bench with AI interviews                 |
-| **$50/month** subscriptions        | ✅ Free forever - no subscriptions                       |
-| **Your personal data sold**        | ✅ Your data never sold — no PII collected, 100% private |
+| What Others Charge                 | Vet-Rate.org                                                   |
+| ---------------------------------- | -------------------------------------------------------------- |
+| **$500-1,500** for C-File analysis | ✅ Free AI-powered C-File Analyzer                             |
+| **$1,500-2,000** per nexus letter  | ✅ Free Nexus Builder with AI assistance                       |
+| **30% of backpay** for claims help | ✅ Free complete claims toolkit                                |
+| **$100-300** for buddy statements  | ✅ Free Witness Bench with AI interviews                       |
+| **$50/month** subscriptions        | ✅ Free forever - no subscriptions                             |
+| **Your personal data sold**        | ✅ Your data never sold — no PII collected, private by default |
 
 **The Bottom Line**: This platform represents **$2.09M-$2.59M of professional development value** (15,420 hours at industry rates) given to the veteran community for free. What would cost veterans millions in commercial development or $15K-50K per claim in service fees is provided with zero strings attached.
 
@@ -118,9 +118,9 @@ Vet-Rate.org isn't just a calculator - it's a complete VA claims command center 
 
 ### Privacy & Security
 
-- **100% Client-Side**: All core processing happens in your browser
-- **No PII Collection**: No accounts, no PII storage, no cross-site tracking (cookieless GoatCounter analytics only)
-- **No External Transmission**: Your searches never leave your device
+- **Client-Side**: The tools run in your browser, and what you save is stored on your device (not encrypted), not on our servers
+- **No Accounts**: No accounts, no advertising profiles; analytics is GoatCounter page-view counting only, after you accept the Terms
+- **Outside Services Are Opt-In**: Your searches are not sent to us. A few features you start or turn on yourself contact outside services; [the privacy policy](docs/legal/privacy-policy.md) lists each one
 - **AI Options**: Local Warrant Council models (recommended) or optional Gemini cloud with YOUR API key
 
 ### Accessibility
@@ -151,7 +151,7 @@ npm install
 # Start development server (opens at http://localhost:3000)
 npm run dev
 
-# AI features use 100% local models - no API keys or cloud setup required!
+# Local AI features need no API key. Cloud AI (Gemini) works only with your own key
 ```
 
 ### Build for Production
@@ -439,7 +439,7 @@ Vet-Rate.org offers **two AI options**: Custom local LLMs (recommended) for maxi
 
 ### 🤖 Warrant Council - Custom Local AI Models (Recommended)
 
-**100% Private • Zero Cloud Dependencies • Trained on VA-Specific Data**
+**Runs on Your Device • No Key Required • Trained on VA-Specific Data**
 
 We've developed custom fine-tuned Qwen2.5-7B models specifically for veteran disability claims:
 
@@ -461,8 +461,8 @@ We've developed custom fine-tuned Qwen2.5-7B models specifically for veteran dis
 - ✅ **Trained on 38 CFR** - Understands VA rating criteria, not generic medical info
 - ✅ **Veteran-Specific Vocabulary** - Knows DBQs, C&P exams, ITF dates, bilateral factors
 - ✅ **No Hallucination of Regulations** - Fine-tuned to cite actual CFR sections
-- ✅ **100% Offline After Download** - Works without internet connection
-- ✅ **Zero Data Transmission** - Your claims info stays on YOUR computer
+- ✅ **Works Offline After Download** - Runs without an internet connection once the model files are on your device
+- ✅ **Runs on Your Computer** - Local AI processes what you type and the documents you load on your device. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini, so remove the key to guarantee no Gemini use
 
 #### VRAM Requirements
 
@@ -498,7 +498,7 @@ For users who prefer cloud AI or don't have sufficient VRAM for local models:
 
 - ✅ **Your wallet, your control** - No risk of developers' API keys being exploited
 - ✅ **Zero cost sharing** - Google's Gemini API has a generous free tier
-- ✅ **Maximum privacy** - Key never leaves your browser
+- ✅ **Maximum privacy** - Your key stays in your browser and goes only to Google with each Gemini request; we never receive it
 - ✅ **No backend server needed** - True client-side architecture
 
 ### Safety & Privacy
@@ -595,10 +595,10 @@ EXPOSE 80
 
 ## 🔐 Security
 
-- **Client-Side Processing**: All operations happen in your browser
-- **No External Data Transmission**: Search terms never leave your device
-- **No Cross-Site Tracking**: Only privacy-respecting GoatCounter analytics (cookieless aggregate page-view counts) — no advertising trackers, telemetry, or fingerprinting
-- **No Cookies**: No session or tracking cookies
+- **Client-Side Processing**: The tools run in your browser
+- **Searches Stay Here**: Search terms are not sent to us or to an outside service
+- **No Advertising Trackers**: Only GoatCounter analytics (aggregate page-view counts, after you accept the Terms), which says it uses no cookies or other browser storage and no persistent tracker IDs
+- **No Cookies**: This site's own code sets no cookies
 - **Input Validation**: Sanitized inputs prevent XSS attacks
 
 See [SECURITY.md](SECURITY.md) for detailed security configuration.

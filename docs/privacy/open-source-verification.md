@@ -12,7 +12,7 @@ This guide shows how to verify:
 
 - ✅ Code matches what's running on the live site
 - ✅ No hidden data collection
-- ✅ No tracking or analytics
+- ✅ No advertising or tracking profiles; the only analytics is GoatCounter page-view counting
 - ✅ Security claims are truthful
 
 ---
@@ -138,8 +138,8 @@ Go to the repo and search for:
 **Check for:**
 
 - API keys (should be user-provided, not hardcoded)
-- Analytics IDs (shouldn't exist)
-- Server URLs (should only be Google Gemini or eCFR)
+- Analytics IDs (the only analytics is GoatCounter, loaded after the Terms are accepted)
+- Server URLs (should match the host list in the [Privacy Policy](../legal/privacy-policy.md))
 
 ---
 
@@ -175,7 +175,7 @@ grep -r "XMLHttpRequest" src/
 
 **Expected:**
 
-- `fetch()` to Google Gemini (AI feature)
+- `fetch()` to the hosts listed in the [Privacy Policy](../legal/privacy-policy.md), each used only by the feature it names
 - External links to eCFR.gov (regulations)
 - No internal API calls (`/api/...`)
 
@@ -359,14 +359,7 @@ fetch("/api/validate-key", { body: { key: apiKey } });
 2. Click main document request
 3. Check Response Headers for `Content-Security-Policy`
 
-**Expected CSP:**
-
-```
-default-src 'self';
-script-src 'self' 'unsafe-inline';
-style-src 'self' 'unsafe-inline';
-connect-src 'self' https://generativelanguage.googleapis.com https://ecfr.gov;
-```
+**Expected CSP:** a `connect-src` list that names only hosts in the [Privacy Policy](../legal/privacy-policy.md). The policy lists every host the app can contact, and the CSP also allows a few hosts the app never requests.
 
 **Red flags in CSP:**
 

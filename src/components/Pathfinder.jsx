@@ -1411,13 +1411,16 @@ async function _runStrategyAnalysis({
   apiKey,
   additionalContext,
   additionalContextIsDocument,
+  additionalContextEdited,
   t,
   onOpenAISettings,
   setError,
   setIsAnalyzing,
   setResults,
 }) {
-  if (additionalContextIsDocument) {
+  // Once the veteran changes the box, what is in it is partly their own words
+  // and gets the typed-text check, whatever the privacy flag says.
+  if (additionalContextIsDocument && !additionalContextEdited) {
     scanDocumentForCrisis(additionalContext);
   } else if (stopForDanger(additionalContext, "pathfinder")) {
     setError(null);
@@ -1602,6 +1605,7 @@ function createPathfinderActionHandlers({
   apiKey,
   additionalContext,
   additionalContextIsDocument,
+  additionalContextEdited,
   t,
   onNavigate,
   onOpenAISettings,
@@ -1621,6 +1625,7 @@ function createPathfinderActionHandlers({
         apiKey,
         additionalContext,
         additionalContextIsDocument,
+        additionalContextEdited,
         t,
         onOpenAISettings,
         setError,
@@ -1650,10 +1655,12 @@ function usePathfinderHandlers({
   apiKey,
   additionalContext,
   additionalContextIsDocument,
+  additionalContextEdited,
   uploadedFile,
   setRatings,
   setAdditionalContext,
   setAdditionalContextIsDocument,
+  setAdditionalContextEdited,
   setIsAnalyzing,
   setResults,
   setError,
@@ -1692,6 +1699,7 @@ function usePathfinderHandlers({
     apiKey,
     additionalContext,
     additionalContextIsDocument,
+    additionalContextEdited,
     t,
     onNavigate,
     onOpenAISettings,
@@ -1707,12 +1715,15 @@ function usePathfinderHandlers({
 
   return {
     handleConsent: () => _consentToAI(setHasConsented),
-    // A manual edit always means "typed", never "document" - see
-    // additionalContextIsDocument's declaration for why that distinction
-    // controls whether analyzeStrategy's call can reach an off-device AI.
+    // Typing, deleting and pasting never change the privacy flag: an emptied
+    // box can be refilled with the file's words (undo, paste), so only Clear
+    // All resets it. See additionalContextIsDocument's declaration for why
+    // that distinction controls whether analyzeStrategy's call can reach an
+    // off-device AI. They do mark the box as edited, which is what sends it to
+    // the typed-text crisis check.
     handleAdditionalContextChange: (value) => {
       setAdditionalContext(value);
-      setAdditionalContextIsDocument(false);
+      setAdditionalContextEdited(true);
     },
     ...ratingsHandlers,
     ...fileHandlers,
@@ -1737,8 +1748,14 @@ function usePathfinderCoreState() {
   // document (_processUploadedFile) rather than the veteran typing it
   // directly? Only the document case may be blocked off-device - a typed
   // symptom/evidence note is "context", not "document" (see analyzeStrategy).
-  const [additionalContextIsDocument, setAdditionalContextIsDocument] =
-    useState(false);
+  const [additionalContextIsDocument, setDocumentFlag] = useState(false);
+  // Has the veteran changed the box since a file last filled (or emptied) it?
+  // Only picks which crisis check runs; it holds a yes/no, never the text.
+  const [additionalContextEdited, setAdditionalContextEdited] = useState(false);
+  const setAdditionalContextIsDocument = (value) => {
+    setDocumentFlag(value);
+    setAdditionalContextEdited(false);
+  };
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
@@ -1770,6 +1787,8 @@ function usePathfinderCoreState() {
     setAdditionalContext,
     additionalContextIsDocument,
     setAdditionalContextIsDocument,
+    additionalContextEdited,
+    setAdditionalContextEdited,
     isAnalyzing,
     setIsAnalyzing,
     results,
@@ -1830,10 +1849,12 @@ function usePathfinderState({
     apiKey: s.apiKey,
     additionalContext: s.additionalContext,
     additionalContextIsDocument: s.additionalContextIsDocument,
+    additionalContextEdited: s.additionalContextEdited,
     uploadedFile: s.uploadedFile,
     setRatings: s.setRatings,
     setAdditionalContext: s.setAdditionalContext,
     setAdditionalContextIsDocument: s.setAdditionalContextIsDocument,
+    setAdditionalContextEdited: s.setAdditionalContextEdited,
     setIsAnalyzing: s.setIsAnalyzing,
     setResults: s.setResults,
     setError: s.setError,

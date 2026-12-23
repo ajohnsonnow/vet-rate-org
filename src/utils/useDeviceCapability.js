@@ -168,8 +168,7 @@ const applyHighEndAdvice = (advice) => {
   advice.localAI.recommended = true;
   advice.localAI.label = "🔒 Local AI (Privacy Focused)";
   advice.localAI.badge = "✨ Recommended for your device";
-  advice.localAI.description =
-    "Runs entirely on your device. No data leaves your device.";
+  advice.localAI.description = "Runs on your device.";
   advice.cloudAI.description =
     "Fast but sends data to Google. Use Local AI for privacy.";
 };

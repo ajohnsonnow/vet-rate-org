@@ -34,11 +34,11 @@ Vet-Rate.org is a free, educational toolkit for veterans navigating the VA disab
 
 ### Is my data safe?
 
-Yes. Your data is stored **only** in your browser's local storage. It never leaves your device and is never transmitted to any server.
+What you enter stays on your device. It is stored in your browser (localStorage and IndexedDB), not on our servers, and it is **not encrypted** there. Your data leaves your device only if you turn on an optional outside service, such as Google Gemini or a cloud backup. The [Privacy Policy](../legal/privacy-policy.md) lists every outside service, its hosts, what is sent and when.
 
-**With Cloud AI (Google Gemini):** Only the specific text you choose to enhance is sent to Google (no names, SSN, dates, or PII).
+**With Cloud AI (Google Gemini):** The context the tool builds and the text you type are sent to Google. The app first removes the values saved in your profile (name, SSN, dates and similar). A name you only type into an AI tool is not removed. The full text of a document you upload is never sent to Gemini, but what the app saved from your documents (decisions, diagnoses, treatments and medications, examiner opinions, the names of examiners and doctors, exam and service dates, evidence VA asked for, C-File findings, DD-214 service details) is part of the context.
 
-**With Local AI (Faraday Cage):** Absolutely nothing leaves your device. The AI model runs entirely on your GPU with zero data transmission.
+**With Local AI (Faraday Cage):** The AI model runs on your GPU, on your device. With a Gemini key saved, a request that fails can fall back to Gemini, so remove the key to guarantee no Gemini use.
 
 ### Can you see my information?
 
@@ -101,23 +101,23 @@ Only if you explicitly consent. When you click "Enhance with AI":
 
 1. You see exactly what will be shared
 2. You click to consent (or cancel)
-3. Only condition names and symptom descriptions are sent
-4. **Never sent:** Your name, SSN, dates, locations, or any PII
+3. The context the tool builds and the text you type are sent to Google
+4. **Removed first:** the values saved in your profile (name, SSN, date of birth and similar) and anything that looks like an SSN, phone number, email or street address. A name you only type into an AI tool is not removed
 
 ### Can I use Vet-Rate without AI?
 
-**Yes, absolutely!** The AI assistant is 100% optional. All features work perfectly with locally-processed templates. Your data never leaves your device unless you choose AI enhancement.
+**Yes, absolutely!** The AI assistant is 100% optional. All features work perfectly with locally-processed templates. Your data leaves your device only if you use Gemini with your own key or connect a cloud backup.
 
 ### What is the Faraday Cage (Local AI)?
 
-The **Faraday Cage** is an advanced feature that allows you to run AI models entirely on your computer using WebGPU technology. Your data **never leaves your device** - not even to cloud AI services.
+The **Faraday Cage** is an advanced feature that allows you to run AI models on your computer using WebGPU technology. The models run on your device. With a Gemini key saved, a request that fails can fall back to Gemini; remove the key to guarantee no Gemini use.
 
 **Key Features:**
 
-- ✅ **100% Offline** - Works even without internet
-- ✅ **Zero Data Transmission** - All processing on your GPU
+- ✅ **Offline After Download** - Works without internet once the model is loaded
+- ✅ **Runs on Your GPU** - Local AI processing happens on your device
 - ✅ **Multiple Models** - From 360MB to 8GB models
-- ✅ **Full Privacy** - Perfect for sensitive medical data
+- ✅ **On Your Device** - Runs on your own hardware, a good fit for sensitive medical data
 
 **Requirements:**
 

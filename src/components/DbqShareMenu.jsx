@@ -406,8 +406,8 @@ function ShareMenuFooter() {
   return (
     <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
       <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-        🔒 Your data never leaves your device. Vet-Rate.org processes everything
-        locally.
+        🔒 Vet-Rate.org processes this on your device. It leaves your device
+        only when you choose to share or send it.
       </p>
     </div>
   );

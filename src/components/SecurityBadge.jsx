@@ -17,7 +17,7 @@ import ScrollRegion from "./common/ScrollRegion";
  *
  * Addresses trust concerns by providing:
  * - Visible security status
- * - Proof of no data collection
+ * - What the app does with your data
  * - How to verify yourself
  * - What skeptics should check
  */
@@ -35,10 +35,10 @@ const SecurityBadge = () => {
       <button
         onClick={() => setShowModal(true)}
         className="above-mobile-nav fixed bottom-4 right-4 z-50 bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold"
-        aria-label="100% Private - View Security Proof"
+        aria-label="Private by default - View Security Proof"
       >
         <Shield className="w-5 h-5" />
-        <span className="hidden sm:inline">🔒 100% Private</span>
+        <span className="hidden sm:inline">🔒 Private by default</span>
         <span className="sm:hidden">🔒</span>
       </button>
 
@@ -130,32 +130,98 @@ const SecurityModalHeader = ({ activeTab, onTabChange, onClose }) => (
   </>
 );
 
+// What stays on the device, and how it is stored
+const DeviceDataCard = () => (
+  <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
+    <h4 className="font-bold mb-3 dark:text-gray-100">
+      What Stays on Your Device (not sent to us):
+    </h4>
+    <ul className="space-y-2">
+      {[
+        "Your name, DOB, SSN (removed before anything goes to Gemini)",
+        "Your medical conditions, symptoms and service dates (unless you use an AI tool with a Gemini key)",
+        "Your personal statements and buddy letters (unless you use Enhance with AI with a Gemini key)",
+        "The full text of your uploaded PDFs and C-Files",
+        "Your rating calculations",
+        "Your saved packets",
+        "Everything you type or create (unless you use an AI tool with a Gemini key)",
+      ].map((item) => (
+        <li key={item} className="flex items-start gap-2 dark:text-gray-200">
+          <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+    <p className="text-sm mt-3 dark:text-gray-300">
+      What the app saves is not encrypted on your device, and files you download
+      are not encrypted either. Only backups you send to your own Google Drive,
+      Dropbox or OneDrive are encrypted first.
+    </p>
+  </div>
+);
+
+// What goes to Google Gemini when the user opts in
+const OptionalAICard = () => (
+  <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 p-4 rounded-lg">
+    <h4 className="font-bold text-blue-900 dark:text-blue-100 mb-2">
+      Optional AI Feature:
+    </h4>
+    <p className="text-sm text-blue-800 dark:text-blue-200 mb-2">
+      If you save your own Gemini API key and use an AI tool such as
+      &quot;Enhance with AI&quot; (100% optional),{" "}
+      <strong>the context the tool builds and the text you type</strong> go to
+      Google Gemini. The app first removes the values saved in your profile
+      (name, date of birth, SSN and similar), but a name you only type into an
+      AI tool is not removed, and text you paste into a chat or question box
+      counts as typed text. The full text of a document is read only on your
+      device, but what the app read from your documents and saved (conditions,
+      decisions, diagnoses, treatments and medications, examiner opinions, the
+      names of examiners and doctors on those documents, exam and service dates,
+      evidence VA asked for, C-File findings, DD-214 service details) is part of
+      the context. Names of examiners and doctors are not removed. Use Local AI
+      to keep it on your device. A Local AI request that fails can fall back to
+      Gemini while a key is saved, so remove the key to guarantee no Gemini use.
+    </p>
+    <p className="text-sm text-blue-800 dark:text-blue-200">
+      <strong>You control this:</strong> Gemini works only with your own API key
+      (free). The key stays in your browser and goes only to Google. We never
+      receive it.
+    </p>
+  </div>
+);
+
 // Overview Tab Content
 const OverviewTab = () => (
   <div className="space-y-6">
     <div className="bg-green-50 dark:bg-green-900/30 border-l-4 border-green-500 p-4">
       <h3 className="font-bold text-green-900 dark:text-green-100 mb-2 flex items-center gap-2">
         <CheckCircle className="w-5 h-5" />
-        Our Privacy Guarantee
+        How Your Data Is Handled
       </h3>
       <p className="text-green-800 dark:text-green-200">
-        <strong>Your data NEVER leaves your device.</strong> Everything runs in
-        your browser. We don&apos;t have servers to collect your information -
-        by design, not by promise.
+        <strong>
+          What you enter is stored on your device, not on our servers.
+        </strong>{" "}
+        The app runs in your browser, and we don&apos;t have servers that
+        collect your information. What it saves is not encrypted on your device.
+        Data leaves your device only when you turn on an optional outside
+        service, such as Google Gemini or a cloud backup. The Privacy Policy
+        (section 8) lists every outside service, its hosts, what is sent and
+        when.
       </p>
     </div>
 
     <div className="grid md:grid-cols-2 gap-4">
       <SecurityFeature
         icon={Lock}
-        title="100% Client-Side"
-        description="All processing happens in your browser. No backend, no servers, no databases."
+        title="Runs in Your Browser"
+        description="The app runs in your browser. We have no backend, API server or database that receives what you enter."
         color="blue"
       />
       <SecurityFeature
         icon={Network}
         title="Privacy-First Analytics"
-        description="Only basic page views via GoatCounter (no cookies, no personal data). See our public stats!"
+        description="Only basic page views via GoatCounter, and only after you accept the Terms. See our public stats!"
         color="purple"
       />
       <SecurityFeature
@@ -167,47 +233,14 @@ const OverviewTab = () => (
       <SecurityFeature
         icon={Shield}
         title="Verifiable"
-        description="Use browser dev tools to see exactly what network requests are made (spoiler: almost none)."
+        description="Use browser dev tools to see exactly what network requests are made, and when."
         color="orange"
       />
     </div>
 
-    <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-4 rounded-lg">
-      <h4 className="font-bold mb-3 dark:text-gray-100">
-        What Data Stays Local:
-      </h4>
-      <ul className="space-y-2">
-        {[
-          "Your name, DOB, SSN, service dates",
-          "Your medical conditions and symptoms",
-          "Your personal statements and buddy letters",
-          "Your uploaded PDFs and C-Files",
-          "Your rating calculations",
-          "Your saved packets",
-          "Everything you type or create",
-        ].map((item) => (
-          <li key={item} className="flex items-start gap-2 dark:text-gray-200">
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <DeviceDataCard />
 
-    <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 p-4 rounded-lg">
-      <h4 className="font-bold text-blue-900 dark:text-blue-100 mb-2">
-        Optional AI Feature:
-      </h4>
-      <p className="text-sm text-blue-800 dark:text-blue-200 mb-2">
-        When you click &quot;Enhance with AI&quot; (100% optional), only{" "}
-        <strong>condition names and symptoms</strong> are sent to Google Gemini
-        - never your name, SSN, or personal details.
-      </p>
-      <p className="text-sm text-blue-800 dark:text-blue-200">
-        <strong>You control this:</strong> You provide your own API key (free).
-        We don&apos;t even have access to it.
-      </p>
-    </div>
+    <OptionalAICard />
   </div>
 );
 
@@ -225,11 +258,30 @@ const TechStackDiagram = () => (
     <div>
       API Server: <span className="line-through">None</span> ❌
     </div>
-    <div>Analytics: GoatCounter (privacy-first) 🔒</div>
+    <div>Analytics: GoatCounter (after you accept the Terms) 🔒</div>
     <div className="mt-2 text-gray-400">
       {"// Just static files served to your browser"}
     </div>
   </div>
+);
+
+// One row of the network table
+const NetworkRow = ({ request, purpose, purposeBold, data, dataClass }) => (
+  <tr>
+    <td className="border border-gray-300 dark:border-gray-600 p-2">
+      {request}
+    </td>
+    <td
+      className={`border border-gray-300 dark:border-gray-600 p-2${purposeBold ? " font-bold" : ""}`}
+    >
+      {purpose}
+    </td>
+    <td
+      className={`border border-gray-300 dark:border-gray-600 p-2 ${dataClass || ""}`}
+    >
+      {data}
+    </td>
+  </tr>
 );
 
 // Table of network requests the app can make
@@ -250,61 +302,43 @@ const NetworkActivityTable = () => (
         </tr>
       </thead>
       <tbody className="dark:bg-gray-800 dark:text-gray-200">
-        <tr>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            vet-rate.org/assets/...
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            Loading app files (JS/CSS)
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 text-green-700 dark:text-green-400 font-bold">
-            ❌ No
-          </td>
-        </tr>
-        <tr>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            ecfr.gov/...
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            External link to VA regulations
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 text-green-700 dark:text-green-400 font-bold">
-            ❌ No
-          </td>
-        </tr>
-        <tr>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            generativelanguage.googleapis.com
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            AI feature (when you click &quot;Enhance&quot;)
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 text-yellow-700 dark:text-yellow-400">
-            ⚠️ Symptoms only
-          </td>
-        </tr>
-        <tr>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            gc.zgo.at (GoatCounter)
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            Privacy-first page view analytics
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 text-green-700 dark:text-green-400 font-bold">
-            ❌ No PII
-          </td>
-        </tr>
-        <tr>
-          <td className="border border-gray-300 dark:border-gray-600 p-2">
-            <em>Anything else</em>
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 font-bold">
-            Should NOT exist
-          </td>
-          <td className="border border-gray-300 dark:border-gray-600 p-2 text-red-700 dark:text-red-400 font-bold">
-            🚨 Report it!
-          </td>
-        </tr>
+        <NetworkRow
+          request="vet-rate.org/assets/..."
+          purpose="Loading app files (JS/CSS)"
+          data="❌ No"
+          dataClass="text-green-700 dark:text-green-400 font-bold"
+        />
+        <NetworkRow
+          request="ecfr.gov/..."
+          purpose="External link to VA regulations"
+          data="❌ No"
+          dataClass="text-green-700 dark:text-green-400 font-bold"
+        />
+        <NetworkRow
+          request="generativelanguage.googleapis.com"
+          purpose="AI tools (only with your own Gemini key)"
+          data="⚠️ The context the tool builds and what you type, after removals"
+          dataClass="text-yellow-700 dark:text-yellow-400"
+        />
+        <NetworkRow
+          request="gc.zgo.at (GoatCounter)"
+          purpose="Page-view analytics (only after you accept the Terms)"
+          data="❌ Nothing you enter"
+          dataClass="text-green-700 dark:text-green-400 font-bold"
+        />
+        <NetworkRow
+          request="Google Drive, Dropbox, OneDrive, Hugging Face, jsDelivr, GitHub, Federal Register, VA APIs"
+          purpose="Only when you use that feature. See Privacy Policy, section 8"
+          data="⚠️ Depends on the feature"
+          dataClass="text-yellow-700 dark:text-yellow-400"
+        />
+        <NetworkRow
+          request={<em>Any host not listed there</em>}
+          purpose="Should NOT exist"
+          purposeBold
+          data="🚨 Report it!"
+          dataClass="text-red-700 dark:text-red-400 font-bold"
+        />
       </tbody>
     </table>
   </ScrollRegion>
@@ -316,10 +350,16 @@ const GoatCounterNotice = () => (
       🔒 About GoatCounter Analytics:
     </p>
     <ul className="list-disc ml-5 mt-2 text-blue-800 dark:text-blue-300 text-sm">
-      <li>Open-source, privacy-first analytics</li>
-      <li>No cookies, no fingerprinting, no tracking across sites</li>
-      <li>Only counts page views, referrers, and screen sizes</li>
-      <li>GDPR-compliant by design</li>
+      <li>
+        Loads only after you accept the Terms, and never when your browser sends
+        Global Privacy Control or Do Not Track
+      </li>
+      <li>Open-source analytics tool</li>
+      <li>
+        GoatCounter says it uses no cookies or other browser storage, stores no
+        IP addresses and shares nothing with third parties
+      </li>
+      <li>It counts page views, referrers, and screen sizes</li>
       <li>
         See:{" "}
         <a
@@ -429,9 +469,9 @@ const VerificationStepsList = () => (
       title="Check Network Activity"
       steps={[
         "Look at the Network tab",
-        "You should see ZERO requests to our servers",
-        "Everything happens locally",
-        "Click any request to see what data was sent (should be none)",
+        "You should see no request to us that carries what you entered (we have no server for it)",
+        "Requests to outside hosts appear only for features you turned on (see Privacy Policy, section 8)",
+        "Click any request to see what was sent",
       ]}
     />
 
@@ -442,7 +482,7 @@ const VerificationStepsList = () => (
         'Click "Application" (Chrome) or "Storage" (Firefox) tab',
         'Expand "Local Storage"',
         "Click on vet-rate.org",
-        "See your data? It's ONLY on your device.",
+        "See your data? It is stored on your device, not on our servers. It is not encrypted.",
       ]}
     />
 
@@ -467,10 +507,13 @@ const VerifyOutcomeSummary = () => (
         ✅ What You Should Find:
       </h4>
       <ul className="space-y-1 text-sm text-green-800 dark:text-green-300">
-        <li>• No POST requests with your data</li>
+        <li>
+          • No requests that carry your data, unless you turned on Gemini or a
+          cloud backup
+        </li>
         <li>• No tracking cookies</li>
-        <li>• No analytics scripts</li>
-        <li>• All your data in localStorage (your device)</li>
+        <li>• Analytics (GoatCounter) only after you accept the Terms</li>
+        <li>• Your saved data in localStorage and IndexedDB (your device)</li>
         <li>• Source code matches what you see</li>
       </ul>
     </div>
@@ -559,7 +602,10 @@ const FAQTrainingAnswer = () => (
     </p>
     <ul className="list-disc ml-5 space-y-1">
       <li>You provide your own API key (Google Gemini - free tier)</li>
-      <li>Only condition names/symptoms are sent (no PII)</li>
+      <li>
+        The context a tool builds and the text you type are sent, after your
+        saved profile values are removed
+      </li>
       <li>Sent directly from YOUR browser to Google&apos;s servers</li>
       <li>We never see the requests or responses</li>
       <li>100% optional - everything works without AI</li>
@@ -625,12 +671,14 @@ const FAQBreachAnswer = () => (
       <li>❌ No user database</li>
       <li>❌ No authentication server</li>
       <li>❌ No API server processing data</li>
-      <li>❌ No logs of user activity</li>
+      <li>❌ No record of what you enter</li>
       <li>✅ Just static files (HTML/CSS/JS)</li>
     </ul>
     <p className="font-semibold mt-2">
-      The ONLY way your data could leak is if YOUR device is compromised - which
-      is true for any website you use.
+      Data we never receive can&apos;t be breached on our side. What you save
+      stays on your device and is not encrypted there, so the main risk is your
+      own device. If you use Gemini or a cloud backup, those providers hold what
+      you send them under their own privacy policies.
     </p>
   </div>
 );
@@ -677,13 +725,13 @@ const VetRateComparisonTable = () => (
         </tr>
         <tr>
           <td className="border border-gray-300 dark:border-gray-600 p-2">
-            Data Stored on Servers
+            Your Data Stored on Servers
           </td>
           <td className="border border-gray-300 dark:border-gray-600 p-2">
             ✅ Yes
           </td>
           <td className="border border-gray-300 dark:border-gray-600 p-2">
-            ❌ No
+            ❌ Not on ours
           </td>
         </tr>
         <tr>

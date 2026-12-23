@@ -69,7 +69,7 @@ const TermsFooter = ({ onClose }) =>
 const EffectiveDateBanner = () => (
   <div className="text-center py-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
     <p className="text-sm text-gray-600 dark:text-gray-300">
-      Last Updated: <strong>January 18, 2026</strong>
+      Last Updated: <strong>December 23, 2026</strong>
     </p>
     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
       By using Vet-Rate.org, you accept these terms in full
@@ -443,8 +443,9 @@ const DataStorageIntro = () => (
       <p className="text-gray-800">
         Vet-Rate.org is intentionally designed as a{" "}
         <strong>serverless, browser-based application</strong> to protect your
-        privacy. Vet-Rate.org does not store your data on any servers, in cloud
-        databases, or in any remote location.
+        privacy. Vet-Rate.org does not store your data on its own servers or in
+        cloud databases. What you save stays on your device unless you turn on
+        an outside service, such as Cloud AI or a cloud backup.
       </p>
     </div>
 
@@ -459,7 +460,10 @@ const DataStorageIntro = () => (
             localStorage
           </code>
         </li>
-        <li>Data remains on your local device only</li>
+        <li>
+          Data stays on your device unless you export it or turn on an outside
+          service, such as Cloud AI or a cloud backup
+        </li>
         <li>No automatic cloud backups are created</li>
         <li>
           Data is not transmitted to Vet-Rate.org servers (the webapp
@@ -875,7 +879,7 @@ const FinalStatementSection = () => (
       everything, and never give up on your claim.
     </p>
     <p className="text-xs text-gray-500 mt-4">
-      Document Version: 1.0 | Effective: January 18, 2026
+      Document Version: 1.1 | Effective: December 23, 2026
     </p>
   </div>
 );

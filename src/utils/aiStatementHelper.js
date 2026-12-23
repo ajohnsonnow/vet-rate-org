@@ -255,7 +255,7 @@ function mapCloudAIError(errorMsg) {
     return {
       success: false,
       error:
-        "🌍 Gemini may not be available in your region. Try using Local AI for 100% private, offline processing.",
+        "🌍 Gemini may not be available in your region. Try using Local AI for offline processing on your device.",
       errorType: "region",
     };
   }
@@ -589,29 +589,44 @@ export const enhanceFormStatement = async (formType, formData) => {
 };
 
 /**
- * Privacy-first disclosure shown when the user is on Local AI (WebLLM) -
- * nothing leaves the device, so the same object covers every statement type.
+ * Disclosure shown when the user is on Local AI (WebLLM). Local AI sends
+ * nothing itself, so the same object covers every statement type.
  */
 const LOCAL_AI_DATA_DISCLOSURE = {
   provider: "🔒 Local AI (WebLLM)",
   purpose:
     'To help write a more professional and effective statement using the "Three Pillars" approach',
-  retention: "ALL PROCESSING HAPPENS ON YOUR DEVICE. No data is sent anywhere.",
+  retention:
+    "Local AI processes this on your device. Nothing is sent to Vet-Rate.org.",
   isPrivate: true,
   privacyNote:
-    "✅ 100% Private: Your data never leaves your device. The AI model runs entirely in your browser using WebGPU.",
+    "✅ Private by default: Local AI runs on your device. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request. Remove your Gemini key to guarantee no Gemini use.",
   dataShared: [],
-  notShared: ["ALL DATA STAYS LOCAL - Nothing is transmitted over the network"],
+  notShared: [
+    "Nothing is sent to Vet-Rate.org",
+    "Local AI itself sends nothing over the network",
+  ],
 };
+
+const CLOUD_AI_NOT_SHARED = [
+  "Values saved in your profile (name, date of birth, SSN, VA file and claim numbers, email, phone, address) are removed before sending",
+  "Anything that looks like an SSN, phone number, email, street address, card number or VA file number is removed before sending",
+  "The full text of a document you upload to a document tool is never sent to Gemini",
+  "Any information you have not entered in the form",
+];
+
+const CLOUD_AI_TYPED_NOTE =
+  "Anything you type goes as you typed it, including text you paste into a chat or question box. A name not saved in your profile is not removed (this includes the names of examiners and doctors on your documents), and neither is a date such as 3/15/98, 1998-03-15 or March 15, 1998 unless it follows a birth-date label or is your saved date of birth in a common written form (a date written as month/day/four-digit year is removed)";
 
 const CLOUD_AI_DATA_DISCLOSURE_BASE_INFO = {
   provider: "☁️ Google Gemini (Cloud AI)",
   purpose:
     'To help write a more professional and effective statement using the "Three Pillars" approach',
-  retention: "Google does not store prompts from free API tier for training",
+  retention:
+    "What Google does with prompts is governed by Google's Gemini API Terms (https://aistudio.google.com/docs/terms)",
   isPrivate: false,
   privacyNote:
-    "⚠️ Data is sent to Google servers. For 100% privacy, switch to Local AI in settings.",
+    "⚠️ Data is sent to Google servers. For the most privacy, switch to Local AI in settings and remove your Gemini key.",
 };
 
 /**
@@ -649,14 +664,9 @@ const CLOUD_AI_DATA_DISCLOSURE_BY_TYPE = {
       "How you describe the connection between service and condition",
       "Treatment status (VA, private, or none)",
       "Impact on work and social life (your words)",
+      CLOUD_AI_TYPED_NOTE,
     ],
-    notShared: [
-      "Your name or any identifying information",
-      "Your address, SSN, or VA file number",
-      "Specific dates, locations, or unit names",
-      "Medical record numbers",
-      "Any information you have not entered in the form",
-    ],
+    notShared: CLOUD_AI_NOT_SHARED,
   },
   buddy: {
     ...CLOUD_AI_DATA_DISCLOSURE_BASE_INFO,
@@ -683,13 +693,9 @@ const CLOUD_AI_DATA_DISCLOSURE_BY_TYPE = {
       "Your observations (in your words)",
       "Changes you have noticed",
       "Daily impact you have witnessed",
+      CLOUD_AI_TYPED_NOTE,
     ],
-    notShared: [
-      "Your name or the veteran's name",
-      "Addresses or contact information",
-      "Specific dates or locations",
-      "Any information you have not entered",
-    ],
+    notShared: CLOUD_AI_NOT_SHARED,
   },
   ptsd: {
     ...CLOUD_AI_DATA_DISCLOSURE_BASE_INFO,
@@ -716,13 +722,9 @@ const CLOUD_AI_DATA_DISCLOSURE_BY_TYPE = {
       "General description of events (as you wrote)",
       "Current symptoms description",
       "Daily life impact description",
+      CLOUD_AI_TYPED_NOTE,
     ],
-    notShared: [
-      "Your name or identifying information",
-      "Unit names, specific locations, or dates",
-      "Names of others involved",
-      "Any information you have not entered",
-    ],
+    notShared: CLOUD_AI_NOT_SHARED,
   },
   appeal: {
     ...CLOUD_AI_DATA_DISCLOSURE_BASE_INFO,
@@ -748,13 +750,9 @@ const CLOUD_AI_DATA_DISCLOSURE_BY_TYPE = {
       "Original and desired rating",
       "Your description of why decision is incorrect",
       "Summary of supporting evidence",
+      CLOUD_AI_TYPED_NOTE,
     ],
-    notShared: [
-      "Your name or identifying information",
-      "Decision letter details",
-      "Specific dates or claim numbers",
-      "Any information you have not entered",
-    ],
+    notShared: CLOUD_AI_NOT_SHARED,
   },
   nexusRequest: {
     ...CLOUD_AI_DATA_DISCLOSURE_BASE_INFO,
@@ -782,13 +780,9 @@ const CLOUD_AI_DATA_DISCLOSURE_BY_TYPE = {
       "Primary condition (if secondary)",
       "Connection theory",
       "Symptom descriptions",
+      CLOUD_AI_TYPED_NOTE,
     ],
-    notShared: [
-      "Your name or doctor's name",
-      "Medical record numbers",
-      "Facility names or locations",
-      "Any information you have not entered",
-    ],
+    notShared: CLOUD_AI_NOT_SHARED,
   },
 };
 
@@ -1475,6 +1469,11 @@ export const stressTestStatement = async (
     }
   } catch (error) {
     if (!isCrisisStop(error)) console.error("Stress test error:", error);
+    // The message is already the plain notice for the veteran: a document can
+    // only go to an on-device AI. It is not a connection problem.
+    if (error?.name === "DocumentOffDeviceBlockedError") {
+      return { success: false, error: error.message };
+    }
     return {
       success: false,
       error: "Network error. Please check your connection and try again.",

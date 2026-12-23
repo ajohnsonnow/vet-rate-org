@@ -10,6 +10,9 @@ function PrivacySection1({ t }) {
         {t("privacyPolicy", "section1Title")}
       </h3>
       <p className="text-gray-700 mb-3">{t("privacyPolicy", "section1Text")}</p>
+      <p className="text-gray-700 mb-3">
+        <strong>{t("privacyPolicy", "section1Summary")}</strong>
+      </p>
     </section>
   );
 }
@@ -49,6 +52,9 @@ function AnalyticsDisclosureBox({ t }) {
         <li>{t("privacyPolicy", "analyticsNotItem4")}</li>
         <li>{t("privacyPolicy", "analyticsNotItem5")}</li>
       </ul>
+      <p className="text-gray-700 mb-2">
+        {t("privacyPolicy", "analyticsWhen")}
+      </p>
       <p className="text-gray-700 text-sm">
         {t("privacyPolicy", "analyticsGDPR").split(".")[0]}.{" "}
         <a
@@ -85,6 +91,9 @@ function PrivacySection2({ t }) {
         <li>{t("privacyPolicy", "piiItem3")}</li>
         <li>{t("privacyPolicy", "piiItem4")}</li>
       </ul>
+      <p className="text-gray-700 mb-3">
+        <strong>{t("privacyPolicy", "section2_1NotEncrypted")}</strong>
+      </p>
 
       <h4 className="text-lg font-semibold text-gray-800 mb-2">
         {t("privacyPolicy", "section2_2Title")}
@@ -161,6 +170,10 @@ function PrivacySectionsThreeToSix({ t }) {
             {t("privacyPolicy", "section6Item2Text")}
           </li>
           <li>
+            <strong>{t("privacyPolicy", "section6Item4Title")}</strong>{" "}
+            {t("privacyPolicy", "section6Item4Text")}
+          </li>
+          <li>
             <strong>{t("privacyPolicy", "section6Item3Title")}</strong>{" "}
             {t("privacyPolicy", "section6Item3Text")}
           </li>
@@ -191,17 +204,19 @@ function PrivacyCriticalWarningBox() {
           </p>
           <p className="text-sm leading-relaxed">
             <strong>
-              Using Google Gemini API with your own key (BYOK) sends your data
-              to Google&apos;s cloud data centers.
+              Using Google Gemini with your own key sends what you type into AI
+              tools to Google&apos;s cloud data centers.
             </strong>{" "}
-            Your text, documents, and prompts are transmitted over the internet
-            to Google&apos;s servers for processing. While this is a direct
-            connection between you and Google (Vet-Rate.org does not see your
-            data), your information leaves your device and enters Google&apos;s
-            infrastructure.{" "}
+            The context a tool builds (including what the app read from your
+            documents and saved) and the text you type are transmitted over the
+            internet to Google&apos;s servers for processing, after the removals
+            described below. While this is a direct connection between you and
+            Google (Vet-Rate.org does not see your data), that information
+            leaves your device and enters Google&apos;s infrastructure.{" "}
             <strong className="underline">
-              For maximum privacy, use Local AI models that run entirely on your
-              device.
+              For maximum privacy, use Local AI models that run on your device
+              and remove your Gemini key, because a failed Local AI request can
+              fall back to Gemini while a key is saved.
             </strong>
           </p>
         </div>
@@ -256,7 +271,7 @@ function PrivacyAIProcessingDetails({ t }) {
           <ul className="list-disc list-inside text-black ml-4 space-y-1">
             <li>
               <a
-                href="https://ai.google.dev/gemini-api/terms"
+                href="https://aistudio.google.com/docs/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline font-medium"
@@ -297,18 +312,212 @@ function PrivacyAIProcessingSection({ t }) {
   );
 }
 
-function PrivacySectionsEightToEleven({ t }) {
+function PrivacyServicesCore({ t }) {
+  return (
+    <ul className="list-disc list-inside text-gray-700 mb-3 ml-4">
+      <li>
+        <strong>{t("privacyPolicy", "svcSiteTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcSiteText")}{" "}
+        <a
+          href="https://render.com/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Render privacy policy
+        </a>{" "}
+        <a
+          href="https://render.com/docs/logging"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Render logging documentation
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcGoatTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcGoatText")}{" "}
+        <a
+          href="https://www.goatcounter.com/help/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          GoatCounter privacy policy
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcGeminiTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcGeminiText")}{" "}
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Google privacy policy
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+function PrivacyServicesBackups({ t }) {
   return (
     <>
-      <section className="mb-6">
-        <h3 className="text-xl font-bold text-gray-800 mb-3">
-          {t("privacyPolicy", "section8Title")}
-        </h3>
-        <p className="text-gray-700 mb-3">
-          {t("privacyPolicy", "section8Text")}
-        </p>
-      </section>
+      <ul className="list-disc list-inside text-gray-700 mb-3 ml-4">
+        <li>
+          <strong>{t("privacyPolicy", "svcGoogleTitle")}</strong>{" "}
+          {t("privacyPolicy", "svcGoogleText")}{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 underline"
+          >
+            Google privacy policy
+          </a>
+        </li>
+        <li>
+          <strong>{t("privacyPolicy", "svcDropboxTitle")}</strong>{" "}
+          {t("privacyPolicy", "svcDropboxText")}{" "}
+          <a
+            href="https://www.dropbox.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 underline"
+          >
+            Dropbox privacy policy
+          </a>
+        </li>
+        <li>
+          <strong>{t("privacyPolicy", "svcOneDriveTitle")}</strong>{" "}
+          {t("privacyPolicy", "svcOneDriveText")}{" "}
+          <a
+            href="https://www.microsoft.com/privacy/privacystatement"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 underline"
+          >
+            Microsoft privacy statement
+          </a>
+        </li>
+      </ul>
+      <p className="text-gray-700 mb-3">
+        {t("privacyPolicy", "svcBackupNote")}
+      </p>
+    </>
+  );
+}
 
+function PrivacyServicesDownloads({ t }) {
+  return (
+    <ul className="list-disc list-inside text-gray-700 mb-3 ml-4">
+      <li>
+        <strong>{t("privacyPolicy", "svcHuggingFaceTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcHuggingFaceText")}{" "}
+        <a
+          href="https://huggingface.co/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Hugging Face privacy policy
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcJsDelivrTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcJsDelivrText")}{" "}
+        <a
+          href="https://www.jsdelivr.com/terms/privacy-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          jsDelivr privacy policy
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcGitHubTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcGitHubText")}{" "}
+        <a
+          href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          GitHub privacy statement
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcFedRegTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcFedRegText")}
+      </li>
+    </ul>
+  );
+}
+
+function PrivacyServicesOther({ t }) {
+  return (
+    <ul className="list-disc list-inside text-gray-700 mb-3 ml-4">
+      <li>
+        <strong>{t("privacyPolicy", "svcVaStatusTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcVaStatusText")}{" "}
+        <a
+          href="https://www.atlassian.com/legal/privacy-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Atlassian privacy policy (Statuspage)
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcVaApiTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcVaApiText")}{" "}
+        <a
+          href="https://www.va.gov/privacy-policy/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          VA.gov privacy policy
+        </a>
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcLocalTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcLocalText")}
+      </li>
+      <li>
+        <strong>{t("privacyPolicy", "svcVoiceTitle")}</strong>{" "}
+        {t("privacyPolicy", "svcVoiceText")}
+      </li>
+    </ul>
+  );
+}
+
+function PrivacySection8({ t }) {
+  return (
+    <section className="mb-6">
+      <h3 className="text-xl font-bold text-gray-800 mb-3">
+        {t("privacyPolicy", "section8Title")}
+      </h3>
+      <p className="text-gray-700 mb-3">
+        {t("privacyPolicy", "section8Intro")}
+      </p>
+      <PrivacyServicesCore t={t} />
+      <PrivacyServicesBackups t={t} />
+      <PrivacyServicesDownloads t={t} />
+      <PrivacyServicesOther t={t} />
+      <p className="text-gray-700 mb-3">{t("privacyPolicy", "svcLinksNote")}</p>
+    </section>
+  );
+}
+
+function PrivacySectionsNineToTwelve({ t }) {
+  return (
+    <>
       <section className="mb-6">
         <h3 className="text-xl font-bold text-gray-800 mb-3">
           {t("privacyPolicy", "section9Title")}
@@ -333,6 +542,18 @@ function PrivacySectionsEightToEleven({ t }) {
         </h3>
         <p className="text-gray-700 mb-3">
           {t("privacyPolicy", "section11Text")}
+        </p>
+      </section>
+
+      <section className="mb-6">
+        <h3 className="text-xl font-bold text-gray-800 mb-3">
+          {t("privacyPolicy", "section12Title")}
+        </h3>
+        <p className="text-gray-700 mb-3">
+          {t("privacyPolicy", "section12Text")}
+        </p>
+        <p className="text-gray-700 mb-3">
+          {t("privacyPolicy", "section12Note")}
         </p>
       </section>
 
@@ -379,7 +600,10 @@ const PrivacyPolicy = ({ onClose, onReportBug }) => {
     >
       <div className="mx-auto max-w-[62ch]">
         <p className={`text-sm mb-6 ${getColorClass(colors.text.secondary)}`}>
-          <strong>{t("privacyPolicy", "lastUpdated")}</strong> January 23, 2026
+          <strong>{t("privacyPolicy", "lastUpdated")}</strong> December 23, 2026
+        </p>
+        <p className={`text-xs mb-6 ${getColorClass(colors.text.secondary)}`}>
+          Document Version: 1.1 | Effective: December 23, 2026
         </p>
 
         <PrivacySection1 t={t} />
@@ -389,7 +613,9 @@ const PrivacyPolicy = ({ onClose, onReportBug }) => {
         {/* Section 7: AI Processing - WITH PROMINENT WARNING */}
         <PrivacyAIProcessingSection t={t} />
 
-        <PrivacySectionsEightToEleven t={t} />
+        <PrivacySection8 t={t} />
+
+        <PrivacySectionsNineToTwelve t={t} />
       </div>
     </ResponsiveModal>
   );

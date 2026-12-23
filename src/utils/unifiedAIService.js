@@ -10,7 +10,8 @@
  * - RATER: Calculates VA disability ratings using bilateral factor formula
  *
  * Supports fallback to cloud AI (Gemini) when local models unavailable.
- * 100% private local inference - no data leaves the device.
+ * Local inference runs on the device. A failed local request can fall back to
+ * Gemini when a key is saved; documents are never sent to Gemini.
  */
 
 import { logger } from "./logger";
@@ -1018,7 +1019,7 @@ const handleGeminiErrorResponse = async (response) => {
         errorMessage.includes("country")
       ) {
         throw new Error(
-          "Gemini API may not be available in your region. Consider using Local AI for 100% private, offline processing.",
+          "Gemini API may not be available in your region. Consider using Local AI for offline processing on your device.",
         );
       }
       throw new Error(
@@ -3528,13 +3529,13 @@ export const getAIStatus = () => {
 
   if (isSwarm) {
     statusText = `🎖️ Warrant Council: ${currentAgent?.toUpperCase() || "AUDITOR"}`;
-    fullStatusText = `🎖️ Warrant Council (${currentAgent?.toUpperCase() || "AUDITOR"}) - 100% Private`;
+    fullStatusText = `🎖️ Warrant Council (${currentAgent?.toUpperCase() || "AUDITOR"}) - runs on your device`;
   } else if (isWllama) {
     statusText = `🌐 Wllama: ${wllamaCurrentModel?.toUpperCase() || "AUDITOR"}`;
-    fullStatusText = `🌐 Wllama (Browser WASM) - 100% Private`;
+    fullStatusText = `🌐 Wllama (Browser WASM) - runs on your device`;
   } else if (isLocalServer) {
     statusText = "🖥️ Local Server: llama.cpp";
-    fullStatusText = "🖥️ Local Server (llama.cpp) - 100% Private";
+    fullStatusText = "🖥️ Local Server (llama.cpp) - runs on your device";
   } else if (effectiveMode === AI_MODES.LOCAL) {
     statusText = `Local: ${localModelName}`;
     fullStatusText = `🔒 ${localModelName} (Local)`;
@@ -3573,11 +3574,11 @@ export const getAIDataDisclosure = () => {
 
   if (status.effectiveMode === AI_MODES.SWARM) {
     return {
-      title: "🎖️ Warrant Council - 100% Private",
+      title: "🎖️ Warrant Council - runs on your device",
       description:
-        "All AI processing uses open models running directly on your device, guided by role prompts and Vet-Rate's knowledge base. No data ever leaves.",
+        "AI processing uses open models running directly on your device, guided by role prompts and Vet-Rate's knowledge base. With a Gemini key saved, a request that fails can fall back to Gemini; remove the key to guarantee no Gemini use.",
       bullets: [
-        "✅ Your data NEVER leaves your device",
+        "✅ Local AI runs on your device",
         "✅ 3 roles: Auditor, Writer, Rater",
         "✅ Open models guided by role prompts and the Vet-Rate knowledge base",
         "✅ Verify important details against official VA sources",
@@ -3594,11 +3595,11 @@ export const getAIDataDisclosure = () => {
   // accurate privacy disclosure.
   if (status.isPrivate) {
     return {
-      title: "🔒 100% Private - Local AI Active",
+      title: "🔒 Local AI Active - runs on your device",
       description:
-        "All AI processing happens directly on your device using WebGPU. No data is sent to any server.",
+        "AI processing happens directly on your device using WebGPU. With a Gemini key saved, a request that fails can fall back to Gemini; remove the key to guarantee no Gemini use.",
       bullets: [
-        "✅ Your data NEVER leaves your device",
+        "✅ Local AI runs on your device",
         "✅ Works even offline once loaded",
         "✅ No API keys required",
         "💡 Upgrade to Warrant Council for specialized VA agents",
@@ -3611,12 +3612,13 @@ export const getAIDataDisclosure = () => {
     return {
       title: "☁️ Cloud AI Active",
       description:
-        "AI processing uses Google's Gemini API. Only condition names and symptom descriptions are sent - never PII.",
+        "AI processing uses Google's Gemini API. The context the tool builds (which can include what the app saved from your documents) and the text you type are sent, after the values saved in your profile and anything that looks like an identifier are removed.",
       bullets: [
         "⚠️ Data is sent to Google's servers",
-        "✅ No personal identifying information sent",
+        "✅ Values saved in your profile are removed first",
+        "⚠️ A name you type that is not saved in your profile is not removed",
         "✅ Your API key, your control",
-        "💡 Switch to Warrant Council for 100% privacy + specialized VA agents",
+        "💡 Switch to Warrant Council to run AI on your device, and remove your Gemini key to guarantee no Gemini use",
       ],
       isPrivate: false,
     };
@@ -3629,7 +3631,7 @@ export const getAIDataDisclosure = () => {
       "🎖️ Option 1: Enable Warrant Council (recommended - on-device, three role-guided assistants)",
       "🌐 Option 2: Enable Wllama (browser WASM - works everywhere)",
       "🖥️ Option 3: Start local llama.cpp server (desktop inference)",
-      "🔒 Option 4: Enable Local AI (100% private legacy)",
+      "🔒 Option 4: Enable Local AI (legacy, runs on your device)",
       "☁️ Option 5: Add Gemini API key (cloud)",
     ],
     isPrivate: null,

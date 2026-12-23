@@ -6,17 +6,17 @@ Detailed information about how your data is handled in Vet-Rate.org.
 
 ## Core Privacy Principles
 
-### 1. No Data Collection
+### 1. No Data Collection by Us
 
-We do not collect, store, or transmit any personal information.
+We do not run a server that receives what you enter. What you save is stored on your device, not on our servers. A few features you start or turn on yourself contact outside services; the [Privacy Policy](../legal/privacy-policy.md) lists each one.
 
-### 2. Local Processing Only
+### 2. On Your Device by Default
 
-All functionality happens in your browser on your device.
+The tools run in your browser on your device. An outside service is contacted only when a feature needs it.
 
-### 3. No Tracking
+### 3. No Tracking Profiles
 
-No analytics, cookies for tracking, or behavioral monitoring.
+We use no advertising networks and build no advertising profiles. The only analytics is GoatCounter page-view counting, which loads only after you accept the Terms and never when your browser sends Global Privacy Control or Do Not Track.
 
 ### 4. No Accounts
 
@@ -42,12 +42,11 @@ When you enter information like:
 
 This information:
 
-- ✅ Stays in your browser
-- ✅ Is stored in localStorage
-- ✅ Never transmitted anywhere
-- ✅ Only you can access it
-- ❌ Is not sent to any server
-- ❌ Is not shared with anyone
+- ✅ Is stored in your browser on your device (localStorage and IndexedDB), not on our servers
+- ✅ Is not sent to Vet-Rate.org
+- ⚠️ Is **not encrypted** on your device. Anyone who can use your browser profile or read your device's files can read it
+- ⚠️ Can go to Google if you save a Gemini key and use an AI tool such as "Enhance with AI" (see [AI Assistant Privacy](ai-assistant.md))
+- ⚠️ Goes to your own Google Drive, Dropbox or OneDrive only if you connect a cloud backup, and is encrypted in your browser first
 - ❌ Is not used for any analytics
 
 ### Search Queries
@@ -55,9 +54,9 @@ This information:
 When you search for conditions:
 
 - ✅ Search happens in your browser
-- ✅ Against a static database loaded locally
-- ❌ Queries are not logged
-- ❌ Queries are not transmitted
+- ✅ Against data files the site delivers to your browser
+- ❌ Queries are not sent to Vet-Rate.org
+- ⚠️ A feature that uses an on-device search model downloads that model from Hugging Face once; your query is not sent there
 
 ---
 
@@ -65,12 +64,14 @@ When you search for conditions:
 
 ### Where Data is Stored
 
-| Data | Location | Accessible By |
-|------|----------|---------------|
-| My Packet | Browser localStorage | Only you |
-| Settings | Browser localStorage | Only you |
-| Forms | Browser localStorage | Only you |
-| Profile | Browser localStorage | Only you |
+| Data      | Location                       | Accessible By                                                       |
+| --------- | ------------------------------ | ------------------------------------------------------------------- |
+| My Packet | Browser storage on your device | Anyone who can use your browser profile or read your device's files |
+| Settings  | Browser storage on your device | Same                                                                |
+| Forms     | Browser storage on your device | Same                                                                |
+| Profile   | Browser storage on your device | Same                                                                |
+
+None of this is encrypted at rest. Files you export or download are not encrypted either. Only a backup you send to your own Google Drive, Dropbox or OneDrive is encrypted first.
 
 ### How Long Data is Stored
 
@@ -83,11 +84,7 @@ Data persists until:
 
 ### Who Can Access
 
-Only you can access your data:
-
-- No backend servers with copies
-- No database storing your information
-- No administrators with access
+Vet-Rate.org has no backend server or database that stores your information, and no administrators with access to it. What you save can be read by anyone who can use your browser profile or read your device's files, so keep your device secure.
 
 ---
 
@@ -95,12 +92,16 @@ Only you can access your data:
 
 ### What Third Parties Receive
 
-| Third Party | What They Receive |
-|-------------|-------------------|
-| **Hosting Provider** | None of your data |
-| **Analytics Services** | None (we don't use any) |
-| **Advertising Networks** | None (no ads) |
-| **Anyone Else** | Nothing |
+| Third Party                         | What They Receive                                                      |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| **Hosting Provider (Render)**       | Your IP address, the time and the URL you request, in its request logs |
+| **Analytics (GoatCounter)**         | A page-view count request, after you accept the Terms                  |
+| **Google (Gemini, sign-in, Drive)** | Only if you turn on those features (see the Privacy Policy)            |
+| **Dropbox, Microsoft**              | Only if you connect a cloud backup                                     |
+| **Hugging Face, jsDelivr, GitHub**  | Your IP address, when your browser downloads model or library files    |
+| **Advertising Networks**            | None (no ads)                                                          |
+
+The [Privacy Policy](../legal/privacy-policy.md) lists every host, what is sent and when.
 
 ### External Links
 
@@ -188,9 +189,9 @@ Vet-Rate.org may contain health information you enter:
 
 This information:
 
-- Is protected by local-only storage
-- Is never transmitted
-- Is controlled entirely by you
+- Is stored on your device, not on our servers, and is not encrypted there
+- Is not sent to Vet-Rate.org
+- Goes elsewhere only if you turn on an outside service
 - Should be protected on your device
 
 ### Military Information
@@ -201,7 +202,7 @@ Service-related information you enter:
 - Duty stations
 - In-service events
 
-Same protections apply - never leaves your device.
+The same applies: it is stored on your device, not on our servers, and is not encrypted there.
 
 ---
 

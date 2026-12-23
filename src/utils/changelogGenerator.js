@@ -146,7 +146,7 @@ function buildRecentChangelogHighlights() {
       type: "feature",
       title: "🌐 Wllama Browser Engine",
       description:
-        "New WASM-based AI backend runs entirely in your browser - no server required, works offline, maximum privacy. Your data NEVER leaves your device.",
+        "New WASM-based AI backend runs entirely in your browser - no server required, works offline, maximum privacy. Your data stays on your device.",
       isNew: true,
     },
     {

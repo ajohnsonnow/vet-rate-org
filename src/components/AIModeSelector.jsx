@@ -75,13 +75,13 @@ function useAIStatusBadgeMeta(status, fullSearchOn) {
   if (status.localInitializing || status.wllamaInitializing) {
     tooltip = "AI is warming up...";
   } else if (status.effectiveMode === AI_MODES.SWARM) {
-    tooltip = `Warrant Council - 100% Private (${coverage})`;
+    tooltip = `Warrant Council - runs on your device (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.WLLAMA) {
-    tooltip = `Wllama (Browser) - 100% Private (${coverage})`;
+    tooltip = `Wllama (Browser) - runs on your device (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.LOCAL_SERVER) {
-    tooltip = `Local Server (llama.cpp) - 100% Private (${coverage})`;
+    tooltip = `Local Server (llama.cpp) - runs on your device (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.LOCAL) {
-    tooltip = `${status.localModelName} - 100% Private (${coverage})`;
+    tooltip = `${status.localModelName} - runs on your device (${coverage})`;
   } else if (status.effectiveMode === AI_MODES.CLOUD) {
     tooltip = `${status.cloudModelName} - Cloud (${coverage})`;
   } else {
@@ -270,7 +270,7 @@ function AIModeSelectorCompactView({ status, onModeChange }) {
           <div>
             <p className="text-sm font-medium text-white">{modeLabel}</p>
             <p className="text-xs text-gray-400">
-              {status.isPrivate ? "100% Private" : "Data sent to Google"}
+              {status.isPrivate ? "Runs on your device" : "Data sent to Google"}
             </p>
           </div>
         </div>
@@ -341,7 +341,7 @@ function AIModeSelectorStatusPanel({ status }) {
 
   let subtitle;
   if (status.isPrivate) {
-    subtitle = "Your data never leaves your device";
+    subtitle = "Runs on your device";
   } else if (status.effectiveMode) {
     subtitle = "Encrypted connection to Google";
   } else {
@@ -403,11 +403,11 @@ function LocalAIOptionCard({ selectedMode, onSelect }) {
             )}
           </div>
           <p className="text-sm text-gray-400 mt-1">
-            100% private - runs entirely on your device via WebGPU
+            Runs on your device via WebGPU
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
             <span className="text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded">
-              ✓ No data sent
+              ✓ Runs on your device
             </span>
             <span className="text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded">
               ✓ Works offline
@@ -574,9 +574,10 @@ const AIModeSelector = ({ onClose, onModeChange, compact = false }) => {
       <div className="px-4 pb-4">
         <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
           <p className="text-xs text-gray-500">
-            💡 <strong>Privacy Tip:</strong> For maximum privacy, use Local AI.
-            Your data never leaves your device, and it even works offline once
-            the model is loaded.
+            💡 <strong>Privacy Tip:</strong> For maximum privacy, use Local AI,
+            which runs on your device and works offline once the model is
+            loaded. With a Gemini key saved, a request that fails can fall back
+            to Gemini; remove the key to guarantee no Gemini use.
           </p>
         </div>
       </div>

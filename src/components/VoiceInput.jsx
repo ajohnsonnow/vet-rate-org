@@ -155,11 +155,9 @@ export const useSpeechRecognition = () => {
  * A microphone button that can be placed inside/beside text areas
  * Pulses red when recording
  *
- * PRIVACY: Uses browser's built-in Web Speech API
- * - Chrome/Edge: Uses device-side recognition when offline capable
- * - Safari: 100% on-device processing
- * - No audio is sent to VetRate servers
- * - Your voice data stays on YOUR device
+ * PRIVACY: Uses the browser's Web Speech API, so the browser decides where
+ * the audio is processed. Depending on the browser, its maker may process the
+ * audio on its own servers. The app sends no audio to its own servers.
  */
 const VOICE_BUTTON_SIZE_CLASSES = { sm: "p-1.5", md: "p-2", lg: "p-3" };
 const VOICE_ICON_SIZES = { sm: "w-4 h-4", md: "w-5 h-5", lg: "w-6 h-6" };
@@ -202,7 +200,7 @@ const VoiceMicButton = ({
     aria-label={
       isListening
         ? "Stop voice recording"
-        : "Start voice recording - your voice stays on your device"
+        : "Start voice recording - your browser turns your voice into text, and its maker may process the audio on its own servers"
     }
   >
     {isListening ? (
@@ -266,8 +264,9 @@ const VoicePrivacyTooltip = () => (
           Speak instead of typing
         </p>
         <p className="text-gray-300 leading-relaxed">
-          Click to talk. Your voice is processed by your browser - nothing is
-          sent to our servers. 100% private.
+          Click to talk. Your browser turns your voice into text. Nothing is
+          sent to our servers, but depending on your browser, its maker may
+          process the audio on its own servers.
         </p>
       </div>
     </div>

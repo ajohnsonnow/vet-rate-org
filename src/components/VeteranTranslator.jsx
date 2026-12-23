@@ -346,7 +346,10 @@ const TranslatorFooter = ({ isSpeaking }) => (
           Speaking...
         </span>
       )}
-      <span>🔒 100% on-device • No data sent</span>
+      <span>
+        Phrases are translated on your device. Voice input uses your browser's
+        speech recognition, which may process audio on its maker's servers.
+      </span>
     </div>
   </div>
 );

@@ -1,4 +1,4 @@
-﻿# AI Assistant Privacy
+# AI Assistant Privacy
 
 Understanding how the AI Statement Assistant works and what data is shared.
 
@@ -10,7 +10,10 @@ Understanding how the AI Statement Assistant works and what data is shared.
 
 ## Overview
 
-Vet-Rate.org offers an **optional** AI-powered statement assistant that helps veterans write more professional and effective statements for their VA claims. This feature is powered by **Google Gemini**, Google's AI service.
+Vet-Rate.org offers an **optional** AI-powered statement assistant that helps veterans write more professional and effective statements for their VA claims. The app has two kinds of AI:
+
+- **Local AI** runs in your browser, or on a model server on your own computer, and needs no key.
+- **Cloud AI** uses **Google Gemini** and works only if you save your own Gemini API key in the app.
 
 The AI assistant is available in:
 
@@ -19,10 +22,10 @@ The AI assistant is available in:
 - ✨ **My Packet** - When resuming saved claims
 - ✨ **Secondary Scout** - When building statements for discovered conditions
 - ✨ **Disability Details** - When building statements for primary conditions
-- 🔬 **C-File AI Analyzer** - For analyzing your entire Claims File (see dedicated section below)
+- 🔬 **C-File AI Analyzer** - For analyzing your Claims File (see the section below)
 
 !!! warning "AI is Optional"
-The AI assistant is completely optional. You can always use the standard template that processes everything locally on your device with no external data sharing.
+The AI assistant is completely optional. You can always use the standard template, which is filled in on your device and sends nothing to an AI.
 
 ---
 
@@ -31,7 +34,10 @@ The AI assistant is completely optional. You can always use the standard templat
 The **AI Command Center** (Support & Resources → AI Settings in the header) is where you choose and manage which AI powers these features, and it shows you the privacy trade-off for each option up front.
 
 ![AI Command Center showing Local AI and Cloud AI (Gemini) options with their privacy disclosures](../assets/images/screenshots/privacy/ai-command-center.png)
-_Local AI runs 100% on your device with zero data transmission (requires a WebGPU-capable browser/GPU). Cloud AI (Gemini) is faster but sends your query to Google's servers - your API key never leaves your browser._
+_Local AI runs on your device (requires a WebGPU-capable browser/GPU, or a model server on your own computer). Cloud AI (Gemini) is faster but sends what you type to Google's servers. Your API key is kept in your browser and is sent to Google with each Gemini request._
+
+!!! warning "A failed Local AI request can fall back to Gemini"
+If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request. Removing your Gemini key is the way to be sure the app never uses Gemini. The full text of a document is never sent to Gemini, with or without a key. What the app read from your documents and saved is a different matter (see below).
 
 ---
 
@@ -50,14 +56,15 @@ _Local AI runs 100% on your device with zero data transmission (requires a WebGP
 │  └─────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────┘
                           │
-                          ▼ (Only if you consent)
+                          ▼ (Only with a saved Gemini key)
 ┌─────────────────────────────────────────────────────────┐
 │                 GOOGLE GEMINI API                        │
 │                                                          │
-│  • Receives your statement details (no PII)             │
-│  • Generates professional statement                     │
-│  • Returns enhanced text to your browser                │
-│  • Does NOT store your data for training                │
+│  • Receives what the tool builds and what you typed,    │
+│    after the removals described below                   │
+│  • Generates a statement                                │
+│  • Returns the text to your browser                     │
+│  • Handled under Google's Gemini API Terms              │
 │                                                          │
 └─────────────────────────────────────────────────────────┘
                           │
@@ -67,7 +74,8 @@ _Local AI runs 100% on your device with zero data transmission (requires a WebGP
 │  ┌─────────────────────────────────────────────────┐    │
 │  │  5. Review AI-generated statement               │    │
 │  │  6. Edit as needed                              │    │
-│  │  7. Download (stays on your device)             │    │
+│  │  7. Download (saved on your device, not         │    │
+│  │     encrypted)                                  │    │
 │  └─────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -76,7 +84,7 @@ _Local AI runs 100% on your device with zero data transmission (requires a WebGP
 
 ## What Data Is Shared
 
-When you use the AI assistant, the following information is sent to Google Gemini:
+When you use Gemini, the context the tool builds and the text you type are sent to Google. Typical examples:
 
 ### Personal Statement (Nexus Builder)
 
@@ -112,67 +120,53 @@ When you use the AI assistant, the following information is sent to Google Gemin
 | Current symptoms          | "Nightmares, hypervigilance"  |
 | Daily impact              | "Difficulty sleeping"         |
 
+Whatever you type goes as you typed it, apart from the removals below.
+
 ---
 
-## What Is NOT Shared
+## What Is Removed Before Sending
 
-The AI assistant **never** sends:
+Before anything goes to Gemini, the app removes:
 
-| Protected Data                | Status        |
-| ----------------------------- | ------------- |
-| Your name                     | ❌ Never sent |
-| Social Security Number        | ❌ Never sent |
-| VA file number                | ❌ Never sent |
-| Address or contact info       | ❌ Never sent |
-| Specific dates                | ❌ Never sent |
-| Specific locations            | ❌ Never sent |
-| Unit names or service details | ❌ Never sent |
-| Names of others               | ❌ Never sent |
-| Medical record numbers        | ❌ Never sent |
+| Removed                                                                                                                                                                                                                                     | How                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| The values saved in your profile: your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address                                                             | Matched against your saved profile       |
+| Anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number, and any date written as month/day/four-digit year (such as 03/15/1998) | Pattern matching, built for English text |
+
+## What Is Not Removed
+
+| Not removed                                                                                                                                                                   | Why                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| A name that is not saved in your profile (yours or anyone else's), including the names of examiners and doctors on your documents                                             | The app does not recognise a name it does not have |
+| Dates written as 3/15/98, 1998-03-15 or March 15, 1998, unless they follow a birth-date label or are your saved date of birth in a common written form; places and unit names | They are not matched by the patterns               |
+| Text you paste into a chat or question box                                                                                                                                    | It counts as typed text and is sent                |
+| Details in other scripts or unusual formats                                                                                                                                   | The pattern matching may miss them                 |
+
+If this matters to you, use Local AI.
 
 ---
 
 ## Google's Data Handling
 
-### Free API Tier Policy
-
-Vet-Rate.org uses Google Gemini's **free API tier**, which has specific privacy protections:
-
-- ✅ **No training on your data** - Google does not use free tier API prompts to train their models
-- ✅ **No human review** - Your prompts are not reviewed by Google employees
-- ✅ **Temporary processing** - Data is processed and discarded
-- ✅ **Encrypted transmission** - All data sent over HTTPS
-
-### Google's AI Principles
-
-Google's Gemini API is governed by their [AI Principles](https://ai.google/principles/) and [Privacy Policy](https://policies.google.com/privacy).
+What Google does with what you send is governed by [Google's Gemini API Terms](https://aistudio.google.com/docs/terms) and [Google's Privacy Policy](https://policies.google.com/privacy), not by Vet-Rate.org. Vet-Rate.org cannot vouch for Google's retention, review or training practices, so read those documents before you save a key. The request goes over HTTPS.
 
 ---
 
 ## Your Consent
 
-Before any data is sent to the AI:
+Before the assistant sends anything to Gemini:
 
 1. **Explicit consent required** - You must click "I Understand, Enhance with AI"
-2. **Full disclosure shown** - You see exactly what will be sent
-3. **Easy opt-out** - Click "No Thanks" to use standard template
-4. **Per-session consent** - You consent each time you use AI
+2. **Disclosure shown** - You see what the tool will send and what it removes
+3. **Easy opt-out** - Click "No Thanks" to use the standard template
 
 ---
 
-## Security Measures
+## Where Things Are Stored
 
-### In Transit
-
-- All API calls use **HTTPS encryption**
-- API key is not exposed to users
-- No credentials are stored in your browser
-
-### On Your Device
-
-- AI-generated statements stay in your browser
-- Downloads save only to your device
-- No server-side storage of your statements
+- Your Gemini key is kept in your browser's localStorage, on your device, not encrypted. It is sent to Google in a request header with each Gemini request. Vet-Rate.org does not receive it.
+- AI-generated statements you save stay in your browser on your device, not encrypted. Downloads save to your device, not encrypted.
+- Vet-Rate.org has no server that stores your statements.
 
 ---
 
@@ -180,95 +174,58 @@ Before any data is sent to the AI:
 
 ### Can I use Vet-Rate without AI?
 
-**Yes, absolutely!** The AI assistant is 100% optional. Every feature works without it using locally-processed templates.
+**Yes.** The AI assistant is optional. Every feature has a version that works without it, using templates filled in on your device.
 
 ### Who can see my AI-enhanced statement?
 
-Only you. The statement is returned to your browser and never stored on any server.
+You, on your device. What you sent to produce it also reached Google, under Google's terms. Vet-Rate.org does not receive it.
 
 ### Is my medical information safe?
 
-We designed the AI prompts to exclude all personally identifying information. Only general descriptions of conditions and symptoms are shared.
+The app removes the values saved in your profile and anything that looks like an identifier before sending. It cannot remove a name you typed that is not in your profile, or other details you wrote. What you describe about conditions and symptoms goes to Google. Use Local AI if you want it to stay on your device.
 
 ### Can Google identify me from the data?
 
-No. The data sent contains no names, addresses, dates, or other identifying information. It's not possible to identify you from "condition: Sleep Apnea, impact: difficulty at work."
+Vet-Rate.org cannot say. Google receives your API key and your IP address with each request, as with any request to a Google service, and it receives the text you typed after the removals above.
 
 ### What if I change my mind?
 
-You can switch back to the standard template anytime by clicking the "Standard" toggle on the review screen.
+You can switch back to the standard template anytime by clicking the "Standard" toggle on the review screen. To be sure the app never uses Gemini, remove your Gemini key in AI Settings.
 
 ### Does AI cost extra?
 
-No. The AI feature is free for all users, powered by Google Gemini's free tier.
+Vet-Rate.org does not charge for it. Gemini runs on your own key, so Google's terms and pricing for that key apply.
 
 ---
 
-## C-File AI Analyzer Privacy
+## Documents and the C-File Analyzer
 
-The C-File Analyzer is a special case that deserves its own privacy explanation because it processes much larger amounts of data.
+**The full text of a document is read only on your device.** When you upload a document to, or paste it into, a document tool (C-File pages, scans, DD-214s, VA letters, contracts), the app refuses to send that text to Gemini.
 
-### How C-File Analysis Differs
+**What the app read from your documents and saved is not covered by that.** It is part of the context that other AI tools send to Gemini after the removals above, when you have saved a key and use a tool that adds your saved context. That includes conditions, rating decisions and dates, diagnoses, treatments and medications, examiner opinions and the reasons given, the names of examiners and doctors on those documents, exam and service dates, the evidence VA asked for, C-File findings, and service details from a DD-214. Text you paste into a chat or question box counts as typed text and is sent.
 
-| Aspect              | Statement Assistant    | C-File Analyzer                               |
-| ------------------- | ---------------------- | --------------------------------------------- |
-| Data volume         | Small (few paragraphs) | Large (thousands of pages)                    |
-| Data source         | You type it            | Your PDF file                                 |
-| Processing location | Your browser           | Your browser (extraction) + Google (analysis) |
-| API model           | Gemini 1.5 Flash       | Gemini 1.5 Flash (1M token context)           |
-| Contains PII?       | Deliberately excluded  | May contain full records                      |
+| Aspect              | Statement Assistant       | C-File Analyzer          |
+| ------------------- | ------------------------- | ------------------------ |
+| Data source         | What you type             | Your PDF file            |
+| Processing location | Local AI, or Gemini (key) | Your device only         |
+| Gemini used?        | Only with a saved key     | Never; the app refuses   |
+| Contains PII?       | Removed before sending    | May contain full records |
 
 ### What Happens to Your C-File
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   YOUR DEVICE                            │
-│  ┌─────────────────────────────────────────────────┐    │
-│  │  1. You drop your C-File PDF                    │    │
-│  │  2. pdf.js extracts TEXT (images ignored)       │    │
-│  │  3. Page markers added: "--- PAGE X ---"        │    │
-│  │  ❌ PDF NEVER UPLOADED TO ANY SERVER           │    │
-│  └─────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────┘
-                          │
-                          ▼ (Only extracted text, after consent)
-┌─────────────────────────────────────────────────────────┐
-│            GOOGLE GEMINI API (YOUR KEY)                  │
-│                                                          │
-│  • Receives extracted text (may contain PII)            │
-│  • Analyzes for claims evidence                         │
-│  • Returns structured JSON results                      │
-│  • Processed per Google's API policies                  │
-│                                                          │
-└─────────────────────────────────────────────────────────┘
-```
-
-### C-File Privacy Considerations
+1. You drop your C-File PDF. It is read in your browser and is not uploaded to any server.
+2. Text is extracted on your device.
+3. An AI that runs on your device analyzes it. If none is ready, the app shows what its built-in reader found instead.
+4. Your browser may keep working data for the analysis on your device (for example in IndexedDB). It is not encrypted. Clearing this site's data in your browser removes it.
 
 !!! warning "Your C-File Contains Sensitive Data"
-Unlike the statement assistant where we deliberately exclude PII, your C-File likely contains: - Your name and SSN - Medical diagnoses and treatments - Service history details - Personal addresses - Family information
-
-### Protections in Place
-
-1. **Your PDF stays local** - The actual file is NEVER uploaded
-2. **You provide your own API key** - We never see your key or your data
-3. **Explicit consent required** - You must acknowledge the privacy notice
-4. **No Vet-Rate storage** - We don't save any part of your C-File or analysis
-
-### Google's Handling of C-File Data
-
-When you use your personal Gemini API key, the extracted text is subject to [Google's AI Terms](https://policies.google.com/terms/generative-ai). Key points:
-
-- Google may process data to provide the service
-- Data retention varies by account type
-- You can review Google's data practices in their privacy policy
+Your C-File likely contains your name and SSN, medical diagnoses and treatments, service history details, addresses and family information. Anyone who can use your browser profile or read your device's files can read what the app saved. Analyze it only on a device you trust.
 
 ### Recommendations
 
-1. **Use a dedicated Google account** - Create a separate Google account for the API key if desired
-2. **Only analyze on secure devices** - Don't use public computers
-3. **Review results carefully** - Verify AI findings against original documents
-4. **Clear browser data after** - If you want extra privacy, clear your browser cache
+1. **Only analyze on secure devices** - Don't use public computers
+2. **Review results carefully** - Verify AI findings against the original documents
+3. **Clear site data after** - Clear this site's data in your browser if you want it removed
 
 ---
 
@@ -276,9 +233,9 @@ When you use your personal Gemini API key, the extracted text is subject to [Goo
 
 To avoid AI data sharing entirely:
 
-1. Simply don't click "✨ Enhance with AI"
+1. Don't click "✨ Enhance with AI"
 2. Use the standard template instead
-3. Your data stays 100% on your device
+3. Remove your Gemini key, so a failed Local AI request cannot fall back to Gemini
 
 ---
 
@@ -293,5 +250,5 @@ Questions about AI privacy?
 ---
 
 <div class="info-box">
-<strong>🔒 Remember:</strong> AI enhancement is optional. Your standard template experience remains completely private and local to your device.
+<strong>🔒 Remember:</strong> AI enhancement is optional. The standard template is filled in on your device and sends nothing to an AI.
 </div>

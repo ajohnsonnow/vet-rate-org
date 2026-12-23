@@ -155,7 +155,10 @@ const ConsentPrivacyNotice = () => (
           Your Privacy Guaranteed:
         </div>
         <ul className="space-y-1 list-disc list-inside">
-          <li>All data stays on YOUR device (no server uploads)</li>
+          <li>
+            Saved on YOUR device, not uploaded to our servers. If you turn on
+            Gemini, some saved fields can be part of what an AI tool sends
+          </li>
           <li>Stored in browser localStorage/IndexedDB</li>
           <li>You can delete it anytime from My Packet</li>
           <li>Full control over your data</li>

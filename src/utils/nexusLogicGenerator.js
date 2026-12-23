@@ -235,15 +235,15 @@ export function getNexusLogicPrivacyDisclosure() {
   const status = getAIStatus();
 
   if (status.isPrivate) {
-    return `🔒 LOCAL AI MODE - 100% PRIVATE
+    return `🔒 LOCAL AI MODE - PRIVATE ON YOUR DEVICE
 
 When you generate a Doctor's Packet:
 
 1. WHAT HAPPENS: The condition names are processed ENTIRELY ON YOUR DEVICE by the Local AI model.
 
-2. ZERO DATA TRANSMISSION: Nothing is sent over the internet. All processing happens in your browser using WebGPU.
+2. NOTHING SENT BY LOCAL AI: Local AI itself sends nothing over the internet. A request that fails can fall back to Gemini while a Gemini key is saved. Remove your Gemini key to guarantee no Gemini use.
 
-3. COMPLETE PRIVACY: Your condition information never leaves your device.
+3. NOT SENT TO US: Your condition information is not sent to Vet-Rate.org.
 
 4. RESEARCH ONLY: The AI generates medical research, NOT a diagnosis or official medical opinion.
 
@@ -256,17 +256,17 @@ When you generate a Doctor's Packet:
 
 When you generate a Doctor's Packet:
 
-1. WHAT IS SENT: Only the condition names you enter (e.g., "PTSD", "Sleep Apnea") are sent to Google's Gemini AI.
+1. WHAT IS SENT: The condition names you enter (e.g., "PTSD", "Sleep Apnea") are sent to Google's Gemini AI, together with the saved details the app adds to every request: your service history (branch, MOS or rating, entry and separation dates, years of service, character of service, verified combat service), your saved profile details (current and target rating, age, state), your saved conditions with their ratings, diagnostic codes and bilateral flag, your saved claims with their type and status, and how many statements you have drafted.
 
-2. NO PERSONAL INFO: Your name, medical records, and personal details are NOT sent.
+2. WHAT IS REMOVED: Before sending, the app removes the values saved in your profile (your saved name, date of birth, SSN, VA file and claim numbers, email, phone and address) and anything that looks like one. A name you type that is not saved in your profile is sent as you typed it.
 
-3. YOUR API KEY: You use your own free Gemini API key. We never see or store it.
+3. YOUR API KEY: You use your own Gemini API key. It is kept in your browser on your device, and we do not receive it.
 
 4. RESEARCH ONLY: The AI generates medical research, NOT a diagnosis or official medical opinion.
 
 5. DOCTOR REQUIRED: This packet must be reviewed and signed by a licensed physician to be valid.
 
-💡 TIP: For 100% privacy, switch to Local AI in settings.
+💡 TIP: For the most privacy, switch to Local AI in settings and remove your Gemini key.
 
 By proceeding, you acknowledge that this tool provides research assistance only and that a qualified physician must review and agree with any medical opinion.`;
 }
