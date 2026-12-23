@@ -60,8 +60,8 @@
     
     <!-- Favicon -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/images/Vet-Rate-org-logo-official.png" />
-    <link rel="shortcut icon" type="image/png" href="/images/Vet-Rate-org-logo-official.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/Vet-Rate-org-logo-192.png" />
+    <link rel="shortcut icon" type="image/png" sizes="192x192" href="/images/Vet-Rate-org-logo-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180.png" />
 
     <!-- iOS standalone PWA hints. status-bar-style "default" keeps content below
@@ -71,11 +71,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Vet-Rate.org" />
 
-    <!-- Preload the LCP hero (Header + splash logo) so it paints without waiting on the JS bundle. -->
+    <!-- Preload the LCP hero (Header + splash logo) so it paints without waiting on the JS bundle.
+         The srcset and sizes must match src/components/common/LogoImage.jsx exactly. -->
     <link
       rel="preload"
       as="image"
-      href="/images/Vet-Rate-org-logo-official.png"
+      type="image/webp"
+      imagesrcset="/images/Vet-Rate-org-logo-96.webp 96w, /images/Vet-Rate-org-logo-192.webp 192w, /images/Vet-Rate-org-logo-288.webp 288w"
+      imagesizes="96px"
       fetchpriority="high"
     />
 
