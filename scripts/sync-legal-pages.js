@@ -757,7 +757,7 @@ function extractMetadata(componentSource) {
   );
   if (!dateMatch) {
     dateMatch = componentSource.match(
-      /Effective:\s*(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d+,?\s+\d{4}/i,
+      /Effective:\s*((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d+,?\s+\d{4})/i,
     );
   }
   if (dateMatch) {
@@ -986,7 +986,7 @@ ${htmlContent}
         <div class="footer-box">
             <p style="font-size: 1.2rem; font-weight: 600; color: #111827;">Your Privacy Matters</p>
             <p style="color: #6b7280; margin-top: 1rem;">
-                Vet-Rate.org is built with privacy-first architecture. Your data stays on your device.
+                Vet-Rate.org is built so that what you save stays on your device, not on our servers.
             </p>
             <p style="color: #9ca3af; font-size: 0.85rem; margin-top: 1.5rem;">
                 Document Version: ${metadata.documentVersion || "1.0"} | Effective: ${effectiveDate}
