@@ -155,59 +155,13 @@ const MANUAL_CHUNK_RULES = [
   [["src/data/stateBenefits", "src/data/vsoDirectory"], "data-resources"],
   // 15. Large data files - legal/forms
   [["src/data/vaForms", "src/data/legalDocuments"], "data-legal"],
-  // 16. AI utilities (separate from WebLLM engine)
-  [
-    [
-      "src/utils/unifiedAIService",
-      "src/utils/aiStatementHelper",
-      "src/utils/diamondSwarm",
-    ],
-    "ai-utils",
-  ],
-  // 17. Heavy analysis tools
-  [
-    [
-      "src/utils/cfileAnalyzer",
-      "src/utils/documentAnalyzer",
-      "src/utils/advancedOCR",
-    ],
-    "analysis-tools",
-  ],
-  // 18. VA calculations and core logic
-  [
-    [
-      "src/utils/vaCalculations",
-      "src/utils/secondaryFinder",
-      "src/utils/nexusLogic",
-    ],
-    "va-core",
-  ],
-  // 19. Heavy UI components - Calculator, AI tools, etc
-  [
-    [
-      "src/components/Calculator",
-      "src/components/TacticalCalculator",
-      "src/components/WhatIfSandbox",
-    ],
-    "calculators",
-  ],
-  [
-    [
-      "src/components/DecisionDecoder",
-      "src/components/DenialDecoder",
-      "src/components/CFileAnalyzer",
-    ],
-    "analysis-tools",
-  ],
-  [
-    [
-      "src/components/NexusBuilder",
-      "src/components/WitnessBench",
-      "src/components/StatementAnalyzer",
-    ],
-    "calculators",
-  ],
-  // 20. Duty stations equal-area world map — d3-geo/topojson-client
+  // No rule names the app's own code (src/utils, src/components). A group
+  // takes in the dependencies of what it captures, so a group for a tool
+  // also captured React, the language context, storage and the crisis check,
+  // which the home screen imports; the start-up chunk then imported the
+  // tool's chunk, and every first visit downloaded the tools. Without a rule,
+  // a tool stays in the chunk of the lazy import that opens it.
+  // 16. Duty stations equal-area world map — d3-geo/topojson-client
   // + the vendored boundary data, only ever reached via
   // DutyStationMap.jsx's lazy import().
   [
@@ -232,7 +186,7 @@ function resolveManualChunk(id) {
 // A chunk group also takes in the dependencies of the modules it captures.
 // The pre-boot graph (everything src/main.jsx imports statically, see
 // src/vsoPreboot.js) shares modules with the app, so without a group of its
-// own those modules land in an app chunk such as "ai-utils", the entry chunk
+// own those modules land in an app chunk, the entry chunk
 // then imports that chunk statically, and megabytes of app code are evaluated
 // before the pre-boot has run: before the panic key is installed and, in VSO
 // mode, before the active veteran's storage is in place. "$initial" is the
