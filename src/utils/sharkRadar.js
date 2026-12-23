@@ -470,9 +470,9 @@ When you scan a contract or email:
 
 1. WHAT HAPPENS: The text is processed ENTIRELY ON YOUR DEVICE by the Local AI model.
 
-2. ZERO DATA TRANSMISSION: Nothing is sent over the internet. All processing happens in your browser using WebGPU.
+2. NOT SENT TO GEMINI: Contract text is never sent to Google Gemini, even if you have saved a Gemini key. The analysis runs on your device.
 
-3. COMPLETE PRIVACY: Your contract text never leaves your device - not even to us.
+3. NOT SENT TO US: Your contract text is not sent to Vet-Rate.org.
 
 4. LOCAL RESULTS: Analysis results exist only on your device.
 
@@ -485,17 +485,17 @@ When you scan a contract or email:
 
 When you scan a contract or email:
 
-1. WHAT IS SENT: Only the text you paste is sent to Google's Gemini AI for analysis.
+1. NOT SENT TO GEMINI: The text you paste is only read by an AI that runs on your device. The app refuses to send it to Google Gemini. If no on-device AI is ready, the app shows what its built-in pattern matcher found instead.
 
 2. NO PERSONAL INFO: We recommend removing your name, SSN, or other identifying information before pasting.
 
-3. YOUR API KEY: You use your own free Gemini API key. We never see or store it.
+3. YOUR API KEY: Your Gemini key is for other tools. It is kept in your browser on your device, and we do not receive it.
 
-4. LOCAL PROCESSING: Results are displayed locally and not stored on any server.
+4. LOCAL RESULTS: Results are displayed on your device and are not stored on our servers.
 
 5. NOT LEGAL ADVICE: This tool provides educational analysis, not legal advice.
 
-💡 TIP: For 100% privacy, switch to Local AI in settings (requires WebGPU-compatible browser).
+💡 TIP: To scan with AI, turn on Local AI in settings (requires a WebGPU-compatible browser).
 
 By proceeding, you acknowledge this is an educational tool to help identify potentially predatory practices.`;
 }

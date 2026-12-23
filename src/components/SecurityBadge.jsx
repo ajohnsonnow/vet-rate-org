@@ -140,11 +140,11 @@ const DeviceDataCard = () => (
       {[
         "Your name, DOB, SSN, service dates",
         "Your medical conditions and symptoms",
-        "Your personal statements and buddy letters",
+        "Your personal statements and buddy letters (unless you use Enhance with AI with a Gemini key)",
         "Your uploaded PDFs and C-Files",
         "Your rating calculations",
         "Your saved packets",
-        "Everything you type or create",
+        "Everything you type or create (unless you use an AI tool with a Gemini key)",
       ].map((item) => (
         <li key={item} className="flex items-start gap-2 dark:text-gray-200">
           <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
@@ -173,7 +173,9 @@ const OptionalAICard = () => (
       Google Gemini. The app first removes the values saved in your profile
       (name, date of birth, SSN and similar), but a name you only type into an
       AI tool is not removed. Documents you upload stay on your device. Use
-      Local AI to keep it on your device.
+      Local AI to keep it on your device. A Local AI request that fails can fall
+      back to Gemini while a key is saved, so remove the key to guarantee no
+      Gemini use.
     </p>
     <p className="text-sm text-blue-800 dark:text-blue-200">
       <strong>You control this:</strong> Gemini works only with your own API key
@@ -349,7 +351,8 @@ const GoatCounterNotice = () => (
       </li>
       <li>Open-source analytics tool</li>
       <li>
-        GoatCounter says it uses no cookies and does not track you across sites
+        GoatCounter says it uses no cookies or other browser storage, stores no
+        IP addresses and shares nothing with third parties
       </li>
       <li>It counts page views, referrers, and screen sizes</li>
       <li>

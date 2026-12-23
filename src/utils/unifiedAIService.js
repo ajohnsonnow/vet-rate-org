@@ -10,7 +10,8 @@
  * - RATER: Calculates VA disability ratings using bilateral factor formula
  *
  * Supports fallback to cloud AI (Gemini) when local models unavailable.
- * 100% private local inference - no data leaves the device.
+ * Local inference runs on the device. A failed local request can fall back to
+ * Gemini when a key is saved; documents are never sent to Gemini.
  */
 
 import { logger } from "./logger";
