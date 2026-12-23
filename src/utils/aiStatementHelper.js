@@ -1469,6 +1469,11 @@ export const stressTestStatement = async (
     }
   } catch (error) {
     if (!isCrisisStop(error)) console.error("Stress test error:", error);
+    // The message is already the plain notice for the veteran: a document can
+    // only go to an on-device AI. It is not a connection problem.
+    if (error?.name === "DocumentOffDeviceBlockedError") {
+      return { success: false, error: error.message };
+    }
     return {
       success: false,
       error: "Network error. Please check your connection and try again.",
