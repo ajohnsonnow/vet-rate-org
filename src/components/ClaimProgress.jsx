@@ -228,8 +228,10 @@ const ClaimStatusMessage = ({ completeness }) => {
     );
   }
 
+  // The box's gauge colour is a 500 step, too light for text on its -50 fill.
+  const textColor = completeness < 50 ? "text-red-800" : "text-yellow-800";
   return (
-    <div className="text-center">
+    <div className={`text-center ${textColor}`}>
       <AlertCircle className="w-8 h-8 text-current mx-auto mb-2 opacity-70" />
       <p className="font-bold text-current">In Progress</p>
       <p className="text-sm opacity-90 mt-1">
