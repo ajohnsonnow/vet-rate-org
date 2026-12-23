@@ -10,7 +10,7 @@
   2. Run: npm run build (auto-syncs) OR npm run sync-legal-pages
   3. This HTML will be regenerated automatically
   
-  Generated: 2026-12-23T03:06:11.588Z
+  Generated: 2026-12-23T03:52:16.122Z
   Generator: scripts/sync-legal-pages.js
 -->
 <html lang="en">
@@ -20,7 +20,7 @@
     <title>Privacy Policy - Vet-Rate.org</title>
     <meta name="description" content="Vet-Rate.org Privacy Policy - How we protect your data with our privacy-first, browser-based approach.">
     <meta name="generator" content="Vet-Rate.org Legal Pages Auto-Generator">
-    <meta name="generated-date" content="2026-12-23T03:06:11.588Z">
+    <meta name="generated-date" content="2026-12-23T03:52:16.122Z">
     <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
     <style>
     * {
@@ -497,21 +497,21 @@
         , a privacy-respecting, open-source analytics tool to understand basic site usage.
       </p>
         <p >
-        <strong>What GoatCounter says it collects:</strong>
+        <strong>What GoatCounter says it records, as aggregate counts:</strong>
         </p>
         <ul >
         <li>Page views (which pages are visited)</li>
         <li>Referrer (how you found the site)</li>
-        <li>Browser type and screen size (aggregated)</li>
-        <li>Country-level location (no city or precise location)</li>
+        <li>Browser, operating system, language and screen width</li>
+        <li>A location derived from your IP address (for example, a country)</li>
         </ul>
         <p >
-        <strong>What GoatCounter says it does not collect:</strong>
+        <strong>What GoatCounter says it does not do:</strong>
         </p>
         <ul >
-        <li>No cookies are used</li>
-        <li>No personal identifiers or fingerprinting</li>
-        <li>No tracking across sites</li>
+        <li>No cookies or other browser storage</li>
+        <li>No persistent tracker IDs</li>
+        <li>No sharing of information with third parties</li>
         <li>No IP address storage</li>
         <li>No advertising profiles</li>
         </ul>
@@ -535,7 +535,7 @@
         2.3 Hosting Metrics (Render.com)
       </h4>
         <p >
-        When you load this site, our hosting provider (Render.com) receives the request and keeps standard server logs, which can include IP addresses, timestamps and request URLs. We do not control those logs. What Render does with them is governed by Render's privacy policy.
+        When you load this site, our hosting provider (Render.com) receives the request. Render's request logs can include the client IP address, the time and the requested URL. We do not control those logs. What Render does with them is governed by Render's privacy policy, and Render describes its logging in its documentation.
       </p>
         <h4 >
         2.4 No Advertising Networks
@@ -596,7 +596,7 @@
           </li>
         <li>
         <strong>Keep Everything on Your Device:</strong> 
-            Use Local AI instead of Gemini, and do not connect a cloud backup. The outside services in section 8 are contacted only when a feature needs them.
+            Use Local AI instead of Gemini, remove your Gemini key (a Local AI request that fails can fall back to Gemini while a key is saved, so removing the key is the way to guarantee no Gemini use), and do not connect a cloud backup. The outside services in section 8 are contacted only when a feature needs them.
           </li>
         <li>
         <strong>Contact Me:</strong> 
@@ -624,7 +624,9 @@
             information leaves your device and enters Google&apos;s
             infrastructure. 
             <strong >
-              For maximum privacy, use Local AI models that run on your device.
+              For maximum privacy, use Local AI models that run on your device
+              and remove your Gemini key, because a failed Local AI request can
+              fall back to Gemini while a key is saved.
             </strong>
         </p>
         </div>
@@ -641,7 +643,7 @@
         </strong>
         <br ></br>
         <span >
-          Vet-Rate.org does not run AI for you. The app has two kinds of AI. Local AI runs in your browser, or on a model server on your own computer, and needs no key. Cloud AI uses Google Gemini and works only if you save your own Gemini API key in the app. Your key is kept in your browser's localStorage and is sent to Google, in a request header, with each Gemini request. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready.
+          Vet-Rate.org does not run AI for you. The app has two kinds of AI. Local AI runs in your browser, or on a model server on your own computer, and needs no key. Cloud AI uses Google Gemini and works only if you save your own Gemini API key in the app. Your key is kept in your browser's localStorage and is sent to Google, in a request header, with each Gemini request. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready. A Local AI request that fails can fall back to Gemini while a Gemini key is saved. Removing the key is the way to be sure the app never uses Gemini.
         </span>
         </p>
         <div >
@@ -650,7 +652,7 @@
         </p>
         <ul >
         <li >
-            Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on.
+            Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (documents are still never sent to Gemini). Remove your key to guarantee no Gemini use.
           </li>
         <li >
         <strong >Cloud AI Warning:</strong> 
@@ -667,7 +669,7 @@
         <div >
         <p >
         <strong >Privacy Recommendation:</strong> 
-          For the most privacy, use Local AI. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.
+          For the most privacy, use Local AI and remove your Gemini key. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.
         </p>
         <div >
         <p >
@@ -676,7 +678,7 @@
         <ul >
         <li>
         <a
-                href="https://ai.google.dev/gemini-api/terms"
+                href="https://aistudio.google.com/docs/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 
@@ -710,7 +712,7 @@
         <ul >
         <li>
         <strong>This site (vet-rate.org, hosted by Render):</strong> 
-        When: always. Your browser downloads the app, its data files and its images from this site. Render keeps standard server logs (section 2.3). 
+        When: always. Your browser downloads the app, its data files and its images from this site. Render's request logs can include your IP address, the time and the requested URL (section 2.3). 
         <a
           href="https://render.com/privacy"
           target="_blank"
@@ -718,6 +720,14 @@
           
         >
           Render privacy policy
+        </a>
+        <a
+          href="https://render.com/docs/logging"
+          target="_blank"
+          rel="noopener noreferrer"
+          
+        >
+          Render logging documentation
         </a>
         </li>
         <li>
@@ -734,7 +744,7 @@
         </li>
         <li>
         <strong>Google Gemini (generativelanguage.googleapis.com):</strong> 
-        When: only if you save your own Gemini API key and an AI tool uses it. What is sent: your key (in a request header), the context the tool builds and the text you type into AI tools, after the removals described in section 7. The text of documents you upload or paste is not sent to Gemini. 
+        When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds and the text you type into AI tools, after the removals described in section 7. The text of documents you upload or paste is not sent to Gemini. 
         <a
           href="https://policies.google.com/privacy"
           target="_blank"
@@ -774,7 +784,7 @@
         <strong>Microsoft OneDrive (login.microsoftonline.com, graph.microsoft.com):</strong> 
           When: only if you connect OneDrive for backups. You sign in on Microsoft's site. Backing up uploads an encrypted backup file to your own OneDrive. 
           <a
-            href="https://privacy.microsoft.com/privacystatement"
+            href="https://www.microsoft.com/privacy/privacystatement"
             target="_blank"
             rel="noopener noreferrer"
             
@@ -825,17 +835,8 @@
         </li>
         <li>
         <strong>Federal Register (www.federalregister.gov):</strong> 
-        When: only when you open Legislative Watchdog, and only if the weekly copy of notices saved on this site is missing or older than 14 days. What is sent: a fixed search for Department of Veterans Affairs notices under Title 38. Nothing you entered is sent. 
-        <a
-          href="https://www.archives.gov/global-pages/privacy.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          
-        >
-          National Archives privacy policy (the Federal Register is published by
-          the National Archives)
-        </a>
-        </li>
+        When: only when you open Legislative Watchdog, and only if the weekly copy of notices saved on this site is missing or older than 14 days. What is sent: a fixed search for Department of Veterans Affairs notices under Title 38. Nothing you entered is sent. What the Federal Register does with the request is governed by the Federal Register's own privacy policy.
+      </li>
         </ul>
         <ul >
         <li>

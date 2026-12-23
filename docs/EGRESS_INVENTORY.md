@@ -12,6 +12,10 @@ Legend. **Direction:** ⬇️ inbound only (download/read, nothing user-authored
 
 Every outside request also shows the host the browser's IP address and basic request details. Rows below describe what the app itself puts in the request.
 
+This site's own host (Render) keeps request logs that can include the client IP address, the time and the requested URL ([Render logging documentation](https://render.com/docs/logging)). The Privacy Policy says so in sections 2.3 and 8.
+
+**Local AI can fall back to Gemini.** For a context-class call (not a document), a failed Swarm or Local request falls back to Cloud when a Gemini key is saved (`_pickFallbackMode` in `src/utils/unifiedAIService.js`). Document-class calls are refused for Gemini (ADR-009) and never fall back. The Privacy Policy says that removing the key is the way to guarantee no Gemini use.
+
 ## Contacted by the code
 
 | Origin                                                                          | Data                                                                                                           | Dir | Trigger                                                                                                                          | Disclosed in the Privacy Policy |

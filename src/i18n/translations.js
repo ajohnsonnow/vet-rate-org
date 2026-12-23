@@ -2574,24 +2574,6 @@ export const APP_TRANSLATIONS = {
     },
   },
 
-  // Privacy & Data
-  privacy: {
-    yourDataStaysHere: {
-      en: "Your data stays on YOUR device. We never see it.",
-      es: "Tus datos permanecen en TU dispositivo. Nosotros nunca los vemos.",
-      tl: "Ang data mo ay nananatili sa SARILI mong device. Hindi namin ito nakikita.",
-      vi: "Dữ liệu của bạn ở trên thiết bị CỦA BẠN. Chúng tôi không bao giờ thấy nó.",
-      ko: "당신의 데이터는 당신의 기기에 남습니다. 우리는 절대 보지 않습니다.",
-    },
-    zeroDataCollection: {
-      en: "Zero personal data collection. Tiny bit of privacy-first analytics (GoatCounter). Your privacy is our honor.",
-      es: "Cero recolección de datos personales. Un poco de análisis respetuoso (GoatCounter). Tu privacidad es nuestro honor.",
-      tl: "Zero personal data collection. Kaunting privacy-first analytics (GoatCounter). Ang privacy mo ay karangalan namin.",
-      vi: "Không thu thập dữ liệu cá nhân. Phân tích tối thiểu (GoatCounter). Sự riêng tư của bạn là danh dự của chúng tôi.",
-      ko: "개인 데이터 수집 없음. 최소한의 개인정보 보호 분석 (GoatCounter). 당신의 프라이버시는 우리의 명예입니다.",
-    },
-  },
-
   // Funding Modal - Luna's Treat Fund
   fundingModal: {
     title: {
@@ -10366,13 +10348,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Tất cả các mô hình AI đều hoạt động tốt cho việc viết tuyên bố!",
       ko: "모든 AI 모델이 명세서 작성에 잘 작동합니다!",
     },
-    privateDataNeverLeaves: {
-      en: "100% Private - Your data never leaves your device",
-      es: "100% Privado - Tus datos nunca salen de tu dispositivo",
-      tl: "100% Private - Hindi kailanman aalis ang data mo sa device mo",
-      vi: "100% Riêng Tư - Dữ liệu không bao giờ rời khỏi thiết bị",
-      ko: "100% 비공개 - 데이터가 기기를 떠나지 않습니다",
-    },
     enhanceWithAI: {
       en: "Enhance with AI",
       es: "Mejorar con IA",
@@ -12528,11 +12503,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "보안 알림",
     },
     securityNoticeDesc: {
-      en: "Your C-File contains highly sensitive information. This tool processes everything locally in your browser. Only the extracted text is sent to Google's AI service using YOUR API key. We never see or store your data.",
-      es: "Tu C-File contiene información altamente sensible. Esta herramienta procesa todo localmente en tu navegador. Solo el texto extraído se envía al servicio de IA de Google usando TU clave API. Nunca vemos ni almacenamos tus datos.",
-      tl: "Ang C-File mo ay naglalaman ng highly sensitive na impormasyon. Pinoproseso ng tool na ito ang lahat locally sa browser mo. Ang extracted text lang ang ipinapadala sa Google AI service gamit ang API key MO. Hindi namin nakikita o sino-store ang data mo.",
-      vi: "C-File của bạn chứa thông tin rất nhạy cảm. Công cụ này xử lý mọi thứ cục bộ trong trình duyệt của bạn. Chỉ văn bản đã trích xuất được gửi đến dịch vụ AI của Google bằng khóa API CỦA BẠN. Chúng tôi không bao giờ xem hoặc lưu trữ dữ liệu của bạn.",
-      ko: "C-File에는 매우 민감한 정보가 포함되어 있습니다. 이 도구는 브라우저에서 모든 것을 로컬로 처리합니다. 추출된 텍스트만 귀하의 API 키를 사용하여 Google AI 서비스로 전송됩니다. 우리는 귀하의 데이터를 보거나 저장하지 않습니다.",
+      en: "Your C-File contains highly sensitive information. This tool reads it in your browser and analyzes the text with an AI that runs on your device. The text of your C-File is never sent to Google Gemini or to us. Your browser may keep working data for the analysis on your device, and it is not encrypted.",
     },
 
     // AI Tip
@@ -13025,11 +12996,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Privacy Notice
     privacyProtected: {
-      en: "100% Privacy Protected",
-      es: "100% Privacidad Protegida",
-      tl: "100% Privacy Protected",
-      vi: "100% Bảo Vệ Quyền Riêng Tư",
-      ko: "100% 개인정보 보호",
+      en: "Your letter stays on your device",
     },
     ocrProcessingLocal: {
       en: "OCR processing happens locally in your browser.",
@@ -13039,18 +13006,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "OCR 처리는 브라우저에서 로컬로 수행됩니다.",
     },
     aiAnalysisLocal: {
-      en: "AI analysis also runs locally - your data never leaves your device!",
-      es: "El análisis de IA también se ejecuta localmente - ¡tus datos nunca salen de tu dispositivo!",
-      tl: "Ang AI analysis ay tumatakbo rin locally - hindi aalis ang data mo sa device mo!",
-      vi: "Phân tích AI cũng chạy cục bộ - dữ liệu của bạn không bao giờ rời khỏi thiết bị!",
-      ko: "AI 분석도 로컬에서 실행됩니다 - 데이터가 기기를 떠나지 않습니다!",
+      en: "AI analysis of your letter runs on your device. Your letter is never sent to Gemini.",
     },
     onlyTextSentToAi: {
-      en: "Only the extracted text (not the image) is sent to AI for analysis.",
-      es: "Solo el texto extraído (no la imagen) se envía a la IA para el análisis.",
-      tl: "Ang extracted text lang (hindi ang image) ang ipinapadala sa AI para sa analysis.",
-      vi: "Chỉ văn bản đã trích xuất (không phải hình ảnh) được gửi đến AI để phân tích.",
-      ko: "추출된 텍스트만 (이미지 아님) AI로 분석을 위해 전송됩니다.",
+      en: "The text of your letter is only read by an AI that runs on your device. It is never sent to Gemini. If no on-device AI is ready, the app shows what its built-in reader found.",
     },
 
     // AI Setup
@@ -16355,7 +16314,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "기본적인 사이트 사용을 이해하기 위해 개인정보를 존중하는 오픈소스 분석 도구인 GoatCounter를 사용합니다.",
     },
     analyticsCollects: {
-      en: "What GoatCounter says it collects:",
+      en: "What GoatCounter says it records, as aggregate counts:",
     },
     analyticsItem1: {
       en: "Page views (which pages are visited)",
@@ -16372,42 +16331,22 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "리퍼러 (사이트를 어떻게 찾았는지)",
     },
     analyticsItem3: {
-      en: "Browser type and screen size (aggregated)",
-      es: "Tipo de navegador y tamaño de pantalla (agregado)",
-      tl: "Browser type at screen size (aggregated)",
-      vi: "Loại trình duyệt và kích thước màn hình (tổng hợp)",
-      ko: "브라우저 유형 및 화면 크기 (집계)",
+      en: "Browser, operating system, language and screen width",
     },
     analyticsItem4: {
-      en: "Country-level location (no city or precise location)",
-      es: "Ubicación a nivel de país (sin ciudad ni ubicación precisa)",
-      tl: "Country-level location (walang city o precise location)",
-      vi: "Vị trí cấp quốc gia (không có thành phố hoặc vị trí chính xác)",
-      ko: "국가 수준 위치 (도시 또는 정확한 위치 없음)",
+      en: "A location derived from your IP address (for example, a country)",
     },
     analyticsNotCollect: {
-      en: "What GoatCounter says it does not collect:",
+      en: "What GoatCounter says it does not do:",
     },
     analyticsNotItem1: {
-      en: "No cookies are used",
-      es: "No se usan cookies",
-      tl: "Walang cookies na ginagamit",
-      vi: "Không sử dụng cookie",
-      ko: "쿠키 사용 안 함",
+      en: "No cookies or other browser storage",
     },
     analyticsNotItem2: {
-      en: "No personal identifiers or fingerprinting",
-      es: "Sin identificadores personales ni fingerprinting",
-      tl: "Walang personal identifiers o fingerprinting",
-      vi: "Không có định danh cá nhân hoặc dấu vân tay",
-      ko: "개인 식별자 또는 핑거프린팅 없음",
+      en: "No persistent tracker IDs",
     },
     analyticsNotItem3: {
-      en: "No tracking across sites",
-      es: "Sin rastreo entre sitios",
-      tl: "Walang tracking across sites",
-      vi: "Không theo dõi qua các trang web",
-      ko: "사이트 간 추적 없음",
+      en: "No sharing of information with third parties",
     },
     analyticsNotItem4: {
       en: "No IP address storage",
@@ -16439,7 +16378,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "2.3 호스팅 지표 (Render.com)",
     },
     section2_3Text: {
-      en: "When you load this site, our hosting provider (Render.com) receives the request and keeps standard server logs, which can include IP addresses, timestamps and request URLs. We do not control those logs. What Render does with them is governed by Render's privacy policy.",
+      en: "When you load this site, our hosting provider (Render.com) receives the request. Render's request logs can include the client IP address, the time and the requested URL. We do not control those logs. What Render does with them is governed by Render's privacy policy, and Render describes its logging in its documentation.",
     },
 
     // Section 2.4: No Advertising
@@ -16549,7 +16488,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Keep Everything on Your Device:",
     },
     section6Item4Text: {
-      en: "Use Local AI instead of Gemini, and do not connect a cloud backup. The outside services in section 8 are contacted only when a feature needs them.",
+      en: "Use Local AI instead of Gemini, remove your Gemini key (a Local AI request that fails can fall back to Gemini while a key is saved, so removing the key is the way to guarantee no Gemini use), and do not connect a cloud backup. The outside services in section 8 are contacted only when a feature needs them.",
     },
     section6Item3Title: {
       en: "Contact Me:",
@@ -16582,7 +16521,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "자체 키 가져오기(BYOK) 모델:",
     },
     section7OptionalAIText: {
-      en: "Vet-Rate.org does not run AI for you. The app has two kinds of AI. Local AI runs in your browser, or on a model server on your own computer, and needs no key. Cloud AI uses Google Gemini and works only if you save your own Gemini API key in the app. Your key is kept in your browser's localStorage and is sent to Google, in a request header, with each Gemini request. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready.",
+      en: "Vet-Rate.org does not run AI for you. The app has two kinds of AI. Local AI runs in your browser, or on a model server on your own computer, and needs no key. Cloud AI uses Google Gemini and works only if you save your own Gemini API key in the app. Your key is kept in your browser's localStorage and is sent to Google, in a request header, with each Gemini request. With a key saved, the app can use Gemini, either because you chose it or because no local AI is ready. A Local AI request that fails can fall back to Gemini while a Gemini key is saved. Removing the key is the way to be sure the app never uses Gemini.",
     },
     section7WhatThisMeans: {
       en: "Your Privacy Options:",
@@ -16592,7 +16531,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "귀하의 개인정보 보호 옵션:",
     },
     section7AIItem1: {
-      en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on.",
+      en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (documents are still never sent to Gemini). Remove your key to guarantee no Gemini use.",
     },
     section7AIItem2: {
       en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes) go from your browser to Google. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
@@ -16604,7 +16543,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
     },
     section7TransparencyNote: {
-      en: "For the most privacy, use Local AI. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.",
+      en: "For the most privacy, use Local AI and remove your Gemini key. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.",
     },
 
     // Section 8: Outside Services (new)
@@ -16618,7 +16557,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "This site (vet-rate.org, hosted by Render):",
     },
     svcSiteText: {
-      en: "When: always. Your browser downloads the app, its data files and its images from this site. Render keeps standard server logs (section 2.3).",
+      en: "When: always. Your browser downloads the app, its data files and its images from this site. Render's request logs can include your IP address, the time and the requested URL (section 2.3).",
     },
     svcGoatTitle: {
       en: "GoatCounter analytics (gc.zgo.at and vet-rate-org.goatcounter.com):",
@@ -16630,7 +16569,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Google Gemini (generativelanguage.googleapis.com):",
     },
     svcGeminiText: {
-      en: "When: only if you save your own Gemini API key and an AI tool uses it. What is sent: your key (in a request header), the context the tool builds and the text you type into AI tools, after the removals described in section 7. The text of documents you upload or paste is not sent to Gemini.",
+      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds and the text you type into AI tools, after the removals described in section 7. The text of documents you upload or paste is not sent to Gemini.",
     },
     svcGoogleTitle: {
       en: "Google sign-in and Google Drive (accounts.google.com, apis.google.com, www.googleapis.com, and googleusercontent.com hosts):",
@@ -16675,7 +16614,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Federal Register (www.federalregister.gov):",
     },
     svcFedRegText: {
-      en: "When: only when you open Legislative Watchdog, and only if the weekly copy of notices saved on this site is missing or older than 14 days. What is sent: a fixed search for Department of Veterans Affairs notices under Title 38. Nothing you entered is sent.",
+      en: "When: only when you open Legislative Watchdog, and only if the weekly copy of notices saved on this site is missing or older than 14 days. What is sent: a fixed search for Department of Veterans Affairs notices under Title 38. Nothing you entered is sent. What the Federal Register does with the request is governed by the Federal Register's own privacy policy.",
     },
     svcVaStatusTitle: {
       en: "VA API status page (valighthouse.statuspage.io):",

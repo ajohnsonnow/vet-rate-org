@@ -214,7 +214,9 @@ function PrivacyCriticalWarningBox() {
             information leaves your device and enters Google&apos;s
             infrastructure.{" "}
             <strong className="underline">
-              For maximum privacy, use Local AI models that run on your device.
+              For maximum privacy, use Local AI models that run on your device
+              and remove your Gemini key, because a failed Local AI request can
+              fall back to Gemini while a key is saved.
             </strong>
           </p>
         </div>
@@ -269,7 +271,7 @@ function PrivacyAIProcessingDetails({ t }) {
           <ul className="list-disc list-inside text-black ml-4 space-y-1">
             <li>
               <a
-                href="https://ai.google.dev/gemini-api/terms"
+                href="https://aistudio.google.com/docs/terms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline font-medium"
@@ -323,6 +325,14 @@ function PrivacyServicesCore({ t }) {
           className="text-blue-600 underline"
         >
           Render privacy policy
+        </a>{" "}
+        <a
+          href="https://render.com/docs/logging"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Render logging documentation
         </a>
       </li>
       <li>
@@ -385,7 +395,7 @@ function PrivacyServicesBackups({ t }) {
           <strong>{t("privacyPolicy", "svcOneDriveTitle")}</strong>{" "}
           {t("privacyPolicy", "svcOneDriveText")}{" "}
           <a
-            href="https://privacy.microsoft.com/privacystatement"
+            href="https://www.microsoft.com/privacy/privacystatement"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 underline"
@@ -442,16 +452,7 @@ function PrivacyServicesDownloads({ t }) {
       </li>
       <li>
         <strong>{t("privacyPolicy", "svcFedRegTitle")}</strong>{" "}
-        {t("privacyPolicy", "svcFedRegText")}{" "}
-        <a
-          href="https://www.archives.gov/global-pages/privacy.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 underline"
-        >
-          National Archives privacy policy (the Federal Register is published by
-          the National Archives)
-        </a>
+        {t("privacyPolicy", "svcFedRegText")}
       </li>
     </ul>
   );
