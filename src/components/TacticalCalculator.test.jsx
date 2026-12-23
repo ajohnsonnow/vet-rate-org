@@ -310,6 +310,25 @@ describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
     ).toBeTruthy();
   });
 
+  it.each([
+    ["ratings are saved but not loaded", () => saveMyRatings(SAVED)],
+    ["nothing is saved", () => {}],
+  ])("quotes no dependent amounts while %s", async (_name, arrange) => {
+    arrange();
+    await openTab(/paycheck/i);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).not.toHaveTextContent(/at your rating/i);
+    expect(dialog).not.toHaveTextContent(/\/mo/);
+    expect(screen.getByRole("checkbox", { name: /married/i })).toBeEnabled();
+  });
+
+  it("quotes dependent amounts once ratings are loaded", async () => {
+    saveMyRatings(SAVED);
+    await openTab(/paycheck/i);
+    fireEvent.click(screen.getByRole("button", { name: /load now/i }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/at your rating/i);
+  });
+
   it("keeps Paycheck as it was when nothing is saved", async () => {
     await openTab(/paycheck/i);
     expect(
@@ -411,6 +430,9 @@ describe("draft of the calculator rows and dependents (FLOW-3)", () => {
     "[]",
     '{"conditions":"x","dependents":7}',
     '{"conditions":[null,{"name":{}}],"dependents":{"childrenUnder18":-3}}',
+    '{"conditions":[{"name":"ObjRating","rating":{"a":1}}]}',
+    '{"conditions":[{"name":"ObjSide","rating":10,"side":{"a":1}}]}',
+    '{"conditions":[{"name":"NoRating"},{"name":"Word","rating":"ten"}]}',
   ])("still opens, empty, when the stored draft is %s", async (text) => {
     localStorage.setItem(DRAFT_KEY, text);
     await openCalculator();
@@ -432,5 +454,19 @@ describe("draft of the calculator rows and dependents (FLOW-3)", () => {
     } finally {
       removeBeforeUnloadWarning();
     }
+  });
+});
+
+describe("a draft row the calculator can read", () => {
+  it("keeps a row whose rating is a numeric string", async () => {
+    localStorage.setItem(
+      "vet_rate_calculator_draft",
+      '{"conditions":[{"id":"a","name":"Text rating","rating":"20"}]}',
+    );
+    renderCalculator();
+    await screen.findByRole("dialog");
+    expect(
+      screen.getByText(/your rated conditions \(1\)/i),
+    ).toBeInTheDocument();
   });
 });

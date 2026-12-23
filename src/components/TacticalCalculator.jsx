@@ -671,10 +671,12 @@ function SpouseFields({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             💑 {t("tacticalCalc", "married")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).spouse)}
-            /mo {t("tacticalCalc", "atYourRating")}
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +{formatMoney(dependentAmounts(results.combinedRating).spouse)}
+              /mo {t("tacticalCalc", "atYourRating")}
+            </p>
+          )}
         </div>
       </label>
 
@@ -697,13 +699,15 @@ function SpouseFields({ t, dependents, setDependents, results }) {
             <span className="font-medium text-gray-800 dark:text-gray-200">
               🏥 {t("tacticalCalc", "spouseAidAttendance")}
             </span>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t("common", "additional") || "Additional"} +
-              {formatMoney(
-                dependentAmounts(results.combinedRating).spouseAidAttendance,
-              )}
-              /mo
-            </p>
+            {results && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {t("common", "additional") || "Additional"} +
+                {formatMoney(
+                  dependentAmounts(results.combinedRating).spouseAidAttendance,
+                )}
+                /mo
+              </p>
+            )}
           </div>
         </label>
       )}
@@ -719,14 +723,17 @@ function ChildrenUnder18Field({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             👶 {t("tacticalCalc", "childrenUnder18")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).firstChild)}
-            /mo first child, +
-            {formatMoney(
-              dependentAmounts(results.combinedRating).additionalChildUnder18,
-            )}
-            /mo each additional
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +
+              {formatMoney(dependentAmounts(results.combinedRating).firstChild)}
+              /mo first child, +
+              {formatMoney(
+                dependentAmounts(results.combinedRating).additionalChildUnder18,
+              )}
+              /mo each additional
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -770,10 +777,15 @@ function ChildrenInSchoolField({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             🎓 {t("tacticalCalc", "childrenInSchool")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).childSchool)}
-            /mo each
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +
+              {formatMoney(
+                dependentAmounts(results.combinedRating).childSchool,
+              )}
+              /mo each
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -836,13 +848,15 @@ function ParentsField({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             👴 {t("tacticalCalc", "dependentParents")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            1: +
-            {formatMoney(dependentAmounts(results.combinedRating).parentOne)}
-            /mo | 2: +
-            {formatMoney(dependentAmounts(results.combinedRating).parentTwo)}
-            /mo
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              1: +
+              {formatMoney(dependentAmounts(results.combinedRating).parentOne)}
+              /mo | 2: +
+              {formatMoney(dependentAmounts(results.combinedRating).parentTwo)}
+              /mo
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -1061,7 +1075,7 @@ function PaycheckTab({
         t={t}
         dependents={dependents}
         setDependents={setDependents}
-        results={results}
+        results={conditions.length > 0 ? results : null}
       />
       {!needsLoad && (
         <PayResults t={t} results={results} compensation={compensation} />

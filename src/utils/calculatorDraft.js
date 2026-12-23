@@ -9,6 +9,8 @@
  * work key makes the browser ask "Leave site?" after every change.
  */
 
+import { readRating } from "./vaCalculator";
+
 const DRAFT_KEY = "vet_rate_calculator_draft";
 
 const NO_DEPENDENTS = Object.freeze({
@@ -19,8 +21,14 @@ const NO_DEPENDENTS = Object.freeze({
   dependentParents: 0,
 });
 
+// The row shows its name, rating and side; anything React cannot render there
+// would take the whole calculator down.
 const isRow = (row) =>
-  typeof row === "object" && row !== null && typeof row.name === "string";
+  typeof row === "object" &&
+  row !== null &&
+  typeof row.name === "string" &&
+  readRating(row.rating) !== null &&
+  (row.side === undefined || row.side === null || typeof row.side === "string");
 
 const readValue = (stored, blank) => {
   if (typeof blank === "boolean") return stored === true;
