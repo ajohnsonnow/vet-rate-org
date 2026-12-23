@@ -5100,11 +5100,7 @@ export const APP_TRANSLATIONS = {
       ko: "또는 클릭하여 찾아보기 • 전체 OCR 지원으로 DD214 분석기에서 열기",
     },
     dd214PrivacyNote: {
-      en: "Your DD214 stays 100% private - processed locally on your device",
-      es: "Tu DD214 permanece 100% privado - procesado localmente en tu dispositivo",
-      tl: "Ang iyong DD214 ay nananatiling 100% pribado - pinoproseso locally sa iyong device",
-      vi: "DD214 của bạn vẫn 100% riêng tư - được xử lý cục bộ trên thiết bị của bạn",
-      ko: "DD214는 100% 비공개로 유지됩니다 - 기기에서 로컬로 처리됩니다",
+      en: "Your DD214 is read on your device. Its full text is never sent to Gemini.",
     },
     pasteDD214Instructions: {
       en: "Paste the text from your DD214 below. AI will extract key information automatically.",
@@ -5114,11 +5110,7 @@ export const APP_TRANSLATIONS = {
       ko: "아래에 DD214의 텍스트를 붙여넣으세요. AI가 주요 정보를 자동으로 추출합니다.",
     },
     dd214SensitiveWarning: {
-      en: "Your DD214 contains sensitive information - data stays on your device only.",
-      es: "Tu DD214 contiene información sensible - los datos permanecen solo en tu dispositivo.",
-      tl: "Ang iyong DD214 ay naglalaman ng sensitibong impormasyon - ang data ay nananatili lamang sa iyong device.",
-      vi: "DD214 của bạn chứa thông tin nhạy cảm - dữ liệu chỉ được lưu trên thiết bị của bạn.",
-      ko: "DD214에는 민감한 정보가 포함되어 있습니다 - 데이터는 기기에만 저장됩니다.",
+      en: "Your DD214 contains sensitive information. It is stored on your device, not on our servers.",
     },
     pasteDD214Placeholder: {
       en: "Paste your DD214 text here (copy from PDF or scanned document)...",
@@ -6096,11 +6088,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "Enter로 보내기 • Shift+Enter로 줄바꿈 • 🎤 음성 입력 가능",
     },
     keyboardHintsShort: {
-      en: "Press Enter to send • 🎤 Tap mic to speak (stays on your device)",
-      es: "Presiona Enter para enviar • 🎤 Toca el mic para hablar (se queda en tu dispositivo)",
-      tl: "Pindutin ang Enter para ipadala • 🎤 I-tap ang mic para magsalita (nananatili sa device mo)",
-      vi: "Nhấn Enter để gửi • 🎤 Nhấn mic để nói (lưu trên thiết bị của bạn)",
-      ko: "Enter로 보내기 • 🎤 마이크 탭하여 말하기 (기기에 저장)",
+      en: "Press Enter to send • 🎤 Tap mic to speak (your browser turns your voice into text)",
     },
     sendMessage: {
       en: "Send message",
@@ -9878,11 +9866,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "정보 입력 (한 번 입력, 어디서나 사용!)",
     },
     profileDesc: {
-      en: "Enter your information here once and it will automatically fill in ALL VA forms. Your data stays 100% on your device.",
-      es: "Ingresa tu información aquí una vez y se llenará automáticamente en TODOS los formularios VA. Tus datos permanecen 100% en tu dispositivo.",
-      tl: "Ilagay ang impormasyon mo dito isang beses at automatic itong magfi-fill sa LAHAT ng VA forms. Ang data mo ay nananatili 100% sa device mo.",
-      vi: "Nhập thông tin một lần và nó sẽ tự động điền vào TẤT CẢ biểu mẫu VA. Dữ liệu của bạn 100% ở trên thiết bị.",
-      ko: "정보를 한 번 입력하면 모든 VA 양식에 자동으로 입력됩니다. 데이터는 100% 기기에 저장됩니다.",
+      en: "Enter your information here once and it will automatically fill in ALL VA forms. It is stored on your device, not on our servers.",
     },
     saved: {
       en: "Saved!",
@@ -10552,11 +10536,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "모든 AI 모델이 명세서 작성에 잘 작동합니다!",
     },
     aiPrivateNotice: {
-      en: "100% Private - Your data never leaves your device",
-      es: "100% Privado - Tus datos nunca salen de tu dispositivo",
-      tl: "100% Private - Hindi kailanman aalis ang data mo sa device mo",
-      vi: "100% Riêng Tư - Dữ liệu không bao giờ rời khỏi thiết bị",
-      ko: "100% 비공개 - 데이터가 기기를 떠나지 않습니다",
+      en: "Local AI runs on your device. With a Gemini key saved, a request that fails can fall back to Gemini.",
     },
     viewingAIVersion: {
       en: "Viewing AI-enhanced version",
@@ -10761,11 +10741,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredDesc: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón de Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang iyong secure Local AI (100% private) o ilagay ang iyong Gemini API key.",
-      vi: "Nhấp vào nút Trạng thái AI ở tiêu đề phía trên để tải AI Cục bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
     aiTip: { en: "Tip:", es: "Consejo:", tl: "Tip:", vi: "Mẹo:", ko: "팁:" },
     aiTipText: {
@@ -11161,18 +11137,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Privacy Notice
     privateProcessing: {
-      en: "100% Private Processing",
-      es: "Procesamiento 100% Privado",
-      tl: "100% Private Processing",
-      vi: "Xử Lý 100% Riêng Tư",
-      ko: "100% 비공개 처리",
+      en: "Processed on Your Device",
     },
     privateProcessingLocal: {
-      en: "Your DD214 is processed entirely on your device. Nothing is sent to external servers.",
-      es: "Tu DD214 se procesa completamente en tu dispositivo. Nada se envía a servidores externos.",
-      tl: "Ang DD214 mo ay pinoproseso nang buo sa device mo. Walang ipinapadala sa external servers.",
-      vi: "DD214 của bạn được xử lý hoàn toàn trên thiết bị của bạn. Không gì được gửi đến máy chủ bên ngoài.",
-      ko: "DD214는 기기에서 완전히 처리됩니다. 외부 서버로 아무것도 전송되지 않습니다.",
+      en: "Your DD214 is read on your device. Its full text is never sent to Gemini or to external servers.",
     },
     privateProcessingCloud: {
       en: "Using Cloud AI - your data is sent to Google's servers for processing. For maximum privacy, switch to Local AI in settings.",
@@ -11221,11 +11189,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "DD214 PDF에서 텍스트를 복사하여 여기에 붙여넣으세요...\n\n팁: 여러 DD214(재입대)가 있는 경우 모두 함께 붙여넣으세요. AI가 식별하고 통합합니다.",
     },
     piiWarning: {
-      en: "⚠️ Your DD214 contains sensitive PII. Data stays on your device only.",
-      es: "⚠️ Tu DD214 contiene información personal sensible. Los datos permanecen solo en tu dispositivo.",
-      tl: "⚠️ Ang DD214 mo ay naglalaman ng sensitibong PII. Ang data ay nananatili sa device mo lamang.",
-      vi: "⚠️ DD214 của bạn chứa PII nhạy cảm. Dữ liệu chỉ được lưu trên thiết bị của bạn.",
-      ko: "⚠️ DD214에는 민감한 개인정보가 포함되어 있습니다. 데이터는 기기에만 저장됩니다.",
+      en: "⚠️ Your DD214 contains sensitive PII. It is stored on your device, not on our servers.",
     },
 
     // Manual Entry
@@ -11258,11 +11222,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "여러 DD214를 내 패킷에 저장",
     },
     dataStaysPrivate: {
-      en: "Data stays 100% on your device",
-      es: "Los datos permanecen 100% en tu dispositivo",
-      tl: "Ang data ay nananatili 100% sa device mo",
-      vi: "Dữ liệu được lưu 100% trên thiết bị của bạn",
-      ko: "데이터는 100% 기기에 저장됩니다",
+      en: "Stored on your device, not on our servers",
     },
     guidedFormLabels: {
       en: "Guided form with field labels",
@@ -12269,11 +12229,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "답변됨",
     },
     voiceInputTip: {
-      en: "Voice Input: Click the microphone to speak - your voice stays on your device, not our servers. Be specific with examples.",
-      es: "Entrada de Voz: Haz clic en el micrófono para hablar - tu voz permanece en tu dispositivo, no en nuestros servidores. Sé específico con ejemplos.",
-      tl: "Voice Input: I-click ang microphone para magsalita - ang boses mo ay nananatili sa device mo, hindi sa servers namin. Maging specific sa mga halimbawa.",
-      vi: "Nhập Giọng Nói: Nhấp vào micrô để nói - giọng nói của bạn ở trên thiết bị của bạn, không phải máy chủ của chúng tôi. Hãy cụ thể với các ví dụ.",
-      ko: "음성 입력: 마이크를 클릭하여 말하세요 - 음성은 서버가 아닌 장치에 저장됩니다. 예시와 함께 구체적으로 말하세요.",
+      en: "Voice Input: Click the microphone to speak. Your browser turns your voice into text. Nothing is sent to our servers, but depending on your browser, its maker may process the audio on its own servers. Be specific with examples.",
     },
     ctrlEnterTip: {
       en: "Tip: Press Ctrl+Enter to advance, or use the microphone to speak your answer",
@@ -12459,11 +12415,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredExplanation: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang secure Local AI mo (100% private) o ilagay ang Gemini API key mo.",
-      vi: "Nhấp vào nút Trạng Thái AI trong tiêu đề phía trên để tải AI Cục Bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
   },
 
@@ -12503,7 +12455,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "보안 알림",
     },
     securityNoticeDesc: {
-      en: "Your C-File contains highly sensitive information. This tool reads it in your browser and analyzes the text with an AI that runs on your device. The text of your C-File is never sent to Google Gemini or to us. Your browser may keep working data for the analysis on your device, and it is not encrypted.",
+      en: "Your C-File contains highly sensitive information. This tool reads it in your browser and analyzes the text with an AI that runs on your device. The full text of your C-File is never sent to Google Gemini or to us. What the app saves from it (such as conditions and findings) can be part of the context other AI tools send to Gemini if you have saved a key. Your browser may keep working data for the analysis on your device, and it is not encrypted.",
     },
 
     // AI Tip
@@ -12619,11 +12571,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "분석에 AI 필요",
     },
     aiRequiredDesc: {
-      en: "Click the AI Status button in the header above to load your secure Local AI (100% private) or enter your Gemini API key.",
-      es: "Haz clic en el botón Estado de IA en el encabezado para cargar tu IA Local segura (100% privada) o ingresa tu clave API de Gemini.",
-      tl: "I-click ang AI Status button sa header sa itaas para i-load ang secure Local AI mo (100% private) o ilagay ang Gemini API key mo.",
-      vi: "Nhấp vào nút Trạng Thái AI trong tiêu đề phía trên để tải AI Cục Bộ an toàn của bạn (100% riêng tư) hoặc nhập khóa API Gemini của bạn.",
-      ko: "위 헤더의 AI 상태 버튼을 클릭하여 보안 로컬 AI(100% 비공개)를 로드하거나 Gemini API 키를 입력하세요.",
+      en: "Click the AI Status button in the header above to load your Local AI (it runs on your device) or enter your Gemini API key.",
     },
 
     // Buttons
@@ -12996,7 +12944,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
 
     // Privacy Notice
     privacyProtected: {
-      en: "Your letter stays on your device",
+      en: "The full text of your letter stays on your device",
     },
     ocrProcessingLocal: {
       en: "OCR processing happens locally in your browser.",
@@ -13006,10 +12954,10 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "OCR 처리는 브라우저에서 로컬로 수행됩니다.",
     },
     aiAnalysisLocal: {
-      en: "AI analysis of your letter runs on your device. Your letter is never sent to Gemini.",
+      en: "AI analysis of your letter runs on your device. The full text of your letter is never sent to Gemini.",
     },
     onlyTextSentToAi: {
-      en: "The text of your letter is only read by an AI that runs on your device. It is never sent to Gemini. If no on-device AI is ready, the app shows what its built-in reader found.",
+      en: "The full text of your letter is only read by an AI that runs on your device. It is never sent to Gemini. What the app saves from it (such as the decision and the reasons) can be part of the context other AI tools send to Gemini if you have saved a key. If no on-device AI is ready, the app shows what its built-in reader found.",
     },
 
     // AI Setup
@@ -16531,16 +16479,16 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "귀하의 개인정보 보호 옵션:",
     },
     section7AIItem1: {
-      en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (documents are still never sent to Gemini). Remove your key to guarantee no Gemini use.",
+      en: "Local AI: What you type and the documents you load are processed on your device (WebGPU/WebLLM or WASM in your browser, or a model server on your own computer). The model files are downloaded from the hosts in section 8 when you turn Local AI on. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request (the full text of a document is still never sent to Gemini). Remove your key to guarantee no Gemini use.",
     },
     section7AIItem2: {
-      en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes) go from your browser to Google. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
+      en: "Google Gemini (your own key required): The context a tool builds and the text you type into AI tools (questions, statements, notes, and text you paste into a chat or question box) go from your browser to Google. The context includes what the app read from your documents and saved: conditions, rating decisions and dates, diagnoses, examiner opinions and the reasons given, the evidence VA asked for, C-File findings, and service details from a DD-214. Vet-Rate.org is not involved in the transmission and does not receive it. Before sending, the app removes the values saved in your profile (your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address) and anything that looks like a Social Security number, a date of birth, a date written as month/day/four-digit year, a phone number, email, street address, card number, VA file number, DoD ID or medical record number.",
     },
     section7AIItem3: {
-      en: "Documents stay on your device: Text from documents you upload or paste (scans, C-File pages, DD-214, VA letters) is sent only to an AI that runs on your device. The app refuses to send it to Gemini.",
+      en: "Document text is read only on your device: The full text of a document you upload to, or paste into, a document tool (scans, C-File pages, DD-214, VA letters, contracts) is sent only to an AI that runs on your device. The app refuses to send it to Gemini. What the app read from your documents and saved is covered in the item above.",
     },
     section7AIItem4: {
-      en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
+      en: "What is not removed: A name the app does not have saved is not recognised, so a name you type into an AI tool that is not in your saved profile goes to Google as you typed it. Text you paste into a chat or question box counts as typed text and is sent. Dates written in other ways, such as 3/15/98, 1998-03-15 or March 15, 1998, are not removed unless they follow a birth-date label or match your saved date of birth. The pattern matching is built for English text and may miss details in other scripts. If this matters to you, use Local AI.",
     },
     section7TransparencyNote: {
       en: "For the most privacy, use Local AI and remove your Gemini key. If you use Gemini with your own key, what Google does with what you send is governed by Google's Gemini API Terms and Google's Privacy Policy, not by Vet-Rate.org.",
@@ -16569,7 +16517,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Google Gemini (generativelanguage.googleapis.com):",
     },
     svcGeminiText: {
-      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds and the text you type into AI tools, after the removals described in section 7. The text of documents you upload or paste is not sent to Gemini.",
+      en: "When: only if you save your own Gemini API key and an AI tool uses it. This includes a Local AI request that fails and falls back to Gemini. What is sent: your key (in a request header), the context the tool builds (including what the app read from your documents and saved), and the text you type into AI tools, after the removals described in section 7. The full text of a document you upload or paste into a document tool is not sent to Gemini.",
     },
     svcGoogleTitle: {
       en: "Google sign-in and Google Drive (accounts.google.com, apis.google.com, www.googleapis.com, and googleusercontent.com hosts):",

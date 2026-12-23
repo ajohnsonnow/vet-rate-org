@@ -207,12 +207,12 @@ function PrivacyCriticalWarningBox() {
               Using Google Gemini with your own key sends what you type into AI
               tools to Google&apos;s cloud data centers.
             </strong>{" "}
-            The context a tool builds and the text you type are transmitted over
-            the internet to Google&apos;s servers for processing, after the
-            removals described below. While this is a direct connection between
-            you and Google (Vet-Rate.org does not see your data), that
-            information leaves your device and enters Google&apos;s
-            infrastructure.{" "}
+            The context a tool builds (including what the app read from your
+            documents and saved) and the text you type are transmitted over the
+            internet to Google&apos;s servers for processing, after the removals
+            described below. While this is a direct connection between you and
+            Google (Vet-Rate.org does not see your data), that information
+            leaves your device and enters Google&apos;s infrastructure.{" "}
             <strong className="underline">
               For maximum privacy, use Local AI models that run on your device
               and remove your Gemini key, because a failed Local AI request can

@@ -138,10 +138,10 @@ const DeviceDataCard = () => (
     </h4>
     <ul className="space-y-2">
       {[
-        "Your name, DOB, SSN, service dates",
-        "Your medical conditions and symptoms",
+        "Your name, DOB, SSN (removed before anything goes to Gemini)",
+        "Your medical conditions, symptoms and service dates (unless you use an AI tool with a Gemini key)",
         "Your personal statements and buddy letters (unless you use Enhance with AI with a Gemini key)",
-        "Your uploaded PDFs and C-Files",
+        "The full text of your uploaded PDFs and C-Files",
         "Your rating calculations",
         "Your saved packets",
         "Everything you type or create (unless you use an AI tool with a Gemini key)",
@@ -172,10 +172,13 @@ const OptionalAICard = () => (
       <strong>the context the tool builds and the text you type</strong> go to
       Google Gemini. The app first removes the values saved in your profile
       (name, date of birth, SSN and similar), but a name you only type into an
-      AI tool is not removed. Documents you upload stay on your device. Use
-      Local AI to keep it on your device. A Local AI request that fails can fall
-      back to Gemini while a key is saved, so remove the key to guarantee no
-      Gemini use.
+      AI tool is not removed, and text you paste into a chat or question box
+      counts as typed text. The full text of a document is read only on your
+      device, but what the app read from your documents and saved (conditions,
+      decisions, diagnoses, examiner opinions, evidence VA asked for, C-File
+      findings, DD-214 service details) is part of the context. Use Local AI to
+      keep it on your device. A Local AI request that fails can fall back to
+      Gemini while a key is saved, so remove the key to guarantee no Gemini use.
     </p>
     <p className="text-sm text-blue-800 dark:text-blue-200">
       <strong>You control this:</strong> Gemini works only with your own API key
@@ -312,7 +315,7 @@ const NetworkActivityTable = () => (
         <NetworkRow
           request="generativelanguage.googleapis.com"
           purpose="AI tools (only with your own Gemini key)"
-          data="⚠️ What you type into AI tools, after removals"
+          data="⚠️ The context the tool builds and what you type, after removals"
           dataClass="text-yellow-700 dark:text-yellow-400"
         />
         <NetworkRow
