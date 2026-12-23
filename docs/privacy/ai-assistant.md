@@ -37,7 +37,7 @@ The **AI Command Center** (Support & Resources → AI Settings in the header) is
 _Local AI runs on your device (requires a WebGPU-capable browser/GPU, or a model server on your own computer). Cloud AI (Gemini) is faster but sends what you type to Google's servers. Your API key is kept in your browser and is sent to Google with each Gemini request._
 
 !!! warning "A failed Local AI request can fall back to Gemini"
-If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request. Removing your Gemini key is the way to be sure the app never uses Gemini. Text from documents is never sent to Gemini, with or without a key.
+If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini for that request. Removing your Gemini key is the way to be sure the app never uses Gemini. The full text of a document is never sent to Gemini, with or without a key. What the app read from your documents and saved is a different matter (see below).
 
 ---
 
@@ -128,18 +128,19 @@ Whatever you type goes as you typed it, apart from the removals below.
 
 Before anything goes to Gemini, the app removes:
 
-| Removed                                                                                                                                                                         | How                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| The values saved in your profile: your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address | Matched against your saved profile       |
-| Anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number             | Pattern matching, built for English text |
+| Removed                                                                                                                                                                                                                                     | How                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| The values saved in your profile: your saved name (most name parts), date of birth, Social Security number, VA file and claim numbers, service number, email, phone and address                                                             | Matched against your saved profile       |
+| Anything that looks like a Social Security number, date of birth, phone number, email, street address, card number, VA file number, DoD ID or medical record number, and any date written as month/day/four-digit year (such as 03/15/1998) | Pattern matching, built for English text |
 
 ## What Is Not Removed
 
-| Not removed                                                       | Why                                                |
-| ----------------------------------------------------------------- | -------------------------------------------------- |
-| A name that is not saved in your profile (yours or anyone else's) | The app does not recognise a name it does not have |
-| Dates, places and unit names that you type                        | They are not matched by the patterns               |
-| Details in other scripts or unusual formats                       | The pattern matching may miss them                 |
+| Not removed                                                                                                                                            | Why                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| A name that is not saved in your profile (yours or anyone else's)                                                                                      | The app does not recognise a name it does not have |
+| Dates written as 3/15/98, 1998-03-15 or March 15, 1998, unless they follow a birth-date label or match your saved date of birth; places and unit names | They are not matched by the patterns               |
+| Text you paste into a chat or question box                                                                                                             | It counts as typed text and is sent                |
+| Details in other scripts or unusual formats                                                                                                            | The pattern matching may miss them                 |
 
 If this matters to you, use Local AI.
 
@@ -199,7 +200,9 @@ Vet-Rate.org does not charge for it. Gemini runs on your own key, so Google's te
 
 ## Documents and the C-File Analyzer
 
-**Text from documents you upload or paste is never sent to Gemini.** This covers C-File pages, scans, DD-214s, VA letters and contracts.
+**The full text of a document is read only on your device.** When you upload a document to, or paste it into, a document tool (C-File pages, scans, DD-214s, VA letters, contracts), the app refuses to send that text to Gemini.
+
+**What the app read from your documents and saved is not covered by that.** It is part of the context that other AI tools send to Gemini after the removals above, when you have saved a key and use a tool that adds your saved context. That includes conditions, rating decisions and dates, diagnoses, examiner opinions and the reasons given, the evidence VA asked for, C-File findings, and service details from a DD-214. Text you paste into a chat or question box counts as typed text and is sent.
 
 | Aspect              | Statement Assistant       | C-File Analyzer          |
 | ------------------- | ------------------------- | ------------------------ |

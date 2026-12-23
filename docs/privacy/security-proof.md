@@ -37,7 +37,7 @@ At Vet-Rate.org, we don't ask you to trust our word that your data is private. W
 2. Click the **Application** tab (you might need to click `>>` to see it).
 3. On the left sidebar, expand **Local Storage** and click on `https://vet-rate.org`.
 4. **The Test**:
-   - Look for keys like `user_ratings`, `app_settings`, or `my_packet_data`.
+   - Look for keys like `vet_rate_my_ratings`, `vet_rate_veteran_profile`, `vet_rate_saved_claims` or `vet_rate_service_history`. Larger items, such as documents in My Packet, are in **IndexedDB** instead (the same Application tab).
    - Modify your data in the main app window (e.g., change a rating from 30% to 50%).
 
 **✅ What you should see:**
@@ -54,10 +54,10 @@ At Vet-Rate.org, we don't ask you to trust our word that your data is private. W
 
 **Goal:** Verify that AI features are opt-in, and see what the app removes from what it sends and what it does not.
 
-_Note: This test requires using an AI feature like the "Nexus Builder" or "Decision Decoder."_
+_Note: This test requires a Gemini key saved in the app and an AI feature that uses it, like the "Nexus Builder" or "Pathfinder". The "Decision Decoder" reads letters, so it is a document tool and never sends the letter to Gemini._
 
 1. Go to the **Network** tab again.
-2. Trigger an AI feature (e.g., "Analyze My Statement").
+2. Trigger an AI feature (e.g., run Pathfinder's strategy analysis).
 3. Look for a network request to: `generativelanguage.googleapis.com` (this is Google's Gemini API).
 4. Click on that request and select the **Payload** (or **Request**) tab.
 
@@ -65,7 +65,7 @@ _Note: This test requires using an AI feature like the "Nexus Builder" or "Decis
 
 - You will see the prompt text being sent. This request only happens if you saved your own Gemini key and used an AI tool, or if a failed Local AI request fell back to Gemini.
 - **Verify**: The values saved in your profile (name, date of birth, SSN, email, phone, address) and anything that looks like an identifier should be removed. Text you typed is sent as you typed it, so a name that is not saved in your profile will appear.
-- Text from documents you upload or paste is never in this request.
+- The full text of a document you upload to a document tool is never in this request. What the app saved from your documents (decisions, diagnoses, examiner opinions, evidence VA asked for, C-File findings, DD-214 service details) can be, because it is part of the context.
 
 ---
 
