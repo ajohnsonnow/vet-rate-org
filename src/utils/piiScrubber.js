@@ -1890,6 +1890,21 @@ const DOB_MONTHS = [
   "Dec",
 ];
 
+const DOB_MONTHS_FULL = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 // ISO ("YYYY-MM-DD", the VKB's own stored format) or US ("MM/DD/YYYY", how
 // the legacy profile/VKB viewer can store a typed DOB) are both normalized
 // into {y, mo, d} so every variant below is generated regardless of which
@@ -1932,6 +1947,11 @@ function _dobVariants(dob) {
     const monthUpper = monthName.toUpperCase();
     variants.push(`${monthName} ${dayNum}, ${y}`);
     variants.push(`${dayNum} ${monthName} ${y}`); // military: "15 Mar 1984"
+    const fullMonth = DOB_MONTHS_FULL[monthNum - 1];
+    variants.push(
+      `${fullMonth} ${dayNum}, ${y}`,
+      `${dayNum} ${fullMonth} ${y}`,
+    );
     variants.push(`${d}${monthUpper}${y}`, `${d}${monthUpper}${yy}`); // "15MAR1984" / "15MAR84"
   }
   return variants;
