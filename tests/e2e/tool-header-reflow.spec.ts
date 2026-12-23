@@ -267,3 +267,48 @@ test.describe("close button after the header scrolls away", () => {
     await expect(close).toHaveCount(1);
   });
 });
+
+// The header's close can carry a translated name, so the dialog has to hide it
+// by its mark and not by the English word "Close".
+test.describe("a translated header close", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  const expectOnlyThePinnedClose = async (page: Page) => {
+    const dialog = page.locator('[role="dialog"]').first();
+    await expect(
+      dialog.getByRole("button", { name: CLOSE_DIALOG }),
+    ).toHaveCount(1);
+    await expect(dialog.getByRole("button", { name: /^Cerrar/ })).toHaveCount(
+      0,
+    );
+  };
+
+  test("in the shared close slot is not shown beside the pinned one", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem("vetrate_language", "es"),
+    );
+    await openTool(page, "openVAResources", false);
+    await expectOnlyThePinnedClose(page);
+  });
+
+  test("outside the slot is not shown beside the pinned one", async ({
+    page,
+  }) => {
+    // What's New opens by itself for a version that has not been seen.
+    await page.addInitScript(() => {
+      localStorage.setItem("vet-rate-tos-accepted", "true");
+      localStorage.setItem("vet_rate_last_seen_version", "1.0.0");
+      localStorage.setItem("vetrate-tour-completed", "true");
+      localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+      localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+      localStorage.setItem("vetrate_language", "es");
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-whats-new-modal]")).toBeAttached({
+      timeout: 20_000,
+    });
+    await expectOnlyThePinnedClose(page);
+  });
+});

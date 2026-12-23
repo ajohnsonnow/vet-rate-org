@@ -1035,6 +1035,7 @@ function ExpandedHeader({ onOpenAISettings, onShrink, onClose, t }) {
             onClick={onClose}
             className="rounded-lg p-2 transition-colors hover:bg-white/20"
             aria-label={t("common", "close")}
+            data-header-close
           >
             <svg
               className="h-5 w-5"

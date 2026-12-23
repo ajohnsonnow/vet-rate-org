@@ -27,7 +27,8 @@
  * keeps most of the dialog, and goes back once there is room again. Meanwhile
  * the close button takes space of its own - a row above the body on a phone,
  * a column beside it from `sm` up, where height is what runs short - so it
- * never covers anything, and the header's own close is hidden.
+ * never covers anything, and the header's own close is hidden: the one in
+ * HeaderCloseSlot, or marked `data-header-close`, or labelled "Close...".
  *
  * Migration target for the legacy `max-w-* + max-h-[90vh]` modals
  * (docs/SPRINT_PLAN_S9-S17.md, Layer 3).
@@ -267,7 +268,7 @@ function ScrollingHeader({ header, hideClose }) {
       data-modal-header
       className={`modal-header !static -mx-4 -mt-4 mb-4 overflow-x-clip !p-0 ${
         hideClose
-          ? "[&_button[aria-label^=Close]]:invisible [&_button[aria-label^=Close]]:!transition-none"
+          ? "[&_:is(button[aria-label^=Close],button[data-header-close],[data-header-close]_button)]:invisible [&_:is(button[aria-label^=Close],button[data-header-close],[data-header-close]_button)]:!transition-none"
           : ""
       }`}
     >
