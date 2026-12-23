@@ -145,7 +145,7 @@ Backup all your data to a file you control.
 
 ### Delete Your Data
 
-Remove all stored data at any time.
+Remove what the site saved in your browser at any time. Downloaded files, cloud backups and browser history are not removed with it.
 
 ### No Account to Manage
 

@@ -66,7 +66,7 @@ Beyond the claim-building tools, Vet-Rate.org includes a set of **support, trans
 
 <div class="feature-card">
 <h3>🔥 Atomic Wipe</h3>
-<p>The one-click panic button inside Backup Manager that permanently erases all local app data.</p>
+<p>The panic button inside Backup Manager that, after a confirmation, erases what this site saved in your browser.</p>
 <a href="atomic-wipe/" class="doc-button">Learn More →</a>
 </div>
 

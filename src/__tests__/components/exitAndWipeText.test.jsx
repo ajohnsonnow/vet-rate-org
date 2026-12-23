@@ -161,3 +161,34 @@ describe("the data wipe says what stays", () => {
     );
   });
 });
+
+describe("the published pages say what stays", () => {
+  const page = (path) =>
+    readFileSync(join(process.cwd(), "docs", path), "utf8");
+
+  it.each([
+    [
+      "resources-tools/atomic-wipe.md",
+      /all local|leave no trace|completely clean|All saved|All preferences/i,
+    ],
+    ["resources-tools/backup-manager.md", /deletes everything|full delete/i],
+    ["resources-tools/index.md", /all local|one-click panic/i],
+    [
+      "settings/data-management.md",
+      /deletes everything|listing everything|full delete|delete all your data/i,
+    ],
+    ["settings/index.md", /all stored data/i],
+    ["privacy/data-privacy.md", /delete all your data/i],
+    ["privacy/index.md", /all stored data/i],
+  ])("%s makes no absolute claim", (path, oldClaim) => {
+    expect(page(path)).not.toMatch(oldClaim);
+  });
+
+  it("lists what stays on the Atomic Wipe page", () => {
+    const text = page("resources-tools/atomic-wipe.md");
+    expect(text).toContain("## What Stays");
+    for (const stays of LEFT_BEHIND) {
+      expect(text.slice(text.indexOf("## What Stays"))).toMatch(stays);
+    }
+  });
+});

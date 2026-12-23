@@ -83,7 +83,7 @@ Various features have settings within their modals:
 | ------------------ | --------------------------- |
 | **Local Storage**  | Your data stored in browser |
 | **Backup/Restore** | Export and import your data |
-| **Clear Data**     | Remove all stored data      |
+| **Clear Data**     | Delete what the site saved  |
 
 ---
 
