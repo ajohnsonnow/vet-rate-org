@@ -384,6 +384,8 @@ export default function useConsistencyCheck() {
   const [contradictions, setContradictions] = useState([]);
   const [isChecking, setIsChecking] = useState(false);
   const [lastCheck, setLastCheck] = useState(null);
+  // Every rule reads the veteran's statements: with none, nothing was checked.
+  const [hasStatements, setHasStatements] = useState(true);
 
   const runCheck = () => {
     setIsChecking(true);
@@ -433,6 +435,7 @@ export default function useConsistencyCheck() {
       });
 
       setContradictions(allContradictions);
+      setHasStatements(Object.keys(data.statements ?? {}).length > 0);
       setLastCheck(new Date());
     } catch (error) {
       console.error("Consistency check error:", error);
@@ -462,6 +465,7 @@ export default function useConsistencyCheck() {
     contradictions,
     isChecking,
     lastCheck,
+    hasStatements,
     refresh: runCheck,
     criticalCount,
     highCount,
@@ -471,7 +475,7 @@ export default function useConsistencyCheck() {
 }
 
 // Health Status Helper
-export function getHealthStatus(contradictions) {
+export function getHealthStatus(contradictions, hasStatements = true) {
   const criticalCount = contradictions.filter(
     (c) => c.severity === "critical",
   ).length;
@@ -498,6 +502,14 @@ export function getHealthStatus(contradictions) {
       color: "yellow",
       icon: "⚡",
       message: "Minor Issues",
+    };
+  }
+
+  if (!hasStatements) {
+    return {
+      color: "gray",
+      icon: "ℹ️",
+      message: "Not checked",
     };
   }
 

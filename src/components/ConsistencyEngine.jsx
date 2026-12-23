@@ -21,6 +21,7 @@ import useConsistencyCheck, {
 import AIConsistencyAnalyzer from "./AIConsistencyAnalyzer";
 
 const HEALTH_HEADER_GRADIENTS = {
+  gray: "from-slate-600 to-slate-800",
   green: "from-green-600 to-green-800",
   red: "from-red-600 to-red-800",
   yellow: "from-yellow-600 to-orange-600",
@@ -69,12 +70,13 @@ export default function ConsistencyEngine({ onClose }) {
     contradictions,
     isChecking,
     lastCheck,
+    hasStatements,
     refresh,
     criticalCount,
     highCount,
     mediumCount,
   } = useConsistencyCheck();
-  const healthStatus = getHealthStatus(contradictions);
+  const healthStatus = getHealthStatus(contradictions, hasStatements);
 
   // If AI tab is selected, render the AI analyzer
   if (activeTab === "ai") {
@@ -109,6 +111,7 @@ export default function ConsistencyEngine({ onClose }) {
       <ConsistencyEngineBody
         isChecking={isChecking}
         contradictions={contradictions}
+        hasStatements={hasStatements}
         criticalCount={criticalCount}
         highCount={highCount}
         mediumCount={mediumCount}
@@ -293,17 +296,21 @@ function HeaderStatusSummary({
 function ConsistencyEngineBody({
   isChecking,
   contradictions,
+  hasStatements,
   criticalCount,
   highCount,
   mediumCount,
   refresh,
 }) {
+  const EmptyResult = hasStatements
+    ? NoContradictionsState
+    : NothingToCheckState;
   return (
     <>
       {isChecking && <CheckingSpinner />}
 
       {!isChecking && contradictions.length === 0 && (
-        <NoContradictionsState refresh={refresh} />
+        <EmptyResult refresh={refresh} />
       )}
 
       {!isChecking && contradictions.length > 0 && (
@@ -369,6 +376,25 @@ function NoContradictionsState({ refresh }) {
       <button
         onClick={refresh}
         className="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors"
+      >
+        Re-check Now
+      </button>
+    </div>
+  );
+}
+
+function NothingToCheckState({ refresh }) {
+  return (
+    <div className="text-center py-12">
+      <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
+        Nothing to check yet: add a personal statement
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Write one in Nexus Builder and save it, then check again.
+      </p>
+      <button
+        onClick={refresh}
+        className="mt-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors"
       >
         Re-check Now
       </button>
