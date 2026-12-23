@@ -812,15 +812,13 @@ function useVaSaveActions({ apiData, selectedApis, loadSavedRecords }) {
 // ============================================================================
 // CONFIG WARNING BANNER
 // ============================================================================
-function ConfigWarningBanner({ isConfigured, configStatus, vaApiEnabled }) {
+function ConfigWarningBanner({ isConfigured, configStatus }) {
   if (isConfigured) return null;
 
-  // Checkmarks must respect the master switch too - otherwise they can show
-  // green (keys present) while the banner says "not configured" (switch off).
-  const oauthOk = vaApiEnabled && configStatus.oauthConfigured;
-  const facilitiesOk = vaApiEnabled && configStatus.facilitiesConfigured;
-  const formsOk = vaApiEnabled && configStatus.formsConfigured;
-  const benefitsOk = vaApiEnabled && configStatus.benefitsConfigured;
+  const oauthOk = configStatus.oauthConfigured;
+  const facilitiesOk = configStatus.facilitiesConfigured;
+  const formsOk = configStatus.formsConfigured;
+  const benefitsOk = configStatus.benefitsConfigured;
 
   return (
     <div className="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 rounded-lg p-4 mb-6">
@@ -828,14 +826,11 @@ function ConfigWarningBanner({ isConfigured, configStatus, vaApiEnabled }) {
         <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
         <div>
           <h3 className="font-semibold text-amber-800 dark:text-amber-200">
-            {vaApiEnabled
-              ? "VA Integration Not Configured"
-              : "VA Integration Disabled"}
+            VA Integration Not Configured
           </h3>
           <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-            {vaApiEnabled
-              ? "API keys need to be set in environment variables. Contact your administrator."
-              : "The VA API integration is turned off via a feature flag. Set VITE_VA_API_ENABLED=true in your environment to enable it."}
+            API keys need to be set in environment variables. Contact your
+            administrator.
           </p>
           <div className="mt-2 text-xs space-y-1 text-amber-600 dark:text-amber-400">
             <div className="flex items-center gap-2">
@@ -1589,16 +1584,18 @@ function SavedDataDetails({ savedRecords, onClear }) {
   );
 }
 
-function SavedDataTab({ savedRecords, onClear }) {
-  const isEmpty =
-    !savedRecords ||
-    (!savedRecords.claims?.length &&
-      !savedRecords.serviceHistory &&
-      !savedRecords.appeals?.length);
+function hasSavedVaData(savedRecords) {
+  return Boolean(
+    savedRecords?.claims?.length ||
+    savedRecords?.serviceHistory ||
+    savedRecords?.appeals?.length,
+  );
+}
 
+function SavedDataTab({ savedRecords, onClear }) {
   return (
     <div className="space-y-4">
-      {isEmpty ? (
+      {!hasSavedVaData(savedRecords) ? (
         <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-xl">
           <Download className="w-12 h-12 mx-auto text-gray-400 mb-4" />
           <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">
@@ -1735,6 +1732,45 @@ function ReferenceDataTab({ auth, apiState, selectionState }) {
 }
 
 // ============================================================================
+// VA.GOV SIGN-IN UNAVAILABLE
+// ============================================================================
+// Shown while the VA API is switched off: nothing here can sign in or fetch,
+// but records saved earlier stay viewable and clearable.
+function VaSignInUnavailable({ savedRecords, onClear }) {
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 p-4 text-sm text-gray-700 dark:text-gray-300 space-y-3">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+          VA.gov sign-in is not available
+        </h3>
+        <p>
+          Vet-Rate cannot connect to your VA.gov account. You can still bring
+          your records in yourself:
+        </p>
+        <ol className="list-decimal pl-5 space-y-1">
+          <li>
+            Sign in at{" "}
+            <a
+              href="https://www.va.gov/my-health/medical-records/download/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 dark:text-blue-300 underline"
+            >
+              VA.gov
+            </a>{" "}
+            and download your Blue Button medical report.
+          </li>
+          <li>Open Blue Button X-Ray and drop the report in.</li>
+        </ol>
+      </div>
+      {savedRecords && (
+        <SavedDataDetails savedRecords={savedRecords} onClear={onClear} />
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
 // MODAL SHELL
 // ============================================================================
 function VaDataCenterModalHeader({ onClose }) {
@@ -1805,44 +1841,52 @@ function VaDataCenterBody({
 
         {/* Content */}
         <div className={embeddedMode ? "" : "flex-1 overflow-y-auto p-6"}>
-          <ConfigWarningBanner
-            isConfigured={auth.isConfigured}
-            configStatus={auth.configStatus}
-            vaApiEnabled={auth.vaApiEnabled}
-          />
-          <ConnectionStatusHeader
-            auth={auth}
-            apiState={apiState}
-            savedRecordsState={savedRecordsState}
-            onDisconnect={onDisconnect}
-          />
-          <DataCenterTabs
-            activeTab={activeTab}
-            onChangeTab={setActiveTab}
-            isAuthenticated={auth.isAuthenticated}
-            savedRecords={savedRecordsState.savedRecords}
-          />
+          {auth.vaApiEnabled ? (
+            <>
+              <ConfigWarningBanner
+                isConfigured={auth.isConfigured}
+                configStatus={auth.configStatus}
+              />
+              <ConnectionStatusHeader
+                auth={auth}
+                apiState={apiState}
+                savedRecordsState={savedRecordsState}
+                onDisconnect={onDisconnect}
+              />
+              <DataCenterTabs
+                activeTab={activeTab}
+                onChangeTab={setActiveTab}
+                isAuthenticated={auth.isAuthenticated}
+                savedRecords={savedRecordsState.savedRecords}
+              />
 
-          {/* Tab Content */}
-          {activeTab === "personal" && (
-            <PersonalRecordsTab
-              auth={auth}
-              apiState={apiState}
-              selectionState={selectionState}
-              saveActions={saveActions}
-            />
-          )}
+              {/* Tab Content */}
+              {activeTab === "personal" && (
+                <PersonalRecordsTab
+                  auth={auth}
+                  apiState={apiState}
+                  selectionState={selectionState}
+                  saveActions={saveActions}
+                />
+              )}
 
-          {activeTab === "reference" && (
-            <ReferenceDataTab
-              auth={auth}
-              apiState={apiState}
-              selectionState={selectionState}
-            />
-          )}
+              {activeTab === "reference" && (
+                <ReferenceDataTab
+                  auth={auth}
+                  apiState={apiState}
+                  selectionState={selectionState}
+                />
+              )}
 
-          {activeTab === "saved" && (
-            <SavedDataTab
+              {activeTab === "saved" && (
+                <SavedDataTab
+                  savedRecords={savedRecordsState.savedRecords}
+                  onClear={saveActions.handleClearSavedData}
+                />
+              )}
+            </>
+          ) : (
+            <VaSignInUnavailable
               savedRecords={savedRecordsState.savedRecords}
               onClear={saveActions.handleClearSavedData}
             />
