@@ -245,9 +245,8 @@ function BlockedNotice({ profile, toolName, supportsExtractionOnly, text }) {
             {supportsExtractionOnly ? (
               <>
                 {toolName} still works in <strong>extraction-only mode</strong>{" "}
-                (no AI, text and fields extracted directly from your PDF) or
-                with a <strong>cloud API key</strong> (Gemini). Switch modes
-                using the AI selector at the top of the page.
+                (no AI, text and fields extracted directly from your PDF).
+                Switch modes using the AI selector at the top of the page.
               </>
             ) : (
               <>
@@ -351,7 +350,9 @@ function CompatibleNotice({
             )}
           </p>
           <p className="text-green-700 dark:text-green-300 text-xs mt-1">
-            On-device AI is supported. No data leaves your device.
+            On-device AI is supported and runs on your device. With a Gemini key
+            saved, a request that fails can fall back to Gemini; remove the key
+            to guarantee no Gemini use.
           </p>
           <p className="text-green-700 dark:text-green-300 text-xs mt-1">
             <strong>First run:</strong> a one-time download of{" "}
@@ -430,7 +431,7 @@ function WhyExplanation({ warmup }) {
     <div className="space-y-2">
       <p>
         WebLLM runs an AI model entirely inside your browser using your GPU -
-        your documents never leave your device.
+        the full text of your documents is read only on your device.
       </p>
       <p>
         <strong>First-run setup (one time only):</strong> {warmup.reason} After

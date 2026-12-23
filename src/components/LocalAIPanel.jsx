@@ -352,9 +352,7 @@ const LocalAIPanelHeader = ({ onClose, onReportBug }) => (
               BETA
             </span>
           </h2>
-          <p className="mt-1 text-cyan-200">
-            100% Local AI • Zero Data Leaves Your Device
-          </p>
+          <p className="mt-1 text-cyan-200">Local AI • Runs on Your Device</p>
           <div className="mt-2">
             <span
               className="rounded-full bg-blue-500/90 px-2 py-0.5 text-xs font-semibold text-white"
@@ -909,7 +907,7 @@ const getLunaTestMessage = (loadedModelId, selectedModel) => {
   }
 
   // Generic local AI message
-  return "*Meow!* 🧠 Testing your local Neural Engine! All this AI magic happens right on YOUR device - no data leaves your computer. Luna approves of this privacy! *purrrr* 🛡️😸";
+  return "*Meow!* 🧠 Testing your local Neural Engine! All this AI magic happens right on YOUR device. Luna approves of this privacy! *purrrr* 🛡️😸";
 };
 
 /**
@@ -1135,7 +1133,7 @@ const TestGenerateControls = ({
           disabled={!testPrompt.trim()}
           className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
-          <span>⚡</span> Generate (100% Local)
+          <span>⚡</span> Generate (Local)
         </button>
       ) : (
         <button
@@ -1802,7 +1800,10 @@ const LocalAIPanelContent = ({
 const LocalAIPanelFooter = () => (
   <div className="flex items-center justify-center gap-2 text-xs text-gray-600 dark:text-gray-400">
     <span>🔒</span>
-    <span>Military-grade privacy: Your data never leaves your device</span>
+    <span>
+      Local AI runs on your device. With a Gemini key saved, a request that
+      fails can fall back to Gemini; remove the key to guarantee no Gemini use.
+    </span>
   </div>
 );
 

@@ -1421,8 +1421,8 @@ function AIRequiredWarning() {
           </h3>
           <p className="text-amber-800 dark:text-amber-200 text-sm mt-1">
             Click the <strong>AI Status button</strong> in the header above to
-            load your secure Local AI (100% private) or enter your Gemini API
-            key.
+            load your secure Local AI (runs on your device) or enter your Gemini
+            API key.
           </p>
         </div>
       </div>

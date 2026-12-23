@@ -768,7 +768,7 @@ function LocalAICard({
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="font-bold text-gray-900 dark:text-white">
-              Local AI - 100% Private
+              Local AI - runs on your device
             </h4>
             {deviceCapability.tier !== DEVICE_TIERS.UNSUPPORTED && (
               <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 dark:bg-green-500/30 dark:text-green-300">
@@ -782,7 +782,9 @@ function LocalAICard({
             )}
           </div>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Runs entirely on your device. Zero data transmitted. Works offline.
+            Runs on your device and works offline. With a Gemini key saved, a
+            request that fails can fall back to Gemini; remove the key to
+            guarantee no Gemini use.
           </p>
 
           {webGPUStatus.supported && webGPUStatus.device && (
@@ -901,7 +903,7 @@ function QuickTipsCard() {
           <strong className="text-green-600 dark:text-green-400">
             Local AI
           </strong>{" "}
-          = 100% private, works offline
+          = runs on your device, works offline
         </li>
         <li>
           •{" "}

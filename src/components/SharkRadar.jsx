@@ -229,7 +229,7 @@ const AIModeSection = ({
         <AIStatusBadge showLabel={true} />
         <span className="text-sm text-gray-600 dark:text-gray-400">
           {aiStatus.isPrivate
-            ? "100% Private - runs on your device"
+            ? "Runs on your device"
             : "Cloud AI - fast & powerful"}
         </span>
       </div>

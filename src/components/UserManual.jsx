@@ -596,7 +596,7 @@ This tool is for **educational purposes only**. It is not affiliated with the VA
 
 ## Your Privacy
 
-All data stays in your browser - we don't collect, store, or transmit any personal information to servers.
+What you enter is stored in your browser on your device, and our servers do not receive it. A few features you start or turn on yourself contact outside services; the Privacy Policy lists each one.
 
 **Storage & encryption status:**
 - Your data is stored in your browser's localStorage and IndexedDB. These are **not encrypted at rest** - anyone with physical or forensic access to your device can read them.
@@ -3289,7 +3289,7 @@ Always backup before clearing data.
 
 ## Privacy
 
-We never see, collect, or transmit your data. It stays on your device.
+Our servers never receive what you enter. It is stored on your device. Outside services you turn on, such as Gemini or a cloud backup, receive what the Privacy Policy says they receive.
     `,
   },
 
@@ -3300,8 +3300,8 @@ Configure AI to power your claims analysis.
 
 ## Two AI Options
 
-### 🔒 Local AI (100% Private)
-Runs entirely in your browser using WebGPU. Your data stays on your device.
+### 🔒 Local AI (runs on your device)
+Runs in your browser using WebGPU. With a Gemini key saved, a request that fails can fall back to Gemini; remove the key to guarantee no Gemini use.
 - 3 specialized roles (Auditor, Writer, Rater): stock open models guided by role prompts and our knowledge base, plus fallback options
 - Works offline after initial download
 - Zero internet required during analysis
@@ -3327,7 +3327,7 @@ Fast and powerful, requires internet.
   "local-ai-overview": {
     title: "Local AI Overview",
     content: `
-Run AI 100% on your device - your data never leaves your computer.
+Run AI on your device. With a Gemini key saved, a request that fails can fall back to Gemini; remove the key to guarantee no Gemini use.
 
 ## How It Works
 
@@ -3335,7 +3335,7 @@ Vet-Rate.org uses **WebLLM** technology to run AI models directly in your browse
 
 1. **Download Once**: The model is a one-time download kept on your device in browser storage (about 2.4 GB for the desktop model)
 2. **Run Locally**: All processing happens on YOUR GPU
-3. **Stay Private**: Zero data transmission - no internet needed
+3. **Stay on Your Device**: Local AI itself sends nothing over the internet and needs no connection once the model is loaded
 
 ## Requirements
 
@@ -3828,7 +3828,7 @@ No. Everything works in your browser without login.
 ## Privacy
 
 **Is my data safe?**
-Yes. Data stays in your browser and is never transmitted.
+Yes. What you enter is stored in your browser, and our servers never receive it. It goes to an outside service only if you turn one on, such as Gemini with your own key.
 
 **Can you see my information?**
 No. We have no ability to access your data.

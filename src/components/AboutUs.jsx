@@ -707,7 +707,8 @@ function LocalAIArsenalBlock() {
         by role prompts and our knowledge base
       </p>
       <p>
-        <strong>Privacy:</strong> 100% in-browser, zero data leaves device
+        <strong>Privacy:</strong> Runs in your browser on your device. With a
+        Gemini key saved, a request that fails can fall back to Gemini.
       </p>
     </div>
   );

@@ -202,7 +202,7 @@ const VoiceMicButton = ({
     aria-label={
       isListening
         ? "Stop voice recording"
-        : "Start voice recording - your voice stays on your device"
+        : "Start voice recording - your browser turns your voice into text, and its maker may process the audio on its own servers"
     }
   >
     {isListening ? (

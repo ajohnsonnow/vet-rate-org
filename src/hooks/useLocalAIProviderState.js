@@ -505,7 +505,7 @@ const getDisabledModelMessage = (model) => {
     "• VA forms processing\n\n" +
     "✨ Built by veterans, for veterans\n" +
     "✨ Works in any browser (no experimental features)\n" +
-    "✨ 100% private - runs locally on your device\n\n" +
+    "✨ Runs locally on your device\n\n" +
     "Check back soon for updates!"
   );
 };
