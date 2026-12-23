@@ -509,6 +509,7 @@ function PrivacySection8({ t }) {
       <PrivacyServicesBackups t={t} />
       <PrivacyServicesDownloads t={t} />
       <PrivacyServicesOther t={t} />
+      <p className="text-gray-700 mb-3">{t("privacyPolicy", "svcLinksNote")}</p>
     </section>
   );
 }
