@@ -255,7 +255,7 @@ function mapCloudAIError(errorMsg) {
     return {
       success: false,
       error:
-        "🌍 Gemini may not be available in your region. Try using Local AI for 100% private, offline processing.",
+        "🌍 Gemini may not be available in your region. Try using Local AI for offline processing on your device.",
       errorType: "region",
     };
   }
@@ -611,12 +611,12 @@ const LOCAL_AI_DATA_DISCLOSURE = {
 const CLOUD_AI_NOT_SHARED = [
   "Values saved in your profile (name, date of birth, SSN, VA file and claim numbers, email, phone, address) are removed before sending",
   "Anything that looks like an SSN, phone number, email, street address, card number or VA file number is removed before sending",
-  "Text of documents you upload or paste is never sent to Gemini",
+  "The full text of a document you upload to a document tool is never sent to Gemini",
   "Any information you have not entered in the form",
 ];
 
 const CLOUD_AI_TYPED_NOTE =
-  "Anything you type goes as you typed it. A name or dates that are not saved in your profile are not removed";
+  "Anything you type goes as you typed it, including text you paste into a chat or question box. A name not saved in your profile is not removed, and neither is a date such as 3/15/98, 1998-03-15 or March 15, 1998 (a date written as month/day/four-digit year is removed)";
 
 const CLOUD_AI_DATA_DISCLOSURE_BASE_INFO = {
   provider: "☁️ Google Gemini (Cloud AI)",

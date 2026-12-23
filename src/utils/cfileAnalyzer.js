@@ -3799,9 +3799,9 @@ When you use the C-File Analyzer:
 
 1. YOUR FILE STAYS LOCAL: Your PDF is read directly in your browser. It is NEVER uploaded anywhere.
 
-2. 100% LOCAL PROCESSING: The extracted text is analyzed ENTIRELY ON YOUR DEVICE by the Local AI model.
+2. LOCAL PROCESSING: The extracted text is analyzed ENTIRELY ON YOUR DEVICE by the Local AI model.
 
-3. NOT SENT TO GEMINI: C-File text is never sent to Google Gemini, even if you have saved a Gemini key. The analysis runs in your browser using WebGPU or another on-device engine.
+3. FULL TEXT NOT SENT TO GEMINI: The full text of your C-File is never sent to Google Gemini, even if you have saved a Gemini key. The analysis runs in your browser using WebGPU or another on-device engine. What the app saves from it (the conditions and findings it identified, and a summary) can be part of the context that other AI tools send to Gemini while a key is saved.
 
 4. STORAGE: Nothing is saved on our servers. Your browser may keep working data for this analysis on your device (for example in IndexedDB). It is not encrypted. Clearing this site's data in your browser removes it.
 
@@ -3818,7 +3818,7 @@ When you use the C-File Analyzer:
 
 1. YOUR FILE STAYS LOCAL: Your PDF is read directly in your browser. It is NEVER uploaded to Vet-Rate.org servers.
 
-2. NOT SENT TO GEMINI: C-File text is only read by an AI that runs on your device. The app refuses to send it to Google Gemini. If no on-device AI is ready, the app shows what its built-in reader found instead.
+2. FULL TEXT NOT SENT TO GEMINI: The full text of your C-File is only read by an AI that runs on your device. The app refuses to send it to Google Gemini. If no on-device AI is ready, the app shows what its built-in reader found instead. What the app saves from your C-File (the conditions and findings it identified, and a summary) can be part of the context that other AI tools send to Gemini while a key is saved.
 
 3. YOUR API KEY: Your Gemini key is for other tools. It is kept in your browser on your device, and we do not receive it.
 
@@ -3833,6 +3833,6 @@ When you use the C-File Analyzer:
 💡 TIP: To analyze your C-File with AI, turn on Local AI in settings (requires a WebGPU-compatible browser).
 
 By proceeding, you acknowledge that:
-- Your C-File text is analyzed only on your device and is not sent to Google
+- The full text of your C-File is analyzed only on your device and is not sent to Google
 - You accept responsibility for using this tool securely`;
 }

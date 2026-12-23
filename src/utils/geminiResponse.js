@@ -18,7 +18,7 @@ export const interpretGeminiResponse = (data, { onTruncated } = {}) => {
 
   if (blockReason) {
     throw new Error(
-      `Gemini blocked this request (${blockReason}). Try rephrasing, or switch to Local AI for unfiltered, 100% private processing.`,
+      `Gemini blocked this request (${blockReason}). Try rephrasing, or switch to Local AI for unfiltered processing on your device.`,
     );
   }
   if (

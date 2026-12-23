@@ -26,7 +26,7 @@ describe("device advice wording on a desktop", () => {
     const text = JSON.stringify(result.current.advice);
     expect(text).not.toMatch(/phone/i);
     expect(result.current.advice.localAI.description).toMatch(
-      /No data leaves your device/,
+      /Runs on your device/,
     );
   });
 

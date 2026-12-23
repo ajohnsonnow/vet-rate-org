@@ -464,13 +464,13 @@ export function getSharkRadarPrivacyDisclosure() {
   const status = getAIStatus();
 
   if (status.isPrivate) {
-    return `🔒 LOCAL AI MODE - 100% PRIVATE
+    return `🔒 LOCAL AI MODE - RUNS ON YOUR DEVICE
 
 When you scan a contract or email:
 
 1. WHAT HAPPENS: The text is processed ENTIRELY ON YOUR DEVICE by the Local AI model.
 
-2. NOT SENT TO GEMINI: Contract text is never sent to Google Gemini, even if you have saved a Gemini key. The analysis runs on your device.
+2. FULL TEXT NOT SENT TO GEMINI: Contract text is never sent to Google Gemini, even if you have saved a Gemini key. The analysis runs on your device.
 
 3. NOT SENT TO US: Your contract text is not sent to Vet-Rate.org.
 
@@ -485,7 +485,7 @@ When you scan a contract or email:
 
 When you scan a contract or email:
 
-1. NOT SENT TO GEMINI: The text you paste is only read by an AI that runs on your device. The app refuses to send it to Google Gemini. If no on-device AI is ready, the app shows what its built-in pattern matcher found instead.
+1. FULL TEXT NOT SENT TO GEMINI: The contract or email text you paste into this tool is only read by an AI that runs on your device. The app refuses to send it to Google Gemini. If no on-device AI is ready, the app shows what its built-in pattern matcher found instead.
 
 2. NO PERSONAL INFO: We recommend removing your name, SSN, or other identifying information before pasting.
 

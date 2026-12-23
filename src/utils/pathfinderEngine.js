@@ -293,7 +293,7 @@ When you analyze your strategy:
 
 When you analyze your strategy:
 
-1. WHAT IS SENT: The condition names and ratings you enter, and any text you type into this tool, are sent to Google's Gemini AI.
+1. WHAT IS SENT: The condition names and ratings you enter, and any text you type into this tool, are sent to Google's Gemini AI, together with the saved details the app adds to every request: your service history (branch, MOS or rating, entry and separation dates, years of service, character of service, verified combat service), your saved profile details (current and target rating, age, state), your saved conditions with their ratings, diagnostic codes and bilateral flag, your saved claims with their type and status, and how many statements you have drafted.
 
 2. WHAT IS REMOVED: Before sending, the app removes the values saved in your profile (your saved name, date of birth, SSN, VA file and claim numbers, email, phone and address) and anything that looks like one. A name you type that is not saved in your profile is sent as you typed it.
 
