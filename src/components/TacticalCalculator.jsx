@@ -1026,7 +1026,7 @@ const needsSavedRatings = (conditions, myRatings) =>
 
 function LoadSavedRatingsPrompt({ t, onLoad }) {
   return (
-    <div className="h-fit rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 text-center">
+    <div className="lg:col-span-2 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 text-center">
       <p className="mb-3 text-amber-800 dark:text-amber-200">
         {t("tacticalCalc", "loadSavedFirst")}
       </p>
@@ -1051,17 +1051,19 @@ function PaycheckTab({
   myRatings,
   handleUseSavedRatings,
 }) {
+  const needsLoad = needsSavedRatings(conditions, myRatings);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {needsLoad && (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      )}
       <DependentsInput
         t={t}
         dependents={dependents}
         setDependents={setDependents}
         results={results}
       />
-      {needsSavedRatings(conditions, myRatings) ? (
-        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
-      ) : (
+      {!needsLoad && (
         <PayResults t={t} results={results} compensation={compensation} />
       )}
     </div>
@@ -1256,8 +1258,12 @@ function WhatIfTab({
   myRatings,
   handleUseSavedRatings,
 }) {
+  const needsLoad = needsSavedRatings(conditions, myRatings);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {needsLoad && (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      )}
       <WhatIfScenarioInput
         t={t}
         whatIfRating={whatIfRating}
@@ -1266,9 +1272,7 @@ function WhatIfTab({
         setWhatIfCondition={setWhatIfCondition}
         allBodyParts={allBodyParts}
       />
-      {needsSavedRatings(conditions, myRatings) ? (
-        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
-      ) : (
+      {!needsLoad && (
         <WhatIfResultsPanel
           t={t}
           whatIfRating={whatIfRating}

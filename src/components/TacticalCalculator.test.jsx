@@ -255,17 +255,17 @@ describe("TacticalCalculator bilateral claims follow the calculator result", () 
   });
 });
 
-describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
-  const SAVED = [
-    { id: "s1", name: "Left knee", rating: 40, side: "left", bodyPart: "knee" },
-    { id: "s2", name: "Tinnitus", rating: 30, side: "none", bodyPart: "other" },
-  ];
-  const openTab = async (name) => {
-    renderCalculator();
-    await screen.findByRole("dialog");
-    fireEvent.click(screen.getByRole("tab", { name }));
-  };
+const SAVED = [
+  { id: "s1", name: "Left knee", rating: 40, side: "left", bodyPart: "knee" },
+  { id: "s2", name: "Tinnitus", rating: 30, side: "none", bodyPart: "other" },
+];
+const openTab = async (name) => {
+  renderCalculator();
+  await screen.findByRole("dialog");
+  fireEvent.click(screen.getByRole("tab", { name }));
+};
 
+describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
   it("asks to load saved ratings on Paycheck instead of showing $0.00", async () => {
     saveMyRatings(SAVED);
     await openTab(/paycheck/i);
@@ -294,6 +294,22 @@ describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
     expect(screen.getByText(/rating change/i)).toBeInTheDocument();
   });
 
+  // A phone shows only the top of the panel, so the prompt cannot sit under
+  // the inputs.
+  it.each([
+    [/paycheck/i, /your dependents/i],
+    [/what-if/i, /what if i got/i],
+  ])("puts the prompt above the inputs on %s", async (tab, inputs) => {
+    saveMyRatings(SAVED);
+    await openTab(tab);
+    const prompt = screen.getByText(/load your saved ratings first/i);
+    expect(
+      prompt.compareDocumentPosition(
+        screen.getByRole("heading", { name: inputs }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("keeps Paycheck as it was when nothing is saved", async () => {
     await openTab(/paycheck/i);
     expect(
@@ -301,7 +317,9 @@ describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByText(/monthly compensation/i)).toBeInTheDocument();
   });
+});
 
+describe("gap analysis and records count (VIS1-05)", () => {
   it("shows no gap analysis while there is nothing to measure", async () => {
     renderCalculator();
     await screen.findByRole("dialog");
