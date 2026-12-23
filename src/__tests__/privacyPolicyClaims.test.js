@@ -272,6 +272,23 @@ describe("every host the app can contact is named in the privacy policy (S6-1)",
   }
 });
 
+describe("what QA found missing from the policy (S6-1)", () => {
+  for (const [surface, text] of Object.entries(policySurfaces())) {
+    it(`${surface} says a failed Local AI request can fall back to Gemini`, () => {
+      expect(text).toMatch(/fall(?:s)? back to Gemini/i);
+      expect(text).toMatch(/remov(?:e|ing) (?:your|the) (?:Gemini )?key/i);
+    });
+
+    it(`${surface} uses the provider links Reed verified`, () => {
+      expect(text).toContain("https://aistudio.google.com/docs/terms");
+      expect(text).toContain("https://render.com/docs/logging");
+      expect(text).toContain(
+        "https://www.microsoft.com/privacy/privacystatement",
+      );
+    });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Known false phrases
 // ---------------------------------------------------------------------------
@@ -287,6 +304,36 @@ const FALSE_PHRASES = [
   /does not transmit or store/i,
   /NEVER leaves your device/,
   /encrypted localStorage/i,
+];
+
+/**
+ * Contradictions found by QA in the S6-1 review: screens and docs that told
+ * the veteran something the policy, or the code, says is not so. Each pattern
+ * is one of those sentences or a link the policy no longer uses.
+ */
+const CONTRADICTIONS = [
+  /Only the extracted TEXT is sent to Google/i,
+  /Everything exists only in your browser session/i,
+  /Only the text you paste is sent to Google/i,
+  /only the extracted text \(not the image\) is sent to AI/i,
+  /100% Privacy Protected/i,
+  /personal details are NOT sent/i,
+  /Google does not store prompts/i,
+  /No data is sent anywhere/i,
+  /Data remains on your local device only/i,
+  /in any remote location/i,
+  /does not track you across sites/i,
+  /No tracking across sites/i,
+  /country-level location/i,
+  /❌ Never sent/,
+  /Zero (?:personal )?data collection/i,
+  /Zero Cloud Dependencies/i,
+  /ZERO DATA TRANSMISSION/,
+  /Your searches never leave your device/i,
+  /Search terms never leave your device/i,
+  /ai\.google\.dev\/(?:gemini-api\/)?terms/i,
+  /privacy\.microsoft\.com\/privacystatement/i,
+  /archives\.gov\/global-pages\/privacy/i,
 ];
 
 describe("known false privacy phrases are gone (S6-1)", () => {
@@ -305,6 +352,32 @@ describe("known false privacy phrases are gone (S6-1)", () => {
     }
   });
 
+  it("the contradiction patterns match the wording QA found", () => {
+    const old = [
+      "2. TEXT ONLY TO AI: Only the extracted TEXT is sent to Google's Gemini AI",
+      "4. NO STORAGE: Everything exists only in your browser session.",
+      "Only the text you paste is sent to Google's Gemini AI for analysis.",
+      "Only the extracted text (not the image) is sent to AI for analysis.",
+      "100% Privacy Protected",
+      "Your name, medical records, and personal details are NOT sent.",
+      "Google does not store prompts from free API tier for training",
+      "No data is sent anywhere.",
+      "Data remains on your local device only",
+      "or in any remote location.",
+      "GoatCounter says it uses no cookies and does not track you across sites",
+      "Country-level location (no city or precise location)",
+      "| Your name | ❌ Never sent |",
+      "100% Private • Zero Cloud Dependencies",
+      "https://ai.google.dev/gemini-api/terms",
+    ];
+    for (const sample of old) {
+      expect(
+        CONTRADICTIONS.some((pattern) => pattern.test(sample)),
+        `no pattern matches: ${sample}`,
+      ).toBe(true);
+    }
+  });
+
   const files = [
     ...walk(
       join(ROOT, "src"),
@@ -315,17 +388,19 @@ describe("known false privacy phrases are gone (S6-1)", () => {
       /\.(js|mjs|json|md|html|txt)$/.test(n),
     ),
     ...walk(join(ROOT, "docs", "legal"), (n) => /\.(md|html|txt)$/.test(n)),
+    ...walk(join(ROOT, "docs", "privacy"), (n) => /\.(md|html|txt)$/.test(n)),
+    join(ROOT, "README.md"),
   ];
 
   it("scans a real file set", () => {
     expect(files.length).toBeGreaterThan(500);
   });
 
-  it("none of src, public or docs/legal contains one", () => {
+  it("none of src, public, docs/legal, docs/privacy or the README contains one", () => {
     const hits = [];
     for (const file of files) {
       const text = readFileSync(file, "utf8");
-      for (const pattern of FALSE_PHRASES) {
+      for (const pattern of [...FALSE_PHRASES, ...CONTRADICTIONS]) {
         const match = pattern.exec(text);
         if (match) hits.push(`${relative(ROOT, file)}: "${match[0]}"`);
       }
