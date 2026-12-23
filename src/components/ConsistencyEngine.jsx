@@ -239,7 +239,7 @@ function ConsistencyEngineHeader({
             </div>
           </div>
           <p className="text-white/90">
-            Automated contradiction detection across all your data
+            Checks the wording of your saved statements
           </p>
         </div>
       </HeaderCloseSlot>

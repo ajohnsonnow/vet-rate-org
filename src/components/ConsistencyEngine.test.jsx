@@ -67,6 +67,14 @@ describe("Consistency Engine with nothing to check", () => {
     expect(dialog).toHaveTextContent(/nothing to check yet: add/i);
     expect(dialog).not.toHaveTextContent(PASS);
   });
+
+  it("claims no more than it checks", () => {
+    const dialog = open();
+    expect(dialog).toHaveTextContent(
+      "Checks the wording of your saved statements",
+    );
+    expect(dialog).not.toHaveTextContent(/across all your data/i);
+  });
 });
 
 describe("Consistency Engine when it could not read something", () => {
@@ -323,6 +331,18 @@ describe("Consistency Engine stays quiet on ordinary statements", () => {
       lowRating,
     ],
     [
+      "both knees, one worse",
+      "Both knees hurt. My left knee is worse than my right knee.",
+    ],
+    [
+      "both my ankles, each described",
+      "Both my ankles roll. My left ankle swells and my right ankle clicks.",
+    ],
+    [
+      "a bilateral knee condition",
+      "I have bilateral knee pain: my left knee locks and my right knee grinds.",
+    ],
+    [
       "ringing ears",
       "The ringing in my ears began after range qualification without hearing protection. It makes it hard to fall asleep.",
     ],
@@ -353,6 +373,24 @@ describe("Consistency Engine still finds the true cases", () => {
     expect(openSaved(content, lowRating)).toHaveTextContent(
       /says you are unable to work, and your saved rating for it is 20%/i,
     );
+  });
+
+  it("still flags a part that was not said to be on both sides", () => {
+    const text = "Both knees hurt. My left ankle and my right ankle roll.";
+    expect(openSaved(text)).toHaveTextContent(/mentions both left and right/i);
+  });
+
+  it("does not set a form against a statement about both sides", () => {
+    store({
+      vet_rate_statements: {
+        c0: {
+          condition: "left knee",
+          content: "Both knees hurt, and my right knee is worse.",
+        },
+      },
+      vet_rate_saved_forms: [{ condition: "left knee" }],
+    });
+    expect(open()).toHaveTextContent(QUIET);
   });
 
   it("compares a form with the statement about the same body part", () => {

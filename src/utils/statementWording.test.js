@@ -8,7 +8,13 @@ const read = (text) =>
 
 describe("sidesByPart", () => {
   it.each([
-    ["Both feet hurt: left foot, right foot.", { foot: ["left", "right"] }],
+    ["My feet hurt: left foot, right foot.", { foot: ["left", "right"] }],
+    ["Both knees: left knee, right knee.", {}],
+    ["Both of my feet. The left foot and right foot.", {}],
+    ["Both my knees and ankles: left ankle, right ankle.", {}],
+    ["Bilateral lower leg pain, left leg and right leg.", {}],
+    ["Both knee and hip: left hip, right hip.", { hip: ["left", "right"] }],
+    ["Both knees hurt. Left elbow, right elbow.", { elbow: ["left", "right"] }],
     ["My left feet and right eyes.", { foot: ["left"], eye: ["right"] }],
     ["My left injured knee.", { knee: ["left"] }],
     ["Turn left, knee bent.", {}],

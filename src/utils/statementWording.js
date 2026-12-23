@@ -12,6 +12,7 @@ const BODY_PARTS = new Set(
 const MODIFIERS = new Set(
   "upper lower inner outer injured bad good".split(" "),
 );
+const FILLERS = new Set(["of", "my", "the"]);
 // Hyphenated words stay whole, so "right-handed" is not "right", and each
 // punctuation mark stands alone, so a side never reaches across one.
 const WORDS = /[a-z]+(?:[-'][a-z]+)*|[^\sa-z]/g;
@@ -21,9 +22,30 @@ function bodyPart(word = "") {
   return BODY_PARTS.has(singular) ? singular : null;
 }
 
+// Parts said to be affected on both sides: "both my knees", "bilateral knee".
+function partsOnBothSides(words) {
+  const both = new Set();
+  words.forEach((word, i) => {
+    if (word !== "both" && word !== "bilateral") return;
+    let next = i + 1;
+    while (FILLERS.has(words[next]) || MODIFIERS.has(words[next])) next += 1;
+    // "both knee and hip" names two parts, so "both" needs a plural.
+    const counts = (part = "") =>
+      bodyPart(part) &&
+      (word === "bilateral" || part === "feet" || part.endsWith("s"));
+    while (counts(words[next])) {
+      both.add(bodyPart(words[next]));
+      if (words[next + 1] !== "and") break;
+      next += 2;
+    }
+  });
+  return both;
+}
+
 /**
  * Which sides each body part is named with. A side counts only beside a body
- * part, so "left the Army" and "right up to today" name none.
+ * part, so "left the Army" and "right up to today" name none. A part said to be
+ * affected on both sides is left out: naming each side is then no contradiction.
  * @returns {Map<string, Set<"left"|"right">>}
  */
 export function sidesByPart(text) {
@@ -41,6 +63,7 @@ export function sidesByPart(text) {
     if (!part || after === "side" || after === "dominant") return;
     parts.set(part, (parts.get(part) ?? new Set()).add(side));
   });
+  for (const part of partsOnBothSides(words)) parts.delete(part);
   return parts;
 }
 
