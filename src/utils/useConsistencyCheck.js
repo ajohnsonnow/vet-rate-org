@@ -11,6 +11,9 @@
 import { useState, useEffect } from "react";
 import { readVeteranProfileQuiet, getMyRatings } from "./veteranProfile";
 
+const about = (statement) =>
+  statement.condition ? ` about ${statement.condition}` : "";
+
 // Consistency Rules - Each rule checks for specific types of contradictions
 const CONSISTENCY_RULES = [
   {
@@ -46,9 +49,9 @@ const CONSISTENCY_RULES = [
                   type: "frequency",
                   location1: "Personal Statement",
                   location2: "Symptom Logger",
-                  issue: `Statement says "${frequencyInStatement}" but logs show "${loggedFrequency}"`,
+                  issue: `Your statement${about(statement)} says "${frequencyInStatement}", and your symptom logs show "${loggedFrequency}".`,
                   severity: "high",
-                  fix: "Update either your statement or ensure your symptom logs match what you wrote in your statement.",
+                  fix: "Check that both describe what actually happens, then correct the one that is wrong.",
                 });
               }
             }
@@ -82,9 +85,9 @@ const CONSISTENCY_RULES = [
                 type: "severity",
                 location1: "Personal Statement",
                 location2: "Rating Selection",
-                issue: `Statement claims complete inability to work but rated at only ${rating}%`,
+                issue: `Your statement${about(statement)} says you are unable to work, and your saved rating for it is ${rating}%.`,
                 severity: "high",
-                fix: "Either update your statement to match the actual severity or file for a higher rating if your condition is truly more severe.",
+                fix: "Check that the statement describes what actually happens. If it does, ask a VSO whether the rating still fits.",
               });
             }
           }
@@ -112,9 +115,9 @@ const CONSISTENCY_RULES = [
               type: "body_part",
               location1: "Personal Statement",
               location2: "Personal Statement",
-              issue: `Statement mentions both ${lateralityInStatement.left} and ${lateralityInStatement.right} - unclear which is affected`,
+              issue: `Your statement${about(statement)} mentions both left and right. Check which one you mean.`,
               severity: "critical",
-              fix: 'Rewrite your statement to be crystal clear about which body part is affected. Use "left" or "right" consistently.',
+              fix: "If only one side is affected, name that side each time. If both are, say both.",
             });
           }
         });
@@ -143,9 +146,9 @@ const CONSISTENCY_RULES = [
                   type: "body_part",
                   location1: "VA Form",
                   location2: "Personal Statement",
-                  issue: `Form says "${formLaterality.side}" but statement says "${stmtLaterality.side}"`,
+                  issue: `Your saved form says "${formLaterality.side}" and your statement${about(matchingStatement)} says "${stmtLaterality.side}".`,
                   severity: "critical",
-                  fix: "Immediately fix this! The VA will deny your claim if you cannot even keep track of which body part is injured.",
+                  fix: "Check which side is affected, then correct the one that is wrong.",
                 });
               }
             }
@@ -193,9 +196,9 @@ const CONSISTENCY_RULES = [
                   type: "timeline",
                   location1: "Personal Statement",
                   location2: "Symptom Logger",
-                  issue: `Statement says condition started during service, but logs show symptoms before service ended`,
+                  issue: `Your statement${about(statement)} says this goes back to your service, and your symptom log has entries dated before your service ended.`,
                   severity: "medium",
-                  fix: "Clarify when symptoms truly started. If condition existed before service, you must prove it was aggravated by service.",
+                  fix: "Check that your statement says when you first noticed symptoms. If you had the condition before service, ask a VSO how to describe that.",
                 });
               }
             }
@@ -237,9 +240,9 @@ const CONSISTENCY_RULES = [
                     type: "activity",
                     location1: "Personal Statement",
                     location2: "Symptom Logger",
-                    issue: `Statement says you cannot ${inability}, but log mentions ${contradictoryActivity}`,
+                    issue: `Your statement${about(statement)} says you cannot ${inability}, and a symptom log note mentions "${contradictoryActivity}".`,
                     severity: "critical",
-                    fix: "Delete contradictory log entries or rewrite your statement. The VA WILL catch this and use it to deny your claim.",
+                    fix: "Check that both describe what actually happens. If you can do it sometimes, or only with pain, say so.",
                   });
                 }
               });
@@ -379,69 +382,86 @@ function findContradictoryActivity(inability, activities) {
   );
 }
 
+const isRecord = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+// The rules read `content`. A statement without it has not been checked.
+const canCheck = (statement) =>
+  isRecord(statement) &&
+  typeof statement.content === "string" &&
+  statement.content.trim() !== "";
+
+// The literal string "undefined" is what setItem(key, undefined) leaves.
+function readStored(key, fallback) {
+  const raw = localStorage.getItem(key);
+  return raw && raw !== "undefined" ? JSON.parse(raw) : fallback;
+}
+
+// Throws when anything the rules compare against cannot be read.
+function readConsistencyData() {
+  const profile = readVeteranProfileQuiet();
+  const statements = readStored("vet_rate_statements", {});
+  if (profile.status === "unreadable" || !isRecord(statements)) {
+    throw new Error("Saved data could not be read");
+  }
+  // getMyRatings answers [] for a damaged list, so read the raw value first.
+  readStored("vet_rate_my_ratings", []);
+  const entries = Object.entries(statements);
+  const readable = entries.filter(([, statement]) => canCheck(statement));
+  return {
+    saved: entries.length,
+    unchecked: entries.length - readable.length,
+    data: {
+      profile: profile.profile,
+      statements: Object.fromEntries(readable),
+      forms: readStored("vet_rate_saved_forms", []),
+      // Rules expect a {conditionName: percent} map; My Ratings stores an array
+      ratings: Object.fromEntries(
+        getMyRatings()
+          .filter((r) => r?.name)
+          .map((r) => [r.name, r.rating]),
+      ),
+      symptomLogs: readStored("vetrate_symptom_logs", []),
+    },
+  };
+}
+
+const NOT_RUN = { contradictions: [], saved: 0, unchecked: 0, failed: false };
+
+// A parser's message can quote the stored text, so only the kind of error is
+// logged: the console goes into bug reports.
+function checkSavedData() {
+  try {
+    const { data, saved, unchecked } = readConsistencyData();
+    const contradictions = [];
+    let failed = false;
+    CONSISTENCY_RULES.forEach((rule) => {
+      try {
+        contradictions.push(...rule.check(data));
+      } catch (error) {
+        failed = true;
+        console.error(`Error in rule ${rule.id}:`, error.name);
+      }
+    });
+    return { contradictions, saved, unchecked, failed };
+  } catch (error) {
+    console.error("Consistency check error:", error.name);
+    return { ...NOT_RUN, failed: true };
+  }
+}
+
 // Main Hook
 export default function useConsistencyCheck() {
-  const [contradictions, setContradictions] = useState([]);
+  const [result, setResult] = useState(NOT_RUN);
   const [isChecking, setIsChecking] = useState(false);
   const [lastCheck, setLastCheck] = useState(null);
-  // Every rule reads the veteran's statements: with none, nothing was checked.
-  const [hasStatements, setHasStatements] = useState(true);
+  const { contradictions } = result;
 
   const runCheck = () => {
     setIsChecking(true);
-
-    try {
-      // Gather all data from the canonical stores. These keys previously
-      // pointed at names nothing in the app writes ("savedClaims",
-      // "statements", ...), so every rule ran against empty data and the
-      // engine could never find a contradiction.
-      // safeParse guards against the literal string "undefined" (some write
-      // paths call localStorage.setItem(key, undefined), which stringifies
-      // to that) so one corrupted key can't abort every rule via the
-      // shared try/catch below.
-      const safeParse = (key, fallback) => {
-        const raw = localStorage.getItem(key);
-        return raw && raw !== "undefined"
-          ? JSON.parse(raw)
-          : JSON.parse(fallback);
-      };
-      const savedProfile = () => {
-        const stored = readVeteranProfileQuiet();
-        return stored.status === "ok" ? stored.profile : null;
-      };
-      const data = {
-        profile: savedProfile(),
-        claims: safeParse("vet_rate_saved_claims", "[]"),
-        statements: safeParse("vet_rate_statements", "{}"),
-        forms: safeParse("vet_rate_saved_forms", "[]"),
-        // Rules expect a {conditionName: percent} map; My Ratings stores an array
-        ratings: Object.fromEntries(
-          getMyRatings()
-            .filter((r) => r?.name)
-            .map((r) => [r.name, r.rating]),
-        ),
-        symptomLogs: safeParse("vetrate_symptom_logs", "[]"),
-      };
-
-      // Run all consistency rules
-      const allContradictions = [];
-      CONSISTENCY_RULES.forEach((rule) => {
-        try {
-          const ruleContradictions = rule.check(data);
-          allContradictions.push(...ruleContradictions);
-        } catch (error) {
-          console.error(`Error in rule ${rule.id}:`, error);
-        }
-      });
-
-      setContradictions(allContradictions);
-      setHasStatements(Object.keys(data.statements ?? {}).length > 0);
-      setLastCheck(new Date());
-    } catch (error) {
-      console.error("Consistency check error:", error);
-    } finally {
-      setIsChecking(false);
-    }
+    setResult(checkSavedData());
+    setLastCheck(new Date());
+    setIsChecking(false);
   };
 
   // Auto-check on mount and every 30 seconds
@@ -465,7 +485,7 @@ export default function useConsistencyCheck() {
     contradictions,
     isChecking,
     lastCheck,
-    hasStatements,
+    coverage: result,
     refresh: runCheck,
     criticalCount,
     highCount,
@@ -475,7 +495,7 @@ export default function useConsistencyCheck() {
 }
 
 // Health Status Helper
-export function getHealthStatus(contradictions, hasStatements = true) {
+export function getHealthStatus(contradictions, { saved, unchecked, failed }) {
   const criticalCount = contradictions.filter(
     (c) => c.severity === "critical",
   ).length;
@@ -485,7 +505,7 @@ export function getHealthStatus(contradictions, hasStatements = true) {
     return {
       color: "red",
       icon: "🚨",
-      message: "Critical Issues",
+      message: "Please check",
     };
   }
 
@@ -505,7 +525,15 @@ export function getHealthStatus(contradictions, hasStatements = true) {
     };
   }
 
-  if (!hasStatements) {
+  if (failed || unchecked > 0) {
+    return {
+      color: "gray",
+      icon: "ℹ️",
+      message: "Couldn't check",
+    };
+  }
+
+  if (saved === 0) {
     return {
       color: "gray",
       icon: "ℹ️",
@@ -516,6 +544,6 @@ export function getHealthStatus(contradictions, hasStatements = true) {
   return {
     color: "green",
     icon: "✓",
-    message: "All Clear",
+    message: "No issues found",
   };
 }
