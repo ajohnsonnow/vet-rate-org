@@ -452,7 +452,7 @@ For users who prefer cloud AI or don't have sufficient VRAM for local models:
 
 - **Powered by Google Gemini** (free tier available)
 - **Bring Your Own Key (BYOK)** - Your API key, your control
-- **Explicit consent required** before any data is sent
+- **What is sent** - the text of the request you run, which can include your draft statement and the condition details in it; nothing goes to Gemini unless you add a key and agree
 - **No PII shared** - only condition names and symptom descriptions
 
 #### Setup: Bring Your Own Key
