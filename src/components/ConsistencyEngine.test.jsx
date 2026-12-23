@@ -353,7 +353,6 @@ describe("Consistency Engine still finds the true cases", () => {
     ["Right Knee Strain", "My left knee was hurt on a march and still swells."],
     ["Left Shoulder Strain", "I hurt my right shoulder lifting ammunition."],
     ["Right Ankle", "My left ankle rolls. My left knee is fine."],
-    ["Right Knee", "I left the Army right after my left knee was operated on."],
   ])("flags %s when the text names only the other side", (condition, text) => {
     store(statements({ condition, ...nexus(text) }));
     expect(open()).toHaveTextContent(

@@ -65,8 +65,40 @@ describe("findOppositeSides", () => {
     "I asked for the right treatment for my left knee.",
     "Right after that my left knee swelled.",
     "I was right about it. Knee braces help my left knee.",
-  ])("still finds only the left knee in %j", (text) => {
-    expect(findOppositeSides("Right Knee", text)?.mentioned).toBe("left");
+  ])("stays quiet when the word right appears at all: %j", (text) => {
+    // Any use of the claimed side's word silences the check; a miss costs less
+    // than a false alarm.
+    expect(findOppositeSides("Right Knee", text)).toBeNull();
+  });
+
+  it.each([
+    "My left knee gave out, and the opposite knee hurts now.",
+    "My left knee went first, and now my right does too.",
+    "My left knee is bad. Now I have pain in both.",
+    "My left knee caused the right-sided knee pain.",
+    "Since my left knee surgery, both sides hurt.",
+    "My left knee swelled, and the right has started to swell.",
+    "My left knee was injured first and the right followed.",
+    "My left knee pain spread to the other leg.",
+  ])(
+    "is null for a right knee when the text points at the other side: %j",
+    (text) => {
+      expect(findOppositeSides("Right Knee", text)).toBeNull();
+    },
+  );
+
+  it("still finds a right knee statement that speaks only of the left", () => {
+    expect(
+      findOppositeSides("Right Knee", "My left knee gives out and swells.")
+        ?.mentioned,
+    ).toBe("left");
+  });
+
+  it("reads a long chain of sides in linear time", () => {
+    const text = "left and ".repeat(22000) + "knee";
+    const started = performance.now();
+    sidesByPart(text);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 });
 

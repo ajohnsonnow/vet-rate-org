@@ -97,48 +97,39 @@ function partsOnBothSides(words) {
 export function sidesByPart(text) {
   const words = wordsOf(text);
   const parts = new Map();
-  words.forEach((word, i) => {
-    if (!SIDES.has(word)) return;
+  let i = 0;
+  while (i < words.length) {
+    if (!SIDES.has(words[i])) {
+      i += 1;
+      continue;
+    }
     const { sides, end } = joinedSides(words, i);
+    // A chain such as "left and right" is read once, from its first side.
+    i = end;
     const next = skip(words, end, MODIFIERS);
     const part = bodyPart(words[next]);
     const after = words[next + 1];
-    if (!part || after === "side" || after === "dominant") return;
+    if (!part || after === "side" || after === "dominant") continue;
     const named = parts.get(part) ?? new Set();
     sides.forEach((side) => named.add(side));
     parts.set(part, named);
-  });
+  }
   for (const part of partsOnBothSides(words)) parts.delete(part);
   return parts;
 }
 
-const OWNED = new Set(["the", "my"]);
-const SENTENCE_MARKS = new Set([".", "!", "?", ";"]);
-// What follows "the right" or "my right" when no body part does.
-const ENDS_A_SIDE = new Set(
-  "is too also as now and . , ; ! ? )".split(" ").concat([undefined]),
-);
+// Words that point at the other side, or at both, without naming it.
+const POINTS_ELSEWHERE = new Set(["other", "opposite", "both", "sides"]);
 
-// "my right total knee": the first body part close after a side is the one it
-// belongs to.
-function reachesPart(words, i, part) {
-  for (const word of words.slice(i + 1, i + 5)) {
-    if (SENTENCE_MARKS.has(word) || SIDES.has(word)) return false;
-    if (bodyPart(word)) return bodyPart(word) === part;
-  }
-  return false;
-}
-
-// Whether the text speaks of this side of the part at all. Read far more widely
-// than sidesByPart, because any hint of it should stop the alarm.
-function refersToSide(words, side, part) {
-  return words.some((word, i) => {
-    const next = words[i + 1];
-    const namesIt = next === "one" || next === "side";
-    if (word === "other") return namesIt || bodyPart(next) === part;
-    if (SIDES.get(word) !== side) return false;
-    const alone = OWNED.has(words[i - 1]) && ENDS_A_SIDE.has(next);
-    return namesIt || alone || reachesPart(words, i, part);
+// Whether the text gives any hint of this side at all: the side's word anywhere
+// ("now my right does too", "right-sided pain") or a word for the other or both
+// sides. Read far more widely than sidesByPart, because any hint of it should
+// stop the alarm.
+function refersToSide(words, side) {
+  return words.some((word) => {
+    if (POINTS_ELSEWHERE.has(word)) return true;
+    const base = word.replace(/'s$/, "").split("-")[0];
+    return base.length > 1 && SIDES.get(base) === side;
   });
 }
 
@@ -155,7 +146,7 @@ export function findOppositeSides(reference, statement) {
     const mentioned = named === "left" ? "right" : "left";
     const said = inStatement.get(part);
     const onlyOther = said?.size === 1 && said.has(mentioned);
-    if (onlyOther && !refersToSide(words, named, part)) {
+    if (onlyOther && !refersToSide(words, named)) {
       return { part, named, mentioned };
     }
   }
