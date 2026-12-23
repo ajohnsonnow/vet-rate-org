@@ -916,9 +916,12 @@ const fetchGeminiWithRetry = async (requestBody, apiKey, timeout) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
     try {
-      return await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+      return await fetch(GEMINI_API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         signal: controller.signal,
         body: requestBody,
       });
