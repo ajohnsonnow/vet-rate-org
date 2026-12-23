@@ -4725,9 +4725,6 @@ export const APP_TRANSLATIONS = {
     },
     profileDescription: {
       en: "Save your information once, and it'll automatically fill VA forms throughout the app. It is saved on your device, and outside services run only if you turn them on.",
-      tl: "I-save ang iyong impormasyon isang beses, at awtomatikong pupunan ang mga VA forms sa buong app. Lahat ng data ay nananatili sa iyong device.",
-      vi: "Lưu thông tin của bạn một lần, và nó sẽ tự động điền vào các biểu mẫu VA trong toàn bộ ứng dụng. Tất cả dữ liệu được lưu trên thiết bị của bạn.",
-      ko: "정보를 한 번 저장하면 앱 전체에서 VA 양식이 자동으로 채워집니다. 모든 데이터는 기기에 저장됩니다.",
     },
     privacyFirst: {
       en: "Privacy First",
@@ -10668,9 +10665,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
     // Footer
     footerPrivacy: {
       en: "What you enter stays on your device, and we do not run a server that receives it. Outside services such as Gemini run only if you turn them on.",
-      tl: "Lahat ng data ay nananatili sa browser mo. Hindi namin kailanman iniimbak ang personal na impormasyon mo.",
-      vi: "Tất cả dữ liệu ở trong trình duyệt của bạn. Chúng tôi không bao giờ lưu trữ thông tin cá nhân của bạn.",
-      ko: "모든 데이터는 브라우저에 남습니다. 개인 정보를 저장하지 않습니다.",
     },
   },
 
