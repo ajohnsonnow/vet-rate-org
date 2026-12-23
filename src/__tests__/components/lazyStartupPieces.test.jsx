@@ -14,6 +14,33 @@ import {
 
 const CHUNK_FAILURE = "Failed to fetch dynamically imported module";
 
+// Hoisted, so they are in place before anything imports the orchestrator; a
+// vi.doMock here could lose a race with the import under load and let the
+// real WhatsNewModal render. vitest keeps a hoisted factory's module across
+// vi.resetModules, so changelog.json reads each test's `changelogFile` when
+// the orchestrator uses it; a throw there is the file failing to load.
+const whatsNew = vi.hoisted(() => ({ changelogFile: null }));
+vi.mock("../../utils/changelogGenerator", () => ({
+  generateWhatsNewChangelog: () => ({ changelog: [] }),
+}));
+vi.mock("../../utils/updateChecker", () => ({
+  startUpdateChecker: () => {},
+  stopUpdateChecker: () => {},
+  applyUpdate: () => {},
+}));
+vi.mock("../../components/WhatsNewModal", () => ({
+  default: ({ changelog }) => (
+    <div role="dialog" aria-label="stub">
+      {changelog.map((c) => c.title).join(",")}
+    </div>
+  ),
+}));
+vi.mock("../../data/changelog.json", () => ({
+  get default() {
+    return whatsNew.changelogFile();
+  },
+}));
+
 const loadingStub = () => ({
   default: () => <p role="status">loading stub</p>,
 });
@@ -44,10 +71,6 @@ afterEach(() => {
   vi.doUnmock("../../contexts/AdminAuthContext");
   vi.doUnmock("../../components/BootCampTour");
   vi.doUnmock("../../components/DisclaimerSplash");
-  vi.doUnmock("../../utils/changelogGenerator");
-  vi.doUnmock("../../data/changelog.json");
-  vi.doUnmock("../../components/WhatsNewModal");
-  vi.doUnmock("../../utils/updateChecker");
   vi.restoreAllMocks();
 });
 
@@ -233,22 +256,7 @@ describe("Boot Camp tour", () => {
 describe("What's New fallback changelog", () => {
   const mountOrchestrator = async (changelogModule) => {
     localStorage.setItem("vet-rate-tos-accepted", "true");
-    vi.doMock("../../utils/changelogGenerator", () => ({
-      generateWhatsNewChangelog: () => ({ changelog: [] }),
-    }));
-    vi.doMock("../../utils/updateChecker", () => ({
-      startUpdateChecker: () => {},
-      stopUpdateChecker: () => {},
-      applyUpdate: () => {},
-    }));
-    vi.doMock("../../components/WhatsNewModal", () => ({
-      default: ({ changelog }) => (
-        <div role="dialog" aria-label="stub">
-          {changelog.map((c) => c.title).join(",")}
-        </div>
-      ),
-    }));
-    vi.doMock("../../data/changelog.json", changelogModule);
+    whatsNew.changelogFile = changelogModule;
     const { useUpdateOrchestrator } =
       await import("../../features/update/useUpdateOrchestrator");
     const { APP_VERSION } = await import("../../utils/version");
@@ -262,11 +270,9 @@ describe("What's New fallback changelog", () => {
   it("loads changelog.json only when the curated list is empty", async () => {
     const { APP_VERSION } = await import("../../utils/version");
     await mountOrchestrator(() => ({
-      default: {
-        updates: [
-          { version: APP_VERSION, changelog: [{ title: "from the file" }] },
-        ],
-      },
+      updates: [
+        { version: APP_VERSION, changelog: [{ title: "from the file" }] },
+      ],
     }));
     expect(await screen.findByRole("dialog")).toHaveTextContent(
       "from the file",
