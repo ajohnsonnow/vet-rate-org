@@ -308,6 +308,9 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: "dist",
+    // dist/.vite/manifest.json: scripts/check-bundle-budget.mjs reads the
+    // chunk graph from it to size what the first screen fetches.
+    manifest: true,
     sourcemap: false,
     minify: "terser",
     terserOptions: {
