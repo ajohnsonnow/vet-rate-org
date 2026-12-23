@@ -6,10 +6,10 @@ A comprehensive, production-ready web application for veterans to research VA di
 
 ## 🔒 Privacy & Security First
 
-**TL;DR: Your data NEVER leaves your device. We can prove it.**
+**TL;DR: What you enter is stored on your device, not on our servers, and it is not encrypted there. Apart from page-view analytics (after you accept the Terms), outside services are contacted only when you use a feature that needs one. We can prove it.**
 
 - **100% Client-Side Processing**: Everything runs in your browser - no backend servers
-- **No PII Collection**: No accounts, no PII storage, no cross-site tracking — only privacy-respecting GoatCounter analytics (cookieless aggregate page-view counts, no personal identifiers)
+- **No Server for Your Entries**: No accounts, no server of ours that receives what you enter, no cross-site tracking — only GoatCounter page-view counts, and only after you accept the Terms (see the [Privacy Policy](docs/legal/privacy-policy.md) for every outside service)
 - **Open Source & Verifiable**: [Audit the code yourself](https://github.com/ajohnsonnow/vet-rate-org) or use DevTools to watch network traffic
 - **No "If It's Free, You're the Product"**: Static hosting costs ~$0/month. Built by a veteran for veterans.
 - **AI Options**: Custom local LLMs (100% private) or optional Google Gemini (BYOK) - your choice
@@ -22,14 +22,14 @@ A comprehensive, production-ready web application for veterans to research VA di
 
 While other platforms charge $500+ per feature or take 30% of your backpay, Vet-Rate.org provides **45 professional-grade tools completely free**:
 
-| What Others Charge                 | Vet-Rate.org                                             |
-| ---------------------------------- | -------------------------------------------------------- |
-| **$500-1,500** for C-File analysis | ✅ Free AI-powered C-File Analyzer                       |
-| **$1,500-2,000** per nexus letter  | ✅ Free Nexus Builder with AI assistance                 |
-| **30% of backpay** for claims help | ✅ Free complete claims toolkit                          |
-| **$100-300** for buddy statements  | ✅ Free Witness Bench with AI interviews                 |
-| **$50/month** subscriptions        | ✅ Free forever - no subscriptions                       |
-| **Your personal data sold**        | ✅ Your data never sold — no PII collected, 100% private |
+| What Others Charge                 | Vet-Rate.org                                                   |
+| ---------------------------------- | -------------------------------------------------------------- |
+| **$500-1,500** for C-File analysis | ✅ Free AI-powered C-File Analyzer                             |
+| **$1,500-2,000** per nexus letter  | ✅ Free Nexus Builder with AI assistance                       |
+| **30% of backpay** for claims help | ✅ Free complete claims toolkit                                |
+| **$100-300** for buddy statements  | ✅ Free Witness Bench with AI interviews                       |
+| **$50/month** subscriptions        | ✅ Free forever - no subscriptions                             |
+| **Your personal data sold**        | ✅ Your data never sold — no PII collected, private by default |
 
 **The Bottom Line**: This platform represents **$2.09M-$2.59M of professional development value** (15,420 hours at industry rates) given to the veteran community for free. What would cost veterans millions in commercial development or $15K-50K per claim in service fees is provided with zero strings attached.
 
@@ -498,7 +498,7 @@ For users who prefer cloud AI or don't have sufficient VRAM for local models:
 
 - ✅ **Your wallet, your control** - No risk of developers' API keys being exploited
 - ✅ **Zero cost sharing** - Google's Gemini API has a generous free tier
-- ✅ **Maximum privacy** - Key never leaves your browser
+- ✅ **Maximum privacy** - Your key stays in your browser and goes only to Google with each Gemini request; we never receive it
 - ✅ **No backend server needed** - True client-side architecture
 
 ### Safety & Privacy

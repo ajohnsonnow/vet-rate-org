@@ -167,16 +167,15 @@
                 <h2>Privacy & Security</h2>
 
                 <h3>Is my data safe?</h3>
-                <p><strong>Yes.</strong> Your data is stored <strong>only</strong> in your browser's local storage. It never leaves your device and is never transmitted to any server. We have zero ability to see or access your information.</p>
-                <p><strong>Don't trust - verify:</strong> Open your browser's DevTools (F12) → Network tab and watch as you use the app. Aside from privacy-respecting GoatCounter analytics pings (aggregate page views — no personal data), you'll see none of your information transmitted. All document processing is 100% client-side with no backend servers.</p>
+                <p><strong>What you enter stays on your device.</strong> It is stored in your browser (localStorage and IndexedDB), not on our servers, and we do not run a server that receives it. It is <strong>not encrypted</strong> on your device, and files you download are not encrypted either, so keep your device secure. Your data leaves your device only if you turn on an optional outside service, such as Google Gemini or a cloud backup (backups are encrypted before upload). The <a href="/privacy-policy.html">Privacy Policy</a> lists every outside service, its hosts, what is sent and when.</p>
+                <p><strong>Don't trust - verify:</strong> Open your browser's DevTools (F12) → Network tab and watch as you use the app. Aside from privacy-respecting GoatCounter analytics pings (aggregate page views — no personal data), you'll see none of your information sent to us. You will see requests to outside hosts only for features you turn on or use (see the Privacy Policy, section 8). Documents you upload are read on your device, and the app does not send their text to Gemini.</p>
 
                 <h3>Do you collect any data?</h3>
-                <p>We collect <strong>no personal data</strong>. The only analytics is GoatCounter — a privacy-respecting, cookieless tool that counts aggregate page views:</p>
+                <p>We do not collect or receive what you enter. The only analytics is GoatCounter — a privacy-respecting, cookieless tool that counts aggregate page views:</p>
                 <ul>
                     <li>Privacy-respecting GoatCounter analytics only — aggregate page views, referrer, and country-level location, with no cookies, no personal identifiers, and no cross-site tracking</li>
                     <li>No advertising trackers or fingerprinting</li>
-                    <li>No cookies (except essential local/session storage)</li>
-                    <li>No personal information</li>
+                    <li>No cookies set by this site's own code (your work is saved in localStorage and IndexedDB)</li>
                     <li>No account data</li>
                 </ul>
 
@@ -187,7 +186,7 @@
                 <p>Yes, but data doesn't sync automatically. You'll need to export data from one device and import it on another using the built-in export/import features.</p>
 
                 <h3>Is the code open source?</h3>
-                <p><strong>Yes.</strong> The code is available on GitHub for full transparency. You can audit the code yourself or use browser DevTools to verify no data is transmitted.</p>
+                <p><strong>Yes.</strong> The code is available on GitHub for full transparency. You can audit the code yourself or use browser DevTools to see exactly what is transmitted and when.</p>
             </div>
 
             <div class="section">

@@ -46,12 +46,12 @@ This manual is organized into the following sections:
 Vet-Rate.org was built with your privacy as the top priority:
 
 - ✅ **No Login Required** - Use all features without creating an account
-- ✅ **No Data Collection** - Your searches never leave your device
+- ✅ **No Server for Your Entries** - What you enter is stored on your device, not on our servers
 - ✅ **Privacy-First Analytics** - Only cookieless, aggregate page views (GoatCounter); no personal tracking, profiling, or telemetry
-- ✅ **No External Transmission** - All processing happens in your browser
+- ✅ **Outside Services Only When You Use Them** - See the [Privacy Policy](legal/privacy-policy.md) for every host, what is sent and when
 - ✅ **100% Free** - No hidden fees, subscriptions, or upsells
-- ✨ **AI is Optional** - When using AI features, only non-PII descriptions are shared (with explicit consent)
-- 🔬 **C-File stays local** - Your claims file PDF never leaves your browser; only extracted text goes to AI
+- ✨ **AI is Optional** - Local AI keeps everything on your device. Gemini needs your own key, and the app removes your saved profile values before sending
+- 🔬 **C-File stays local** - Your claims file and its text are read only by an AI that runs on your device
 
 ---
 
