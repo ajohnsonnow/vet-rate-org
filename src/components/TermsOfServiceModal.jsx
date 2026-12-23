@@ -209,7 +209,10 @@ const TosClauseDataVolatility = () => (
           All data is stored locally in your web browser&apos;s{" "}
           <code className="bg-gray-200 px-1 rounded">localStorage</code>
         </li>
-        <li>Data never leaves your device unless you explicitly export it</li>
+        <li>
+          Data stays on your device unless you export it or turn on an outside
+          service, such as Cloud AI or a cloud backup
+        </li>
         <li>No cloud backups are created automatically</li>
       </ul>
       <p className="mt-3 bg-red-50 border-2 border-red-500 p-4 rounded">
