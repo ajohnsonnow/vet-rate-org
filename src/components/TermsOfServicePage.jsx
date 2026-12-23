@@ -879,7 +879,7 @@ const FinalStatementSection = () => (
       everything, and never give up on your claim.
     </p>
     <p className="text-xs text-gray-500 mt-4">
-      Document Version: 1.0 | Effective: December 23, 2026
+      Document Version: 1.1 | Effective: December 23, 2026
     </p>
   </div>
 );
