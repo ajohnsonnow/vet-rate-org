@@ -833,7 +833,7 @@ function QuickSelectPanel({ activeCategory, zones, activeZones, onZoneClick }) {
             }`}
           >
             {activeZones.has(zoneId) && "✓ "}
-            {zone.name.split("/")[0].split(" ")[0]}
+            {zone.name}
           </button>
         ))}
       </div>
