@@ -1039,7 +1039,7 @@ function AdvancedTab({ selectedPreset, onPresetChange, webGPUStatus }) {
               Both Local and Cloud AI use our ~8,000-entry curated database of
               VA regulations, 38 CFR, BVA decisions, and CAVC rulings.
             </p>
-            <p className="mt-2 text-xs text-purple-600 dark:text-purple-400/80">
+            <p className="mt-2 text-xs text-purple-700 dark:text-purple-400/80">
               Local AI: 6-8 entries per query (optimized for GPU memory)
               <br />
               Cloud AI: 8-10 entries per query (full context)

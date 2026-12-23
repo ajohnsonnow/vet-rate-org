@@ -375,7 +375,7 @@ const TheBigNumber = ({ animatedTotal, currentAge }) => (
       Your Claim&apos;s Total Lifetime Value
     </p>
     <div className="relative">
-      <h1 className="text-[length:min(3.75rem,12vw)] md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
+      <h1 className="text-[length:min(3.75rem,12vw)] leading-none md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
         {formatWholeDollars(animatedTotal)}
       </h1>
       <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-transparent to-yellow-400/20 blur-3xl -z-10"></div>

@@ -287,3 +287,22 @@ test("390px wide at 200% text: no tool or tab scrolls sideways, and each has a C
   expect(measurements.length).toBeGreaterThan(48);
   expect(describeFindings(result.findings)).toBe("");
 });
+
+test("390px wide at 100% text: the Million Dollar Dashboard total keeps a line as tall as its letters", async ({
+  page,
+}) => {
+  await bootForSweep(page);
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("openMillionDollarDashboard")),
+  );
+  const total = page.getByRole("dialog").locator("h1.bg-clip-text").first();
+  await total.waitFor({ state: "visible", timeout: 15000 });
+  const { fontSize, lineHeight } = await total.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      fontSize: parseFloat(cs.fontSize),
+      lineHeight: parseFloat(cs.lineHeight),
+    };
+  });
+  expect(lineHeight).toBeGreaterThanOrEqual(fontSize - 0.5);
+});
