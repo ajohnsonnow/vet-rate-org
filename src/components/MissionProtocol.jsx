@@ -91,9 +91,9 @@ const MissionPromises = () => (
             className="text-gray-300 text-sm"
             style={{ fontFamily: "Courier New, monospace" }}
           >
-            Your data never leaves your browser. No accounts. No cloud storage.
-            No analytics tracking your medical information. Your claim is YOUR
-            business.
+            What you enter stays in your browser unless you turn on an optional
+            outside service. No accounts. No analytics tracking your medical
+            information. Your claim is YOUR business.
           </p>
         </div>
       </div>

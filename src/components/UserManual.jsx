@@ -3301,7 +3301,7 @@ Configure AI to power your claims analysis.
 ## Two AI Options
 
 ### 🔒 Local AI (100% Private)
-Runs entirely in your browser using WebGPU. Your data NEVER leaves your device.
+Runs entirely in your browser using WebGPU. Your data stays on your device.
 - 3 specialized roles (Auditor, Writer, Rater): stock open models guided by role prompts and our knowledge base, plus fallback options
 - Works offline after initial download
 - Zero internet required during analysis

@@ -3577,7 +3577,7 @@ export const getAIDataDisclosure = () => {
       description:
         "All AI processing uses open models running directly on your device, guided by role prompts and Vet-Rate's knowledge base. No data ever leaves.",
       bullets: [
-        "✅ Your data NEVER leaves your device",
+        "✅ Your data stays on your device",
         "✅ 3 roles: Auditor, Writer, Rater",
         "✅ Open models guided by role prompts and the Vet-Rate knowledge base",
         "✅ Verify important details against official VA sources",
@@ -3598,7 +3598,7 @@ export const getAIDataDisclosure = () => {
       description:
         "All AI processing happens directly on your device using WebGPU. No data is sent to any server.",
       bullets: [
-        "✅ Your data NEVER leaves your device",
+        "✅ Your data stays on your device",
         "✅ Works even offline once loaded",
         "✅ No API keys required",
         "💡 Upgrade to Warrant Council for specialized VA agents",

@@ -266,8 +266,9 @@ const VoicePrivacyTooltip = () => (
           Speak instead of typing
         </p>
         <p className="text-gray-300 leading-relaxed">
-          Click to talk. Your voice is processed by your browser - nothing is
-          sent to our servers. 100% private.
+          Click to talk. Your browser turns your voice into text. Nothing is
+          sent to our servers, but depending on your browser, its maker may
+          process the audio on its own servers.
         </p>
       </div>
     </div>
