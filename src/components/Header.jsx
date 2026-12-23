@@ -883,9 +883,6 @@ const QualityControlButtonsA = ({
     >
       <span className="font-medium text-gray-800 dark:text-gray-200 flex items-center gap-2">
         ⚔️ {t("tools", "theWarGame")}
-        <span className="px-1.5 py-0.5 bg-rose-600 text-white text-[10px] font-bold rounded">
-          AI
-        </span>
       </span>
       <p className="text-xs mt-0.5 text-gray-600 dark:text-gray-400">
         {t("tools", "theWarGameDesc")}

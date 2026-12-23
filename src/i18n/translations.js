@@ -1135,11 +1135,11 @@ export const APP_TRANSLATIONS = {
       ko: "일관성 엔진",
     },
     consistencyEngineDesc: {
-      en: "Auto-detect contradictions before VA finds them",
-      es: "Detecta automáticamente contradicciones antes de que el VA las encuentre",
-      tl: "Auto-detect ng contradictions bago hanapin ng VA",
-      vi: "Tự động phát hiện mâu thuẫn trước khi VA tìm thấy",
-      ko: "VA가 발견하기 전에 모순을 자동 감지",
+      en: "Checks the wording of your saved statements",
+      es: "Revisa la redacción de sus declaraciones guardadas",
+      tl: "Sinusuri ang pananalita ng iyong mga naka-save na statement",
+      vi: "Kiểm tra câu chữ trong các bản tường trình bạn đã lưu",
+      ko: "저장한 진술서의 문구를 확인합니다",
     },
     evidenceGapVisualizer: {
       en: "Evidence Gap Visualizer",

@@ -179,7 +179,7 @@
     "sharkRadar": "상어 레이더",
     "sharkRadarDesc": "청구 약탈자 식별 및 회피",
     "consistencyEngine": "일관성 엔진",
-    "consistencyEngineDesc": "VA가 발견하기 전에 모순을 자동 감지",
+    "consistencyEngineDesc": "저장한 진술서의 문구를 확인합니다",
     "evidenceGapVisualizer": "증거 갭 시각화",
     "evidenceGapFinder": "증거 갭 찾기",
     "evidenceGapFinderDesc": "정확히 어떤 증거가 누락되었는지 확인",

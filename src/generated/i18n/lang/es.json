@@ -179,7 +179,7 @@
     "sharkRadar": "Radar de Tiburones",
     "sharkRadarDesc": "Identifica y evita depredadores de reclamos",
     "consistencyEngine": "Motor de Consistencia",
-    "consistencyEngineDesc": "Detecta automáticamente contradicciones antes de que el VA las encuentre",
+    "consistencyEngineDesc": "Revisa la redacción de sus declaraciones guardadas",
     "evidenceGapVisualizer": "Visualizador de Brechas",
     "evidenceGapFinder": "Buscador de Brechas de Evidencia",
     "evidenceGapFinderDesc": "Ve exactamente qué evidencia falta",

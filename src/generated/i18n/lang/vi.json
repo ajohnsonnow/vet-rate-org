@@ -179,7 +179,7 @@
     "sharkRadar": "Radar Cá Mập",
     "sharkRadarDesc": "Xác định và tránh kẻ lừa đảo yêu cầu",
     "consistencyEngine": "Công Cụ Nhất Quán",
-    "consistencyEngineDesc": "Tự động phát hiện mâu thuẫn trước khi VA tìm thấy",
+    "consistencyEngineDesc": "Kiểm tra câu chữ trong các bản tường trình bạn đã lưu",
     "evidenceGapVisualizer": "Trực Quan Hóa Khoảng Trống",
     "evidenceGapFinder": "Công Cụ Tìm Khoảng Trống Bằng Chứng",
     "evidenceGapFinderDesc": "Xem chính xác bằng chứng nào còn thiếu",

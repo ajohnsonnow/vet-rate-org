@@ -180,7 +180,7 @@
     "sharkRadar": "Shark Radar",
     "sharkRadarDesc": "Identify and avoid claims predators",
     "consistencyEngine": "Consistency Engine",
-    "consistencyEngineDesc": "Auto-detect contradictions before VA finds them",
+    "consistencyEngineDesc": "Checks the wording of your saved statements",
     "evidenceGapVisualizer": "Evidence Gap Visualizer",
     "evidenceGapFinder": "Evidence Gap Finder",
     "evidenceGapFinderDesc": "See exactly what evidence is missing",
