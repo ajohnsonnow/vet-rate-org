@@ -4,7 +4,9 @@
  * the person sees always say the same thing.
  */
 
-export const FEEDBACK_EMAIL = "Anth@StructuredForGrowth.com";
+import { FEEDBACK_EMAIL } from "../config/feedbackAddress";
+
+export { FEEDBACK_EMAIL };
 
 // Email apps and the operating system hand-off start to drop or refuse links
 // somewhere above 2000 characters, so the whole link stays below this.
