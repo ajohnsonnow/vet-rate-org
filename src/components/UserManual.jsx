@@ -12,6 +12,7 @@ import {
   getDependentAmounts,
 } from "../data/vaPayRatesHistorical";
 import { formatMoney, formatRateDate } from "../utils/rateFormat";
+import { MANUAL_TOOL_PAGES } from "../data/manualToolPages";
 
 // Navigation structure matching the docs - organized by category
 const navigationStructure = [
@@ -85,17 +86,12 @@ const navigationStructure = [
     icon: "🔍",
   },
   {
-    id: "cap-exam-simulator",
-    title: "C&P Exam Simulator",
-    icon: "🔍",
-  },
-  {
-    id: "mos-hazard-matcher",
+    id: "mos-matcher",
     title: "MOS Hazard Matcher",
     icon: "🔍",
   },
   {
-    id: "web-of-conditions",
+    id: "web-conditions",
     title: "Web of Conditions",
     icon: "🔍",
   },
@@ -152,11 +148,6 @@ const navigationStructure = [
     isCategory: true,
   },
   {
-    id: "c-file-ai-analyzer",
-    title: "C-File AI Analyzer",
-    icon: "📋",
-  },
-  {
     id: "pdf-evidence-finder",
     title: "Record Search",
     icon: "📋",
@@ -172,7 +163,7 @@ const navigationStructure = [
     icon: "📋",
   },
   {
-    id: "foia-keysmith",
+    id: "foia-generator",
     title: "FOIA Keysmith",
     icon: "📋",
   },
@@ -285,7 +276,7 @@ const navigationStructure = [
     isCategory: true,
   },
   {
-    id: "state-benefit-hunter",
+    id: "state-benefits",
     title: "State Benefit Hunter",
     icon: "💰",
   },
@@ -334,11 +325,6 @@ const navigationStructure = [
     ],
   },
   {
-    id: "foia-generator",
-    title: "FOIA Keysmith",
-    icon: "🔑",
-  },
-  {
     id: "appeals-lane-advisor",
     title: "Appeals Lane Advisor",
     icon: "⚖️",
@@ -358,16 +344,6 @@ const navigationStructure = [
     id: "million-dollar",
     title: "Million Dollar Dashboard",
     icon: "💰",
-  },
-  {
-    id: "mos-matcher",
-    title: "MOS Hazard Matcher",
-    icon: "🎖️",
-  },
-  {
-    id: "web-conditions",
-    title: "Web of Conditions",
-    icon: "🕸️",
   },
   // === SUPPORT & RESOURCES ===
   {
@@ -401,19 +377,9 @@ const navigationStructure = [
     icon: "🤝",
   },
   {
-    id: "user-manual",
-    title: "Field Manual",
-    icon: "🤝",
-  },
-  {
     id: "vso-finder",
     title: "VSO Finder",
     icon: "🏢",
-  },
-  {
-    id: "state-benefits",
-    title: "State Benefit Hunter",
-    icon: "💵",
   },
   // === DATA MANAGEMENT ===
   {
@@ -492,6 +458,7 @@ const PRIVATE_WINDOW_NOTE =
   "In Chrome and Edge, a private window throws away what the site saved there when you close all private windows; in Safari, when you close the tab. Download a backup first if you want to keep your work.";
 
 const documentationContent = {
+  ...MANUAL_TOOL_PAGES,
   home: {
     title: "Vet-Rate.org Field Manual",
     content: `
@@ -513,7 +480,7 @@ This manual covers every feature and function of the Vet-Rate.org platform, desi
 - **Track regulatory changes** with Legislative Watchdog
 - **Stress test your claim** before submission
 
-## All {getTotalToolCount()}+ Tools
+## {getTotalToolCount()} Tools at a Glance
 
 ### Core Intelligence Tools
 | Tool | What It Does |
@@ -3824,7 +3791,7 @@ Navigate efficiently with your keyboard.
   },
 
   faq: {
-    title: "Frequently Asked Questions",
+    title: "FAQ",
     content: `
 Common questions answered.
 
@@ -4476,6 +4443,7 @@ function UserManualNavExpandableSection({
     <>
       <button
         onClick={() => toggleSection(section.id)}
+        aria-expanded={expandedSections.includes(section.id)}
         className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg"
       >
         <span className="flex items-center gap-2">
@@ -4615,7 +4583,7 @@ function UserManualNav({
   setSidebarOpen,
 }) {
   return (
-    <nav className="p-3">
+    <nav className="p-3" aria-label="Field Manual sections">
       {navigationStructure.map((section) => (
         <UserManualNavSection
           key={section.id}
