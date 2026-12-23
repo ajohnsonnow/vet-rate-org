@@ -81,10 +81,7 @@
 
     <!-- PWA manifest — installable + offline shell (closes AUDIT_FINDINGS #27). -->
     <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Flag Icons CSS - Proper flag rendering instead of broken emoji flags -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
-    
+
     <title>Vet-Rate.org | Complete VA Claims Arsenal - Pro Tools · Rating Calculator · AI Analysis · FREE</title>
 
     <!-- The loading line in #root. Inline, so it is styled before the app's
@@ -129,23 +126,5 @@
       </div>
     </div>
     <script type="module" src="/src/main.jsx"></script>
-    
-    <!-- B-M01: Honor GPC (CCPA/CPRA) and DNT before loading analytics.
-         D-M08: SRI-pinned so a gc.zgo.at CDN compromise can't inject arbitrary JS
-         over this PII-bearing SPA. crossorigin is required for SRI on a cross-origin
-         script (gc.zgo.at sends Access-Control-Allow-Origin: *). If GoatCounter ever
-         rotates count.js the browser blocks the stale hash — analytics stops, the app
-         is unaffected — so refresh this hash (or self-host count.js) when that happens. -->
-    <script>
-      if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
-        var _gc = document.createElement('script');
-        _gc.dataset.goatcounter = 'https://vet-rate-org.goatcounter.com/count';
-        _gc.async = true;
-        _gc.src = 'https://gc.zgo.at/count.js';
-        _gc.integrity = 'sha384-2UjvVpptg4JlEVgJI2PdscrjOjPcil/4F1ZvIMJ81CShQnEDSlPI+l4PfogvTLYi';
-        _gc.crossOrigin = 'anonymous';
-        document.head.appendChild(_gc);
-      }
-    </script>
   </body>
 </html>

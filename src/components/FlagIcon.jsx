@@ -1,16 +1,18 @@
 /**
  * Vet-Rate.org - FlagIcon Component
  *
- * Renders country/region flags using flag-icons CSS library or fallback text.
+ * Renders country/region flags from SVG files served by this site, or fallback text.
  * Solves the issue where Windows browsers display emoji flags like 🇺🇸 as "US" letters.
  *
- * Uses the open-source flag-icons library (https://flagicons.lipis.dev/)
+ * The SVGs are the 4x3 set from the open-source flag-icons package (MIT,
+ * https://flagicons.lipis.dev/), copied to public/flags/4x3/. No flag is fetched
+ * from another host: a visitor's browser must not contact one before the Terms.
  * Falls back to language code badges for regions without flags (like Hmong, Hawaiian)
  */
 
 // Map language/region codes to their flag-icons country codes
 // Some languages don't have country flags, so we use alternatives
-const FLAG_CODE_MAP = {
+export const FLAG_CODE_MAP = {
   // Primary
   en: "us",
   es: "mx",
@@ -78,7 +80,7 @@ const FALLBACK_ICONS = {
 };
 
 /**
- * FlagIcon - Displays a country flag using CSS or fallback
+ * FlagIcon - Displays a country flag from the site's own SVG files, or a fallback
  *
  * @param {string} langCode - The language code (e.g., 'en', 'es', 'tl')
  * @param {string} size - Size variant: 'xs', 'sm', 'md', 'lg', 'xl' (default: 'md')
@@ -141,40 +143,21 @@ const FlagIcon = ({
     );
   }
 
-  // Use flag-icons CSS class
-  // This requires the flag-icons CSS to be imported in index.css or loaded via CDN
   return (
     <span
-      className={`fi fi-${countryCode} inline-block ${sizeClasses[size]} 
+      className={`inline-block ${sizeClasses[size]} 
                   ${rounded ? "rounded-sm overflow-hidden" : ""} 
                   bg-cover bg-center border border-gray-400/20 ${className}`}
       role="img"
       aria-label={`${countryCode.toUpperCase()} flag`}
       style={{
-        // Fallback inline styles in case flag-icons isn't loaded
-        backgroundImage: `url(https://flagcdn.com/w40/${countryCode}.png)`,
+        backgroundImage: `url(/flags/4x3/${countryCode}.svg)`,
         backgroundSize: "cover",
         backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
       }}
     />
   );
-};
-
-/**
- * Utility to check if flag-icons CSS is loaded
- */
-export const isFlagIconsLoaded = () => {
-  // Check if the flag-icons CSS is available
-  const testEl = document.createElement("span");
-  testEl.className = "fi fi-us";
-  testEl.style.position = "absolute";
-  testEl.style.visibility = "hidden";
-  document.body.appendChild(testEl);
-
-  const hasStyles = getComputedStyle(testEl).backgroundImage !== "none";
-  testEl.remove();
-
-  return hasStyles;
 };
 
 export default FlagIcon;

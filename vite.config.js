@@ -16,7 +16,6 @@ const BRAND_CONFIGS = {
       "Vet-Rate.org - Your complete VA claims arsenal. Professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. What claim sharks charge $1000s for, FREE. Built by a veteran for veterans.",
     logo: "/images/Vet-Rate-org-logo-official.png",
     themeColor: "#003f87",
-    analytics: "https://vet-rate-org.goatcounter.com/count",
   },
   supplylocker: {
     appName: "Supply Locker",
@@ -27,7 +26,6 @@ const BRAND_CONFIGS = {
       "Supply Locker - Your premium VA claims toolkit. Professional tools: search 725 conditions, calculate ratings, discover secondary claims, AI document analysis, C&P prep, evidence builders, strategic planning. Supporting veterans who support us.",
     logo: "/images/supply-locker-logo.png",
     themeColor: "#065f46",
-    analytics: "https://supply-locker.goatcounter.com/count",
   },
 };
 
@@ -62,10 +60,6 @@ function brandingPlugin() {
           .replace(/#003f87/g, brand.themeColor)
           // Canonical / og:url / og:image / twitter origin
           .replace(/https:\/\/vet-rate\.org/g, brand.url)
-          .replace(
-            /vet-rate-org\.goatcounter\.com\/count/g,
-            brand.analytics.replace("https://", ""),
-          )
       );
     },
   };
