@@ -84,10 +84,10 @@ describe("Consistency Engine when it could not read something", () => {
       },
     ],
     [
-      "symptom logs a rule cannot use",
+      "a saved form a rule cannot use",
       {
-        ...statements({ content: "My knee hurts daily." }),
-        vetrate_symptom_logs: "{}",
+        ...statements({ content: "My knee hurts." }),
+        vet_rate_saved_forms: "[null]",
       },
     ],
     [
@@ -104,11 +104,28 @@ describe("Consistency Engine when it could not read something", () => {
         vet_rate_veteran_profile: "{not json",
       },
     ],
+    [
+      "ratings of the wrong shape",
+      {
+        ...statements({ content: "My knee hurts." }),
+        vet_rate_my_ratings: "{}",
+      },
+    ],
   ])("does not pass %s", (_name, stored) => {
     store(stored);
     const dialog = open();
     expect(dialog).toHaveTextContent(/couldn't check/i);
     expect(dialog).not.toHaveTextContent(PASS);
+  });
+
+  it("still reports what it can when the profile is unreadable", () => {
+    store({
+      ...statements({ content: "My left knee and my right knee hurt." }),
+      vet_rate_veteran_profile: "{not json",
+    });
+    const dialog = open();
+    expect(dialog).toHaveTextContent(/mentions both left and right/i);
+    expect(dialog).toHaveTextContent(/this list may be incomplete/i);
   });
 
   it("says the list is incomplete when something else was found", () => {

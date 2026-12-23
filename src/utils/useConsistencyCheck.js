@@ -397,22 +397,26 @@ function readStored(key, fallback) {
   return raw && raw !== "undefined" ? JSON.parse(raw) : fallback;
 }
 
-// Throws when anything the rules compare against cannot be read.
+// Throws when a store cannot be parsed. `damaged` marks a part that can only
+// be skipped, so the rules that do not need it still run.
 function readConsistencyData() {
+  // An unreadable profile is reported by the app already; nothing to log here.
   const profile = readVeteranProfileQuiet();
   const statements = readStored("vet_rate_statements", {});
-  if (profile.status === "unreadable" || !isRecord(statements)) {
-    throw new Error("Saved data could not be read");
-  }
-  // getMyRatings answers [] for a damaged list, so read the raw value first.
-  readStored("vet_rate_my_ratings", []);
+  if (!isRecord(statements)) throw new TypeError("Statements are not a map");
+  // getMyRatings answers [] for a damaged list, so check the raw value too.
+  const storedRatings = readStored("vet_rate_my_ratings", []);
   const entries = Object.entries(statements);
   const readable = entries.filter(([, statement]) => canCheck(statement));
+  const isUnreadableProfile = profile.status === "unreadable";
   return {
     saved: entries.length,
     unchecked: entries.length - readable.length,
+    damaged:
+      entries.length > 0 &&
+      (isUnreadableProfile || !Array.isArray(storedRatings)),
     data: {
-      profile: profile.profile,
+      profile: isUnreadableProfile ? null : profile.profile,
       statements: Object.fromEntries(readable),
       forms: readStored("vet_rate_saved_forms", []),
       // Rules expect a {conditionName: percent} map; My Ratings stores an array
@@ -432,9 +436,9 @@ const NOT_RUN = { contradictions: [], saved: 0, unchecked: 0, failed: false };
 // logged: the console goes into bug reports.
 function checkSavedData() {
   try {
-    const { data, saved, unchecked } = readConsistencyData();
+    const { data, saved, unchecked, damaged } = readConsistencyData();
     const contradictions = [];
-    let failed = false;
+    let failed = damaged;
     CONSISTENCY_RULES.forEach((rule) => {
       try {
         contradictions.push(...rule.check(data));
