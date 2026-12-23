@@ -10,7 +10,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { getAllConditions } from "../services/knowledgeQuery";
 import { useFullKnowledgeSearch } from "../hooks/useFullKnowledgeSearch";
 import { useColorSchemas } from "../hooks/useColorSchemas";
 import {
@@ -22,8 +21,7 @@ import {
   FULL_DATABASE_COUNT,
 } from "../utils/dkbIndexedDB";
 import DKB_STATS from "../data/dkbStats.json";
-
-const disabilityData = getAllConditions();
+import CONDITION_STATS from "../data/conditionStats.json";
 
 /**
  * Knowledge Source Metadata
@@ -411,19 +409,10 @@ function useDkbStatsLoader({ setKbStatus }) {
         const entryCount = DKB_STATS.entryCount;
         const fullCount = DKB_STATS.fullDatabaseCount;
 
-        // Get last verified date from disability data
-        const lastVerifiedDates = disabilityData
-          .filter((d) => d.lastVerifiedDate)
-          .map((d) => d.lastVerifiedDate);
-
-        const mostRecentDate =
-          lastVerifiedDates.length > 0
-            ? lastVerifiedDates.sort((a, b) => b.localeCompare(a))[0]
-            : null;
-
+        // Made at build time by scripts/generate-condition-stats.mjs.
         setKbStatus({
-          lastUpdated: mostRecentDate,
-          totalConditions: disabilityData.length,
+          lastUpdated: CONDITION_STATS.lastVerifiedDate,
+          totalConditions: CONDITION_STATS.conditionCount,
           // DKB - Official sources (training approved)
           dkbEntries: entryCount,
           dkbSources,
@@ -441,7 +430,7 @@ function useDkbStatsLoader({ setKbStatus }) {
         // Fallback to basic stats
         setKbStatus((prev) => ({
           ...prev,
-          totalConditions: disabilityData.length,
+          totalConditions: CONDITION_STATS.conditionCount,
           loading: false,
         }));
       }

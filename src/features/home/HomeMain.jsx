@@ -1,12 +1,28 @@
+import { lazy, Suspense } from "react";
 import CommandersChecklist from "../../components/CommandersChecklist";
 import SearchBar from "../../components/SearchBar";
-import SearchResultCard from "../../components/SearchResultCard";
 import QuickConditionPicker from "../../components/QuickConditionPicker";
-import DisabilityDetails from "../../components/DisabilityDetails";
 import DemoDataLoader from "../../components/DemoDataLoader";
+import ErrorBoundary from "../../components/common/ErrorBoundary";
 import HomeFeatureCards from "../home-cta/HomeFeatureCards";
 import { dispatchToolById } from "../../utils/dispatchToolById";
 import { PROJECT_STATS } from "../../data/projectStats";
+
+// Results only exist once the search data has loaded, so their views (and
+// the PACT Act data they show) load with it, not with the first screen.
+const SearchResultCard = lazy(
+  () => import("../../components/SearchResultCard"),
+);
+const DisabilityDetails = lazy(
+  () => import("../../components/DisabilityDetails"),
+);
+
+const Spinner = () => (
+  <div className="flex justify-center my-8" role="status">
+    <span className="sr-only">Loading…</span>
+    <div className="animate-spin rounded-full h-12 w-12 border-4 border-va-blue border-t-va-gold"></div>
+  </div>
+);
 
 /**
  * SearchResultsPanel — the error/loading/results/no-results states rendered
@@ -68,16 +84,20 @@ function SearchResultsPanel({
           <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">
             ✅ Search Results ({results.length} found)
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {results.map((result) => (
-              <SearchResultCard
-                key={result.id}
-                result={result}
-                onSelect={() => setSelectedResult(result)}
-                isSelected={selectedResult?.id === result.id}
-              />
-            ))}
-          </div>
+          <ErrorBoundary name="Search results">
+            <Suspense fallback={<Spinner />}>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {results.map((result) => (
+                  <SearchResultCard
+                    key={result.id}
+                    result={result}
+                    onSelect={() => setSelectedResult(result)}
+                    isSelected={selectedResult?.id === result.id}
+                  />
+                ))}
+              </div>
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
     </>
@@ -236,13 +256,17 @@ export default function HomeMain({
       </div>
 
       {selectedResult && (
-        <DisabilityDetails
-          result={selectedResult}
-          searchTerm={searchTerm}
-          onClose={() => setSelectedResult(null)}
-          onBuildStatement={handleBuildStatementFromSearch}
-          onSecondaryConditionClick={handleSecondaryConditionClick}
-        />
+        <ErrorBoundary name="Condition details">
+          <Suspense fallback={<Spinner />}>
+            <DisabilityDetails
+              result={selectedResult}
+              searchTerm={searchTerm}
+              onClose={() => setSelectedResult(null)}
+              onBuildStatement={handleBuildStatementFromSearch}
+              onSecondaryConditionClick={handleSecondaryConditionClick}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       <HomeFeatureCards />

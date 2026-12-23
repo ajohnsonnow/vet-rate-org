@@ -1,5 +1,9 @@
 import { useState, useMemo } from "react";
-import { getAllConditions } from "../services/knowledgeQuery";
+import {
+  useKnowledgeQuery,
+  SEARCH_DATA_LOAD_ERROR,
+} from "../services/knowledgeQueryLoader";
+import CONDITION_STATS from "../data/conditionStats.json";
 import { saveClaim, isClaimSaved } from "../utils/claimsStorage";
 
 // Map rating schedules to user-friendly body system names with emojis. The
@@ -53,14 +57,15 @@ const conditionMatchesFilter = (condition, filter) =>
   condition.aliases.some((alias) => alias.toLowerCase().includes(filter));
 
 /**
- * Builds conditions by body system from disability data (static, computed once)
+ * Builds conditions by body system from disability data, once it has loaded
  */
-const useConditionCatalog = () => {
+const useConditionCatalog = (knowledge) => {
   const conditionsBySystem = useMemo(() => {
+    if (!knowledge) return {};
     const systemMap = {};
     const codeRange = {};
 
-    getAllConditions().forEach((disability) => {
+    knowledge.getAllConditions().forEach((disability) => {
       const schedule = disability.ratingSchedule;
       const systemName = systemNameMap[schedule] || `📋 Other - ${schedule}`;
 
@@ -97,7 +102,7 @@ const useConditionCatalog = () => {
         list,
       ]),
     );
-  }, []);
+  }, [knowledge]);
 
   // Sort system names in a logical order
   const sortedSystemNames = useMemo(() => {
@@ -112,14 +117,7 @@ const useConditionCatalog = () => {
     });
   }, [conditionsBySystem]);
 
-  const totalConditions = useMemo(() => {
-    return Object.values(conditionsBySystem).reduce(
-      (sum, arr) => sum + arr.length,
-      0,
-    );
-  }, [conditionsBySystem]);
-
-  return { conditionsBySystem, sortedSystemNames, totalConditions };
+  return { conditionsBySystem, sortedSystemNames };
 };
 
 /**
@@ -635,11 +633,35 @@ const AddToPacketButton = ({ selectedCount, onClick }) => (
  * Dynamically loads all conditions from disabilityData.json (count computed at runtime)
  * Organized by body system per 38 CFR Part 4, Subpart B
  */
+const CatalogLoadState = ({ error, onRetry }) =>
+  error ? (
+    <div role="alert" className="text-sm text-red-700 dark:text-red-300">
+      <p>{SEARCH_DATA_LOAD_ERROR}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-2 min-h-[44px] px-4 rounded-lg border border-red-400 font-semibold"
+      >
+        Try again
+      </button>
+    </div>
+  ) : (
+    <p role="status" className="text-sm text-gray-600 dark:text-gray-300">
+      Loading conditions…
+    </p>
+  );
+
 const QuickConditionPicker = ({ onAddToPacket, onViewPacket }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const totalConditions = CONDITION_STATS.conditionCount;
+  const {
+    knowledge,
+    error: catalogError,
+    retry,
+  } = useKnowledgeQuery(isExpanded);
 
-  const { conditionsBySystem, sortedSystemNames, totalConditions } =
-    useConditionCatalog();
+  const { conditionsBySystem, sortedSystemNames } =
+    useConditionCatalog(knowledge);
   const { searchFilter, setSearchFilter, filteredSystems, filteredCount } =
     useConditionSearch(conditionsBySystem);
   const {
@@ -668,7 +690,11 @@ const QuickConditionPicker = ({ onAddToPacket, onViewPacket }) => {
         totalConditions={totalConditions}
       />
 
-      {isExpanded && (
+      {isExpanded && !knowledge && (
+        <CatalogLoadState error={catalogError} onRetry={retry} />
+      )}
+
+      {isExpanded && knowledge && (
         <ExpandedConditionList
           searchFilter={searchFilter}
           setSearchFilter={setSearchFilter}
