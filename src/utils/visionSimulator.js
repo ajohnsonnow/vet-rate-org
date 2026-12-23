@@ -212,14 +212,21 @@ async function performOCR(imageBlob, onProgress) {
       },
     });
 
-    const { data } = await worker.recognize(imageBlob);
+    const { data } = await worker.recognize(
+      imageBlob,
+      {},
+      { text: true, blocks: true },
+    );
     await worker.terminate();
 
+    const lines = (data.blocks ?? []).flatMap((block) =>
+      (block.paragraphs ?? []).flatMap((paragraph) => paragraph.lines ?? []),
+    );
     return {
       text: data.text,
       confidence: data.confidence,
-      lines: data.lines?.length || 0,
-      words: data.words?.length || 0,
+      lines: lines.length,
+      words: lines.reduce((sum, line) => sum + (line.words?.length ?? 0), 0),
     };
   } catch (err) {
     console.error("OCR error:", err);
