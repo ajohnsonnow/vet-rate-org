@@ -75,6 +75,10 @@ test("no request leaves the site before the Terms are accepted", async ({
     }
   });
   await reachTerms(page);
+  expect(
+    outside,
+    `outside requests before Terms:\n${outside.join("\n")}`,
+  ).toEqual([]);
   // The language flag on screen is served by the site, not fetched elsewhere.
   expect(flagResponses.length).toBeGreaterThan(0);
   for (const flag of flagResponses) {
@@ -83,10 +87,6 @@ test("no request leaves the site before the Terms are accepted", async ({
   }
   // The 988 link must still be there: only outside requests are removed.
   await expect(page.getByTestId("first-run-crisis-link")).toBeVisible();
-  expect(
-    outside,
-    `outside requests before Terms:\n${outside.join("\n")}`,
-  ).toEqual([]);
 });
 
 test("analytics loads right after the Terms are accepted", async ({
