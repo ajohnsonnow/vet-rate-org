@@ -343,6 +343,47 @@ const CONTRADICTIONS = [
   /Zero data transmitted/i,
   /never PII/i,
   /No data ever leaves/i,
+  /No data sent\b/i,
+  /No data leaves your device/i,
+  /never sent to any server/i,
+  /All data stays (?:in your browser|on your device)/i,
+  /ALL data stays on the veteran/i,
+  /Your voice data stays on YOUR device/i,
+  /Safari: 100% on-device/i,
+];
+
+const OLD_CONTRADICTION_SAMPLES = [
+  "2. TEXT ONLY TO AI: Only the extracted TEXT is sent to Google's Gemini AI",
+  "4. NO STORAGE: Everything exists only in your browser session.",
+  "Only the text you paste is sent to Google's Gemini AI for analysis.",
+  "Only the extracted text (not the image) is sent to AI for analysis.",
+  "100% Privacy Protected",
+  "Your name, medical records, and personal details are NOT sent.",
+  "Google does not store prompts from free API tier for training",
+  "No data is sent anywhere.",
+  "Data remains on your local device only",
+  "or in any remote location.",
+  "GoatCounter says it uses no cookies and does not track you across sites",
+  "Country-level location (no city or precise location)",
+  "| Your name | ❌ Never sent |",
+  "100% Private • Zero Cloud Dependencies",
+  "https://ai.google.dev/gemini-api/terms",
+  "Your data never leaves your device, and it even works offline",
+  "run AI 100% on your device - your data never leaves your computer.",
+  "Voice input is 100% on-device. Nothing leaves your browser.",
+  "Start voice recording - your voice stays on your device",
+  "1. WHAT IS SENT: Only the condition names you enter",
+  "Yes. Data stays in your browser and is never transmitted.",
+  "Warrant Council - 100% Private (coverage)",
+  "Only condition names and symptom descriptions are sent - never PII.",
+  "No data ever leaves.",
+  "🔒 100% on-device • No data sent",
+  "100% Private • No data leaves your device",
+  "Your DD214 stays in your browser - it's never sent to any server.",
+  "All data stays in your browser. We never store your personal information.",
+  "Privacy: ALL data stays on the veteran's device.",
+  "Your voice data stays on YOUR device",
+  "Safari: 100% on-device processing",
 ];
 
 describe("known false privacy phrases are gone (S6-1)", () => {
@@ -362,32 +403,7 @@ describe("known false privacy phrases are gone (S6-1)", () => {
   });
 
   it("the contradiction patterns match the wording QA found", () => {
-    const old = [
-      "2. TEXT ONLY TO AI: Only the extracted TEXT is sent to Google's Gemini AI",
-      "4. NO STORAGE: Everything exists only in your browser session.",
-      "Only the text you paste is sent to Google's Gemini AI for analysis.",
-      "Only the extracted text (not the image) is sent to AI for analysis.",
-      "100% Privacy Protected",
-      "Your name, medical records, and personal details are NOT sent.",
-      "Google does not store prompts from free API tier for training",
-      "No data is sent anywhere.",
-      "Data remains on your local device only",
-      "or in any remote location.",
-      "GoatCounter says it uses no cookies and does not track you across sites",
-      "Country-level location (no city or precise location)",
-      "| Your name | ❌ Never sent |",
-      "100% Private • Zero Cloud Dependencies",
-      "https://ai.google.dev/gemini-api/terms",
-      "Your data never leaves your device, and it even works offline",
-      "run AI 100% on your device - your data never leaves your computer.",
-      "Voice input is 100% on-device. Nothing leaves your browser.",
-      "Start voice recording - your voice stays on your device",
-      "1. WHAT IS SENT: Only the condition names you enter",
-      "Yes. Data stays in your browser and is never transmitted.",
-      "Warrant Council - 100% Private (coverage)",
-      "Only condition names and symptom descriptions are sent - never PII.",
-      "No data ever leaves.",
-    ];
+    const old = OLD_CONTRADICTION_SAMPLES;
     for (const sample of old) {
       expect(
         CONTRADICTIONS.some((pattern) => pattern.test(sample)),

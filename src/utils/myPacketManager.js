@@ -1156,7 +1156,7 @@ function _formatCFileSection(grouped) {
 // own comment), never `claimNumber` (document-identifying, not needed for
 // analysis) - so a document with nothing but the raw-text fallback
 // contributes nothing at all instead of leaking it.
-const PACKET_CONTEXT_SAFE_FIELDS = [
+export const PACKET_CONTEXT_SAFE_FIELDS = [
   "combinedRating",
   "combinedRatingHistory",
   "effectiveDate",

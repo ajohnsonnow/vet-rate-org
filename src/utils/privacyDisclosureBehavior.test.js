@@ -82,7 +82,8 @@ window.indexedDB = {
 };
 
 const svc = await import("./unifiedAIService.js");
-const { saveDocumentToPacket } = await import("./myPacketManager.js");
+const { saveDocumentToPacket, PACKET_CONTEXT_SAFE_FIELDS } =
+  await import("./myPacketManager.js");
 const { getVeteranAIContext } = await import("./veteranContextProvider.js");
 const { generateDoctorsPacket, getNexusLogicPrivacyDisclosure } =
   await import("./nexusLogicGenerator.js");
@@ -244,5 +245,164 @@ describe("the Doctor's Packet and Pathfinder requests carry the saved service hi
       expect(text, `${_name} no longer says: ${phrase}`).toContain(phrase);
     }
     expect(text).not.toContain("only the condition names");
+  });
+});
+
+const FIELD_PHRASES = {
+  combinedRating: "rating decisions",
+  combinedRatingHistory: "rating decisions",
+  effectiveDate: "rating decisions and dates",
+  decisionDate: "rating decisions and dates",
+  claimDate: "rating decisions and dates",
+  letterDate: "rating decisions and dates",
+  decisions: "rating decisions",
+  status: "rating decisions",
+  responseDeadlineDays: "the evidence va asked for",
+  conditions: "conditions",
+  condition: "conditions",
+  evidenceNeeded: "the evidence va asked for",
+  diagnosis: "diagnoses",
+  diagnoses: "diagnoses",
+  treatments: "treatments and medications",
+  medications: "treatments and medications",
+  nexusOpinion: "examiner opinions and the reasons given",
+  opinion: "examiner opinions and the reasons given",
+  rationale: "examiner opinions and the reasons given",
+  examiner: "the names of examiners and doctors on those documents",
+  provider: "the names of examiners and doctors on those documents",
+  examDate: "exam and service dates",
+  dateOfService: "exam and service dates",
+};
+
+describe("every field a saved document can add to a context call is named by the policy", () => {
+  it("each allowlisted field has a phrase, and the policy contains it", () => {
+    const text = policyEnglish().toLowerCase();
+    for (const field of PACKET_CONTEXT_SAFE_FIELDS) {
+      const phrase = FIELD_PHRASES[field];
+      expect(
+        phrase,
+        `"${field}" is now sent to Gemini: map it to a phrase and name it in the policy`,
+      ).toBeTruthy();
+      expect(text, `the policy does not say: ${phrase} (${field})`).toContain(
+        phrase,
+      );
+    }
+  });
+
+  it("the phrase map has no field the code no longer sends", () => {
+    const sent = new Set(PACKET_CONTEXT_SAFE_FIELDS);
+    for (const field of Object.keys(FIELD_PHRASES)) {
+      expect(sent.has(field), `"${field}" is no longer sent`).toBe(true);
+    }
+  });
+
+  it("each allowlisted field reaches the Gemini request body", async () => {
+    const extractedData = Object.fromEntries(
+      PACKET_CONTEXT_SAFE_FIELDS.map((field) => [field, `PROBE${field}VALUE`]),
+    );
+    await saveDocumentToPacket({
+      fileName: "all.pdf",
+      fileSize: 10,
+      classification: "RATING_DECISION",
+      rawText: "RAWTEXTPROBE",
+      extractedData,
+    });
+    const context = await getVeteranAIContext({ maxPacketTokens: 8000 });
+    await svc.generateAI("what next?", {
+      dataClass: AI_DATA_CLASS.CONTEXT,
+      systemPrompt: `SYS\n${context}`,
+      skipCrisisCheck: true,
+      skipFeatureCheck: true,
+      skipHallucinationCheck: true,
+      skipValidation: true,
+      useDKB: false,
+    });
+    const body = geminiBody();
+    for (const field of PACKET_CONTEXT_SAFE_FIELDS) {
+      expect(body, `${field} did not reach the request`).toContain(
+        `PROBE${field}VALUE`,
+      );
+    }
+  });
+});
+
+describe("DD-214 and C-File details a saved document adds to a context call", () => {
+  async function sendWith(documents) {
+    for (const doc of documents) await saveDocumentToPacket(doc);
+    const context = await getVeteranAIContext({ maxPacketTokens: 8000 });
+    await svc.generateAI("what next?", {
+      dataClass: AI_DATA_CLASS.CONTEXT,
+      systemPrompt: `SYS\n${context}`,
+      skipCrisisCheck: true,
+      skipFeatureCheck: true,
+      skipHallucinationCheck: true,
+      skipValidation: true,
+      useDKB: false,
+    });
+    return geminiBody();
+  }
+
+  it("a saved DD-214 sends its service details but not the name", async () => {
+    const body = await sendWith([
+      {
+        fileName: "dd.pdf",
+        fileSize: 10,
+        classification: "DD214",
+        rawText: "RAWTEXTPROBE",
+        extractedData: {
+          fullName: "PROBEFULLNAME",
+          branch: "PROBEBRANCH",
+          component: "PROBECOMPONENT",
+          rank: "PROBERANK",
+          mos: "PROBEMOS",
+          entryDate: "2001-02-03",
+          separationDate: "2005-06-07",
+          characterOfService: "PROBECHARACTER",
+          awards: ["PROBEAWARD"],
+          deployments: [{ location: "PROBEDEPLOY" }],
+          specialQualifications: ["PROBEQUAL"],
+        },
+      },
+    ]);
+    for (const probe of [
+      "PROBEBRANCH",
+      "PROBECOMPONENT",
+      "PROBERANK",
+      "PROBEMOS",
+      "PROBECHARACTER",
+      "PROBEAWARD",
+      "PROBEQUAL",
+    ]) {
+      expect(body, `${probe} did not reach the request`).toContain(probe);
+    }
+    expect(body).not.toContain("PROBEFULLNAME");
+    expect(body).not.toContain("RAWTEXTPROBE");
+  });
+
+  it("a saved C-File sends its findings but not its text", async () => {
+    const body = await sendWith([
+      {
+        fileName: "cf.pdf",
+        fileSize: 10,
+        classification: "C_FILE",
+        rawText: "RAWTEXTPROBE",
+        extractedData: {
+          summary: "PROBESUMMARY",
+          potential_claims: [
+            { condition: "PROBECONDITION", missing_element: "PROBEMISSING" },
+          ],
+          exposures: ["PROBEEXPOSURE"],
+        },
+      },
+    ]);
+    for (const probe of [
+      "PROBESUMMARY",
+      "PROBECONDITION",
+      "PROBEMISSING",
+      "PROBEEXPOSURE",
+    ]) {
+      expect(body, `${probe} did not reach the request`).toContain(probe);
+    }
+    expect(body).not.toContain("RAWTEXTPROBE");
   });
 });
