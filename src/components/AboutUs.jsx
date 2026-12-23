@@ -345,11 +345,6 @@ function ClaimsArsenalSection() {
               {category.tools.map((tool) => (
                 <li key={tool.name}>
                   <strong>{tool.name}:</strong> {tool.description}
-                  {tool.isNew && (
-                    <span className="ml-1 px-1.5 py-0.5 bg-green-500 text-white text-xs rounded">
-                      NEW
-                    </span>
-                  )}
                 </li>
               ))}
             </ul>
