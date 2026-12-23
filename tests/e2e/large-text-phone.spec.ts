@@ -155,7 +155,7 @@ async function inspectScreen(page: Page): Promise<Inspection> {
 }
 
 // Scrolls the dialog's scrolling pane to its top or its end, and waits for the
-// floating Close (which appears once the header has scrolled away) to settle.
+// dialog to settle.
 async function scrollPane(page: Page, where: "top" | "end"): Promise<void> {
   await page.evaluate((to) => {
     const dialogs = [

@@ -124,3 +124,51 @@ describe("ResponsiveModal footer landmark", () => {
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
   });
 });
+
+// At 200% text or on a short screen a tall header scrolls with the content.
+// jsdom lays nothing out, so the two sizes that decide that are faked.
+describe("ResponsiveModal close button when the header scrolls", () => {
+  const fakeTallHeader = () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(60);
+    const real = window.getComputedStyle;
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real.call(window, el, pseudo);
+      if (el.getAttribute?.("role") !== "dialog") return style;
+      return new Proxy(style, {
+        get: (target, key) => (key === "maxHeight" ? "100px" : target[key]),
+      });
+    });
+  };
+  afterEach(() => vi.restoreAllMocks());
+
+  const header = <button aria-label="Close Tool">X</button>;
+  const body = () => screen.getByText("content");
+
+  it("has a row of its own outside the scrolling content, and hides the header's", () => {
+    fakeTallHeader();
+    const onClose = vi.fn();
+    renderModal({ title: undefined, header, onClose }, "content");
+
+    const close = screen.getByRole("button", { name: "Close dialog" });
+    expect(body().contains(close)).toBe(false);
+    expect(close.parentElement.nextElementSibling).toBe(body());
+    expect(body().querySelector("[data-modal-header]").className).toContain(
+      "[&_button[aria-label^=Close]]:invisible",
+    );
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds none, and hides nothing, when the footer already closes", () => {
+    fakeTallHeader();
+    renderModal(
+      { title: undefined, header, footer: <button>Done</button> },
+      "content",
+    );
+
+    expect(screen.queryByRole("button", { name: "Close dialog" })).toBeNull();
+    expect(body().querySelector("[data-modal-header]").className).not.toContain(
+      "invisible",
+    );
+  });
+});

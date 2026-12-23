@@ -6328,7 +6328,7 @@ function FormSelectionCards({
         >
           <div className="flex items-start gap-3">
             <span className="text-3xl">{form.icon}</span>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-va-blue dark:group-hover:text-va-gold">
                   {form.name}

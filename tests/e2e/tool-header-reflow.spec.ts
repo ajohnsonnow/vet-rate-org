@@ -184,8 +184,8 @@ test.describe("My Packet tabs never overlap", () => {
 });
 
 // A header that has scrolled away takes its close X with it. A tool whose
-// footer has no Close button gets a floating one; a tool with a footer Close
-// does not need it.
+// footer has no Close button gets one in a row of its own above the scrolling
+// content; a tool with a footer Close does not need it.
 const CLOSE_DIALOG = /^close dialog$/i;
 
 async function scrollBodyToEnd(page: Page): Promise<void> {
@@ -210,14 +210,14 @@ test.describe("close button after the header scrolls away", () => {
     page,
   }) => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
-    const floating = page.getByRole("button", { name: CLOSE_DIALOG });
-    await expect(floating).toHaveCount(0);
+    const close = page.getByRole("button", { name: CLOSE_DIALOG });
+    await expect(close).toBeVisible();
     await scrollBodyToEnd(page);
-    await expect(floating).toBeVisible();
-    const box = await floating.boundingBox();
+    await expect(close).toBeVisible();
+    const box = await close.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
-    await floating.click();
+    await close.click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
   });
 
@@ -236,23 +236,28 @@ test.describe("close button after the header scrolls away", () => {
     ).toBeVisible();
   });
 
-  test("the floating Close goes away when the header is back in view", async ({
-    page,
-  }) => {
+  test("the Close never lies over the scrolling content", async ({ page }) => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
+    const close = page.getByRole("button", { name: CLOSE_DIALOG });
+    // Area the button shares with the scrolling content's box.
+    const sharedArea = () =>
+      close.evaluate((button) => {
+        const dialog = button.closest('[role="dialog"]') as HTMLElement;
+        const body = [...dialog.children].find((child) =>
+          /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+        ) as HTMLElement;
+        const a = button.getBoundingClientRect();
+        const style = getComputedStyle(body);
+        const b = body.getBoundingClientRect();
+        const width =
+          Math.min(a.right, b.right - parseFloat(style.paddingRight)) -
+          Math.max(a.left, b.left);
+        const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        return Math.max(0, width) * Math.max(0, height);
+      });
+    expect(await sharedArea()).toBe(0);
     await scrollBodyToEnd(page);
-    await expect(
-      page.getByRole("button", { name: CLOSE_DIALOG }),
-    ).toBeVisible();
-    await page.evaluate(() => {
-      const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-      const body = [...dialog.children].find((child) =>
-        /(auto|scroll)/.test(getComputedStyle(child).overflowY),
-      ) as HTMLElement;
-      body.scrollTo({ top: 0, behavior: "instant" });
-    });
-    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
-      0,
-    );
+    expect(await sharedArea()).toBe(0);
+    await expect(close).toHaveCount(1);
   });
 });
