@@ -472,25 +472,22 @@ const SelectedPacketIndicator = ({ selectedPacketItem, onClear }) => (
   </div>
 );
 
-const StressTestRunButton = ({ onRun, isAnalyzing, hasNothingToCheck }) => {
-  const isOff = isAnalyzing || hasNothingToCheck;
+const StressTestRunButton = ({ onRun, hasNothingToCheck }) => {
   return (
     <>
       <button
         onClick={onRun}
-        disabled={isOff}
+        disabled={hasNothingToCheck}
         aria-describedby={
           hasNothingToCheck ? "stress-test-run-help" : undefined
         }
         className={`mt-4 w-full py-3 font-bold rounded transition ${
-          isOff
+          hasNothingToCheck
             ? "bg-gray-300 text-gray-600 cursor-not-allowed dark:bg-gray-700 dark:text-gray-300"
             : "bg-red-600 hover:bg-red-700 text-white"
         }`}
       >
-        {isAnalyzing
-          ? "🔄 Analyzing Your Claim..."
-          : "⚔️ Run Red Team Analysis"}
+        ⚔️ Run Red Team Analysis
       </button>
       {hasNothingToCheck && (
         <p
@@ -516,7 +513,6 @@ const StressTestInputSection = ({
   selectedClaim,
   setSelectedClaim,
   runStressTest,
-  isAnalyzing,
   claimData,
 }) => (
   <div className="mb-6">
@@ -564,7 +560,6 @@ const StressTestInputSection = ({
 
     <StressTestRunButton
       onRun={runStressTest}
-      isAnalyzing={isAnalyzing}
       hasNothingToCheck={!selectedClaim && Object.keys(claimData).length === 0}
     />
   </div>
@@ -789,7 +784,6 @@ const resolvePacketItemText = (item, type) => {
 // thin render layer.
 const useStressTestState = (claimData) => {
   const [testResults, setTestResults] = useState(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [practiceAnswers, setPracticeAnswers] = useState({});
   const [selectedClaim, setSelectedClaim] = useState("");
 
@@ -828,22 +822,16 @@ const useStressTestState = (claimData) => {
     savedForms.length > 0;
 
   const runStressTest = () => {
-    setIsAnalyzing(true);
+    const claimText = selectedClaim || JSON.stringify(claimData);
+    const results = analyzeClaimWeaknesses(claimText);
+    setTestResults(results);
 
-    // Simulate analysis delay for realism
-    setTimeout(() => {
-      const claimText = selectedClaim || JSON.stringify(claimData);
-      const results = analyzeClaimWeaknesses(claimText);
-      setTestResults(results);
-      setIsAnalyzing(false);
-
-      // Initialize practice answer fields
-      const initialAnswers = {};
-      results.questions.forEach((q, idx) => {
-        initialAnswers[idx] = "";
-      });
-      setPracticeAnswers(initialAnswers);
-    }, 1500);
+    // Initialize practice answer fields
+    const initialAnswers = {};
+    results.questions.forEach((q, idx) => {
+      initialAnswers[idx] = "";
+    });
+    setPracticeAnswers(initialAnswers);
   };
 
   const handleAnswerChange = (index, value) => {
@@ -856,7 +844,6 @@ const useStressTestState = (claimData) => {
   return {
     testResults,
     setTestResults,
-    isAnalyzing,
     practiceAnswers,
     setPracticeAnswers,
     selectedClaim,
@@ -907,7 +894,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
   const {
     testResults,
     setTestResults,
-    isAnalyzing,
     practiceAnswers,
     setPracticeAnswers,
     selectedClaim,
@@ -949,7 +935,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
           selectedClaim={selectedClaim}
           setSelectedClaim={setSelectedClaim}
           runStressTest={runStressTest}
-          isAnalyzing={isAnalyzing}
           claimData={claimData}
         />
       )}

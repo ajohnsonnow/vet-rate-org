@@ -15,6 +15,7 @@ vi.mock("../utils/unifiedAIService", async (importOriginal) => ({
 }));
 
 afterEach(() => {
+  vi.useRealTimers();
   localStorage.clear();
   document.body.classList.remove("modal-open");
 });
@@ -53,15 +54,15 @@ describe("The War Game says what it is", () => {
     expect(screen.queryByText(/paste or load/i)).not.toBeInTheDocument();
   });
 
-  it("still shows weaknesses, questions and next steps after a run", async () => {
+  it("still shows weaknesses, questions and next steps after a run", () => {
+    vi.useFakeTimers();
     openWarGame();
     fireEvent.change(screen.getByPlaceholderText(/paste your claim text/i), {
       target: { value: "My knee has hurt since service." },
     });
     fireEvent.click(runButton());
-    expect(
-      await screen.findByText(/weaknesses detected/i, {}, { timeout: 4000 }),
-    ).toBeInTheDocument();
+    // No timer is advanced: the check is as quick as the rules it runs.
+    expect(screen.getByText(/weaknesses detected/i)).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveTextContent(/practice/i);
   });
 
