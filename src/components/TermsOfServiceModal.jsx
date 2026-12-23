@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import { loadAnalyticsAfterTerms } from "../utils/analytics";
 
 const TosModalHeader = () => (
   <div className="bg-red-700 text-white px-6 py-4 border-b-4 border-red-900">
@@ -337,6 +338,7 @@ const TermsOfServiceModal = () => {
     // Check if user has already accepted terms
     const hasAccepted = localStorage.getItem("vet-rate-tos-accepted");
     if (hasAccepted) {
+      loadAnalyticsAfterTerms();
       return; // Already accepted, don't show
     }
 
@@ -392,6 +394,7 @@ const TermsOfServiceModal = () => {
       new Date().toISOString(),
     );
     setIsOpen(false);
+    loadAnalyticsAfterTerms();
 
     // Dispatch event so App can show What's New modal
     window.dispatchEvent(new CustomEvent("tosAccepted"));

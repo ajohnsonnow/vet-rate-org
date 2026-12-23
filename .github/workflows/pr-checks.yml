@@ -394,6 +394,7 @@ jobs:
           tests/e2e/header-large-text-fit.spec.ts
           tests/e2e/large-text-phone.spec.ts
           tests/e2e/my-packet-summary.spec.ts
+          tests/e2e/no-outside-requests-before-terms.spec.ts
           tests/e2e/palette-axe.spec.ts
           tests/e2e/panel-reachable-controls.spec.ts
           tests/e2e/panic-escape.spec.ts
