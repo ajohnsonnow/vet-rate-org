@@ -18,6 +18,7 @@
  */
 
 import { useState } from "react";
+import { useLanguage } from "./contexts/LanguageContext";
 import AppHeader from "./features/header/AppHeader";
 import HomeMain from "./features/home/HomeMain";
 import AppModals from "./features/modals/AppModals";
@@ -39,8 +40,10 @@ import ErrorBoundary from "./components/common/ErrorBoundary";
 import CrashCanary from "./debug/CrashCanary";
 import "./index.css";
 
-function renderBootScreen(boot) {
-  if (boot.isBooting) {
+// localeReady: a returning visitor's saved language has loaded (or failed, or
+// taken too long), so the app never flashes English first.
+function renderBootScreen(boot, localeReady) {
+  if (boot.isBooting || !localeReady) {
     return (
       <MigrationScreen
         isMigrating={boot.isMigrating}
@@ -104,7 +107,8 @@ function App() {
     userConditions,
   });
 
-  const screenInsteadOfApp = renderBootScreen(boot);
+  const { localeReady } = useLanguage();
+  const screenInsteadOfApp = renderBootScreen(boot, localeReady);
   if (screenInsteadOfApp) return screenInsteadOfApp;
 
   return (

@@ -26,13 +26,24 @@ const SplashHeader = ({ t }) => (
   </div>
 );
 
-const SplashFooterButton = ({ t, onAcknowledge }) => (
-  <button
-    onClick={onAcknowledge}
-    className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg"
-  >
-    {t("splash", "enterVetRate")}
-  </button>
+// While the saved language is still loading the button waits, so the app
+// behind the splash doesn't open in English first.
+const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage }) => (
+  <>
+    {loadingLanguage && (
+      <p role="status" className="text-center text-sm mb-2">
+        Loading {loadingLanguage.nativeName}…
+      </p>
+    )}
+    <button
+      onClick={onAcknowledge}
+      disabled={Boolean(loadingLanguage)}
+      aria-busy={loadingLanguage ? "true" : undefined}
+      className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg disabled:opacity-60 disabled:cursor-wait"
+    >
+      {t("splash", "enterVetRate")}
+    </button>
+  </>
 );
 
 const SplashBetaWarning = () => (
@@ -236,7 +247,10 @@ const SplashBody = ({ t }) => (
 
 function DisclaimerSplash({ onAcknowledge }) {
   const [isVisible, setIsVisible] = useState(false);
-  const { t } = useLanguage();
+  const { t, pendingLanguage, SUPPORTED_LANGUAGES } = useLanguage();
+  const loadingLanguage = pendingLanguage
+    ? SUPPORTED_LANGUAGES[pendingLanguage]
+    : null;
 
   useEffect(() => {
     // Check if user has already acknowledged
@@ -268,7 +282,13 @@ function DisclaimerSplash({ onAcknowledge }) {
       labelledBy="splash-title"
       backdropClassName="bg-gradient-to-br from-va-blue/95 to-green-900/95"
       header={<SplashHeader t={t} />}
-      footer={<SplashFooterButton t={t} onAcknowledge={handleAcknowledge} />}
+      footer={
+        <SplashFooterButton
+          t={t}
+          onAcknowledge={handleAcknowledge}
+          loadingLanguage={loadingLanguage}
+        />
+      }
     >
       <SplashBody t={t} />
     </ResponsiveModal>

@@ -42,3 +42,14 @@ configure({ asyncUtilTimeout: 5000 });
 afterEach(() => {
   cleanup();
 });
+
+// In the app, every language except English loads when it is chosen. Tests
+// that render in a language check its text, not its loading, so all of them
+// are loaded here first and a saved language shows on the first render.
+// src/__tests__/i18n/languageLoading.test.jsx covers the loading itself, on a
+// fresh copy of the module.
+{
+  const { loadLocale } = await import("../contexts/LanguageContext");
+  const { default: meta } = await import("../generated/i18n/meta.json");
+  await Promise.all(Object.keys(meta.coverage).map((code) => loadLocale(code)));
+}

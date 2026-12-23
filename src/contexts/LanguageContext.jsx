@@ -7,6 +7,10 @@
  * APP_TRANSLATIONS carries it. SUPPORTED_LANGUAGES lists more, because crisis
  * messages and keywords (multilingualTone.json) exist for each of those.
  *
+ * English and the crisis strings (every language) ship with the first screen;
+ * each other language loads when it is chosen. scripts/generate-locales.mjs
+ * splits src/i18n/translations.js into those files.
+ *
  * All VA forms are still generated and submitted in English (VA requirement).
  */
 
@@ -18,12 +22,16 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import EN_STRINGS from "../generated/i18n/en.json";
+import CRISIS_STRINGS from "../generated/i18n/crisis.json";
+import LOCALE_META from "../generated/i18n/meta.json";
+import multilingualTone from "../config/multilingualTone.json";
 
 // Storage key for language preference
 const LANGUAGE_STORAGE_KEY = "vetrate_language";
 
 // A language "has a translation" when it supplies at least this share of the
-// translation leaves in APP_TRANSLATIONS.
+// translation leaves (see scripts/generate-locales.mjs).
 const MIN_TRANSLATION_COVERAGE = 0.5;
 
 // Supported languages with metadata
@@ -631,48 +639,44 @@ export const SUPPORTED_LANGUAGES = {
   },
 };
 
-// App-wide translations extracted to reduce this file's size (RT12-4).
-// Import for local use (t()/getSection() reference APP_TRANSLATIONS in this module —
-// a bare `export … from` re-export creates no local binding, which throws a
-// ReferenceError under Vite/esbuild dev), then re-export so existing importers
-// (tests, tools) don't need path changes.
-import { APP_TRANSLATIONS } from "../i18n/translations";
-import multilingualTone from "../config/multilingualTone.json";
-export { APP_TRANSLATIONS };
+const LOCALE_FILES = import.meta.glob("../generated/i18n/lang/*.json", {
+  import: "default",
+});
+const localeCache = { en: EN_STRINGS };
+const localePending = {};
 
-// Share of translation leaves (objects with a string `en`) that each language
-// has a non-empty value for. English is the source, so it is always 1.
-let coverageByLanguage = null;
-export function getLanguageCoverage() {
-  if (coverageByLanguage) return coverageByLanguage;
-  const counts = {};
-  let total = 0;
-  const visit = (node) => {
-    if (!node || typeof node !== "object") return;
-    if (typeof node.en === "string") {
-      total += 1;
-      for (const [code, value] of Object.entries(node)) {
-        if (typeof value === "string" && value.trim() !== "") {
-          counts[code] = (counts[code] || 0) + 1;
-        }
-      }
-      return;
-    }
-    Object.values(node).forEach(visit);
-  };
-  visit(APP_TRANSLATIONS);
-  coverageByLanguage = Object.fromEntries(
-    Object.entries(counts).map(([code, count]) => [code, count / total]),
+/** The strings for `code`, loading its file the first time. */
+export function loadLocale(code) {
+  if (localeCache[code]) return Promise.resolve(localeCache[code]);
+  const load = LOCALE_FILES[`../generated/i18n/lang/${code}.json`];
+  if (!load) {
+    return Promise.reject(new Error(`No translation file for "${code}"`));
+  }
+  localePending[code] ??= load().then(
+    (strings) => {
+      localeCache[code] = strings;
+      delete localePending[code];
+      return strings;
+    },
+    (err) => {
+      delete localePending[code];
+      throw err;
+    },
   );
-  coverageByLanguage.en = 1;
-  return coverageByLanguage;
+  return localePending[code];
+}
+
+// Share of translation leaves that each language has a non-empty value for,
+// worked out at build time. English is the source, so it is always 1.
+export function getLanguageCoverage() {
+  return LOCALE_META.coverage;
 }
 
 // The label for a language that is only partly translated, in that language
 // where the data has a string for it, otherwise in English.
 function partlyTranslatedLabel(code) {
-  const leaf = APP_TRANSLATIONS.language?.partlyTranslated;
-  return leaf?.[code] || leaf?.en || "";
+  const labels = LOCALE_META.partlyTranslated;
+  return labels?.[code] || labels?.en || "";
 }
 
 let offeredLanguages = null;
@@ -719,8 +723,8 @@ function resolveSectionAndKey(sectionOrPath, keyOrParams, params) {
 }
 
 // Resolve a section/key lookup (with dot-notation support and interpolation)
-// against APP_TRANSLATIONS for the given language. Pure/hook-free so it can
-// be extracted out of the t() useCallback body.
+// for the given language. Pure/hook-free so it can be extracted out of the
+// t() useCallback body.
 const CRISIS_BODY_KEYS = new Set([
   "severityCritical",
   "severityHigh",
@@ -746,7 +750,7 @@ function resolveCrisisText(keyData, key, language, crisisLanguage) {
 // the text exists in it, otherwise the one it falls back to. Marks the text so
 // a screen reader pronounces it in that language, not the page's.
 function crisisTextLanguage(key, language, crisisLanguage) {
-  const keyData = APP_TRANSLATIONS.crisisModal?.[key];
+  const keyData = CRISIS_STRINGS.crisisModal?.[key];
   if (!keyData) return language;
   return resolveCrisisText(keyData, key, language, crisisLanguage).lang;
 }
@@ -773,23 +777,35 @@ function resolveTranslation(
     return actualKey || sectionOrPath || "";
   }
 
-  const sectionData = APP_TRANSLATIONS[section];
+  const sectionData = EN_STRINGS[section];
   if (!sectionData) {
     console.warn(`Translation section not found: ${sectionOrPath}`);
     return typeof actualKey === "string" ? actualKey : sectionOrPath;
   }
-  const keyData = sectionData[actualKey];
-  if (!keyData) {
+  if (!Object.hasOwn(sectionData, actualKey)) {
     console.warn(`Translation key not found: ${section}.${actualKey}`);
     return typeof actualKey === "string" ? actualKey : sectionOrPath;
   }
   // Get translation for current language, fallback to English
   const result =
     section === "crisisModal"
-      ? resolveCrisisText(keyData, actualKey, language, crisisLanguage).text
-      : keyData[language] || keyData.en || actualKey;
+      ? resolveCrisisText(
+          CRISIS_STRINGS.crisisModal[actualKey],
+          actualKey,
+          language,
+          crisisLanguage,
+        ).text
+      : stringFor(language, section, actualKey) || actualKey;
 
   return interpolateParams(result, interpolationParams);
+}
+
+// A string in `language`, else English. Crisis strings come from the copy that
+// ships in every language, so they never wait for a language file.
+function stringFor(language, section, key) {
+  const crisisLeaf = CRISIS_STRINGS[section]?.[key];
+  if (crisisLeaf) return crisisLeaf[language] || crisisLeaf.en;
+  return localeCache[language]?.[section]?.[key] || EN_STRINGS[section]?.[key];
 }
 
 // Replace {placeholder} with values from params
@@ -863,49 +879,127 @@ function useTranslators(language, crisisLanguage) {
   return { t, crisisTextLang };
 }
 
+// How long start-up waits for the saved language's file before showing the
+// app in English; the file still switches in when it arrives.
+export const LOCALE_WAIT_MS = 3000;
+
 /**
- * LanguageProvider Component
- * Provides app-wide language switching
+ * The language whose strings are on screen (`language`), plus the one being
+ * loaded (`pendingLanguage`) and one whose file failed to load
+ * (`failedLanguage`). `language` only changes once its strings are here, so
+ * the text and the page's lang attribute always agree.
  */
-export const LanguageProvider = ({ children }) => {
-  const [language, setLanguageState] = useState(getInitialLanguage);
-  const [crisisLanguage, setCrisisLanguage] = useState(
-    () => getSavedLanguage() || getInitialLanguage(),
+function useLocaleLoading(requested) {
+  const [language, setLanguageState] = useState(() =>
+    localeCache[requested] ? requested : "en",
+  );
+  const [pendingLanguage, setPendingLanguage] = useState(() =>
+    localeCache[requested] ? null : requested,
+  );
+  const [failedLanguage, setFailedLanguage] = useState(null);
+  // False only while start-up waits for the saved language's file.
+  const [startupSettled, setStartupSettled] = useState(
+    () => !!localeCache[requested],
   );
 
-  // Update language and save to storage
-  const setLanguage = useCallback((newLang) => {
-    if (isOfferedLanguage(newLang)) {
-      setLanguageState(newLang);
-      setCrisisLanguage(newLang);
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, newLang);
-      // Update document lang attribute for accessibility
-      document.documentElement.lang = newLang;
-      document.documentElement.dir = SUPPORTED_LANGUAGES[newLang].direction;
-      // eslint-disable-next-line no-console
-      console.log(
-        `🌐 Language changed to: ${SUPPORTED_LANGUAGES[newLang].nativeName}`,
-      );
+  useEffect(() => {
+    if (!pendingLanguage) return undefined;
+    let current = true;
+    loadLocale(pendingLanguage).then(
+      () => {
+        if (!current) return;
+        setLanguageState(pendingLanguage);
+        setPendingLanguage(null);
+        setStartupSettled(true);
+      },
+      (err) => {
+        console.warn(`Could not load the ${pendingLanguage} strings:`, err);
+        if (!current) return;
+        setLanguageState("en");
+        setFailedLanguage(pendingLanguage);
+        setPendingLanguage(null);
+        setStartupSettled(true);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [pendingLanguage]);
+
+  useEffect(() => {
+    if (startupSettled) return undefined;
+    const timer = setTimeout(() => setStartupSettled(true), LOCALE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [startupSettled]);
+
+  const showLanguage = useCallback((code) => {
+    setFailedLanguage(null);
+    if (localeCache[code]) {
+      setLanguageState(code);
+      setPendingLanguage(null);
+    } else {
+      setPendingLanguage(code);
     }
   }, []);
 
-  const { t, crisisTextLang } = useTranslators(language, crisisLanguage);
+  return {
+    language,
+    pendingLanguage,
+    failedLanguage,
+    localeReady: startupSettled,
+    showLanguage,
+  };
+}
 
-  // Get all translations for a section
-  const getSection = useCallback(
+// Get all translations for a section
+function useSectionGetter(language) {
+  return useCallback(
     (section) => {
-      const sectionData = APP_TRANSLATIONS[section];
-      if (!sectionData) {
-        return {};
-      }
       const result = {};
-      for (const [key, translations] of Object.entries(sectionData)) {
-        result[key] = translations[language] || translations.en || key;
+      for (const key of Object.keys(EN_STRINGS[section] || {})) {
+        result[key] = stringFor(language, section, key) || key;
       }
       return result;
     },
     [language],
   );
+}
+
+/**
+ * LanguageProvider Component
+ * Provides app-wide language switching
+ */
+export const LanguageProvider = ({ children }) => {
+  const [crisisLanguage, setCrisisLanguage] = useState(
+    () => getSavedLanguage() || getInitialLanguage(),
+  );
+  const {
+    language,
+    pendingLanguage,
+    failedLanguage,
+    localeReady,
+    showLanguage,
+  } = useLocaleLoading(getInitialLanguage());
+
+  // The crisis language switches at once; other strings when their file loads.
+  const setLanguage = useCallback(
+    (newLang) => {
+      if (isOfferedLanguage(newLang)) {
+        setCrisisLanguage(newLang);
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, newLang);
+        showLanguage(newLang);
+        // eslint-disable-next-line no-console
+        console.log(
+          `🌐 Language changed to: ${SUPPORTED_LANGUAGES[newLang].nativeName}`,
+        );
+      }
+    },
+    [showLanguage],
+  );
+
+  const { t, crisisTextLang } = useTranslators(language, crisisLanguage);
+
+  const getSection = useSectionGetter(language);
 
   // Get current language metadata
   const getCurrentLanguage = useCallback(() => {
@@ -915,10 +1009,9 @@ export const LanguageProvider = ({ children }) => {
   // Languages the app is translated into (what the menu offers)
   const getAvailableLanguages = useCallback(() => getOfferedLanguages(), []);
 
-  // Check if current language is English
   const isEnglish = language === "en";
 
-  // Set document language on mount
+  // Set document language whenever the strings on screen change language
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = SUPPORTED_LANGUAGES[language].direction;
@@ -928,6 +1021,9 @@ export const LanguageProvider = ({ children }) => {
     () => ({
       language,
       crisisLanguage,
+      pendingLanguage,
+      failedLanguage,
+      localeReady,
       setLanguage,
       t,
       crisisTextLang,
@@ -940,6 +1036,9 @@ export const LanguageProvider = ({ children }) => {
     [
       language,
       crisisLanguage,
+      pendingLanguage,
+      failedLanguage,
+      localeReady,
       setLanguage,
       t,
       crisisTextLang,
