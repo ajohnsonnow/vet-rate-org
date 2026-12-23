@@ -32,18 +32,21 @@ import {
 // confirm text they show must say exactly that, not a narrower subset, and
 // must name what stays, since a veteran may be relying on it on a shared
 // device.
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
 export const FULL_DATA_DELETE_CONFIRM_TEXT =
   "This permanently deletes what Vet-Rate.org saved in this browser: your " +
   "records, profile, and service history; My Packet documents; the knowledge " +
   "base; your timeline; saved claims and conditions; local AI models and " +
-  "vector databases; preferences and settings; and cached or offline data. " +
-  "This does not redirect you anywhere and cannot be undone. It does not " +
-  "delete files you downloaded, saved or printed (backups and letters are " +
-  "not encrypted, so delete them yourself), backups in your own cloud storage " +
-  "such as Google Drive, anything you already sent to an outside service, or " +
-  "your browser's history and saved form entries. Model files kept by the " +
-  "backup AI engine may also stay; clearing this site's data in your browser " +
-  "settings removes them.";
+  "vector databases; preferences and settings; and the site's offline " +
+  "caches. This does not redirect you anywhere and cannot be undone. It does " +
+  "not delete files you downloaded, saved or printed (they stay wherever " +
+  "your browser saved them; backups and letters are not encrypted, so delete " +
+  "them yourself), backups in your own cloud storage such as Google Drive, " +
+  "anything you already sent to an outside service, or your browser's " +
+  "history and saved form entries. " +
+  FILES_MAY_STAY;
 
 function clearLocalAndSessionStorage() {
   clearAllImportMarkers();
@@ -493,7 +496,7 @@ const DELETED_ITEMS = [
   "Your timeline",
   "Local AI models and vector databases",
   "Preferences and settings",
-  "Cached files and offline data",
+  "The site's offline caches",
 ];
 
 function AtomicWipeBody() {
@@ -517,8 +520,9 @@ function AtomicWipeBody() {
           &quot;Download Backup&quot; in The Bunker first.
         </p>
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-          Files you downloaded, saved or printed are not deleted. Backups and
-          letters are not encrypted, so delete them yourself.
+          Files you downloaded, saved or printed are not deleted. They stay
+          wherever your browser saved them. Backups and letters are not
+          encrypted, so delete them yourself.
         </p>
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
           Also not deleted: backups in your own cloud storage (such as Google
@@ -526,8 +530,7 @@ function AtomicWipeBody() {
           browser&apos;s history and saved form entries.
         </p>
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-          Model files kept by the backup AI engine may also stay. Clearing this
-          site&apos;s data in your browser settings removes them.
+          {FILES_MAY_STAY}
         </p>
       </div>
     </>

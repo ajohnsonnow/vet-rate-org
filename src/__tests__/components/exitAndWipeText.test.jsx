@@ -28,11 +28,18 @@ import { initializeVKB } from "../../utils/veteranKnowledgeBase";
 const EXIT_NOTE =
   "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker, or clear this site's data and cached files in your browser settings.";
 
+const PRIVATE_WINDOW_NOTE =
+  "A private window throws away what the site saved there when the private session ends (in Chrome and Edge, when you close all private windows; in Safari, when you close the tab). Download a backup first if you want to keep your work.";
+
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
 const ABSOLUTE_CLAIMS = [
   /everything/i,
   /all local data/i,
   /no trace/i,
   /Vet-Rate\.org has about you/i,
+  /cached or offline data|cached files and offline|the browser cache/i,
 ];
 
 const LEFT_BEHIND = [
@@ -40,7 +47,8 @@ const LEFT_BEHIND = [
   /backups in your own cloud storage/i,
   /sent to an outside service/i,
   /history and saved form entries/i,
-  /backup AI engine may also stay/i,
+  /wherever your browser saved them/i,
+  new RegExp(FILES_MAY_STAY.replace(".", "\\.")),
 ];
 
 const DELETED_KINDS = [
@@ -53,6 +61,7 @@ const DELETED_KINDS = [
 function expectHonest(text) {
   for (const claim of ABSOLUTE_CLAIMS) expect(text).not.toMatch(claim);
   for (const stays of LEFT_BEHIND) expect(text).toMatch(stays);
+  expect(text).toMatch(/the site's offline caches/i);
 }
 
 beforeAll(() => {
@@ -108,7 +117,9 @@ describe("Quick Exit says what it leaves behind", () => {
     expect(note).toHaveTextContent(
       "Clear All Data erases what this site saved in this browser.",
     );
-    expect(note).toHaveTextContent("Downloaded files still stay.");
+    expect(note).toHaveTextContent(FILES_MAY_STAY);
+    expect(note).toHaveTextContent(PRIVATE_WINDOW_NOTE);
+    expect(note).not.toHaveTextContent(/firefox/i);
   });
 
   it("the manual says it", () => {
@@ -121,6 +132,9 @@ describe("Quick Exit says what it leaves behind", () => {
       "It does not erase your saved information or downloaded files",
     );
     expect(manual).not.toContain("Remove everything the app saved");
+    expect(manual).toContain(PRIVATE_WINDOW_NOTE);
+    expect(manual).toContain(FILES_MAY_STAY);
+    expect(manual).toContain("wherever your browser saved them");
   });
 });
 
@@ -193,6 +207,22 @@ describe("the published pages say what stays", () => {
     ["privacy/index.md", /all stored data/i],
   ])("%s makes no absolute claim", (path, oldClaim) => {
     expect(page(path)).not.toMatch(oldClaim);
+  });
+
+  it.each(["resources-tools/atomic-wipe.md", "resources-tools/vkb-viewer.md"])(
+    "%s names the offline caches and what may stay in the browser",
+    (path) => {
+      expect(page(path)).toMatch(/the site's offline caches/i);
+      expect(page(path)).toContain(FILES_MAY_STAY.slice(0, -1));
+      expect(page(path)).not.toMatch(/the browser cache|cached\/offline/i);
+    },
+  );
+
+  it.each([
+    ["settings/data-management.md", "Cached images and files"],
+    ["privacy/data-privacy.md", "your browser's cached files"],
+  ])("%s names both steps for clearing the browser", (path, step) => {
+    expect(page(path)).toContain(step);
   });
 
   it("lists what is deleted on the Atomic Wipe page", () => {

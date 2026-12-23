@@ -27,7 +27,7 @@ describe("vkb-viewer.md Clear All Data wording (decision B)", () => {
   it("does not say nothing is left, and points to what stays", () => {
     expect(text).not.toMatch(/no veteran data anywhere|every store/i);
     expect(text).toContain(
-      "Downloaded files, cloud backups, anything already sent to an outside service, browser history and some model files stay",
+      "Downloaded files (wherever your browser saved them), cloud backups, anything already sent to an outside service and browser history stay",
     );
     expect(text).toContain("](atomic-wipe.md#what-stays)");
   });

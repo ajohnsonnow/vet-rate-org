@@ -592,6 +592,12 @@ function StorageStatsPanel({ showStats, setShowStats }) {
   );
 }
 
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
+const PRIVATE_WINDOW_NOTE =
+  "A private window throws away what the site saved there when the private session ends (in Chrome and Edge, when you close all private windows; in Safari, when you close the tab). Download a backup first if you want to keep your work.";
+
 function UtilitiesSection({
   restorePoint,
   showStats,
@@ -642,10 +648,11 @@ function UtilitiesSection({
           tabs open on this site stay open.
         </p>
         <p>
-          Clear All Data erases what this site saved in this browser. A private
-          window discards what the site saved there, including your work, once
-          all private windows are closed. Downloaded files still stay.
+          Clear All Data erases what this site saved in this browser.{" "}
+          {FILES_MAY_STAY} Downloaded files stay wherever your browser saved
+          them.
         </p>
+        <p>{PRIVATE_WINDOW_NOTE}</p>
       </div>
 
       {restorePoint && (

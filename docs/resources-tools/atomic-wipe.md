@@ -1,9 +1,9 @@
 # Atomic Wipe
 
-Atomic Wipe - "The Panic Button" - is a control that, after one confirmation, **permanently erases what Vet-Rate.org saved in this browser**: saved claims, statements, symptom logs, downloaded AI models, and app preferences. It lives inside [Backup Manager](backup-manager.md)'s Utilities section. Some things stay: see [What Stays](#what-stays).
+Atomic Wipe - "The Panic Button" - is a control that, after one confirmation, **permanently erases what Vet-Rate.org saved in this browser**: saved claims, statements, symptom logs, and app preferences. It lives inside [Backup Manager](backup-manager.md)'s Utilities section. Some things stay: see [What Stays](#what-stays).
 
 !!! danger "This Cannot Be Undone"
-Atomic Wipe clears localStorage, sessionStorage, cookies, IndexedDB (including local AI models and vector databases kept there), the browser cache, and unregisters service workers - then force-reloads the app without that data. There is **no recovery** after confirming, unless you downloaded a backup beforehand.
+Atomic Wipe clears localStorage, sessionStorage, cookies, IndexedDB (including local AI models and vector databases kept there), the site's offline caches, and unregisters service workers - then force-reloads the app without that data. There is **no recovery** after confirming, unless you downloaded a backup beforehand.
 
 !!! warning "Downloaded Files Stay"
 Files you downloaded from the app, such as backups, the dossier and letters, are not deleted. They stay on your device and are not encrypted, so delete them yourself.
@@ -23,20 +23,20 @@ _The Atomic Wipe confirmation screen - it lists the main kinds of data that will
 - Documents in My Packet and the knowledge base
 - Your profile and service history
 - Your timeline
-- Local AI models and vector databases, apart from the backup AI engine's model files (see [What Stays](#what-stays))
+- Local AI models and vector databases, apart from model files your browser keeps (see [What Stays](#what-stays))
 - Preferences and settings
-- Cached files and offline data
+- The site's offline caches
 - The app's automatic copies and the copy saved before your last import
 
 ---
 
 ## What Stays
 
-- Files you downloaded, saved or printed, such as backups, the dossier and letters. They are not encrypted, so delete them yourself
+- Files you downloaded, saved or printed, such as backups, the dossier and letters. They stay wherever your browser saved them. They are not encrypted, so delete them yourself
 - Backups in your own cloud storage, such as Google Drive
 - Anything you already sent to an outside service
 - Your browser's history and saved form entries
-- Model files kept by the backup AI engine may also stay. Clearing this site's data in your browser settings removes them
+- Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.
 
 ---
 

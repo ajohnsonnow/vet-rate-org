@@ -138,7 +138,7 @@ _Storage stats, "Clear All Data," and the compact "🔥 Clear Data" Atomic Wipe 
 
 ### Clear All Data
 
-The **"Clear All Data"** button deletes what Vet-Rate saved in this browser (My Packet, documents, forms, profile, settings, automatic copies and the restore point) after a confirmation step, then reloads the page. Downloaded files, cloud backups and browser history stay: see [What Stays](../resources-tools/atomic-wipe.md#what-stays).
+The **"Clear All Data"** button deletes what Vet-Rate saved in this browser (My Packet, documents, forms, profile, settings, automatic copies and the restore point) after a confirmation step, then reloads the page. Some things stay, including downloaded files, cloud backups and browser history: see [What Stays](../resources-tools/atomic-wipe.md#what-stays).
 
 ### Atomic Wipe
 
@@ -159,10 +159,10 @@ Open browser <strong>Settings</strong>
 Find <strong>"Clear browsing data"</strong> or <strong>"Privacy"</strong>
 </div>
 <div class="step">
-Select <strong>"Cookies and site data"</strong>
+Select <strong>"Cookies and site data"</strong> and <strong>"Cached images and files"</strong>
 </div>
 <div class="step">
-Clear for <strong>vet-rate.org</strong> specifically (if possible)
+Clear for <strong>vet-rate.org</strong> specifically (if possible). Some browsers clear cached files only as a separate step
 </div>
 </div>
 
