@@ -10,13 +10,26 @@ import { PROJECT_STATS } from "../../data/projectStats";
 import { prefetchKnowledgeQuery } from "../../services/knowledgeQueryLoader";
 
 // Results only exist once the search data has loaded, so their views (and
-// the PACT Act data they show) load with it, not with the first screen.
-const SearchResultCard = lazy(
+// the PACT Act data they show) load with it, not with the first screen. The
+// prefetch and lazy() share one import, so a prefetched view is the one shown
+// offline.
+const sharedImport = (load) => {
+  let pending = null;
+  return () =>
+    (pending ??= load().catch((err) => {
+      pending = null;
+      throw err;
+    }));
+};
+const loadSearchResultCard = sharedImport(
   () => import("../../components/SearchResultCard"),
 );
-const DisabilityDetails = lazy(
+const loadDisabilityDetails = sharedImport(
   () => import("../../components/DisabilityDetails"),
 );
+const SearchResultCard = lazy(loadSearchResultCard);
+const DisabilityDetails = lazy(loadDisabilityDetails);
+const RESULT_VIEWS = [loadSearchResultCard, loadDisabilityDetails];
 
 const Spinner = () => (
   <div className="flex justify-center my-8" role="status">
@@ -214,7 +227,7 @@ export default function HomeMain({
 }) {
   // HomeMain mounts only once the boot screen is gone, so this is the first
   // moment the screen is usable; the search data downloads after it.
-  useEffect(() => prefetchKnowledgeQuery(), []);
+  useEffect(() => prefetchKnowledgeQuery(RESULT_VIEWS), []);
 
   return (
     <main

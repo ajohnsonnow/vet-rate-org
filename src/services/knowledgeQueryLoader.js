@@ -27,11 +27,12 @@ export function loadKnowledgeQuery() {
 /** The module if it has already loaded, otherwise null. */
 export const loadedKnowledgeQuery = () => loaded;
 
-export function prefetchKnowledgeQuery() {
+/** Also starts each loader in `alsoLoad`, such as the views that show results. */
+export function prefetchKnowledgeQuery(alsoLoad = []) {
   return afterFirstScreen(() => {
-    loadKnowledgeQuery().catch((err) =>
-      console.warn("Search data prefetch failed:", err),
-    );
+    for (const load of [loadKnowledgeQuery, ...alsoLoad]) {
+      load().catch((err) => console.warn("Search data prefetch failed:", err));
+    }
   });
 }
 

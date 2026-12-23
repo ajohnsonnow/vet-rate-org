@@ -114,15 +114,59 @@ describe("knowledgeQueryLoader", () => {
   });
 });
 
+const HOME_CHILDREN = [
+  "../components/CommandersChecklist",
+  "../components/SearchBar",
+  "../components/QuickConditionPicker",
+  "../components/DemoDataLoader",
+  "../features/home-cta/HomeFeatureCards",
+];
+const RESULT_VIEWS = [
+  "../components/SearchResultCard",
+  "../components/DisabilityDetails",
+];
+
 describe("where the prefetch starts", () => {
+  afterEach(() => {
+    for (const mod of [...HOME_CHILDREN, ...RESULT_VIEWS]) vi.doUnmock(mod);
+  });
+
   it("starts from HomeMain, which mounts after the boot screen, not from App's boot-time search hook", () => {
-    expect(read("src/features/home/HomeMain.jsx")).toContain(
-      "useEffect(() => prefetchKnowledgeQuery(), [])",
-    );
     expect(read("src/features/search/useDisabilitySearch.js")).not.toContain(
       "prefetchKnowledgeQuery",
     );
     expect(read("src/App.jsx")).not.toContain("prefetchKnowledgeQuery");
+  });
+
+  it("fetches the search data and both result views once HomeMain's first screen is up", async () => {
+    let scheduled = null;
+    vi.doMock("../utils/afterFirstScreen", () => ({
+      afterFirstScreen: (task) => {
+        scheduled = task;
+        return () => {};
+      },
+    }));
+    for (const mod of HOME_CHILDREN) {
+      vi.doMock(mod, () => ({ default: () => null }));
+    }
+    const loaded = [];
+    for (const mod of RESULT_VIEWS) {
+      vi.doMock(mod, () => {
+        loaded.push(mod);
+        return { default: () => null };
+      });
+    }
+    const { default: HomeMain } = await import("../features/home/HomeMain");
+    const { loadedKnowledgeQuery } =
+      await import("../services/knowledgeQueryLoader");
+    render(<HomeMain results={[]} searchTerm="" hasSearched={false} />);
+    expect(loaded).toEqual([]);
+
+    scheduled();
+    await waitFor(() =>
+      expect(loaded.toSorted()).toEqual(RESULT_VIEWS.toSorted()),
+    );
+    await waitFor(() => expect(loadedKnowledgeQuery()).not.toBeNull());
   });
 });
 
