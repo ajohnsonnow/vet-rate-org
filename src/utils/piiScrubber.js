@@ -1945,13 +1945,18 @@ function _dobVariants(dob) {
   );
   if (monthName) {
     const monthUpper = monthName.toUpperCase();
-    variants.push(`${monthName} ${dayNum}, ${y}`);
-    variants.push(`${dayNum} ${monthName} ${y}`); // military: "15 Mar 1984"
+    // "March 5, 1998", "5 Mar 1998" (military), with or without the comma
+    // and the leading zero on the day
     const fullMonth = DOB_MONTHS_FULL[monthNum - 1];
-    variants.push(
-      `${fullMonth} ${dayNum}, ${y}`,
-      `${dayNum} ${fullMonth} ${y}`,
-    );
+    for (const m of new Set([monthName, fullMonth])) {
+      for (const day of new Set([d, String(dayNum)])) {
+        variants.push(
+          `${m} ${day}, ${y}`,
+          `${m} ${day} ${y}`,
+          `${day} ${m} ${y}`,
+        );
+      }
+    }
     variants.push(`${d}${monthUpper}${y}`, `${d}${monthUpper}${yy}`); // "15MAR1984" / "15MAR84"
   }
   return variants;

@@ -38,3 +38,43 @@ describe("redactVeteranIdentifiers: saved DOB written with a month name", () => 
     expect(redactVeteranIdentifiers(text, personal, [])).toBe(text);
   });
 });
+
+describe("redactVeteranIdentifiers: single-digit day and other written shapes", () => {
+  const dob5 = { dateOfBirth: "1998-03-05", dob: "1998-03-05" };
+
+  it.each([
+    "March 5, 1998",
+    "March 05, 1998",
+    "March 5 1998",
+    "March 05 1998",
+    "5 March 1998",
+    "05 March 1998",
+    "Mar 5, 1998",
+    "Mar 05, 1998",
+    "Mar 5 1998",
+    "5 Mar 1998",
+    "05 Mar 1998",
+  ])("redacts %s", (written) => {
+    expect(redactVeteranIdentifiers(`born ${written}`, dob5, [])).toBe(
+      "born [REDACTED]",
+    );
+  });
+
+  it("does not take a longer day number for the saved day", () => {
+    const text = "Seen 15 March 1998, 25 Mar 1998 and March 15, 1998.";
+    expect(redactVeteranIdentifiers(text, dob5, [])).toBe(text);
+  });
+
+  it("does not remove the same day in another month or year", () => {
+    const text = "Seen April 5, 1998, 5 March 1999 and March 5, 1997.";
+    expect(redactVeteranIdentifiers(text, dob5, [])).toBe(text);
+  });
+
+  it("redacts a two-digit saved day in every shape", () => {
+    for (const written of ["March 15 1998", "Mar 15 1998", "15 March 1998"]) {
+      expect(redactVeteranIdentifiers(`born ${written}`, personal, [])).toBe(
+        "born [REDACTED]",
+      );
+    }
+  });
+});
