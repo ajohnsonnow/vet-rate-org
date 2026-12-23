@@ -193,15 +193,40 @@ describe("Boot Camp tour", () => {
     expect(await screen.findByText("tour loaded")).toBeInTheDocument();
   });
 
-  it("keeps the rest of the screen when the tour can't load", async () => {
+  it("shows nothing in the page, and logs the error, when the tour can't load", async () => {
     vi.doMock("../../components/BootCampTour", () => {
       throw new Error(CHUNK_FAILURE);
     });
     await renderGate();
-    expect(
-      await screen.findByTestId("error-boundary-fallback"),
-    ).toBeInTheDocument();
+    const { getConsoleErrors } = await import("../../utils/bugReportUtils");
+    await waitFor(() =>
+      expect(
+        getConsoleErrors().some((e) =>
+          e.message.startsWith("[ErrorBoundary:Boot Camp Tour]"),
+        ),
+      ).toBe(true),
+    );
+    expect(screen.queryByTestId("error-boundary-fallback")).toBeNull();
+    expect(screen.queryByText(/hit a snag/i)).toBeNull();
     expect(screen.getByText("splash")).toBeInTheDocument();
+  });
+
+  it("isn't loaded once the tour is completed, until someone restarts it", async () => {
+    const loaded = vi.fn();
+    vi.doMock("../../components/BootCampTour", async (orig) => {
+      loaded();
+      return { ...(await orig()), default: () => <p>tour loaded</p> };
+    });
+    localStorage.setItem("vetrate-tour-completed", "true");
+    await renderGate();
+    await act(async () => {});
+    expect(loaded).not.toHaveBeenCalled();
+    expect(screen.queryByText("tour loaded")).toBeNull();
+
+    const { triggerTourRestart } =
+      await import("../../components/BootCampTour");
+    act(() => triggerTourRestart());
+    expect(await screen.findByText("tour loaded")).toBeInTheDocument();
   });
 });
 

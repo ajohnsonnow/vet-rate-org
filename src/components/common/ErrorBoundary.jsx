@@ -11,6 +11,10 @@
  *   level="cluster"  inline card with "Try again" (resets the boundary so the
  *                    cluster re-mounts) - the default; siblings stay interactive.
  *
+ * `silent` renders nothing on a crash, for an extra that the page is complete
+ * without and whose card would push other content (the 988 link) aside. The
+ * crash is still logged.
+ *
  * On catch it lands the error in the bug-report console log (so the BugSquasher
  * picks it up) and offers a one-tap "Report this problem" that persists a full
  * sanitized crash report to IndexedDB via saveBugReport, surfacing a Toast.
@@ -197,6 +201,7 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (!this.state.hasError) return this.props.children;
+    if (this.props.silent) return null;
 
     const { name } = this.props;
     const mode = this.getMode();
