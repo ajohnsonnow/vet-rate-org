@@ -31,7 +31,7 @@ const TosModalHeader = () => (
 const TosModalFooter = ({ canAccept, countdown, onAccept }) => (
   <div className="flex items-center justify-between gap-4">
     <div className="text-xs text-gray-600">
-      <p>Effective Date: January 18, 2026</p>
+      <p>Effective Date: December 23, 2026</p>
       <p className="mt-1">
         Review full terms anytime at{" "}
         <a href="/terms" className="text-blue-600 hover:underline">
