@@ -1048,7 +1048,7 @@ function DataCenterTabs({
     (savedRecords.claims?.length > 0 || savedRecords.serviceHistory);
 
   return (
-    <div className="flex border-b border-gray-200 dark:border-gray-700 mb-6">
+    <div className="flex flex-wrap border-b border-gray-200 dark:border-gray-700 mb-6">
       <button
         onClick={() => onChangeTab("personal")}
         className={`px-4 py-3 font-medium text-sm border-b-2 transition-colors ${

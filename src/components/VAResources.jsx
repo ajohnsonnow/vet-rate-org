@@ -600,7 +600,7 @@ const ResourceCategorySection = ({
           <span className={category.iconColor}>{category.icon}</span>
         </div>
         <div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">
             {category.title}
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400">

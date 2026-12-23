@@ -2567,7 +2567,63 @@ body {
 /* Modal Content Padding - More breathing room on mobile */
 @media (width <= 768px) {
   .modal-content > div:not(.modal-header, .modal-footer) {
-    padding: 16px;
+    padding: 1rem;
+  }
+
+  /* At 200% text a 390px phone is about 195 text-sized pixels wide: a long
+     word or a nowrap label must wrap instead of pushing the dialog sideways.
+     Tab strips, chip rows that scroll on purpose and tooltips keep their one line. */
+  .modal-content {
+    overflow-wrap: break-word;
+  }
+
+  .modal-content table {
+    overflow-wrap: normal;
+  }
+
+  /* Flex and grid cells may shrink below their longest word, so a row of them
+     no longer widens the dialog. Controls and what is inside them keep their
+     own size, and :where() leaves any min-w-* a component sets in charge. */
+  :where(.modal-content)
+    :where(.flex, .inline-flex, .grid):where(:not(button, a))
+    > :where(
+      :not(
+        button,
+        a,
+        input,
+        select,
+        textarea,
+        svg,
+        img,
+        [role="button"],
+        [role="tab"]
+      )
+    ) {
+    min-width: 0;
+  }
+
+  .modal-content
+    :is(button, a):where(.shrink-0, .flex-shrink-0, .whitespace-nowrap) {
+    max-width: 100%;
+  }
+
+  .modal-content
+    .whitespace-nowrap:not(
+      nav *,
+      [role="tablist"] *,
+      .overflow-x-auto *,
+      .overflow-x-scroll *,
+      .absolute,
+      [role="tooltip"]
+    ) {
+    white-space: normal;
+  }
+
+  /* The header is the container its own size rules below are asked of: a
+     width measured in rem shrinks as the text grows, which a media query on
+     the screen's width cannot see. */
+  .modal-header {
+    container: dialog-header / inline-size;
   }
 
   /* Modal headers - reduce padding on very small screens */
@@ -2580,6 +2636,79 @@ body {
   .grid-cols-3 > div,
   .grid-cols-2 > div {
     padding: 12px 8px;
+  }
+}
+
+/* With text large enough that a header holds under 20rem (a 390px phone at
+   about 125% and up), the bar's own padding stays at 1rem, the icon and the
+   title may stack, and the title may share the row with the icon down to 6rem.
+   At 100% a header lays out as it always did. */
+@container dialog-header (width < 20rem) {
+  .modal-header > [class*="bg-gradient"],
+  .modal-header > div > [class*="bg-gradient"] {
+    padding-inline: 1rem;
+  }
+
+  .flex.min-w-0.items-center {
+    flex-wrap: wrap;
+  }
+
+  .flex.min-w-0.items-center > .min-w-0 {
+    flex: 1 1 6rem;
+  }
+}
+
+/* A tool's title never grows past what fits one word of it across a phone.
+   The sizes are matched by attribute, not by .text-* class: a class selector
+   here would be re-selected by the @apply text-xl lines above and Tailwind
+   would emit broken selectors that the production CSS minifier rejects. */
+@media (width < 640px) {
+  .modal-header :is(h1, h2)[class~="text-lg"] {
+    font-size: min(1.125rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2)[class~="text-xl"] {
+    font-size: min(1.25rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2)[class~="text-2xl"] {
+    font-size: min(1.5rem, 8vw);
+    line-height: 1.25;
+  }
+
+  .modal-header :is(h1, h2)[class~="text-3xl"] {
+    font-size: min(1.875rem, 8vw);
+    line-height: 1.25;
+  }
+
+  /* Cards nest, and each level's rem padding doubles with the text size, so
+     at 200% a card two levels down is left about 130px. Capping a card's
+     padding at a share of the screen leaves 100% text as it was and gives the
+     width back at 200%. */
+  .modal-content
+    .p-6:not(
+      [class*="px-"],
+      [class*="py-"],
+      [class*="pt-"],
+      [class*="pb-"],
+      [class*="pl-"],
+      [class*="pr-"]
+    ) {
+    padding: min(1.5rem, 6vw);
+  }
+
+  .modal-content
+    .p-8:not(
+      [class*="px-"],
+      [class*="py-"],
+      [class*="pt-"],
+      [class*="pb-"],
+      [class*="pl-"],
+      [class*="pr-"]
+    ) {
+    padding: min(2rem, 8vw);
   }
 }
 

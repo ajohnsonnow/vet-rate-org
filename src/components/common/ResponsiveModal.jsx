@@ -102,26 +102,86 @@ function useScrollingHeader(panelRef, isOpen, hasCustomHeader) {
   return scrolling;
 }
 
+// A footer that is only a note (no button, link or field in it) is not worth a
+// pinned strip once it takes this share of the dialog, as at 200% text on a
+// small phone: it goes to the end of the scrolling content instead, and comes
+// back below the lower share.
+const NOTE_FOOTER_ENTER = 0.3;
+const NOTE_FOOTER_LEAVE = 0.24;
+const INTERACTIVE = 'a[href], button, input, select, textarea, [role="button"]';
+
+function useScrollingNoteFooter(panelRef, active) {
+  const [scrolling, setScrolling] = useState(false);
+
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!active || !panel) return undefined;
+    const measure = () => {
+      const footer = panel.querySelector(".modal-footer");
+      const limit = parseFloat(getComputedStyle(panel).maxHeight);
+      if (!footer || !limit) return;
+      const share = footer.offsetHeight / limit;
+      const isNote = !footer.querySelector(INTERACTIVE);
+      setScrolling(
+        (was) =>
+          isNote &&
+          (was ? share > NOTE_FOOTER_LEAVE : share > NOTE_FOOTER_ENTER),
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    panel
+      .querySelectorAll(".modal-footer")
+      .forEach((el) => observer.observe(el));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [active, scrolling, panelRef]);
+
+  return scrolling;
+}
+
 // Page scroll is locked while open; first-run dialogs also raise the safety bar.
 function useModalLocks(isOpen, crisisLink) {
   useBodyScrollLock(isOpen);
   useFirstRunSafetyBar(isOpen && crisisLink);
 }
 
-function useHeaderPlacement({ panelRef, bodyRef }, hasHeader, closable) {
+function usePanelPlacement({ isOpen, header, footer, closable }) {
+  const panelRef = useRef(null);
+  const bodyRef = useRef(null);
+  const hasHeader = isOpen && Boolean(header);
   const headerScrolls = useScrollingHeader(panelRef, hasHeader, hasHeader);
+  const footerScrolls = useScrollingNoteFooter(
+    panelRef,
+    isOpen && Boolean(footer),
+  );
   const floatingClose = useNeedsFloatingClose(
     bodyRef,
     panelRef,
     hasHeader && headerScrolls && closable,
   );
-  return { headerScrolls, floatingClose };
+  return { panelRef, bodyRef, headerScrolls, footerScrolls, floatingClose };
 }
 
 // True once the scrolled-away header has left the top of the body and the
 // dialog's own footer, if any, has no Close button of its own: the cases where
 // a floating close button keeps the dialog dismissable without scrolling back.
+// A body whose content under the header is only as tall as the dialog cannot
+// scroll the header away whole: at the end of its scroll the header's Close is
+// gone while some of the header is still in view, so that counts too.
+const CLOSE_VISIBLE_MIN = 24;
 const FOOTER_CLOSE = /\b(close|done|cancel|back)\b/i;
+
+function headerCloseScrolledOut(body, header) {
+  const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+  const close = header.querySelector('button[aria-label^="Close"]');
+  if (!atEnd || !close) return false;
+  return (
+    close.getBoundingClientRect().bottom - body.getBoundingClientRect().top <
+    CLOSE_VISIBLE_MIN
+  );
+}
 
 function useNeedsFloatingClose(bodyRef, panelRef, active) {
   const [needed, setNeeded] = useState(false);
@@ -144,7 +204,8 @@ function useNeedsFloatingClose(bodyRef, panelRef, active) {
       setNeeded(
         Boolean(header) &&
           !footerCloses &&
-          body.scrollTop > header.offsetHeight,
+          (body.scrollTop > header.offsetHeight ||
+            headerCloseScrolledOut(body, header)),
       );
     };
     update();
@@ -177,7 +238,10 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
     // `.modal-content > div` body-padding rule in index.css; `!p-0` clears
     // the mobile `.modal-header` padding so the bar reaches every edge.
     return (
-      <div data-modal-header className="modal-header sticky top-0 z-10 !p-0">
+      <div
+        data-modal-header
+        className="modal-header sticky top-0 z-10 overflow-x-clip !p-0"
+      >
         {header}
       </div>
     );
@@ -212,7 +276,7 @@ function ScrollingHeader({ header }) {
   return (
     <div
       data-modal-header
-      className="modal-header !static -mx-4 -mt-4 mb-4 !p-0"
+      className="modal-header !static -mx-4 -mt-4 mb-4 overflow-x-clip !p-0"
     >
       {header}
     </div>
@@ -221,12 +285,15 @@ function ScrollingHeader({ header }) {
 
 // role="none": a <footer> outside a sectioning element maps to the
 // contentinfo landmark, and the page already has one (AppFooter).
-function ModalFooter({ children }) {
+function ModalFooter({ children, inBody = false }) {
   if (!children) return null;
+  // In the body the footer cancels the body padding and does not stick.
   return (
     <footer
       role="none"
-      className="modal-footer sticky bottom-0 z-10 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-gray-700 dark:bg-gray-900/95"
+      className={`modal-footer border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-gray-700 dark:bg-gray-900/95 ${
+        inBody ? "!static -mx-4 -mb-4 mt-4" : "sticky bottom-0 z-10"
+      }`}
       style={{
         paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))",
       }}
@@ -260,17 +327,16 @@ export default function ResponsiveModal({
   className = "",
   backdropClassName = "",
 }) {
-  const panelRef = useRef(null);
-  const bodyRef = useRef(null);
   const generatedId = useId();
   const titleId = labelledBy || `responsive-modal-${generatedId}`;
+  const { panelRef, bodyRef, headerScrolls, footerScrolls, floatingClose } =
+    usePanelPlacement({
+      isOpen,
+      header,
+      footer,
+      closable: showClose && dismissable,
+    });
   const bodyScrollable = useBodyScrollable(bodyRef, isOpen, children);
-  const { headerScrolls, floatingClose } = useHeaderPlacement(
-    { panelRef, bodyRef },
-    isOpen && Boolean(header),
-    showClose && dismissable,
-  );
-  const surface = surfaceFor(className);
 
   useModalLocks(isOpen, crisisLink);
   useFocusTrap(panelRef, {
@@ -330,7 +396,7 @@ export default function ResponsiveModal({
         // cost but needs each dialog's real height at render time, which the
         // shared shell doesn't have; a flat, always-on offset is the
         // fewest-touch fix that still guarantees the whole 640-1920 sweep.
-        className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden ${surface} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
+        className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden overflow-clip ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
           SIZE[size] || SIZE.lg
         } ${className}`}
       >
@@ -355,9 +421,10 @@ export default function ResponsiveModal({
           {headerScrolls && <ScrollingHeader header={header} />}
           {floatingClose && <FloatingClose onClose={onClose} />}
           {children}
+          {footerScrolls && <ModalFooter inBody>{footer}</ModalFooter>}
         </div>
 
-        <ModalFooter>{footer}</ModalFooter>
+        {!footerScrolls && <ModalFooter>{footer}</ModalFooter>}
       </div>
     </div>
   );

@@ -375,7 +375,7 @@ const TheBigNumber = ({ animatedTotal, currentAge }) => (
       Your Claim&apos;s Total Lifetime Value
     </p>
     <div className="relative">
-      <h1 className="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
+      <h1 className="text-[length:min(3.75rem,12vw)] leading-none md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500">
         {formatWholeDollars(animatedTotal)}
       </h1>
       <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-transparent to-yellow-400/20 blur-3xl -z-10"></div>
@@ -1009,7 +1009,7 @@ const LunaTreatFund = ({ animatedTotal, grandTotal }) => {
   if (animatedTotal <= 0) return null;
 
   return (
-    <div className="luna-treat-fund fixed bottom-4 right-4 z-[70] max-w-sm">
+    <div className="luna-treat-fund mx-auto max-w-sm">
       <div className="bg-gradient-to-br from-purple-600 to-purple-800 rounded-xl shadow-2xl p-4 border-2 border-purple-400">
         <div className="flex items-start gap-3">
           <img
@@ -1143,71 +1143,69 @@ export default function MillionDollarDashboard({ onClose, onReportBug }) {
   const padding = 40;
 
   return (
-    <>
-      <ResponsiveModal
-        isOpen
-        onClose={onClose}
-        size="xl"
-        labelledBy="million-dollar-dashboard-title"
-        className="!bg-gray-900"
-        header={<DashboardHeader onClose={onClose} onReportBug={onReportBug} />}
-      >
-        {/* Content - Scrollable */}
-        <div className="space-y-6">
-          <TheBigNumber
-            animatedTotal={d.animatedTotal}
-            currentAge={d.currentAge}
-          />
+    <ResponsiveModal
+      isOpen
+      onClose={onClose}
+      size="xl"
+      labelledBy="million-dollar-dashboard-title"
+      className="!bg-gray-900"
+      header={<DashboardHeader onClose={onClose} onReportBug={onReportBug} />}
+    >
+      {/* Content - Scrollable */}
+      <div className="space-y-6">
+        <TheBigNumber
+          animatedTotal={d.animatedTotal}
+          currentAge={d.currentAge}
+        />
 
-          <ProfileInputControls
-            ageInputValue={d.ageInputValue}
-            setAgeInputValue={d.setAgeInputValue}
-            setCurrentAge={d.setCurrentAge}
-            rating={d.rating}
-            setRating={d.setRating}
-            handleLoadMyRatings={d.handleLoadMyRatings}
-            state={d.state}
-            setState={d.setState}
-            hasSpouse={d.hasSpouse}
-            setHasSpouse={d.setHasSpouse}
-            numChildren={d.numChildren}
-            setNumChildren={d.setNumChildren}
-            isPermanentTotal={d.isPermanentTotal}
-            setIsPermanentTotal={d.setIsPermanentTotal}
-          />
+        <ProfileInputControls
+          ageInputValue={d.ageInputValue}
+          setAgeInputValue={d.setAgeInputValue}
+          setCurrentAge={d.setCurrentAge}
+          rating={d.rating}
+          setRating={d.setRating}
+          handleLoadMyRatings={d.handleLoadMyRatings}
+          state={d.state}
+          setState={d.setState}
+          hasSpouse={d.hasSpouse}
+          setHasSpouse={d.setHasSpouse}
+          numChildren={d.numChildren}
+          setNumChildren={d.setNumChildren}
+          isPermanentTotal={d.isPermanentTotal}
+          setIsPermanentTotal={d.setIsPermanentTotal}
+        />
 
-          <ValueGrowthChart
-            chartData={d.chartData}
-            chartWidth={chartWidth}
-            chartHeight={chartHeight}
-            padding={padding}
-          />
+        <ValueGrowthChart
+          chartData={d.chartData}
+          chartWidth={chartWidth}
+          chartHeight={chartHeight}
+          padding={padding}
+        />
 
-          <BreakdownCards
-            showBreakdown={d.showBreakdown}
-            calculation={d.calculation}
-            rating={d.rating}
-            state={d.state}
-            hasSpouse={d.hasSpouse}
-            numChildren={d.numChildren}
-            dependentsCount={d.dependentsCount}
-          />
+        <BreakdownCards
+          showBreakdown={d.showBreakdown}
+          calculation={d.calculation}
+          rating={d.rating}
+          state={d.state}
+          hasSpouse={d.hasSpouse}
+          numChildren={d.numChildren}
+          dependentsCount={d.dependentsCount}
+        />
 
-          <MotivationalMessage />
+        <MotivationalMessage />
 
-          <SMCNotIncludedNotice smcSCheck={d.smcSCheck} />
+        <SMCNotIncludedNotice smcSCheck={d.smcSCheck} />
 
-          <DashboardDisclaimer />
+        <DashboardDisclaimer />
 
-          <SupportCTA />
-        </div>
-      </ResponsiveModal>
+        <SupportCTA />
 
-      {/* Luna's Treat Fund - shows after viewing total */}
-      <LunaTreatFund
-        animatedTotal={d.animatedTotal}
-        grandTotal={d.calculation.grandTotal}
-      />
-    </>
+        {/* Luna's Treat Fund - shows after viewing total */}
+        <LunaTreatFund
+          animatedTotal={d.animatedTotal}
+          grandTotal={d.calculation.grandTotal}
+        />
+      </div>
+    </ResponsiveModal>
   );
 }

@@ -703,7 +703,7 @@ const SymptomTypeSelector = ({ symptomType, setSymptomType }) => (
             }`}
           >
             <span>{typeConfig.emoji}</span>
-            <span className="whitespace-nowrap">{typeConfig.label}</span>
+            <span className="[overflow-wrap:anywhere]">{typeConfig.label}</span>
           </button>
         );
       })}

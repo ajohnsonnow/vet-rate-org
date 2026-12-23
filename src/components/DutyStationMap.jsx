@@ -185,12 +185,12 @@ function MapCaption({
           {draftValid &&
             `: ${draftLatitude.toFixed(4)}, ${draftLongitude.toFixed(4)}`}
         </span>
-        <label className="flex items-center gap-1.5">
+        <label className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
           {t("myPacketSection.pickCountryHint")}
           <select
             onChange={onCountryPick}
             value=""
-            className="border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs"
+            className="min-w-0 max-w-full border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-xs"
           >
             <option value="">{t("myPacketSection.selectEllipsis")}</option>
             {countryOptions.map((o) => (

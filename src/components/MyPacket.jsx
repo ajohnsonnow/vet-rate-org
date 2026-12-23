@@ -581,9 +581,9 @@ function MyPacketBackupGuideBanner({
   if (!showBackupGuide || claims.length === 0) return null;
   return (
     <div className="mx-4 sm:mx-6 mt-4 p-4 bg-gradient-to-r from-amber-50 via-amber-100 to-yellow-50 dark:from-amber-900/30 dark:via-amber-800/30 dark:to-yellow-900/30 border-2 border-amber-400 dark:border-amber-600 rounded-xl shadow-lg">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="flex-shrink-0 text-4xl">🛡️</div>
-        <div className="flex-1">
+        <div className="flex-1 basis-48">
           <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100 mb-1">
             {t("myPacketSection.backupGuideTitle")}
           </h3>
@@ -1114,7 +1114,7 @@ export function MyPacketTabNav({
   return (
     <div className="border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 bg-white dark:bg-gray-800 sticky top-0 z-10 flex-shrink-0">
       <nav
-        className="flex gap-1 overflow-x-auto pb-px scrollbar-hide [&>button]:shrink-0"
+        className="flex gap-1 overflow-x-auto scroll-pr-11 pb-px pr-11 scrollbar-hide [&>button]:shrink-0"
         role="tablist"
         aria-label="Tabs"
         onKeyDown={handleTabListKeyDown}
@@ -2054,7 +2054,7 @@ function ServicePeriodsSection({ veteranProfile, setVeteranProfile, t }) {
 
   return (
     <div className="bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 rounded-lg p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h4 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
           🎖️ {t("myPacketSection.servicePeriods")}
         </h4>
@@ -2942,7 +2942,7 @@ function DD214SectionHeader({
   t,
 }) {
   return (
-    <div className="flex items-center justify-between mb-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
       <h3 className="text-lg font-bold text-blue-800 dark:text-blue-200 flex items-center gap-2">
         📜 {t("myPacketSection.dd214Information")}
         {aiStatus.anyAvailable && (
@@ -2952,7 +2952,7 @@ function DD214SectionHeader({
         )}
       </h3>
       {!showDD214Processor && !_hasServiceData(serviceHistory) && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setShowDD214Processor(true)}
@@ -3378,7 +3378,7 @@ function DeploymentsSection({
 }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
           🌍 {t("myPacketSection.deployments")}
         </h3>
@@ -3576,7 +3576,7 @@ function AwardsSection({
 }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
           🎖️ {t("myPacketSection.awardsDecorations")}
         </h3>
@@ -3629,7 +3629,7 @@ function RibbonRackSection({
   if (serviceHistory.awards.length === 0) return null;
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
           🎗️ Ribbon Rack
         </h3>
