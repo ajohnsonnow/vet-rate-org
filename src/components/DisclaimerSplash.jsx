@@ -27,8 +27,10 @@ const SplashHeader = ({ t }) => (
 );
 
 // While the saved language is still loading the button waits, so the app
-// behind the splash doesn't open in English first.
-const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage }) => (
+// behind the splash doesn't open in English first, but only for the start-up
+// wait (LOCALE_WAIT_MS): a file that never arrives must not lock the visitor
+// out. The status stays until the file arrives or fails.
+const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage, waiting }) => (
   <>
     {loadingLanguage && (
       <p role="status" className="text-center text-sm mb-2">
@@ -37,8 +39,8 @@ const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage }) => (
     )}
     <button
       onClick={onAcknowledge}
-      disabled={Boolean(loadingLanguage)}
-      aria-busy={loadingLanguage ? "true" : undefined}
+      disabled={waiting}
+      aria-busy={waiting ? "true" : undefined}
       className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg disabled:opacity-60 disabled:cursor-wait"
     >
       {t("splash", "enterVetRate")}
@@ -247,7 +249,8 @@ const SplashBody = ({ t }) => (
 
 function DisclaimerSplash({ onAcknowledge }) {
   const [isVisible, setIsVisible] = useState(false);
-  const { t, pendingLanguage, SUPPORTED_LANGUAGES } = useLanguage();
+  const { t, pendingLanguage, localeReady, SUPPORTED_LANGUAGES } =
+    useLanguage();
   const loadingLanguage = pendingLanguage
     ? SUPPORTED_LANGUAGES[pendingLanguage]
     : null;
@@ -287,6 +290,7 @@ function DisclaimerSplash({ onAcknowledge }) {
           t={t}
           onAcknowledge={handleAcknowledge}
           loadingLanguage={loadingLanguage}
+          waiting={Boolean(loadingLanguage) && !localeReady}
         />
       }
     >

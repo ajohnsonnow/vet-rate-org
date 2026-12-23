@@ -6,10 +6,14 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, act, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 const ES_FILE = "../../generated/i18n/lang/es.json";
 const KO_FILE = "../../generated/i18n/lang/ko.json";
+const ES_STRINGS = JSON.parse(
+  readFileSync(new URL(ES_FILE, import.meta.url), "utf8"),
+);
 
 let seen = null;
 async function renderProvider() {
@@ -172,9 +176,17 @@ describe("an English visitor", () => {
 });
 
 describe("the splash and the notice", () => {
-  it("keeps the splash's Enter button disabled while the saved language loads", async () => {
-    vi.doMock(ES_FILE, () => new Promise(() => {}));
-    vi.useFakeTimers();
+  it("holds the splash's Enter button only until the time limit, then lets the visitor in while the file still loads", async () => {
+    let arrive;
+    vi.doMock(
+      ES_FILE,
+      () =>
+        new Promise((resolve) => {
+          arrive = resolve;
+        }),
+    );
+    // Only the wait's own timer is faked, so the file's import still runs.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     localStorage.setItem("vetrate_language", "es");
     const { LanguageProvider, LOCALE_WAIT_MS } =
       await import("../../contexts/LanguageContext");
@@ -185,13 +197,24 @@ describe("the splash and the notice", () => {
         <DisclaimerSplash onAcknowledge={() => {}} />
       </LanguageProvider>,
     );
-    act(() => vi.advanceTimersByTime(LOCALE_WAIT_MS));
+    const enterIn = (lang) =>
+      view.getByRole("button", {
+        name: APP_TRANSLATIONS.splash.enterVetRate[lang],
+      });
+    expect(enterIn("en")).toBeDisabled();
 
-    const enter = view.getByRole("button", {
-      name: APP_TRANSLATIONS.splash.enterVetRate.en,
-    });
-    expect(enter).toBeDisabled();
+    act(() => vi.advanceTimersByTime(LOCALE_WAIT_MS));
+    expect(enterIn("en")).toBeEnabled();
+    expect(enterIn("en")).not.toHaveAttribute("aria-busy");
     expect(view.getByRole("status")).toHaveTextContent("Español");
+
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(enterIn("en")).toBeEnabled();
+
+    await vi.waitFor(() => expect(arrive).toBeTypeOf("function"));
+    await act(async () => arrive({ default: ES_STRINGS }));
+    await vi.waitFor(() => expect(enterIn("es")).toBeEnabled());
+    expect(view.queryByRole("status")).toBeNull();
   });
 
   it("offers Try again when a chosen language couldn't load", async () => {
