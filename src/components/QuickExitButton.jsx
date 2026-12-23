@@ -1,6 +1,9 @@
 import { useLayoutEffect, useState } from "react";
 import { triggerPanicRedirect, triggerSoftExit } from "../utils/safetyRedirect";
 
+const EXIT_NOTE =
+  "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker.";
+
 // Above the tour's popover (z-index 100001, BootCampTour.jsx) and every dialog,
 // so Quick Exit is tappable at every step of the first run.
 const SubtleExit = ({
@@ -19,6 +22,7 @@ const SubtleExit = ({
       border border-slate-700 rounded-md transition-all hover:border-slate-600
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    title={EXIT_NOTE}
     data-safety-control
   >
     {isHovered ? "✕ Exit Now" : "Quick Exit"}
@@ -33,6 +37,7 @@ const VisibleExit = ({ posClass, className, handleClick }) => (
       rounded-lg transition-all shadow-lg hover:shadow-red-500/20
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    title={EXIT_NOTE}
     data-safety-control
   >
     ✕ Quick Exit
@@ -58,6 +63,7 @@ const FloatingExit = ({
       flex items-center justify-center overflow-hidden
       ${className}`}
     aria-label="Quick exit - immediately leave this page"
+    title={EXIT_NOTE}
     data-safety-control
   >
     <span className="text-lg">{isHovered ? "✕" : "🚪"}</span>

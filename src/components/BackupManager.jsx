@@ -632,6 +632,22 @@ function UtilitiesSection({
         <AtomicWipe compact />
       </div>
 
+      <div
+        data-testid="leaving-and-erasing"
+        className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400"
+      >
+        <p>
+          Quick Exit leaves this site fast, but it does not erase your saved
+          information or downloaded files, or clear your browser history. Other
+          tabs open on this site stay open.
+        </p>
+        <p>
+          Clear All Data erases what this site saved in this browser. A private
+          window discards what the site saved there, including your work, once
+          all private windows are closed. Downloaded files still stay.
+        </p>
+      </div>
+
       {restorePoint && (
         <p className="mt-3 text-sm text-gray-600 dark:text-gray-400">
           A restore point from before your last import is available (saved{" "}
@@ -762,7 +778,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
             onClick={() => handleClearData(setShowConfirmClear)}
             className="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
           >
-            Yes, Clear Everything
+            Yes, Clear All Data
           </button>
         </div>
       }

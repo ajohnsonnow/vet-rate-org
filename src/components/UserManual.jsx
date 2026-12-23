@@ -3281,8 +3281,16 @@ All data stored in your browser's localStorage:
 ### View Storage Used
 Check how much space your data uses.
 
+### Quick Exit
+Quick Exit (or pressing Escape 3 times) leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history, and other tabs open on this site stay open. A private window discards what the site saved there once all private windows are closed, so download a backup first if you want to keep your work.
+
 ### Clear All Data
-Remove everything the app saved on this device. **Cannot be undone!** Files you downloaded, such as backups and letters, are not deleted. They are not encrypted, so delete them yourself.
+Deletes what the app saved in this browser. **Cannot be undone!** These stay:
+- Files you downloaded, saved or printed. Backups and letters are not encrypted, so delete them yourself
+- Backups in your own cloud storage, such as Google Drive
+- Anything you already sent to an outside service
+- Your browser's history and saved form entries
+- Model files kept by the backup AI engine. Clearing this site's data in your browser settings removes them
 
 ### Backup First
 Always backup before clearing data.
