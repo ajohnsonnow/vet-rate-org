@@ -940,10 +940,16 @@ function useDraftStatementInput() {
     useState(false);
   const pdf = usePdfDropIn(setDraftStatement, setDraftStatementIsDocument);
 
-  // A manual edit or dictation always means "typed", never "document".
+  // Text the app read from a PDF stays a document when the veteran edits it:
+  // the edit still carries the PDF's words. Only an emptied box (or a removed
+  // file, see usePdfDropIn) makes the next text "typed".
   const handleDraftStatementChange = (value) => {
     setDraftStatement(value);
-    setDraftStatementIsDocument(false);
+    // Dictation passes an updater function; it only ever appends, so it
+    // leaves the flag as it was.
+    if (typeof value === "string" && value.trim() === "") {
+      setDraftStatementIsDocument(false);
+    }
   };
 
   return {

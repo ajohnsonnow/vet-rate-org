@@ -1707,12 +1707,14 @@ function usePathfinderHandlers({
 
   return {
     handleConsent: () => _consentToAI(setHasConsented),
-    // A manual edit always means "typed", never "document" - see
+    // Text the app read from a file stays a document when the veteran edits
+    // it: the edit still carries the file's words. Only an emptied box (or
+    // Clear All) makes the next text "typed". See
     // additionalContextIsDocument's declaration for why that distinction
     // controls whether analyzeStrategy's call can reach an off-device AI.
     handleAdditionalContextChange: (value) => {
       setAdditionalContext(value);
-      setAdditionalContextIsDocument(false);
+      if (value.trim() === "") setAdditionalContextIsDocument(false);
     },
     ...ratingsHandlers,
     ...fileHandlers,
