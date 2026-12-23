@@ -531,6 +531,7 @@
     "capRemember": "Recuerda: Las predicciones del Simulador C&P se basan en tus respuestas auto-reportadas. El rating real del VA puede diferir según los hallazgos del examinador y toda la evidencia en tu expediente.",
     "youHaveSavedRatings": "Tienes ratings guardados",
     "loadNow": "Cargar Ahora →",
+    "loadSavedFirst": "Primero cargue sus calificaciones guardadas para ver sus cifras.",
     "addRatedCondition": "Agregar Condición Calificada",
     "bodyPartConditionType": "Parte del Cuerpo / Tipo de Condición",
     "select": "-- Seleccionar --",

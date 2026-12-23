@@ -531,6 +531,7 @@
     "capRemember": "기억하세요: C&P 시뮬레이터 예측은 자가 보고한 답변을 기반으로 합니다. VA의 실제 등급은 검사관의 발견과 파일의 모든 증거에 따라 다를 수 있습니다.",
     "youHaveSavedRatings": "저장된 등급이 있습니다",
     "loadNow": "지금 로드 →",
+    "loadSavedFirst": "수치를 보려면 먼저 저장된 등급을 불러오세요.",
     "addRatedCondition": "평가된 조건 추가",
     "bodyPartConditionType": "신체 부위 / 상태 유형",
     "select": "-- 선택 --",

@@ -531,6 +531,7 @@
     "capRemember": "Tandaan: Ang mga C&P Simulator predictions ay batay sa iyong self-reported answers. Ang actual na rating mula sa VA ay maaaring magkaiba batay sa mga findings ng examiner at lahat ng evidence sa iyong file.",
     "youHaveSavedRatings": "Mayroon kang na-save na ratings",
     "loadNow": "I-load Ngayon →",
+    "loadSavedFirst": "I-load muna ang iyong mga na-save na rating para makita ang iyong mga numero.",
     "addRatedCondition": "Idagdag ang Rated Condition",
     "bodyPartConditionType": "Bahagi ng Katawan / Uri ng Kondisyon",
     "select": "-- Pumili --",

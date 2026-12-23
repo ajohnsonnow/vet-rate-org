@@ -3380,6 +3380,13 @@ export const APP_TRANSLATIONS = {
       vi: "Tải Ngay →",
       ko: "지금 로드 →",
     },
+    loadSavedFirst: {
+      en: "Load your saved ratings first to see your numbers.",
+      es: "Primero cargue sus calificaciones guardadas para ver sus cifras.",
+      tl: "I-load muna ang iyong mga na-save na rating para makita ang iyong mga numero.",
+      vi: "Trước tiên hãy tải các xếp hạng đã lưu để xem con số của bạn.",
+      ko: "수치를 보려면 먼저 저장된 등급을 불러오세요.",
+    },
     addRatedCondition: {
       en: "Add Rated Condition",
       es: "Agregar Condición Calificada",

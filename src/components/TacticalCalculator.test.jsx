@@ -250,3 +250,82 @@ describe("TacticalCalculator bilateral claims follow the calculator result", () 
     expect(screen.getByText(NOT_APPLIED)).toBeInTheDocument();
   });
 });
+
+describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
+  const SAVED = [
+    { id: "s1", name: "Left knee", rating: 40, side: "left", bodyPart: "knee" },
+    { id: "s2", name: "Tinnitus", rating: 30, side: "none", bodyPart: "other" },
+  ];
+  const openTab = async (name) => {
+    renderCalculator();
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("tab", { name }));
+  };
+
+  it("asks to load saved ratings on Paycheck instead of showing $0.00", async () => {
+    saveMyRatings(SAVED);
+    await openTab(/paycheck/i);
+    expect(
+      screen.getByText(/load your saved ratings first/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/base rate \(0%\)/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /load now/i }));
+    expect(screen.getByRole("tab", { name: /paycheck/i })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByText(/base rate \(60%\)/i)).toBeInTheDocument();
+  });
+
+  it("asks the same on What-If instead of projecting from 0%", async () => {
+    saveMyRatings(SAVED);
+    await openTab(/what-if/i);
+    expect(
+      screen.getByText(/load your saved ratings first/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/rating change/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /load now/i }));
+    expect(screen.getByText(/rating change/i)).toBeInTheDocument();
+  });
+
+  it("keeps Paycheck as it was when nothing is saved", async () => {
+    await openTab(/paycheck/i);
+    expect(
+      screen.queryByText(/load your saved ratings first/i),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/monthly compensation/i)).toBeInTheDocument();
+  });
+
+  it("shows no gap analysis while there is nothing to measure", async () => {
+    renderCalculator();
+    await screen.findByRole("dialog");
+    expect(screen.queryByText(/gap analysis/i, { selector: "h4" })).toBeNull();
+    expect(screen.queryByText(/gap to/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the gap analysis once there is a condition", async () => {
+    renderCalculator({ initialConditions: [SAVED[1]] });
+    await screen.findByRole("dialog");
+    expect(screen.getByText(/gap to 40%/i)).toBeInTheDocument();
+  });
+
+  it("says why the records count differs from My Ratings", async () => {
+    saveMyRatings(SAVED);
+    localStorage.setItem(
+      "vet_rate_saved_claims",
+      JSON.stringify([
+        { id: "c1", conditionName: "Lumbar strain", selectedRating: 20 },
+      ]),
+    );
+    renderCalculator();
+    await screen.findByRole("dialog");
+    fireEvent.click(screen.getByRole("tab", { name: /calculator/i }));
+    expect(
+      await screen.findByText(
+        /1 rated condition .*not in My Ratings or this list/i,
+      ),
+    ).toBeInTheDocument();
+  });
+});

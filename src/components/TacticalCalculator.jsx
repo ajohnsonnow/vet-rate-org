@@ -516,6 +516,8 @@ function useMyRatingsHandlers({
     setTimeout(() => setShowSaveConfirm(false), 3000);
   };
 
+  const handleUseSavedRatings = () => setConditions(myRatings);
+
   // Load My Ratings into the calculator
   const handleLoadMyRatings = () => {
     if (myRatings.length > 0) {
@@ -557,6 +559,7 @@ function useMyRatingsHandlers({
     loadMyRatings,
     handleSaveAsMyRatings,
     handleLoadMyRatings,
+    handleUseSavedRatings,
     handleAddToMyRatings,
     removeCapResult,
     handleRemoveFromMyRatings,
@@ -1002,7 +1005,38 @@ function PayResults({ t, results, compensation }) {
   );
 }
 
-function PaycheckTab({ t, dependents, setDependents, results, compensation }) {
+// Paycheck and What-If work from the calculator's list, so with an empty list
+// they would report 0% to a veteran who has ratings saved.
+const needsSavedRatings = (conditions, myRatings) =>
+  conditions.length === 0 && myRatings.length > 0;
+
+function LoadSavedRatingsPrompt({ t, onLoad }) {
+  return (
+    <div className="h-fit rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 text-center">
+      <p className="mb-3 text-amber-800 dark:text-amber-200">
+        {t("tacticalCalc", "loadSavedFirst")}
+      </p>
+      <button
+        type="button"
+        onClick={onLoad}
+        className="min-h-[44px] rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800"
+      >
+        {t("tacticalCalc", "loadNow")}
+      </button>
+    </div>
+  );
+}
+
+function PaycheckTab({
+  t,
+  dependents,
+  setDependents,
+  results,
+  compensation,
+  conditions,
+  myRatings,
+  handleUseSavedRatings,
+}) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <DependentsInput
@@ -1011,7 +1045,11 @@ function PaycheckTab({ t, dependents, setDependents, results, compensation }) {
         setDependents={setDependents}
         results={results}
       />
-      <PayResults t={t} results={results} compensation={compensation} />
+      {needsSavedRatings(conditions, myRatings) ? (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      ) : (
+        <PayResults t={t} results={results} compensation={compensation} />
+      )}
     </div>
   );
 }
@@ -1200,6 +1238,9 @@ function WhatIfTab({
   setWhatIfCondition,
   allBodyParts,
   whatIfResults,
+  conditions,
+  myRatings,
+  handleUseSavedRatings,
 }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1211,11 +1252,15 @@ function WhatIfTab({
         setWhatIfCondition={setWhatIfCondition}
         allBodyParts={allBodyParts}
       />
-      <WhatIfResultsPanel
-        t={t}
-        whatIfRating={whatIfRating}
-        whatIfResults={whatIfResults}
-      />
+      {needsSavedRatings(conditions, myRatings) ? (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      ) : (
+        <WhatIfResultsPanel
+          t={t}
+          whatIfRating={whatIfRating}
+          whatIfResults={whatIfResults}
+        />
+      )}
     </div>
   );
 }
@@ -1348,14 +1393,20 @@ function AddConditionForm({
   );
 }
 
+const notYetListed = (candidates, conditions) => {
+  const listed = new Set(conditions.map((c) => normalizeConditionName(c.name)));
+  return candidates.filter((c) => !listed.has(normalizeConditionName(c.name)));
+};
+
 function RecordsCandidatesBanner({ recordCandidates, handleLoadFromRecords }) {
   if (recordCandidates.length === 0) return null;
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-700 dark:bg-blue-900/20">
       <p className="text-sm text-blue-900 dark:text-blue-200">
         📂 {recordCandidates.length} rated condition
-        {recordCandidates.length === 1 ? "" : "s"} found in your records (saved
-        claims &amp; analyzed documents).
+        {recordCandidates.length === 1 ? "" : "s"} in your saved claims and
+        analyzed documents {recordCandidates.length === 1 ? "is" : "are"} not in
+        My Ratings or this list.
       </p>
       <button
         type="button"
@@ -1561,7 +1612,7 @@ function CalculatorInputSection({
         {recordsAnnouncement}
       </div>
       <RecordsCandidatesBanner
-        recordCandidates={recordCandidates}
+        recordCandidates={notYetListed(recordCandidates, conditions)}
         handleLoadFromRecords={handleLoadFromRecords}
       />
 
@@ -1770,6 +1821,7 @@ function GapAnalysisSection({
   ratingNeededFor90,
   ratingNeededFor100,
 }) {
+  if (results.nextTier === undefined) return null;
   return (
     <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
       <h4 className="font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
