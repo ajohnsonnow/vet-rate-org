@@ -25,14 +25,17 @@ import { broadcastDataWipe } from "../utils/dataWipeChannel";
 // this confirm must say exactly that, not a VKB-only subset, since
 // wipeAllLocalData() below deletes everything Atomic Wipe deletes.
 const CLEAR_ALL_DATA_CONFIRM_TEXT =
-  "This permanently deletes EVERYTHING Vet-Rate.org has about you on this " +
-  "device: your records, profile, and service history; My Packet documents; " +
-  "the knowledge base; your timeline; saved claims and conditions; local AI " +
-  "models and vector databases; preferences and settings; and all cached or " +
-  "offline data. This does not redirect you anywhere and cannot be undone. " +
-  "Files you downloaded, such as backups and letters, are not deleted: they " +
-  "stay on this device and are not encrypted, so delete them yourself. " +
-  "Continue?";
+  "This permanently deletes what Vet-Rate.org saved in this browser: your " +
+  "records, profile, and service history; My Packet documents; the knowledge " +
+  "base; your timeline; saved claims and conditions; local AI models and " +
+  "vector databases; preferences and settings; and cached or offline data. " +
+  "This does not redirect you anywhere and cannot be undone. It does not " +
+  "delete files you downloaded, saved or printed (backups and letters are " +
+  "not encrypted, so delete them yourself), backups in your own cloud storage " +
+  "such as Google Drive, anything you already sent to an outside service, or " +
+  "your browser's history and saved form entries. Model files kept by the " +
+  "backup AI engine may also stay; clearing this site's data in your browser " +
+  "settings removes them. Continue?";
 
 const SECTIONS = [
   { id: "personal", label: "Personal Info", icon: "👤" },

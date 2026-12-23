@@ -29,17 +29,21 @@ import {
 
 // Decision B: every "Clear All Data"/"Clear Data" control in the app (VKB
 // Viewer, The Bunker) deletes this same full scope via wipeAllLocalData - the
-// confirm text they show must say exactly that, not a narrower subset, since
-// a veteran reading it needs to know nothing survives anywhere it can be
-// clicked from.
+// confirm text they show must say exactly that, not a narrower subset, and
+// must name what stays, since a veteran may be relying on it on a shared
+// device.
 export const FULL_DATA_DELETE_CONFIRM_TEXT =
-  "This permanently deletes EVERYTHING Vet-Rate.org has about you on this " +
-  "device: your records, profile, and service history; My Packet documents; " +
-  "the knowledge base; your timeline; saved claims and conditions; local AI " +
-  "models and vector databases; preferences and settings; and all cached or " +
-  "offline data. This does not redirect you anywhere and cannot be undone. " +
-  "Files you downloaded, such as backups and letters, are not deleted: they " +
-  "stay on this device and are not encrypted, so delete them yourself.";
+  "This permanently deletes what Vet-Rate.org saved in this browser: your " +
+  "records, profile, and service history; My Packet documents; the knowledge " +
+  "base; your timeline; saved claims and conditions; local AI models and " +
+  "vector databases; preferences and settings; and cached or offline data. " +
+  "This does not redirect you anywhere and cannot be undone. It does not " +
+  "delete files you downloaded, saved or printed (backups and letters are " +
+  "not encrypted, so delete them yourself), backups in your own cloud storage " +
+  "such as Google Drive, anything you already sent to an outside service, or " +
+  "your browser's history and saved form entries. Model files kept by the " +
+  "backup AI engine may also stay; clearing this site's data in your browser " +
+  "settings removes them.";
 
 function clearLocalAndSessionStorage() {
   clearAllImportMarkers();
@@ -380,7 +384,7 @@ function AtomicWipeTrigger({ compact, isDark, isTbiComfort, onOpen }) {
           focus:outline-none focus:ring-2 focus:ring-red-500
           transition-colors
         `}
-        aria-label="Clear Data - permanently erase all local data"
+        aria-label="Clear Data - permanently erase the data this site saved in this browser"
       >
         🔥 Clear Data
       </button>
@@ -400,7 +404,7 @@ function AtomicWipeTrigger({ compact, isDark, isTbiComfort, onOpen }) {
         focus:outline-none focus:ring-3 focus:ring-red-500 focus:ring-offset-2
         transition-colors
       `}
-      aria-label="Atomic Wipe - permanently erase all local data"
+      aria-label="Atomic Wipe - permanently erase the data this site saved in this browser"
     >
       <span className="text-xl">🔥</span>
       <div className="text-left">
@@ -408,7 +412,7 @@ function AtomicWipeTrigger({ compact, isDark, isTbiComfort, onOpen }) {
         <span
           className={`block text-xs ${isDark || isTbiComfort ? "text-red-400" : "text-red-500"}`}
         >
-          Clear All Local Data
+          Clear This Site&apos;s Saved Data
         </span>
       </div>
     </button>
@@ -486,20 +490,20 @@ function AtomicWipeBody() {
   return (
     <>
       <p className="text-sm text-slate-700 dark:text-gray-300 mb-4">
-        This will permanently delete:
+        This will permanently delete, from this browser:
       </p>
 
       <ul className="text-sm text-slate-600 dark:text-gray-400 space-y-2 mb-6">
         <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> All saved conditions and
-          claims data
+          <span className="text-red-500">✗</span> Saved conditions and claims
+          data
         </li>
         <li className="flex items-center gap-2">
           <span className="text-red-500">✗</span> Local AI models and vector
           databases
         </li>
         <li className="flex items-center gap-2">
-          <span className="text-red-500">✗</span> All preferences and settings
+          <span className="text-red-500">✗</span> Preferences and settings
         </li>
         <li className="flex items-center gap-2">
           <span className="text-red-500">✗</span> Cached files and offline data
@@ -512,9 +516,17 @@ function AtomicWipeBody() {
           &quot;Download Backup&quot; in The Bunker first.
         </p>
         <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-          Files you downloaded, such as backups and letters, are not deleted.
-          They stay on this device and are not encrypted, so delete them
-          yourself.
+          Files you downloaded, saved or printed are not deleted. Backups and
+          letters are not encrypted, so delete them yourself.
+        </p>
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+          Also not deleted: backups in your own cloud storage (such as Google
+          Drive), anything you already sent to an outside service, and your
+          browser&apos;s history and saved form entries.
+        </p>
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+          Model files kept by the backup AI engine may also stay. Clearing this
+          site&apos;s data in your browser settings removes them.
         </p>
       </div>
     </>
