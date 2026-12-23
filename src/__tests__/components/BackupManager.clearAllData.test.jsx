@@ -62,7 +62,7 @@ describe("BackupManager Clear All Data (decision B)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear All Data" }));
     fireEvent.click(
-      await screen.findByRole("button", { name: /yes, clear everything/i }),
+      await screen.findByRole("button", { name: /yes, clear all data/i }),
     );
 
     await waitFor(() => {

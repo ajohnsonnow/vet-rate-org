@@ -25,7 +25,7 @@ What you enter and save is stored in your browser on your device (in localStorag
 
 **What is stored on your device is not encrypted at rest.** Anyone who can use your browser profile, or read your device's files, can read it. Files you export or download (backups, packets, dossiers, letters and forms) are not encrypted either. The only exception is a backup you send to your own Google Drive, Dropbox or OneDrive, which is encrypted in your browser before it is uploaded.
 
-You can remove what is stored by clearing this site's data in your browser. Files you downloaded stay where you saved them until you delete them.
+You can remove what is stored by clearing this site's data and your browser's cached files in your browser settings. Files you downloaded stay where you saved them until you delete them.
 
 ---
 
@@ -109,7 +109,7 @@ This site's own code does not set cookies. If you connect Google, Dropbox or Mic
 
 You control what is stored and what is sent. You can:
 
-- Delete everything this site saved on your device by clearing this site's data in your browser
+- Delete what this site saved in your browser by clearing this site's data and your browser's cached files in your browser settings
 - Export your data (backup feature)
 - Use your browser's private/incognito mode
 - Keep everything on your device: use Local AI instead of Gemini, remove your Gemini key (a Local AI request that fails can fall back to Gemini while a key is saved, so removing the key is the way to guarantee no Gemini use), and do not connect a cloud backup

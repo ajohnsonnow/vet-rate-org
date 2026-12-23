@@ -550,7 +550,7 @@ export const createQuickExitButton = (container = document.body) => {
   button.setAttribute("aria-label", "Quick exit - immediately leave this page");
   button.setAttribute(
     "title",
-    "Click to quickly exit this page (or press Escape 3 times)",
+    "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker, or clear this site's data and cached files in your browser settings. You can also press Escape 3 times.",
   );
 
   button.addEventListener("click", triggerPanicRedirect);

@@ -592,6 +592,12 @@ function StorageStatsPanel({ showStats, setShowStats }) {
   );
 }
 
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
+const PRIVATE_WINDOW_NOTE =
+  "In Chrome and Edge, a private window throws away what the site saved there when you close all private windows; in Safari, when you close the tab. Download a backup first if you want to keep your work.";
+
 function UtilitiesSection({
   restorePoint,
   showStats,
@@ -630,6 +636,23 @@ function UtilitiesSection({
         </button>
 
         <AtomicWipe compact />
+      </div>
+
+      <div
+        data-testid="leaving-and-erasing"
+        className="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400"
+      >
+        <p>
+          Quick Exit leaves this site fast, but it does not erase your saved
+          information or downloaded files, or clear your browser history. Other
+          tabs open on this site stay open.
+        </p>
+        <p>
+          Clear All Data erases what this site saved in this browser.{" "}
+          {FILES_MAY_STAY} Downloaded files stay wherever your browser saved
+          them.
+        </p>
+        <p>{PRIVATE_WINDOW_NOTE}</p>
       </div>
 
       {restorePoint && (
@@ -762,7 +785,7 @@ function ConfirmClearDialog({ showConfirmClear, setShowConfirmClear }) {
             onClick={() => handleClearData(setShowConfirmClear)}
             className="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors"
           >
-            Yes, Clear Everything
+            Yes, Clear All Data
           </button>
         </div>
       }

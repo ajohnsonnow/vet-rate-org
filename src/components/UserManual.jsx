@@ -485,6 +485,12 @@ const CURRENT_RATES = getCurrentYearRates();
 const CURRENT_RATES_DATE = formatRateDate(CURRENT_RATES.effectiveDate, "en");
 const DEPENDENT_100 = getDependentAmounts(CURRENT_RATES.year, 100);
 
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
+const PRIVATE_WINDOW_NOTE =
+  "In Chrome and Edge, a private window throws away what the site saved there when you close all private windows; in Safari, when you close the tab. Download a backup first if you want to keep your work.";
+
 const documentationContent = {
   home: {
     title: "Vet-Rate.org Field Manual",
@@ -3281,8 +3287,16 @@ All data stored in your browser's localStorage:
 ### View Storage Used
 Check how much space your data uses.
 
+### Quick Exit
+Quick Exit (or pressing Escape 3 times) leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history, and other tabs open on this site stay open. ${PRIVATE_WINDOW_NOTE}
+
 ### Clear All Data
-Remove everything the app saved on this device. **Cannot be undone!** Files you downloaded, such as backups and letters, are not deleted. They are not encrypted, so delete them yourself.
+Deletes what the app saved in this browser. **Cannot be undone!** These stay:
+- Files you downloaded, saved or printed, wherever your browser saved them. Backups and letters are not encrypted, so delete them yourself
+- Backups in your own cloud storage, such as Google Drive
+- Anything you already sent to an outside service
+- Your browser's history and saved form entries
+- ${FILES_MAY_STAY}
 
 ### Backup First
 Always backup before clearing data.

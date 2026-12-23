@@ -166,10 +166,12 @@ You can export all your data:
 
 ### Right to Delete
 
-You can delete all your data:
+You can delete what the site saved in your browser:
 
-1. Clear site data in browser settings
-2. Or use in-app clear function
+1. Clear this site's data and your browser's cached files in your browser settings
+2. Or use in-app clear function, which can leave downloaded reference files and model files in the browser
+
+Neither one removes files you downloaded, backups in your own cloud storage or your browser history.
 
 ### Right to Not Provide
 

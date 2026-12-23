@@ -66,8 +66,8 @@ Some private windows, and browsers built into other apps, don't let the app keep
 
 - **View Storage Stats** - see how much local data the app is holding, broken down by key
 - **Restore Previous Data** - available whenever a restore point exists (created automatically before an import). It puts back your data as it was at that date and time, so work you added since is removed too
-- **Clear All Data** - deletes everything the app has saved in this browser, automatic copies and restore point included, after a confirmation. Files you downloaded stay
-- **Atomic Wipe** - the panic-button control for the same full delete; see [Atomic Wipe](atomic-wipe.md) for details
+- **Clear All Data** - deletes what the app saved in this browser, automatic copies and restore point included, after a confirmation. Some things stay, including downloaded files, cloud backups and browser history: see [What Stays](atomic-wipe.md#what-stays)
+- **Atomic Wipe** - the panic-button control for the same delete; see [Atomic Wipe](atomic-wipe.md) for details
 
 ---
 

@@ -473,9 +473,9 @@ test.describe("BackupManager's own Clear All Data propagates to every open tab (
       .waitFor({ state: "visible", timeout: 5000 });
     await page.getByRole("button", { name: "Clear All Data" }).click();
     await page
-      .getByRole("button", { name: /yes, clear everything/i })
+      .getByRole("button", { name: /yes, clear all data/i })
       .waitFor({ state: "visible", timeout: 5000 });
-    await page.getByRole("button", { name: /yes, clear everything/i }).click();
+    await page.getByRole("button", { name: /yes, clear all data/i }).click();
 
     // BackupManager's wipe reuses forceReloadWithCacheBypass (nocache=<timestamp>).
     await page.waitForURL(/nocache=/, { timeout: 15000 });

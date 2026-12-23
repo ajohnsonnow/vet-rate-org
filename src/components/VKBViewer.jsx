@@ -24,15 +24,23 @@ import { broadcastDataWipe } from "../utils/dataWipeChannel";
 // Decision B: same scope as the app's full "delete my data" (Atomic Wipe) -
 // this confirm must say exactly that, not a VKB-only subset, since
 // wipeAllLocalData() below deletes everything Atomic Wipe deletes.
+const FILES_MAY_STAY =
+  "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
+
 const CLEAR_ALL_DATA_CONFIRM_TEXT =
-  "This permanently deletes EVERYTHING Vet-Rate.org has about you on this " +
-  "device: your records, profile, and service history; My Packet documents; " +
-  "the knowledge base; your timeline; saved claims and conditions; local AI " +
-  "models and vector databases; preferences and settings; and all cached or " +
-  "offline data. This does not redirect you anywhere and cannot be undone. " +
-  "Files you downloaded, such as backups and letters, are not deleted: they " +
-  "stay on this device and are not encrypted, so delete them yourself. " +
-  "Continue?";
+  "This permanently deletes what Vet-Rate.org saved in this browser: your " +
+  "records, profile, and service history; My Packet documents; the knowledge " +
+  "base; your timeline; saved claims and conditions; local AI models (apart " +
+  "from model files your browser keeps) and " +
+  "vector databases; preferences and settings; and the site's offline " +
+  "caches. This does not redirect you anywhere and cannot be undone. It does " +
+  "not delete files you downloaded, saved or printed (they stay wherever " +
+  "your browser saved them; backups and letters are not encrypted, so delete " +
+  "them yourself), backups in your own cloud storage such as Google Drive, " +
+  "anything you already sent to an outside service, or your browser's " +
+  "history and saved form entries. " +
+  FILES_MAY_STAY +
+  " Continue?";
 
 const SECTIONS = [
   { id: "personal", label: "Personal Info", icon: "👤" },

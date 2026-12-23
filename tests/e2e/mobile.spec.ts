@@ -717,7 +717,7 @@ for (const vp of VIEWPORTS) {
 
     test("Atomic Wipe confirm keeps its CTA in view", async ({ page }) => {
       const trigger = page.getByRole("button", {
-        name: "Clear Data - permanently erase all local data",
+        name: "Clear Data - permanently erase the data this site saved in this browser",
       });
       // BackupManager is React.lazy — first load in CI (dev server, JIT compile)
       // can exceed 6 s; 15 s matches the webServer startup budget.

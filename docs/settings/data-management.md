@@ -138,13 +138,13 @@ _Storage stats, "Clear All Data," and the compact "🔥 Clear Data" Atomic Wipe 
 
 ### Clear All Data
 
-The **"Clear All Data"** button deletes everything Vet-Rate has saved in this browser (My Packet, documents, forms, profile, settings, automatic copies and the restore point) after a confirmation step, then reloads the page.
+The **"Clear All Data"** button deletes what Vet-Rate saved in this browser (My Packet, documents, forms, profile, settings, automatic copies and the restore point) after a confirmation step, then reloads the page. Some things stay, including downloaded files, cloud backups and browser history: see [What Stays](../resources-tools/atomic-wipe.md#what-stays).
 
 ### Atomic Wipe
 
-The red **"🔥 Clear Data"** button opens **Atomic Wipe**, the same full delete with its own confirmation screen. See the dedicated Atomic Wipe page for the full walkthrough.
+The red **"🔥 Clear Data"** button opens **Atomic Wipe**, the same delete with its own confirmation screen. See the dedicated Atomic Wipe page for the full walkthrough.
 
-![Atomic Wipe confirmation dialog listing everything that will be deleted](../assets/images/screenshots/settings/atomic-wipe-confirm.png)
+![Atomic Wipe confirmation dialog listing what will be deleted](../assets/images/screenshots/settings/atomic-wipe-confirm.png)
 _Atomic Wipe's confirmation screen - nothing is deleted until you click "Confirm Wipe."_
 
 ### Browser-Level Clear
@@ -159,10 +159,10 @@ Open browser <strong>Settings</strong>
 Find <strong>"Clear browsing data"</strong> or <strong>"Privacy"</strong>
 </div>
 <div class="step">
-Select <strong>"Cookies and site data"</strong>
+Select <strong>"Cookies and site data"</strong> and <strong>"Cached images and files"</strong>
 </div>
 <div class="step">
-Clear for <strong>vet-rate.org</strong> specifically (if possible)
+Clear for <strong>vet-rate.org</strong> specifically (if possible). Some browsers clear cached files only as a separate step
 </div>
 </div>
 
@@ -223,7 +223,7 @@ You have complete control:
 
 - View all your data (it's in your browser)
 - Export all your data
-- Delete all your data
+- Delete what the site saved in your browser
 - No account to delete
 
 ---

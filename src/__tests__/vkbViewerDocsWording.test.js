@@ -3,11 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Decision B: the Clear All Data guarantee is that it wipes everything the
- * AI can see, not that it wipes nothing. The published manual (docs/mkdocs.yml
- * includes this page in the nav) previously said "it deletes no veteran data
- * anywhere the AI can see" - read literally, that tells a veteran the button
- * deletes nothing, the opposite of the destructive-action guarantee.
+ * Decision B: Clear All Data deletes what this site saved in the browser. The
+ * published page must say that it deletes (it once read as "deletes no veteran
+ * data anywhere") and must not say nothing is left, because copies outside the
+ * site's storage stay.
  */
 const text = readFileSync(
   join(process.cwd(), "docs/resources-tools/vkb-viewer.md"),
@@ -19,7 +18,17 @@ describe("vkb-viewer.md Clear All Data wording (decision B)", () => {
     expect(text).not.toMatch(/deletes\s+\*\*no veteran data anywhere\*\*/);
   });
 
-  it("states the guarantee as leaving no veteran data behind", () => {
-    expect(text).toMatch(/leaves\s+\*\*no veteran data anywhere\*\*/);
+  it("states what the button deletes", () => {
+    expect(text).toContain(
+      "it deletes what Vet-Rate.org saved in this browser",
+    );
+  });
+
+  it("does not say nothing is left, and points to what stays", () => {
+    expect(text).not.toMatch(/no veteran data anywhere|every store/i);
+    expect(text).toContain(
+      "Downloaded files (wherever your browser saved them), cloud backups, anything already sent to an outside service and browser history stay",
+    );
+    expect(text).toContain("](atomic-wipe.md#what-stays)");
   });
 });
