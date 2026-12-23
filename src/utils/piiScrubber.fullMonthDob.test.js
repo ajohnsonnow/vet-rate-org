@@ -78,3 +78,50 @@ describe("redactVeteranIdentifiers: single-digit day and other written shapes", 
     }
   });
 });
+
+describe("redactVeteranIdentifiers: ordinals, Sept, a period after the month, no space after the comma", () => {
+  const dob5 = { dateOfBirth: "1998-03-05", dob: "1998-03-05" };
+  const dobSept = { dateOfBirth: "1998-09-02", dob: "1998-09-02" };
+  const dob21 = { dateOfBirth: "1998-03-21", dob: "1998-03-21" };
+  const dob11 = { dateOfBirth: "1998-03-11", dob: "1998-03-11" };
+
+  it.each([
+    [dob5, "March 5th, 1998"],
+    [dob5, "5th March 1998"],
+    [dob5, "March 5th 1998"],
+    [dob5, "5th Mar 1998"],
+    [dob5, "Mar. 5, 1998"],
+    [dob5, "Mar. 05, 1998"],
+    [dob5, "5 Mar. 1998"],
+    [dob5, "Mar. 5th, 1998"],
+    [dob5, "March 5,1998"],
+    [dob5, "Mar 5,1998"],
+    [dob5, "Mar. 5,1998"],
+    [dobSept, "Sept 2, 1998"],
+    [dobSept, "Sept. 2, 1998"],
+    [dobSept, "2 Sept 1998"],
+    [dobSept, "September 2nd, 1998"],
+    [dobSept, "2nd September 1998"],
+    [dobSept, "Sept 2nd,1998"],
+    [dob21, "March 21st, 1998"],
+    [dob21, "21st March 1998"],
+    [dob11, "March 11th, 1998"],
+    [dob11, "11th March 1998"],
+  ])("redacts %s written as %s", (personal, written) => {
+    expect(redactVeteranIdentifiers(`born ${written}`, personal, [])).toBe(
+      "born [REDACTED]",
+    );
+  });
+
+  it("does not take another day, month or year for the saved date", () => {
+    const text =
+      "Seen March 15th, 1998, 15th March 1998, Mar. 15, 1998, March 25th 1998, " +
+      "Sept 5, 1999, Sept. 5, 1998 and April 5th, 1998.";
+    expect(redactVeteranIdentifiers(text, dob5, [])).toBe(text);
+  });
+
+  it("does not take September 12th or March 1st for another saved day", () => {
+    const text = "Seen Sept 12, 1998, 12th September 1998 and March 1st, 1998.";
+    expect(redactVeteranIdentifiers(text, dobSept, [])).toBe(text);
+  });
+});

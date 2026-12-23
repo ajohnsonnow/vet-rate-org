@@ -616,7 +616,7 @@ const CLOUD_AI_NOT_SHARED = [
 ];
 
 const CLOUD_AI_TYPED_NOTE =
-  "Anything you type goes as you typed it, including text you paste into a chat or question box. A name not saved in your profile is not removed (this includes the names of examiners and doctors on your documents), and neither is a date such as 3/15/98, 1998-03-15 or March 15, 1998 unless it follows a birth-date label or matches your saved date of birth (a date written as month/day/four-digit year is removed)";
+  "Anything you type goes as you typed it, including text you paste into a chat or question box. A name not saved in your profile is not removed (this includes the names of examiners and doctors on your documents), and neither is a date such as 3/15/98, 1998-03-15 or March 15, 1998 unless it follows a birth-date label or is your saved date of birth in a common written form (a date written as month/day/four-digit year is removed)";
 
 const CLOUD_AI_DATA_DISCLOSURE_BASE_INFO = {
   provider: "☁️ Google Gemini (Cloud AI)",

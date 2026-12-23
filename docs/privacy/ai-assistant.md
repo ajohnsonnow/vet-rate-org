@@ -135,12 +135,12 @@ Before anything goes to Gemini, the app removes:
 
 ## What Is Not Removed
 
-| Not removed                                                                                                                                            | Why                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| A name that is not saved in your profile (yours or anyone else's), including the names of examiners and doctors on your documents                      | The app does not recognise a name it does not have |
-| Dates written as 3/15/98, 1998-03-15 or March 15, 1998, unless they follow a birth-date label or match your saved date of birth; places and unit names | They are not matched by the patterns               |
-| Text you paste into a chat or question box                                                                                                             | It counts as typed text and is sent                |
-| Details in other scripts or unusual formats                                                                                                            | The pattern matching may miss them                 |
+| Not removed                                                                                                                                                                   | Why                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| A name that is not saved in your profile (yours or anyone else's), including the names of examiners and doctors on your documents                                             | The app does not recognise a name it does not have |
+| Dates written as 3/15/98, 1998-03-15 or March 15, 1998, unless they follow a birth-date label or are your saved date of birth in a common written form; places and unit names | They are not matched by the patterns               |
+| Text you paste into a chat or question box                                                                                                                                    | It counts as typed text and is sent                |
+| Details in other scripts or unusual formats                                                                                                                                   | The pattern matching may miss them                 |
 
 If this matters to you, use Local AI.
 
