@@ -165,6 +165,8 @@ describe("the first-screen budget", () => {
   it("refuses to guess when the entry no longer loads the app root", () => {
     const broken = manifest();
     broken["index.html"].dynamicImports = ["src/tools/Heavy.jsx"];
+    // A fake dist built in a temp folder from fixed test strings; nothing is rendered.
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
     const dist = fakeDist({ html: HTML, manifest: broken, files: FILES });
     expect(() => checkFirstScreen(dist)).toThrow(/no longer imports/);
   });
@@ -207,6 +209,8 @@ describe("the worst-case first screen", () => {
     for (const key of Object.keys(noLocales)) {
       if (key.startsWith(LOCALE_SOURCE_DIR)) delete noLocales[key];
     }
+    // A fake dist built in a temp folder from fixed test strings; nothing is rendered.
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
     const dist = fakeDist({ html: HTML, manifest: noLocales, files: FILES });
     expect(() => checkWorstCaseFirstScreen(dist)).toThrow(/LOCALE_SOURCE_DIR/);
   });

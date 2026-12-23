@@ -138,6 +138,8 @@ describe("KnowledgeBaseStatus compact badge", () => {
   it("names the loading label", () => {
     // The markup of the first render, before any effect has run.
     const holder = document.createElement("div");
+    // Markup React renders from this repo's own component, in a test.
+    // nosemgrep: semgrep.no-inner-html-unsanitized
     holder.innerHTML = renderToStaticMarkup(
       inLanguage(<KnowledgeBaseStatus compact />),
     );

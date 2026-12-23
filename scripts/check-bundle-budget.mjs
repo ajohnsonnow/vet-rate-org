@@ -81,14 +81,18 @@ function largestCandidate(srcset) {
 
 const isOwnFile = (url) => url.startsWith("/") && !url.startsWith("//");
 
+// This script's console output is its interface; there is no logger to use.
+// nosemgrep: semgrep.no-console-log-production
+const report = (...lines) => console.log(...lines);
+
 /** The files dist/index.html makes the browser fetch before any script runs. */
 export function htmlStartFiles(html) {
   const files = [];
-  for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) {
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
     const { src } = attributes(tag);
     if (src && isOwnFile(src)) files.push(src);
   }
-  for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) {
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
     const attrs = attributes(tag);
     const rel = (attrs.rel || "").toLowerCase().split(/\s+/);
     let url;
@@ -270,13 +274,13 @@ function chunkBreaches(assets) {
     })
     .sort((a, b) => b.gzBytes - a.gzBytes);
 
-  console.log("Bundle budget report:\n");
-  console.log(
+  report("Bundle budget report:\n");
+  report(
     "  chunk".padEnd(48) + "    raw".padStart(12) + "       gz".padStart(12),
   );
-  console.log("  " + "-".repeat(70));
+  report("  " + "-".repeat(70));
   for (const s of stats) {
-    console.log(
+    report(
       "  " +
         s.name.padEnd(46) +
         "  " +
@@ -336,29 +340,27 @@ function main() {
     );
     process.exit(1);
   }
-  console.log("\nFirst screen (fetched before the home screen renders):\n");
+  report("\nFirst screen (fetched before the home screen renders):\n");
   for (const f of firstScreen.files) {
-    console.log(
-      `  ${f.file.padEnd(52)} ${kB(f.gzBytes).padStart(10)} gz  ${f.why}`,
-    );
+    report(`  ${f.file.padEnd(52)} ${kB(f.gzBytes).padStart(10)} gz  ${f.why}`);
   }
-  console.log(
+  report(
     `\n  total ${kB(firstScreen.totalGz)} gzipped, ${kB(firstScreen.totalBr)} brotli (quality 4), ${firstScreen.files.length} files; budget ${kB(FIRST_SCREEN_LIMIT_BYTES)} gzipped`,
   );
-  console.log(
+  report(
     `  worst case, a non-English visitor waiting for the largest language file (${worstCase.language}, ${worstCase.files.join(", ")} ${kB(worstCase.gzBytes)}): ${kB(worstCase.totalGz)} gzipped`,
   );
 
   const firstScreenBreaches = [firstScreen.breach, worstCase.breach].filter(
     Boolean,
   );
-  console.log("");
+  report("");
   if (firstScreenBreaches.length > 0) {
-    console.log(
+    report(
       `[bundle-budget] ${breaches.length + firstScreenBreaches.length} budget breach(es):`,
     );
     for (const b of [...firstScreenBreaches, ...breaches]) {
-      console.log("  - " + b);
+      report("  - " + b);
     }
     console.error(
       "\n[bundle-budget] FAIL — the first screen is over its budget",
@@ -366,18 +368,18 @@ function main() {
     process.exit(1);
   }
   if (breaches.length === 0) {
-    console.log("[bundle-budget] PASS — all budgets met");
+    report("[bundle-budget] PASS — all budgets met");
     process.exit(0);
   }
-  console.log(`[bundle-budget] ${breaches.length} budget breach(es):`);
-  for (const b of breaches) console.log("  - " + b);
+  report(`[bundle-budget] ${breaches.length} budget breach(es):`);
+  for (const b of breaches) report("  - " + b);
   if (strict) {
     console.error(
       "\n[bundle-budget] FAIL — STRICT_BUNDLE=true and at least one breach",
     );
     process.exit(1);
   }
-  console.log(
+  report(
     "\n[bundle-budget] INFORMATIONAL — the first screen is within budget; set STRICT_BUNDLE=true to make the per-chunk budgets blocking",
   );
   process.exit(0);
