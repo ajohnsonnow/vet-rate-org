@@ -17,6 +17,10 @@
  *   imports are part of the first screen too. Chunks the app loads lazily,
  *   when a tool opens, are not.
  *
+ *   The worst case adds the largest language file (src/generated/i18n/lang/),
+ *   which a returning visitor whose saved language it is waits for before the
+ *   splash's Enter button. It is reported, and fails only over the same budget.
+ *
  * Per chunk (informational unless STRICT_BUNDLE=true):
  *   initial JS / CSS bundle  ≤  300 KB gz
  *   lazy chunks (per chunk)  ≤  900 KB gz  (relaxed for WebLLM/PDF/AI heavies)
@@ -25,8 +29,8 @@
  * Exit:
  *   0 — the first-screen budget is met, and the per-chunk budgets are met
  *       or STRICT_BUNDLE is not "true"
- *   1 — the first-screen budget is breached or cannot be worked out, or a
- *       per-chunk budget is breached and STRICT_BUNDLE=true
+ *   1 — the first-screen budget, or its worst case, is breached or cannot be
+ *       worked out, or a per-chunk budget is breached and STRICT_BUNDLE=true
  *
  * Usage:
  *   node scripts/check-bundle-budget.mjs          # reads ./dist
@@ -44,6 +48,7 @@ const MB = 1024 * KB;
 
 export const FIRST_SCREEN_LIMIT_BYTES = 600 * 1000;
 export const APP_ROOT_SOURCE = "src/appRoot.jsx";
+export const LOCALE_SOURCE_DIR = "src/generated/i18n/lang/";
 
 const BUDGET = {
   initialJsGz: 300 * KB, // entry chunk + critical CSS
@@ -104,16 +109,28 @@ export function htmlStartFiles(html) {
  * the start path cannot be worked out, so a changed build fails loudly
  * instead of passing with a short list.
  */
-export function firstScreenFiles(dist) {
-  const htmlPath = path.join(dist, "index.html");
+function readManifest(dist) {
   const manifestPath = path.join(dist, ".vite", "manifest.json");
-  if (!existsSync(htmlPath)) throw new Error(`${htmlPath} not found`);
   if (!existsSync(manifestPath)) {
     throw new Error(
       `${manifestPath} not found: vite.config.js must set build.manifest`,
     );
   }
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  return JSON.parse(readFileSync(manifestPath, "utf8"));
+}
+
+const sizes = (bytes) => ({
+  rawBytes: bytes.length,
+  gzBytes: gzipSync(bytes).length,
+  brBytes: brotliCompressSync(bytes, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 4 },
+  }).length,
+});
+
+export function firstScreenFiles(dist) {
+  const htmlPath = path.join(dist, "index.html");
+  if (!existsSync(htmlPath)) throw new Error(`${htmlPath} not found`);
+  const manifest = readManifest(dist);
   const byFile = new Map(
     Object.entries(manifest).map(([key, chunk]) => [chunk.file, key]),
   );
@@ -172,11 +189,7 @@ export function checkFirstScreen(dist, limit = FIRST_SCREEN_LIMIT_BYTES) {
   const files = firstScreenFiles(dist).map(({ file, why, bytes }) => ({
     file,
     why,
-    rawBytes: bytes.length,
-    gzBytes: gzipSync(bytes).length,
-    brBytes: brotliCompressSync(bytes, {
-      params: { [constants.BROTLI_PARAM_QUALITY]: 4 },
-    }).length,
+    ...sizes(bytes),
   }));
   files.sort((a, b) => b.gzBytes - a.gzBytes);
   const sum = (key) => files.reduce((total, f) => total + f[key], 0);
@@ -191,6 +204,53 @@ export function checkFirstScreen(dist, limit = FIRST_SCREEN_LIMIT_BYTES) {
             .slice(0, 3)
             .map((f) => `${f.file} ${kB(f.gzBytes)}`)
             .join(", ")}`
+        : null,
+  };
+}
+
+/**
+ * The first screen plus the largest language file and anything it imports
+ * that the first screen does not already fetch. Throws when the build has no
+ * language files, so a changed build fails loudly instead of passing.
+ */
+export function checkWorstCaseFirstScreen(
+  dist,
+  firstScreen = checkFirstScreen(dist),
+  limit = FIRST_SCREEN_LIMIT_BYTES,
+) {
+  const manifest = readManifest(dist);
+  const counted = new Set(firstScreen.files.map((f) => f.file));
+  const extraFiles = (key, seen = new Set()) => {
+    const chunk = manifest[key];
+    if (!chunk || seen.has(chunk.file) || counted.has(chunk.file)) return seen;
+    seen.add(chunk.file);
+    for (const imported of chunk.imports ?? []) extraFiles(imported, seen);
+    return seen;
+  };
+  const locales = Object.keys(manifest)
+    .filter((key) => key.startsWith(LOCALE_SOURCE_DIR))
+    .map((key) => {
+      const files = [...extraFiles(key)];
+      const gzBytes = files.reduce(
+        (total, file) =>
+          total + sizes(readFileSync(path.join(dist, file))).gzBytes,
+        0,
+      );
+      return { language: path.basename(key, ".json"), files, gzBytes };
+    });
+  if (locales.length === 0) {
+    throw new Error(
+      `the manifest has no ${LOCALE_SOURCE_DIR} chunk; the language files have moved, so update LOCALE_SOURCE_DIR in this script`,
+    );
+  }
+  const largest = locales.sort((a, b) => b.gzBytes - a.gzBytes)[0];
+  const totalGz = firstScreen.totalGz + largest.gzBytes;
+  return {
+    ...largest,
+    totalGz,
+    breach:
+      totalGz > limit
+        ? `Worst-case first screen = ${kB(totalGz)} gzipped (budget ${kB(limit)}), with the ${largest.language} language file ${kB(largest.gzBytes)}`
         : null,
   };
 }
@@ -266,8 +326,10 @@ function main() {
   const breaches = chunkBreaches(path.join(dist, "assets"));
 
   let firstScreen;
+  let worstCase;
   try {
     firstScreen = checkFirstScreen(dist);
+    worstCase = checkWorstCaseFirstScreen(dist, firstScreen);
   } catch (error) {
     console.error(
       `\n[bundle-budget] FAIL — cannot work out the first screen: ${error.message}`,
@@ -283,11 +345,21 @@ function main() {
   console.log(
     `\n  total ${kB(firstScreen.totalGz)} gzipped, ${kB(firstScreen.totalBr)} brotli (quality 4), ${firstScreen.files.length} files; budget ${kB(FIRST_SCREEN_LIMIT_BYTES)} gzipped`,
   );
+  console.log(
+    `  worst case, a returning visitor waiting for the largest language file (${worstCase.language}, ${worstCase.files.join(", ")} ${kB(worstCase.gzBytes)}): ${kB(worstCase.totalGz)} gzipped`,
+  );
 
+  const firstScreenBreaches = [firstScreen.breach, worstCase.breach].filter(
+    Boolean,
+  );
   console.log("");
-  if (firstScreen.breach) {
-    console.log(`[bundle-budget] ${breaches.length + 1} budget breach(es):`);
-    for (const b of [firstScreen.breach, ...breaches]) console.log("  - " + b);
+  if (firstScreenBreaches.length > 0) {
+    console.log(
+      `[bundle-budget] ${breaches.length + firstScreenBreaches.length} budget breach(es):`,
+    );
+    for (const b of [...firstScreenBreaches, ...breaches]) {
+      console.log("  - " + b);
+    }
     console.error(
       "\n[bundle-budget] FAIL — the first screen is over its budget",
     );

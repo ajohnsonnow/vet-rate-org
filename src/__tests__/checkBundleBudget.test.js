@@ -7,13 +7,22 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   APP_ROOT_SOURCE,
+  LOCALE_SOURCE_DIR,
   checkFirstScreen,
+  checkWorstCaseFirstScreen,
   htmlStartFiles,
 } from "../../scripts/check-bundle-budget.mjs";
+
+const SCRIPT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../scripts/check-bundle-budget.mjs",
+);
 
 const made = [];
 
@@ -64,6 +73,16 @@ function manifest({ appRootImports = ["_vendor-a.js"] } = {}) {
       imports: ["_heavy-lib-a.js"],
     },
     "_heavy-lib-a.js": { file: "assets/heavy-lib-a.js" },
+    [`${LOCALE_SOURCE_DIR}es.json`]: {
+      file: "assets/es-a.js",
+      isDynamicEntry: true,
+    },
+    [`${LOCALE_SOURCE_DIR}ko.json`]: {
+      file: "assets/ko-a.js",
+      isDynamicEntry: true,
+      imports: ["_vendor-a.js", "_ko-extra-a.js"],
+    },
+    "_ko-extra-a.js": { file: "assets/ko-extra-a.js" },
   };
 }
 
@@ -77,7 +96,26 @@ const FILES = {
   "assets/heavy-lib-a.js": 400_000,
   "images/logo-96.webp": 3_000,
   "images/logo-288.webp": 12_000,
+  "assets/es-a.js": 30_000,
+  "assets/ko-a.js": 40_000,
+  "assets/ko-extra-a.js": 5_000,
 };
+
+// The budget script as CI runs it, with STRICT_BUNDLE unset.
+function runScript(dist) {
+  const env = { ...process.env, BUNDLE_DIST: dist };
+  delete env.STRICT_BUNDLE;
+  try {
+    const stdout = execFileSync(process.execPath, [SCRIPT], {
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { status: 0, stdout, stderr: "" };
+  } catch (error) {
+    return { status: error.status, stdout: error.stdout, stderr: error.stderr };
+  }
+}
 
 afterEach(() => {
   while (made.length) rmSync(made.pop(), { recursive: true, force: true });
@@ -135,5 +173,74 @@ describe("the first-screen budget", () => {
     const dist = fakeDist({ html: HTML, manifest: manifest(), files: FILES });
     rmSync(path.join(dist, ".vite"), { recursive: true });
     expect(() => checkFirstScreen(dist)).toThrow(/build\.manifest/);
+  });
+});
+
+describe("the worst-case first screen", () => {
+  it("adds the largest language file and what it imports beyond the first screen", () => {
+    const dist = fakeDist({ html: HTML, manifest: manifest(), files: FILES });
+    const firstScreen = checkFirstScreen(dist);
+    const worst = checkWorstCaseFirstScreen(dist, firstScreen);
+    expect(worst.language).toBe("ko");
+    expect(worst.files.sort()).toEqual(
+      ["assets/ko-a.js", "assets/ko-extra-a.js"].sort(),
+    );
+    expect(worst.totalGz).toBe(firstScreen.totalGz + worst.gzBytes);
+    expect(worst.gzBytes).toBeGreaterThan(44_000);
+    expect(worst.breach).toBeNull();
+  });
+
+  it("is over the budget when the first screen plus that file is", () => {
+    const dist = fakeDist({
+      html: HTML,
+      manifest: manifest(),
+      files: { ...FILES, "assets/ko-a.js": 300_000 },
+    });
+    expect(checkFirstScreen(dist).breach).toBeNull();
+    expect(checkWorstCaseFirstScreen(dist).breach).toMatch(
+      /^Worst-case first screen = .* \(budget 600\.0 kB\), with the ko language file/,
+    );
+  });
+
+  it("refuses to guess when the build has no language files", () => {
+    const noLocales = manifest();
+    for (const key of Object.keys(noLocales)) {
+      if (key.startsWith(LOCALE_SOURCE_DIR)) delete noLocales[key];
+    }
+    const dist = fakeDist({ html: HTML, manifest: noLocales, files: FILES });
+    expect(() => checkWorstCaseFirstScreen(dist)).toThrow(/LOCALE_SOURCE_DIR/);
+  });
+});
+
+describe("the script's exit code, without STRICT_BUNDLE", () => {
+  it("is 0 when the first screen is within budget", () => {
+    const dist = fakeDist({ html: HTML, manifest: manifest(), files: FILES });
+    const run = runScript(dist);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toMatch(/worst case, a returning visitor .*\(ko, /);
+  });
+
+  it("is 1 when the first screen is over 600 kB", () => {
+    const dist = fakeDist({
+      html: HTML,
+      manifest: manifest({
+        appRootImports: ["_vendor-a.js", "_heavy-lib-a.js"],
+      }),
+      files: FILES,
+    });
+    const run = runScript(dist);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("the first screen is over its budget");
+  });
+
+  it("is 1 when only the worst case is over 600 kB", () => {
+    const dist = fakeDist({
+      html: HTML,
+      manifest: manifest(),
+      files: { ...FILES, "assets/ko-a.js": 300_000 },
+    });
+    const run = runScript(dist);
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain("Worst-case first screen =");
   });
 });
