@@ -135,6 +135,22 @@ const policyEnglish = () =>
     read("public/privacy-policy.html"),
   ].join("\n");
 
+// The surfaces that each list what a context call carries. PrivacyPolicyPage.jsx
+// holds only the fixed warning box (the lists live in the translations it
+// renders), so the generated page and the AI-tool privacy doc stand in as the
+// other two. Each is checked on its own: a phrase missing from one fails.
+const policySurfaces = () => ({
+  "translations.js (English)": Object.values(APP_TRANSLATIONS.privacyPolicy)
+    .map((leaf) => leaf.en)
+    .filter((value) => typeof value === "string")
+    .join("\n"),
+  "docs/legal/privacy-policy.md": read("docs/legal/privacy-policy.md"),
+  "public/privacy-policy.html": read("public/privacy-policy.html"),
+  "docs/privacy/ai-assistant.md": read("docs/privacy/ai-assistant.md"),
+});
+
+const squash = (text) => text.replace(/\s+/g, " ").toLowerCase();
+
 describe("a context call sends what the app saved from documents, not their full text", () => {
   const savedDocument = {
     fileName: "rd.pdf",
@@ -175,7 +191,6 @@ describe("a context call sends what the app saved from documents, not their full
   });
 
   it("the policy names those saved fields and says pasted chat text is typed text", () => {
-    const text = policyEnglish().toLowerCase();
     for (const phrase of [
       "what the app read from your documents and saved",
       "rating decisions",
@@ -186,7 +201,11 @@ describe("a context call sends what the app saved from documents, not their full
       "service details from a dd-214",
       "paste into a chat or question box",
     ]) {
-      expect(text, `the policy no longer says: ${phrase}`).toContain(phrase);
+      for (const [name, text] of Object.entries(policySurfaces())) {
+        expect(squash(text), `${name} no longer says: ${phrase}`).toContain(
+          phrase,
+        );
+      }
     }
   });
 
@@ -276,16 +295,18 @@ const FIELD_PHRASES = {
 
 describe("every field a saved document can add to a context call is named by the policy", () => {
   it("each allowlisted field has a phrase, and the policy contains it", () => {
-    const text = policyEnglish().toLowerCase();
     for (const field of PACKET_CONTEXT_SAFE_FIELDS) {
       const phrase = FIELD_PHRASES[field];
       expect(
         phrase,
         `"${field}" is now sent to Gemini: map it to a phrase and name it in the policy`,
       ).toBeTruthy();
-      expect(text, `the policy does not say: ${phrase} (${field})`).toContain(
-        phrase,
-      );
+      for (const [name, text] of Object.entries(policySurfaces())) {
+        expect(
+          squash(text),
+          `${name} does not say: ${phrase} (${field})`,
+        ).toContain(phrase);
+      }
     }
   });
 
