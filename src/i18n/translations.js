@@ -16228,7 +16228,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       en: "Settings, automatic backup copies kept in your browser, and your own Gemini API key if you save one",
     },
     section2_1NotEncrypted: {
-      en: "What is stored on your device is not encrypted at rest. Anyone who can use your browser profile, or read your device's files, can read it. Files you export or download (backups, packets, dossiers, letters and forms) are not encrypted either. The only exception is a backup you send to your own Google Drive, Dropbox or OneDrive, which is encrypted in your browser before it is uploaded (section 8). You can remove what is stored by clearing this site's data in your browser. Files you downloaded stay where you saved them until you delete them.",
+      en: "What is stored on your device is not encrypted at rest. Anyone who can use your browser profile, or read your device's files, can read it. Files you export or download (backups, packets, dossiers, letters and forms) are not encrypted either. The only exception is a backup you send to your own Google Drive, Dropbox or OneDrive, which is encrypted in your browser before it is uploaded (section 8). You can remove what is stored by clearing this site's data and your browser's cached files in your browser settings. Files you downloaded stay where you saved them until you delete them.",
     },
 
     // Section 2.2: Analytics
@@ -16408,7 +16408,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "로컬 저장소 지우기:",
     },
     section6Item1Text: {
-      en: "Delete what this site saved on your device by clearing this site's data and your browser's cached files in your browser settings",
+      en: "Delete what this site saved in your browser by clearing this site's data and your browser's cached files in your browser settings",
     },
     section6Item2Title: {
       en: "Browse Privately:",

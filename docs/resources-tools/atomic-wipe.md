@@ -44,7 +44,7 @@ _The Atomic Wipe confirmation screen - it lists the main kinds of data that will
 
 Atomic Wipe exists for privacy-sensitive situations:
 
-- You're using a **shared or public computer** and want to remove what the site saved there before you leave. Downloaded files and browser history have to be removed separately
+- You're using a **shared or public computer** and want to remove what the site saved there before you leave. Downloaded files, browser history, and some cached and model files have to be removed separately (see [What Stays](#what-stays))
 - You want a clean slate and are certain you don't need the current data
 - You're troubleshooting and want to rule out corrupted local storage
 

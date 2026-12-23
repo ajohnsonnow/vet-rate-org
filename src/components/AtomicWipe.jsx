@@ -38,7 +38,8 @@ const FILES_MAY_STAY =
 export const FULL_DATA_DELETE_CONFIRM_TEXT =
   "This permanently deletes what Vet-Rate.org saved in this browser: your " +
   "records, profile, and service history; My Packet documents; the knowledge " +
-  "base; your timeline; saved claims and conditions; local AI models and " +
+  "base; your timeline; saved claims and conditions; local AI models (apart " +
+  "from model files your browser keeps) and " +
   "vector databases; preferences and settings; and the site's offline " +
   "caches. This does not redirect you anywhere and cannot be undone. It does " +
   "not delete files you downloaded, saved or printed (they stay wherever " +
@@ -494,7 +495,7 @@ const DELETED_ITEMS = [
   "Documents in My Packet and the knowledge base",
   "Your profile and service history",
   "Your timeline",
-  "Local AI models and vector databases",
+  "Local AI models and vector databases, apart from model files your browser keeps",
   "Preferences and settings",
   "The site's offline caches",
 ];

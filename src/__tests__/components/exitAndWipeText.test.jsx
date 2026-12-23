@@ -29,7 +29,7 @@ const EXIT_NOTE =
   "Quick Exit leaves this site fast. It does not erase your saved information or downloaded files, or clear your browser history. To erase what this site saved, use Clear All Data in The Bunker, or clear this site's data and cached files in your browser settings.";
 
 const PRIVATE_WINDOW_NOTE =
-  "A private window throws away what the site saved there when the private session ends (in Chrome and Edge, when you close all private windows; in Safari, when you close the tab). Download a backup first if you want to keep your work.";
+  "In Chrome and Edge, a private window throws away what the site saved there when you close all private windows; in Safari, when you close the tab. Download a backup first if you want to keep your work.";
 
 const FILES_MAY_STAY =
   "Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.";
@@ -135,6 +135,9 @@ describe("Quick Exit says what it leaves behind", () => {
     expect(manual).toContain(PRIVATE_WINDOW_NOTE);
     expect(manual).toContain(FILES_MAY_STAY);
     expect(manual).toContain("wherever your browser saved them");
+    // The constants must also be used in the manual's content, not only defined.
+    expect(manual).toMatch(/stay open\. \$\{PRIVATE_WINDOW_NOTE\}/);
+    expect(manual).toMatch(/- \$\{FILES_MAY_STAY\}/);
   });
 });
 

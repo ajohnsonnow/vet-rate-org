@@ -56,7 +56,7 @@ For a chronological, document-by-document view instead of the sectioned editor, 
 
 ## Clearing Your Data
 
-The Viewer's own **"Clear All Data"** button is the same wipe as [Backup Manager](backup-manager.md)'s Atomic Wipe: it deletes what Vet-Rate.org saved in this browser (My Packet, saved claims and conditions, the knowledge base, service history, local AI models and vector databases, preferences, and the site's offline caches). It does not redirect you anywhere (unlike Quick Exit), and it propagates to every other open tab so a stale tab cannot re-save deleted data after the reload.
+The Viewer's own **"Clear All Data"** button is the same wipe as [Backup Manager](backup-manager.md)'s Atomic Wipe: it deletes what Vet-Rate.org saved in this browser (My Packet, saved claims and conditions, the knowledge base, service history, local AI models and vector databases apart from model files your browser keeps, preferences, and the site's offline caches). It does not redirect you anywhere (unlike Quick Exit), and it propagates to every other open tab so a stale tab cannot re-save deleted data after the reload.
 
 Downloaded files (wherever your browser saved them), cloud backups, anything already sent to an outside service and browser history stay: see [What Stays](atomic-wipe.md#what-stays). Downloaded reference files and model files may stay in the browser until you clear this site's data and your browser's cached files in your browser settings.
 

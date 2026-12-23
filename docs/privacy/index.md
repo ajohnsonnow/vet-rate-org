@@ -145,7 +145,7 @@ Backup all your data to a file you control.
 
 ### Delete Your Data
 
-Remove what the site saved in your browser at any time. Downloaded files, cloud backups and browser history are not removed with it.
+Remove what the site saved in your browser at any time. Downloaded files, cloud backups and browser history are not removed with it. Some cached and model files can also stay until you clear this site's data and your browser's cached files in your browser settings.
 
 ### No Account to Manage
 
