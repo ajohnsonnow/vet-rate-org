@@ -775,11 +775,6 @@ function checkChangelogSync() {
     hasCurrentVersionEntry,
   );
 
-  // Check changelogGenerator.js curatedChangelog for isNew items
-  const changelogGenerator = readFile("src/utils/changelogGenerator.js");
-  const hasNewFeatures = changelogGenerator?.includes("isNew: true");
-  logResult(`changelogGenerator.js has new features marked`, hasNewFeatures);
-
   // Check lastUpdated is recent (within 7 days)
   const lastUpdated = new Date(changelog.lastUpdated);
   const daysSinceUpdate = Math.floor(

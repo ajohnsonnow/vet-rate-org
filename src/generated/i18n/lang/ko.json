@@ -2157,13 +2157,9 @@
   "whatsNew": {
     "title": "Vet-Rate.org의 새로운 기능",
     "version": "버전",
-    "freshIntel": "새로운 정보",
     "justDeployed": "방금 배포됨 🚀",
     "platformHighlights": "플랫폼 하이라이트",
-    "bugsSquashed": "수정된 버그 🪲💀",
-    "justFixed": "방금 수정됨",
     "noChangelog": "이 버전에 대한 변경 로그가 없습니다.",
-    "foundBug": "🐛 버그를 발견하셨나요? 푸터의 Bug Squasher를 사용하여 신고하세요!",
     "missionReadyTitle": "💪 임무 준비 완료:",
     "missionReadyMessage": "앱이 업데이트되었으며 계속해서 서비스할 준비가 되었습니다. 저장된 모든 데이터가 보존되었습니다.",
     "rogerThat": "알겠습니다, 시작합시다! 🎯",

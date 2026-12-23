@@ -2157,13 +2157,9 @@
   "whatsNew": {
     "title": "Ano'ng Bago sa Vet-Rate.org",
     "version": "Bersyon",
-    "freshIntel": "Bagong Intel",
     "justDeployed": "Kakatapos Lang i-Deploy 🚀",
     "platformHighlights": "Mga Highlight ng Platform",
-    "bugsSquashed": "Mga Bug na Naayos 🪲💀",
-    "justFixed": "KAKAAAYOS LANG",
     "noChangelog": "Walang changelog na available para sa bersyong ito.",
-    "foundBug": "🐛 May nakitang bug? Gamitin ang Bug Squasher sa footer para i-report!",
     "missionReadyTitle": "💪 Handa na sa Misyon:",
     "missionReadyMessage": "Ang app mo ay na-update na at handang magpatuloy sa pag-serve sa iyo. Lahat ng naka-save mong data ay napreserba.",
     "rogerThat": "Sige, Tara Na! 🎯",

@@ -14822,13 +14822,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Phiên Bản",
       ko: "버전",
     },
-    freshIntel: {
-      en: "Fresh Intel",
-      es: "Información Fresca",
-      tl: "Bagong Intel",
-      vi: "Thông Tin Mới",
-      ko: "새로운 정보",
-    },
     justDeployed: {
       en: "Just Deployed 🚀",
       es: "¡Recién Desplegado! 🚀",
@@ -14843,33 +14836,12 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Điểm Nổi Bật Của Nền Tảng",
       ko: "플랫폼 하이라이트",
     },
-    bugsSquashed: {
-      en: "Bugs Squashed 🪲💀",
-      es: "¡Errores Eliminados! 🪲💀",
-      tl: "Mga Bug na Naayos 🪲💀",
-      vi: "Lỗi Đã Sửa 🪲💀",
-      ko: "수정된 버그 🪲💀",
-    },
-    justFixed: {
-      en: "JUST FIXED",
-      es: "RECIÉN ARREGLADO",
-      tl: "KAKAAAYOS LANG",
-      vi: "VỪA SỬA",
-      ko: "방금 수정됨",
-    },
     noChangelog: {
       en: "No changelog available for this version.",
       es: "No hay registro de cambios disponible para esta versión.",
       tl: "Walang changelog na available para sa bersyong ito.",
       vi: "Không có nhật ký thay đổi cho phiên bản này.",
       ko: "이 버전에 대한 변경 로그가 없습니다.",
-    },
-    foundBug: {
-      en: "🐛 Found a bug? Use the Bug Squasher in the footer to report it!",
-      es: "🐛 ¿Encontraste un error? ¡Usa el Aplasta-Bugs en el pie de página para reportarlo!",
-      tl: "🐛 May nakitang bug? Gamitin ang Bug Squasher sa footer para i-report!",
-      vi: "🐛 Tìm thấy lỗi? Sử dụng Bug Squasher ở chân trang để báo cáo!",
-      ko: "🐛 버그를 발견하셨나요? 푸터의 Bug Squasher를 사용하여 신고하세요!",
     },
     missionReadyTitle: {
       en: "💪 Mission Ready:",

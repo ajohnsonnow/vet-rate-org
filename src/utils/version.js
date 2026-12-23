@@ -19,7 +19,7 @@
  * DEPLOYMENT UPDATE PROCESS:
  * 1. Update version in package.json (npm version patch|minor|major)
  * 2. Update public/version.json to match
- * 3. Update src/utils/changelogGenerator.js for curated highlights
+ * 3. Add the release's dated notes to src/data/changelog.json (What's New)
  * 4. Run build process (npm run build)
  * 5. Deploy - What's New modal will automatically show to users
  *

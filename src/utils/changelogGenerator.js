@@ -4,16 +4,10 @@
  *
  * CHANGELOG GENERATOR
  *
- * Dynamically generates changelog data from README.md
- * This ensures the What's New modal always reflects the current features
+ * What's New shows the release notes in src/data/changelog.json.
  */
 
 import { APP_VERSION } from "./version";
-import {
-  getSquashedBugsForChangelog,
-  getSquashedBugCount,
-} from "../data/squashedBugs";
-import { PROJECT_STATS, getTotalToolCount } from "../data/projectStats";
 
 /**
  * Parse the README.md file and extract features organized by section
@@ -127,136 +121,17 @@ export function getHighlightedChangelog(allChangelog, limit = 10) {
 }
 
 /**
- * Recently shipped feature highlights (v1.6.1 Diamond Swarm squadron +
- * v1.4.0 crash-proof storage / GPU selection) for the What's New modal.
- * Split out of generateWhatsNewChangelog to keep it under the
- * max-lines-per-function budget.
+ * The release notes for the running version, with their date. changelog.json
+ * is too large for the first screen, so it is loaded when they are first
+ * shown.
  */
-function buildRecentChangelogHighlights() {
-  return [
-    // v1.6.1 - DIAMOND SWARM - ELITE AI SQUADRON
-    {
-      type: "feature",
-      title: "🎖️ Warrant Council - 3 Specialized AI Agents",
-      description:
-        "Fine-tuned Qwen2.5-7B models: Auditor (legal analysis), Writer (statement generation), Rater (disability assessment) - purpose-built for VA claims, not generic chat!",
-      isNew: true,
-    },
-    {
-      type: "feature",
-      title: "🌐 Wllama Browser Engine",
-      description:
-        "New WASM-based AI backend runs entirely in your browser - no server required, works offline, maximum privacy. Your data stays on your device.",
-      isNew: true,
-    },
-    {
-      type: "feature",
-      title: "🖥️ Local Server Support",
-      description:
-        "Connect to llama.cpp, Ollama, or any OpenAI-compatible local server - bring your own hardware for maximum power!",
-      isNew: true,
-    },
-    {
-      type: "improvement",
-      title: "🧹 Streamlined Model Selection",
-      description:
-        "Removed 16 generic models to focus exclusively on Warrant Council agents. No more choice paralysis - just elite, purpose-built AI for veterans.",
-      isNew: true,
-    },
-    {
-      type: "improvement",
-      title: "⚡ Optimized Bundle Size",
-      description:
-        "Cleaned up legacy WebLLM model configurations - faster load times and reduced memory footprint.",
-      isNew: true,
-    },
-    // v1.4.0 - CRASH-PROOF STORAGE SYSTEM "The Bunker" + GPU SELECTION
-    {
-      type: "security",
-      title: '🛡️ CRASH-PROOF STORAGE - "The Bunker"',
-      description:
-        'Your data now survives browser crashes, cache clears, and power outages! Click "💾 Save My Packet" in My Packet to create a crash-proof file on your device.',
-      isNew: false,
-    },
-    {
-      type: "feature",
-      title: "🎮 GPU Selection for Dual-GPU Systems",
-      description:
-        'Laptops with dual GPUs (integrated + discrete) can now choose which GPU runs Local AI! Force "High Performance" for speed or "Power Saver" for battery life.',
-      isNew: false,
-    },
-  ];
-}
-
-/**
- * Long-standing feature highlights always shown in the What's New modal.
- * Split out of generateWhatsNewChangelog to keep it under the
- * max-lines-per-function budget.
- */
-function buildExistingChangelogHighlights() {
-  return [
-    {
-      type: "feature",
-      title: `${getTotalToolCount()} Professional Tools`,
-      description:
-        "Complete VA claims arsenal - C-File Analyzer, C&P Simulator, Secondary Scout, and more",
-    },
-    {
-      type: "feature",
-      title: `${PROJECT_STATS.disabilitiesValidated} Rated Conditions`,
-      description:
-        "Every condition from 38 CFR Part 4 with detailed rating criteria and diagnostic codes",
-    },
-    {
-      type: "feature",
-      title: "AI-Powered Analysis",
-      description:
-        "Optional Google Gemini/Anthropic integration for statement enhancement, with explicit consent",
-    },
-    {
-      type: "security",
-      title: "100% Client-Side Processing",
-      description:
-        "All processing happens in YOUR browser. No accounts, no tracking, no PII storage",
-    },
-    {
-      type: "feature",
-      title: "Secondary Scout",
-      description:
-        "Discover 65+ medically-recognized secondary conditions with probability ratings",
-    },
-    {
-      type: "feature",
-      title: "Million Dollar Dashboard",
-      description:
-        "Calculate lifetime benefit value and retirement projections with 2026 pay rates",
-    },
-  ];
-}
-
-/**
- * Generate a curated What's New changelog
- * This is the main function to call for the modal
- * @returns {Object} - Object with version and changelog array
- */
-export function generateWhatsNewChangelog() {
-  // Curated changelog highlighting the most important features
-  // This is manually curated for the best user experience
-  // Update this array when deploying new features
-  const curatedChangelog = [
-    ...buildRecentChangelogHighlights(),
-    ...buildExistingChangelogHighlights(),
-  ];
-
-  // Add recent squashed bugs to changelog
-  const recentBugFixes = getSquashedBugsForChangelog(5);
-
+export async function generateWhatsNewChangelog() {
+  const { default: data } = await import("../data/changelog.json");
+  const release = data.updates.find((u) => u.version === APP_VERSION);
   return {
     version: APP_VERSION,
-    date: new Date().toISOString().split("T")[0],
-    changelog: curatedChangelog,
-    bugFixes: recentBugFixes,
-    totalBugsSquashed: getSquashedBugCount(),
+    date: release?.date ?? null,
+    changelog: release?.changelog ?? [],
   };
 }
 
@@ -275,6 +150,4 @@ export default {
   getHighlightedChangelog,
   generateWhatsNewChangelog,
   shouldShowWhatsNew,
-  getSquashedBugsForChangelog,
-  getSquashedBugCount,
 };

@@ -263,17 +263,3 @@ export const getSquashedBugsStats = () => {
     lastSquashed: SQUASHED_BUGS[0]?.squashedDate || "N/A",
   };
 };
-
-/**
- * Format bugs for changelog display
- */
-export const getSquashedBugsForChangelog = (limit = 5) => {
-  return SQUASHED_BUGS.slice(0, limit).map((bug) => ({
-    type: "fix",
-    title: bug.title,
-    description: bug.description,
-    isNew: bug.isRecent,
-    category: bug.category,
-    squashedDate: bug.squashedDate,
-  }));
-};

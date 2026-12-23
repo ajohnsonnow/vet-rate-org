@@ -19,7 +19,9 @@ import {
   CheckCircle,
   Rocket,
 } from "lucide-react";
-import { generateWhatsNewChangelog } from "../utils/changelogGenerator";
+import { useReleaseNotes } from "../features/update/useReleaseNotes";
+import { APP_VERSION } from "../utils/version";
+import { formatRateDate } from "../utils/rateFormat";
 import { useLanguage } from "../contexts/LanguageContext";
 
 function getIcon(type, isNew) {
@@ -100,7 +102,22 @@ function ChangelogItem({ item }) {
   );
 }
 
-function ChangelogPanel({ version, changelog }) {
+function ReleaseNoteList({ notes }) {
+  if (!notes?.changelog.length) {
+    return (
+      <p role="status" className="text-xs text-gray-600 dark:text-gray-400">
+        {notes
+          ? "No release notes to show for this version."
+          : "Loading release notes…"}
+      </p>
+    );
+  }
+  return notes.changelog.map((item) => (
+    <ChangelogItem key={item.title} item={item} />
+  ));
+}
+
+function ChangelogPanel({ notes }) {
   return (
     <div className="absolute bottom-full left-0 mb-2 w-96 bg-white dark:bg-gray-800 rounded-lg shadow-2xl border border-gray-200 dark:border-gray-700 z-[100] max-h-[400px] overflow-y-auto">
       {/* Footer - at top since it's flipped */}
@@ -112,15 +129,16 @@ function ChangelogPanel({ version, changelog }) {
 
       {/* Changelog Items */}
       <div className="p-3 space-y-3">
-        {changelog.map((item) => (
-          <ChangelogItem key={item.title} item={item} />
-        ))}
+        <ReleaseNoteList notes={notes} />
       </div>
 
       {/* Header - at bottom since it's flipped */}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-b-lg sticky bottom-0">
         <h3 className="font-bold text-lg">What&apos;s New</h3>
-        <p className="text-emerald-100 text-xs">Version {version}</p>
+        <p className="text-emerald-100 text-xs">
+          Version {APP_VERSION}
+          {notes?.date && ` • ${formatRateDate(notes.date)}`}
+        </p>
       </div>
     </div>
   );
@@ -129,14 +147,9 @@ function ChangelogPanel({ version, changelog }) {
 // Version DropUp Component - Opens upward for footer placement
 const VersionDropUp = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [changelogData, setChangelogData] = useState(null);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
-
-  useEffect(() => {
-    const data = generateWhatsNewChangelog();
-    setChangelogData(data);
-  }, []);
+  const notes = useReleaseNotes(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -163,35 +176,22 @@ const VersionDropUp = () => {
     };
   }, [isOpen]);
 
-  if (!changelogData) {
-    return (
-      <button
-        className="px-2 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 text-xs rounded border border-emerald-500/40 transition-colors"
-        aria-label="v1.0.0 - Loading version information..."
-      >
-        v1.0.0
-      </button>
-    );
-  }
-
-  const { version, changelog } = changelogData;
-
   return (
     <div className="relative" ref={dropdownRef}>
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className="px-2 py-1 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 text-xs rounded border border-emerald-500/40 transition-colors flex items-center gap-1"
-        aria-label={`v${version} - View version changelog`}
+        aria-label={`v${APP_VERSION} - View version changelog`}
         aria-expanded={isOpen}
       >
-        v{version}
+        v{APP_VERSION}
         <ChevronUp
           className={`w-3 h-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
-      {isOpen && <ChangelogPanel version={version} changelog={changelog} />}
+      {isOpen && <ChangelogPanel notes={notes} />}
     </div>
   );
 };

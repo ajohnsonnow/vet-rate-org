@@ -27,31 +27,26 @@ import { generateWhatsNewChangelog } from "../../utils/changelogGenerator";
  *   4. Show a small dismissible notice when a new service worker is waiting
  *      (`sw-update-available`); see useServiceWorkerUpdate.
  */
-function openWhatsNew(setCurrentChangelog, setShowWhatsNew) {
-  const show = (changelog) => {
-    setCurrentChangelog(changelog);
-    setShowWhatsNew(true);
-  };
-  const dynamic = generateWhatsNewChangelog();
-  if (dynamic && dynamic.changelog.length > 0) {
-    show(dynamic.changelog);
-    return;
+async function openWhatsNew(setReleaseNotes, setShowWhatsNew) {
+  // Open before the notes arrive: the guided tour waits on this flag.
+  setShowWhatsNew(true);
+  try {
+    const notes = await generateWhatsNewChangelog();
+    if (notes?.changelog.length) {
+      setReleaseNotes(notes);
+      return;
+    }
+  } catch (err) {
+    console.warn("Could not load the changelog:", err);
   }
-  import("../../data/changelog.json")
-    .then(({ default: changelogData }) => {
-      const versionUpdate = changelogData.updates.find(
-        (u) => u.version === APP_VERSION,
-      );
-      if (versionUpdate?.changelog?.length) show(versionUpdate.changelog);
-    })
-    .catch((err) => console.warn("Could not load the changelog:", err));
+  setShowWhatsNew(false);
 }
 
 export function useUpdateOrchestrator() {
   const [updateAvailable, setUpdateAvailable] = useState(null);
   const [showUpdateBanner, setShowUpdateBanner] = useState(false);
   const [showWhatsNew, setShowWhatsNew] = useState(false);
-  const [currentChangelog, setCurrentChangelog] = useState([]);
+  const [releaseNotes, setReleaseNotes] = useState(null);
 
   // On mount: if TOS was previously accepted and the current version hasn't
   // been seen yet, surface the What's New modal immediately. Also start the
@@ -65,7 +60,7 @@ export function useUpdateOrchestrator() {
       console.log(
         `📰 New version detected: ${APP_VERSION} (last seen: ${lastSeenVersion || "none"})`,
       );
-      openWhatsNew(setCurrentChangelog, setShowWhatsNew);
+      openWhatsNew(setReleaseNotes, setShowWhatsNew);
       localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     }
 
@@ -89,7 +84,7 @@ export function useUpdateOrchestrator() {
       console.log(
         `📰 TOS accepted - showing What's New for version ${APP_VERSION}`,
       );
-      openWhatsNew(setCurrentChangelog, setShowWhatsNew);
+      openWhatsNew(setReleaseNotes, setShowWhatsNew);
       localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     };
 
@@ -119,9 +114,10 @@ export function useUpdateOrchestrator() {
   );
 
   const whatsNewModal =
-    showWhatsNew && currentChangelog.length > 0 ? (
+    showWhatsNew && releaseNotes ? (
       <WhatsNewModal
-        changelog={currentChangelog}
+        changelog={releaseNotes.changelog}
+        date={releaseNotes.date}
         version={APP_VERSION}
         onClose={() => setShowWhatsNew(false)}
       />

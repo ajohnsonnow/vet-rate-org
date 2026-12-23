@@ -12,13 +12,11 @@
  * Only appears once per version.
  *
  * DEPLOYMENT UPDATE PROCESS:
- * 1. Edit src/utils/changelogGenerator.js
- * 2. Add new features to the curatedChangelog array
- * 3. Update the APP_VERSION in src/utils/version.js
- * 4. Deploy - modal will automatically show for users
+ * 1. Add the release's dated notes to src/data/changelog.json
+ * 2. Update the APP_VERSION in src/utils/version.js
+ * 3. Deploy - modal will automatically show for users
  */
 
-import { useEffect, useState } from "react";
 import {
   X,
   Sparkles,
@@ -29,11 +27,10 @@ import {
   Star,
   Rocket,
   Gift,
-  Bug,
 } from "lucide-react";
 import ResponsiveModal from "./common/ResponsiveModal";
-import { generateWhatsNewChangelog } from "../utils/changelogGenerator";
 import { useLanguage } from "../contexts/LanguageContext";
+import { formatRateDate } from "../utils/rateFormat";
 
 // Icon mapping for different update types
 const getIcon = (type, isNew) => {
@@ -84,7 +81,7 @@ const getTypeBadgeColor = (type, isNew) => {
   );
 };
 
-const ModalHeader = ({ t, version, onClose }) => (
+const ModalHeader = ({ t, version, releaseDate, onClose }) => (
   <div className="relative bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-4 sm:p-6 overflow-hidden">
     {/* Decorative elements */}
     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
@@ -104,8 +101,8 @@ const ModalHeader = ({ t, version, onClose }) => (
               </span>
             </h2>
             <p className="text-emerald-100 text-sm">
-              {t("whatsNew", "version")} {version} •{" "}
-              {t("whatsNew", "freshIntel")}
+              {t("whatsNew", "version")} {version}
+              {releaseDate && ` • ${releaseDate}`}
             </p>
           </div>
         </div>
@@ -209,82 +206,8 @@ const ExistingFeaturesSection = ({ existingFeatures, hasNewFeatures, t }) => {
   );
 };
 
-const BugFixesSection = ({ bugFixes, totalBugsSquashed, t }) => {
-  if (bugFixes.length === 0) return null;
-  return (
-    <div className="mt-6">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Bug className="w-5 h-5 text-red-500" />
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-            {t("whatsNew", "bugsSquashed")}
-          </h3>
-        </div>
-        <span className="bg-gradient-to-r from-red-500 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-          {totalBugsSquashed} {t("common", "total")}
-        </span>
-      </div>
-      <div className="space-y-2">
-        {bugFixes.map((bug) => (
-          <div
-            key={bug.title}
-            className="flex gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
-          >
-            <div className="flex-shrink-0 mt-0.5">
-              <Wrench className="w-4 h-4 text-red-500" />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                {bug.isNew && (
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500 text-white">
-                    {t("whatsNew", "justFixed")}
-                  </span>
-                )}
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  {bug.category}
-                </span>
-              </div>
-              <p className="text-gray-800 dark:text-gray-200 font-medium text-sm">
-                {bug.title}
-              </p>
-              {bug.description && (
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                  {bug.description}
-                </p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center">
-        {t("whatsNew", "foundBug")}
-      </p>
-    </div>
-  );
-};
-
-const WhatsNewModal = ({
-  changelog: propChangelog,
-  version: propVersion,
-  onClose,
-}) => {
-  const { t } = useLanguage();
-
-  // Use dynamic changelog if not provided via props
-  const [dynamicData, setDynamicData] = useState(null);
-
-  useEffect(() => {
-    if (!propChangelog || propChangelog.length === 0) {
-      const data = generateWhatsNewChangelog();
-      setDynamicData(data);
-    }
-  }, [propChangelog]);
-
-  const changelog =
-    propChangelog?.length > 0 ? propChangelog : dynamicData?.changelog || [];
-  const version = propVersion || dynamicData?.version || "1.0.0";
-  const bugFixes = dynamicData?.bugFixes || [];
-  const totalBugsSquashed = dynamicData?.totalBugsSquashed || 0;
+const WhatsNewModal = ({ changelog = [], version, date, onClose }) => {
+  const { t, language } = useLanguage();
 
   // Separate NEW features from existing
   const newFeatures = changelog.filter((item) => item.isNew);
@@ -315,7 +238,14 @@ const WhatsNewModal = ({
           </button>
         </div>
       }
-      header={<ModalHeader t={t} version={version} onClose={handleClose} />}
+      header={
+        <ModalHeader
+          t={t}
+          version={version}
+          releaseDate={date && formatRateDate(date, language)}
+          onClose={handleClose}
+        />
+      }
     >
       <div data-whats-new-modal="true">
         <NewFeaturesSection newFeatures={newFeatures} t={t} />
@@ -331,12 +261,6 @@ const WhatsNewModal = ({
             <p>{t("whatsNew", "noChangelog")}</p>
           </div>
         )}
-
-        <BugFixesSection
-          bugFixes={bugFixes}
-          totalBugsSquashed={totalBugsSquashed}
-          t={t}
-        />
 
         {/* Footer Message */}
         <div className="mt-6 p-4 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/30 dark:to-teal-900/30 border border-emerald-200 dark:border-emerald-800 rounded-xl">

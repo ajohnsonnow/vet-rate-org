@@ -2209,13 +2209,9 @@
   "whatsNew": {
     "title": "What's New in Vet-Rate.org",
     "version": "Version",
-    "freshIntel": "Fresh Intel",
     "justDeployed": "Just Deployed 🚀",
     "platformHighlights": "Platform Highlights",
-    "bugsSquashed": "Bugs Squashed 🪲💀",
-    "justFixed": "JUST FIXED",
     "noChangelog": "No changelog available for this version.",
-    "foundBug": "🐛 Found a bug? Use the Bug Squasher in the footer to report it!",
     "missionReadyTitle": "💪 Mission Ready:",
     "missionReadyMessage": "Your app has been updated and is ready to continue serving you. All your saved data has been preserved.",
     "rogerThat": "Roger That, Let's Go! 🎯",

@@ -2157,13 +2157,9 @@
   "whatsNew": {
     "title": "Novedades en Vet-Rate.org",
     "version": "Versión",
-    "freshIntel": "Información Fresca",
     "justDeployed": "¡Recién Desplegado! 🚀",
     "platformHighlights": "Aspectos Destacados de la Plataforma",
-    "bugsSquashed": "¡Errores Eliminados! 🪲💀",
-    "justFixed": "RECIÉN ARREGLADO",
     "noChangelog": "No hay registro de cambios disponible para esta versión.",
-    "foundBug": "🐛 ¿Encontraste un error? ¡Usa el Aplasta-Bugs en el pie de página para reportarlo!",
     "missionReadyTitle": "💪 Listo para la Misión:",
     "missionReadyMessage": "Tu aplicación ha sido actualizada y está lista para seguir sirviéndote. Todos tus datos guardados han sido preservados.",
     "rogerThat": "¡Entendido, Vamos! 🎯",

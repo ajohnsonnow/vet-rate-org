@@ -15,6 +15,7 @@ import {
 } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import DKB_STATS from "../../data/dkbStats.json";
+import { APP_VERSION } from "../../utils/version";
 
 const { generateChangelog } = vi.hoisted(() => ({
   generateChangelog: vi.fn(),
@@ -190,32 +191,27 @@ describe("HelperModeToggle compact toggle", () => {
 });
 
 describe("version buttons", () => {
-  it("VersionDropdown names its loading and loaded labels", () => {
-    generateChangelog.mockReturnValue(null);
-    const loading = render(<VersionDropdown />);
-    expect(loading.container.querySelector("button").textContent).toBe(
-      "v1.0.0",
-    );
-    expectVisibleTextInName(loading.container.querySelector("button"));
-    loading.unmount();
+  const release = { version: APP_VERSION, date: null, changelog: [] };
+  const digits = new RegExp(`^v${APP_VERSION.split(".").join(" ?")}$`);
 
-    generateChangelog.mockReturnValue({ version: "9.9.9", changelog: [] });
-    const loaded = render(<VersionDropdown />);
-    expect(loaded.container.querySelector("button").textContent).toBe("v9.9.9");
-    expectVisibleTextInName(loaded.container.querySelector("button"));
+  it("VersionDropdown names the running version before and after opening", async () => {
+    generateChangelog.mockResolvedValue(release);
+    const { container } = render(<VersionDropdown />);
+    const button = container.querySelector("button");
+    expect(button.textContent).toBe(`v${APP_VERSION}`);
+    expectVisibleTextInName(button);
+    await act(async () => fireEvent.click(button));
+    expectVisibleTextInName(button);
   });
 
-  it("the About dialog's version button names its loading and loaded labels", () => {
-    generateChangelog.mockReturnValue(null);
-    const loading = render(inLanguage(<AboutUs onClose={() => {}} />));
-    expect(byVisibleText(/^v1 ?0 ?0$/)).toBeDefined();
-    expectVisibleTextInName(byVisibleText(/^v1 ?0 ?0$/));
-    loading.unmount();
-
-    generateChangelog.mockReturnValue({ version: "9.9.9", changelog: [] });
+  it("the About dialog's version button names the running version before and after opening", async () => {
+    generateChangelog.mockResolvedValue(release);
     render(inLanguage(<AboutUs onClose={() => {}} />));
-    expect(byVisibleText(/^v9 ?9 ?9$/)).toBeDefined();
-    expectVisibleTextInName(byVisibleText(/^v9 ?9 ?9$/));
+    const button = byVisibleText(digits);
+    expect(button).toBeDefined();
+    expectVisibleTextInName(button);
+    await act(async () => fireEvent.click(button));
+    expectVisibleTextInName(button);
   });
 });
 
