@@ -3,7 +3,8 @@
  * Gemini. Pathfinder's Drop In File fills "Additional Context" with text the
  * app read from the file. Editing that box used to mark the text "typed", so
  * the document text could go to Gemini as a context call. The document flag
- * now stays set until the box is emptied or Clear All is pressed.
+ * now changes only through Clear All; typing, deleting and pasting never
+ * clear it.
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";

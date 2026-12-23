@@ -3,7 +3,8 @@
  * Gemini. RedTeam's Drop-In PDF fills the statement box with text the app
  * read from the PDF. Editing that box used to mark the text "typed", so the
  * whole PDF text could go to Gemini as a context call. The document flag now
- * stays set until the box is emptied or the file is removed.
+ * changes only through Remove file or the Clear button; typing, deleting,
+ * pasting and dictating never clear it.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
