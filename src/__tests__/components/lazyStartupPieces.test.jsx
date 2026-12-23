@@ -20,9 +20,6 @@ const CHUNK_FAILURE = "Failed to fetch dynamically imported module";
 // vi.resetModules, so changelog.json reads each test's `changelogFile` when
 // the orchestrator uses it; a throw there is the file failing to load.
 const whatsNew = vi.hoisted(() => ({ changelogFile: null }));
-vi.mock("../../utils/changelogGenerator", () => ({
-  generateWhatsNewChangelog: () => ({ changelog: [] }),
-}));
 vi.mock("../../utils/updateChecker", () => ({
   startUpdateChecker: () => {},
   stopUpdateChecker: () => {},
@@ -253,7 +250,7 @@ describe("Boot Camp tour", () => {
   });
 });
 
-describe("What's New fallback changelog", () => {
+describe("What's New changelog file", () => {
   const mountOrchestrator = async (changelogModule) => {
     localStorage.setItem("vet-rate-tos-accepted", "true");
     whatsNew.changelogFile = changelogModule;
@@ -267,7 +264,7 @@ describe("What's New fallback changelog", () => {
     return APP_VERSION;
   };
 
-  it("loads changelog.json only when the curated list is empty", async () => {
+  it("shows the running version's notes from changelog.json", async () => {
     const { APP_VERSION } = await import("../../utils/version");
     await mountOrchestrator(() => ({
       updates: [

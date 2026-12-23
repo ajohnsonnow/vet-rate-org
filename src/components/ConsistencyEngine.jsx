@@ -21,6 +21,7 @@ import useConsistencyCheck, {
 import AIConsistencyAnalyzer from "./AIConsistencyAnalyzer";
 
 const HEALTH_HEADER_GRADIENTS = {
+  gray: "from-slate-600 to-slate-800",
   green: "from-green-600 to-green-800",
   red: "from-red-600 to-red-800",
   yellow: "from-yellow-600 to-orange-600",
@@ -31,7 +32,7 @@ function getHealthHeaderGradient(color) {
 }
 
 const SEVERITY_BADGES = {
-  critical: { bg: "bg-red-600", text: "CRITICAL", icon: "🚨" },
+  critical: { bg: "bg-red-600", text: "CHECK FIRST", icon: "⚠️" },
   high: { bg: "bg-orange-600", text: "HIGH", icon: "⚠️" },
   medium: { bg: "bg-yellow-600", text: "MEDIUM", icon: "⚡" },
 };
@@ -69,12 +70,13 @@ export default function ConsistencyEngine({ onClose }) {
     contradictions,
     isChecking,
     lastCheck,
+    coverage,
     refresh,
     criticalCount,
     highCount,
     mediumCount,
   } = useConsistencyCheck();
-  const healthStatus = getHealthStatus(contradictions);
+  const healthStatus = getHealthStatus(contradictions, coverage);
 
   // If AI tab is selected, render the AI analyzer
   if (activeTab === "ai") {
@@ -109,6 +111,7 @@ export default function ConsistencyEngine({ onClose }) {
       <ConsistencyEngineBody
         isChecking={isChecking}
         contradictions={contradictions}
+        coverage={coverage}
         criticalCount={criticalCount}
         highCount={highCount}
         mediumCount={mediumCount}
@@ -236,7 +239,7 @@ function ConsistencyEngineHeader({
             </div>
           </div>
           <p className="text-white/90">
-            Automated contradiction detection across all your data
+            Checks the wording of your saved statements
           </p>
         </div>
       </HeaderCloseSlot>
@@ -267,7 +270,7 @@ function HeaderStatusSummary({
           <p className="text-2xl font-bold">{healthStatus.message}</p>
         </div>
         <div>
-          <p className="text-xs text-white/75 mb-1">Critical</p>
+          <p className="text-xs text-white/75 mb-1">Check first</p>
           <p className="text-2xl font-bold">{criticalCount}</p>
         </div>
         <div>
@@ -293,17 +296,29 @@ function HeaderStatusSummary({
 function ConsistencyEngineBody({
   isChecking,
   contradictions,
+  coverage,
   criticalCount,
   highCount,
   mediumCount,
   refresh,
 }) {
+  const isIncomplete = coverage.failed || coverage.unchecked > 0;
+  const passedOrEmpty =
+    coverage.saved === 0 ? NothingToCheckState : NoContradictionsState;
+  const EmptyResult = isIncomplete ? CouldNotCheckState : passedOrEmpty;
   return (
     <>
       {isChecking && <CheckingSpinner />}
 
       {!isChecking && contradictions.length === 0 && (
-        <NoContradictionsState refresh={refresh} />
+        <EmptyResult refresh={refresh} coverage={coverage} />
+      )}
+
+      {!isChecking && contradictions.length > 0 && isIncomplete && (
+        <p className="mb-4 rounded-lg bg-gray-100 dark:bg-gray-800 p-3 text-gray-800 dark:text-gray-200">
+          Some of your saved information could not be checked, so this list may
+          be incomplete.
+        </p>
       )}
 
       {!isChecking && contradictions.length > 0 && (
@@ -319,24 +334,18 @@ function ConsistencyEngineBody({
       {/* Info Box */}
       <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-400 p-4 rounded">
         <h4 className="font-bold text-blue-800 dark:text-blue-300 mb-2">
-          💡 Why This Matters:
+          💡 Why check this:
         </h4>
         <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
-          The VA looks for <strong>any reason to deny</strong>. Internal
-          contradictions are their favorite ammunition.
+          It helps when your documents agree with each other.
         </p>
         <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
           <li>
-            • If you say &quot;constant pain&quot; but your logs show gaps,
-            they&apos;ll question your credibility
+            • Describe how often something happens the same way everywhere
           </li>
+          <li>• Name the same side (left, right or both) everywhere</li>
           <li>
-            • If you say &quot;left knee&quot; in one place and &quot;right
-            knee&quot; in another, they&apos;ll deny everything
-          </li>
-          <li>
-            • If you claim you &quot;can&apos;t lift 10 lbs&quot; but logged a
-            gym workout, that&apos;s evidence against you
+            • If you can do an activity only sometimes, or with pain, say so
           </li>
         </ul>
       </div>
@@ -360,15 +369,60 @@ function NoContradictionsState({ refresh }) {
     <div className="text-center py-12">
       <div className="text-6xl mb-4">✓</div>
       <h3 className="text-2xl font-bold text-green-600 dark:text-green-400 mb-2">
-        All Clear!
+        No contradictions found by these checks
       </h3>
       <p className="text-gray-600 dark:text-gray-400">
-        No contradictions detected in your data. Your claim packet is internally
-        consistent.
+        They only compare wording, so read your statement through yourself too.
       </p>
       <button
         onClick={refresh}
         className="mt-6 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors"
+      >
+        Re-check Now
+      </button>
+    </div>
+  );
+}
+
+function NothingToCheckState({ refresh }) {
+  return (
+    <div className="text-center py-12">
+      <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
+        Nothing to check yet: add a personal statement
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        Write one in Nexus Builder and save it, then check again.
+      </p>
+      <button
+        onClick={refresh}
+        className="mt-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors"
+      >
+        Re-check Now
+      </button>
+    </div>
+  );
+}
+
+function couldNotCheckTitle({ unchecked }) {
+  if (unchecked === 0) return "Couldn't check your statements";
+  return unchecked === 1
+    ? "Couldn't check this statement"
+    : `Couldn't check ${unchecked} saved statements`;
+}
+
+function CouldNotCheckState({ refresh, coverage }) {
+  return (
+    <div className="text-center py-12">
+      <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">
+        {couldNotCheckTitle(coverage)}
+      </h3>
+      <p className="text-gray-600 dark:text-gray-400">
+        This is not a pass. Read your statement through yourself and check that
+        sides, dates and how often things happen agree.
+      </p>
+      <button
+        onClick={refresh}
+        className="mt-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors"
       >
         Re-check Now
       </button>
@@ -389,7 +443,7 @@ function ContradictionsList({
       {criticalCount > 0 && (
         <div className="mb-6">
           <h3 className="text-xl font-bold text-red-600 dark:text-red-400 mb-3">
-            🚨 Critical Issues (Fix Immediately)
+            Check these first
           </h3>
           <div className="space-y-3">
             {contradictions
@@ -483,7 +537,7 @@ function ContradictionCard({ contradiction }) {
       {/* Issue */}
       <div className="mb-3">
         <p className="font-semibold text-gray-800 dark:text-white mb-1">
-          Contradiction Detected:
+          What was found:
         </p>
         <p className="text-gray-700 dark:text-gray-300">
           {contradiction.issue}
@@ -513,7 +567,7 @@ function ContradictionCard({ contradiction }) {
       {/* Fix */}
       <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border-2 border-blue-300 dark:border-blue-700">
         <p className="font-semibold text-blue-800 dark:text-blue-300 mb-1 flex items-center gap-2">
-          <span>🔧</span> How to Fix:
+          <span>🔧</span> What to do:
         </p>
         <p className="text-sm text-gray-700 dark:text-gray-300">
           {contradiction.fix}
@@ -525,8 +579,9 @@ function ContradictionCard({ contradiction }) {
 
 // Compact Badge for Header
 export function ConsistencyBadge({ onClick }) {
-  const { totalCount, criticalCount, isChecking } = useConsistencyCheck();
-  const healthStatus = getHealthStatus(useConsistencyCheck().contradictions);
+  const { contradictions, coverage, totalCount, criticalCount, isChecking } =
+    useConsistencyCheck();
+  const healthStatus = getHealthStatus(contradictions, coverage);
 
   if (isChecking) {
     return (

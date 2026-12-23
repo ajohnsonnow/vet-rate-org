@@ -77,7 +77,7 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 ### 🎯 Quality Control Tools
 
 - **Red Team**: 🔴 AI devil's advocate - finds weak language before the VA does
-- **The War Game**: 🎮 🆕 Adversarial review - AI Skeptical Examiner stress-tests your claim
+- **The War Game**: 🎮 🆕 Adversarial review - Skeptical Examiner questions stress-test your claim
 - **Decision Decoder**: 📄 AI translation of VA decision letters to plain English
 - **Denials Decoder**: 🔍 🆕 OCR scan denial letters + AI analysis (camera or upload)
 - **Shark Radar**: 🦈 Identify predatory claim services and avoid scams
@@ -435,48 +435,16 @@ Based on 2025 industry benchmarks (QSM, COCOMO II parameters):
 
 ## ✨ AI Statement Assistant
 
-Vet-Rate.org offers **two AI options**: Custom local LLMs (recommended) for maximum privacy, or Google Gemini cloud AI for convenience.
+Vet-Rate.org offers **two AI options**: local AI that runs in your browser (recommended), or Google Gemini cloud AI for convenience.
 
-### 🤖 Warrant Council - Custom Local AI Models (Recommended)
+### 🤖 Warrant Council - Local AI (Recommended)
 
-**Runs on Your Device • No Key Required • Trained on VA-Specific Data**
+**Runs on Your Device • No Key Required**
 
-We've developed custom fine-tuned Qwen2.5-7B models specifically for veteran disability claims:
+The Warrant Council runs one open model in your browser with WebGPU, picked to fit your device from the Qwen3.5, Qwen2.5 and Llama 3.2 families. Its three agents (Auditor, Writer and Rater) are the same model given different instructions. None of the models the web app loads is fine-tuned on VA data, so check what it says against 38 CFR or with an accredited representative.
 
-| Model                           | Purpose                                                   | Size    | HuggingFace                                                          |
-| ------------------------------- | --------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| **Diamond-Swarm-Auditor-7B** ⭐ | Legal analysis, compliance review, document parsing       | ~4.5 GB | [Link](https://huggingface.co/Vet-Rate-org/Diamond-Swarm-Auditor-7B) |
-| **Diamond-Swarm-Writer-7B**     | Personal statements, nexus letters, buddy statements      | ~4.5 GB | [Link](https://huggingface.co/Vet-Rate-org/Diamond-Swarm-Writer-7B)  |
-| **Diamond-Swarm-Rater-7B**      | VA rating calculations, bilateral factor, TDIU assessment | ~4.5 GB | [Link](https://huggingface.co/Vet-Rate-org/Diamond-Swarm-Rater-7B)   |
-
-#### Training Data
-
-- 38 CFR Part 4 (VA Rating Schedule)
-- BVA case decisions
-- VA claims procedures and terminology
-- Nexus letter templates & personal statement examples
-
-#### Why Custom Models?
-
-- ✅ **Trained on 38 CFR** - Understands VA rating criteria, not generic medical info
-- ✅ **Veteran-Specific Vocabulary** - Knows DBQs, C&P exams, ITF dates, bilateral factors
-- ✅ **No Hallucination of Regulations** - Fine-tuned to cite actual CFR sections
 - ✅ **Works Offline After Download** - Runs without an internet connection once the model files are on your device
 - ✅ **Runs on Your Computer** - Local AI processes what you type and the documents you load on your device. If a Local AI request fails while a Gemini key is saved, the app can fall back to Gemini, so remove the key to guarantee no Gemini use
-
-#### VRAM Requirements
-
-| VRAM  | Recommended Configuration          |
-| ----- | ---------------------------------- |
-| 4 GB  | Any model with Q4_K_M quantization |
-| 6 GB  | Any model with Q5_K_M quantization |
-| 8 GB+ | Full precision or multiple models  |
-
-#### Available Formats
-
-- **HuggingFace** - Full weights for training/inference
-- **GGUF** - Quantized for llama.cpp and Ollama
-- **WebGPU** - In-browser via WebLLM (coming soon)
 
 ### ☁️ Cloud AI Option: Google Gemini (BYOK)
 
@@ -484,7 +452,7 @@ For users who prefer cloud AI or don't have sufficient VRAM for local models:
 
 - **Powered by Google Gemini** (free tier available)
 - **Bring Your Own Key (BYOK)** - Your API key, your control
-- **Explicit consent required** before any data is sent
+- **What is sent** - the text of the request you run, which can include your draft statement and the condition details in it; nothing goes to Gemini unless you add a key and agree
 - **No PII shared** - only condition names and symptom descriptions
 
 #### Setup: Bring Your Own Key

@@ -180,6 +180,29 @@ const recordAIRequest = () => {
 // sends carries the console.
 const isCrisisStop = (error) => error?.message === "CRISIS_DETECTED";
 
+const CONNECTION_FAILURE =
+  "Network error. Please check your connection and try again.";
+const UNFINISHED_AI_REQUEST =
+  "The AI could not finish this request. Please try again.";
+
+const isConnectionFailure = (error) =>
+  /failed to fetch|networkerror|network error|load failed/i.test(
+    error?.message ?? "",
+  );
+
+// A blocked document's message is already the plain notice for the veteran.
+function unnamedFailureText(error) {
+  if (error?.name === "DocumentOffDeviceBlockedError") return error.message;
+  return isConnectionFailure(error)
+    ? CONNECTION_FAILURE
+    : UNFINISHED_AI_REQUEST;
+}
+
+const ownMessageOrPlainText = (error) =>
+  isConnectionFailure(error)
+    ? CONNECTION_FAILURE
+    : error.message || UNFINISHED_AI_REQUEST;
+
 /**
  * If the user input contains crisis language, dispatch the crisis modal
  * event and return the blocking error response. Returns null if the AI
@@ -938,7 +961,7 @@ export const generateFieldSuggestion = async (
     }
     return {
       success: false,
-      error: error.message || "Network error. Please try again.",
+      error: ownMessageOrPlainText(error),
     };
   }
 };
@@ -1257,10 +1280,7 @@ export const searchVSOs = async (zipCode) => {
     }
   } catch (error) {
     if (!isCrisisStop(error)) console.error("VSO search error:", error);
-    return {
-      success: false,
-      error: "Network error. Please check your connection and try again.",
-    };
+    return { success: false, error: unnamedFailureText(error) };
   }
 };
 
@@ -1469,15 +1489,7 @@ export const stressTestStatement = async (
     }
   } catch (error) {
     if (!isCrisisStop(error)) console.error("Stress test error:", error);
-    // The message is already the plain notice for the veteran: a document can
-    // only go to an on-device AI. It is not a connection problem.
-    if (error?.name === "DocumentOffDeviceBlockedError") {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: "Network error. Please check your connection and try again.",
-    };
+    return { success: false, error: unnamedFailureText(error) };
   }
 };
 
@@ -1787,11 +1799,7 @@ function mapDecodeDecisionError(error) {
     };
   }
 
-  return {
-    success: false,
-    error:
-      errorMsg || "Network error. Please check your connection and try again.",
-  };
+  return { success: false, error: ownMessageOrPlainText(error) };
 }
 
 /**

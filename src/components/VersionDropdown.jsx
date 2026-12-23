@@ -14,7 +14,9 @@ import {
   CheckCircle,
   Rocket,
 } from "lucide-react";
-import { generateWhatsNewChangelog } from "../utils/changelogGenerator";
+import { useReleaseNotes } from "../features/update/useReleaseNotes";
+import { APP_VERSION } from "../utils/version";
+import { formatRateDate } from "../utils/rateFormat";
 
 const getIcon = (type, isNew) => {
   if (isNew) return <Rocket className="w-4 h-4 text-emerald-500" />;
@@ -92,17 +94,27 @@ const ChangelogItem = ({ item }) => (
   </div>
 );
 
+const ReleaseNoteList = ({ notes }) => {
+  if (!notes?.changelog.length) {
+    return (
+      <p role="status" className="text-xs text-gray-600 dark:text-gray-400">
+        {notes
+          ? "No release notes to show for this version."
+          : "Loading release notes…"}
+      </p>
+    );
+  }
+  return notes.changelog.map((item) => (
+    <ChangelogItem key={item.title} item={item} />
+  ));
+};
+
 // `inline`: the menu drawer's own row, whose list opens in the flow under the
 // button instead of floating beside it.
 const VersionDropdown = ({ inline = false }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [changelogData, setChangelogData] = useState(null);
   const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const data = generateWhatsNewChangelog();
-    setChangelogData(data);
-  }, []);
+  const notes = useReleaseNotes(isOpen);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -120,19 +132,6 @@ const VersionDropdown = ({ inline = false }) => {
     };
   }, [isOpen]);
 
-  if (!changelogData) {
-    return (
-      <button
-        className="px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors"
-        aria-label="v1.0.0 - Loading version information..."
-      >
-        v1.0.0
-      </button>
-    );
-  }
-
-  const { version, changelog } = changelogData;
-
   return (
     <div className={inline ? "w-full" : "relative"} ref={dropdownRef}>
       <button
@@ -143,10 +142,10 @@ const VersionDropdown = ({ inline = false }) => {
             ? "flex w-full items-center justify-between gap-3 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 min-h-[44px] text-sm font-medium text-left"
             : "px-2 py-1 bg-white/20 hover:bg-white/30 text-white text-xs rounded border border-white/40 transition-colors flex items-center gap-1"
         }
-        aria-label={`v${version} - View version changelog`}
+        aria-label={`v${APP_VERSION} - View version changelog`}
         aria-expanded={isOpen}
       >
-        v{version}
+        v{APP_VERSION}
         <ChevronDown
           className={`w-3 h-3 transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
@@ -163,14 +162,15 @@ const VersionDropdown = ({ inline = false }) => {
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-t-lg sticky top-0">
             <h3 className="font-bold text-lg">What&apos;s New</h3>
-            <p className="text-emerald-100 text-xs">Version {version}</p>
+            <p className="text-emerald-100 text-xs">
+              Version {APP_VERSION}
+              {notes?.date && ` • ${formatRateDate(notes.date)}`}
+            </p>
           </div>
 
           {/* Changelog Items */}
           <div className="p-3 space-y-3">
-            {changelog.map((item) => (
-              <ChangelogItem key={item.title} item={item} />
-            ))}
+            <ReleaseNoteList notes={notes} />
           </div>
 
           {/* Footer */}

@@ -431,12 +431,15 @@ const SECRET = "secret";
 const CONSENT = "consent";
 const DEVICE = "device";
 const BOOKKEEPING = "bookkeeping";
+const DRAFT = "draft";
 
 export const NOT_BACKED_UP_REASONS = Object.freeze({
   [SECRET]: "a private key or sign-in, which a backup never carries",
   [CONSENT]: "something each person agrees to or dismisses on each device",
   [DEVICE]: "a setting or status that only fits one device",
   [BOOKKEEPING]: "the app's own record-keeping, not your work",
+  [DRAFT]:
+    "an unfinished calculator worksheet; save it as My Ratings to back it up",
 });
 
 export const NOT_BACKED_UP = Object.freeze({
@@ -491,6 +494,10 @@ export const NOT_BACKED_UP = Object.freeze({
   vetrate_silo_switch_journal: DEVICE,
   vetrate_silo_park_generation: DEVICE,
   vetrate_vso_idle_minutes: DEVICE,
+
+  // Kept out so that typing in the calculator never raises the "Leave site?"
+  // prompt, which would hold up Quick Exit.
+  vet_rate_calculator_draft: DRAFT,
 
   vet_rate_app_version: BOOKKEEPING,
   vet_rate_data_schema_version: BOOKKEEPING,

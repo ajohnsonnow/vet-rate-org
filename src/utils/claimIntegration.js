@@ -351,25 +351,18 @@ const profileMilestoneData = () => {
 
 export const getOverallMilestoneProgress = () => {
   const milestoneChecks = [
-    { id: "itf_filed", key: MILESTONE_KEYS.ITF_FILED, weight: 10 },
-    { id: "profile", key: MILESTONE_KEYS.PROFILE, weight: 5 },
-    { id: "diagnosis", key: MILESTONE_KEYS.DIAGNOSES, weight: 12 },
-    { id: "medical_records", key: MILESTONE_KEYS.MEDICAL_RECORDS, weight: 10 },
-    {
-      id: "service_connection",
-      key: MILESTONE_KEYS.SERVICE_CONNECTION,
-      weight: 12,
-    },
-    { id: "nexus", key: MILESTONE_KEYS.NEXUS, weight: 12 },
-    { id: "forms", key: MILESTONE_KEYS.FORMS, weight: 5 },
+    { id: "itf_filed", key: MILESTONE_KEYS.ITF_FILED },
+    { id: "profile", key: MILESTONE_KEYS.PROFILE },
+    { id: "diagnosis", key: MILESTONE_KEYS.DIAGNOSES },
+    { id: "medical_records", key: MILESTONE_KEYS.MEDICAL_RECORDS },
+    { id: "service_connection", key: MILESTONE_KEYS.SERVICE_CONNECTION },
+    { id: "nexus", key: MILESTONE_KEYS.NEXUS },
+    { id: "forms", key: MILESTONE_KEYS.FORMS },
   ];
 
-  let totalWeight = 0;
-  let completedWeight = 0;
   const completed = [];
 
   milestoneChecks.forEach((m) => {
-    totalWeight += m.weight;
     const data =
       m.id === "profile" ? profileMilestoneData() : readStored(m.key);
     if (data && data !== "null" && data !== "[]" && data !== "{}") {
@@ -377,13 +370,11 @@ export const getOverallMilestoneProgress = () => {
         const parsed = JSON.parse(data);
         // Check if actually has content
         if (parsedMilestoneHasContent(parsed)) {
-          completedWeight += m.weight;
           completed.push(m.id);
         }
       } catch {
         // Non-JSON value like 'true'
         if (data === "true" || data === "filed") {
-          completedWeight += m.weight;
           completed.push(m.id);
         }
       }
@@ -391,7 +382,7 @@ export const getOverallMilestoneProgress = () => {
   });
 
   return {
-    percentage: Math.round((completedWeight / totalWeight) * 100),
+    percentage: Math.round((completed.length / milestoneChecks.length) * 100),
     completedCount: completed.length,
     totalCount: milestoneChecks.length,
     milestones: completed,

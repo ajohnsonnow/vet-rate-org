@@ -3,17 +3,18 @@
  * "The War Game" - Prepare for the toughest C&P examiner questions
  *
  * The Problem: Veterans submit claims thinking they're perfect, then get blindsided
- * The Solution: AI-powered adversarial review that finds weaknesses before the VA does
+ * The Solution: fixed pattern checks that flag weaknesses before the VA does.
+ * No AI model is called.
  */
 
 import { useState, useEffect } from "react";
 import {
-  getSavedClaims,
+  getDisplayableClaims,
   getStatement,
   getAllStatements,
 } from "../utils/claimsStorage";
 import { getVeteranProfile, getSavedForms } from "../utils/veteranProfile";
-import { isAnyAIAvailable } from "../utils/unifiedAIService";
+import { statementText } from "../utils/statementText";
 import ReportBugLink from "./ReportBugLink";
 import VoiceInputButton from "./VoiceInput";
 import ResponsiveModal from "./common/ResponsiveModal";
@@ -283,7 +284,7 @@ const analyzeClaimWeaknesses = (claim) => {
     });
 
     questions.push({
-      question: `Your statement appears solid in the automated review. However, I still recommend having a VSO or attorney review it for nuances that AI cannot catch. Are you working with a VSO?`,
+      question: `Your statement appears solid in the automated review. However, I still recommend having a VSO or attorney review it for nuances that this check cannot catch. Are you working with a VSO?`,
       category: "Professional Review",
       threat_level: "Low",
     });
@@ -323,9 +324,6 @@ const StressTestHeader = ({ onClose, onReportBug }) => (
           className="mb-2 flex flex-wrap items-center gap-2 text-2xl font-bold text-red-600 dark:text-red-400"
         >
           ⚔️ The War Game - Red Team Simulator{" "}
-          <span className="rounded bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            AI
-          </span>
           <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
             BETA
           </span>
@@ -345,6 +343,21 @@ const StressTestHeader = ({ onClose, onReportBug }) => (
     </HeaderCloseSlot>
   </div>
 );
+
+// Saved claims carry `conditionName`; older records may only have `condition`.
+const claimName = (claim) => claim.conditionName || claim.condition || "";
+
+// Only what the claim has, so a missing field never prints as "undefined".
+const claimSummary = (claim) =>
+  [
+    ["Condition", claimName(claim)],
+    ["Code", claim.code],
+    ["Rating", claim.rating && `${claim.rating}%`],
+    ["Notes", claim.notes],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
 
 const PacketSelectorDropdown = ({
   savedClaims,
@@ -371,11 +384,13 @@ const PacketSelectorDropdown = ({
               className="w-full rounded bg-gray-200 p-2 text-left text-sm transition hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
             >
               <span className="font-medium text-gray-900 dark:text-white">
-                {claim.condition}
+                {claimName(claim) || "Unnamed claim"}
               </span>
-              <span className="ml-2 text-gray-600 dark:text-gray-400">
-                ({claim.code})
-              </span>
+              {claim.code && (
+                <span className="ml-2 text-gray-600 dark:text-gray-400">
+                  ({claim.code})
+                </span>
+              )}
               {claim.rating && (
                 <span className="ml-2 text-green-700 dark:text-green-400">
                   {claim.rating}%
@@ -461,9 +476,10 @@ const SelectedPacketIndicator = ({ selectedPacketItem, onClear }) => (
     <span className="text-sm text-blue-700 dark:text-blue-300">
       📁 Loaded:{" "}
       <strong>
-        {selectedPacketItem.condition ||
+        {claimName(selectedPacketItem) ||
           selectedPacketItem.title ||
-          selectedPacketItem.formName}
+          selectedPacketItem.formName ||
+          "Unnamed claim"}
       </strong>
     </span>
     <button
@@ -474,6 +490,35 @@ const SelectedPacketIndicator = ({ selectedPacketItem, onClear }) => (
     </button>
   </div>
 );
+
+const StressTestRunButton = ({ onRun, hasNothingToCheck }) => {
+  return (
+    <>
+      <button
+        onClick={onRun}
+        disabled={hasNothingToCheck}
+        aria-describedby={
+          hasNothingToCheck ? "stress-test-run-help" : undefined
+        }
+        className={`mt-4 w-full py-3 font-bold rounded transition ${
+          hasNothingToCheck
+            ? "bg-gray-300 text-gray-600 cursor-not-allowed dark:bg-gray-700 dark:text-gray-300"
+            : "bg-red-600 hover:bg-red-700 text-white"
+        }`}
+      >
+        ⚔️ Run Red Team Analysis
+      </button>
+      {hasNothingToCheck && (
+        <p
+          id="stress-test-run-help"
+          className="mt-2 text-sm text-gray-700 dark:text-gray-300"
+        >
+          Paste or load your claim text above to turn this button on.
+        </p>
+      )}
+    </>
+  );
+};
 
 const StressTestInputSection = ({
   hasPacketData,
@@ -487,7 +532,6 @@ const StressTestInputSection = ({
   selectedClaim,
   setSelectedClaim,
   runStressTest,
-  isAnalyzing,
   claimData,
 }) => (
   <div className="mb-6">
@@ -533,19 +577,10 @@ const StressTestInputSection = ({
       </div>
     </div>
 
-    <button
-      onClick={runStressTest}
-      disabled={
-        isAnalyzing || (!selectedClaim && Object.keys(claimData).length === 0)
-      }
-      className={`mt-4 w-full py-3 font-bold rounded transition ${
-        isAnalyzing
-          ? "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-600 dark:text-gray-400"
-          : "bg-red-500 hover:bg-red-600 text-white"
-      }`}
-    >
-      {isAnalyzing ? "🔄 Analyzing Your Claim..." : "⚔️ Run Red Team Analysis"}
-    </button>
+    <StressTestRunButton
+      onRun={runStressTest}
+      hasNothingToCheck={!selectedClaim && Object.keys(claimData).length === 0}
+    />
   </div>
 );
 
@@ -749,11 +784,8 @@ const getThreatBadge = (level) => {
 
 const resolvePacketItemText = (item, type) => {
   if (type === "claim") {
-    const statement = getStatement(item.id);
-    return (
-      statement ||
-      `Condition: ${item.condition}\nCode: ${item.code}\nRating: ${item.rating || "N/A"}%\nNotes: ${item.notes || "None"}`
-    );
+    const statement = statementText(getStatement(item.id));
+    return statement || claimSummary(item);
   }
   if (type === "statement") {
     return item.content || item.generatedContent || "";
@@ -768,7 +800,6 @@ const resolvePacketItemText = (item, type) => {
 // thin render layer.
 const useStressTestState = (claimData) => {
   const [testResults, setTestResults] = useState(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [practiceAnswers, setPracticeAnswers] = useState({});
   const [selectedClaim, setSelectedClaim] = useState("");
 
@@ -782,7 +813,7 @@ const useStressTestState = (claimData) => {
 
   // Load data from My Packet on mount
   useEffect(() => {
-    const claims = getSavedClaims();
+    const claims = getDisplayableClaims();
     const statements = getAllStatements();
     const forms = getSavedForms();
     const profile = getVeteranProfile();
@@ -807,22 +838,16 @@ const useStressTestState = (claimData) => {
     savedForms.length > 0;
 
   const runStressTest = () => {
-    setIsAnalyzing(true);
+    const claimText = selectedClaim || JSON.stringify(claimData);
+    const results = analyzeClaimWeaknesses(claimText);
+    setTestResults(results);
 
-    // Simulate analysis delay for realism
-    setTimeout(() => {
-      const claimText = selectedClaim || JSON.stringify(claimData);
-      const results = analyzeClaimWeaknesses(claimText);
-      setTestResults(results);
-      setIsAnalyzing(false);
-
-      // Initialize practice answer fields
-      const initialAnswers = {};
-      results.questions.forEach((q, idx) => {
-        initialAnswers[idx] = "";
-      });
-      setPracticeAnswers(initialAnswers);
-    }, 1500);
+    // Initialize practice answer fields
+    const initialAnswers = {};
+    results.questions.forEach((q, idx) => {
+      initialAnswers[idx] = "";
+    });
+    setPracticeAnswers(initialAnswers);
   };
 
   const handleAnswerChange = (index, value) => {
@@ -835,7 +860,6 @@ const useStressTestState = (claimData) => {
   return {
     testResults,
     setTestResults,
-    isAnalyzing,
     practiceAnswers,
     setPracticeAnswers,
     selectedClaim,
@@ -863,36 +887,14 @@ const StressTestMissionBrief = () => (
       <span className="font-bold text-red-600 dark:text-red-400">
         Skeptical VA Rater
       </span>
-      {"."} It will identify logical gaps, timeline issues, and missing evidence
-      in your claim.
+      {"."} It checks your text on your device against fixed rules for logical
+      gaps, timeline issues and missing evidence. It does not use AI.
     </p>
     <p className="text-xs font-semibold text-yellow-700 dark:text-yellow-400">
-      Better to panic now in the safety of this app than freeze up in the exam
-      room.
+      It's easier to fix a weak spot now than to be surprised by it at the exam.
     </p>
   </div>
 );
-
-const AIRequiredWarning = () => {
-  if (isAnyAIAvailable()) return null;
-  return (
-    <div className="mb-6 rounded-r-lg border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-900/30">
-      <div className="flex items-start gap-3">
-        <span className="text-2xl">💡</span>
-        <div>
-          <h3 className="font-bold text-amber-700 dark:text-amber-300">
-            AI Required for Analysis
-          </h3>
-          <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
-            Click the <strong>AI Status button</strong> in the header above to
-            load your secure Local AI (runs on your device) or enter your Gemini
-            API key.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const StressTestFooterWarning = () => (
   <div className="mt-6 rounded border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-500/30 dark:bg-yellow-900/20">
@@ -907,7 +909,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
   const {
     testResults,
     setTestResults,
-    isAnalyzing,
     practiceAnswers,
     setPracticeAnswers,
     selectedClaim,
@@ -934,7 +935,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
       className="border border-red-300 dark:border-red-500/30"
     >
       <StressTestMissionBrief />
-      <AIRequiredWarning />
 
       {/* Input Section */}
       {!testResults && (
@@ -950,7 +950,6 @@ const ClaimStressTest = ({ claimData = {}, onClose, onReportBug }) => {
           selectedClaim={selectedClaim}
           setSelectedClaim={setSelectedClaim}
           runStressTest={runStressTest}
-          isAnalyzing={isAnalyzing}
           claimData={claimData}
         />
       )}

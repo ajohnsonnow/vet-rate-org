@@ -224,7 +224,7 @@ export const AI_PRESETS = {
     topK: 20,
     topP: 0.8,
     presencePenalty: 0.2,
-    useCase: ["The War Game", "Red Team Simulator"],
+    useCase: ["Red Team Simulator"],
   },
 
   // Balanced default

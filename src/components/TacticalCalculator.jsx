@@ -39,6 +39,11 @@ import {
   normalizeConditionName,
   getLoadableConditions,
 } from "../utils/veteranContextProvider";
+import {
+  readCalculatorDraft,
+  saveCalculatorDraft,
+  noDependents,
+} from "../utils/calculatorDraft";
 
 /**
  * TacticalCalculator - "The Rate You Deserve"
@@ -140,8 +145,12 @@ function useTacticalCalculatorFormState(
   // Ref for screenshot capture
   const calculatorContentRef = useRef(null);
 
+  const [draft] = useState(readCalculatorDraft);
+
   // Conditions list (for calculator tab)
-  const [conditions, setConditions] = useState(initialConditions);
+  const [conditions, setConditions] = useState(
+    initialConditions.length > 0 ? initialConditions : draft.conditions,
+  );
 
   // C&P Simulator imported results
   const [capResults, setCapResults] = useState(capSimulatorResults);
@@ -159,13 +168,11 @@ function useTacticalCalculatorFormState(
   });
 
   // Dependents for pay calculation
-  const [dependents, setDependents] = useState({
-    married: false,
-    spouseAidAttendance: false,
-    childrenUnder18: 0,
-    childrenSchool: 0,
-    dependentParents: 0,
-  });
+  const [dependents, setDependents] = useState(draft.dependents);
+
+  useEffect(() => {
+    saveCalculatorDraft(conditions, dependents);
+  }, [conditions, dependents]);
 
   // What-If scenario
   const [whatIfRating, setWhatIfRating] = useState(30);
@@ -481,6 +488,7 @@ function useMyRatingsHandlers({
   setConditions,
   myRatings,
   setMyRatings,
+  setDependents,
   setShowSaveConfirm,
   setShowVAGovPaster,
   setActiveTab,
@@ -514,6 +522,13 @@ function useMyRatingsHandlers({
     setMyRatings(conditions);
     setShowSaveConfirm(true);
     setTimeout(() => setShowSaveConfirm(false), 3000);
+  };
+
+  const handleUseSavedRatings = () => setConditions(myRatings);
+
+  const handleClearWorksheet = () => {
+    setConditions([]);
+    setDependents(noDependents());
   };
 
   // Load My Ratings into the calculator
@@ -557,6 +572,8 @@ function useMyRatingsHandlers({
     loadMyRatings,
     handleSaveAsMyRatings,
     handleLoadMyRatings,
+    handleUseSavedRatings,
+    handleClearWorksheet,
     handleAddToMyRatings,
     removeCapResult,
     handleRemoveFromMyRatings,
@@ -654,10 +671,12 @@ function SpouseFields({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             💑 {t("tacticalCalc", "married")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).spouse)}
-            /mo {t("tacticalCalc", "atYourRating")}
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +{formatMoney(dependentAmounts(results.combinedRating).spouse)}
+              /mo {t("tacticalCalc", "atYourRating")}
+            </p>
+          )}
         </div>
       </label>
 
@@ -680,13 +699,15 @@ function SpouseFields({ t, dependents, setDependents, results }) {
             <span className="font-medium text-gray-800 dark:text-gray-200">
               🏥 {t("tacticalCalc", "spouseAidAttendance")}
             </span>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t("common", "additional") || "Additional"} +
-              {formatMoney(
-                dependentAmounts(results.combinedRating).spouseAidAttendance,
-              )}
-              /mo
-            </p>
+            {results && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {t("common", "additional") || "Additional"} +
+                {formatMoney(
+                  dependentAmounts(results.combinedRating).spouseAidAttendance,
+                )}
+                /mo
+              </p>
+            )}
           </div>
         </label>
       )}
@@ -702,14 +723,17 @@ function ChildrenUnder18Field({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             👶 {t("tacticalCalc", "childrenUnder18")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).firstChild)}
-            /mo first child, +
-            {formatMoney(
-              dependentAmounts(results.combinedRating).additionalChildUnder18,
-            )}
-            /mo each additional
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +
+              {formatMoney(dependentAmounts(results.combinedRating).firstChild)}
+              /mo first child, +
+              {formatMoney(
+                dependentAmounts(results.combinedRating).additionalChildUnder18,
+              )}
+              /mo each additional
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -753,10 +777,15 @@ function ChildrenInSchoolField({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             🎓 {t("tacticalCalc", "childrenInSchool")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            +{formatMoney(dependentAmounts(results.combinedRating).childSchool)}
-            /mo each
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              +
+              {formatMoney(
+                dependentAmounts(results.combinedRating).childSchool,
+              )}
+              /mo each
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -819,13 +848,15 @@ function ParentsField({ t, dependents, setDependents, results }) {
           <span className="font-medium text-gray-800 dark:text-gray-200">
             👴 {t("tacticalCalc", "dependentParents")}
           </span>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            1: +
-            {formatMoney(dependentAmounts(results.combinedRating).parentOne)}
-            /mo | 2: +
-            {formatMoney(dependentAmounts(results.combinedRating).parentTwo)}
-            /mo
-          </p>
+          {results && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              1: +
+              {formatMoney(dependentAmounts(results.combinedRating).parentOne)}
+              /mo | 2: +
+              {formatMoney(dependentAmounts(results.combinedRating).parentTwo)}
+              /mo
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -1002,16 +1033,53 @@ function PayResults({ t, results, compensation }) {
   );
 }
 
-function PaycheckTab({ t, dependents, setDependents, results, compensation }) {
+// Paycheck and What-If work from the calculator's list, so with an empty list
+// they would report 0% to a veteran who has ratings saved.
+const needsSavedRatings = (conditions, myRatings) =>
+  conditions.length === 0 && myRatings.length > 0;
+
+function LoadSavedRatingsPrompt({ t, onLoad }) {
+  return (
+    <div className="lg:col-span-2 rounded-xl border border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 text-center">
+      <p className="mb-3 text-amber-800 dark:text-amber-200">
+        {t("tacticalCalc", "loadSavedFirst")}
+      </p>
+      <button
+        type="button"
+        onClick={onLoad}
+        className="min-h-[44px] rounded-lg bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800"
+      >
+        {t("tacticalCalc", "loadNow")}
+      </button>
+    </div>
+  );
+}
+
+function PaycheckTab({
+  t,
+  dependents,
+  setDependents,
+  results,
+  compensation,
+  conditions,
+  myRatings,
+  handleUseSavedRatings,
+}) {
+  const needsLoad = needsSavedRatings(conditions, myRatings);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {needsLoad && (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      )}
       <DependentsInput
         t={t}
         dependents={dependents}
         setDependents={setDependents}
-        results={results}
+        results={conditions.length > 0 ? results : null}
       />
-      <PayResults t={t} results={results} compensation={compensation} />
+      {!needsLoad && (
+        <PayResults t={t} results={results} compensation={compensation} />
+      )}
     </div>
   );
 }
@@ -1200,9 +1268,16 @@ function WhatIfTab({
   setWhatIfCondition,
   allBodyParts,
   whatIfResults,
+  conditions,
+  myRatings,
+  handleUseSavedRatings,
 }) {
+  const needsLoad = needsSavedRatings(conditions, myRatings);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {needsLoad && (
+        <LoadSavedRatingsPrompt t={t} onLoad={handleUseSavedRatings} />
+      )}
       <WhatIfScenarioInput
         t={t}
         whatIfRating={whatIfRating}
@@ -1211,11 +1286,13 @@ function WhatIfTab({
         setWhatIfCondition={setWhatIfCondition}
         allBodyParts={allBodyParts}
       />
-      <WhatIfResultsPanel
-        t={t}
-        whatIfRating={whatIfRating}
-        whatIfResults={whatIfResults}
-      />
+      {!needsLoad && (
+        <WhatIfResultsPanel
+          t={t}
+          whatIfRating={whatIfRating}
+          whatIfResults={whatIfResults}
+        />
+      )}
     </div>
   );
 }
@@ -1348,14 +1425,20 @@ function AddConditionForm({
   );
 }
 
+const notYetListed = (candidates, conditions) => {
+  const listed = new Set(conditions.map((c) => normalizeConditionName(c.name)));
+  return candidates.filter((c) => !listed.has(normalizeConditionName(c.name)));
+};
+
 function RecordsCandidatesBanner({ recordCandidates, handleLoadFromRecords }) {
   if (recordCandidates.length === 0) return null;
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-700 dark:bg-blue-900/20">
       <p className="text-sm text-blue-900 dark:text-blue-200">
         📂 {recordCandidates.length} rated condition
-        {recordCandidates.length === 1 ? "" : "s"} found in your records (saved
-        claims &amp; analyzed documents).
+        {recordCandidates.length === 1 ? "" : "s"} in your saved claims and
+        analyzed documents {recordCandidates.length === 1 ? "is" : "are"} not in
+        My Ratings or this list.
       </p>
       <button
         type="button"
@@ -1474,7 +1557,7 @@ function ConditionRow({
 function ConditionsListSection({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   handleEditCondition,
   handleRemoveCondition,
 }) {
@@ -1488,7 +1571,7 @@ function ConditionsListSection({
         {conditions.length > 0 && (
           <button
             type="button"
-            onClick={() => setConditions([])}
+            onClick={handleClearWorksheet}
             className="text-xs text-red-600 hover:text-red-700"
           >
             {t("tacticalCalc", "clearAll")}
@@ -1525,7 +1608,7 @@ function ConditionsListSection({
 function CalculatorInputSection({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   myRatings,
   newCondition,
   setNewCondition,
@@ -1561,14 +1644,14 @@ function CalculatorInputSection({
         {recordsAnnouncement}
       </div>
       <RecordsCandidatesBanner
-        recordCandidates={recordCandidates}
+        recordCandidates={notYetListed(recordCandidates, conditions)}
         handleLoadFromRecords={handleLoadFromRecords}
       />
 
       <ConditionsListSection
         t={t}
         conditions={conditions}
-        setConditions={setConditions}
+        handleClearWorksheet={handleClearWorksheet}
         handleEditCondition={handleEditCondition}
         handleRemoveCondition={handleRemoveCondition}
       />
@@ -1770,6 +1853,7 @@ function GapAnalysisSection({
   ratingNeededFor90,
   ratingNeededFor100,
 }) {
+  if (results.nextTier === undefined) return null;
   return (
     <div className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-700">
       <h4 className="font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center gap-2">
@@ -2022,7 +2106,7 @@ function CalculatorResultsSection({
 function CalculatorTab({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   myRatings,
   newCondition,
   setNewCondition,
@@ -2047,7 +2131,7 @@ function CalculatorTab({
   const props = {
     t,
     conditions,
-    setConditions,
+    handleClearWorksheet,
     myRatings,
     newCondition,
     setNewCondition,

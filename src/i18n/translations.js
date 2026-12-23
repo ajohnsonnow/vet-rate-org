@@ -1135,11 +1135,11 @@ export const APP_TRANSLATIONS = {
       ko: "일관성 엔진",
     },
     consistencyEngineDesc: {
-      en: "Auto-detect contradictions before VA finds them",
-      es: "Detecta automáticamente contradicciones antes de que el VA las encuentre",
-      tl: "Auto-detect ng contradictions bago hanapin ng VA",
-      vi: "Tự động phát hiện mâu thuẫn trước khi VA tìm thấy",
-      ko: "VA가 발견하기 전에 모순을 자동 감지",
+      en: "Checks the wording of your saved statements",
+      es: "Revisa la redacción de sus declaraciones guardadas",
+      tl: "Sinusuri ang pananalita ng iyong mga naka-save na statement",
+      vi: "Kiểm tra câu chữ trong các bản tường trình bạn đã lưu",
+      ko: "저장한 진술서의 문구를 확인합니다",
     },
     evidenceGapVisualizer: {
       en: "Evidence Gap Visualizer",
@@ -3379,6 +3379,13 @@ export const APP_TRANSLATIONS = {
       tl: "I-load Ngayon →",
       vi: "Tải Ngay →",
       ko: "지금 로드 →",
+    },
+    loadSavedFirst: {
+      en: "Load your saved ratings first to see your numbers.",
+      es: "Primero cargue sus calificaciones guardadas para ver sus cifras.",
+      tl: "I-load muna ang iyong mga na-save na rating para makita ang iyong mga numero.",
+      vi: "Trước tiên hãy tải các xếp hạng đã lưu để xem con số của bạn.",
+      ko: "수치를 보려면 먼저 저장된 등급을 불러오세요.",
     },
     addRatedCondition: {
       en: "Add Rated Condition",
@@ -14815,13 +14822,6 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Phiên Bản",
       ko: "버전",
     },
-    freshIntel: {
-      en: "Fresh Intel",
-      es: "Información Fresca",
-      tl: "Bagong Intel",
-      vi: "Thông Tin Mới",
-      ko: "새로운 정보",
-    },
     justDeployed: {
       en: "Just Deployed 🚀",
       es: "¡Recién Desplegado! 🚀",
@@ -14836,33 +14836,12 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       vi: "Điểm Nổi Bật Của Nền Tảng",
       ko: "플랫폼 하이라이트",
     },
-    bugsSquashed: {
-      en: "Bugs Squashed 🪲💀",
-      es: "¡Errores Eliminados! 🪲💀",
-      tl: "Mga Bug na Naayos 🪲💀",
-      vi: "Lỗi Đã Sửa 🪲💀",
-      ko: "수정된 버그 🪲💀",
-    },
-    justFixed: {
-      en: "JUST FIXED",
-      es: "RECIÉN ARREGLADO",
-      tl: "KAKAAAYOS LANG",
-      vi: "VỪA SỬA",
-      ko: "방금 수정됨",
-    },
     noChangelog: {
       en: "No changelog available for this version.",
       es: "No hay registro de cambios disponible para esta versión.",
       tl: "Walang changelog na available para sa bersyong ito.",
       vi: "Không có nhật ký thay đổi cho phiên bản này.",
       ko: "이 버전에 대한 변경 로그가 없습니다.",
-    },
-    foundBug: {
-      en: "🐛 Found a bug? Use the Bug Squasher in the footer to report it!",
-      es: "🐛 ¿Encontraste un error? ¡Usa el Aplasta-Bugs en el pie de página para reportarlo!",
-      tl: "🐛 May nakitang bug? Gamitin ang Bug Squasher sa footer para i-report!",
-      vi: "🐛 Tìm thấy lỗi? Sử dụng Bug Squasher ở chân trang để báo cáo!",
-      ko: "🐛 버그를 발견하셨나요? 푸터의 Bug Squasher를 사용하여 신고하세요!",
     },
     missionReadyTitle: {
       en: "💪 Mission Ready:",

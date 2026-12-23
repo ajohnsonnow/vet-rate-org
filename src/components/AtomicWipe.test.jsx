@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import AtomicWipe, { clearIndexedDb } from "./AtomicWipe";
+import TacticalCalculator from "./TacticalCalculator";
+import { LanguageProvider } from "../contexts/LanguageContext";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import {
   setupBeforeUnloadWarning,
@@ -215,6 +217,31 @@ describe("Atomic Wipe cross-tab broadcast (decision B)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Confirm Wipe/i }));
 
     await waitFor(() => expect(broadcastDataWipe).toHaveBeenCalledTimes(1));
+  });
+
+  it("deletes the calculator draft of rows and dependents", async () => {
+    const calculator = render(
+      <LanguageProvider>
+        <TacticalCalculator onClose={() => {}} />
+      </LanguageProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText(/body part/i), {
+      target: { value: "knee" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to calculator/i }));
+    calculator.unmount();
+    expect(localStorage.getItem("vet_rate_calculator_draft")).not.toBeNull();
+
+    render(
+      <ThemeProvider>
+        <AtomicWipe />
+      </ThemeProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Atomic Wipe/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirm Wipe/i }));
+
+    await waitFor(() => expect(broadcastDataWipe).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem("vet_rate_calculator_draft")).toBeNull();
   });
 
   // The race this closes: another open tab keeps writing normally for the
