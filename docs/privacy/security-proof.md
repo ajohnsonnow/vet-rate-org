@@ -2,7 +2,7 @@
 
 **"Trust, but verify."** — _Russian Proverb_
 
-At Vet-Rate.org, we don't ask you to trust our word that your data is private. We ask you to verify it. This guide will show you exactly how to use standard browser developer tools to prove that **your personal data never leaves your device.**
+At Vet-Rate.org, we don't ask you to trust our word that your data is private. We ask you to verify it. This guide shows you how to use standard browser developer tools to check what stays on your device and what goes to an outside service. What you save is stored on your device, not on our servers, and it is not encrypted there. The [Privacy Policy](../legal/privacy-policy.md) lists every outside service the app can contact.
 
 ---
 
@@ -24,13 +24,14 @@ At Vet-Rate.org, we don't ask you to trust our word that your data is private. W
 **✅ What you should see:**
 
 - **Silence.** No new rows should appear in the Network tab as you type or click "Calculate."
-- This proves the math logic is running 100% inside your browser's JavaScript engine, not on a remote server.
+- This shows the math is running inside your browser's JavaScript engine, not on a remote server.
+- Loading or changing pages can add a request to GoatCounter (`gc.zgo.at`), the page-view counter, after you accept the Terms. It carries no ratings or text you typed.
 
 ---
 
 ## 🧪 Test 2: The "Vault" Test (Data Storage)
 
-**Goal:** Prove that your data is stored on your hard drive, not in a cloud database.
+**Goal:** Check that your data is stored on your device, not in a cloud database.
 
 1. Keep Developer Tools open.
 2. Click the **Application** tab (you might need to click `>>` to see it).
@@ -44,13 +45,14 @@ At Vet-Rate.org, we don't ask you to trust our word that your data is private. W
 - The values in the **Value** column update instantly.
 - **Disconnect your internet** (turn off Wi-Fi).
 - Refresh the page. Your data is still there.
-- This proves the data lives on _your_ machine. If we had a database, your data would vanish when you went offline.
+- This shows the data lives on _your_ machine. If we had a database, your data would vanish when you went offline.
+- You can read it in plain text here. That is the point: **it is not encrypted at rest**, so anyone who can use your browser profile can read it too.
 
 ---
 
 ## 🧪 Test 3: The "AI Consent" Test (Optional Features)
 
-**Goal:** Verify that AI features are opt-in and stripped of personal info.
+**Goal:** Verify that AI features are opt-in, and see what the app removes from what it sends and what it does not.
 
 _Note: This test requires using an AI feature like the "Nexus Builder" or "Decision Decoder."_
 
@@ -61,8 +63,9 @@ _Note: This test requires using an AI feature like the "Nexus Builder" or "Decis
 
 **✅ What you should see:**
 
-- You will see the prompt text being sent.
-- **Verify**: Check that your Condition Name is there, but notice that your account ID, email, or IP address are **NOT** part of the prompt payload.
+- You will see the prompt text being sent. This request only happens if you saved your own Gemini key and used an AI tool, or if a failed Local AI request fell back to Gemini.
+- **Verify**: The values saved in your profile (name, date of birth, SSN, email, phone, address) and anything that looks like an identifier should be removed. Text you typed is sent as you typed it, so a name that is not saved in your profile will appear.
+- Text from documents you upload or paste is never in this request.
 
 ---
 

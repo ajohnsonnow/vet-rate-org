@@ -6,7 +6,7 @@ Understanding how Vet-Rate.org's client-side architecture protects your privacy.
 
 ## What is Local Processing?
 
-**Local processing** means all computation happens on your device, in your browser. Nothing is sent to remote servers for processing.
+**Local processing** means the tools run on your device, in your browser, and what you enter is not sent to our servers for processing. A few features you start or turn on yourself contact outside services; the [Privacy Policy](../legal/privacy-policy.md) lists each one.
 
 ### Traditional Web Apps
 
@@ -24,7 +24,7 @@ Your Device → Your Browser → Processing → Display
             Local Storage
 ```
 
-Everything stays on your device.
+What you save stays on your device, not on our servers. It is not encrypted there.
 
 ---
 
@@ -37,7 +37,7 @@ When you visit Vet-Rate.org:
 1. **Static files download** - HTML, CSS, JavaScript
 2. **Application starts** - React app runs in browser
 3. **Data loads** - Disability database loads (public data)
-4. **Ready to use** - Everything runs locally
+4. **Ready to use** - The tools run locally
 
 ### Your Interactions
 
@@ -45,7 +45,7 @@ When you use the app:
 
 1. **Searches** - Run against local database
 2. **Calculations** - Performed in browser
-3. **Saving** - Written to browser localStorage
+3. **Saving** - Written to your browser's storage (localStorage and IndexedDB), not encrypted
 4. **Generation** - PDFs created client-side
 
 ---
@@ -87,21 +87,20 @@ The disability database and related data:
 
 ### No Data Transmission
 
-| Action | Traditional App | Vet-Rate.org |
-|--------|-----------------|---------------|
-| Search | Query sent to server | Happens locally |
-| Save | Data sent to database | Saved in localStorage |
-| Generate PDF | Server creates PDF | Browser creates PDF |
-| Forms | Server processes | Browser processes |
+| Action       | Traditional App       | Vet-Rate.org                  |
+| ------------ | --------------------- | ----------------------------- |
+| Search       | Query sent to server  | Happens locally               |
+| Save         | Data sent to database | Saved in your browser storage |
+| Generate PDF | Server creates PDF    | Browser creates PDF           |
+| Forms        | Server processes      | Browser processes             |
 
-### No Server Logs
+### What Our Host Logs
 
 Because there's no backend processing:
 
-- No logs of your searches
-- No logs of your activity
-- No logs of what you view
-- No logs of your data
+- We have no logs of your searches, your saved data or what you type
+- Our hosting provider (Render) keeps request logs. Its request logs can include the client IP address, the time and the requested URL, as with any website. We do not control those logs
+- Page-view counts go to GoatCounter after you accept the Terms
 
 ### No Database
 
@@ -118,9 +117,9 @@ There's no central database containing:
 
 ### Privacy
 
-- Complete privacy for your data
-- No trust required in our servers
-- No data breaches possible (no data to breach)
+- What you save is stored on your device, not on our servers
+- Little trust in our servers is needed, because they never receive what you enter
+- No central database of user data exists on our side to be breached. What is on your device is not encrypted, so keep your device secure
 
 ### Speed
 
@@ -130,7 +129,7 @@ There's no central database containing:
 
 ### Control
 
-- You control your data completely
+- You control what is stored on your device and which outside services you turn on
 - Delete anytime
 - Export anytime
 - No account to manage
@@ -189,13 +188,13 @@ If you want to verify:
 1. Open browser developer tools (F12)
 2. Go to Network tab
 3. Use the app
-4. Observe: No data POST requests
+4. Observe: no requests that carry what you entered, unless you have turned on an outside service
 
 ### Check Data Storage
 
 1. Open developer tools
 2. Go to Application → Local Storage
-3. See your data stored locally
+3. See your data stored locally (it is not encrypted)
 
 ### View Source
 
