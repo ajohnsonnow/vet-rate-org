@@ -3,11 +3,16 @@
  * must not ask for one, and its Run button must say why it is off.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import ClaimStressTest from "./ClaimStressTest";
 import HomeFeatureCards from "../features/home-cta/HomeFeatureCards";
 import { TOOLKIT_CATEGORIES } from "../data/toolkitData";
+import {
+  saveClaim,
+  getSavedClaims,
+  saveStatement,
+} from "../utils/claimsStorage";
 
 vi.mock("../utils/unifiedAIService", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -81,5 +86,36 @@ describe("The War Game says what it is", () => {
       /\{"name":"The War Game"[^}]*\}/,
     )[0];
     expect(entry).not.toMatch(/\bAI\b/);
+  });
+});
+
+describe("The War Game loads a saved statement as text", () => {
+  const loadFirstClaim = () => {
+    openWarGame();
+    fireEvent.click(screen.getByRole("button", { name: /my packet/i }));
+    const section = screen.getByText(/saved claims/i).parentElement;
+    fireEvent.click(within(section).getAllByRole("button")[0]);
+    return screen.getByPlaceholderText(/paste your claim text/i);
+  };
+
+  it.each([
+    [
+      "Nexus Builder",
+      { statement: "My knee has hurt since service." },
+      "My knee has hurt since service.",
+    ],
+    [
+      "the demo data",
+      {
+        inServiceEvent: "I hurt my knee on a march.",
+        currentDiagnosis: "It still swells.",
+        nexusStatement: "It began in service.",
+      },
+      "I hurt my knee on a march.\n\nIt still swells.\n\nIt began in service.",
+    ],
+  ])("from %s", (_name, saved, expected) => {
+    saveClaim({ conditionName: "Knee" });
+    saveStatement(getSavedClaims()[0].id, { condition: "Knee", ...saved });
+    expect(loadFirstClaim()).toHaveValue(expected);
   });
 });

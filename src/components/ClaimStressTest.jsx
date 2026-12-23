@@ -14,6 +14,7 @@ import {
   getAllStatements,
 } from "../utils/claimsStorage";
 import { getVeteranProfile, getSavedForms } from "../utils/veteranProfile";
+import { statementText } from "../utils/statementText";
 import ReportBugLink from "./ReportBugLink";
 import VoiceInputButton from "./VoiceInput";
 import ResponsiveModal from "./common/ResponsiveModal";
@@ -765,7 +766,7 @@ const getThreatBadge = (level) => {
 
 const resolvePacketItemText = (item, type) => {
   if (type === "claim") {
-    const statement = getStatement(item.id);
+    const statement = statementText(getStatement(item.id));
     return (
       statement ||
       `Condition: ${item.condition}\nCode: ${item.code}\nRating: ${item.rating || "N/A"}%\nNotes: ${item.notes || "None"}`
@@ -875,8 +876,7 @@ const StressTestMissionBrief = () => (
       gaps, timeline issues and missing evidence. It does not use AI.
     </p>
     <p className="text-xs font-semibold text-yellow-700 dark:text-yellow-400">
-      Better to panic now in the safety of this app than freeze up in the exam
-      room.
+      It's easier to fix a weak spot now than to be surprised by it at the exam.
     </p>
   </div>
 );
