@@ -29,12 +29,12 @@ import VisionSimulator from "../vision/VisionSimulator";
 import WorkflowGuidesCluster from "../workflow-guides/WorkflowGuidesCluster";
 import AskTheRegsModal from "../legal-answers/AskTheRegsModal";
 import AdminLogin from "../../components/AdminLogin";
-import AdminPanel from "../../components/AdminPanel";
 import PWAInstallButton from "../../components/PWAInstallButton";
 import TermsOfServiceModal from "../../components/TermsOfServiceModal";
 import LoadingBunker from "../../components/LoadingBunker";
 import ErrorBoundary from "../../components/common/ErrorBoundary";
 import { dispatchToolById } from "../../utils/dispatchToolById";
+import AdminPanelWhenOpened from "./AdminPanelWhenOpened";
 
 /**
  * Cluster — wraps a single modal cluster in its own ErrorBoundary so a crash
@@ -136,7 +136,7 @@ function SecondaryModalClusters({ getAppState }) {
         <AdminLogin />
       </Cluster>
       <Cluster name="Admin Panel">
-        <AdminPanel />
+        <AdminPanelWhenOpened />
       </Cluster>
 
       <Cluster name="Claim Prep">

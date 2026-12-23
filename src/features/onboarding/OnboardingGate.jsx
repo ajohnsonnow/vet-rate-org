@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import DisclaimerSplash from "../../components/DisclaimerSplash";
-import BootCampTour from "../../components/BootCampTour";
+import ErrorBoundary from "../../components/common/ErrorBoundary";
 import AffiliationPickerPrompt from "./AffiliationPickerPrompt";
+
+// The tour and driver.js load after the first screen; the tour starts on a
+// timer anyway, so nothing waits on them.
+const BootCampTour = lazy(() => import("../../components/BootCampTour"));
 
 /**
  * Onboarding flow — disclaimer splash on first visit + Boot Camp tour after
@@ -37,7 +41,11 @@ export default function OnboardingGate({ whatsNewOpen }) {
         <AffiliationPickerPrompt onDone={handleAffiliationPromptDone} />
       )}
       {acknowledged && affiliationPromptDone && !whatsNewOpen && (
-        <BootCampTour />
+        <ErrorBoundary name="Boot Camp Tour">
+          <Suspense fallback={null}>
+            <BootCampTour />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   );

@@ -7,19 +7,31 @@
  * imported from here may read storage as soon as it is evaluated.
  */
 
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { VaAuthProvider } from "./contexts/VaAuthContext";
-import VaAuthCallback from "./auth/VaAuthCallback";
-import VaSandboxTest from "./components/debug/VaSandboxTest";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import { isVaApiEnabled } from "./config/vaAuth";
+
+const VaAuthCallback = lazy(() => import("./auth/VaAuthCallback"));
+const VaSandboxTest = lazy(() => import("./components/debug/VaSandboxTest"));
+
+function vaRoute(Page) {
+  return (
+    <ErrorBoundary name="VA sign-in" level="app">
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <Page />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
 
 function routeElement({ isOAuthCallback, isSandboxTest }) {
   if (isVaApiEnabled()) {
-    if (isOAuthCallback) return <VaAuthCallback />;
-    if (isSandboxTest) return <VaSandboxTest />;
+    if (isOAuthCallback) return vaRoute(VaAuthCallback);
+    if (isSandboxTest) return vaRoute(VaSandboxTest);
   }
   return <App />;
 }
