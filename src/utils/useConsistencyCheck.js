@@ -10,6 +10,12 @@
 
 import { useState, useEffect } from "react";
 import { readVeteranProfileQuiet, getMyRatings } from "./veteranProfile";
+import { statementText } from "./statementText";
+import {
+  claimsTotalInability,
+  findOppositeSides,
+  sidesByPart,
+} from "./statementWording";
 
 const about = (statement) =>
   statement.condition ? ` about ${statement.condition}` : "";
@@ -44,7 +50,10 @@ const CONSISTENCY_RULES = [
                 statement.condition,
               );
 
-              if (isFrequencyMismatch(frequencyInStatement, loggedFrequency)) {
+              if (
+                loggedFrequency &&
+                isFrequencyMismatch(frequencyInStatement, loggedFrequency)
+              ) {
                 contradictions.push({
                   type: "frequency",
                   location1: "Personal Statement",
@@ -72,13 +81,7 @@ const CONSISTENCY_RULES = [
       // Check if disability rating does not match claimed severity
       if (data.statements && data.ratings) {
         Object.values(data.statements).forEach((statement) => {
-          const statementLower = statement.content?.toLowerCase() || "";
-
-          // Check for severity claims
-          if (
-            statementLower.includes("completely unable") ||
-            statementLower.includes("cannot work")
-          ) {
+          if (claimsTotalInability(statement.content)) {
             const rating = data.ratings[statement.condition];
             if (rating && rating < 70) {
               contradictions.push({
@@ -107,10 +110,9 @@ const CONSISTENCY_RULES = [
       // Check for inconsistent body part references (left vs right)
       if (data.statements) {
         Object.values(data.statements).forEach((statement) => {
-          const content = statement.content || "";
-          const lateralityInStatement = extractLaterality(content);
+          const parts = [...sidesByPart(statement.content).values()];
 
-          if (lateralityInStatement.hasConflict) {
+          if (parts.some((sides) => sides.size > 1)) {
             contradictions.push({
               type: "body_part",
               location1: "Personal Statement",
@@ -132,21 +134,17 @@ const CONSISTENCY_RULES = [
             );
 
             if (matchingStatement) {
-              const formLaterality = extractLaterality(form.condition);
-              const stmtLaterality = extractLaterality(
+              const opposite = findOppositeSides(
+                form.condition,
                 matchingStatement.content,
               );
 
-              if (
-                formLaterality.side &&
-                stmtLaterality.side &&
-                formLaterality.side !== stmtLaterality.side
-              ) {
+              if (opposite) {
                 contradictions.push({
                   type: "body_part",
                   location1: "VA Form",
                   location2: "Personal Statement",
-                  issue: `Your saved form says "${formLaterality.side}" and your statement${about(matchingStatement)} says "${stmtLaterality.side}".`,
+                  issue: `Your saved form says "${opposite.form}" and your statement${about(matchingStatement)} says "${opposite.statement}".`,
                   severity: "critical",
                   fix: "Check which side is affected, then correct the one that is wrong.",
                 });
@@ -180,8 +178,9 @@ const CONSISTENCY_RULES = [
           ) {
             // Check if symptom logs exist before service end date
             if (data.symptomLogs) {
-              const logsForCondition = data.symptomLogs.filter(
-                (log) => log.condition === statement.condition,
+              const logsForCondition = logsAbout(
+                data.symptomLogs,
+                statement.condition,
               );
 
               const logsBeforeService = logsForCondition.filter(
@@ -222,8 +221,9 @@ const CONSISTENCY_RULES = [
           const inabilities = extractInabilities(statement.content);
 
           if (inabilities.length > 0 && data.symptomLogs) {
-            const logsForCondition = data.symptomLogs.filter(
-              (log) => log.condition === statement.condition,
+            const logsForCondition = logsAbout(
+              data.symptomLogs,
+              statement.condition,
             );
 
             logsForCondition.forEach((log) => {
@@ -267,16 +267,20 @@ function extractFrequency(text) {
   return null;
 }
 
+// SymptomLogger does not record a condition, so what it saves matches nothing
+// and the three log rules stay quiet.
+const logsAbout = (logs, condition) =>
+  logs.filter((log) => log.condition && log.condition === condition);
+
+// Fewer than two entries say nothing about how often.
 function calculateLoggedFrequency(logs, condition) {
-  const relevantLogs = logs.filter((log) => log.condition === condition);
-  if (relevantLogs.length === 0) return "never";
+  const relevantLogs = logsAbout(logs, condition);
+  if (relevantLogs.length < 2) return null;
 
   // Calculate average days between logs
   const sortedLogs = relevantLogs.sort(
     (a, b) => new Date(a.date) - new Date(b.date),
   );
-  if (sortedLogs.length < 2) return "insufficient data";
-
   const totalDays =
     (new Date(sortedLogs[sortedLogs.length - 1].date) -
       new Date(sortedLogs[0].date)) /
@@ -296,34 +300,12 @@ function isFrequencyMismatch(claimed, actual) {
     weekly: 3,
     monthly: 2,
     rarely: 1,
-    never: 0,
   };
   const claimedLevel = severityMap[claimed] || 0;
   const actualLevel = severityMap[actual] || 0;
 
   // Mismatch if claimed frequency is 2+ levels higher than actual
   return claimedLevel - actualLevel >= 2;
-}
-
-function extractLaterality(text) {
-  const leftMentions = (text.match(/\bleft\b/gi) || []).length;
-  const rightMentions = (text.match(/\bright\b/gi) || []).length;
-
-  let side;
-  if (leftMentions > rightMentions) {
-    side = "left";
-  } else if (rightMentions > leftMentions) {
-    side = "right";
-  } else {
-    side = null;
-  }
-
-  return {
-    left: leftMentions,
-    right: rightMentions,
-    hasConflict: leftMentions > 0 && rightMentions > 0,
-    side,
-  };
 }
 
 function extractInabilities(text) {
@@ -385,11 +367,9 @@ function findContradictoryActivity(inability, activities) {
 const isRecord = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-// The rules read `content`. A statement without it has not been checked.
+// A statement with no text in any shape has not been checked.
 const canCheck = (statement) =>
-  isRecord(statement) &&
-  typeof statement.content === "string" &&
-  statement.content.trim() !== "";
+  isRecord(statement) && statementText(statement) !== "";
 
 // The literal string "undefined" is what setItem(key, undefined) leaves.
 function readStored(key, fallback) {
@@ -417,7 +397,13 @@ function readConsistencyData() {
       (isUnreadableProfile || !Array.isArray(storedRatings)),
     data: {
       profile: isUnreadableProfile ? null : profile.profile,
-      statements: Object.fromEntries(readable),
+      // The rules read `content`, whichever shape the statement was saved in.
+      statements: Object.fromEntries(
+        readable.map(([id, statement]) => [
+          id,
+          { ...statement, content: statementText(statement) },
+        ]),
+      ),
       forms: readStored("vet_rate_saved_forms", []),
       // Rules expect a {conditionName: percent} map; My Ratings stores an array
       ratings: Object.fromEntries(

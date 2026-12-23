@@ -3,8 +3,11 @@
  * says what it found in plain, calm words.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import ConsistencyEngine from "./ConsistencyEngine";
+import { loadDemoData } from "./DemoDataLoader";
+import { saveStatementForCondition } from "../utils/claimsStorage";
+import { buildPersonalStatementTemplate } from "../utils/writerTemplates";
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -68,10 +71,6 @@ describe("Consistency Engine with nothing to check", () => {
 
 describe("Consistency Engine when it could not read something", () => {
   it.each([
-    [
-      "a Nexus Builder statement",
-      statements(nexus("My left knee hurts. My right knee hurts.")),
-    ],
     ["an empty statement", statements({ content: "  " })],
     ["an entry that is not a statement", { vet_rate_statements: { c1: 7 } }],
     ["a damaged statement store", { vet_rate_statements: "{not json" }],
@@ -132,7 +131,7 @@ describe("Consistency Engine when it could not read something", () => {
     store(
       statements(
         { content: "My left knee and my right knee hurt." },
-        nexus("My back hurts."),
+        { content: "" },
       ),
     );
     const dialog = open();
@@ -186,8 +185,14 @@ describe("Consistency Engine results in plain words", () => {
     ],
     [
       "how often",
-      statements({ content: "My knee hurts daily." }),
-      'Your statement about Knee says "daily", and your symptom logs show "never".',
+      {
+        ...statements({ content: "My knee hurts daily." }),
+        vetrate_symptom_logs: [
+          { condition: "Knee", date: "2026-01-01" },
+          { condition: "Knee", date: "2026-06-01" },
+        ],
+      },
+      'Your statement about Knee says "daily", and your symptom logs show "rarely".',
     ],
     [
       "work and rating",
@@ -221,5 +226,211 @@ describe("Consistency Engine results in plain words", () => {
     const dialog = open();
     expect(dialog).toHaveTextContent(message);
     expect(dialog).not.toHaveTextContent(HARSH);
+  });
+});
+
+// The shape SymptomLogger saves: it records no condition.
+const loggerEntry = (date, notes = "") => ({
+  id: date,
+  type: "pain",
+  date,
+  time: "09:00",
+  severity: 6,
+  duration: "",
+  bodyLocation: "left knee",
+  painScale: 6,
+  activityImpact: "moderate",
+  prostrating: false,
+  medication: "",
+  triggers: [],
+  weather: "",
+  stressLevel: 5,
+  notes,
+  createdAt: `${date}T09:00:00.000Z`,
+});
+
+const QUIET = /no contradictions found by these checks/i;
+
+const openWith = (content, extra = {}) => {
+  store({ ...statements({ content }), ...extra });
+  return open();
+};
+
+// True cases use the shape Nexus Builder saves, as a veteran's own would.
+const openSaved = (text, extra = {}) => {
+  store({ ...statements(nexus(text)), ...extra });
+  return open();
+};
+
+const lowRating = {
+  vet_rate_my_ratings: [{ id: "r1", name: "Knee", rating: 20 }],
+};
+
+describe("Consistency Engine stays quiet on ordinary statements", () => {
+  it.each([
+    [
+      "daily pain with logger entries",
+      "I injured my left knee on a ruck march in 2010. It hurts daily and swells after I stand for a long time.",
+      {
+        vetrate_symptom_logs: Array.from({ length: 10 }, (_, i) =>
+          loggerEntry(`2026-12-${10 + i}`),
+        ),
+      },
+    ],
+    [
+      "left the Army, right up to today",
+      "I left the Army in 2012. My lower back still bothers me right up to today, most when I bend to pick things up.",
+    ],
+    [
+      "both left and right knees",
+      "Both my left and right knees ache from years of parachute jumps. The pain started during deployment.",
+    ],
+    [
+      "right-handed with a left shoulder",
+      "I am right-handed and hurt my left shoulder lifting ammunition cans. It aches when the weather turns.",
+    ],
+    [
+      "right hand dominant with a left hand",
+      "I am right hand dominant. I broke my left hand in training.",
+    ],
+    [
+      "a left ankle and a right shoulder",
+      "My left ankle rolls often. My right shoulder aches at night.",
+    ],
+    [
+      "leaving the service with a bad knee",
+      "I left the Army with a bad knee, and right up to today that knee aches.",
+    ],
+    [
+      "cannot work overhead",
+      "My shoulder has bothered me since service. I cannot work overhead for more than a few minutes.",
+      lowRating,
+    ],
+    [
+      "cannot work long hours",
+      "I cannot work more than four hours.",
+      lowRating,
+    ],
+    ["only on bad days", "On bad days I cannot work.", lowRating],
+    [
+      "cannot work, with a condition on it",
+      "I cannot work, unless I can sit down.",
+      lowRating,
+    ],
+    [
+      "completely unable to do one task",
+      "I am completely unable to work on ladders.",
+      lowRating,
+    ],
+    [
+      "ringing ears",
+      "The ringing in my ears began after range qualification without hearing protection. It makes it hard to fall asleep.",
+    ],
+  ])("%s", (_name, content, extra) => {
+    const dialog = openWith(content, extra);
+    expect(dialog).toHaveTextContent(QUIET);
+  });
+});
+
+describe("Consistency Engine still finds the true cases", () => {
+  it.each([
+    "My left knee was hurt in 2010. Last spring my right knee gave out.",
+    "My left knee hurts and my right injured knee does not.",
+  ])("flags the same part on both sides: %s", (content) => {
+    expect(openSaved(content)).toHaveTextContent(
+      /mentions both left and right/i,
+    );
+  });
+
+  it.each([
+    "I cannot work.",
+    "I am unable to work at all.",
+    "I can't hold a job.",
+    "I am completely unable to work.",
+    "My knee gave out. I can\u2019t work anymore.",
+    "Effect on my work: I cannot work.",
+  ])("flags total inability with a low rating: %s", (content) => {
+    expect(openSaved(content, lowRating)).toHaveTextContent(
+      /says you are unable to work, and your saved rating for it is 20%/i,
+    );
+  });
+
+  it("compares a form with the statement about the same body part", () => {
+    store({
+      vet_rate_statements: {
+        c0: {
+          condition: "left knee",
+          content: "My left knee hurts. My right shoulder and right hip ache.",
+        },
+      },
+      vet_rate_saved_forms: [{ condition: "left knee" }],
+    });
+    expect(open()).toHaveTextContent(QUIET);
+  });
+});
+
+describe("Consistency Engine and symptom logs without a condition", () => {
+  const content =
+    "It hurts daily. It has hurt since service. I cannot walk far.";
+  const logger = {
+    vet_rate_veteran_profile: { serviceEndDate: "2012-06-01" },
+    vetrate_symptom_logs: [
+      loggerEntry("2011-01-01", "walked to work"),
+      loggerEntry("2026-01-01", "walked to work"),
+    ],
+  };
+
+  it("never uses what SymptomLogger saves", () => {
+    expect(openWith(content, logger)).toHaveTextContent(QUIET);
+  });
+
+  it("does not match them to a statement with no condition either", () => {
+    store({ ...logger, vet_rate_statements: { c0: { content } } });
+    expect(open()).toHaveTextContent(QUIET);
+  });
+
+  it("does not judge how often from a single entry", () => {
+    const dialog = openWith("My knee hurts daily.", {
+      vetrate_symptom_logs: [{ condition: "Knee", date: "2026-01-01" }],
+    });
+    expect(dialog).toHaveTextContent(QUIET);
+  });
+});
+
+describe("Consistency Engine reads what the app saves", () => {
+  it("checks a Nexus Builder statement", () => {
+    store(statements(nexus("My left knee hurts. My right knee hurts.")));
+    expect(open()).toHaveTextContent(/mentions both left and right/i);
+  });
+
+  it("checks every part of a demo-data statement", () => {
+    store(
+      statements({
+        inServiceEvent: "I hurt my left knee on a march.",
+        currentDiagnosis: "",
+        nexusStatement: "My right knee has hurt ever since.",
+      }),
+    );
+    expect(open()).toHaveTextContent(/mentions both left and right/i);
+  });
+
+  it("raises nothing on the demo statements", () => {
+    loadDemoData();
+    expect(open()).toHaveTextContent(QUIET);
+  });
+
+  it("goes from nothing to check to a real check after a save", () => {
+    const dialog = open();
+    expect(dialog).toHaveTextContent(/nothing to check yet/i);
+
+    const answers = { workImpact: "I cannot work overhead." };
+    saveStatementForCondition({
+      condition: "Knee",
+      primaryCondition: "",
+      answers,
+      statement: buildPersonalStatementTemplate(answers, "Knee"),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /re-check now/i }));
+    expect(dialog).toHaveTextContent(QUIET);
   });
 });
