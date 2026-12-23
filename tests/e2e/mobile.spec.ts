@@ -1098,14 +1098,18 @@ for (const vp of QUICK_EXIT_VIEWPORTS) {
         await page.goto("/");
         await dismissDisclaimer(page);
 
+        // Where the tool header scrolls with the content (320x568 here), the
+        // dialog pins a "Close dialog" of its own and hides the header's.
         const dialogSelector = `[role="dialog"][aria-labelledby="${tool.titleId}"]`;
-        const closeSelector = `${dialogSelector} button[aria-label="${tool.ariaLabel}"]`;
+        const headerClose = `${dialogSelector} button[aria-label="${tool.ariaLabel}"]`;
+        const pinnedClose = `${dialogSelector} button[aria-label="Close dialog"]`;
+        const shownClose = page.locator(
+          `${headerClose}:visible, ${pinnedClose}:visible`,
+        );
         await openModalByEvent(page, tool.event, async (p) => ({
           found: await p.locator(dialogSelector).isVisible(),
         }));
-        await expect(page.locator(closeSelector)).toBeVisible({
-          timeout: 15_000,
-        });
+        await expect(shownClose).toBeVisible({ timeout: 15_000 });
 
         // BuyMeCoffee mounts under this tool with `show={true}` and no
         // gating on dialog state, so - pre-fix - she'd become visible ~2s
@@ -1130,6 +1134,10 @@ for (const vp of QUICK_EXIT_VIEWPORTS) {
 
         // Luna being suppressed must not regress the close button itself
         // (D3/D7's hit-test).
+        await expect(shownClose).toHaveCount(1);
+        const closeSelector = (await page.locator(pinnedClose).count())
+          ? pinnedClose
+          : headerClose;
         await expect
           .poll(async () => (await centerHitsSelf(page, closeSelector)).hit, {
             timeout: 5000,

@@ -212,6 +212,12 @@ test.describe("close button after the header scrolls away", () => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
     const close = page.getByRole("button", { name: CLOSE_DIALOG });
     await expect(close).toBeVisible();
+    // The header's own close goes at once, not after a transition.
+    const headerClose = page.locator(
+      '[role="dialog"] [data-modal-header] button[aria-label^="Close"]',
+    );
+    await expect(headerClose).toBeHidden();
+    await expect(headerClose).toHaveCSS("transition-property", "none");
     await scrollBodyToEnd(page);
     await expect(close).toBeVisible();
     const box = await close.boundingBox();

@@ -259,13 +259,16 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
 
 // Cancels the body padding so the bar still reaches every edge. `invisible`,
 // not `hidden`, for its close button: a header that changed size here could
-// flip back to pinned and forth again.
+// flip back to pinned and forth again. No transition on it, or the app's
+// `transition: all` leaves it on show beside the pinned Close for 200ms.
 function ScrollingHeader({ header, hideClose }) {
   return (
     <div
       data-modal-header
       className={`modal-header !static -mx-4 -mt-4 mb-4 overflow-x-clip !p-0 ${
-        hideClose ? "[&_button[aria-label^=Close]]:invisible" : ""
+        hideClose
+          ? "[&_button[aria-label^=Close]]:invisible [&_button[aria-label^=Close]]:!transition-none"
+          : ""
       }`}
     >
       {header}
