@@ -38,8 +38,7 @@ async function initTesseract() {
 
   try {
     // Dynamic import for code splitting
-    const module =
-      await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js");
+    const module = await import("tesseract.js");
     Tesseract = module.default || module;
     return Tesseract;
   } catch (err) {
