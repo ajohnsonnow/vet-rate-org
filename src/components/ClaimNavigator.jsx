@@ -55,8 +55,6 @@ import {
   Info,
   Play,
   Flag,
-  MessageSquare,
-  Lightbulb,
 } from "lucide-react";
 
 // Schema and engine imports
@@ -378,7 +376,7 @@ const useClaimNavigatorController = () => {
 // LOADING SCREEN + HEADER
 // ============================================
 const NavigatorLoadingScreen = () => (
-  <div className="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center">
+  <div className="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center">
     <div className="text-center">
       <Loader className="w-12 h-12 text-amber-500 animate-spin mx-auto mb-4" />
       <p className="text-slate-300">Loading Mission Control...</p>
@@ -613,7 +611,7 @@ const ClaimNavigator = ({ onClose, onReportBug }) => {
       // `sm:pr-28` reserves matching space on the right at `sm:` and up,
       // where Quick Exit moves to top-right and would otherwise sit over
       // this header's close button.
-      className="fixed inset-0 bg-slate-900/95 z-50 overflow-hidden flex flex-col pt-20 sm:pt-0"
+      className="fixed inset-0 bg-slate-900 z-50 overflow-hidden flex flex-col pt-20 sm:pt-0"
       role="dialog"
       aria-modal="true"
       aria-labelledby="claim-navigator-title"
@@ -929,53 +927,6 @@ const Dashboard = ({
         onSelectClaim={onSelectClaim}
         onNewClaim={onNewClaim}
       />
-
-      {/* Community Insights - Reddit-style veteran tips */}
-      <CommunityInsightsPanel />
-    </div>
-  );
-};
-
-// ============================================
-// COMMUNITY INSIGHTS PANEL (COMING SOON)
-// ============================================
-const CommunityInsightsPanel = () => {
-  return (
-    <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-600/50 rounded-xl overflow-hidden">
-      {/* Header */}
-      <div className="p-4 flex items-center justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="p-2 bg-orange-500/20 rounded-lg">
-            <MessageSquare className="w-5 h-5 text-orange-400" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-white font-semibold">Community Insights</h3>
-              <span className="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded-full uppercase">
-                Coming Soon
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Reddit-style tips from fellow veterans
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Coming Soon Content */}
-      <div className="px-4 pb-4">
-        <div className="bg-slate-900/50 rounded-lg p-4 text-center">
-          <Lightbulb className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-          <p className="text-slate-400 text-sm">
-            We&apos;re working on bringing you curated insights from the veteran
-            community.
-          </p>
-          <p className="text-slate-500 text-xs mt-2">
-            Tips, strategies, and real experiences from r/VeteransBenefits and
-            other veteran forums.
-          </p>
-        </div>
-      </div>
     </div>
   );
 };
