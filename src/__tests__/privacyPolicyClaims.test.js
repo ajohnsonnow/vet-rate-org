@@ -334,6 +334,15 @@ const CONTRADICTIONS = [
   /ai\.google\.dev\/(?:gemini-api\/)?terms/i,
   /privacy\.microsoft\.com\/privacystatement/i,
   /archives\.gov\/global-pages\/privacy/i,
+  /never leaves? your (?:device|computer)/i,
+  /Nothing leaves your browser/i,
+  /voice stays on your device/i,
+  /Only the condition names/i,
+  /never transmitted/i,
+  /100% Private \(/i,
+  /Zero data transmitted/i,
+  /never PII/i,
+  /No data ever leaves/i,
 ];
 
 describe("known false privacy phrases are gone (S6-1)", () => {
@@ -369,6 +378,15 @@ describe("known false privacy phrases are gone (S6-1)", () => {
       "| Your name | ❌ Never sent |",
       "100% Private • Zero Cloud Dependencies",
       "https://ai.google.dev/gemini-api/terms",
+      "Your data never leaves your device, and it even works offline",
+      "run AI 100% on your device - your data never leaves your computer.",
+      "Voice input is 100% on-device. Nothing leaves your browser.",
+      "Start voice recording - your voice stays on your device",
+      "1. WHAT IS SENT: Only the condition names you enter",
+      "Yes. Data stays in your browser and is never transmitted.",
+      "Warrant Council - 100% Private (coverage)",
+      "Only condition names and symptom descriptions are sent - never PII.",
+      "No data ever leaves.",
     ];
     for (const sample of old) {
       expect(
