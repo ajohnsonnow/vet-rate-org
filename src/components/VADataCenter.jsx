@@ -1803,6 +1803,63 @@ function VaDataCenterModalHeader({ onClose }) {
   );
 }
 
+function VaConnectedView({
+  auth,
+  apiState,
+  savedRecordsState,
+  selectionState,
+  saveActions,
+  activeTab,
+  setActiveTab,
+  onDisconnect,
+}) {
+  return (
+    <>
+      <ConfigWarningBanner
+        isConfigured={auth.isConfigured}
+        configStatus={auth.configStatus}
+      />
+      <ConnectionStatusHeader
+        auth={auth}
+        apiState={apiState}
+        savedRecordsState={savedRecordsState}
+        onDisconnect={onDisconnect}
+      />
+      <DataCenterTabs
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        isAuthenticated={auth.isAuthenticated}
+        savedRecords={savedRecordsState.savedRecords}
+      />
+
+      {/* Tab Content */}
+      {activeTab === "personal" && (
+        <PersonalRecordsTab
+          auth={auth}
+          apiState={apiState}
+          selectionState={selectionState}
+          saveActions={saveActions}
+        />
+      )}
+
+      {activeTab === "reference" && (
+        <ReferenceDataTab
+          auth={auth}
+          apiState={apiState}
+          selectionState={selectionState}
+        />
+      )}
+
+      {activeTab === "saved" && (
+        <SavedDataTab
+          savedRecords={savedRecordsState.savedRecords}
+          onClear={saveActions.handleClearSavedData}
+        />
+      )}
+    </>
+  );
+}
+
 function VaDataCenterBody({
   onClose,
   embeddedMode,
@@ -1842,49 +1899,16 @@ function VaDataCenterBody({
         {/* Content */}
         <div className={embeddedMode ? "" : "flex-1 overflow-y-auto p-6"}>
           {auth.vaApiEnabled ? (
-            <>
-              <ConfigWarningBanner
-                isConfigured={auth.isConfigured}
-                configStatus={auth.configStatus}
-              />
-              <ConnectionStatusHeader
-                auth={auth}
-                apiState={apiState}
-                savedRecordsState={savedRecordsState}
-                onDisconnect={onDisconnect}
-              />
-              <DataCenterTabs
-                activeTab={activeTab}
-                onChangeTab={setActiveTab}
-                isAuthenticated={auth.isAuthenticated}
-                savedRecords={savedRecordsState.savedRecords}
-              />
-
-              {/* Tab Content */}
-              {activeTab === "personal" && (
-                <PersonalRecordsTab
-                  auth={auth}
-                  apiState={apiState}
-                  selectionState={selectionState}
-                  saveActions={saveActions}
-                />
-              )}
-
-              {activeTab === "reference" && (
-                <ReferenceDataTab
-                  auth={auth}
-                  apiState={apiState}
-                  selectionState={selectionState}
-                />
-              )}
-
-              {activeTab === "saved" && (
-                <SavedDataTab
-                  savedRecords={savedRecordsState.savedRecords}
-                  onClear={saveActions.handleClearSavedData}
-                />
-              )}
-            </>
+            <VaConnectedView
+              auth={auth}
+              apiState={apiState}
+              savedRecordsState={savedRecordsState}
+              selectionState={selectionState}
+              saveActions={saveActions}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              onDisconnect={onDisconnect}
+            />
           ) : (
             <VaSignInUnavailable
               savedRecords={savedRecordsState.savedRecords}
