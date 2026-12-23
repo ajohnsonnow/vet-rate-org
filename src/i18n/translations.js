@@ -5800,6 +5800,10 @@ export const APP_TRANSLATIONS = {
     },
     dutyStationsDescription: {
       en: "Add where you served. Your locations are stored on this device, not on our servers.",
+      es: "Agrega dónde serviste. Tus ubicaciones se guardan en este dispositivo, no en nuestros servidores.",
+      tl: "Idagdag kung saan ka naglingkod. Ang iyong mga lokasyon ay naka-save sa device na ito, hindi sa aming mga server.",
+      vi: "Thêm nơi bạn đã phục vụ. Vị trí của bạn được lưu trên thiết bị này, không phải trên máy chủ của chúng tôi.",
+      ko: "복무했던 장소를 추가하세요. 위치 정보는 이 기기에 저장되며 당사 서버에는 저장되지 않습니다.",
     },
     addDutyStation: {
       en: "Add Duty Station",
