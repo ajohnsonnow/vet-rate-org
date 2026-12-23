@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { getConditionSuggestions } from "../services/knowledgeQuery";
+import { loadKnowledgeQuery } from "../services/knowledgeQueryLoader";
 import { useLanguage } from "../contexts/LanguageContext";
 import CrisisWatch from "./CrisisWatch";
 
@@ -88,14 +88,30 @@ function SuggestionsDropdown({
   );
 }
 
-function computeSuggestionsForTerm(searchTerm) {
-  if (searchTerm.trim().length >= 2) {
-    return {
-      suggestions: getConditionSuggestions(searchTerm, 8),
-      show: true,
+// Suggestions come from the search data, which loads on first use.
+function useConditionSuggestions(
+  searchTerm,
+  { setActiveIndex, setSuggestions, setShowSuggestions },
+) {
+  useEffect(() => {
+    setActiveIndex(-1);
+    if (searchTerm.trim().length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return undefined;
+    }
+    let stale = false;
+    loadKnowledgeQuery()
+      .then((knowledge) => {
+        if (stale) return;
+        setSuggestions(knowledge.getConditionSuggestions(searchTerm, 8));
+        setShowSuggestions(true);
+      })
+      .catch((err) => console.warn("Search suggestions unavailable:", err));
+    return () => {
+      stale = true;
     };
-  }
-  return { suggestions: [], show: false };
+  }, [searchTerm, setActiveIndex, setSuggestions, setShowSuggestions]);
 }
 
 function useCloseSuggestionsOnOutsideActivity(
@@ -198,13 +214,11 @@ function SearchBar({ searchTerm, setSearchTerm, onClear, isLoading }) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef(null);
 
-  useEffect(() => {
-    setActiveIndex(-1);
-    const { suggestions: newSuggestions, show } =
-      computeSuggestionsForTerm(searchTerm);
-    setSuggestions(newSuggestions);
-    setShowSuggestions(show);
-  }, [searchTerm]);
+  useConditionSuggestions(searchTerm, {
+    setActiveIndex,
+    setSuggestions,
+    setShowSuggestions,
+  });
 
   useCloseSuggestionsOnOutsideActivity(containerRef, setShowSuggestions);
 

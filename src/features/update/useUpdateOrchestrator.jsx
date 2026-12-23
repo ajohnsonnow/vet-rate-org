@@ -10,7 +10,6 @@ import {
   applyUpdate,
 } from "../../utils/updateChecker";
 import { generateWhatsNewChangelog } from "../../utils/changelogGenerator";
-import changelogData from "../../data/changelog.json";
 
 /**
  * Live-ops update + What's-New orchestrator.
@@ -28,15 +27,24 @@ import changelogData from "../../data/changelog.json";
  *   4. Show a small dismissible notice when a new service worker is waiting
  *      (`sw-update-available`); see useServiceWorkerUpdate.
  */
-function pickChangelog() {
+function openWhatsNew(setCurrentChangelog, setShowWhatsNew) {
+  const show = (changelog) => {
+    setCurrentChangelog(changelog);
+    setShowWhatsNew(true);
+  };
   const dynamic = generateWhatsNewChangelog();
   if (dynamic && dynamic.changelog.length > 0) {
-    return dynamic.changelog;
+    show(dynamic.changelog);
+    return;
   }
-  const versionUpdate = changelogData.updates.find(
-    (u) => u.version === APP_VERSION,
-  );
-  return versionUpdate?.changelog?.length ? versionUpdate.changelog : null;
+  import("../../data/changelog.json")
+    .then(({ default: changelogData }) => {
+      const versionUpdate = changelogData.updates.find(
+        (u) => u.version === APP_VERSION,
+      );
+      if (versionUpdate?.changelog?.length) show(versionUpdate.changelog);
+    })
+    .catch((err) => console.warn("Could not load the changelog:", err));
 }
 
 export function useUpdateOrchestrator() {
@@ -57,11 +65,7 @@ export function useUpdateOrchestrator() {
       console.log(
         `📰 New version detected: ${APP_VERSION} (last seen: ${lastSeenVersion || "none"})`,
       );
-      const changelog = pickChangelog();
-      if (changelog) {
-        setCurrentChangelog(changelog);
-        setShowWhatsNew(true);
-      }
+      openWhatsNew(setCurrentChangelog, setShowWhatsNew);
       localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     }
 
@@ -85,11 +89,7 @@ export function useUpdateOrchestrator() {
       console.log(
         `📰 TOS accepted - showing What's New for version ${APP_VERSION}`,
       );
-      const changelog = pickChangelog();
-      if (changelog) {
-        setCurrentChangelog(changelog);
-        setShowWhatsNew(true);
-      }
+      openWhatsNew(setCurrentChangelog, setShowWhatsNew);
       localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     };
 

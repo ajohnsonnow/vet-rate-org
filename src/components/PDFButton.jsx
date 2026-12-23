@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { generatePDF } from "../utils/pdfGenerator";
 import BuyMeCoffee from "./BuyMeCoffee";
 
 function PDFButton({ result, searchTerm }) {
@@ -10,6 +9,17 @@ function PDFButton({ result, searchTerm }) {
   const handleGeneratePDF = async () => {
     setIsLoading(true);
     setError(null);
+    let generatePDF;
+    try {
+      ({ generatePDF } = await import("../utils/pdfGenerator"));
+    } catch (err) {
+      setError(
+        "The PDF maker could not be loaded. Check your connection and try again.",
+      );
+      console.error("PDF generator failed to load:", err);
+      setIsLoading(false);
+      return;
+    }
     try {
       generatePDF(result, searchTerm);
       setPdfGenerated(true);

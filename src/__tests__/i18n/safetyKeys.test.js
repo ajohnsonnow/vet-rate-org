@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
-import {
-  APP_TRANSLATIONS,
-  SUPPORTED_LANGUAGES,
-} from "../../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 /**
  * RT-3 (audit blind-spot #4): safety-critical strings must never blank out for a

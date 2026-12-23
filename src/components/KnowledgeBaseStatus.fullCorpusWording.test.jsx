@@ -5,7 +5,7 @@
  * corpus is in use.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, act } from "@testing-library/react";
 
 vi.mock("../utils/dkbIndexedDB", () => ({
   isMobileDevice: vi.fn(() => true),
@@ -34,7 +34,6 @@ const renderStatus = (props) =>
 
 // The panel follows the Settings switch, not the Local AI event.
 const turnSwitchOn = async () => {
-  await waitFor(() => expect(fetch).toHaveBeenCalled());
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
   });

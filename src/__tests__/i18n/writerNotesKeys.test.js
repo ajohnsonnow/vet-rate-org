@@ -6,7 +6,7 @@
  * machine and are listed here by key for a native reader to review.
  */
 import { describe, it, expect } from "vitest";
-import { APP_TRANSLATIONS } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 export const MACHINE_WRITTEN_KEYS = [
   "formsHelper.officialPdfRest",

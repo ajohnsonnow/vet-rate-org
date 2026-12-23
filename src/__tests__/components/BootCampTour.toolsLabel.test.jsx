@@ -24,10 +24,8 @@ vi.mock("driver.js", () => ({
 vi.mock("driver.js/dist/driver.css", () => ({}));
 
 import BootCampTour from "../../components/BootCampTour";
-import {
-  APP_TRANSLATIONS,
-  LanguageProvider,
-} from "../../contexts/LanguageContext";
+import { LanguageProvider } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 const TOOLS_STEP = 5;
 const LANGUAGES = ["en", "es", "tl", "vi", "ko"];

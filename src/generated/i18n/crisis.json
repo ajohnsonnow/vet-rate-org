@@ -1,0 +1,243 @@
+{
+  "common": {
+    "quickExit": {
+      "en": "Quick Exit",
+      "es": "Salida Rápida",
+      "tl": "Mabilis na Labas",
+      "vi": "Thoát Nhanh",
+      "ko": "빠른 종료"
+    }
+  },
+  "header": {
+    "crisisBanner": {
+      "en": "Veterans Crisis Line",
+      "es": "Línea de Crisis para Veteranos",
+      "tl": "Veterans Crisis Line",
+      "vi": "Đường Dây Khủng Hoảng Cựu Chiến Binh",
+      "ko": "재향군인 위기 상담 전화"
+    },
+    "crisisBannerText": {
+      "en": "Call 988, Press 1 | Text 838255 | Chat online 24/7",
+      "es": "Llama 988, Presiona 1 | Mensaje 838255 | Chat en línea 24/7",
+      "tl": "Tumawag 988, Pindutin 1 | Text 838255 | Chat online 24/7",
+      "vi": "Gọi 988, Nhấn 1 | Nhắn 838255 | Chat trực tuyến 24/7",
+      "ko": "988 전화, 1번 누르기 | 문자 838255 | 24시간 온라인 채팅"
+    }
+  },
+  "crisis": {
+    "title": {
+      "en": "Veterans Crisis Line",
+      "es": "Línea de Crisis para Veteranos",
+      "tl": "Veterans Crisis Line",
+      "vi": "Đường Dây Khủng Hoảng Cựu Chiến Binh",
+      "ko": "재향군인 위기 상담 전화"
+    },
+    "message": {
+      "en": "If you or someone you know is in crisis, call 988, press 1",
+      "es": "Si usted o alguien que conoce está en crisis, llame al 988, presione 1",
+      "tl": "Kung ikaw o kilala mo ay nasa krisis, tumawag sa 988, pindutin ang 1",
+      "vi": "Nếu bạn hoặc ai đó bạn biết đang gặp khủng hoảng, gọi 988, nhấn 1",
+      "ko": "당신이나 아는 분이 위기 상황이라면 988로 전화하고 1을 누르세요"
+    },
+    "youAreNotAlone": {
+      "en": "You are not alone. Help is available 24/7.",
+      "es": "No estás solo. La ayuda está disponible 24/7.",
+      "tl": "Hindi ka nag-iisa. Mayroong tulong 24/7.",
+      "vi": "Bạn không đơn độc. Hỗ trợ 24/7.",
+      "ko": "당신은 혼자가 아닙니다. 24시간 도움을 받을 수 있습니다."
+    }
+  },
+  "safety": {
+    "panicKeyInfo": {
+      "en": "Press Escape 3 times quickly to exit immediately",
+      "es": "Presiona Escape 3 veces rápido para salir inmediatamente",
+      "tl": "Pindutin ang Escape 3 beses para lumabas agad",
+      "vi": "Nhấn Escape 3 lần nhanh để thoát ngay",
+      "ko": "Escape를 빠르게 3번 누르면 즉시 종료됩니다"
+    }
+  },
+  "crisisModal": {
+    "weCareAboutYou": {
+      "en": "We Care About You",
+      "es": "Nos Importas",
+      "tl": "Mahalaga Ka Sa Amin",
+      "vi": "Chúng Tôi Quan Tâm Đến Bạn",
+      "ko": "우리는 당신을 걱정합니다"
+    },
+    "youAreNotAlone": {
+      "en": "You Are Not Alone",
+      "es": "No Estás Solo",
+      "tl": "Hindi Ka Nag-iisa",
+      "vi": "Bạn Không Đơn Độc",
+      "ko": "당신은 혼자가 아닙니다"
+    },
+    "applicationPaused": {
+      "en": "This application has been paused. Please connect with a trained crisis counselor immediately.",
+      "es": "Esta aplicación ha sido pausada. Por favor, conecta con un consejero de crisis entrenado inmediatamente.",
+      "tl": "Ang application na ito ay na-pause. Mangyaring kumonekta sa isang trained crisis counselor agad.",
+      "vi": "Ứng dụng này đã tạm dừng. Vui lòng kết nối với một tư vấn viên khủng hoảng được đào tạo ngay lập tức.",
+      "ko": "이 애플리케이션이 일시 중지되었습니다. 훈련받은 위기 상담사와 즉시 연결해 주세요."
+    },
+    "callNow": {
+      "en": "Call Now",
+      "es": "Llamar Ahora",
+      "tl": "Tumawag Ngayon",
+      "vi": "Gọi Ngay",
+      "ko": "지금 전화하기"
+    },
+    "textNow": {
+      "en": "Text",
+      "es": "Mensaje",
+      "tl": "Text",
+      "vi": "Nhắn Tin",
+      "ko": "문자"
+    },
+    "onlineChat": {
+      "en": "Online Chat",
+      "es": "Chat en Línea",
+      "tl": "Online Chat",
+      "vi": "Trò Chuyện Trực Tuyến",
+      "ko": "온라인 채팅"
+    },
+    "otherWaysToConnect": {
+      "en": "Other Ways to Connect:",
+      "es": "Otras Formas de Conectar:",
+      "tl": "Iba Pang Paraan Para Kumonekta:",
+      "vi": "Các Cách Khác Để Kết Nối:",
+      "ko": "연결하는 다른 방법:"
+    },
+    "available247": {
+      "en": "Available 24/7 - Confidential support from fellow veterans",
+      "es": "Disponible 24/7 - Apoyo confidencial de compañeros veteranos",
+      "tl": "Available 24/7 - Confidential support mula sa kapwa veterans",
+      "vi": "Có sẵn 24/7 - Hỗ trợ bảo mật từ đồng đội cựu chiến binh",
+      "ko": "24시간 이용 가능 - 동료 재향군인의 기밀 지원"
+    },
+    "youMatter": {
+      "en": "You matter. Crisis counselors understand what you're going through.",
+      "es": "Tú importas. Los consejeros de crisis entienden lo que estás pasando.",
+      "tl": "Mahalaga ka. Naiintindihan ng mga crisis counselors ang iyong pinagdadaanan.",
+      "vi": "Bạn quan trọng. Các tư vấn viên khủng hoảng hiểu những gì bạn đang trải qua.",
+      "ko": "당신은 소중합니다. 위기 상담사들은 당신이 겪고 있는 것을 이해합니다."
+    },
+    "internationalUsers": {
+      "en": "International users:",
+      "es": "Usuarios internacionales:",
+      "tl": "International users:",
+      "vi": "Người dùng quốc tế:",
+      "ko": "해외 사용자:"
+    },
+    "veteransCrisisLine": {
+      "en": "Veterans Crisis Line",
+      "es": "Línea de Crisis para Veteranos",
+      "tl": "Veterans Crisis Line",
+      "vi": "Đường Dây Khủng Hoảng Cựu Chiến Binh",
+      "ko": "재향군인 위기 상담 전화"
+    },
+    "chatWebsite": {
+      "en": "VeteransCrisisLine.net",
+      "es": "VeteransCrisisLine.net",
+      "tl": "VeteransCrisisLine.net",
+      "vi": "VeteransCrisisLine.net",
+      "ko": "VeteransCrisisLine.net"
+    },
+    "screenReaderAnnouncement": {
+      "en": "Crisis intervention activated. Veterans Crisis Line contact information is displayed. Call 988 and press 1 for immediate support.",
+      "es": "Intervención de crisis activada. Se muestra la información de contacto de la Línea de Crisis para Veteranos. Llame al 988 y presione 1 para recibir apoyo inmediato.",
+      "tl": "Crisis intervention activated. Ipinapakita ang contact information ng Veterans Crisis Line. Tumawag sa 988 at pindutin ang 1 para sa agarang suporta.",
+      "vi": "Đã kích hoạt can thiệp khủng hoảng. Thông tin liên hệ Đường dây Khủng hoảng Cựu chiến binh được hiển thị. Gọi 988 và nhấn 1 để được hỗ trợ ngay.",
+      "ko": "위기 개입이 활성화되었습니다. 재향군인 위기 상담 전화 연락처가 표시됩니다. 988로 전화하고 1을 누르면 즉각적인 지원을 받을 수 있습니다."
+    },
+    "worriedAboutSomeone": {
+      "en": "Worried about someone else? The Veterans Crisis Line helps family and friends too."
+    },
+    "goBack": {
+      "en": "I'm safe, go back to what I was doing"
+    },
+    "typedTextIsKept": {
+      "en": "What you typed is still there."
+    },
+    "onBase": {
+      "en": "On a base:"
+    },
+    "ttyUsers": {
+      "en": "TTY: use your preferred relay service, or dial 711, then 988."
+    },
+    "severityCritical": {
+      "en": "We detected language that suggests you may be in immediate crisis. Your safety is our priority.",
+      "es": "Detectamos un lenguaje que sugiere que podrías estar en una crisis inmediata. Tu seguridad es nuestra prioridad.",
+      "tl": "May natukoy kaming pananalita na nagpapahiwatig na maaaring nasa agarang krisis ka. Ang iyong kaligtasan ang aming priyoridad.",
+      "vi": "Chúng tôi nhận thấy ngôn ngữ cho thấy bạn có thể đang trong khủng hoảng tức thời. Sự an toàn của bạn là ưu tiên của chúng tôi.",
+      "ko": "당신이 즉각적인 위기에 처해 있을 수 있음을 시사하는 표현을 감지했습니다. 당신의 안전이 우리의 최우선입니다."
+    },
+    "severityHigh": {
+      "en": "We noticed you may be experiencing thoughts of self-harm. You are not alone.",
+      "es": "Notamos que podrías estar teniendo pensamientos de autolesión. No estás solo.",
+      "tl": "Napansin naming maaaring nakakaranas ka ng mga iniisip na saktan ang sarili. Hindi ka nag-iisa.",
+      "vi": "Chúng tôi nhận thấy bạn có thể đang có những suy nghĩ tự làm hại bản thân. Bạn không đơn độc.",
+      "ko": "당신이 자해에 대한 생각을 하고 있을 수 있다는 것을 알게 되었습니다. 당신은 혼자가 아닙니다."
+    },
+    "severityMedium": {
+      "en": "We see you are going through a difficult time. Help is available right now.",
+      "es": "Vemos que estás pasando por un momento difícil. Hay ayuda disponible ahora mismo.",
+      "tl": "Nakikita naming dumadaan ka sa isang mahirap na panahon. May tulong na available ngayon.",
+      "vi": "Chúng tôi thấy bạn đang trải qua một giai đoạn khó khăn. Sự trợ giúp có sẵn ngay bây giờ.",
+      "ko": "당신이 힘든 시간을 보내고 있다는 것을 압니다. 지금 바로 도움을 받을 수 있습니다."
+    }
+  },
+  "aiAssistant": {
+    "errorCrisis": {
+      "en": "⚠️ I detected language that may indicate distress. Please reach out to the Veterans Crisis Line: **Call 988, Press 1** or text 838255. You can also chat at VeteransCrisisLine.net. Help is available 24/7.",
+      "es": "⚠️ Detecté un lenguaje que puede indicar angustia. Por favor comunícate con la Línea de Crisis para Veteranos: **Llama al 988, Presiona 1** o envía un mensaje de texto al 838255. También puedes chatear en VeteransCrisisLine.net. La ayuda está disponible 24/7.",
+      "tl": "⚠️ Nakita ko ang wika na maaaring magpahiwatig ng pagkabalisa. Mangyaring makipag-ugnay sa Veterans Crisis Line: **Tumawag sa 988, Pindutin ang 1** o mag-text sa 838255. Maaari ka ring mag-chat sa VeteransCrisisLine.net. Available ang tulong 24/7.",
+      "vi": "⚠️ Tôi phát hiện ngôn ngữ có thể cho thấy sự đau khổ. Vui lòng liên hệ Đường dây Khủng hoảng Cựu chiến binh: **Gọi 988, Nhấn 1** hoặc nhắn tin 838255. Bạn cũng có thể trò chuyện tại VeteransCrisisLine.net. Hỗ trợ 24/7.",
+      "ko": "⚠️ 고통을 나타낼 수 있는 언어를 감지했습니다. 재향군인 위기 상담 전화에 연락해 주세요: **988로 전화, 1을 누르세요** 또는 838255로 문자. VeteransCrisisLine.net에서 채팅도 가능합니다. 24시간 도움을 받을 수 있습니다."
+    }
+  },
+  "vaResources": {
+    "veteransCrisisLine": {
+      "en": "Veterans Crisis Line:",
+      "es": "Línea de Crisis para Veteranos:",
+      "tl": "Veterans Crisis Line:",
+      "vi": "Đường Dây Khủng Hoảng Cựu Chiến Binh:",
+      "ko": "재향군인 위기 상담 전화:"
+    },
+    "dialPress1": {
+      "en": "Dial 988, Press 1",
+      "es": "Marca 988, Presiona 1",
+      "tl": "I-dial ang 988, Pindutin ang 1",
+      "vi": "Gọi 988, Nhấn 1",
+      "ko": "988로 전화, 1번 누르기"
+    },
+    "mentalHealthDesc": {
+      "en": "24/7 crisis support and comprehensive mental health services",
+      "es": "Apoyo de crisis 24/7 y servicios integrales de salud mental",
+      "tl": "24/7 crisis support at comprehensive mental health services",
+      "vi": "Hỗ trợ khủng hoảng 24/7 và dịch vụ sức khỏe tâm thần toàn diện",
+      "ko": "24/7 위기 지원 및 종합 정신 건강 서비스"
+    },
+    "veteransCrisisLineResource": {
+      "en": "Veterans Crisis Line",
+      "es": "Línea de Crisis para Veteranos",
+      "tl": "Veterans Crisis Line",
+      "vi": "Đường Dây Khủng Hoảng Cựu Chiến Binh",
+      "ko": "재향군인 위기 상담 전화"
+    },
+    "veteransCrisisLineDesc": {
+      "en": "Immediate crisis support available 24/7",
+      "es": "Apoyo de crisis inmediato disponible 24/7",
+      "tl": "Agarang crisis support available 24/7",
+      "vi": "Hỗ trợ khủng hoảng ngay lập tức có sẵn 24/7",
+      "ko": "24/7 즉시 위기 지원 가능"
+    }
+  },
+  "examPrepRoom": {
+    "tipSocialImpairmentContent": {
+      "en": "For mental health claims, use these specific terms if they apply to you: 'panic attacks,' 'memory loss,' 'difficulty concentrating,' 'suicidal ideation,' 'neglecting hygiene,' 'inability to establish relationships.' These are the exact phrases in the rating criteria.",
+      "es": "Para reclamos de salud mental, usa estos términos específicos si te aplican: 'ataques de pánico', 'pérdida de memoria', 'dificultad para concentrarse', 'ideación suicida', 'descuido de la higiene', 'incapacidad para establecer relaciones'. Estas son las frases exactas en los criterios de calificación.",
+      "tl": "Para sa mental health claims, gamitin ang mga specific terms na ito kung applicable sa iyo: 'panic attacks', 'memory loss', 'difficulty concentrating', 'suicidal ideation', 'neglecting hygiene', 'inability to establish relationships'. Ito ang eksaktong mga phrases sa rating criteria.",
+      "vi": "Đối với các yêu cầu sức khỏe tâm thần, hãy sử dụng các thuật ngữ cụ thể này nếu chúng áp dụng cho bạn: 'cơn hoảng loạn', 'mất trí nhớ', 'khó tập trung', 'ý tưởng tự tử', 'bỏ bê vệ sinh', 'không thể thiết lập mối quan hệ'. Đây là những cụm từ chính xác trong tiêu chí đánh giá.",
+      "ko": "정신 건강 청구의 경우, 해당되는 경우 다음 특정 용어를 사용하세요: '공황 발작', '기억 상실', '집중 곤란', '자살 충동', '위생 무시', '관계 형성 불능'. 이것들은 등급 기준의 정확한 문구입니다."
+    }
+  }
+}

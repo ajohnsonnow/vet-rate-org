@@ -1,4 +1,4 @@
-import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES, useLanguage } from "../contexts/LanguageContext";
 import { CRISIS_RESOURCES } from "../utils/crisisInterceptor";
 import { useFirstRunSafetyBarVisible } from "../utils/firstRunSafety";
 
@@ -20,7 +20,7 @@ const LINK =
  */
 export default function FirstRunCrisisLink() {
   const visible = useFirstRunSafetyBarVisible();
-  const { t } = useLanguage();
+  const { t, crisisTextLang } = useLanguage();
 
   if (!visible) return null;
 
@@ -29,10 +29,15 @@ export default function FirstRunCrisisLink() {
   );
   const short = full.split(", ")[0];
   const name = t("header", "crisisBanner");
+  const dockLang = crisisTextLang("crisisBannerText", "header");
 
   return (
     <div className="first-run-dock-frame pointer-events-none fixed inset-x-0 top-0 z-[100002]">
-      <div className="first-run-dock pointer-events-auto absolute left-[calc(6.5rem+env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-[100002] flex gap-2 overflow-hidden sm:left-[max(0.75rem,env(safe-area-inset-left))] sm:right-[calc(max(0.75rem,env(safe-area-inset-right))+7rem)]">
+      <div
+        lang={dockLang}
+        dir={SUPPORTED_LANGUAGES[dockLang]?.direction}
+        className="first-run-dock pointer-events-auto absolute left-[calc(6.5rem+env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-[100002] flex gap-2 overflow-hidden sm:left-[max(0.75rem,env(safe-area-inset-left))] sm:right-[calc(max(0.75rem,env(safe-area-inset-right))+7rem)]"
+      >
         <a
           href={CRISIS_RESOURCES.phone.tel}
           aria-label={`${name}: ${full}`}

@@ -8,10 +8,11 @@
  * a thin `useLocalAIProviderState() -> <Context.Provider>` wrapper.
  */
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { registerLocalAIEngine } from "../utils/unifiedAIService";
 import { gpuManager } from "../utils/WebGPUManager";
 import { loadWithStallWatchdog } from "../utils/engineLoadStall";
+import { afterFirstScreen } from "../utils/afterFirstScreen";
 import {
   buildPanelRoleModels,
   useDeviceModel,
@@ -1039,28 +1040,34 @@ const runLegacyEngineCompletion = async (
   return cleanResponse(fullResponse);
 };
 
-/**
- * Runs the mount-time WebGPU support check and installed-model cache scan.
- * Extracted from useLocalAIProviderState's mount effect so that effect stays
- * a thin wrapper; closes only over the setters passed in `ctx`.
- */
-const checkWebGPUAndModelsOnMount = async (ctx) => {
-  const { setWebGPUStatus, setInstalledModels } = ctx;
-  const result = await checkWebGPUSupport();
-  setWebGPUStatus({ checked: true, ...result });
+const LOCAL_AI_MODES = new Set(["local", "swarm"]);
 
-  // Check which models are already cached
+/**
+ * True when a saved setting shows this device already uses local AI: a model
+ * was loaded before, or the AI mode was set to a local engine.
+ */
+export const localAISavedAsOn = () =>
+  Boolean(localStorage.getItem("vet_rate_local_ai_model")) ||
+  LOCAL_AI_MODES.has(localStorage.getItem("vet_rate_ai_mode"));
+
+/**
+ * Scans the WebLLM cache for already-downloaded models. Importing
+ * @mlc-ai/web-llm costs about 1.8 MB, so this runs only when local AI is
+ * needed, never as part of start-up.
+ */
+export const scanInstalledModels = async (
+  setInstalledModels,
+  models = AVAILABLE_MODELS,
+) => {
+  // WebLLM's hasModelInCache knows nothing of custom or Diamond Swarm models.
+  const scannable = models.filter((m) => !m.isCustomModel && !m.isDiamond);
+  if (scannable.length === 0) return;
   try {
     const { hasModelInCache } = await import("@mlc-ai/web-llm");
     const installed = new Set();
 
-    // Check each model individually (skip custom models - they're not in prebuiltAppConfig)
     await Promise.all(
-      AVAILABLE_MODELS.map(async (model) => {
-        // Skip cache check for custom models & Diamond Swarm - WebLLM's hasModelInCache doesn't know about them
-        if (model.isCustomModel || model.isDiamond) {
-          return;
-        }
+      scannable.map(async (model) => {
         try {
           const isCached = await hasModelInCache(model.id);
           if (isCached) {
@@ -1077,7 +1084,7 @@ const checkWebGPUAndModelsOnMount = async (ctx) => {
       }),
     );
 
-    setInstalledModels(installed);
+    setInstalledModels((prev) => new Set([...prev, ...installed]));
   } catch (err) {
     console.warn("Could not check cached models:", err);
   }
@@ -1471,6 +1478,7 @@ function buildLocalAIProviderApi(deps) {
     selectedModel,
     setSelectedModel,
     installedModels,
+    checkInstalledModels,
     loadedModelId,
     gpuPreference,
     updateGPUPreference,
@@ -1501,6 +1509,7 @@ function buildLocalAIProviderApi(deps) {
     setSelectedModel,
     availableModels,
     installedModels,
+    checkInstalledModels,
     loadedModelId,
 
     // GPU Preference
@@ -1603,6 +1612,27 @@ function useLocalAIEngine(selectedModel, setError, setInstalledModels) {
 }
 
 /**
+ * Which models are already in the WebLLM cache. The scan runs at most once:
+ * after the first screen when a saved setting says local AI is on, or when
+ * the Local AI panel asks for it.
+ */
+function useInstalledModels() {
+  const [installedModels, setInstalledModels] = useState(new Set());
+  const scanRef = useRef(null);
+  const checkInstalledModels = useCallback(() => {
+    scanRef.current ??= scanInstalledModels(setInstalledModels);
+    return scanRef.current;
+  }, []);
+
+  useEffect(() => {
+    if (!localAISavedAsOn()) return undefined;
+    return afterFirstScreen(checkInstalledModels);
+  }, [checkInstalledModels]);
+
+  return { installedModels, setInstalledModels, checkInstalledModels };
+}
+
+/**
  * useLocalAIProviderState - all Local AI provider state and actions.
  * Extracted verbatim from LocalAIProvider's component body so that
  * component stays a thin `useLocalAIProviderState() -> <Context.Provider>`
@@ -1620,7 +1650,8 @@ export const useLocalAIProviderState = () => {
     () => buildPanelRoleModels(deviceModel),
     [deviceModel],
   );
-  const [installedModels, setInstalledModels] = useState(new Set());
+  const { installedModels, setInstalledModels, checkInstalledModels } =
+    useInstalledModels();
   const [gpuPreference, setGpuPreferenceState] = useState(getGPUPreference());
   const [error, setError] = useState(null);
 
@@ -1640,9 +1671,10 @@ export const useLocalAIProviderState = () => {
     [],
   );
 
-  // Check WebGPU support and installed models on mount
   useEffect(() => {
-    checkWebGPUAndModelsOnMount({ setWebGPUStatus, setInstalledModels });
+    checkWebGPUSupport().then((result) =>
+      setWebGPUStatus({ checked: true, ...result }),
+    );
   }, []);
 
   // Reinitialize WebGPU device when experimental mode changes
@@ -1681,6 +1713,7 @@ export const useLocalAIProviderState = () => {
     selectedModel,
     setSelectedModel,
     installedModels,
+    checkInstalledModels,
     loadedModelId,
     gpuPreference,
     updateGPUPreference,

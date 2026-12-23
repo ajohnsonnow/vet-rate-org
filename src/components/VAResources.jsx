@@ -21,7 +21,7 @@ import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import RegulationsReference from "./RegulationsReference";
-import { useLanguage } from "../contexts/LanguageContext";
+import { SUPPORTED_LANGUAGES, useLanguage } from "../contexts/LanguageContext";
 
 const buildPactActCategory = (t) => ({
   id: "pactAct",
@@ -130,18 +130,21 @@ const buildExposuresCategory = (t) => ({
   ],
 });
 
-const buildMentalHealthCategory = (t) => ({
+const buildMentalHealthCategory = (t, crisisMark) => ({
   id: "mentalHealth",
   title: t("vaResources.mentalHealthPTSD"),
   icon: <Brain className="h-6 w-6" />,
   iconBg: "bg-purple-100 dark:bg-purple-900/30",
   iconColor: "text-purple-600 dark:text-purple-400",
   description: t("vaResources.mentalHealthDesc"),
+  descriptionMark: crisisMark("mentalHealthDesc"),
   resources: [
     {
       name: t("vaResources.veteransCrisisLineResource"),
+      nameMark: crisisMark("veteransCrisisLineResource"),
       url: "https://www.veteranscrisisline.net/",
       description: t("vaResources.veteransCrisisLineDesc"),
+      descriptionMark: crisisMark("veteransCrisisLineDesc"),
       phone: "988 (Press 1)",
       urgent: true,
     },
@@ -392,10 +395,10 @@ const buildRegulationsCategory = (t) => ({
   ],
 });
 
-const buildResourceCategories = (t) => [
+const buildResourceCategories = (t, crisisMark) => [
   buildPactActCategory(t),
   buildExposuresCategory(t),
-  buildMentalHealthCategory(t),
+  buildMentalHealthCategory(t, crisisMark),
   buildSpecializedProgramsCategory(t),
   buildHealthCareCategory(t),
   buildBenefitsCategory(t),
@@ -413,7 +416,7 @@ const resourceCardClassName = (resource) => {
   return `${base} bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700`;
 };
 
-const VAResourcesHeader = ({ onClose, onReportBug, t }) => (
+const VAResourcesHeader = ({ onClose, onReportBug, t, crisisMark }) => (
   <>
     <div className="bg-gradient-to-r from-blue-800 to-blue-900 text-white p-6 flex-shrink-0">
       <HeaderCloseSlot
@@ -452,10 +455,14 @@ const VAResourcesHeader = ({ onClose, onReportBug, t }) => (
     <div className="bg-red-600 dark:bg-red-700 text-white px-6 py-3 flex items-center justify-center gap-4 flex-shrink-0">
       <AlertTriangle className="h-5 w-5 flex-shrink-0" />
       <div className="text-center">
-        <span className="font-semibold">
+        <span className="font-semibold" {...crisisMark("veteransCrisisLine")}>
           {t("vaResources.veteransCrisisLine")}
         </span>{" "}
-        <a href="tel:988" className="underline font-bold">
+        <a
+          href="tel:988"
+          className="underline font-bold"
+          {...crisisMark("dialPress1")}
+        >
           {t("vaResources.dialPress1")}
         </a>{" "}
         | <span>{t("vaResources.text838255")}</span> |{" "}
@@ -549,12 +556,16 @@ const ResourceLinkCard = ({ resource, onInternalClick }) => {
                 ? "text-red-700 dark:text-red-100"
                 : "text-gray-900 dark:text-gray-100"
             }`}
+            {...resource.nameMark}
           >
             {resource.name}
           </h4>
           <ExternalLink className="h-4 w-4 text-gray-400 flex-shrink-0 mt-0.5" />
         </div>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+        <p
+          className="text-sm text-gray-600 dark:text-gray-400 mt-1"
+          {...resource.descriptionMark}
+        >
           {resource.description}
         </p>
       </a>
@@ -603,7 +614,10 @@ const ResourceCategorySection = ({
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">
             {category.title}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p
+            className="text-sm text-gray-600 dark:text-gray-400"
+            {...category.descriptionMark}
+          >
             {category.description}
           </p>
         </div>
@@ -686,7 +700,11 @@ const VAResourcesFooterInfo = ({ t }) => (
  * and specialized veteran programs.
  */
 const VAResources = ({ onClose, onReportBug }) => {
-  const { t } = useLanguage();
+  const { t, crisisTextLang } = useLanguage();
+  const crisisMark = (key) => {
+    const code = crisisTextLang(key, "vaResources");
+    return { lang: code, dir: SUPPORTED_LANGUAGES[code]?.direction };
+  };
 
   const [showRegulationsReference, setShowRegulationsReference] =
     useState(false);
@@ -707,7 +725,7 @@ const VAResources = ({ onClose, onReportBug }) => {
     }));
   };
 
-  const resourceCategories = buildResourceCategories(t);
+  const resourceCategories = buildResourceCategories(t, crisisMark);
 
   return (
     <>
@@ -721,6 +739,7 @@ const VAResources = ({ onClose, onReportBug }) => {
             onClose={onClose}
             onReportBug={onReportBug}
             t={t}
+            crisisMark={crisisMark}
           />
         }
       >

@@ -9,12 +9,51 @@
  * Note: VA forms are still generated in English (VA requirement)
  */
 
-import { useState, useRef, useEffect } from "react";
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
-import LanguageSuggestionModal from "./LanguageSuggestionModal";
-import VeteranTranslator from "./VeteranTranslator";
-import UnityLanguageTutor from "./UnityLanguageTutor";
 import FlagIcon from "./FlagIcon";
+import ErrorBoundary from "./common/ErrorBoundary";
+import LoadingBunker from "./LoadingBunker";
+
+const LazySuggestionModal = lazy(() => import("./LanguageSuggestionModal"));
+const LazyVeteranTranslator = lazy(() => import("./VeteranTranslator"));
+const LazyLanguageTutor = lazy(() => import("./UnityLanguageTutor"));
+
+/**
+ * Loads a language tool the first time it opens, then keeps it mounted so it
+ * closes the way it always has.
+ */
+function LoadWhenOpened({ dialog: Dialog, name, isOpen, ...props }) {
+  const [opened, setOpened] = useState(false);
+  if (isOpen && !opened) setOpened(true);
+  return (
+    <ErrorBoundary name={name} overlay>
+      {opened && (
+        <Suspense fallback={<LoadingBunker />}>
+          <Dialog isOpen={isOpen} {...props} />
+        </Suspense>
+      )}
+    </ErrorBoundary>
+  );
+}
+
+const LanguageSuggestionModal = (props) => (
+  <LoadWhenOpened
+    dialog={LazySuggestionModal}
+    name="Suggest a language"
+    {...props}
+  />
+);
+const VeteranTranslator = (props) => (
+  <LoadWhenOpened
+    dialog={LazyVeteranTranslator}
+    name="Veteran Translator"
+    {...props}
+  />
+);
+const UnityLanguageTutor = (props) => (
+  <LoadWhenOpened dialog={LazyLanguageTutor} name="Language Tutor" {...props} />
+);
 
 // Language regions for organized display
 const LANGUAGE_REGIONS = [

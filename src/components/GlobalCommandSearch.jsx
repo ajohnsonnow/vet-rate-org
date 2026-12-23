@@ -14,20 +14,23 @@
  * - AAA compliant focus indicators
  */
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useTheme } from "../contexts/ThemeContext";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import useFocusTrap from "../hooks/useFocusTrap";
-import { getAllConditions } from "../services/knowledgeQuery";
+import { useKnowledgeQuery } from "../services/knowledgeQueryLoader";
 import CrisisWatch from "./CrisisWatch";
 
-// Extract diagnostic codes from disability data for quick search
-const diagnosticCodes = getAllConditions().map((d) => ({
-  code: d.diagnosticCode,
-  name: d.conditionName,
-  aliases: d.aliases || [],
-  searchTerms: d.searchTerms || [],
-}));
+// Diagnostic codes for quick search, from the search data once it has loaded
+const toDiagnosticCodes = (knowledge) =>
+  knowledge
+    ? knowledge.getAllConditions().map((d) => ({
+        code: d.diagnosticCode,
+        name: d.conditionName,
+        aliases: d.aliases || [],
+        searchTerms: d.searchTerms || [],
+      }))
+    : [];
 
 // Tool definitions for quick access
 const TOOLS = [
@@ -418,7 +421,12 @@ function CommandSearchFooter({ isDark, isTbiComfort }) {
   );
 }
 
-function _performCommandSearch(searchQuery, setResults, setSelectedIndex) {
+function _performCommandSearch(
+  searchQuery,
+  diagnosticCodes,
+  setResults,
+  setSelectedIndex,
+) {
   if (!searchQuery.trim()) {
     // Show popular tools when empty
     setResults({
@@ -696,10 +704,24 @@ export default function GlobalCommandSearch({
     }
   }, [isOpen]);
 
-  // Search function
-  const performSearch = useCallback((searchQuery) => {
-    _performCommandSearch(searchQuery, setResults, setSelectedIndex);
-  }, []);
+  const { knowledge } = useKnowledgeQuery(isOpen);
+  const diagnosticCodes = useMemo(
+    () => toDiagnosticCodes(knowledge),
+    [knowledge],
+  );
+
+  // Search function; runs again when the condition data arrives
+  const performSearch = useCallback(
+    (searchQuery) => {
+      _performCommandSearch(
+        searchQuery,
+        diagnosticCodes,
+        setResults,
+        setSelectedIndex,
+      );
+    },
+    [diagnosticCodes],
+  );
 
   // Debounced search
   useEffect(() => {

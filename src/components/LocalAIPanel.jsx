@@ -1821,6 +1821,7 @@ const LocalAIPanel = ({ onClose, onReportBug }) => {
     setSelectedModel,
     availableModels,
     installedModels,
+    checkInstalledModels,
     loadedModelId,
     gpuPreference,
     updateGPUPreference,
@@ -1832,6 +1833,10 @@ const LocalAIPanel = ({ onClose, onReportBug }) => {
     interruptGeneration,
     switchModel,
   } = useLocalAI();
+
+  useEffect(() => {
+    checkInstalledModels();
+  }, [checkInstalledModels]);
 
   const { isChangingGPU, handleGPUChange, handleGPUSelected } =
     useGPUSelectionHandlers({

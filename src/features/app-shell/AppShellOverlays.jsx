@@ -4,6 +4,7 @@ import FirstRunCrisisLink from "../../components/FirstRunCrisisLink";
 import SecurityBadge from "../../components/SecurityBadge";
 import InterruptedImportNotice from "../../components/musterCall/InterruptedImportNotice";
 import UnreadableProfileNotice from "../../components/UnreadableProfileNotice";
+import LanguageLoadNotice from "../../components/LanguageLoadNotice";
 import MobileBottomNavWrapper from "../mobile-nav/MobileBottomNavWrapper";
 
 /**
@@ -28,6 +29,7 @@ export default function AppShellOverlays({ userConditions }) {
       <SecurityBadge />
       <InterruptedImportNotice />
       <UnreadableProfileNotice />
+      <LanguageLoadNotice />
       <MobileBottomNavWrapper userConditions={userConditions} />
     </>
   );

@@ -13,6 +13,8 @@ import {
   waitFor,
   fireEvent,
 } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import DKB_STATS from "../../data/dkbStats.json";
 
 const { generateChangelog } = vi.hoisted(() => ({
   generateChangelog: vi.fn(),
@@ -125,45 +127,38 @@ afterEach(() => {
 });
 
 describe("KnowledgeBaseStatus compact badge", () => {
-  const stubDkb = (entryCount) =>
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({
-          entries: Array.from({ length: entryCount }, (_, i) => ({
-            id: i,
-            source: "eCFR",
-          })),
-          full_database_count: 130508,
-        }),
-      })),
-    );
+  // The counts come from src/data/dkbStats.json, not a download.
+  const loadedCount = DKB_STATS.entryCount.toLocaleString();
 
   const renderBadge = () =>
     render(inLanguage(<KnowledgeBaseStatus compact />)).container.querySelector(
       "button",
     );
 
-  it("names the loading label", async () => {
-    stubDkb(0);
-    const badge = renderBadge();
+  it("names the loading label", () => {
+    // The markup of the first render, before any effect has run.
+    const holder = document.createElement("div");
+    // Markup React renders from this repo's own component, in a test.
+    // nosemgrep: semgrep.no-inner-html-unsanitized
+    holder.innerHTML = renderToStaticMarkup(
+      inLanguage(<KnowledgeBaseStatus compact />),
+    );
+    document.body.append(holder);
+    const badge = holder.querySelector("button");
     expect(badge.textContent).toContain("DKB: Loading...");
     expectVisibleTextInName(badge);
-    await act(async () => {});
+    holder.remove();
   });
 
   it("names a loaded count", async () => {
-    stubDkb(1234);
     const badge = renderBadge();
-    await waitFor(() => expect(badge.textContent).toContain("1,234"));
+    await waitFor(() => expect(badge.textContent).toContain(loadedCount));
     expectVisibleTextInName(badge);
   });
 
   it("names the expanded state", async () => {
-    stubDkb(1234);
     const badge = renderBadge();
-    await waitFor(() => expect(badge.textContent).toContain("1,234"));
+    await waitFor(() => expect(badge.textContent).toContain(loadedCount));
     await act(async () => {
       setFullDKBGroundingEnabled(true);
     });

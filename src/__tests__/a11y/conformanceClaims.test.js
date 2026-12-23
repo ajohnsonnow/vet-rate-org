@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { APP_TRANSLATIONS } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 /**
  * The app has not been audited to a conformance level and has known gaps, so

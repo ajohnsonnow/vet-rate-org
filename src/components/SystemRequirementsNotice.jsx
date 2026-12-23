@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { APP_TRANSLATIONS } from "../i18n/translations";
+import EN_STRINGS from "../generated/i18n/en.json";
 import { useOptionalLanguage } from "../contexts/LanguageContext";
 import {
   detectDeviceCapabilities,
@@ -23,7 +23,7 @@ function useNoticeText() {
     if (language) return language.t("systemRequirements", key, params);
     return Object.entries(params ?? {}).reduce(
       (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-      APP_TRANSLATIONS.systemRequirements[key].en,
+      EN_STRINGS.systemRequirements[key],
     );
   };
 }

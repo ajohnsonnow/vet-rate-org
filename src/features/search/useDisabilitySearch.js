@@ -1,17 +1,19 @@
 import { useState, useEffect, useCallback } from "react";
 import { validateSearchTerm } from "../../utils/searchUtils";
 import {
-  searchConditions,
-  getAllConditions,
-} from "../../services/knowledgeQuery";
+  loadKnowledgeQuery,
+  SEARCH_DATA_LOAD_ERROR,
+} from "../../services/knowledgeQueryLoader";
 
-function runDisabilitySearch(
+async function runDisabilitySearch(
   searchTerm,
   { setResults, setError, setIsLoading, setHasSearched },
+  isStale,
 ) {
   if (!searchTerm.trim()) {
     setResults([]);
     setError(null);
+    setIsLoading(false);
     return;
   }
 
@@ -20,14 +22,28 @@ function runDisabilitySearch(
       "Invalid search term. Please use only letters, numbers, spaces, hyphens, or slashes.",
     );
     setResults([]);
+    setIsLoading(false);
     return;
   }
 
   setIsLoading(true);
   setError(null);
 
+  let knowledge;
   try {
-    const foundResults = searchConditions(searchTerm);
+    knowledge = await loadKnowledgeQuery();
+  } catch (err) {
+    console.error("Search data failed to load:", err);
+    if (isStale()) return;
+    setError(SEARCH_DATA_LOAD_ERROR);
+    setResults([]);
+    setIsLoading(false);
+    return;
+  }
+  if (isStale()) return;
+
+  try {
+    const foundResults = knowledge.searchConditions(searchTerm);
     setResults(foundResults);
     setHasSearched(true);
 
@@ -43,6 +59,22 @@ function runDisabilitySearch(
   } finally {
     setIsLoading(false);
   }
+}
+
+// Searches 300 ms after typing stops; a newer term makes the older run stale.
+function useDebouncedSearch(searchTerm, setters) {
+  useEffect(() => {
+    let stale = false;
+    const timer = setTimeout(() => {
+      runDisabilitySearch(searchTerm, setters, () => stale);
+    }, 300);
+
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setters are state setters, stable across renders
+  }, [searchTerm]);
 }
 
 function scrollToDiagnosticHeader() {
@@ -94,18 +126,12 @@ export function useDisabilitySearch() {
     };
   }, []);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      runDisabilitySearch(searchTerm, {
-        setResults,
-        setError,
-        setIsLoading,
-        setHasSearched,
-      });
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+  useDebouncedSearch(searchTerm, {
+    setResults,
+    setError,
+    setIsLoading,
+    setHasSearched,
+  });
 
   const handleClearSearch = useCallback(() => {
     setSearchTerm("");
@@ -128,10 +154,16 @@ export function useDisabilitySearch() {
   }, []);
 
   const handleSecondaryConditionClick = useCallback(
-    (diagnosticCode, conditionName) => {
-      const foundCondition = getAllConditions().find(
-        (d) => d.diagnosticCode === diagnosticCode,
-      );
+    async (diagnosticCode, conditionName) => {
+      let foundCondition;
+      try {
+        const knowledge = await loadKnowledgeQuery();
+        foundCondition = knowledge
+          .getAllConditions()
+          .find((d) => d.diagnosticCode === diagnosticCode);
+      } catch (err) {
+        console.error("Search data failed to load:", err);
+      }
 
       if (foundCondition) {
         setSelectedResult(foundCondition);

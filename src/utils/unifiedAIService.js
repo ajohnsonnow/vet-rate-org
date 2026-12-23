@@ -28,7 +28,6 @@ import {
 import { loadVKB } from "./veteranKnowledgeBase";
 import { getVeteranProfile } from "./veteranProfile";
 import { stripUntrustedUrls } from "./sanitize";
-import { validateAIResponse as validateHallucinations } from "./hallucinationTrap";
 import { logModelCallWithDigests } from "./aiAuditLog";
 import { interpretGeminiResponse } from "./geminiResponse";
 import { isFeatureEnabled } from "./featureFlags";
@@ -2837,6 +2836,16 @@ async function _dispatchAiGeneration(
   );
 }
 
+// The Hallucination Trap checks codes against the full condition data (about
+// 130 kB compressed), so it loads when a request needs it, not at start-up.
+// generateAIInternal awaits it before any prompt is built: if it can't load,
+// the request fails there, before anything is sent anywhere.
+let hallucinationTrap = null;
+const loadHallucinationTrap = async () => {
+  hallucinationTrap ??= await import("./hallucinationTrap");
+  return hallucinationTrap;
+};
+
 // Hallucination Trap: Filter invalid diagnostic codes (unless explicitly skipped)
 function _applyHallucinationFilter(text, options) {
   let hallucinationReport = null;
@@ -2845,7 +2854,7 @@ function _applyHallucinationFilter(text, options) {
   }
 
   try {
-    const validation = validateHallucinations(text);
+    const validation = hallucinationTrap.validateAIResponse(text);
 
     // Only process if validation actually found diagnostic codes to check
     // (skipped=true means response didn't contain diagnostic codes)
@@ -3291,6 +3300,8 @@ const generateAIInternal = async (prompt, options = {}) => {
       _offDeviceProviderLabel(effectiveMode),
     );
   }
+
+  if (!options.skipHallucinationCheck) await loadHallucinationTrap();
 
   const {
     systemPrompt: builtSystemPrompt,

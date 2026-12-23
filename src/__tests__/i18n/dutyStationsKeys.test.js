@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { APP_TRANSLATIONS } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 
 /**
  * Duty stations + world map spec §5 / acceptance criterion 12: all 16 new

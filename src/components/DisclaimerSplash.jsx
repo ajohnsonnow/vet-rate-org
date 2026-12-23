@@ -5,25 +5,15 @@ import { getTotalToolCount } from "../data/toolkitData";
 import { useLanguage } from "../contexts/LanguageContext";
 import BRAND, { getStorageKey } from "../config/branding";
 import ResponsiveModal from "./common/ResponsiveModal";
+import LogoImage from "./common/LogoImage";
 
 const SplashHeader = ({ t }) => (
   <div className="bg-gradient-to-r from-va-blue to-green-800 dark:from-gray-700 dark:to-gray-800 p-6 text-center">
     <div className="inline-flex items-center justify-center bg-white rounded-full p-1 mb-4 overflow-hidden w-24 h-24">
-      {/* Lowercase "fetchpriority" is intentional: react-dom 18.3.1 (pinned
-          in package.json) doesn't recognize the camelCase "fetchPriority"
-          DOM prop and logs a console warning for it. Only React 19 added
-          that prop to its known-attributes list; on this React version the
-          lowercase HTML attribute name is the only way to set it without
-          warning. Don't "fix" this back to camelCase without also bumping
-          react-dom. */}
-      <img
-        src={BRAND.logo}
+      <LogoImage
         alt={`${BRAND.appName} Logo`}
         className="h-full w-full object-cover rounded-full"
-        width={96}
-        height={96}
-        fetchpriority="high"
-        decoding="async"
+        size={96}
       />
     </div>
     <h1
@@ -36,13 +26,26 @@ const SplashHeader = ({ t }) => (
   </div>
 );
 
-const SplashFooterButton = ({ t, onAcknowledge }) => (
-  <button
-    onClick={onAcknowledge}
-    className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg"
-  >
-    {t("splash", "enterVetRate")}
-  </button>
+// While the saved language is still loading the button waits, so the app
+// behind the splash doesn't open in English first, but only for the start-up
+// wait (LOCALE_WAIT_MS): a file that never arrives must not lock the visitor
+// out. The status stays until the file arrives or fails.
+const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage, waiting }) => (
+  <>
+    {loadingLanguage && (
+      <p role="status" className="text-center text-sm mb-2">
+        Loading {loadingLanguage.nativeName}…
+      </p>
+    )}
+    <button
+      onClick={onAcknowledge}
+      disabled={waiting}
+      aria-busy={waiting ? "true" : undefined}
+      className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg disabled:opacity-60 disabled:cursor-wait"
+    >
+      {t("splash", "enterVetRate")}
+    </button>
+  </>
 );
 
 const SplashBetaWarning = () => (
@@ -246,7 +249,11 @@ const SplashBody = ({ t }) => (
 
 function DisclaimerSplash({ onAcknowledge }) {
   const [isVisible, setIsVisible] = useState(false);
-  const { t } = useLanguage();
+  const { t, pendingLanguage, localeReady, SUPPORTED_LANGUAGES } =
+    useLanguage();
+  const loadingLanguage = pendingLanguage
+    ? SUPPORTED_LANGUAGES[pendingLanguage]
+    : null;
 
   useEffect(() => {
     // Check if user has already acknowledged
@@ -278,7 +285,14 @@ function DisclaimerSplash({ onAcknowledge }) {
       labelledBy="splash-title"
       backdropClassName="bg-gradient-to-br from-va-blue/95 to-green-900/95"
       header={<SplashHeader t={t} />}
-      footer={<SplashFooterButton t={t} onAcknowledge={handleAcknowledge} />}
+      footer={
+        <SplashFooterButton
+          t={t}
+          onAcknowledge={handleAcknowledge}
+          loadingLanguage={loadingLanguage}
+          waiting={Boolean(loadingLanguage) && !localeReady}
+        />
+      }
     >
       <SplashBody t={t} />
     </ResponsiveModal>

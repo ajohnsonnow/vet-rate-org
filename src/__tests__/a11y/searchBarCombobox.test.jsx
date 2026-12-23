@@ -4,6 +4,7 @@
  * (invalid ARIA — option on an interactive button, nothing ever announced as
  * selected, no aria-activedescendant). This renders the real SearchBar and
  * asserts a valid ARIA 1.2 combobox with working keyboard navigation.
+ * Suggestions appear once the search data has loaded, hence findAllByRole.
  */
 import { describe, it, expect } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
@@ -27,13 +28,13 @@ function renderSearch(term) {
 
 describe("SearchBar combobox a11y (B-H04)", () => {
   it("renders a valid ARIA combobox with role=option items that are not buttons", async () => {
-    const { container, getByRole, queryAllByRole } = renderSearch("tinnitus");
+    const { container, getByRole, findAllByRole } = renderSearch("tinnitus");
 
+    const options = await findAllByRole("option");
     const input = getByRole("combobox");
     expect(input.getAttribute("aria-expanded")).toBe("true");
     expect(input.getAttribute("aria-controls")).toBe("search-suggestions");
 
-    const options = queryAllByRole("option");
     expect(options.length).toBeGreaterThan(0);
     for (const opt of options) {
       // invalid ARIA was role="option" on a <button>
@@ -50,8 +51,10 @@ describe("SearchBar combobox a11y (B-H04)", () => {
     expect(violations, JSON.stringify(violations, null, 2)).toHaveLength(0);
   });
 
-  it("ArrowDown sets aria-activedescendant and marks that option selected", () => {
-    const { getByRole, queryAllByRole } = renderSearch("tinnitus");
+  it("ArrowDown sets aria-activedescendant and marks that option selected", async () => {
+    const { getByRole, queryAllByRole, findAllByRole } =
+      renderSearch("tinnitus");
+    await findAllByRole("option");
     const input = getByRole("combobox");
 
     expect(input.getAttribute("aria-activedescendant")).toBeFalsy();

@@ -70,7 +70,7 @@ test.describe("core web vitals @ mobile", () => {
   test("home reports CLS within budget", async ({ page }) => {
     // Settle the LCP hero (Header logo) and any deferred home content.
     await page
-      .locator('img[src*="Vet-Rate-org-logo-official"]')
+      .locator('img[alt="Vet-Rate.org Logo"]')
       .first()
       .waitFor({ state: "visible" });
     await page.waitForLoadState("networkidle");

@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CRISIS_RESOURCES } from "../../utils/crisisInterceptor";
-import { useLanguage } from "../../contexts/LanguageContext";
+import {
+  SUPPORTED_LANGUAGES,
+  useLanguage,
+} from "../../contexts/LanguageContext";
 import makeRoomForNotice from "./makeRoomForNotice";
 
 const LINK = "inline-flex min-h-[44px] items-center font-semibold underline";
@@ -136,7 +139,8 @@ function useFloatsWhenItDoesNotFit(panel, notice) {
 }
 
 function NoticeBar({ panel, onDismiss }) {
-  const { t } = useLanguage();
+  const { t, language, crisisTextLang } = useLanguage();
+  const noticeLang = crisisTextLang("title", "crisis");
   const { phone, text, chat } = CRISIS_RESOURCES;
   const cameFrom = useRef(null);
   const notice = useRef(null);
@@ -160,6 +164,8 @@ function NoticeBar({ panel, onDismiss }) {
       ref={notice}
       data-crisis-help
       aria-label={t("crisis", "title")}
+      lang={noticeLang}
+      dir={SUPPORTED_LANGUAGES[noticeLang]?.direction}
       onFocus={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
           cameFrom.current = e.relatedTarget;
@@ -176,7 +182,11 @@ function NoticeBar({ panel, onDismiss }) {
             <strong>{t("crisis", "youAreNotAlone")}</strong>{" "}
             {t("crisis", "message")}
           </p>
-          <div className="flex flex-wrap gap-x-5">
+          <div
+            lang={language}
+            dir={SUPPORTED_LANGUAGES[language]?.direction}
+            className="flex flex-wrap gap-x-5"
+          >
             <a href={phone.tel} className={LINK}>
               {phone.display}
             </a>
@@ -196,6 +206,7 @@ function NoticeBar({ panel, onDismiss }) {
         <button
           type="button"
           onClick={handleDismiss}
+          lang={language}
           aria-label="Dismiss crisis resources"
           className="ml-2 shrink-0 rounded px-2 hover:bg-white/20 min-h-touch min-w-touch"
         >

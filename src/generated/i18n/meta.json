@@ -1,0 +1,16 @@
+{
+  "coverage": {
+    "en": 1,
+    "es": 0.943069306930693,
+    "ko": 0.943069306930693,
+    "tl": 0.943069306930693,
+    "vi": 0.943069306930693
+  },
+  "partlyTranslated": {
+    "en": "Partly translated",
+    "es": "Traducción parcial",
+    "tl": "Bahagyang naisalin",
+    "vi": "Dịch một phần",
+    "ko": "일부 번역됨"
+  }
+}

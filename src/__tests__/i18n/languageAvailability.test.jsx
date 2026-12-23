@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import {
-  APP_TRANSLATIONS,
   SUPPORTED_LANGUAGES,
   LanguageProvider,
   useLanguage,
 } from "../../contexts/LanguageContext";
+import { APP_TRANSLATIONS } from "../../i18n/translations";
 import LanguageSelector from "../../components/LanguageSelector";
 import multilingualTone from "../../config/multilingualTone.json";
 import { detectMultilingualCrisis } from "../../utils/toneMapper";
