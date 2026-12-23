@@ -14,6 +14,8 @@
  * - SupplyLocker: VITE_BRAND_MODE=supplylocker npm run build
  */
 
+import { FEEDBACK_EMAIL } from "./feedbackAddress";
+
 // Get brand mode from environment or default to "vetrate"
 const BRAND_MODE = import.meta.env.VITE_BRAND_MODE || "vetrate";
 
@@ -56,7 +58,7 @@ const BRANDS = {
     licenseUrl: "https://www.gnu.org/licenses/agpl-3.0.html",
 
     // Social/Support
-    supportEmail: "support@vet-rate.org",
+    supportEmail: FEEDBACK_EMAIL,
     buyMeCoffee: null, // Free version has no payment
 
     // Feature Flags

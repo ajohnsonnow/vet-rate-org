@@ -23,6 +23,8 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PREBOOT_GRAPH = [
   "main.jsx",
   "vsoPreboot.js",
+  // One constant, the contact address. No storage, no imports.
+  "config/feedbackAddress.js",
   "config/vaAuth.js",
   "generated/palette-themes.css",
   "index.css",

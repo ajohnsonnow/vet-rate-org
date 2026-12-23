@@ -12,8 +12,8 @@ This document presents a real-world case study comparing **Agentic Content Devel
 
 | Metric          | Traditional Development                 | Agentic Development             | Advantage                |
 | --------------- | --------------------------------------- | ------------------------------- | ------------------------ |
-| **Timeline**    | 24.8 years (solo) / 18-24 months (team) | 20 days                         | **190x faster**          |
-| **Cost**        | $6,960,735                              | $63,000                         | **98.0% savings**        |
+| **Timeline**    | 28.8 years (solo) / 18-24 months (team) | 20 days                         | **190x faster**          |
+| **Cost**        | $8,098,785                              | $63,000                         | **98.0% savings**        |
 | **Hourly Rate** | $135/hr (blended)                       | $420/hr                         | Higher rate, lower total |
 | **LOC/Hour**    | 9.77 (team average)                     | 1,292                           | **132x more productive** |
 | **Risk**        | High (scope creep, turnover)            | Low (single point of expertise) | Reduced complexity       |
@@ -26,12 +26,12 @@ This document presents a real-world case study comparing **Agentic Content Devel
 
 | Category                  | Count     | Description                         |
 | ------------------------- | --------- | ----------------------------------- |
-| **Lines of Code**         | 428,934   | Production React/JavaScript         |
-| **Total Files**           | 2,979     | Organized codebase                  |
-| **React Components**      | 273       | 45 major tools + 228 supporting     |
-| **Utility Modules**       | 354       | Reusable helper functions           |
+| **Lines of Code**         | 500,549   | Production React/JavaScript         |
+| **Total Files**           | 3,051     | Organized codebase                  |
+| **React Components**      | 328       | 45 major tools + 283 supporting     |
+| **Utility Modules**       | 430       | Reusable helper functions           |
 | **Disabilities Database** | 725       | Criteria of 721 compared 2026-12-19 |
-| **Secondary Conditions**  | 410       | Cross-referenced relationships      |
+| **Secondary Conditions**  | 402       | Cross-referenced relationships      |
 | **VA Forms Supported**    | 94        | Integrated form library             |
 | **Local AI Models**       | 6         | On-device inference                 |
 | **API Integrations**      | 7         | VA.gov official APIs                |
@@ -117,7 +117,7 @@ _Unrealistic for most projects due to timeline._
 | **Billable Hours**     | 150 hours      |
 | **Hourly Rate**        | $420/hr        |
 | **Total Cost**         | $63,000        |
-| **Lines of Code**      | 428,934        |
+| **Lines of Code**      | 500,549        |
 | **Effective LOC/Hour** | 1,292          |
 | **Commits**            | 241            |
 | **Commits per Day**    | 11 average     |
