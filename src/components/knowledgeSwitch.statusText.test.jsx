@@ -4,7 +4,7 @@
  * and they say which ones when it is on, for the AI backend that answers.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, act, waitFor } from "@testing-library/react";
+import { render, act } from "@testing-library/react";
 
 const { scope, aiStatus } = vi.hoisted(() => ({
   scope: { value: null },
@@ -35,6 +35,7 @@ vi.mock("../utils/unifiedAIService", async (importOriginal) => ({
 }));
 
 import KnowledgeBaseStatus from "./KnowledgeBaseStatus";
+import DKB_STATS from "../data/dkbStats.json";
 import { AIStatusBadge } from "./AIModeSelector";
 import { LanguageProvider } from "../contexts/LanguageContext";
 import { setFullDKBGroundingEnabled } from "../utils/dkbGroundingFlag";
@@ -45,7 +46,6 @@ const renderStatus = async (props) => {
       <KnowledgeBaseStatus {...props} />
     </LanguageProvider>,
   );
-  await waitFor(() => expect(fetch).toHaveBeenCalled());
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
@@ -173,7 +173,7 @@ describe("KnowledgeBaseStatus with the switch on", () => {
     const text = document.body.textContent;
     expect(text).not.toContain("EXPANDED");
     expect(text).not.toMatch(/Answers can also draw passages/);
-    expect(text).toMatch(/DKB: 1/);
+    expect(text).toContain(`DKB: ${DKB_STATS.entryCount.toLocaleString()}`);
   });
 });
 

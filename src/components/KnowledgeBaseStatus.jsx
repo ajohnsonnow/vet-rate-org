@@ -21,6 +21,7 @@ import {
   getCachedSourceCounts,
   FULL_DATABASE_COUNT,
 } from "../utils/dkbIndexedDB";
+import DKB_STATS from "../data/dkbStats.json";
 
 const disabilityData = getAllConditions();
 
@@ -403,24 +404,12 @@ function useDkbStatsLoader({ setKbStatus }) {
   useEffect(() => {
     const loadKnowledgeBaseStats = async () => {
       try {
-        // Load DKB (official sources - for AI/training)
-        // This is the web-optimized version (8,000 high-value entries)
-        // Full database has 130,508 entries (available with Local LLM)
-        const dkbResponse = await fetch("/data/diamond_knowledge.json");
-        if (!dkbResponse.ok) throw new Error("Failed to load DKB");
-        const dkbData = await dkbResponse.json();
-
-        // Calculate DKB statistics (official sources only)
-        const dkbSources = {};
-        const entries = dkbData.entries || dkbData || [];
-        entries.forEach((item) => {
-          const source = item.metadata?.source || item.source || "Unknown";
-          dkbSources[source] = (dkbSources[source] || 0) + 1;
-        });
-
-        // Get full database count from metadata
-        const fullCount =
-          dkbData.full_database_count || dkbData.fullDatabaseCount || 130508;
+        // Counts of public/data/diamond_knowledge.json (the web-optimized
+        // DKB), made at build time by scripts/generate-dkb-stats.mjs so the
+        // 8.6 MB file is not downloaded just to count it.
+        const dkbSources = { ...DKB_STATS.sources };
+        const entryCount = DKB_STATS.entryCount;
+        const fullCount = DKB_STATS.fullDatabaseCount;
 
         // Get last verified date from disability data
         const lastVerifiedDates = disabilityData
@@ -436,13 +425,13 @@ function useDkbStatsLoader({ setKbStatus }) {
           lastUpdated: mostRecentDate,
           totalConditions: disabilityData.length,
           // DKB - Official sources (training approved)
-          dkbEntries: entries.length,
+          dkbEntries: entryCount,
           dkbSources,
           // Full database info
           fullDatabaseCount: fullCount,
-          isWebOptimized: entries.length < fullCount,
+          isWebOptimized: entryCount < fullCount,
           // Combined totals for display
-          totalEntries: entries.length,
+          totalEntries: entryCount,
           sources: { ...dkbSources },
           ecfrDate: "2026-01-27",
           loading: false,
