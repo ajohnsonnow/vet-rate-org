@@ -39,6 +39,11 @@ import {
   normalizeConditionName,
   getLoadableConditions,
 } from "../utils/veteranContextProvider";
+import {
+  readCalculatorDraft,
+  saveCalculatorDraft,
+  noDependents,
+} from "../utils/calculatorDraft";
 
 /**
  * TacticalCalculator - "The Rate You Deserve"
@@ -140,8 +145,12 @@ function useTacticalCalculatorFormState(
   // Ref for screenshot capture
   const calculatorContentRef = useRef(null);
 
+  const [draft] = useState(readCalculatorDraft);
+
   // Conditions list (for calculator tab)
-  const [conditions, setConditions] = useState(initialConditions);
+  const [conditions, setConditions] = useState(
+    initialConditions.length > 0 ? initialConditions : draft.conditions,
+  );
 
   // C&P Simulator imported results
   const [capResults, setCapResults] = useState(capSimulatorResults);
@@ -159,13 +168,11 @@ function useTacticalCalculatorFormState(
   });
 
   // Dependents for pay calculation
-  const [dependents, setDependents] = useState({
-    married: false,
-    spouseAidAttendance: false,
-    childrenUnder18: 0,
-    childrenSchool: 0,
-    dependentParents: 0,
-  });
+  const [dependents, setDependents] = useState(draft.dependents);
+
+  useEffect(() => {
+    saveCalculatorDraft(conditions, dependents);
+  }, [conditions, dependents]);
 
   // What-If scenario
   const [whatIfRating, setWhatIfRating] = useState(30);
@@ -481,6 +488,7 @@ function useMyRatingsHandlers({
   setConditions,
   myRatings,
   setMyRatings,
+  setDependents,
   setShowSaveConfirm,
   setShowVAGovPaster,
   setActiveTab,
@@ -517,6 +525,11 @@ function useMyRatingsHandlers({
   };
 
   const handleUseSavedRatings = () => setConditions(myRatings);
+
+  const handleClearWorksheet = () => {
+    setConditions([]);
+    setDependents(noDependents());
+  };
 
   // Load My Ratings into the calculator
   const handleLoadMyRatings = () => {
@@ -560,6 +573,7 @@ function useMyRatingsHandlers({
     handleSaveAsMyRatings,
     handleLoadMyRatings,
     handleUseSavedRatings,
+    handleClearWorksheet,
     handleAddToMyRatings,
     removeCapResult,
     handleRemoveFromMyRatings,
@@ -1525,7 +1539,7 @@ function ConditionRow({
 function ConditionsListSection({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   handleEditCondition,
   handleRemoveCondition,
 }) {
@@ -1539,7 +1553,7 @@ function ConditionsListSection({
         {conditions.length > 0 && (
           <button
             type="button"
-            onClick={() => setConditions([])}
+            onClick={handleClearWorksheet}
             className="text-xs text-red-600 hover:text-red-700"
           >
             {t("tacticalCalc", "clearAll")}
@@ -1576,7 +1590,7 @@ function ConditionsListSection({
 function CalculatorInputSection({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   myRatings,
   newCondition,
   setNewCondition,
@@ -1619,7 +1633,7 @@ function CalculatorInputSection({
       <ConditionsListSection
         t={t}
         conditions={conditions}
-        setConditions={setConditions}
+        handleClearWorksheet={handleClearWorksheet}
         handleEditCondition={handleEditCondition}
         handleRemoveCondition={handleRemoveCondition}
       />
@@ -2074,7 +2088,7 @@ function CalculatorResultsSection({
 function CalculatorTab({
   t,
   conditions,
-  setConditions,
+  handleClearWorksheet,
   myRatings,
   newCondition,
   setNewCondition,
@@ -2099,7 +2113,7 @@ function CalculatorTab({
   const props = {
     t,
     conditions,
-    setConditions,
+    handleClearWorksheet,
     myRatings,
     newCondition,
     setNewCondition,

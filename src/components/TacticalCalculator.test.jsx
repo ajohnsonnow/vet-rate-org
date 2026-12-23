@@ -4,6 +4,10 @@ import { LanguageProvider } from "../contexts/LanguageContext";
 import TacticalCalculator from "./TacticalCalculator";
 import { APP_TRANSLATIONS } from "../i18n/translations";
 import { saveMyRatings } from "../utils/veteranProfile";
+import {
+  setupBeforeUnloadWarning,
+  removeBeforeUnloadWarning,
+} from "../utils/dataPersistence";
 
 afterEach(() => {
   localStorage.clear();
@@ -327,5 +331,88 @@ describe("tabs agree with each other when ratings are saved (VIS1-05)", () => {
         /1 rated condition .*not in My Ratings or this list/i,
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("draft of the calculator rows and dependents (FLOW-3)", () => {
+  const DRAFT_KEY = "vet_rate_calculator_draft";
+  const openCalculator = async () => {
+    const view = renderCalculator();
+    await screen.findByRole("dialog");
+    return view;
+  };
+  const addKnee = () => {
+    fireEvent.change(screen.getByLabelText(/body part/i), {
+      target: { value: "knee" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /add to calculator/i }));
+  };
+  const rowCount = (n) =>
+    screen.getByText(
+      new RegExp(String.raw`your rated conditions \(${n}\)`, "i"),
+    );
+  const marriedBox = () => screen.getByRole("checkbox", { name: /married/i });
+
+  it("brings back rows and dependents after the calculator is closed", async () => {
+    const first = await openCalculator();
+    addKnee();
+    fireEvent.click(screen.getByRole("tab", { name: /paycheck/i }));
+    fireEvent.click(marriedBox());
+    first.unmount();
+
+    await openCalculator();
+    expect(rowCount(1)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /paycheck/i }));
+    expect(marriedBox()).toBeChecked();
+  });
+
+  it("deletes the draft when the veteran presses Clear All", async () => {
+    const first = await openCalculator();
+    addKnee();
+    fireEvent.click(screen.getByRole("tab", { name: /paycheck/i }));
+    fireEvent.click(marriedBox());
+    fireEvent.click(screen.getByRole("tab", { name: /calculator/i }));
+    expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /clear all/i }));
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    first.unmount();
+
+    await openCalculator();
+    expect(rowCount(0)).toBeInTheDocument();
+  });
+
+  it("stores nothing for a calculator nobody has typed into", async () => {
+    await openCalculator();
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it.each([
+    "not json",
+    "null",
+    "[]",
+    '{"conditions":"x","dependents":7}',
+    '{"conditions":[null,{"name":{}}],"dependents":{"childrenUnder18":-3}}',
+  ])("still opens, empty, when the stored draft is %s", async (text) => {
+    localStorage.setItem(DRAFT_KEY, text);
+    await openCalculator();
+    expect(rowCount(0)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /paycheck/i }));
+    expect(marriedBox()).not.toBeChecked();
+    expect(screen.queryByText("-3")).not.toBeInTheDocument();
+  });
+
+  it("does not make the browser ask before leaving, so Quick Exit is never held", async () => {
+    setupBeforeUnloadWarning();
+    try {
+      await openCalculator();
+      addKnee();
+      expect(localStorage.getItem(DRAFT_KEY)).not.toBeNull();
+      const leaving = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(leaving);
+      expect(leaving.defaultPrevented).toBe(false);
+    } finally {
+      removeBeforeUnloadWarning();
+    }
   });
 });
