@@ -27,7 +27,9 @@ const FALSE_CLAIMS = [
 
 describe("marketing copy matches shipped analytics (A-H11/D-H03)", () => {
   it("GoatCounter actually ships, so this guard is meaningful", () => {
-    expect(read("index.html").toLowerCase()).toContain("goatcounter");
+    expect(read("src/utils/analytics.js").toLowerCase()).toContain(
+      "goatcounter",
+    );
   });
 
   for (const file of SURFACES) {

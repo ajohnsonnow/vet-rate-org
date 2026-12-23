@@ -46,12 +46,11 @@ These are the outside hosts the app's code contacts. The libraries it uses for l
 - **Google sign-in and Google Drive** (`accounts.google.com`, `apis.google.com`, `www.googleapis.com`): only if you connect Google Drive for backups.
 - **Dropbox** (`www.dropbox.com` for sign-in, `api.dropboxapi.com`, `content.dropboxapi.com`) and **Microsoft OneDrive** (`login.microsoftonline.com`, `graph.microsoft.com`): only if you connect them for backups.
 - **Hugging Face** (`huggingface.co` and its `hf.co` download hosts): downloads of local AI model files and the on-device search model.
-- **jsDelivr** (`cdn.jsdelivr.net`): a public CDN. Every page load fetches the flag-icons stylesheet from it. It also serves runtime files for document reading (OCR and PDF) and for on-device search.
+- **jsDelivr** (`cdn.jsdelivr.net`): a public CDN. It serves runtime files for document reading (OCR and PDF) and for on-device search, fetched when you use those features.
 - **Federal Register API** (`www.federalregister.gov`): the Legislative Watchdog tool looks up public notices.
 - **VA API status page** (`valighthouse.statuspage.io`): status of VA's public APIs in their sandbox and production environments.
 - **VA's API hosts** (`sandbox-api.va.gov`, `api.va.gov`): every VA API feature, including sign-in with VA.gov, is off unless the build sets `VITE_VA_API_ENABLED=true`. The default is off.
-- **flagcdn.com**: country flag images.
-- **GoatCounter** (`gc.zgo.at`, `vet-rate-org.goatcounter.com`): web analytics. The script is not loaded when your browser sends Global Privacy Control or the older Do Not Track setting.
+- **GoatCounter** (`gc.zgo.at`, `vet-rate-org.goatcounter.com`): web analytics. The script loads only after you accept the Terms, and not at all when your browser sends Global Privacy Control or the older Do Not Track setting.
 
 Links to sites such as ecfr.gov and va.gov are ordinary links; the app does not fetch from them when you are not following one.
 
