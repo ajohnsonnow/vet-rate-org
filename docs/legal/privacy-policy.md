@@ -109,7 +109,7 @@ This site's own code does not set cookies. If you connect Google, Dropbox or Mic
 
 You control what is stored and what is sent. You can:
 
-- Delete everything this site saved on your device by clearing this site's data in your browser
+- Delete what this site saved on your device by clearing this site's data and your browser's cached files in your browser settings
 - Export your data (backup feature)
 - Use your browser's private/incognito mode
 - Keep everything on your device: use Local AI instead of Gemini, remove your Gemini key (a Local AI request that fails can fall back to Gemini while a key is saved, so removing the key is the way to guarantee no Gemini use), and do not connect a cloud backup

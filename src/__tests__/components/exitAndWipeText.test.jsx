@@ -243,3 +243,18 @@ describe("the published pages say what stays", () => {
     }
   });
 });
+
+describe("the privacy policy's clearing advice names cached files", () => {
+  const sources = [
+    "src/i18n/translations.js",
+    "public/privacy-policy.html",
+    "docs/legal/privacy-policy.md",
+  ];
+  it.each(sources)("%s says to clear cached files too", (path) => {
+    const text = readFileSync(join(process.cwd(), path), "utf8");
+    expect(text).not.toMatch(/Delete everything this site saved/);
+    expect(text).toMatch(
+      /clearing this site's data and your browser's cached files/,
+    );
+  });
+});

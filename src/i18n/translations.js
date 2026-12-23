@@ -16408,7 +16408,7 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
       ko: "로컬 저장소 지우기:",
     },
     section6Item1Text: {
-      en: "Delete everything this site saved on your device by clearing this site's data in your browser",
+      en: "Delete what this site saved on your device by clearing this site's data and your browser's cached files in your browser settings",
     },
     section6Item2Title: {
       en: "Browse Privately:",
