@@ -161,6 +161,13 @@ describe("Consistency Engine results in plain words", () => {
     expect(dialog).not.toHaveTextContent(HARSH);
   });
 
+  it("flags an issue without a siren", () => {
+    store(statements({ content: "My left knee and my right knee hurt." }));
+    const dialog = open();
+    expect(dialog).toHaveTextContent(/please check/i);
+    expect(dialog.textContent).not.toContain("\u{1F6A8}");
+  });
+
   it.each([
     [
       "left and right",

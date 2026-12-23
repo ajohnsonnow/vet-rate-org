@@ -508,7 +508,7 @@ export function getHealthStatus(contradictions, { saved, unchecked, failed }) {
   if (criticalCount > 0) {
     return {
       color: "red",
-      icon: "🚨",
+      icon: "⚠️",
       message: "Please check",
     };
   }
