@@ -3,7 +3,7 @@
  * entry's name. An entry with no page used to show the Home page instead.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import UserManual from "../../components/UserManual";
 import { LanguageProvider } from "../../contexts/LanguageContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
@@ -30,10 +30,9 @@ function renderManual() {
   return screen.getByRole("navigation", { name: "Field Manual sections" });
 }
 
-const pageHeading = () =>
-  screen
-    .getAllByRole("heading", { level: 1 })
-    .find((h) => h.classList.contains("text-3xl")).textContent;
+// Plain selectors in the walk: role and text queries over a page this large,
+// once per entry, run past the test timeout on a busy machine.
+const pageHeading = () => document.querySelector("h1.text-3xl").textContent;
 
 // The label without the icon or the expand arrow.
 const labelOf = (button) =>
@@ -56,7 +55,9 @@ function walkSidebar(nav) {
     visited.push({
       label,
       heading: pageHeading(),
-      homeBody: screen.queryByText(/comprehensive field manual for/) !== null,
+      homeBody: document.body.textContent.includes(
+        "comprehensive field manual for",
+      ),
     });
   };
   for (const button of topButtons(nav)) {
@@ -67,9 +68,8 @@ function walkSidebar(nav) {
     }
     if (button.getAttribute("aria-expanded") === "false")
       fireEvent.click(button);
-    const [overview, ...children] = within(
-      button.nextElementSibling,
-    ).getAllByRole("button");
+    const [overview, ...children] =
+      button.nextElementSibling.querySelectorAll("button");
     open(overview, label);
     for (const child of children) open(child, child.textContent);
   }
