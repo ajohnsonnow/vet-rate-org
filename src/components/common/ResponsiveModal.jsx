@@ -230,7 +230,7 @@ function CloseRow({ onClose }) {
         onClick={onClose}
         aria-label={closeLabel}
         data-pinned-close
-        className="grid h-[44px] w-[44px] place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        className="grid h-[44px] w-[44px] place-items-center !p-0 rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       >
         <X className="h-5 w-5" />
       </button>

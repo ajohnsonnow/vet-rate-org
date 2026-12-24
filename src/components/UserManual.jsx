@@ -4349,7 +4349,7 @@ function UserManualDesktopCloseButton({ onClose }) {
 
 function UserManualSidebarHeader({ t, searchQuery, setSearchQuery }) {
   return (
-    <div className="hidden md:block sticky top-0 bg-gradient-to-r from-va-blue to-emerald-700 text-white p-4">
+    <div className="hidden md:block [@container(min-height:16rem)]:sticky top-0 bg-gradient-to-r from-va-blue to-emerald-700 text-white p-4">
       <div className="flex items-center justify-between mb-3">
         <h1 className="text-lg font-bold flex items-center gap-2">
           {t("userManual", "title")}
@@ -4657,7 +4657,7 @@ function UserManualSidebar({ s }) {
 
   return (
     <div
-      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full min-h-0 flex-1 md:flex-none md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto`}
+      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full min-h-0 flex-1 [container-type:size] md:flex-none md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto`}
       dir="rtl"
     >
       {/* Wrapper to restore LTR for content */}
