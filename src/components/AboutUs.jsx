@@ -317,7 +317,7 @@ function MissionSection() {
       </h3>
       <p className="text-gray-700 dark:text-gray-300 mb-3">
         <strong>Vet-Rate.org</strong> {t("about", "missionDescription")} (
-        {getTotalToolCount()}+{" "}
+        {getTotalToolCount()}{" "}
         {t("about", "professionalTools")?.toLowerCase() || "professional tools"}
         )
       </p>
@@ -330,7 +330,7 @@ function ClaimsArsenalSection() {
   return (
     <section className="mb-6">
       <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-3">
-        🛠️ {t("about", "completeClaimsArsenal")} - {getTotalToolCount()}+{" "}
+        🛠️ {t("about", "completeClaimsArsenal")} - {getTotalToolCount()}{" "}
         {t("about", "professionalTools")}
       </h3>
       <p className="text-gray-700 dark:text-gray-300 mb-3">
@@ -356,7 +356,7 @@ function ClaimsArsenalSection() {
 
       <div className="mt-4 bg-gradient-to-r from-va-gold/20 to-green-600/20 border-l-4 border-va-gold rounded p-3">
         <p className="text-sm font-bold text-gray-800 dark:text-gray-200">
-          🎖️ {getTotalToolCount()}+ {t("about", "arsenalHighlight")}
+          🎖️ {getTotalToolCount()} {t("about", "arsenalHighlight")}
         </p>
       </div>
     </section>
@@ -413,7 +413,7 @@ function WhyIBuiltThisSection() {
         {t("about", "whyIBuiltThis")}
       </h3>
       <p className="text-gray-700 dark:text-gray-300 mb-3">
-        {t("about", "whyIBuiltThisDesc1")} ({getTotalToolCount()}+{" "}
+        {t("about", "whyIBuiltThisDesc1")} ({getTotalToolCount()}{" "}
         {t("about", "tools")})
       </p>
       <p className="text-gray-700 dark:text-gray-300 mb-3">
@@ -1131,7 +1131,7 @@ function CommitmentSection() {
       </p>
       <ul className="list-disc list-inside text-gray-700 dark:text-gray-300 mb-3 ml-4">
         <li>
-          ✅ {t("about", "commitment1")} ({getTotalToolCount()}+)
+          ✅ {t("about", "commitment1")} ({getTotalToolCount()})
         </li>
         <li>✅ {t("about", "commitment2")}</li>
         <li>✅ {t("about", "commitment3")}</li>
@@ -1163,7 +1163,7 @@ function ThankYouBanner() {
       <p className="text-sm text-green-800 dark:text-green-200">
         <strong>{t("about", "thankYouForService")}</strong>
         <br />
-        {t("about", "thankYouMessage")} ({getTotalToolCount()}+{" "}
+        {t("about", "thankYouMessage")} ({getTotalToolCount()}{" "}
         {t("about", "tools")})
       </p>
     </div>
