@@ -4,7 +4,13 @@
  * the app root that src/main.jsx always loads. These cases build small fake
  * dist folders, so they run without a real build.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -246,5 +252,36 @@ describe("the script's exit code, without STRICT_BUNDLE", () => {
     const run = runScript(dist);
     expect(run.status).toBe(1);
     expect(run.stdout).toContain("Worst-case first screen =");
+  });
+});
+
+describe("where the script runs", () => {
+  const ROOT = path.resolve(path.dirname(SCRIPT), "..");
+
+  it("blocks CI: the ci.yml budget step has no continue-on-error", () => {
+    const ci = readFileSync(
+      path.join(ROOT, ".github/workflows/ci.yml"),
+      "utf8",
+    );
+    const step = ci
+      .split("\n      - name: ")
+      .find((s) => s.includes("npm run check-bundle-budget"));
+    expect(step).toBeDefined();
+    expect(step).not.toMatch(/continue-on-error/);
+  });
+
+  it("blocks preflight: a non-zero exit fails the check", () => {
+    const preflight = readFileSync(
+      path.join(ROOT, "scripts/preflight.js"),
+      "utf8",
+    );
+    const fn = preflight.slice(
+      preflight.indexOf("function checkBundleBudget"),
+      preflight.indexOf(
+        "\n}\n",
+        preflight.indexOf("function checkBundleBudget"),
+      ),
+    );
+    expect(fn.replace(/\s+/g, " ")).toContain("if (!r.ok) { throw new Error");
   });
 });
