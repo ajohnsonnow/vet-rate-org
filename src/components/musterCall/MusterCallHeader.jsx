@@ -40,7 +40,7 @@ export default function MusterCallHeader({ onClose, processing }) {
         <div className="min-w-0">
           <h2
             id="muster-call-title"
-            className="text-3xl font-bold mb-2 flex flex-wrap items-center gap-3"
+            className="text-3xl font-bold mb-2 flex items-center gap-3 [@container_dialog-header_(width<16rem)]:flex-wrap"
           >
             <span className="text-4xl">📋</span>
             Muster Call{" "}

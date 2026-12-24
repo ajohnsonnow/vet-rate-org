@@ -2660,13 +2660,13 @@ body {
   }
 }
 
-/* The same for a footer: with under 20rem of width its rows wrap, so that two
+/* The same for a footer: with under 16rem inside it its rows wrap, so that two
    actions sit one above the other instead of being squeezed into columns a
    few letters wide. */
 .modal-footer {
   container: dialog-footer / inline-size;
 }
-@container dialog-footer (width < 20rem) {
+@container dialog-footer (width < 16rem) {
   .modal-footer > .flex:not(.flex-col),
   .modal-footer .flex:not(.flex-col):has(> button) {
     flex-wrap: wrap;
