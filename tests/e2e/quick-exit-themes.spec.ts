@@ -200,4 +200,38 @@ test.describe("focus mode", () => {
     await expectOnScreenAndPressable(quickExit(page), "Quick Exit");
     await expect.poll(() => opacityOf(quickExit(page))).toBe(1);
   });
+
+  for (const overDialog of [false, true]) {
+    test(`every 988 notice link is drawn in full and can be pressed${overDialog ? " over a dialog" : ""}`, async ({
+      page,
+    }) => {
+      if (overDialog) {
+        await openTool(page, "openTacticalCalculator");
+        await expect(
+          page.locator('[aria-modal="true"]').last(),
+        ).toBeInViewport();
+      }
+      await raiseNotice(page);
+      const links = page
+        .getByRole("region", { name: "Veterans Crisis Line" })
+        .getByRole("link");
+      await expect(links).toHaveCount(3);
+      for (const link of await links.all()) {
+        const name = (await link.textContent())?.trim() || "a 988 link";
+        await expectOnScreenAndPressable(link, name);
+        await expect.poll(() => opacityOf(link), `${name} opacity`).toBe(1);
+      }
+    });
+  }
+
+  test("phone links in VA Resources are drawn in full", async ({ page }) => {
+    await openTool(page, "openVAResources");
+    const dialog = page.locator('[aria-modal="true"]').last();
+    await expect(dialog).toBeInViewport();
+    const phones = dialog.locator('a[href^="tel:"]');
+    await expect.poll(() => phones.count()).toBeGreaterThan(1);
+    for (const phone of await phones.all()) {
+      await expect.poll(() => opacityOf(phone)).toBe(1);
+    }
+  });
 });
