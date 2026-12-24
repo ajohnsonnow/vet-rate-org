@@ -57,21 +57,26 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-/** How often the notice's own attributes change over half a second. */
-function changesToTheNotice(page: Page): Promise<number> {
+/**
+ * Waits half a second and says whether the notice held still: where it is, and
+ * how often anything set its attributes. A first good moment is not enough, as
+ * a later fit can carry the notice off the screen.
+ */
+function stillness(page: Page): Promise<{ moved: boolean; changes: number }> {
   return page.evaluate(
     () =>
-      new Promise<number>((done) => {
+      new Promise<{ moved: boolean; changes: number }>((done) => {
+        const notice = document.querySelector("section[data-crisis-help]")!;
+        const where = () => JSON.stringify(notice.getBoundingClientRect());
+        const before = where();
         let changes = 0;
         const watcher = new MutationObserver((seen) => {
           changes += seen.length;
         });
-        watcher.observe(document.querySelector("section[data-crisis-help]")!, {
-          attributes: true,
-        });
+        watcher.observe(notice, { attributes: true });
         setTimeout(() => {
           watcher.disconnect();
-          done(changes);
+          done({ moved: where() !== before, changes });
         }, 500);
       }),
   );
@@ -146,8 +151,10 @@ for (const size of SIZES) {
           page.getByRole("region", { name: "Veterans Crisis Line" }),
         ).toBeVisible();
 
-        await expect.poll(() => problemsWithTheNotice(page)).toEqual([]);
-        await expect.poll(() => changesToTheNotice(page)).toBe(0);
+        await expect
+          .poll(() => stillness(page))
+          .toEqual({ moved: false, changes: 0 });
+        expect(await problemsWithTheNotice(page)).toEqual([]);
       });
     }
   }
