@@ -653,7 +653,7 @@ function MissingFieldsSection({
               type="button"
               onClick={() => onAddField(field.key)}
               disabled={!fieldValues[field.key]?.trim()}
-              className="px-3 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white rounded text-sm"
+              className="px-3 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white rounded text-sm"
               aria-label="Add this field"
             >
               ✓

@@ -40,7 +40,7 @@ const ParseFooter = ({ pasteText, setPasteText, isParsing, handleParse }) => (
     <button
       onClick={handleParse}
       disabled={!pasteText.trim() || isParsing}
-      className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+      className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed flex items-center justify-center gap-2"
     >
       {isParsing ? (
         <>
