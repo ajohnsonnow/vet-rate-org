@@ -32,6 +32,19 @@ const STEP_GAP = 12;
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const px = (value) => Number.parseFloat(value) || 0;
 
+// Reduced motion leaves every element a near-zero transition, and a size read
+// while one is running is still the old one: room added on top of that is
+// added twice. What is set or put back here takes effect at once.
+function atOnce(el, change) {
+  const name = "transition-property";
+  const value = el.style.getPropertyValue(name);
+  const priority = el.style.getPropertyPriority(name);
+  el.style.setProperty(name, "none", "important");
+  change();
+  el.getBoundingClientRect();
+  el.style.setProperty(name, value, priority);
+}
+
 // Sets inline style on `el` and returns the function that puts back what was
 // there before. The tour's own sizes are !important, so a value that has to
 // beat them is set with that priority. A property the app has changed since
@@ -42,24 +55,50 @@ function hold(el, values, priority = "") {
     el.style.getPropertyValue(kebab(name)),
     el.style.getPropertyPriority(kebab(name)),
   ]);
-  for (const [name, value] of Object.entries(values)) {
-    el.style.setProperty(kebab(name), value, priority);
-  }
+  atOnce(el, () => {
+    for (const [name, value] of Object.entries(values)) {
+      el.style.setProperty(kebab(name), value, priority);
+    }
+  });
   const mine = before.map(([name]) => [
     el.style.getPropertyValue(name),
     el.style.getPropertyPriority(name),
   ]);
-  return () => {
-    before.forEach(([name, value, was], at) => {
-      const [set, setPriority] = mine[at];
-      if (
-        el.style.getPropertyValue(name) === set &&
-        el.style.getPropertyPriority(name) === setPriority
-      ) {
-        el.style.setProperty(name, value, was);
-      }
+  return () =>
+    atOnce(el, () => {
+      before.forEach(([name, value, was], at) => {
+        const [set, setPriority] = mine[at];
+        if (
+          el.style.getPropertyValue(name) === set &&
+          el.style.getPropertyPriority(name) === setPriority
+        ) {
+          el.style.setProperty(name, value, was);
+        }
+      });
     });
-  };
+}
+
+// A blurred or filtered box, such as a dialog's backdrop, is what its fixed
+// children are placed in instead of the screen: padded to make room, it would
+// grow past the screen and take the notice with it.
+function placeAgainstScreen(notice) {
+  const undo = [];
+  for (let el = notice.parentElement; el; el = el.parentElement) {
+    const css = getComputedStyle(el);
+    const filtered = [
+      css.backdropFilter,
+      css.webkitBackdropFilter,
+      css.filter,
+    ].some((value) => value && value !== "none");
+    if (!filtered) continue;
+    const off = {
+      backdropFilter: "none",
+      WebkitBackdropFilter: "none",
+      filter: "none",
+    };
+    undo.push(hold(el, off, "important"));
+  }
+  return undo;
 }
 
 /** The nearest fixed layer the panel is in: its backdrop, or the panel itself. */
@@ -85,14 +124,29 @@ function barUnderThumb(notice) {
 
 function standAboveBottomBar(notice) {
   const box = barUnderThumb(notice);
-  return box
-    ? [
-        hold(notice, {
-          bottom: `${window.innerHeight - box.top}px`,
-          paddingBottom: "0.5rem",
-        }),
-      ]
-    : [];
+  if (!box) return [];
+  const foot = `${window.innerHeight - box.top}px`;
+  return [
+    hold(notice, {
+      bottom: foot,
+      paddingBottom: "0.5rem",
+      // Its height limit (CrisisNotice) is measured from where it stands.
+      "--crisis-foot": foot,
+    }),
+  ];
+}
+
+// A notice too tall for the screen scrolls, and then shows the numbers to call
+// and text before its words.
+function linksFirstIfItScrolls(notice) {
+  if (notice.scrollHeight <= notice.clientHeight + 1) return [];
+  notice.setAttribute("data-scrolls", "");
+  return [() => notice.removeAttribute("data-scrolls")];
+}
+
+// What a notice fixed to the screen needs, whatever panel it was raised in.
+function settleFixedNotice(notice) {
+  return [...placeAgainstScreen(notice), ...linksFirstIfItScrolls(notice)];
 }
 
 // The floating buttons sit above whatever stands at the foot of the screen
@@ -214,7 +268,11 @@ function makeRoomInDialog(panel, noticeTop) {
 // A step with the notice fixed to the screen ends above it, as a dialog does:
 // the tour's rules in index.css stand it on --crisis-lift.
 function endStepAboveNotice(step, notice) {
-  return [...liftFloatingButtons(notice), ...keepTourTargetInView(step)];
+  return [
+    ...settleFixedNotice(notice),
+    ...liftFloatingButtons(notice),
+    ...keepTourTargetInView(step),
+  ];
 }
 
 function makeRoom(panel, notice) {
@@ -225,7 +283,11 @@ function makeRoom(panel, notice) {
       : keepTourTargetInView(panel);
   }
   if (!fixed) return [];
-  const undo = [...standAboveBottomBar(notice), ...liftFloatingButtons(notice)];
+  const undo = [
+    ...standAboveBottomBar(notice),
+    ...settleFixedNotice(notice),
+    ...liftFloatingButtons(notice),
+  ];
   const { top } = notice.getBoundingClientRect();
   return [
     ...undo,

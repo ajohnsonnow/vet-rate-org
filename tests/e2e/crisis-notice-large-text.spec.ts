@@ -1,0 +1,154 @@
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+import { dismissDisclaimer, openTool } from "./helpers";
+
+/**
+ * With reduced motion on, at every text size up to 200%, the raised 988 notice
+ * shows its call and text links whole on the screen, ready to press without
+ * scrolling, and leaves Quick Exit above it. Checked with no dialog open and
+ * inside three dialogs. Once shown, the notice stays put: it is not fitted to
+ * the screen over and over.
+ */
+
+test.use({ reducedMotion: "reduce" });
+
+const APP_VERSION: string = JSON.parse(
+  readFileSync("package.json", "utf-8"),
+).version;
+
+const SIZES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+  { width: 375, height: 667 },
+  { width: 320, height: 640 },
+  { width: 844, height: 390 },
+];
+const TEXT_SIZES = [100, 150, 175, 200];
+const DIALOGS = [
+  "",
+  "openTacticalCalculator",
+  "openFormsHelper",
+  "openMyPacket",
+];
+
+const asReturningVeteran = ({
+  version,
+  text,
+}: {
+  version: string;
+  text: number;
+}) => {
+  localStorage.setItem("vet-rate-tos-accepted", "true");
+  localStorage.setItem("vet_rate_last_seen_version", version);
+  localStorage.setItem("vetrate-tour-completed", "true");
+  localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+  localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = `html { font-size: ${text}% !important; }`;
+    document.head.append(style);
+  });
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => !["127.0.0.1", "localhost"].includes(url.hostname),
+    (route) => route.abort(),
+  );
+});
+
+/** How often the notice's own attributes change over half a second. */
+function changesToTheNotice(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let changes = 0;
+        const watcher = new MutationObserver((seen) => {
+          changes += seen.length;
+        });
+        watcher.observe(document.querySelector("section[data-crisis-help]")!, {
+          attributes: true,
+        });
+        setTimeout(() => {
+          watcher.disconnect();
+          done(changes);
+        }, 500);
+      }),
+  );
+}
+
+/** What keeps the call link, the text link or Quick Exit from being pressed. */
+function problemsWithTheNotice(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const notice = document.querySelector("section[data-crisis-help]");
+    const quickExit = document.querySelector<HTMLElement>(
+      'button[aria-label^="Quick exit"]',
+    );
+    const call = notice?.querySelector<HTMLElement>('a[href^="tel:"]');
+    const text = notice?.querySelector<HTMLElement>('a[href^="sms:"]');
+    if (!notice || !quickExit || !call || !text) return ["not drawn"];
+    const problems: string[] = [];
+    for (const [name, el] of [
+      ["call link", call],
+      ["text link", text],
+      ["Quick Exit", quickExit],
+    ] as const) {
+      const box = el.getBoundingClientRect();
+      const inside =
+        box.top >= -0.5 &&
+        box.left >= -0.5 &&
+        box.bottom <= window.innerHeight + 0.5 &&
+        box.right <= window.innerWidth + 0.5;
+      if (!inside) {
+        problems.push(
+          `${name} is off the screen (top ${Math.round(box.top)}, bottom ${Math.round(box.bottom)} of ${window.innerHeight})`,
+        );
+        continue;
+      }
+      const onTop = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      if (!onTop || !el.contains(onTop)) {
+        problems.push(`${name} is under ${onTop?.outerHTML.slice(0, 100)}`);
+      }
+    }
+    const under =
+      quickExit.getBoundingClientRect().bottom -
+      notice.getBoundingClientRect().top;
+    if (under > 0.5) {
+      problems.push(
+        `the notice reaches ${Math.round(under)}px into Quick Exit's row`,
+      );
+    }
+    return problems;
+  });
+}
+
+for (const size of SIZES) {
+  for (const text of TEXT_SIZES) {
+    for (const dialog of DIALOGS) {
+      test(`${size.width}x${size.height}, text ${text}%, ${dialog || "no dialog"}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        await page.addInitScript(asReturningVeteran, {
+          version: APP_VERSION,
+          text,
+        });
+        await page.goto("/");
+        await dismissDisclaimer(page);
+        if (dialog) await openTool(page, dialog);
+        await page.evaluate(() =>
+          window.dispatchEvent(new CustomEvent("vetrate:crisis-resources")),
+        );
+        await expect(
+          page.getByRole("region", { name: "Veterans Crisis Line" }),
+        ).toBeVisible();
+
+        await expect.poll(() => problemsWithTheNotice(page)).toEqual([]);
+        await expect.poll(() => changesToTheNotice(page)).toBe(0);
+      });
+    }
+  }
+}

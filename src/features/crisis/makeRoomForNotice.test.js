@@ -63,6 +63,33 @@ describe("makeRoomForNotice", () => {
     expect(panel.style.overflowY).toBe("hidden");
   });
 
+  it("takes the filter off a box the fixed notice is inside, and puts it back", () => {
+    const { panel, notice } = setUp();
+    const backdrop = document.createElement("div");
+    backdrop.setAttribute("style", "filter: blur(4px)");
+    backdrop.append(panel);
+    document.body.append(backdrop);
+
+    const undo = makeRoomForNotice(panel, notice);
+    expect(backdrop.style.filter).toBe("none");
+
+    undo();
+    expect(backdrop.style.filter).toBe("blur(4px)");
+    expect(backdrop.style.transitionProperty).toBe("");
+  });
+
+  it("marks a notice that has to scroll for as long as it is raised", () => {
+    const { panel, notice } = setUp();
+    Object.defineProperty(notice, "scrollHeight", { value: 600 });
+    Object.defineProperty(notice, "clientHeight", { value: 400 });
+
+    const undo = makeRoomForNotice(panel, notice);
+    expect(notice.hasAttribute("data-scrolls")).toBe(true);
+
+    undo();
+    expect(notice.hasAttribute("data-scrolls")).toBe(false);
+  });
+
   it("leaves a panel that the notice does not reach, and a notice in the flow", () => {
     const clear = setUp();
     boxOf(clear.panel, { top: 80, height: 500 });

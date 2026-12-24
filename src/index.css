@@ -2953,6 +2953,13 @@ body:has([data-crisis-help]) :is(.bug-tip, .luna-toast, .luna-treat-fund) {
   display: none;
 }
 
+/* A notice that has to scroll has taken the screen: the floating buttons would
+   end up around Quick Exit, where a press meant for it could open them. */
+body:has([data-crisis-help][data-scrolls])
+  :is(.above-mobile-nav, .above-mobile-nav-stacked) {
+  display: none;
+}
+
 /* A tour step with the 988 notice in it: the step's text scrolls, so that its
    buttons and the notice both stay on a short screen. driver.js places the
    step with inline styles, and hides it that way between steps. When the
