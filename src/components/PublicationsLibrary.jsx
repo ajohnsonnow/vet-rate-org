@@ -533,11 +533,13 @@ const PublicationsGrid = ({ groupedPublications, onViewDetails }) => {
     <div className="space-y-8">
       {Object.entries(groupedPublications).map(([category, pubs]) => (
         <div key={category}>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex flex-wrap items-center gap-2">
             <span className="text-2xl">{CATEGORY_ICONS[category]}</span>
-            {CATEGORY_NAMES[category]}
-            <span className="text-sm font-normal text-gray-500">
-              ({pubs.length})
+            <span className="min-w-0 flex-[1_1_8rem]">
+              {CATEGORY_NAMES[category]}{" "}
+              <span className="text-sm font-normal text-gray-500">
+                ({pubs.length})
+              </span>
             </span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

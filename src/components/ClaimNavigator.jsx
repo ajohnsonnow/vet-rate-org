@@ -450,6 +450,7 @@ const NavigatorActions = ({ onReportBug, onShowHelp, onExport, onImport }) => (
 
 const NavigatorCloseButton = ({ onClose }) => (
   <button
+    data-navigator-close
     onClick={onClose}
     className="p-2 text-slate-400 hover:text-red-400 transition-colors"
     aria-label="Close"
@@ -473,11 +474,11 @@ const NavigatorHeader = ({
   // don't all fit on one row at 320px (same overflow pattern as the
   // Observation fix in MusterCallHeader.jsx/AboutUs.jsx - this instance
   // wasn't QA-named but the DOM-enumerated e2e spec caught it too).
-  <header className="bg-slate-800/80 border-b border-slate-700 px-4 py-3 flex-shrink-0 sm:pr-28">
+  <header className="bg-slate-800/80 border-b border-slate-700 px-[min(1rem,5vw)] py-3 flex-shrink-0 max-h-[45%] overflow-y-auto overscroll-contain sm:pr-28 [&_[data-header-close]]:sticky [&_[data-header-close]]:top-0">
     <HeaderCloseSlot close={<NavigatorCloseButton onClose={onClose} />}>
       <div className="flex min-w-0 flex-wrap items-center gap-3">
         <Map className="w-6 h-6 shrink-0 text-amber-500" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-[1_1_6rem]">
           <h1
             id="claim-navigator-title"
             className="text-[length:min(1.125rem,8vw)] font-bold text-white"
@@ -595,6 +596,7 @@ const ClaimNavigator = ({ onClose, onReportBug }) => {
   // active flips on after the loading screen so the trap binds to the real
   // dialog container, not the early-return spinner.
   useFocusTrap(dialogRef, { active: !isLoading, onEscape: onClose });
+  useFocusCloseWhenHeaderScrolls(dialogRef, isLoading);
 
   if (isLoading) {
     return <NavigatorLoadingScreen />;
@@ -605,13 +607,13 @@ const ClaimNavigator = ({ onClose, onReportBug }) => {
       ref={dialogRef}
       // Full-bleed app screen at every width (unlike ResponsiveModal, which
       // centers with margin at `sm:` and so never sits flush against the
-      // fixed top-left/top-right Quick Exit button). `pt-20` below `sm`
-      // reserves the same gutter ResponsiveModal.jsx uses (D3, 52a1edd8) so
+      // fixed top-left/top-right Quick Exit button). The top padding below
+      // `sm` is the gutter ResponsiveModal.jsx keeps (D3, 52a1edd8) so
       // Quick Exit doesn't cover the title; NavigatorHeader's own
       // `sm:pr-28` reserves matching space on the right at `sm:` and up,
       // where Quick Exit moves to top-right and would otherwise sit over
       // this header's close button.
-      className="fixed inset-0 bg-slate-900 z-50 overflow-hidden flex flex-col pt-20 sm:pt-0"
+      className="fixed inset-0 bg-slate-900 z-50 overflow-hidden flex flex-col pt-[min(5rem,max(80px,calc(2.75rem+2px)))] sm:pt-0"
       role="dialog"
       aria-modal="true"
       aria-labelledby="claim-navigator-title"
@@ -647,6 +649,19 @@ const ClaimNavigator = ({ onClose, onReportBug }) => {
     </div>
   );
 };
+
+// At large text on a small screen the header scrolls, and focus landing on its
+// first button would open the screen scrolled past its title. Close is pinned
+// at the top, so it takes the first focus there. Runs after the focus trap's.
+function useFocusCloseWhenHeaderScrolls(dialogRef, isLoading) {
+  useEffect(() => {
+    const header = dialogRef.current?.querySelector("header");
+    if (isLoading || !header || header.scrollHeight <= header.clientHeight)
+      return;
+    header.querySelector("[data-navigator-close]")?.focus();
+    header.scrollTop = 0;
+  }, [dialogRef, isLoading]);
+}
 
 // ============================================
 // DASHBOARD COMPONENT
@@ -747,7 +762,7 @@ const MissionReadinessPanel = ({ milestoneProgress }) => {
     milestoneProgress.percentage,
   );
   return (
-    <div className="bg-gradient-to-r from-slate-800/50 to-blue-900/30 border border-blue-500/30 rounded-lg p-4">
+    <div className="bg-gradient-to-r from-slate-800/50 to-blue-900/30 border border-blue-500/30 rounded-lg px-[min(1rem,5vw)] py-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Award className="w-5 h-5 text-blue-400" />
@@ -862,7 +877,7 @@ const ClaimListItem = ({ claim, summary, onSelect }) => {
 const ClaimsListPanel = ({ claims, analysis, onSelectClaim, onNewClaim }) => {
   return (
     <div className="bg-slate-800/30 rounded-lg border border-slate-700">
-      <div className="p-4 border-b border-slate-700 flex items-center justify-between">
+      <div className="px-[min(1rem,5vw)] py-4 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-white font-semibold">Your Claims</h2>
         <button
           onClick={onNewClaim}
@@ -914,7 +929,7 @@ const Dashboard = ({
   onNewClaim,
 }) => {
   return (
-    <div className="h-full overflow-y-auto p-4 space-y-4">
+    <div className="h-full overflow-y-auto px-[min(1rem,5vw)] py-4 space-y-4">
       <CriticalAlertsPanel criticalActions={analysis?.criticalActions} />
       <QuickStatsGrid statistics={statistics} />
       <MissionReadinessPanel milestoneProgress={milestoneProgress} />

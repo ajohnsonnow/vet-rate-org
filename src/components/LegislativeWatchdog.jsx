@@ -706,10 +706,10 @@ const HelpfulLinksSection = () => (
       href="https://www.federalregister.gov/agencies/veterans-affairs-department"
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      className="flex min-w-0 flex-wrap items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
     >
       <span className="text-2xl">📜</span>
-      <div>
+      <div className="min-w-0 flex-[1_1_8rem] [overflow-wrap:anywhere]">
         <p className="font-medium text-gray-800 dark:text-gray-200">
           Federal Register - VA
         </p>
@@ -722,10 +722,10 @@ const HelpfulLinksSection = () => (
       href="https://www.regulations.gov/"
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      className="flex min-w-0 flex-wrap items-center gap-3 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
     >
       <span className="text-2xl">💬</span>
-      <div>
+      <div className="min-w-0 flex-[1_1_8rem] [overflow-wrap:anywhere]">
         <p className="font-medium text-gray-800 dark:text-gray-200">
           Regulations.gov
         </p>

@@ -606,11 +606,11 @@ const ResourceCategorySection = ({
           : "bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700"
       }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <div className={`p-2 rounded-lg ${category.iconBg}`}>
           <span className={category.iconColor}>{category.icon}</span>
         </div>
-        <div>
+        <div className="min-w-0 flex-[1_1_8rem]">
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 [overflow-wrap:anywhere]">
             {category.title}
           </h3>

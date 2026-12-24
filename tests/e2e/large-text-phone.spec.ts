@@ -5,17 +5,20 @@ import { bootForSweep, describeFindings, sweep } from "./sweep";
 /**
  * A phone with its text size turned to 200% (the browser or phone setting,
  * which scales the root font size). On every tool, and on every tab inside
- * each tool, at 390px wide:
+ * each tool, at 390x844 and at 320x640:
  *
  *  - the page and the tool's dialog do not scroll sideways, and no scrolling
  *    pane inside it does;
  *  - no button, link or field sits past the left or right edge;
  *  - no heading is cut off at its edge;
+ *  - a scrolling pane that holds more than it shows is at least a third of
+ *    the dialog tall, so that it can be read and scrolled with a finger (at
+ *    200% text on the smaller phone that is about three lines);
  *  - a Close button is on screen with nothing painted over it, both with the
  *    tool scrolled to the top and scrolled to the end.
  *
  * The measurements for every screen are written to
- * test-results/sweeps/large-text-phone.json for a person to read.
+ * test-results/sweeps/large-text-phone-<width>.json for a person to read.
  */
 
 test.use({
@@ -141,6 +144,45 @@ async function inspectScreen(page: Page): Promise<Inspection> {
     }
     problems.push(...[...cut].slice(0, 3));
 
+    // How much of a scrolling pane a person can see: its box cut by every box
+    // above it that hides what overflows, and by the screen. A pane inside
+    // another scrolling pane can be scrolled into view, so there only the size
+    // of that outer pane limits it.
+    const shownHeight = (el: Element) => {
+      let { top, bottom } = el.getBoundingClientRect();
+      for (let p = el.parentElement; p && el !== dialog; p = p.parentElement) {
+        const overflow = getComputedStyle(p).overflowY;
+        if (/(auto|scroll)/.test(overflow))
+          return Math.max(0, Math.min(bottom - top, p.clientHeight));
+        if (overflow !== "visible") {
+          const r = p.getBoundingClientRect();
+          top = Math.max(top, r.top);
+          bottom = Math.min(bottom, r.bottom);
+        }
+        if (p === dialog) break;
+      }
+      return Math.max(
+        0,
+        Math.min(bottom, window.innerHeight) - Math.max(top, 0),
+      );
+    };
+    const smallest = dialog.getBoundingClientRect().height / 3;
+    const short = new Set<string>();
+    for (const el of [dialog, ...dialog.querySelectorAll("*")]) {
+      // A field that scrolls its own text is not a pane.
+      if (el.matches("textarea, select, input") || !drawn(el)) continue;
+      const cs = getComputedStyle(el);
+      const scrollsDown = cs.overflowY === "auto" || cs.overflowY === "scroll";
+      if (!scrollsDown || el.scrollHeight <= el.clientHeight + 1) continue;
+      const height = shownHeight(el);
+      if (height < Math.min(smallest, el.scrollHeight)) {
+        short.add(
+          `${describe(el)} pane shows ${Math.round(height)}px of ${el.scrollHeight}px`,
+        );
+      }
+    }
+    problems.push(...[...short].slice(0, 3));
+
     return {
       measurement: {
         pageOverflow,
@@ -154,24 +196,22 @@ async function inspectScreen(page: Page): Promise<Inspection> {
   });
 }
 
-// Scrolls the dialog's scrolling pane to its top or its end, and waits for the
-// dialog to settle.
+// Scrolls every scrolling pane in the dialog, the dialog included, to its top
+// or its end, and waits for the dialog to settle.
 async function scrollPane(page: Page, where: "top" | "end"): Promise<void> {
   await page.evaluate((to) => {
     const dialogs = [
       ...document.querySelectorAll('[role="dialog"], [aria-modal="true"]'),
     ];
     const dialog = dialogs.at(-1);
-    const body = [...(dialog?.querySelectorAll("*") ?? [])].find(
-      (c) =>
-        /(auto|scroll)/.test(getComputedStyle(c).overflowY) &&
-        c.scrollHeight > c.clientHeight &&
-        c.clientHeight > 100,
-    ) as HTMLElement | undefined;
-    body?.scrollTo({
-      top: to === "end" ? body.scrollHeight : 0,
-      behavior: "instant",
-    });
+    const panes = dialog ? [dialog, ...dialog.querySelectorAll("*")] : [];
+    for (const pane of panes) {
+      if (!/(auto|scroll)/.test(getComputedStyle(pane).overflowY)) continue;
+      pane.scrollTo({
+        top: to === "end" ? pane.scrollHeight : 0,
+        behavior: "instant",
+      });
+    }
   }, where);
   await page.evaluate(
     () =>
@@ -238,10 +278,7 @@ function closeState(page: Page): Promise<string> {
   });
 }
 
-test("390px wide at 200% text: no tool or tab scrolls sideways, and each has a Close within reach", async ({
-  page,
-}) => {
-  test.setTimeout(600_000);
+async function textAt200(page: Page): Promise<void> {
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
@@ -249,6 +286,14 @@ test("390px wide at 200% text: no tool or tab scrolls sideways, and each has a C
       document.head.appendChild(style);
     });
   });
+}
+
+async function sweepAt200(
+  page: Page,
+  size: { width: number; height: number },
+): Promise<void> {
+  await page.setViewportSize(size);
+  await textAt200(page);
   await bootForSweep(page);
   expect(
     await page.evaluate(
@@ -281,12 +326,48 @@ test("390px wide at 200% text: no tool or tab scrolls sideways, and each has a C
 
   mkdirSync("test-results/sweeps", { recursive: true });
   writeFileSync(
-    "test-results/sweeps/large-text-phone.json",
+    `test-results/sweeps/large-text-phone-${size.width}.json`,
     JSON.stringify({ measurements, findings: result.findings }, null, 2),
   );
   expect(measurements.length).toBeGreaterThan(48);
   expect(describeFindings(result.findings)).toBe("");
-});
+}
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 320, height: 640 },
+]) {
+  test(`${size.width}x${size.height} at 200% text: every tool and tab keeps its width, its panes and a Close within reach`, async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await sweepAt200(page, size);
+  });
+}
+
+// Their footers were once taller than the dialog and painted over the Close.
+// Translated buttons are longer than English ones.
+for (const [name, event] of [
+  ["Muster Call", "openMusterCall"],
+  ["Knowledge Base", "openVKBViewer"],
+]) {
+  test(`320x640 at 200% text in Spanish: ${name} has a Close that can be tapped`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await textAt200(page);
+    await page.addInitScript(() =>
+      localStorage.setItem("vetrate_language", "es"),
+    );
+    await bootForSweep(page);
+    await page.evaluate((n) => window.dispatchEvent(new CustomEvent(n)), event);
+    const dialog = page.getByRole("dialog").last();
+    const close = dialog.getByRole("button", { name: /^Cerrar/ }).first();
+    await expect(close).toBeInViewport({ ratio: 0.99 });
+    await close.click({ timeout: 5_000 });
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+}
 
 test("390px wide at 100% text: the Million Dollar Dashboard total keeps a line as tall as its letters", async ({
   page,

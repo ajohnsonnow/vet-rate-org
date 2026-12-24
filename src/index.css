@@ -656,15 +656,20 @@ html:not(.dark)
 }
 
 /* Dim secondary elements instead of everything */
-.focus-mode .bg-gray-50,
-.focus-mode .bg-gray-100,
-.focus-mode .bg-blue-50,
-.focus-mode .bg-green-50,
-.focus-mode .bg-yellow-50,
-.focus-mode .bg-purple-50,
-.focus-mode .bg-red-50,
-.focus-mode .text-gray-400,
-.focus-mode .text-gray-500 {
+/* Never a box that holds Quick Exit or a 988 link: an opacity on it would dim
+   them too, and trap them under a dialog's backdrop. */
+.focus-mode
+  :is(
+    .bg-gray-50,
+    .bg-gray-100,
+    .bg-blue-50,
+    .bg-green-50,
+    .bg-yellow-50,
+    .bg-purple-50,
+    .bg-red-50,
+    .text-gray-400,
+    .text-gray-500
+  ):not(:has([data-safety-control], [data-crisis-help], a[href^="tel:"])) {
   transition: opacity 0.3s ease;
   opacity: var(--focus-opacity);
 }
@@ -2569,7 +2574,7 @@ body {
 /* Modal Content Padding - More breathing room on mobile */
 @media (width <= 768px) {
   .modal-content > div:not(.modal-header, .modal-footer) {
-    padding: 1rem;
+    padding: 1rem min(1rem, 5vw);
   }
 
   /* At 200% text a 390px phone is about 195 text-sized pixels wide: a long
@@ -2648,7 +2653,7 @@ body {
 @container dialog-header (width < 20rem) {
   .modal-header > [class*="bg-gradient"],
   .modal-header > div > [class*="bg-gradient"] {
-    padding-inline: 1rem;
+    padding-inline: min(1rem, 5vw);
   }
 
   .flex.min-w-0.items-center {
@@ -2657,6 +2662,96 @@ body {
 
   .flex.min-w-0.items-center > .min-w-0 {
     flex: 1 1 6rem;
+  }
+}
+
+/* The same for a footer: with under 16rem inside it its rows wrap, so that two
+   actions sit one above the other instead of being squeezed into columns a
+   few letters wide. */
+.modal-footer {
+  container: dialog-footer / inline-size;
+}
+@container dialog-footer (width < 16rem) {
+  .modal-footer > .flex:not(.flex-col),
+  .modal-footer .flex:not(.flex-col):has(> button) {
+    flex-wrap: wrap;
+  }
+
+  /* Buttons share a row while their longest words fit, and wrap after. */
+  .modal-content .modal-footer .flex > button {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+}
+
+/* Side padding is in rem, so at 200% text a card inside a card inside the
+   dialog leaves a few letters' width between them. Below 640px each step is
+   capped at the share of the screen it takes at normal text on a 320px phone,
+   which leaves 100% text as it was. :where() keeps these no stronger than the
+   utility they cap, so a rule that sets its own padding still wins. */
+@media (width < 640px) {
+  :where(.modal-content)
+    :is(.p-3, .px-3):where(
+      :not(
+        [class*="pl-"],
+        [class*="pr-"],
+        [class*="ps-"],
+        [class*="pe-"],
+        .p-3[class*="px-"]
+      )
+    ) {
+    padding-inline: min(0.75rem, 3.75vw);
+  }
+
+  :where(.modal-content)
+    :is(.p-4, .px-4):where(
+      :not(
+        [class*="pl-"],
+        [class*="pr-"],
+        [class*="ps-"],
+        [class*="pe-"],
+        .p-4[class*="px-"]
+      )
+    ) {
+    padding-inline: min(1rem, 5vw);
+  }
+
+  :where(.modal-content)
+    :is(.p-5, .px-5):where(
+      :not(
+        [class*="pl-"],
+        [class*="pr-"],
+        [class*="ps-"],
+        [class*="pe-"],
+        .p-5[class*="px-"]
+      )
+    ) {
+    padding-inline: min(1.25rem, 6.25vw);
+  }
+
+  :where(.modal-content)
+    .px-6:where(
+      :not([class*="pl-"], [class*="pr-"], [class*="ps-"], [class*="pe-"])
+    ) {
+    padding-inline: min(1.5rem, 7.5vw);
+  }
+
+  /* A bar that bleeds out to the edges of a padded box takes back the same
+     capped amount, or it would push the box sideways. */
+  :where(.modal-content) :is(.-mx-3, .-m-3) {
+    margin-inline: calc(-1 * min(0.75rem, 3.75vw));
+  }
+
+  :where(.modal-content) :is(.-mx-4, .-m-4) {
+    margin-inline: calc(-1 * min(1rem, 5vw));
+  }
+
+  :where(.modal-content) :is(.-mx-5, .-m-5) {
+    margin-inline: calc(-1 * min(1.25rem, 6.25vw));
+  }
+
+  :where(.modal-content) :is(.-mx-6, .-m-6) {
+    margin-inline: calc(-1 * min(1.5rem, 7.5vw));
   }
 }
 
