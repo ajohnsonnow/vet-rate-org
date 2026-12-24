@@ -115,7 +115,10 @@ async function verifyVisionSimulatorOpensAndCloses(page: Page): Promise<void> {
   await dialog
     .getByRole("heading", { name: "Document Vision Simulator" })
     .waitFor({ state: "visible", timeout: 10_000 });
-  const closeButton = dialog.getByRole("button", { name: "Close dialog" });
+  const closeButton = dialog.getByRole("button", {
+    name: "Close",
+    exact: true,
+  });
   await closeButton.click();
   await dialog.waitFor({ state: "hidden", timeout: 10_000 });
 }

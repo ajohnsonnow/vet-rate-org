@@ -186,7 +186,8 @@ test.describe("My Packet tabs never overlap", () => {
 // A header that has scrolled away takes its close X with it. A tool whose
 // footer has no Close button gets one in a row of its own above the scrolling
 // content; a tool with a footer Close does not need it.
-const CLOSE_DIALOG = /^close dialog$/i;
+// Told apart by its mark: it is named "Close", as a header's own can be.
+const PINNED_CLOSE = '[role="dialog"] button[data-pinned-close]';
 
 async function scrollBodyToEnd(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -210,7 +211,7 @@ test.describe("close button after the header scrolls away", () => {
     page,
   }) => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
-    const close = page.getByRole("button", { name: CLOSE_DIALOG });
+    const close = page.locator(PINNED_CLOSE);
     await expect(close).toBeVisible();
     // The header's own close goes at once, not after a transition.
     const headerClose = page.locator(
@@ -232,9 +233,7 @@ test.describe("close button after the header scrolls away", () => {
   }) => {
     await openTool(page, TOOLS["Symptom Logger"], true);
     await scrollBodyToEnd(page);
-    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
-      0,
-    );
+    await expect(page.locator(PINNED_CLOSE)).toHaveCount(0);
     await expect(
       page
         .locator('[role="dialog"] footer')
@@ -244,7 +243,7 @@ test.describe("close button after the header scrolls away", () => {
 
   test("the Close never lies over the scrolling content", async ({ page }) => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
-    const close = page.getByRole("button", { name: CLOSE_DIALOG });
+    const close = page.locator(PINNED_CLOSE);
     // Area the button shares with the scrolling content's box.
     const sharedArea = () =>
       close.evaluate((button) => {
@@ -275,11 +274,10 @@ test.describe("a translated header close", () => {
 
   const expectOnlyThePinnedClose = async (page: Page) => {
     const dialog = page.locator('[role="dialog"]').first();
-    await expect(
-      dialog.getByRole("button", { name: CLOSE_DIALOG }),
-    ).toHaveCount(1);
+    await expect(page.locator(PINNED_CLOSE)).toHaveAccessibleName("Cerrar");
+    // Hidden buttons have no role, so the one left is the pinned one.
     await expect(dialog.getByRole("button", { name: /^Cerrar/ })).toHaveCount(
-      0,
+      1,
     );
   };
 
@@ -324,9 +322,7 @@ test.describe("beside the pinned Close at 844x390 and 200% text", () => {
   ]) {
     test(`${name} does not scroll sideways`, async ({ page }) => {
       await openTool(page, event, true);
-      await expect(
-        page.getByRole("button", { name: CLOSE_DIALOG }),
-      ).toHaveCount(1);
+      await expect(page.locator(PINNED_CLOSE)).toHaveCount(1);
       await page.waitForLoadState("networkidle");
       const sideways = () =>
         page

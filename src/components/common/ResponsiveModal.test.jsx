@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ResponsiveModal from "./ResponsiveModal";
+import { LanguageProvider } from "../../contexts/LanguageContext";
 
 afterEach(() => {
   document.body.classList.remove("modal-open");
@@ -40,7 +41,7 @@ describe("ResponsiveModal", () => {
     const onClose = vi.fn();
     renderModal({ onClose });
 
-    fireEvent.click(screen.getByLabelText("Close dialog"));
+    fireEvent.click(screen.getByLabelText("Close"));
     expect(onClose).toHaveBeenCalledTimes(1);
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
@@ -61,7 +62,7 @@ describe("ResponsiveModal", () => {
 
   it("hides the default close button when showClose is false", () => {
     renderModal({ showClose: false });
-    expect(screen.queryByLabelText("Close dialog")).toBeNull();
+    expect(screen.queryByLabelText("Close")).toBeNull();
     expect(screen.getByText("T")).toBeInTheDocument();
   });
 
@@ -71,7 +72,7 @@ describe("ResponsiveModal", () => {
       labelledBy: "gate-title",
       header: <h2 id="gate-title">Consent Required</h2>,
     });
-    expect(screen.queryByLabelText("Close dialog")).toBeNull();
+    expect(screen.queryByLabelText("Close")).toBeNull();
     expect(screen.getByText("Consent Required")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveAttribute(
       "aria-labelledby",
@@ -112,7 +113,7 @@ describe("ResponsiveModal Escape handling", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByLabelText("Close dialog"));
+    fireEvent.click(screen.getByLabelText("Close"));
     fireEvent.mouseDown(screen.getByRole("dialog").parentElement);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
@@ -127,18 +128,19 @@ describe("ResponsiveModal footer landmark", () => {
 
 // At 200% text or on a short screen a tall header scrolls with the content.
 // jsdom lays nothing out, so the two sizes that decide that are faked.
-describe("ResponsiveModal close button when the header scrolls", () => {
-  const fakeTallHeader = () => {
-    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(60);
-    const real = window.getComputedStyle;
-    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
-      const style = real.call(window, el, pseudo);
-      if (el.getAttribute?.("role") !== "dialog") return style;
-      return new Proxy(style, {
-        get: (target, key) => (key === "maxHeight" ? "100px" : target[key]),
-      });
+const fakeTallHeader = () => {
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(60);
+  const real = window.getComputedStyle;
+  vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+    const style = real.call(window, el, pseudo);
+    if (el.getAttribute?.("role") !== "dialog") return style;
+    return new Proxy(style, {
+      get: (target, key) => (key === "maxHeight" ? "100px" : target[key]),
     });
-  };
+  });
+};
+
+describe("ResponsiveModal close button when the header scrolls", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const header = <button aria-label="Close Tool">X</button>;
@@ -149,7 +151,7 @@ describe("ResponsiveModal close button when the header scrolls", () => {
     const onClose = vi.fn();
     renderModal({ title: undefined, header, onClose }, "content");
 
-    const close = screen.getByRole("button", { name: "Close dialog" });
+    const close = screen.getByRole("button", { name: "Close" });
     expect(body().contains(close)).toBe(false);
     expect(close.parentElement.nextElementSibling).toBe(body());
     // By English label and by mark, so a translated close is hidden too.
@@ -167,9 +169,43 @@ describe("ResponsiveModal close button when the header scrolls", () => {
       "content",
     );
 
-    expect(screen.queryByRole("button", { name: "Close dialog" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
     expect(body().querySelector("[data-modal-header]").className).not.toContain(
       "invisible",
     );
+  });
+});
+
+describe("ResponsiveModal close button's name", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.removeItem("vetrate_language");
+  });
+
+  const renderInSpanish = (props) => {
+    localStorage.setItem("vetrate_language", "es");
+    render(
+      <LanguageProvider>
+        <ResponsiveModal isOpen onClose={() => {}} {...props}>
+          content
+        </ResponsiveModal>
+      </LanguageProvider>,
+    );
+  };
+
+  it("is in the chosen language on the pinned close", async () => {
+    fakeTallHeader();
+    renderInSpanish({ header: <span>Tool</span> });
+
+    const close = await screen.findByRole("button", { name: "Cerrar" });
+    expect(close).toHaveAttribute("data-pinned-close");
+  });
+
+  it("is in the chosen language on the title bar's close", async () => {
+    renderInSpanish({ title: "T" });
+
+    expect(
+      await screen.findByRole("button", { name: "Cerrar" }),
+    ).toBeInTheDocument();
   });
 });

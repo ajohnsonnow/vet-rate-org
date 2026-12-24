@@ -39,6 +39,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import { useOptionalLanguage } from "../../contexts/LanguageContext";
 import { useFirstRunSafetyBar } from "../../utils/firstRunSafety";
 
 // Desktop ceiling only — phones are always full width.
@@ -195,17 +196,25 @@ function useCloseRow(panelRef, active, footer) {
   return needed;
 }
 
+// Both of the dialog's own close buttons are named in the chosen language, or
+// in English where a dialog renders outside the language provider.
+function useCloseLabel() {
+  return useOptionalLanguage()?.t("common", "close") ?? "Close";
+}
+
 // The close button's own space, the panel's `sm:!pe-[48px]` being the column it
 // sits in from `sm` up. Sizes are in px so that it stays 44px, not 88px, at 200%
 // text. The `!` padding beats the phone rule in index.css that pads every
 // `.modal-content > div`.
 function CloseRow({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex shrink-0 justify-end !p-[2px] sm:absolute sm:end-0 sm:top-0">
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close dialog"
+        aria-label={closeLabel}
+        data-pinned-close
         className="grid h-[44px] w-[44px] place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       >
         <X className="h-5 w-5" />
@@ -220,6 +229,8 @@ function useTitleId(labelledBy) {
 }
 
 function ModalHeader({ header, title, titleId, showClose, onClose }) {
+  const closeLabel = useCloseLabel();
+
   if (header) {
     // Custom full-bleed bar. `.modal-header` exempts it from the <768px
     // `.modal-content > div` body-padding rule in index.css; `!p-0` clears
@@ -248,7 +259,7 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={closeLabel}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
         >
           <X className="h-5 w-5" />

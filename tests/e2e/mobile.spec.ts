@@ -431,21 +431,23 @@ const QUICK_EXIT_SELECTOR =
   'button[aria-label="Quick exit - immediately leave this page"]';
 
 /**
- * The label of the one Close the dialog is showing. Where the tool header
- * scrolls with the content (320px phones), the dialog pins a "Close dialog"
- * and hides the header's own.
+ * The one Close the dialog is showing, as a selector and its label. Where the
+ * tool header scrolls with the content (320px phones), the dialog pins its own
+ * Close and hides the header's, which may carry the same label.
  */
-async function shownCloseLabel(
+async function shownClose(
   page: Page,
   dialogSelector: string,
   headerLabel: string,
-): Promise<string> {
+): Promise<{ selector: string; label: string }> {
   const header = `${dialogSelector} button[aria-label="${headerLabel}"]`;
-  const pinned = `${dialogSelector} button[aria-label="Close dialog"]`;
+  const pinned = `${dialogSelector} button[data-pinned-close]`;
   await expect(
     page.locator(`${header}:visible, ${pinned}:visible`),
   ).toHaveCount(1, { timeout: 15_000 });
-  return (await page.locator(pinned).count()) ? "Close dialog" : headerLabel;
+  return (await page.locator(pinned).count())
+    ? { selector: pinned, label: "Close" }
+    : { selector: header, label: headerLabel };
 }
 
 /**
@@ -986,12 +988,11 @@ for (const vp of QUICK_EXIT_VIEWPORTS) {
         // matches the Backup Manager test's budget for the same
         // first-load-in-a-fresh-worker dev-server JIT compile variance.
         const dialogSelector = `[role="dialog"][aria-labelledby="${tool.titleId}"]`;
-        const label = await shownCloseLabel(
+        const { selector: closeSelector, label } = await shownClose(
           page,
           dialogSelector,
           tool.ariaLabel,
         );
-        const closeSelector = `${dialogSelector} button[aria-label="${label}"]`;
         const closeButton = page.locator(closeSelector);
         await expect(closeButton).toBeInViewport();
 
@@ -1124,7 +1125,7 @@ for (const vp of QUICK_EXIT_VIEWPORTS) {
         await openModalByEvent(page, tool.event, async (p) => ({
           found: await p.locator(dialogSelector).isVisible(),
         }));
-        await shownCloseLabel(page, dialogSelector, tool.ariaLabel);
+        await shownClose(page, dialogSelector, tool.ariaLabel);
 
         // BuyMeCoffee mounts under this tool with `show={true}` and no
         // gating on dialog state, so - pre-fix - she'd become visible ~2s
@@ -1149,12 +1150,11 @@ for (const vp of QUICK_EXIT_VIEWPORTS) {
 
         // Luna being suppressed must not regress the close button itself
         // (D3/D7's hit-test).
-        const label = await shownCloseLabel(
+        const { selector: closeSelector } = await shownClose(
           page,
           dialogSelector,
           tool.ariaLabel,
         );
-        const closeSelector = `${dialogSelector} button[aria-label="${label}"]`;
         await expect
           .poll(async () => (await centerHitsSelf(page, closeSelector)).hit, {
             timeout: 5000,
