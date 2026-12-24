@@ -2943,8 +2943,11 @@ function DD214SectionHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <h3 className="text-lg font-bold text-blue-800 dark:text-blue-200 flex items-center gap-2">
-        📜 {t("myPacketSection.dd214Information")}
+      <h3 className="text-[length:min(1.125rem,8vw)] leading-[min(1.75rem,11vw)] font-bold text-blue-800 dark:text-blue-200 flex flex-wrap items-center gap-2">
+        📜{" "}
+        <span className="min-w-0 flex-[1_1_8rem]">
+          {t("myPacketSection.dd214Information")}
+        </span>
         {aiStatus.anyAvailable && (
           <span className="text-xs bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded-full">
             {t("myPacketSection.aiReady")}
@@ -3379,8 +3382,11 @@ function DeploymentsSection({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 className="text-[length:min(1.125rem,8vw)] leading-snug font-bold text-gray-800 dark:text-gray-200 flex flex-wrap items-center gap-2">
-          🌍 {t("myPacketSection.deployments")}
+        <h3 className="text-[length:min(1.125rem,8vw)] leading-[min(1.75rem,11vw)] font-bold text-gray-800 dark:text-gray-200 flex flex-wrap items-center gap-2">
+          🌍{" "}
+          <span className="min-w-0 flex-[1_1_8rem]">
+            {t("myPacketSection.deployments")}
+          </span>
         </h3>
         {!showDeploymentForm && (
           <button
@@ -3577,8 +3583,11 @@ function AwardsSection({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-          🎖️ {t("myPacketSection.awardsDecorations")}
+        <h3 className="text-[length:min(1.125rem,8vw)] leading-[min(1.75rem,11vw)] font-bold text-gray-800 dark:text-gray-200 flex flex-wrap items-center gap-2">
+          🎖️{" "}
+          <span className="min-w-0 flex-[1_1_8rem]">
+            {t("myPacketSection.awardsDecorations")}
+          </span>
         </h3>
         {!showAwardForm && (
           <button
@@ -4146,7 +4155,7 @@ function TimelineEmptyState({ onClose, t }) {
       <button
         type="button"
         onClick={onClose}
-        className="px-6 py-3 bg-slate-600 text-white rounded-lg font-semibold hover:bg-slate-700 transition-colors inline-flex items-center gap-2"
+        className="px-6 py-3 bg-slate-600 text-white rounded-lg font-semibold hover:bg-slate-700 transition-colors inline-flex max-w-full items-center gap-2"
       >
         <svg
           className="w-5 h-5"

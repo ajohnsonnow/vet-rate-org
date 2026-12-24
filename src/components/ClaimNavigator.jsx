@@ -762,7 +762,7 @@ const MissionReadinessPanel = ({ milestoneProgress }) => {
     milestoneProgress.percentage,
   );
   return (
-    <div className="bg-gradient-to-r from-slate-800/50 to-blue-900/30 border border-blue-500/30 rounded-lg p-4">
+    <div className="bg-gradient-to-r from-slate-800/50 to-blue-900/30 border border-blue-500/30 rounded-lg px-[min(1rem,5vw)] py-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 mb-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Award className="w-5 h-5 text-blue-400" />
@@ -877,7 +877,7 @@ const ClaimListItem = ({ claim, summary, onSelect }) => {
 const ClaimsListPanel = ({ claims, analysis, onSelectClaim, onNewClaim }) => {
   return (
     <div className="bg-slate-800/30 rounded-lg border border-slate-700">
-      <div className="p-4 border-b border-slate-700 flex items-center justify-between">
+      <div className="px-[min(1rem,5vw)] py-4 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-white font-semibold">Your Claims</h2>
         <button
           onClick={onNewClaim}
@@ -929,7 +929,7 @@ const Dashboard = ({
   onNewClaim,
 }) => {
   return (
-    <div className="h-full overflow-y-auto p-4 space-y-4">
+    <div className="h-full overflow-y-auto px-[min(1rem,5vw)] py-4 space-y-4">
       <CriticalAlertsPanel criticalActions={analysis?.criticalActions} />
       <QuickStatsGrid statistics={statistics} />
       <MissionReadinessPanel milestoneProgress={milestoneProgress} />

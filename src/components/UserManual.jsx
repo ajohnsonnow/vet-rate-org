@@ -4258,10 +4258,10 @@ function _searchManualContent(searchQuery) {
 
 function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
   return (
-    <div className="md:hidden flex items-center justify-between bg-gradient-to-r from-va-blue to-emerald-700 text-white p-4">
+    <div className="md:hidden flex items-center justify-between bg-gradient-to-r from-va-blue to-emerald-700 text-white px-[min(1rem,5vw)] py-4">
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="p-2 hover:bg-white/20 rounded-lg"
+        className="shrink-0 p-2 hover:bg-white/20 rounded-lg"
         aria-label="Field Manual menu"
         aria-expanded={sidebarOpen}
       >
@@ -4279,10 +4279,12 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
           />
         </svg>
       </button>
-      <h1 className="font-bold">{t("userManual", "title")}</h1>
+      <h1 className="min-w-0 break-words text-[length:min(1.5rem,8vw)] font-bold leading-[min(2rem,10vw)]">
+        {t("userManual", "title")}
+      </h1>
       <button
         onClick={onClose}
-        className="h-11 w-11 flex items-center justify-center hover:bg-white/20 rounded-lg"
+        className="h-11 w-11 shrink-0 flex items-center justify-center hover:bg-white/20 rounded-lg"
         aria-label="Close Field Manual"
       >
         <svg
@@ -4838,7 +4840,7 @@ const UserManual = ({ onClose, onReportBug }) => {
         role="dialog"
         aria-modal="true"
         aria-label={t("userManual", "title")}
-        // pt-20 below `md` reserves the same Quick Exit gutter as
+        // The top padding below `md` is the Quick Exit gutter of
         // ResponsiveModal.jsx (D3, 52a1edd8): this two-pane dialog stays
         // hand-built (see the note above), so the mobile header's hamburger
         // button and title need their own reserved space instead of
@@ -4861,7 +4863,7 @@ const UserManual = ({ onClose, onReportBug }) => {
         // not the button - so the close-X can sit flush at the panel's own
         // top corner (see UserManualDesktopCloseButton) with nothing ever
         // rendering above it to overlap.
-        className="relative flex-1 flex flex-col bg-white dark:bg-gray-900 m-0 md:mx-4 md:mb-4 md:mt-16 pt-20 md:pt-0 rounded-none md:rounded-xl overflow-hidden"
+        className="relative flex-1 flex flex-col bg-white dark:bg-gray-900 m-0 md:mx-4 md:mb-4 md:mt-16 pt-[min(5rem,max(80px,calc(2.75rem+2px)))] md:pt-0 rounded-none md:rounded-xl overflow-hidden"
       >
         {/* Mobile header */}
         <UserManualMobileHeader

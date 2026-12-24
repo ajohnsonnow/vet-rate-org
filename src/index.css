@@ -2677,8 +2677,10 @@ body {
     flex-wrap: wrap;
   }
 
+  /* Buttons share a row while their longest words fit, and wrap after. */
   .modal-content .modal-footer .flex > button {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: min-content;
   }
 }
 
