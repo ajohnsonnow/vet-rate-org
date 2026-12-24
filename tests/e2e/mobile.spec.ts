@@ -943,7 +943,7 @@ const TOOL_HEADERS = [
     label: "BDD Builder",
     event: "openBDDBuilder",
     titleId: "bdd-builder-title",
-    ariaLabel: "Close BDD Builder",
+    ariaLabel: "Close",
   },
   {
     label: "Appeals Lane Advisor",
@@ -1067,7 +1067,7 @@ const LUNA_TOASTS = [
     label: "BDD Builder",
     event: "openBDDBuilder",
     titleId: "bdd-builder-title",
-    ariaLabel: "Close BDD Builder",
+    ariaLabel: "Close",
     bddSeed: true,
   },
   {

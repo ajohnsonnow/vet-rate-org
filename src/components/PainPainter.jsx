@@ -22,6 +22,7 @@ import ReportBugLink from "./ReportBugLink";
 import { logger } from "../utils/logger";
 import { highestLevel } from "../utils/ratingLevels";
 import { handleTablistKeyDown } from "../utils/tablistKeyboard";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Diagnostic codes by body region
 const REGION_CODES = {
@@ -1341,63 +1342,66 @@ function usePainPainterExport({
 
 // Modal header, split out of PainPainter purely to keep its function body
 // under the line-count/complexity limits. Same markup, same behavior.
-const PainPainterHeader = ({ onClose, onReportBug }) => (
-  <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 text-white px-6 py-6 relative overflow-hidden">
-    <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
+const PainPainterHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-600 text-white px-6 py-6 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="w-16 h-16 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
-          <span className="text-4xl">🎨</span>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="w-16 h-16 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+            <span className="text-4xl">🎨</span>
+          </div>
+          <div className="min-w-0">
+            <h2
+              id="pain-painter-title"
+              className="text-2xl sm:text-3xl font-bold"
+            >
+              Pain Painter{" "}
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
+                BETA
+              </span>
+            </h2>
+            <p className="text-pink-200 mt-1">
+              &quot;Translate Grunt to Doctor&quot; • Visual Pain Mapping
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2
-            id="pain-painter-title"
-            className="text-2xl sm:text-3xl font-bold"
-          >
-            Pain Painter{" "}
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
-              BETA
-            </span>
-          </h2>
-          <p className="text-pink-200 mt-1">
-            &quot;Translate Grunt to Doctor&quot; • Visual Pain Mapping
-          </p>
-        </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="Pain Painter"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="Pain Painter"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 // Tab navigation (Pain Map / Body Configuration), split out of PainPainter
 // purely to keep its function body under the line-count limit. Same markup,

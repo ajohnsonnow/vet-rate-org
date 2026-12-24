@@ -39,7 +39,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
-import { useOptionalLanguage } from "../../contexts/LanguageContext";
+import useCloseLabel from "../../hooks/useCloseLabel";
 import {
   useFirstRunSafetyBar,
   useFirstRunSafetyBarVisible,
@@ -209,12 +209,6 @@ function useCloseRow(panelRef, active, footer) {
   }, [panelRef, active, footer]);
 
   return needed;
-}
-
-// Both of the dialog's own close buttons are named in the chosen language, or
-// in English where a dialog renders outside the language provider.
-function useCloseLabel() {
-  return useOptionalLanguage()?.t("common", "close") ?? "Close";
 }
 
 // The close button's own space, the panel's `sm:!pe-[48px]` being the column it

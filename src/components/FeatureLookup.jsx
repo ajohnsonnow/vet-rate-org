@@ -45,6 +45,7 @@ import {
   isStorageAvailable,
   getFeatureFromLocalStorage,
 } from "../utils/featureRequestStorage";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Priority icons and colors
 const PRIORITY_CONFIG = {
@@ -137,6 +138,7 @@ const StatusBadge = ({ status }) => {
 };
 
 function FeatureLookupTitleRow({ storageAvailable, onExport, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/80">
       <div className="flex min-w-0 items-center gap-3">
@@ -178,7 +180,7 @@ function FeatureLookupTitleRow({ storageAvailable, onExport, onClose }) {
         <button
           onClick={onClose}
           className="p-2 text-gray-500 transition-colors hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400"
-          aria-label="Close"
+          aria-label={closeLabel}
         >
           <X className="h-5 w-5" />
         </button>

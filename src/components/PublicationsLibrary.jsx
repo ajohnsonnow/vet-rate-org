@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Branch colors
 const BRANCH_COLORS = {
@@ -167,23 +168,27 @@ const PublicationCard = ({ publication, onViewDetails }) => {
 /**
  * Publication Details Modal - header banner
  */
-const PublicationDetailsHeader = ({ publication, onClose }) => (
-  <div className={`px-6 py-4 ${BRANCH_COLORS[publication.branch]}`}>
-    <div className="flex items-center justify-between">
-      <div>
-        <span className="text-lg">{BRANCH_ICONS[publication.branch]}</span>
-        <span className="ml-2 font-bold">{publication.branch}</span>
+const PublicationDetailsHeader = ({ publication, onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className={`px-6 py-4 ${BRANCH_COLORS[publication.branch]}`}>
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="text-lg">{BRANCH_ICONS[publication.branch]}</span>
+          <span className="ml-2 font-bold">{publication.branch}</span>
+        </div>
+        <button
+          onClick={onClose}
+          className="p-1 hover:bg-white/20 rounded-lg transition-colors"
+          aria-label={closeLabel}
+          data-header-close
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
-      <button
-        onClick={onClose}
-        className="p-1 hover:bg-white/20 rounded-lg transition-colors"
-        aria-label="Close"
-      >
-        <X className="w-5 h-5" />
-      </button>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * Publication Details Modal - download/official source links

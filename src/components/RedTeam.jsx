@@ -14,6 +14,7 @@ import SmallModelCaveat from "./SmallModelCaveat";
 import CrisisCard from "./CrisisCard";
 import { checkTypedText } from "../utils/crisisWatch";
 import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * RedTeam Component - "The Statement Stress Test"
@@ -270,70 +271,73 @@ const AiLoadPrompt = () => {
   );
 };
 
-const RedTeamHeader = ({ onClose, onOpenAISettings, onReportBug }) => (
-  <div className="flex-shrink-0 bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden">
-    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+const RedTeamHeader = ({ onClose, onOpenAISettings, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex-shrink-0 bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+            <span className="text-3xl">🎖️</span>
+          </div>
+          <div className="min-w-0">
+            <h2
+              id="red-team-title"
+              className="text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-2"
+            >
+              The Red Team{" "}
+              <span className="px-1.5 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded">
+                AI
+              </span>
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
+                BETA
+              </span>
+            </h2>
+            <p className="text-red-100 text-sm sm:text-base mt-1">
+              Statement Stress Test • Find Weak Language
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <LLMRecommendationBadge toolId="red-team" />
+          <AIStatusBadge onClick={onOpenAISettings} showLabel={false} />
+          {onReportBug && (
+            <ReportBugLink
+              onClick={onReportBug}
+              variant="light"
+              moduleName="Red Team"
             />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
-          <span className="text-3xl">🎖️</span>
+          )}
         </div>
-        <div className="min-w-0">
-          <h2
-            id="red-team-title"
-            className="text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-2"
-          >
-            The Red Team{" "}
-            <span className="px-1.5 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded">
-              AI
-            </span>
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
-              BETA
-            </span>
-          </h2>
-          <p className="text-red-100 text-sm sm:text-base mt-1">
-            Statement Stress Test • Find Weak Language
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <LLMRecommendationBadge toolId="red-team" />
-        <AIStatusBadge onClick={onOpenAISettings} showLabel={false} />
-        {onReportBug && (
-          <ReportBugLink
-            onClick={onReportBug}
-            variant="light"
-            moduleName="Red Team"
-          />
-        )}
-      </div>
-    </HeaderCloseSlot>
-  </div>
-);
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 // ============================================================================
 // INPUT SECTION

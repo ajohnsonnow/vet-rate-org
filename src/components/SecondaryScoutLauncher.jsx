@@ -11,6 +11,7 @@ import BilateralIssuesSummary from "./BilateralIssuesSummary";
 import { searchDisabilityData } from "../utils/searchUtils";
 import { findDCCode } from "../utils/findDCCode";
 import disabilityData from "../data/disabilityData.json";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * SecondaryScoutLauncher Component
@@ -1992,6 +1993,7 @@ function MyRatingsPanel({
 }
 
 function SecondaryScoutHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-4 sm:px-6 py-4 sm:py-6 flex-shrink-0">
       <HeaderCloseSlot
@@ -2000,7 +2002,7 @@ function SecondaryScoutHeader({ onClose, onReportBug }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6 sm:w-8 sm:h-8"

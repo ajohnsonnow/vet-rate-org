@@ -4285,7 +4285,7 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
       <button
         onClick={onClose}
         className="h-11 w-11 shrink-0 flex items-center justify-center hover:bg-white/20 rounded-lg"
-        aria-label="Close Field Manual"
+        aria-label={t("userManual", "closeManual")}
       >
         <svg
           className="w-6 h-6"
@@ -4323,12 +4323,12 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
  * overlap at 768px). Clearing Quick Exit on the panel instead means
  * nothing else ever renders above this button to collide with.
  */
-function UserManualDesktopCloseButton({ onClose }) {
+function UserManualDesktopCloseButton({ t, onClose }) {
   return (
     <button
       onClick={onClose}
       className="hidden md:flex absolute top-3 end-3 z-20 h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-md hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-      aria-label="Close Field Manual"
+      aria-label={t("userManual", "closeManual")}
     >
       <svg
         className="w-5 h-5"
@@ -4877,7 +4877,7 @@ const UserManual = ({ onClose, onReportBug }) => {
             top bar (title/search live in the LEFT sidebar), so the close-X
             is pinned directly to the panel's own top end corner instead,
             per decision (1)/HeaderCloseSlot's "last control" convention. */}
-        <UserManualDesktopCloseButton onClose={onClose} />
+        <UserManualDesktopCloseButton t={t} onClose={onClose} />
 
         {/* The panel itself stays a column, so that the 988 notice added to its
             end gets a row of its own under both panes. */}

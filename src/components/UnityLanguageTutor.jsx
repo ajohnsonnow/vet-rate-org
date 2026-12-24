@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getBestVoice } from "../utils/voiceEngine";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * UnityLanguageTutor Component
@@ -413,6 +414,7 @@ function useUnityPhraseLearning(targetLang) {
 }
 
 function UnityTutorHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between border-b border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
       <div className="flex items-center gap-3">
@@ -431,7 +433,8 @@ function UnityTutorHeader({ onClose }) {
       </div>
       <button
         onClick={onClose}
-        aria-label="Close dialog"
+        aria-label={closeLabel}
+        data-header-close
         className="p-2 text-gray-500 transition-colors hover:text-gray-900 dark:text-slate-500 dark:hover:text-white"
       >
         ✕

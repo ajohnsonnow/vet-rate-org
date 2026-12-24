@@ -19,6 +19,7 @@ import {
   saveAnalysisResults,
   PACKET_DOC_TYPES,
 } from "../utils/veteranContextProvider";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * SymptomLogger Component - "The 50% Maker"
@@ -585,28 +586,31 @@ const SymptomLoggerHeaderActions = ({
   </div>
 );
 
-const SymptomLoggerCloseButton = ({ onClose }) => (
-  <button
-    type="button"
-    onClick={onClose}
-    className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-    aria-label="Close"
-  >
-    <svg
-      className="w-6 h-6"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
+const SymptomLoggerCloseButton = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
+      aria-label={closeLabel}
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M6 18L18 6M6 6l12 12"
-      />
-    </svg>
-  </button>
-);
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+  );
+};
 
 const SymptomLoggerHeader = ({
   config,

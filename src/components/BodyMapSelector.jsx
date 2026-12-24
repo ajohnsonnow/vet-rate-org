@@ -9,6 +9,7 @@
 import { useState, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Comprehensive Body zones with their medical translations - ALL body systems
 const BODY_ZONES = {
@@ -575,6 +576,7 @@ function useZoneSelection(symptoms) {
 }
 
 function BodyMapHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gray-900 border-b border-yellow-500/30 px-6 py-4">
       <HeaderCloseSlot
@@ -583,7 +585,7 @@ function BodyMapHeader({ onClose }) {
             <button
               onClick={onClose}
               className="flex-shrink-0 w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700 rounded-full transition-colors"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               <svg
                 className="w-6 h-6"

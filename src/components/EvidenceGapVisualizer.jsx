@@ -18,6 +18,7 @@ import { saveClaim, getSavedClaims } from "../utils/claimsStorage";
 import { getMyRatings } from "../utils/veteranProfile";
 import { matchConditionToKnownKey } from "../utils/conditionName";
 import ReportBugLink from "./ReportBugLink";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // {key, label} pairs for matchConditionToKnownKey, built once at module load
 // (the requirements schema itself is static).
@@ -205,64 +206,67 @@ function saveGapAnalysis({
   }
 }
 
-const EvidenceGapHeader = ({ onClose, onReportBug }) => (
-  <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 text-white px-6 py-6 relative overflow-hidden">
-    <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
-    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12" />
+const EvidenceGapHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 text-white px-6 py-6 relative overflow-hidden">
+      <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12" />
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center shrink-0">
-          <span className="text-4xl">🔬</span>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center shrink-0">
+            <span className="text-4xl">🔬</span>
+          </div>
+          <div className="min-w-0">
+            <h2
+              id="evidence-gap-title"
+              className="text-2xl sm:text-3xl font-bold"
+            >
+              Evidence Gap Visualizer{" "}
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
+                BETA
+              </span>
+            </h2>
+            <p className="text-purple-200 mt-1">
+              &quot;The Missing Link&quot; • See exactly what you need
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2
-            id="evidence-gap-title"
-            className="text-2xl sm:text-3xl font-bold"
-          >
-            Evidence Gap Visualizer{" "}
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
-              BETA
-            </span>
-          </h2>
-          <p className="text-purple-200 mt-1">
-            &quot;The Missing Link&quot; • See exactly what you need
-          </p>
-        </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="Evidence Gap Visualizer"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="Evidence Gap Visualizer"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const ConditionRatingSelectors = ({
   availableConditions,

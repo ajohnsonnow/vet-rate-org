@@ -21,6 +21,7 @@ import {
   checkWebGPUSupport,
   useLocalAIProviderState,
 } from "../hooks/useLocalAIProviderState";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Re-exported for backward compatibility - the underlying WebGPU/engine
 // state machinery now lives in useLocalAIProviderState.
@@ -332,68 +333,72 @@ const ModelLoadButtonLabel = ({
 /**
  * Modal header: title/subtitle, VA GPT badge, report-bug link, close button.
  */
-const LocalAIPanelHeader = ({ onClose, onReportBug }) => (
-  <div className="relative overflow-hidden bg-gradient-to-r from-cyan-600 via-blue-600 to-cyan-600 px-6 py-6 text-white">
-    <div className="absolute right-0 top-0 h-32 w-32 -translate-y-16 translate-x-16 rounded-full bg-white/10" />
-    <div className="absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-white/5" />
+const LocalAIPanelHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="relative overflow-hidden bg-gradient-to-r from-cyan-600 via-blue-600 to-cyan-600 px-6 py-6 text-white">
+      <div className="absolute right-0 top-0 h-32 w-32 -translate-y-16 translate-x-16 rounded-full bg-white/10" />
+      <div className="absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-white/5" />
 
-    <div className="relative flex items-start justify-between">
-      <div className="flex items-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
-          <span className="text-4xl">🛡️</span>
-        </div>
-        <div>
-          <h2
-            id="local-ai-panel-title"
-            className="text-2xl font-bold sm:text-3xl"
-          >
-            Faraday Cage Protocol{" "}
-            <span className="rounded bg-amber-500 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">
-              BETA
-            </span>
-          </h2>
-          <p className="mt-1 text-cyan-200">Local AI • Runs on Your Device</p>
-          <div className="mt-2">
-            <span
-              className="rounded-full bg-blue-500/90 px-2 py-0.5 text-xs font-semibold text-white"
-              aria-label="VA employees use VA GPT, a secure AI tool"
+      <div className="relative flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
+            <span className="text-4xl">🛡️</span>
+          </div>
+          <div>
+            <h2
+              id="local-ai-panel-title"
+              className="text-2xl font-bold sm:text-3xl"
             >
-              ℹ️ VA Staff Use VA GPT (100K+ Users)
-            </span>
+              Faraday Cage Protocol{" "}
+              <span className="rounded bg-amber-500 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">
+                BETA
+              </span>
+            </h2>
+            <p className="mt-1 text-cyan-200">Local AI • Runs on Your Device</p>
+            <div className="mt-2">
+              <span
+                className="rounded-full bg-blue-500/90 px-2 py-0.5 text-xs font-semibold text-white"
+                aria-label="VA employees use VA GPT, a secure AI tool"
+              >
+                ℹ️ VA Staff Use VA GPT (100K+ Users)
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="flex items-center gap-2">
-        {onReportBug && (
-          <ReportBugLink
-            onClick={onReportBug}
-            variant="light"
-            moduleName="VA AI Transparency Hub"
-          />
-        )}
-        <button
-          onClick={onClose}
-          className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-          aria-label="Close dialog"
-        >
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
+        <div className="flex items-center gap-2">
+          {onReportBug && (
+            <ReportBugLink
+              onClick={onReportBug}
+              variant="light"
+              moduleName="VA AI Transparency Hub"
             />
-          </svg>
-        </button>
+          )}
+          <button
+            onClick={onClose}
+            className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+            aria-label={closeLabel}
+            data-header-close
+          >
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * WebGPU support banner, plus (when supported) the simple GPU selector.

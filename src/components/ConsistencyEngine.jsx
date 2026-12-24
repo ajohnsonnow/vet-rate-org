@@ -19,6 +19,7 @@ import useConsistencyCheck, {
   getHealthStatus,
 } from "../utils/useConsistencyCheck";
 import AIConsistencyAnalyzer from "./AIConsistencyAnalyzer";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const HEALTH_HEADER_GRADIENTS = {
   gray: "from-slate-600 to-slate-800",
@@ -123,6 +124,7 @@ export default function ConsistencyEngine({ onClose }) {
 
 // AI Cross-Examination full-screen view
 function AIAnalyzerScreen({ activeTab, setActiveTab, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <ResponsiveModal
       isOpen
@@ -137,7 +139,7 @@ function AIAnalyzerScreen({ activeTab, setActiveTab, onClose }) {
               <button
                 onClick={onClose}
                 className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-gray-200 text-2xl font-bold"
-                aria-label="Close"
+                aria-label={closeLabel}
               >
                 ×
               </button>
@@ -189,6 +191,7 @@ function ConsistencyEngineHeader({
   mediumCount,
   lastCheck,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div
       className={`bg-gradient-to-r ${getHealthHeaderGradient(
@@ -200,7 +203,7 @@ function ConsistencyEngineHeader({
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-gray-200 text-2xl font-bold"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             ×
           </button>

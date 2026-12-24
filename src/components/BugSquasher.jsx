@@ -16,6 +16,7 @@ import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import FeedbackEmailActions from "./common/FeedbackEmailActions";
 import EmailPreview from "./common/EmailPreview";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Ordered module-detection flags — first match wins, mirrors legacy if-chain order.
 const MODULE_FLAG_MAP = [
@@ -182,6 +183,7 @@ function _computeWizardNav(step, formData, onClose, setStep) {
 }
 
 function BugSquasherHeader({ step, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white px-6 py-5">
       <HeaderCloseSlot
@@ -189,7 +191,7 @@ function BugSquasherHeader({ step, onClose }) {
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
-            aria-label="Close bug reporter"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

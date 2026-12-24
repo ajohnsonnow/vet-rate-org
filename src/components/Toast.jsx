@@ -13,6 +13,7 @@ import {
   WifiOff,
   RefreshCw,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Toast severity levels
@@ -74,6 +75,7 @@ const Toast = ({
   onClose,
   onAction,
 }) => {
+  const closeLabel = useCloseLabel();
   const [isExiting, setIsExiting] = useState(false);
 
   // Errors, warnings, and network drops interrupt (assertive); success/info
@@ -148,7 +150,7 @@ const Toast = ({
       <button
         onClick={handleClose}
         className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold rounded p-1"
-        aria-label="Close notification"
+        aria-label={closeLabel}
       >
         <X className="w-5 h-5" />
       </button>

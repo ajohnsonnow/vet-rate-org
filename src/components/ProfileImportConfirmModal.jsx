@@ -35,6 +35,7 @@ import {
   problemWithChoice,
   readTourDate,
 } from "../utils/tourReview";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Field labels for display
 const fieldLabels = {
@@ -747,6 +748,7 @@ const ImportHeader = ({
   onSelectAll,
   onSelectNone,
 }) => {
+  const closeLabel = useCloseLabel();
   const pasteWording = useContext(ImportWordingContext) === "paste";
   return (
     <>
@@ -765,7 +767,8 @@ const ImportHeader = ({
         <button
           onClick={onCancel}
           className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <svg
             className="w-6 h-6 text-gray-500"

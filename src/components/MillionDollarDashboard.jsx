@@ -29,6 +29,7 @@ import {
 import ReportBugLink from "./ReportBugLink";
 import RateTableNotice from "./RateTableNotice";
 import { formatMoney, formatWholeDollars } from "../utils/rateFormat";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * State Property Tax Exemptions for 100% Disabled Veterans
@@ -308,65 +309,68 @@ function buildChartPath(chartData, chartWidth, chartHeight, padding) {
 }
 
 // Modal header with title, badge, bug report link, and close button
-const DashboardHeader = ({ onClose, onReportBug }) => (
-  <div className="bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white px-6 py-6 relative overflow-hidden flex-shrink-0">
-    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
-    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
+const DashboardHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-600 text-white px-6 py-6 relative overflow-hidden flex-shrink-0">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          type="button"
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-black hover:bg-black/10 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-black hover:bg-black/10 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
-          <span className="text-3xl">💰</span>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+            <span className="text-3xl">💰</span>
+          </div>
+          <div className="min-w-0">
+            <h2
+              id="million-dollar-dashboard-title"
+              className="text-2xl sm:text-3xl font-bold text-black"
+            >
+              Million Dollar Dashboard{" "}
+              <span className="px-1.5 py-0.5 bg-amber-600 text-white text-[10px] font-bold rounded align-middle">
+                BETA
+              </span>
+            </h2>
+            <p className="text-yellow-800 text-sm sm:text-base mt-1">
+              Lifetime Value Financial Projector
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2
-            id="million-dollar-dashboard-title"
-            className="text-2xl sm:text-3xl font-bold text-black"
-          >
-            Million Dollar Dashboard{" "}
-            <span className="px-1.5 py-0.5 bg-amber-600 text-white text-[10px] font-bold rounded align-middle">
-              BETA
-            </span>
-          </h2>
-          <p className="text-yellow-800 text-sm sm:text-base mt-1">
-            Lifetime Value Financial Projector
-          </p>
-        </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="dark"
-          moduleName="Million Dollar Dashboard"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="dark"
+            moduleName="Million Dollar Dashboard"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 // The big animated lifetime-value total
 const TheBigNumber = ({ animatedTotal, currentAge }) => (
