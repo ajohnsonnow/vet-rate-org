@@ -14,16 +14,30 @@ const CLOUD_ORIGINS = [
   "https://graph.microsoft.com",
 ];
 
+describe("render.yaml manages the live site and nothing else", () => {
+  const yaml = read("render.yaml");
+
+  it("defines one service, under the name the live site has on Render", () => {
+    const services = [...yaml.matchAll(/^ {2}- type: .+\n {4}name: (.+)$/gm)];
+    expect(yaml.match(/^ {2}- type: /gm) || []).toHaveLength(1);
+    expect(services.map((m) => m[1].trim())).toEqual(["Vet-Rate.org"]);
+  });
+
+  it("deploys only after the checks on main pass", () => {
+    expect(yaml).toMatch(/^ {4}autoDeployTrigger: checksPass$/m);
+  });
+});
+
 describe("render.yaml security headers (D-H08/D-H13/D-M15/D-M16)", () => {
   const yaml = read("render.yaml");
 
-  it("delivers a Content-Security-Policy header on both service blocks", () => {
-    expect(yaml.match(/name: Content-Security-Policy/g) || []).toHaveLength(2);
+  it("delivers a Content-Security-Policy header", () => {
+    expect(yaml.match(/name: Content-Security-Policy/g) || []).toHaveLength(1);
   });
 
-  it("delivers HSTS on both blocks (D-M15)", () => {
+  it("delivers HSTS (D-M15)", () => {
     expect(yaml.match(/name: Strict-Transport-Security/g) || []).toHaveLength(
-      2,
+      1,
     );
     expect(yaml).toMatch(/max-age=\d{7,}/);
   });
@@ -34,7 +48,7 @@ describe("render.yaml security headers (D-H08/D-H13/D-M15/D-M16)", () => {
   });
 
   it("CSP sets frame-ancestors for clickjacking protection (D-H13)", () => {
-    expect(yaml.match(/frame-ancestors 'self'/g) || []).toHaveLength(2);
+    expect(yaml.match(/frame-ancestors 'self'/g) || []).toHaveLength(1);
   });
 
   it("CSP connect-src includes the cloud backup origins (D-H11)", () => {
@@ -68,9 +82,9 @@ describe("render.yaml CSP header allows what the index.html meta policy allows",
     ),
   ].map((m) => parseCsp(m[1]));
 
-  it("found the meta policy and a header policy on both service blocks", () => {
+  it("found the meta policy and the header policy", () => {
     expect(Object.keys(meta).length).toBeGreaterThan(5);
-    expect(headers).toHaveLength(2);
+    expect(headers).toHaveLength(1);
   });
 
   it("lists the same sources directive by directive, plus frame-ancestors", () => {
@@ -89,10 +103,7 @@ describe("render.yaml headers leave the app's own features working", () => {
     const values = [
       ...yaml.matchAll(/name: Permissions-Policy\s+value: (.+)/g),
     ].map((m) => m[1].trim());
-    expect(values).toEqual([
-      "geolocation=(), microphone=(self), camera=()",
-      "geolocation=(), microphone=(self), camera=()",
-    ]);
+    expect(values).toEqual(["geolocation=(), microphone=(self), camera=()"]);
   });
 
   it("sends no cross-origin isolation headers while cloud sign-in polls its pop-up", () => {
@@ -150,7 +161,7 @@ describe("CSP frame-src has no dead third-party allowlist entries (D-frame)", ()
   ];
 
   it("found frame-src to check in both index.html and render.yaml", () => {
-    expect(frameSrcBlocks.filter(Boolean).length).toBeGreaterThanOrEqual(3);
+    expect(frameSrcBlocks.filter(Boolean).length).toBeGreaterThanOrEqual(2);
   });
 
   it("no longer allows framing archive.org or dos.zone", () => {
