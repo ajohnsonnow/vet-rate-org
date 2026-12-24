@@ -66,6 +66,15 @@ const formatSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
+const isConfigured = (providerId) =>
+  Boolean(
+    {
+      google_drive: import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID,
+      dropbox: import.meta.env.VITE_DROPBOX_APP_KEY,
+      onedrive: import.meta.env.VITE_ONEDRIVE_CLIENT_ID,
+    }[providerId],
+  );
+
 // Google Drive always needs a passphrase. The other two can use a key kept on
 // this device instead.
 const needsPassphrase = (providerId, usePassphrase) =>
@@ -783,6 +792,11 @@ const GoogleLogoIcon = () => (
   </svg>
 );
 
+const googleButtonColors = () =>
+  isConfigured("google_drive")
+    ? "border border-gray-300 bg-white text-gray-800 hover:bg-gray-100"
+    : "text-gray-800 dark:text-white disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-600";
+
 const GoogleDriveProviderCard = ({
   selectedProvider,
   setSelectedProvider,
@@ -835,11 +849,17 @@ const GoogleDriveProviderCard = ({
         ) : (
           <button
             onClick={() => handleConnect("google_drive")}
-            disabled={isLoading}
-            className="flex items-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100"
+            disabled={isLoading || !isConfigured("google_drive")}
+            className={`flex items-center gap-2 rounded px-4 py-2 text-sm font-medium ${googleButtonColors()}`}
           >
-            <GoogleLogoIcon />
-            Connect
+            {isConfigured("google_drive") ? (
+              <>
+                <GoogleLogoIcon />
+                Connect
+              </>
+            ) : (
+              "🔧 Not Configured"
+            )}
           </button>
         )}
       </div>
@@ -907,12 +927,10 @@ const DropboxProviderCard = ({
         ) : (
           <button
             onClick={() => handleConnect("dropbox")}
-            disabled={isLoading || !import.meta.env.VITE_DROPBOX_APP_KEY}
+            disabled={isLoading || !isConfigured("dropbox")}
             className="flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-600"
           >
-            {!import.meta.env.VITE_DROPBOX_APP_KEY
-              ? "🔧 Not Configured"
-              : "Connect"}
+            {isConfigured("dropbox") ? "Connect" : "🔧 Not Configured"}
           </button>
         )}
       </div>
@@ -980,12 +998,10 @@ const OneDriveProviderCard = ({
         ) : (
           <button
             onClick={() => handleConnect("onedrive")}
-            disabled={isLoading || !import.meta.env.VITE_ONEDRIVE_CLIENT_ID}
+            disabled={isLoading || !isConfigured("onedrive")}
             className="flex items-center gap-2 rounded bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-600"
           >
-            {!import.meta.env.VITE_ONEDRIVE_CLIENT_ID
-              ? "🔧 Not Configured"
-              : "Connect"}
+            {isConfigured("onedrive") ? "Connect" : "🔧 Not Configured"}
           </button>
         )}
       </div>
@@ -1070,9 +1086,10 @@ const SelectedProviderStatusBar = ({
     ) : (
       <button
         onClick={() => handleConnect(selectedProvider)}
-        className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded"
+        disabled={!isConfigured(selectedProvider)}
+        className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
       >
-        Connect First
+        {isConfigured(selectedProvider) ? "Connect First" : "🔧 Not Configured"}
       </button>
     )}
   </div>
