@@ -320,7 +320,7 @@ const KeystoreEnableSection = ({
         type="button"
         onClick={onEnable}
         disabled={busy || !newPass || !confirmPass}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
       >
         Enable device passphrase
       </button>
@@ -380,7 +380,7 @@ const KeystoreUnlockSection = ({
         type="button"
         onClick={onUnlock}
         disabled={busy || !unlockPass}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
       >
         Unlock
       </button>
@@ -445,7 +445,7 @@ const KeystoreRotateSection = ({
         type="button"
         onClick={onRotate}
         disabled={busy || !rotatePass || !rotateConfirm}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
       >
         Change passphrase
       </button>
@@ -513,7 +513,7 @@ const KeystoreDeauthConfirm = ({
         disabled={
           busy || deauthText.trim().toUpperCase() !== DEAUTH_CONFIRM_WORD
         }
-        className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:bg-gray-300 dark:disabled:bg-gray-600"
+        className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
       >
         Erase keys & sign out
       </button>
