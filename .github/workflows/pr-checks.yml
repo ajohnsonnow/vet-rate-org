@@ -385,6 +385,7 @@ jobs:
           tests/e2e/cfile-canonical-dataflow.spec.ts
           tests/e2e/crisis-every-text-box.spec.ts
           tests/e2e/crisis-notice-every-tool.spec.ts
+          tests/e2e/crisis-notice-large-text.spec.ts
           tests/e2e/crisis-notice-placement.spec.ts
           tests/e2e/dialog-stacking.spec.ts
           tests/e2e/duty-station-map.spec.ts
@@ -402,6 +403,7 @@ jobs:
           tests/e2e/phone-focus-not-obscured.spec.ts
           tests/e2e/phone-settings.spec.ts
           tests/e2e/phone-tour-steps.spec.ts
+          tests/e2e/quick-exit-themes.spec.ts
           tests/e2e/rtl-home-width.spec.ts
           tests/e2e/shard-warmup.spec.ts
           tests/e2e/simulators-a11y.spec.ts
