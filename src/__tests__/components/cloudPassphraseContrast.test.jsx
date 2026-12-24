@@ -19,6 +19,8 @@ vi.mock("../../utils/multiCloudStorage", async (original) => ({
 beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("VITE_GOOGLE_DRIVE_CLIENT_ID", "fake-client");
+  vi.stubEnv("VITE_DROPBOX_APP_KEY", "fake-client");
+  vi.stubEnv("VITE_ONEDRIVE_CLIENT_ID", "fake-client");
   vi.spyOn(console, "log").mockImplementation(() => {});
   localStorage.clear();
   sessionStorage.clear();
