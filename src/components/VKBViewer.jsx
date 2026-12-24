@@ -837,7 +837,7 @@ const ViewerModal = ({
         />
 
         {/* Main Content Area */}
-        <div className="min-w-0 flex-1 overflow-y-auto p-6">
+        <div className="min-h-[min(12rem,50vh)] min-w-0 flex-1 overflow-y-auto p-6 sm:min-h-0">
           <SectionContent
             activeSection={activeSection}
             vkb={vkb}

@@ -3379,7 +3379,7 @@ function DeploymentsSection({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 className="text-lg font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+        <h3 className="text-[length:min(1.125rem,8vw)] leading-snug font-bold text-gray-800 dark:text-gray-200 flex flex-wrap items-center gap-2">
           🌍 {t("myPacketSection.deployments")}
         </h3>
         {!showDeploymentForm && (
