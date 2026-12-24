@@ -338,3 +338,30 @@ test.describe("beside the pinned Close at 844x390 and 200% text", () => {
     });
   }
 });
+
+test("768x1024: the Legislative Watchdog shows no text under 12px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openTool(page, "openLegislativeWatchdog", false);
+  const dialog = page.locator('[role="dialog"]').first();
+  await expect(dialog.getByText("BETA")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  const small = await dialog.evaluate((root) =>
+    [...root.querySelectorAll("*")]
+      .filter(
+        (el) =>
+          [...el.childNodes].some(
+            (node) => node.nodeType === 3 && node.textContent!.trim(),
+          ) &&
+          el.getBoundingClientRect().width > 0 &&
+          parseFloat(getComputedStyle(el).fontSize) < 12,
+      )
+      .map(
+        (el) =>
+          `${getComputedStyle(el).fontSize} ${el.textContent!.trim().slice(0, 40)}`,
+      ),
+  );
+  expect(small).toEqual([]);
+});
