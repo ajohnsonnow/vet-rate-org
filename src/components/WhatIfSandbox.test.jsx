@@ -10,8 +10,9 @@
  * 'includes')" the moment hasMatchingConditionPair ran .name.includes(...)
  * on it.
  */
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -33,6 +34,34 @@ function renderSandbox() {
     </LanguageProvider>,
   );
 }
+
+describe("WhatIfSandbox - rating animation", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function startAnimation() {
+    saveMyRatings([{ name: "Tinnitus", rating: 10, side: "none" }]);
+    const view = renderSandbox();
+    await screen.findByRole("dialog");
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: /load my ratings/i }));
+    expect(document.querySelector(".scale-110")).not.toBeNull();
+    return view;
+  }
+
+  it("ends after half a second", async () => {
+    await startAnimation();
+    act(() => vi.advanceTimersByTime(500));
+    expect(document.querySelector(".scale-110")).toBeNull();
+  });
+
+  it("leaves no timer running when the sandbox closes mid-animation", async () => {
+    const { unmount } = await startAnimation();
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
 
 describe("WhatIfSandbox - Load My Ratings", () => {
   it("detects a bilateral pair loaded from real saved ratings (side field, not name text)", async () => {

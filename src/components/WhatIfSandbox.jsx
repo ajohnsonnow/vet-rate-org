@@ -146,9 +146,7 @@ const runScenarioCalculation = (
   setCombinedRating(finalRating);
   setMonthlyPay(pay);
 
-  // Trigger animation
   setIsAnimating(true);
-  setTimeout(() => setIsAnimating(false), 500);
 
   return finalRating;
 };
@@ -679,12 +677,24 @@ function useScenarioDragDrop(
   };
 }
 
+function useRatingAnimation() {
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    if (!isAnimating) return undefined;
+    const timer = setTimeout(() => setIsAnimating(false), 500);
+    return () => clearTimeout(timer);
+  }, [isAnimating]);
+
+  return [isAnimating, setIsAnimating];
+}
+
 function useScenarioSandbox() {
   const [currentConditions, setCurrentConditions] = useState([]);
   const [availableConditions, setAvailableConditions] = useState([]);
   const [combinedRating, setCombinedRating] = useState(0);
   const [monthlyPay, setMonthlyPay] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [isAnimating, setIsAnimating] = useRatingAnimation();
   // Screen-reader announcement for each add/remove ("Tinnitus 10 percent
   // added. Combined rating now 50 percent."). The pending half is stashed in a
   // ref by the mutating handler, then completed once the new combined rating
