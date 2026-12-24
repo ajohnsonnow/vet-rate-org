@@ -93,18 +93,19 @@ export default function CrisisNotice({ onDismiss }) {
 // its own text and buttons (index.css), and makeRoomForNotice keeps the
 // control it points at in view. A tour step on a short screen cannot hold the
 // notice either, so it floats too, and the step ends above it.
-// A notice fixed to the screen stops short of Quick Exit at the top (which
-// takes 2.5rem with its margin) and scrolls what is left over. Nothing in the
-// notice animates: it is measured as soon as anything in it is changed.
+// A notice fixed to the screen stops short of Quick Exit at the top: its margin,
+// then 3rem, or 48px where the small text setting makes 3rem less than Quick
+// Exit is tall. It scrolls what is left over. Nothing in the notice animates:
+// it is measured as soon as anything in it is changed.
 const FIXED =
-  "fixed inset-x-0 bottom-0 z-[100002] max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-3rem-var(--crisis-foot,0px))] overflow-y-auto overscroll-contain";
+  "fixed inset-x-0 bottom-0 z-[100002] max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(3rem,48px)-var(--crisis-foot,0px))] overflow-y-auto overscroll-contain";
 const inAColumn = (panel) =>
   panel.classList.contains("flex-col") || panel.matches(TOUR);
 
 function placementIn(panel, floats) {
   if (!inAColumn(panel) || floats) return FIXED;
   if (panel.matches(TOUR)) return "mt-4 shrink-0 rounded-lg";
-  return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002] [@media(max-height:640px)]:max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-3rem-var(--crisis-foot,0px))] [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overscroll-contain";
+  return "relative z-20 w-full shrink-0 [@media(max-height:640px)]:fixed [@media(max-height:640px)]:inset-x-0 [@media(max-height:640px)]:bottom-0 [@media(max-height:640px)]:z-[100002] [@media(max-height:640px)]:max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(3rem,48px)-var(--crisis-foot,0px))] [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overscroll-contain";
 }
 
 /** The notice, in the flow of its panel, ends inside the panel and the screen. */
