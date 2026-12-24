@@ -7,6 +7,8 @@ import { dismissDisclaimer, openTool } from "./helpers";
  * Exit stays on the screen however far the page is scrolled, and so does the
  * call link of a raised 988 notice, with or without a dialog open. A filter,
  * blur or transform on the page's own box would carry both away with it.
+ * Focus mode (restorable from a backup) dims parts of the page, and an opacity
+ * on a box around Quick Exit would trap it under any dialog's backdrop.
  */
 
 const APP_VERSION: string = JSON.parse(
@@ -152,3 +154,50 @@ for (const choice of CHOICES) {
     });
   });
 }
+
+// How strongly the element is drawn: its opacity and that of every box around it.
+const opacityOf = (target: Locator) =>
+  target.evaluate((el) => {
+    let shown = 1;
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      shown *= Number(getComputedStyle(node).opacity);
+    }
+    return shown;
+  });
+
+test.describe("focus mode", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.addInitScript(asReturningVeteran, APP_VERSION);
+    await page.addInitScript(() =>
+      localStorage.setItem("vetrate-focus-mode", "true"),
+    );
+    await openApp(page);
+    await expect(page.locator("body")).toHaveClass(/(^| )focus-mode( |$)/);
+  });
+
+  test("secondary parts of the page are still dimmed", async ({ page }) => {
+    const dimmed = () =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll(".bg-gray-50, .text-gray-500")].filter(
+            (el) => getComputedStyle(el).opacity === "0.4",
+          ).length,
+      );
+    await expect.poll(dimmed).toBeGreaterThan(0);
+  });
+
+  test("Quick Exit is drawn in full and can be pressed", async ({ page }) => {
+    await expectOnScreenAndPressable(quickExit(page), "Quick Exit");
+    await expect.poll(() => opacityOf(quickExit(page))).toBe(1);
+  });
+
+  test("Quick Exit is drawn in full and can be pressed over a dialog", async ({
+    page,
+  }) => {
+    await openTool(page, "openTacticalCalculator");
+    await expect(page.locator('[aria-modal="true"]').last()).toBeInViewport();
+    await expectOnScreenAndPressable(quickExit(page), "Quick Exit");
+    await expect.poll(() => opacityOf(quickExit(page))).toBe(1);
+  });
+});

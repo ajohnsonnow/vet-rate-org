@@ -656,15 +656,20 @@ html:not(.dark)
 }
 
 /* Dim secondary elements instead of everything */
-.focus-mode .bg-gray-50,
-.focus-mode .bg-gray-100,
-.focus-mode .bg-blue-50,
-.focus-mode .bg-green-50,
-.focus-mode .bg-yellow-50,
-.focus-mode .bg-purple-50,
-.focus-mode .bg-red-50,
-.focus-mode .text-gray-400,
-.focus-mode .text-gray-500 {
+/* Never a box that holds Quick Exit or a 988 link: an opacity on it would dim
+   them too, and trap them under a dialog's backdrop. */
+.focus-mode
+  :is(
+    .bg-gray-50,
+    .bg-gray-100,
+    .bg-blue-50,
+    .bg-green-50,
+    .bg-yellow-50,
+    .bg-purple-50,
+    .bg-red-50,
+    .text-gray-400,
+    .text-gray-500
+  ):not(:has([data-safety-control], [data-crisis-help], a[href^="tel:"])) {
   transition: opacity 0.3s ease;
   opacity: var(--focus-opacity);
 }
