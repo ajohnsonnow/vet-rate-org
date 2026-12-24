@@ -1551,7 +1551,7 @@ const ExportPDFButtonSection = ({ logs, symptomType, handleExportPDF }) => (
       type="button"
       onClick={handleExportPDF}
       disabled={logs.filter((l) => l.type === symptomType).length === 0}
-      className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+      className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
     >
       <span>📄</span>
       <span>Export PDF for C&P Exam</span>
