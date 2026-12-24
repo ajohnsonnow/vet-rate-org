@@ -235,3 +235,90 @@ test.describe("focus mode", () => {
     }
   });
 });
+
+// The browser or phone text setting, which scales the root font size.
+const textSize = (percent: number) => {
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = `html { font-size: ${percent}% !important; }`;
+    document.head.append(style);
+  });
+};
+
+/** How the button's label and box sit: lines of text, edges and hit points. */
+const shapeOf = (target: Locator) =>
+  target.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const tops = new Set(
+      [...range.getClientRects()].map((r) => Math.round(r.top)),
+    );
+    const box = el.getBoundingClientRect();
+    const inset = 8;
+    const covered = [
+      [box.left + box.width / 2, box.top + box.height / 2],
+      [box.left + inset, box.top + inset],
+      [box.right - inset, box.top + inset],
+      [box.left + inset, box.bottom - inset],
+      [box.right - inset, box.bottom - inset],
+    ].filter(([x, y]) => !el.contains(document.elementFromPoint(x, y))).length;
+    return {
+      lines: tops.size,
+      clipped: el.scrollWidth > el.clientWidth + 1,
+      offScreen:
+        box.left < 0 ||
+        box.top < 0 ||
+        box.right > document.documentElement.clientWidth + 0.5 ||
+        box.bottom > window.innerHeight + 0.5,
+      covered,
+      tallEnough: box.height >= 43.5,
+    };
+  });
+
+const WHOLE = {
+  lines: 1,
+  clipped: false,
+  offScreen: false,
+  covered: 0,
+  tallEnough: true,
+};
+
+for (const size of [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  for (const percent of [300, 360, 400]) {
+    test(`${size.width}x${size.height}, text ${percent}%: Quick Exit is one line, whole and pressable`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.addInitScript(asReturningVeteran, APP_VERSION);
+      await page.addInitScript(textSize, percent);
+      await openApp(page);
+
+      await expect.poll(() => shapeOf(quickExit(page))).toEqual(WHOLE);
+      await quickExit(page).click({ trial: true, timeout: 4_000 });
+
+      await quickExit(page).hover();
+      await expect(quickExit(page)).toContainText("Exit Now");
+      await expect.poll(() => shapeOf(quickExit(page))).toEqual(WHOLE);
+    });
+  }
+}
+
+for (const percent of [100, 200]) {
+  test(`320x640, text ${percent}%: the Quick Exit label follows the text setting`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addInitScript(asReturningVeteran, APP_VERSION);
+    await page.addInitScript(textSize, percent);
+    await openApp(page);
+
+    await expect(quickExit(page)).toHaveCSS("font-size", `${percent * 0.12}px`);
+    await expect(quickExit(page)).toHaveCSS(
+      "line-height",
+      `${percent * 0.16}px`,
+    );
+  });
+}
