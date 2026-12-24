@@ -155,6 +155,10 @@ for (const size of SIZES) {
           .poll(() => stillness(page))
           .toEqual({ moved: false, changes: 0 });
         expect(await problemsWithTheNotice(page)).toEqual([]);
+
+        await page.waitForTimeout(1500);
+        expect(await stillness(page)).toEqual({ moved: false, changes: 0 });
+        expect(await problemsWithTheNotice(page)).toEqual([]);
       });
     }
   }
