@@ -40,7 +40,21 @@ import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import { useOptionalLanguage } from "../../contexts/LanguageContext";
-import { useFirstRunSafetyBar } from "../../utils/firstRunSafety";
+import {
+  useFirstRunSafetyBar,
+  useFirstRunSafetyBarVisible,
+} from "../../utils/firstRunSafety";
+
+// The space kept above a full-screen phone dialog for Quick Exit: its top
+// margin, then 48px or its line of text if that is taller, then a gap. 5rem is
+// that space at normal text and about twice what Quick Exit takes at 200%, so
+// it stops growing there; the small text setting keeps its smaller 5rem. The
+// first-run 988 link sits in the same space and can drop to a second row, so
+// while it is up the gutter stays at 5rem.
+const PHONE_GUTTER = {
+  firstRun: "[--modal-gutter:5rem]",
+  plain: "[--modal-gutter:min(5rem,max(80px,calc(2.75rem+2px)))]",
+};
 
 // Desktop ceiling only — phones are always full width.
 const SIZE = {
@@ -147,7 +161,7 @@ function useScrollingNoteFooter(panelRef, active) {
 }
 
 // Page scroll is locked and focus trapped while open; first-run dialogs also
-// raise the safety bar.
+// raise the safety bar. Returns the space to keep above a phone dialog.
 function useModalLocks(panelRef, { isOpen, crisisLink, onEscape }) {
   useBodyScrollLock(isOpen);
   useFirstRunSafetyBar(isOpen && crisisLink);
@@ -156,6 +170,7 @@ function useModalLocks(panelRef, { isOpen, crisisLink, onEscape }) {
     onEscape,
     reachSelector: crisisLink ? "[data-safety-control]" : undefined,
   });
+  return PHONE_GUTTER[useFirstRunSafetyBarVisible() ? "firstRun" : "plain"];
 }
 
 function usePanelPlacement({ isOpen, header, footer, closable }) {
@@ -342,7 +357,7 @@ export default function ResponsiveModal({
     });
   const bodyScrollable = useBodyScrollable(bodyRef, isOpen, children);
 
-  useModalLocks(panelRef, {
+  const gutterClass = useModalLocks(panelRef, {
     isOpen,
     crisisLink,
     onEscape: dismissable && closeOnEscape ? onClose : undefined,
@@ -366,8 +381,9 @@ export default function ResponsiveModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title || labelledBy ? titleId : undefined}
-        // `mt-20`/`h-[calc(100dvh-5rem)]` (plus the top safe-area inset) below `sm` reserve a gutter above
-        // every dialog (default title bar AND custom `header` bars alike) for
+        // The `--modal-gutter` margin and height (plus the top safe-area inset)
+        // below `sm` reserve a gutter above every dialog (default title bar AND
+        // custom `header` bars alike) for
         // the fixed top-left Quick Exit button (see QuickExitButton.jsx),
         // whose box is top-3/left-3 at ~48px tall. A title-bar-only fix can't
         // work here: Quick Exit's screen-fixed position collides with
@@ -376,7 +392,7 @@ export default function ResponsiveModal({
         // that varies per tool. Reserving the vertical space in this one
         // shared shell clears every dialog's header uniformly regardless of
         // its content, instead of hand-patching each header's padding.
-        // `!mt-20` needs the important-modifier (same pattern as
+        // The margin needs the important-modifier (same pattern as
         // ModalHeader's `!p-0` above) because a same-specificity legacy
         // `@media (width<=768px) { .modal-content { margin: 0 } }` rule in
         // index.css otherwise wins on source order and zeroes it out.
@@ -399,9 +415,9 @@ export default function ResponsiveModal({
         // cost but needs each dialog's real height at render time, which the
         // shared shell doesn't have; a flat, always-on offset is the
         // fewest-touch fix that still guarantees the whole 640-1920 sweep.
-        className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden overflow-clip ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
+        className={`modal-content relative !mt-[calc(var(--modal-gutter)+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden overflow-clip ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-var(--modal-gutter)-env(safe-area-inset-top))] max-h-[calc(100dvh-var(--modal-gutter)-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
           SIZE[size] || SIZE.lg
-        } ${closeRow ? "sm:!pe-[48px]" : ""} ${className}`}
+        } ${gutterClass} ${closeRow ? "sm:!pe-[48px]" : ""} ${className}`}
       >
         <ModalHeader
           header={headerScrolls ? null : header}
