@@ -383,6 +383,7 @@ jobs:
           tests/e2e/ask-the-regs.spec.ts
           tests/e2e/boot-migration.spec.ts
           tests/e2e/cfile-canonical-dataflow.spec.ts
+          tests/e2e/contrast-sweep.spec.ts
           tests/e2e/crisis-every-text-box.spec.ts
           tests/e2e/crisis-notice-every-tool.spec.ts
           tests/e2e/crisis-notice-large-text.spec.ts
