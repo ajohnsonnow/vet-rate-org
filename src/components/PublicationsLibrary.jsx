@@ -536,10 +536,10 @@ const PublicationsGrid = ({ groupedPublications, onViewDetails }) => {
           <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex flex-wrap items-center gap-2">
             <span className="text-2xl">{CATEGORY_ICONS[category]}</span>
             <span className="min-w-0 flex-[1_1_8rem]">
-              {CATEGORY_NAMES[category]}
-            </span>
-            <span className="text-sm font-normal text-gray-500">
-              ({pubs.length})
+              {CATEGORY_NAMES[category]}{" "}
+              <span className="text-sm font-normal text-gray-500">
+                ({pubs.length})
+              </span>
             </span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
