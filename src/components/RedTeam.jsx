@@ -652,7 +652,7 @@ const StressTestButton = ({ isLoading, disabled, onClick }) => (
   <button
     onClick={onClick}
     disabled={disabled}
-    className="w-full mt-4 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+    className="w-full mt-4 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
   >
     {isLoading ? (
       <>

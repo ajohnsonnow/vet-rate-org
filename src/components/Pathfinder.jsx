@@ -1128,7 +1128,7 @@ const PathfinderUploadedFilePanel = ({
       type="button"
       onClick={handleProcessFile}
       disabled={isProcessingFile}
-      className="w-full px-6 py-3 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-400 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+      className="w-full px-6 py-3 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
     >
       {isProcessingFile ? (
         <>

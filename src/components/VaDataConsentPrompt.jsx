@@ -33,7 +33,7 @@ const ConsentFooter = ({ onConsent, onSkip, saveToPacket, saveToVKB }) => (
     <button
       onClick={() => onConsent({ saveToPacket, saveToVKB })}
       disabled={!saveToPacket && !saveToVKB}
-      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors"
+      className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors"
     >
       <Save size={20} />
       {saveToPacket || saveToVKB
