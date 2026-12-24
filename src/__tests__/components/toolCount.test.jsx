@@ -62,6 +62,7 @@ describe("the tool count shown to veterans", () => {
 
     const text = document.body.textContent;
     expect(text).toContain(`(${getTotalToolCount()}+ professional tools`);
+    expect(text.split(`${getTotalToolCount()}+`)).toHaveLength(7);
     expect(text).not.toMatch(
       new RegExp(`${getTotalToolCount()} (professional )?tools`, "i"),
     );

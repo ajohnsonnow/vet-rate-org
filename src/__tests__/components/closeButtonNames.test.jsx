@@ -61,13 +61,21 @@ describe("close buttons are named in the chosen language", () => {
   it("names a notification's close button", () => {
     inSpanish(
       <ToastContainer
-        toasts={[{ id: 1, title: "t", duration: 0 }]}
+        toasts={[
+          {
+            id: 1,
+            title: "t",
+            message: "m",
+            action: { label: "Retry" },
+            duration: 0,
+          },
+        ]}
         onClose={() => {}}
       />,
     );
 
     expect(
-      screen.getByRole("button", { name: "Cerrar", description: "t" }),
+      screen.getByRole("button", { name: "Cerrar", description: "t m" }),
     ).toBeInTheDocument();
   });
 

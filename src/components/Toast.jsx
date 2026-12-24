@@ -126,15 +126,8 @@ const Toast = ({
     >
       <div className="flex-shrink-0 mt-0.5">{getToastIcon(type)}</div>
 
-      <div id={textId} className="flex-1 min-w-0">
-        {title && (
-          <p className="font-semibold text-sm text-gray-900 dark:text-gray-100 mb-1">
-            {title}
-          </p>
-        )}
-        {message && (
-          <p className="text-sm text-gray-700 dark:text-gray-300">{message}</p>
-        )}
+      <div className="flex-1 min-w-0">
+        <ToastText id={textId} title={title} message={message} />
 
         {action && (
           <button
@@ -147,10 +140,34 @@ const Toast = ({
         )}
       </div>
 
-      <ToastCloseButton onClick={handleClose} describedBy={textId} />
+      <ToastCloseButton
+        onClick={handleClose}
+        describedBy={`${textId}-title ${textId}-message`}
+      />
     </div>
   );
 };
+
+const ToastText = ({ id, title, message }) => (
+  <>
+    {title && (
+      <p
+        id={`${id}-title`}
+        className="font-semibold text-sm text-gray-900 dark:text-gray-100 mb-1"
+      >
+        {title}
+      </p>
+    )}
+    {message && (
+      <p
+        id={`${id}-message`}
+        className="text-sm text-gray-700 dark:text-gray-300"
+      >
+        {message}
+      </p>
+    )}
+  </>
+);
 
 const ToastCloseButton = ({ onClick, describedBy }) => {
   const closeLabel = useCloseLabel();
