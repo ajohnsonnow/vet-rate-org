@@ -1,8 +1,10 @@
 services:
-  # Vet-Rate.org - Free Version
+  # Render finds the existing site by this exact name. Any other name creates
+  # a second site and leaves the live one without these settings.
   - type: web
-    name: vet-rate-org
+    name: Vet-Rate.org
     runtime: static
+    autoDeployTrigger: checksPass
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     envVars:
@@ -80,45 +82,3 @@ services:
       - type: rewrite
         source: /sandbox-test
         destination: /index.html
-
-  # Supply Locker - Supporter Version (same codebase, different branding)
-  - type: web
-    name: supply-locker
-    runtime: static
-    buildCommand: npm install && npm run build:supplylocker
-    staticPublishPath: ./dist-supplylocker
-    envVars:
-      - key: VITE_BRAND_MODE
-        value: supplylocker
-    headers:
-      - path: /*
-        name: X-Frame-Options
-        value: SAMEORIGIN
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      # D-M16: X-XSS-Protection removed — deprecated; the legacy auditor can
-      # introduce XSS on some browsers. CSP below is the real defense.
-      - path: /*
-        name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com https://gc.zgo.at https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gravatar.com https://flagcdn.com https://*.flagcdn.com; connect-src 'self' data: blob: ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:* https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://vet-rate-org.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.cdn.hf.co https://*.aws.cdn.hf.co https://*.xethub.hf.co https://raw.githubusercontent.com https://www.federalregister.gov https://sandbox-api.va.gov https://api.va.gov https://api.dropboxapi.com https://content.dropboxapi.com https://login.microsoftonline.com https://graph.microsoft.com https://cdn.jsdelivr.net https://valighthouse.statuspage.io; frame-src 'self' https://accounts.google.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; worker-src 'self' blob: https://cdn.jsdelivr.net"
-      # D-M15: HSTS — force HTTPS for a year incl. subdomains (no preload: keeps
-      # this reversible without an HSTS-preload-list removal request).
-      - path: /*
-        name: Strict-Transport-Security
-        value: max-age=31536000; includeSubDomains
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-      - path: /*
-        name: Permissions-Policy
-        value: geolocation=(), microphone=(self), camera=()
-      - path: /assets/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
-      - path: /*.js
-        name: Content-Type
-        value: application/javascript; charset=utf-8
-      - path: /*.css
-        name: Content-Type
-        value: text/css; charset=utf-8

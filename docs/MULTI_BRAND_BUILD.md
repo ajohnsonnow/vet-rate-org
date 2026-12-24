@@ -68,6 +68,8 @@ Each build outputs to a separate directory:
 - `dist/` → Deploy to vet-rate.org
 - `dist-supplylocker/` → Deploy to supplylocker.vet
 
+`render.yaml` covers Vet-Rate.org only. Supply Locker has no Render site, and adding a second service to that file creates one.
+
 ## Adding Brand-Specific Features
 
 ### In Components
