@@ -48,7 +48,9 @@ export default function HeaderCloseSlot({ children, close, className = "" }) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 [&>*]:max-w-full">
         {children}
       </div>
-      <div className="shrink-0">{close}</div>
+      <div className="shrink-0" data-header-close>
+        {close}
+      </div>
     </div>
   );
 }

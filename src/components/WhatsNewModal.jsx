@@ -111,6 +111,7 @@ const ModalHeader = ({ t, version, releaseDate, onClose }) => (
         onClick={onClose}
         className="grid min-h-[44px] min-w-[44px] shrink-0 place-items-center p-2 hover:bg-white/20 rounded-lg transition-colors"
         aria-label={t("common", "close")}
+        data-header-close
       >
         <X className="w-6 h-6" />
       </button>

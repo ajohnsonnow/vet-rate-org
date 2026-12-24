@@ -25,23 +25,23 @@ function setUp({ noticePosition = "fixed", panelStyle = "" } = {}) {
   return { panel, notice };
 }
 
+beforeEach(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+  document.documentElement.removeAttribute("style");
+});
+
 describe("makeRoomForNotice", () => {
-  beforeEach(() => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        disconnect() {}
-      },
-    );
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    document.body.replaceChildren();
-    document.documentElement.removeAttribute("style");
-  });
-
   it("ends a panel at the top of a fixed notice, and lets it scroll", () => {
     const { panel, notice } = setUp({ panelStyle: "overflow-y: hidden" });
     makeRoomForNotice(panel, notice);
@@ -300,5 +300,42 @@ describe("makeRoomForNotice in a tour step", () => {
     expect(
       document.documentElement.style.getPropertyValue("--crisis-lift"),
     ).toBe("");
+  });
+});
+
+describe("makeRoomForNotice, for the notice itself", () => {
+  it("takes the filter off a box the fixed notice is inside, and puts it back", () => {
+    const { panel, notice } = setUp();
+    const backdrop = document.createElement("div");
+    backdrop.setAttribute("style", "filter: blur(4px)");
+    backdrop.append(panel);
+    document.body.append(backdrop);
+
+    const undo = makeRoomForNotice(panel, notice);
+    expect(backdrop.style.filter).toBe("none");
+
+    undo();
+    expect(backdrop.style.filter).toBe("blur(4px)");
+    expect(backdrop.style.transitionProperty).toBe("");
+  });
+
+  it("leaves a filter on the root, which moves nothing that is fixed", () => {
+    const { panel, notice } = setUp();
+    document.documentElement.style.filter = "sepia(10%)";
+
+    makeRoomForNotice(panel, notice);
+    expect(document.documentElement.style.filter).toBe("sepia(10%)");
+  });
+
+  it("marks a notice that has to scroll for as long as it is raised", () => {
+    const { panel, notice } = setUp();
+    Object.defineProperty(notice, "scrollHeight", { value: 600 });
+    Object.defineProperty(notice, "clientHeight", { value: 400 });
+
+    const undo = makeRoomForNotice(panel, notice);
+    expect(notice.hasAttribute("data-scrolls")).toBe(true);
+
+    undo();
+    expect(notice.hasAttribute("data-scrolls")).toBe(false);
   });
 });

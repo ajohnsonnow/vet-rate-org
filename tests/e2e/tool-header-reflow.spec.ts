@@ -184,9 +184,10 @@ test.describe("My Packet tabs never overlap", () => {
 });
 
 // A header that has scrolled away takes its close X with it. A tool whose
-// footer has no Close button gets a floating one; a tool with a footer Close
-// does not need it.
-const CLOSE_DIALOG = /^close dialog$/i;
+// footer has no Close button gets one in a row of its own above the scrolling
+// content; a tool with a footer Close does not need it.
+// Told apart by its mark: it is named "Close", as a header's own can be.
+const PINNED_CLOSE = '[role="dialog"] button[data-pinned-close]';
 
 async function scrollBodyToEnd(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -210,14 +211,20 @@ test.describe("close button after the header scrolls away", () => {
     page,
   }) => {
     await openTool(page, TOOLS["Tactical Calculator"], true);
-    const floating = page.getByRole("button", { name: CLOSE_DIALOG });
-    await expect(floating).toHaveCount(0);
+    const close = page.locator(PINNED_CLOSE);
+    await expect(close).toBeVisible();
+    // The header's own close goes at once, not after a transition.
+    const headerClose = page.locator(
+      '[role="dialog"] [data-modal-header] button[aria-label^="Close"]',
+    );
+    await expect(headerClose).toBeHidden();
+    await expect(headerClose).toHaveCSS("transition-property", "none");
     await scrollBodyToEnd(page);
-    await expect(floating).toBeVisible();
-    const box = await floating.boundingBox();
+    await expect(close).toBeVisible();
+    const box = await close.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
-    await floating.click();
+    await close.click();
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
   });
 
@@ -226,9 +233,7 @@ test.describe("close button after the header scrolls away", () => {
   }) => {
     await openTool(page, TOOLS["Symptom Logger"], true);
     await scrollBodyToEnd(page);
-    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
-      0,
-    );
+    await expect(page.locator(PINNED_CLOSE)).toHaveCount(0);
     await expect(
       page
         .locator('[role="dialog"] footer')
@@ -236,23 +241,100 @@ test.describe("close button after the header scrolls away", () => {
     ).toBeVisible();
   });
 
-  test("the floating Close goes away when the header is back in view", async ({
+  test("the Close never lies over the scrolling content", async ({ page }) => {
+    await openTool(page, TOOLS["Tactical Calculator"], true);
+    const close = page.locator(PINNED_CLOSE);
+    // Area the button shares with the scrolling content's box.
+    const sharedArea = () =>
+      close.evaluate((button) => {
+        const dialog = button.closest('[role="dialog"]') as HTMLElement;
+        const body = [...dialog.children].find((child) =>
+          /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+        ) as HTMLElement;
+        const a = button.getBoundingClientRect();
+        const style = getComputedStyle(body);
+        const b = body.getBoundingClientRect();
+        const width =
+          Math.min(a.right, b.right - parseFloat(style.paddingRight)) -
+          Math.max(a.left, b.left);
+        const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        return Math.max(0, width) * Math.max(0, height);
+      });
+    expect(await sharedArea()).toBe(0);
+    await scrollBodyToEnd(page);
+    expect(await sharedArea()).toBe(0);
+    await expect(close).toHaveCount(1);
+  });
+});
+
+// The header's close can carry a translated name, so the dialog has to hide it
+// by its mark and not by the English word "Close".
+test.describe("a translated header close", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  const expectOnlyThePinnedClose = async (page: Page) => {
+    const dialog = page.locator('[role="dialog"]').first();
+    await expect(page.locator(PINNED_CLOSE)).toHaveAccessibleName("Cerrar");
+    // Hidden buttons have no role, so the one left is the pinned one.
+    await expect(dialog.getByRole("button", { name: /^Cerrar/ })).toHaveCount(
+      1,
+    );
+  };
+
+  test("in the shared close slot is not shown beside the pinned one", async ({
     page,
   }) => {
-    await openTool(page, TOOLS["Tactical Calculator"], true);
-    await scrollBodyToEnd(page);
-    await expect(
-      page.getByRole("button", { name: CLOSE_DIALOG }),
-    ).toBeVisible();
-    await page.evaluate(() => {
-      const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-      const body = [...dialog.children].find((child) =>
-        /(auto|scroll)/.test(getComputedStyle(child).overflowY),
-      ) as HTMLElement;
-      body.scrollTo({ top: 0, behavior: "instant" });
-    });
-    await expect(page.getByRole("button", { name: CLOSE_DIALOG })).toHaveCount(
-      0,
+    await page.addInitScript(() =>
+      localStorage.setItem("vetrate_language", "es"),
     );
+    await openTool(page, "openVAResources", false);
+    await expectOnlyThePinnedClose(page);
   });
+
+  test("outside the slot is not shown beside the pinned one", async ({
+    page,
+  }) => {
+    // What's New opens by itself for a version that has not been seen.
+    await page.addInitScript(() => {
+      localStorage.setItem("vet-rate-tos-accepted", "true");
+      localStorage.setItem("vet_rate_last_seen_version", "1.0.0");
+      localStorage.setItem("vetrate-tour-completed", "true");
+      localStorage.setItem("vetrate_affiliation-prompt-seen", "true");
+      localStorage.setItem("vetrate_disclaimer-acknowledged", "true");
+      localStorage.setItem("vetrate_language", "es");
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-whats-new-modal]")).toBeAttached({
+      timeout: 20_000,
+    });
+    await expectOnlyThePinnedClose(page);
+  });
+});
+
+// The pinned Close takes a column from `sm` up, so a tool has that much less
+// width on a short screen, and nothing in it may push sideways.
+test.describe("beside the pinned Close at 844x390 and 200% text", () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+
+  for (const [name, event] of [
+    ["Forms Helper", "openFormsHelper"],
+    ["Retro Pay Hunter", "openRetroPayHunter"],
+  ]) {
+    test(`${name} does not scroll sideways`, async ({ page }) => {
+      await openTool(page, event, true);
+      await expect(page.locator(PINNED_CLOSE)).toHaveCount(1);
+      await page.waitForLoadState("networkidle");
+      const sideways = () =>
+        page
+          .locator('[role="dialog"]')
+          .first()
+          .evaluate((dialog) => {
+            const body = [...dialog.children].find((child) =>
+              /(auto|scroll)/.test(getComputedStyle(child).overflowY),
+            ) as HTMLElement;
+            return body.scrollWidth - body.clientWidth;
+          });
+      await expect.poll(sideways).toBe(0);
+    });
+  }
 });

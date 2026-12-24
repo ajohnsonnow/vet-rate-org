@@ -43,3 +43,20 @@ describe("ClaimProgress filing advice", () => {
     expect(t).toMatch(/VSO/);
   });
 });
+
+// The box around this message is coloured with a 500 step for its border, which
+// is too light for text on the box's own -50 fill. jsdom has no contrast to
+// measure (tests/e2e/contrast-sweep.spec.ts does), so this pins the text step.
+describe("ClaimProgress in-progress message colour", () => {
+  it("sets its own dark text step over the box's border colour", () => {
+    localStorage.setItem(
+      "vet_rate_saved_claims",
+      JSON.stringify([{ conditionName: "Tinnitus" }]),
+    );
+    const { getByText } = render(
+      <ClaimProgress conditionCode="9999" conditionName="Tinnitus" />,
+    );
+    const message = getByText(/your claim needs more evidence/i);
+    expect(message.parentElement.className).toMatch(/text-(red|yellow)-800/);
+  });
+});

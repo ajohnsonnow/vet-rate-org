@@ -135,6 +135,7 @@ const BugLookupTitleBar = ({ t, storageAvailable, onExport, onClose }) => (
         onClick={onClose}
         className="p-2 text-gray-500 transition-colors hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400"
         aria-label={t("common", "close")}
+        data-header-close
       >
         <X className="h-5 w-5" />
       </button>

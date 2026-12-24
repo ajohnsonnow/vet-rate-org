@@ -46,24 +46,12 @@ test.beforeEach(async ({ page }) => {
 // Each case still runs in full. It passes only while every problem it finds is
 // the known one (`cause` matches the problem text) and there is at least one:
 // any other problem fails the case, and so does the known cause being gone,
-// which is the cue to remove the entry. An entry marked `mayBeAbsent` is the
-// one exception: its cause depends on the machine's fonts, so finding nothing
-// is accepted, while anything it does find must still match `cause`.
-const CLOSE_FLOATS = /Close dialog/;
-const KNOWN_AT_200: Record<
-  string,
-  { reason: string; cause: RegExp; mayBeAbsent?: boolean }
-> = {
+// which is the cue to remove the entry.
+const KNOWN_AT_200: Record<string, { reason: string; cause: RegExp }> = {
   "My Packet 844x390": {
     reason: "F-3b: the sticky tab strip leaves a cramped scroller under it",
     // A control drawn under the sticky strip: one of its tabs, or the strip.
     cause: /is under (button "[^"]*" py-2\.5 px-3 border-b-2|nav "Tabs")/,
-  },
-  "Body Map Selector 844x390": {
-    reason:
-      "F-6: the floating Close button of a scrolled panel covers a body-region button (the overlap shows with Windows font metrics and not on the Linux CI runner's fonts)",
-    cause: CLOSE_FLOATS,
-    mayBeAbsent: true,
   },
 };
 
@@ -126,24 +114,6 @@ async function failedClicks(page: Page, label: string): Promise<string[]> {
   const clicks: string[] = [];
   for (const probe of probes.filter((p) => !p.problem && !p.disabled)) {
     const control = page.locator(`[data-reach-probe="${probe.index}"]`);
-    // The floating close button of a scrolled panel (a button in a sticky,
-    // zero-height wrapper) exists only while the panel is scrolled, and a
-    // click's own scrolling takes it away: it is checked for reach above, not
-    // by clicking. The close button in the panel's header is clicked as usual.
-    const floating = await control
-      .evaluate(
-        (el) => {
-          const wrapper = el.parentElement;
-          return (
-            !!wrapper?.classList.contains("sticky") &&
-            wrapper.classList.contains("h-0")
-          );
-        },
-        undefined,
-        { timeout: 1_000 },
-      )
-      .catch(() => null);
-    if (floating !== false) continue;
     await control
       .click({ trial: true, timeout: 3_000 })
       .catch((error: Error) => {
@@ -210,12 +180,10 @@ for (const textPercent of [100, 200]) {
           expect(problems, "controls that cannot be reached").toEqual([]);
           return;
         }
-        if (!known.mayBeAbsent) {
-          expect(
-            problems.length,
-            `${known.reason} (no longer found: remove its entry from KNOWN_AT_200)`,
-          ).toBeGreaterThan(0);
-        }
+        expect(
+          problems.length,
+          `${known.reason} (no longer found: remove its entry from KNOWN_AT_200)`,
+        ).toBeGreaterThan(0);
         expect(
           problems.filter((p) => !known.cause.test(p)),
           `problems other than the known one: ${known.reason}`,

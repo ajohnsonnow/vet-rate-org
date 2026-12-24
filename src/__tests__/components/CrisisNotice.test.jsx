@@ -94,7 +94,7 @@ describe("the 988 notice with a tool open", () => {
     render(<Tool />);
     showNotice();
     await waitFor(() => expect(tool()).toContainElement(notice()));
-    screen.getByRole("button", { name: "Close dialog" }).focus();
+    screen.getByRole("button", { name: "Close" }).focus();
     fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(dismiss());
   });
@@ -115,7 +115,7 @@ describe("the 988 notice with a tool open", () => {
     const { unmount } = render(<Tool />);
     showNotice();
     await waitFor(() => expect(tool()).toContainElement(notice()));
-    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(notice()).toBeInTheDocument());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     unmount();

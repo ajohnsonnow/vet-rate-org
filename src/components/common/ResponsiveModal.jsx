@@ -24,7 +24,11 @@
  * A custom `header` stays pinned above the body until it (plus the footer)
  * would take more than 40% of the dialog - a wrapped tool header on a 320px
  * phone or at 200% text. It then moves into the scrolling body so the content
- * keeps most of the dialog, and goes back once there is room again.
+ * keeps most of the dialog, and goes back once there is room again. Meanwhile
+ * the close button takes space of its own - a row above the body on a phone,
+ * a column beside it from `sm` up, where height is what runs short - so it
+ * never covers anything, and the header's own close is hidden: the one in
+ * HeaderCloseSlot, or marked `data-header-close`, or labelled "Close...".
  *
  * Migration target for the legacy `max-w-* + max-h-[90vh]` modals
  * (docs/SPRINT_PLAN_S9-S17.md, Layer 3).
@@ -35,6 +39,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
+import { useOptionalLanguage } from "../../contexts/LanguageContext";
 import { useFirstRunSafetyBar } from "../../utils/firstRunSafety";
 
 // Desktop ceiling only — phones are always full width.
@@ -141,10 +146,16 @@ function useScrollingNoteFooter(panelRef, active) {
   return scrolling;
 }
 
-// Page scroll is locked while open; first-run dialogs also raise the safety bar.
-function useModalLocks(isOpen, crisisLink) {
+// Page scroll is locked and focus trapped while open; first-run dialogs also
+// raise the safety bar.
+function useModalLocks(panelRef, { isOpen, crisisLink, onEscape }) {
   useBodyScrollLock(isOpen);
   useFirstRunSafetyBar(isOpen && crisisLink);
+  useFocusTrap(panelRef, {
+    active: isOpen,
+    onEscape,
+    reachSelector: crisisLink ? "[data-safety-control]" : undefined,
+  });
 }
 
 function usePanelPlacement({ isOpen, header, footer, closable }) {
@@ -156,75 +167,55 @@ function usePanelPlacement({ isOpen, header, footer, closable }) {
     panelRef,
     isOpen && Boolean(footer),
   );
-  const floatingClose = useNeedsFloatingClose(
-    bodyRef,
+  const closeRow = useCloseRow(
     panelRef,
     hasHeader && headerScrolls && closable,
+    footer,
   );
-  return { panelRef, bodyRef, headerScrolls, footerScrolls, floatingClose };
+  return { panelRef, bodyRef, headerScrolls, footerScrolls, closeRow };
 }
 
-// True once the scrolled-away header has left the top of the body and the
-// dialog's own footer, if any, has no Close button of its own: the cases where
-// a floating close button keeps the dialog dismissable without scrolling back.
-// A body whose content under the header is only as tall as the dialog cannot
-// scroll the header away whole: at the end of its scroll the header's Close is
-// gone while some of the header is still in view, so that counts too.
-const CLOSE_VISIBLE_MIN = 24;
+// A scrolled-away header takes its Close with it, so the dialog pins one of its
+// own, unless the dialog's footer already has a button that closes it.
 const FOOTER_CLOSE = /\b(close|done|cancel|back)\b/i;
 
-function headerCloseScrolledOut(body, header) {
-  const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
-  const close = header.querySelector('button[aria-label^="Close"]');
-  if (!atEnd || !close) return false;
-  return (
-    close.getBoundingClientRect().bottom - body.getBoundingClientRect().top <
-    CLOSE_VISIBLE_MIN
-  );
-}
-
-function useNeedsFloatingClose(bodyRef, panelRef, active) {
+function useCloseRow(panelRef, active, footer) {
   const [needed, setNeeded] = useState(false);
 
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!active || !body) {
-      setNeeded(false);
-      return undefined;
-    }
-    const update = () => {
-      const header = body.querySelector("[data-modal-header]");
-      const footer = panelRef.current?.querySelector(".modal-footer");
-      const footerCloses = [...(footer?.querySelectorAll("button") || [])].some(
-        (b) =>
-          FOOTER_CLOSE.test(
-            `${b.getAttribute("aria-label") || ""} ${b.textContent}`,
-          ),
-      );
-      setNeeded(
-        Boolean(header) &&
-          !footerCloses &&
-          (body.scrollTop > header.offsetHeight ||
-            headerCloseScrolledOut(body, header)),
-      );
-    };
-    update();
-    body.addEventListener("scroll", update, { passive: true });
-    return () => body.removeEventListener("scroll", update);
-  }, [active, bodyRef, panelRef]);
+  useLayoutEffect(() => {
+    const bar = panelRef.current?.querySelector(".modal-footer");
+    const footerCloses = [...(bar?.querySelectorAll("button") || [])].some(
+      (b) =>
+        FOOTER_CLOSE.test(
+          `${b.getAttribute("aria-label") || ""} ${b.textContent}`,
+        ),
+    );
+    setNeeded(active && !footerCloses);
+  }, [panelRef, active, footer]);
 
   return needed;
 }
 
-// `!z-30`: `.modal-content .sticky` in index.css fixes sticky z-index at 10.
-function FloatingClose({ onClose }) {
+// Both of the dialog's own close buttons are named in the chosen language, or
+// in English where a dialog renders outside the language provider.
+function useCloseLabel() {
+  return useOptionalLanguage()?.t("common", "close") ?? "Close";
+}
+
+// The close button's own space, the panel's `sm:!pe-[48px]` being the column it
+// sits in from `sm` up. Sizes are in px so that it stays 44px, not 88px, at 200%
+// text. The `!` padding beats the phone rule in index.css that pads every
+// `.modal-content > div`.
+function CloseRow({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
-    <div className="sticky top-0 !z-30 h-0">
+    <div className="flex shrink-0 justify-end !p-[2px] sm:absolute sm:end-0 sm:top-0">
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close dialog"
-        className="absolute right-0 top-1 grid h-11 w-11 place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg backdrop-blur hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        aria-label={closeLabel}
+        data-pinned-close
+        className="grid h-[44px] w-[44px] place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       >
         <X className="h-5 w-5" />
       </button>
@@ -232,7 +223,14 @@ function FloatingClose({ onClose }) {
   );
 }
 
+function useTitleId(labelledBy) {
+  const generatedId = useId();
+  return labelledBy || `responsive-modal-${generatedId}`;
+}
+
 function ModalHeader({ header, title, titleId, showClose, onClose }) {
+  const closeLabel = useCloseLabel();
+
   if (header) {
     // Custom full-bleed bar. `.modal-header` exempts it from the <768px
     // `.modal-content > div` body-padding rule in index.css; `!p-0` clears
@@ -261,7 +259,7 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={closeLabel}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
         >
           <X className="h-5 w-5" />
@@ -271,12 +269,19 @@ function ModalHeader({ header, title, titleId, showClose, onClose }) {
   );
 }
 
-// Cancels the body padding so the bar still reaches every edge.
-function ScrollingHeader({ header }) {
+// Cancels the body padding so the bar still reaches every edge. `invisible`,
+// not `hidden`, for its close button: a header that changed size here could
+// flip back to pinned and forth again. No transition on it, or the app's
+// `transition: all` leaves it on show beside the pinned Close for 200ms.
+function ScrollingHeader({ header, hideClose }) {
   return (
     <div
       data-modal-header
-      className="modal-header !static -mx-4 -mt-4 mb-4 overflow-x-clip !p-0"
+      className={`modal-header !static -mx-4 -mt-4 mb-4 overflow-x-clip !p-0 ${
+        hideClose
+          ? "[&_:is(button[aria-label^=Close],button[data-header-close],[data-header-close]_button)]:invisible [&_:is(button[aria-label^=Close],button[data-header-close],[data-header-close]_button)]:!transition-none"
+          : ""
+      }`}
     >
       {header}
     </div>
@@ -327,9 +332,8 @@ export default function ResponsiveModal({
   className = "",
   backdropClassName = "",
 }) {
-  const generatedId = useId();
-  const titleId = labelledBy || `responsive-modal-${generatedId}`;
-  const { panelRef, bodyRef, headerScrolls, footerScrolls, floatingClose } =
+  const titleId = useTitleId(labelledBy);
+  const { panelRef, bodyRef, headerScrolls, footerScrolls, closeRow } =
     usePanelPlacement({
       isOpen,
       header,
@@ -338,11 +342,10 @@ export default function ResponsiveModal({
     });
   const bodyScrollable = useBodyScrollable(bodyRef, isOpen, children);
 
-  useModalLocks(isOpen, crisisLink);
-  useFocusTrap(panelRef, {
-    active: isOpen,
+  useModalLocks(panelRef, {
+    isOpen,
+    crisisLink,
     onEscape: dismissable && closeOnEscape ? onClose : undefined,
-    reachSelector: crisisLink ? "[data-safety-control]" : undefined,
   });
 
   if (!isOpen) return null;
@@ -398,7 +401,7 @@ export default function ResponsiveModal({
         // fewest-touch fix that still guarantees the whole 640-1920 sweep.
         className={`modal-content relative !mt-[calc(5rem+env(safe-area-inset-top))] flex w-full max-w-full flex-col overflow-hidden overflow-clip ${surfaceFor(className)} shadow-2xl h-[calc(100dvh-5rem-env(safe-area-inset-top))] max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] sm:!mt-[calc(4rem+env(safe-area-inset-top))] sm:h-auto sm:max-h-[calc(90dvh-4rem-env(safe-area-inset-top))] sm:rounded-2xl ${
           SIZE[size] || SIZE.lg
-        } ${className}`}
+        } ${closeRow ? "sm:!pe-[48px]" : ""} ${className}`}
       >
         <ModalHeader
           header={headerScrolls ? null : header}
@@ -407,6 +410,7 @@ export default function ResponsiveModal({
           showClose={showClose}
           onClose={onClose}
         />
+        {closeRow && <CloseRow onClose={onClose} />}
 
         {/* tabIndex=0 gives keyboard users arrow-key access to the scroll region
             even when a modal's body holds no focusable control (axe
@@ -418,8 +422,9 @@ export default function ResponsiveModal({
           tabIndex={bodyScrollable ? 0 : undefined}
           className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
         >
-          {headerScrolls && <ScrollingHeader header={header} />}
-          {floatingClose && <FloatingClose onClose={onClose} />}
+          {headerScrolls && (
+            <ScrollingHeader header={header} hideClose={closeRow} />
+          )}
           {children}
           {footerScrolls && <ModalFooter inBody>{footer}</ModalFooter>}
         </div>

@@ -596,7 +596,7 @@ function DependentsFields({ newEntry, setNewEntry }) {
           Married
         </label>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             min="0"
@@ -614,7 +614,7 @@ function DependentsFields({ newEntry, setNewEntry }) {
           <span className="text-sm text-gray-400">Children &lt;18</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             min="0"
@@ -632,7 +632,7 @@ function DependentsFields({ newEntry, setNewEntry }) {
           <span className="text-sm text-gray-400">In School 18+</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
             min="0"

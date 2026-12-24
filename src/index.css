@@ -346,14 +346,16 @@ html.tbi-comfort {
   --shadow-color: rgb(0 0 0 / 60%);
   --accent-primary: #c5a059; /* Service Gold accent */
   --focus-ring: #e8d5b5; /* Warm focus indicator */
+
+  /* Amber filter to reduce blue light. It belongs on the root: a filter on any
+     other box makes that box what fixed elements are placed in, so Quick Exit
+     would scroll away with the page. */
+  filter: sepia(10%) saturate(90%);
 }
 
 html.tbi-comfort body {
   background-color: #1a1a16 !important;
   color: #e8d5b5 !important;
-
-  /* Apply amber filter to reduce blue light */
-  filter: sepia(10%) saturate(90%);
 }
 
 html.tbi-comfort * {
@@ -2950,6 +2952,13 @@ body:has([role="dialog"], [role="alertdialog"], [aria-modal="true"])
 
 /* These float over the page and would cover the Dial and Text links. */
 body:has([data-crisis-help]) :is(.bug-tip, .luna-toast, .luna-treat-fund) {
+  display: none;
+}
+
+/* A notice that has to scroll has taken the screen: the floating buttons would
+   end up around Quick Exit, where a press meant for it could open them. */
+body:has([data-crisis-help][data-scrolls])
+  :is(.above-mobile-nav, .above-mobile-nav-stacked) {
   display: none;
 }
 
