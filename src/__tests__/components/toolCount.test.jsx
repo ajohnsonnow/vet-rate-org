@@ -56,11 +56,14 @@ describe("the tool count shown to veterans", () => {
     );
   });
 
-  it("gives that number in About Us, with nothing added to it", () => {
+  // The toolkit list leaves some tools out, so About Us gives it as "at least".
+  it("gives that number in About Us as a lower bound", () => {
     show(<AboutUs onClose={() => {}} />);
 
     const text = document.body.textContent;
-    expect(text).not.toMatch(/\d\+ ?(professional tools|tools|\))/i);
-    expect(text).toContain(`(${getTotalToolCount()} professional tools`);
+    expect(text).toContain(`(${getTotalToolCount()}+ professional tools`);
+    expect(text).not.toMatch(
+      new RegExp(`${getTotalToolCount()} (professional )?tools`, "i"),
+    );
   });
 });

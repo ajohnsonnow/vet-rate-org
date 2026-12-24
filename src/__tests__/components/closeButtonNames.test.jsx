@@ -7,6 +7,7 @@ import TermsOfServicePage from "../../components/TermsOfServicePage";
 import PACTActNavigator from "../../components/PACTActNavigator";
 import UserManual from "../../components/UserManual";
 import { ToastContainer } from "../../components/Toast";
+import FeatureLookup from "../../components/FeatureLookup";
 
 beforeEach(() => {
   localStorage.setItem("vetrate_language", "es");
@@ -65,7 +66,9 @@ describe("close buttons are named in the chosen language", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cerrar", description: "t" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps a header's close marked, so a pinned Close can still hide it", () => {
@@ -73,6 +76,15 @@ describe("close buttons are named in the chosen language", () => {
 
     const [close] = screen.getAllByRole("button", { name: "Cerrar" });
     expect(close.closest("[data-header-close]")).not.toBeNull();
+  });
+
+  it("marks the Feature Lookup header close too", async () => {
+    inSpanish(<FeatureLookup onClose={() => {}} />);
+
+    const closes = await screen.findAllByRole("button", { name: "Cerrar" });
+    for (const close of closes) {
+      expect(close.closest("[data-header-close]")).not.toBeNull();
+    }
   });
 
   it("is still Close where no language is provided", () => {
