@@ -80,10 +80,16 @@ function hold(el, values, priority = "") {
 
 // A blurred or filtered box, such as a dialog's backdrop, is what its fixed
 // children are placed in instead of the screen: padded to make room, it would
-// grow past the screen and take the notice with it.
+// grow past the screen and take the notice with it. The root is the exception,
+// so a theme's filter there stays.
 function placeAgainstScreen(notice) {
   const undo = [];
-  for (let el = notice.parentElement; el; el = el.parentElement) {
+  const root = document.documentElement;
+  for (
+    let el = notice.parentElement;
+    el && el !== root;
+    el = el.parentElement
+  ) {
     const css = getComputedStyle(el);
     const filtered = [
       css.backdropFilter,
