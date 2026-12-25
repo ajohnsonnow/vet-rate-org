@@ -13,7 +13,7 @@ This document presents a real-world case study comparing **Agentic Content Devel
 | Metric          | Traditional Development                 | Agentic Development             | Advantage                |
 | --------------- | --------------------------------------- | ------------------------------- | ------------------------ |
 | **Timeline**    | 29.2 years (solo) / 18-24 months (team) | 20 days                         | **190x faster**          |
-| **Cost**        | $8,199,225                              | $63,000                         | **98.0% savings**        |
+| **Cost**        | $8,206,110                              | $63,000                         | **98.0% savings**        |
 | **Hourly Rate** | $135/hr (blended)                       | $420/hr                         | Higher rate, lower total |
 | **LOC/Hour**    | 9.77 (team average)                     | 1,292                           | **132x more productive** |
 | **Risk**        | High (scope creep, turnover)            | Low (single point of expertise) | Reduced complexity       |
@@ -26,8 +26,8 @@ This document presents a real-world case study comparing **Agentic Content Devel
 
 | Category                  | Count     | Description                         |
 | ------------------------- | --------- | ----------------------------------- |
-| **Lines of Code**         | 506,863   | Production React/JavaScript         |
-| **Total Files**           | 3,124     | Organized codebase                  |
+| **Lines of Code**         | 507,297   | Production React/JavaScript         |
+| **Total Files**           | 3,125     | Organized codebase                  |
 | **React Components**      | 336       | 45 major tools + 291 supporting     |
 | **Utility Modules**       | 439       | Reusable helper functions           |
 | **Disabilities Database** | 725       | Criteria of 721 compared 2026-12-19 |
@@ -117,7 +117,7 @@ _Unrealistic for most projects due to timeline._
 | **Billable Hours**     | 150 hours      |
 | **Hourly Rate**        | $420/hr        |
 | **Total Cost**         | $63,000        |
-| **Lines of Code**      | 506,863        |
+| **Lines of Code**      | 507,297        |
 | **Effective LOC/Hour** | 1,292          |
 | **Commits**            | 241            |
 | **Commits per Day**    | 11 average     |
