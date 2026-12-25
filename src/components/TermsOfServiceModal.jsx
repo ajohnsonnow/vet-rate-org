@@ -111,7 +111,7 @@ const TosClauseNonAccreditation = () => (
 
 const TosClauseNotMedicalAdvice = () => (
   <section className="border-l-4 border-green-500 pl-4">
-    <h3 className="text-xl font-bold text-green-900 mb-3">
+    <h3 className="text-xl font-bold text-green-900 dark:text-green-300 mb-3">
       2. Not Medical Advice or Diagnosis
     </h3>
     <div className="space-y-2 text-sm leading-relaxed">
@@ -151,7 +151,7 @@ const TosClauseNotMedicalAdvice = () => (
 
 const TosClauseAiLimitations = () => (
   <section className="border-l-4 border-purple-500 pl-4">
-    <h3 className="text-xl font-bold text-purple-900 mb-3">
+    <h3 className="text-xl font-bold text-purple-900 dark:text-purple-300 mb-3">
       3. Artificial Intelligence Limitations
     </h3>
     <div className="space-y-2 text-sm leading-relaxed">
@@ -192,7 +192,7 @@ const TosClauseAiLimitations = () => (
 
 const TosClauseDataVolatility = () => (
   <section className="border-l-4 border-orange-500 pl-4">
-    <h3 className="text-xl font-bold text-orange-900 mb-3">
+    <h3 className="text-xl font-bold text-orange-900 dark:text-orange-300 mb-3">
       4. Data Storage & Volatility Warning
     </h3>
     <div className="space-y-2 text-sm leading-relaxed">
@@ -242,7 +242,7 @@ const TosClauseDataVolatility = () => (
 
 const TosClauseNoGuarantees = () => (
   <section className="border-l-4 border-red-500 pl-4">
-    <h3 className="text-xl font-bold text-red-900 mb-3">
+    <h3 className="text-xl font-bold text-red-900 dark:text-red-300 mb-3">
       5. No Guarantees of Outcome
     </h3>
     <div className="space-y-2 text-sm leading-relaxed">

@@ -563,7 +563,7 @@ const DataProtectionTips = () => (
 
 const DataVolatilitySection = () => (
   <section className="border-l-4 border-orange-500 pl-6">
-    <h2 className="text-2xl font-bold text-orange-900 mb-4">
+    <h2 className="text-2xl font-bold text-orange-900 dark:text-orange-300 mb-4">
       4. Data Storage, Volatility & Loss Prevention
     </h2>
     <div className="space-y-4 leading-relaxed">

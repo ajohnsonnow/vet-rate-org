@@ -449,6 +449,12 @@ html.aaa-high-contrast:root
   color: #000 !important;
 }
 
+/* The tour's Next button brings its own gold fill, too light for white. */
+html.aaa-high-contrast:root body .driver-popover .driver-popover-next-btn {
+  background: #ff0 !important;
+  color: #000 !important;
+}
+
 /* Apply theme variables to Tailwind dark mode */
 html.dark body {
   background-color: #0f2919; /* forest green-900 */

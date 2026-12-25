@@ -228,6 +228,127 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 /**
+ * The sweeps above boot a returning user, so they never see the screens a new
+ * visitor meets first. This walks a new visitor through all of them, then opens
+ * the full Terms page.
+ *
+ * axe leaves out text that is scrolled out of view inside a dialog, so the
+ * window is tall enough to show each screen whole, and a screen that still
+ * scrolls is a failure.
+ */
+const FIRST_VISIT_LOOKS = [
+  ["light", "none"],
+  ["dark", "none"],
+  ["aaa-high-contrast", "none"],
+  ...LOOKS.light,
+  ...LOOKS.dark,
+] as const;
+
+async function scrolledText(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (selector) =>
+      [...document.querySelectorAll<HTMLElement>(selector)]
+        .flatMap((dialog) => [
+          dialog,
+          ...dialog.querySelectorAll<HTMLElement>("*"),
+        ])
+        .filter(
+          (el) =>
+            /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+            el.scrollHeight > el.clientHeight + 1,
+        )
+        .map(
+          (el) =>
+            `text is scrolled out of view, so it was not checked | ${el.className.slice(0, 80)}`,
+        ),
+    DIALOG,
+  );
+}
+
+async function firstVisitProblems(page: Page): Promise<string[]> {
+  const found: string[] = [];
+  const check = async (screen: string) => {
+    for (const hidden of await scrolledText(page))
+      found.push(`${screen}: ${hidden}`);
+    for (const problem of await contrastProblems(page))
+      found.push(`${screen}: ${problem}`);
+  };
+  const layer = (id: string) => page.locator(`[aria-labelledby="${id}"]`);
+
+  await page.goto("/");
+  await layer("splash-title").waitFor({ timeout: 30_000 });
+  await check("Welcome");
+  await layer("splash-title")
+    .getByRole("button", { name: /Enter Vet-Rate/ })
+    .click();
+
+  const accept = layer("tos-title").getByRole("button", {
+    name: /I Understand/,
+  });
+  await expect(accept).toBeEnabled({ timeout: 30_000 });
+  // The button changes color as it turns on.
+  await expect
+    .poll(() => accept.evaluate((button) => button.getAnimations().length))
+    .toBe(0);
+  await check("Terms");
+  await accept.click();
+
+  await layer("affiliation-prompt-title").waitFor();
+  await check("Branch picker");
+  await layer("affiliation-prompt-title")
+    .getByRole("button", { name: /Skip/ })
+    .click();
+  await layer("affiliation-prompt-title").waitFor({ state: "detached" });
+
+  await layer("whats-new-title").waitFor();
+  await check("What's New");
+  await layer("whats-new-title")
+    .getByRole("button", { name: /^Close/ })
+    .click();
+
+  await page.locator(".driver-popover").waitFor({ timeout: 30_000 });
+  await check("Tour");
+
+  await page.locator(".driver-popover-close-btn").click();
+  await page.locator(".driver-popover").waitFor({ state: "detached" });
+  await page.setViewportSize({ width: 1280, height: 12_000 });
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("openTermsOfService")),
+  );
+  await page
+    .getByRole("heading", { name: /Data Storage, Volatility/ })
+    .waitFor({ timeout: 30_000 });
+  await check("Terms page");
+  return found;
+}
+
+test.describe("contrast on a first visit", () => {
+  for (const [theme, mode] of FIRST_VISIT_LOOKS) {
+    test(`every first-visit screen is readable, ${theme} ${mode}`, async ({
+      browser,
+    }) => {
+      test.setTimeout(180_000);
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 4_000 },
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      await page.addInitScript(
+        ([themeName, colorMode]) => {
+          localStorage.setItem("vet-rate-theme", themeName);
+          localStorage.setItem("vet-rate-color-blind-mode", colorMode);
+        },
+        [theme, mode],
+      );
+      page.setDefaultTimeout(15_000);
+      const found = await firstVisitProblems(page);
+      await context.close();
+      expect(found.join("\n")).toBe("");
+    });
+  }
+});
+
+/**
  * The sweeps above read a card's hover colours only when the mouse happens to
  * be left over it, so this puts the pointer on every card in turn.
  */
