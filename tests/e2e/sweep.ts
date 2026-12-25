@@ -81,10 +81,11 @@ const takeCrashes = (page: Page, screen: string): Finding[] =>
 export async function bootForSweep(
   page: Page,
   theme: "light" | "dark" = "light",
+  colorBlindMode = "none",
 ): Promise<void> {
   watchForCrashes(page);
   await page.addInitScript(
-    ({ version, claims, ratings, themeName }) => {
+    ({ version, claims, ratings, themeName, colorMode }) => {
       localStorage.setItem("vet-rate-tos-accepted", "true");
       localStorage.setItem("vet_rate_last_seen_version", version);
       localStorage.setItem("vetrate-tour-completed", "true");
@@ -93,12 +94,14 @@ export async function bootForSweep(
       localStorage.setItem("vet_rate_saved_claims", JSON.stringify(claims));
       localStorage.setItem("vet_rate_my_ratings", JSON.stringify(ratings));
       localStorage.setItem("vet-rate-theme", themeName);
+      localStorage.setItem("vet-rate-color-blind-mode", colorMode);
     },
     {
       version: APP_VERSION,
       claims: FIXTURE.data.claims,
       ratings: SAVED_RATINGS,
       themeName: theme,
+      colorMode: colorBlindMode,
     },
   );
   await page.goto("/");
@@ -507,6 +510,11 @@ export const STATES: { name: string; reach: (page: Page) => Promise<void> }[] =
                 )
               : []),
           ].map((m) => nums(m[0]).slice(0, 3));
+          // The high-contrast themes swap the gradient for one flat color.
+          if (header && ends.length === 0) {
+            const flat = nums(getComputedStyle(header).backgroundColor);
+            if (flat.length === 3) ends.push(flat, flat);
+          }
           if (labelRgb.length < 3 || backing.length < 3 || ends.length < 2) {
             return "could not read the status label's colours";
           }
