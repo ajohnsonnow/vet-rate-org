@@ -26,6 +26,14 @@ describe("render.yaml manages the live site and nothing else", () => {
   it("deploys only after the checks on main pass", () => {
     expect(yaml).toMatch(/^ {4}autoDeployTrigger: checksPass$/m);
   });
+
+  it("sends the old /terms address to the Terms page", () => {
+    const route = yaml.match(
+      /- type: redirect\r?\n\s+source: \/terms\r?\n\s+destination: (\S+)/,
+    );
+    expect(route?.[1]).toBe("/terms-of-service.html");
+    expect(read(`public${route[1]}`)).toContain("Terms of Service");
+  });
 });
 
 describe("render.yaml security headers (D-H08/D-H13/D-M15/D-M16)", () => {
