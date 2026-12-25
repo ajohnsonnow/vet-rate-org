@@ -702,7 +702,11 @@ html:not(.dark)
   background-color: #15803d; /* green-700 */
 }
 
-.text-white:is(.hover\:bg-green-600, .hover\:bg-green-700):hover {
+.text-white:is(
+    .hover\:bg-green-500,
+    .hover\:bg-green-600,
+    .hover\:bg-green-700
+  ):hover {
   background-color: #166534; /* green-800 */
 }
 
@@ -710,12 +714,20 @@ html:not(.dark)
   background-color: #b45309; /* amber-700 */
 }
 
-.text-white:is(.hover\:bg-amber-600, .hover\:bg-amber-700):hover {
+.text-white:is(
+    .hover\:bg-amber-500,
+    .hover\:bg-amber-600,
+    .hover\:bg-amber-700
+  ):hover {
   background-color: #92400e; /* amber-800 */
 }
 
 .text-white.bg-orange-500 {
   background-color: #c2410c; /* orange-700 */
+}
+
+.text-white.hover\:bg-orange-600:hover {
+  background-color: #9a3412; /* orange-800 */
 }
 
 .text-white:is(.bg-yellow-500, .bg-yellow-600) {
@@ -762,8 +774,16 @@ html:not(.dark)
   background-color: #9333ea; /* purple-600 */
 }
 
-.text-white.hover\:bg-purple-600:hover {
+.text-white:is(.hover\:bg-purple-500, .hover\:bg-purple-600):hover {
   background-color: #7e22ce; /* purple-700 */
+}
+
+.text-white.hover\:bg-red-500:hover {
+  background-color: #b91c1c; /* red-700 */
+}
+
+.text-white:is(.hover\:bg-blue-500, .hover\:bg-cyan-500):hover {
+  background-color: rgb(var(--brand-700));
 }
 
 /* ============================================

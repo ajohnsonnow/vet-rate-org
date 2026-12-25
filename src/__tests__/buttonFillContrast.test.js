@@ -74,3 +74,52 @@ describe("white labels on buttons that can be turned off", () => {
     expect(tooPale).toEqual([]);
   });
 });
+
+describe("white labels while the pointer is over them", () => {
+  // The brand ramp (blue, cyan, indigo) reaches 4.5 to 1 at step 600.
+  const isPale = (name) => {
+    const color = fillOf(name);
+    if (color) return onWhite(color) < 4.5;
+    const [, family, shade] = name.split("-");
+    return /^(blue|cyan|indigo)$/.test(family) && Number(shade) < 600;
+  };
+
+  const steps = readdirSync(SRC, { recursive: true })
+    .map(String)
+    .filter((file) => /\.jsx?$/.test(file) && !file.includes("__tests__"))
+    .flatMap((file) =>
+      [
+        ...readFileSync(path.join(SRC, file), "utf8").matchAll(/"([^"\n]*)"/g),
+      ].map(([, text]) => ({
+        file: path.basename(file),
+        names: text.split(/\s+/),
+      })),
+    )
+    .filter(({ names }) => names.includes("text-white"))
+    .map(({ file, names }) => ({
+      file,
+      rest: names.filter((n) => /^(bg|from|via|to)-[a-z]+-\d+$/.test(n)),
+      hover: names
+        .filter((n) => /^hover:(bg|from|via|to)-[a-z]+-\d+$/.test(n))
+        .map((n) => n.slice("hover:".length)),
+    }))
+    .filter(({ rest, hover }) => rest.length > 0 && hover.length > 0);
+
+  it("stay readable wherever the resting button is readable", () => {
+    const tooPale = steps
+      .filter(({ rest }) => !rest.some(isPale))
+      .flatMap(({ file, hover }) =>
+        hover
+          .filter(
+            (name) =>
+              !CSS.includes(`.hover\\:${name}:hover`) &&
+              !CSS.includes(`.hover\\:${name},`) &&
+              !CSS.includes(`.hover\\:${name})`) &&
+              isPale(name),
+          )
+          .map((name) => `${file} ${name}`),
+      );
+    expect(steps.length).toBeGreaterThan(60);
+    expect(tooPale).toEqual([]);
+  });
+});

@@ -77,7 +77,7 @@ const AILoadPrompt = ({ check, deviceType, onLoad, loadError }) => (
 
         <button
           onClick={onLoad}
-          className="mt-3 w-full py-2 px-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg transition-all shadow-lg text-sm"
+          className="mt-3 w-full py-2 px-4 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-medium rounded-lg transition-all shadow-lg text-sm"
         >
           {loadError ? "Try again" : `📥 Load ${check.recommendedModel.name}`}
         </button>
