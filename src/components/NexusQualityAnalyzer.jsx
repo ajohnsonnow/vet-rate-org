@@ -315,9 +315,7 @@ const NexusQualityAnalyzer = ({ onClose }) => {
             >
               📊 Nexus Quality Analyzer
             </h2>
-            <p className="text-indigo-100 text-sm">
-              Data from 18,609 BVA decisions
-            </p>
+            <p className="text-white text-sm">Data from 18,609 BVA decisions</p>
           </div>
           <button
             onClick={onClose}

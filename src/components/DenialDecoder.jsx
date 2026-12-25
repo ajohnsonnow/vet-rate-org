@@ -365,7 +365,7 @@ const DenialDecoderHeader = ({ t, onClose, onOpenAISettings }) => (
               BETA
             </span>
           </h2>
-          <p className="text-blue-100 text-sm mt-1">
+          <p className="text-white text-sm mt-1">
             {t("denialDecoder.subtitle")}
           </p>
         </div>

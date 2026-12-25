@@ -290,7 +290,7 @@ function AppealsLaneHeader({ onClose }) {
         >
           🛤️ Appeals Lane Advisor
         </h2>
-        <p className="text-blue-100 text-sm">
+        <p className="text-white text-sm">
           Choose the right path for your situation
         </p>
       </div>

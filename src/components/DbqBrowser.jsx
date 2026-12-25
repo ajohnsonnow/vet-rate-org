@@ -438,7 +438,7 @@ function DbqBrowserHeader({ onClose, cacheStats, totalForms }) {
               BETA
             </span>
           </h2>
-          <p className="text-indigo-100 mt-1">
+          <p className="text-white mt-1">
             Browse, download, and pre-fill Disability Benefits Questionnaires
           </p>
         </div>
@@ -896,7 +896,7 @@ function PreFillModal({ form, formData, onDataChange, onClose, onComplete }) {
               <h3 id="dbq-prefill-title" className="text-lg font-bold">
                 ✏️ Pre-Fill DBQ
               </h3>
-              <p className="text-purple-100 text-sm">{form.title}</p>
+              <p className="text-white text-sm">{form.title}</p>
             </div>
             <button
               onClick={onClose}

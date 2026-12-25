@@ -992,7 +992,7 @@ function ExpandedHeader({ onOpenAISettings, onShrink, onClose, t }) {
           >
             {t("aiAssistant", "title")}
           </h3>
-          <p className="truncate text-xs text-blue-100 sm:text-sm">
+          <p className="truncate text-xs text-white sm:text-sm">
             {t("aiAssistant", "subtitleExpanded")}
           </p>
         </div>
@@ -1125,7 +1125,7 @@ function DockedHeader({ onOpenAISettings, onExpand, onMinimize, onClose, t }) {
           <AssistantStatusButton onClick={onOpenAISettings} />
         </div>
       ) : (
-        <p className="pointer-events-none flex items-center gap-1 text-xs text-blue-100">
+        <p className="pointer-events-none flex items-center gap-1 text-xs text-white">
           <svg
             className="h-3 w-3 shrink-0"
             fill="currentColor"

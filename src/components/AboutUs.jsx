@@ -134,7 +134,7 @@ function ChangelogPanel({ notes }) {
       </div>
 
       {/* Header - at bottom since it's flipped */}
-      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-b-lg sticky bottom-0">
+      <div className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-4 rounded-b-lg sticky bottom-0">
         <h3 className="font-bold text-lg">What&apos;s New</h3>
         <p className="text-emerald-100 text-xs">
           Version {APP_VERSION}
@@ -1206,11 +1206,11 @@ function ZonkMessageOverlay() {
   const { t } = useLanguage();
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none">
-      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white px-8 py-6 rounded-xl shadow-2xl transform animate-bounce">
+      <div className="bg-gradient-to-r from-amber-700 via-orange-700 to-red-600 text-white px-8 py-6 rounded-xl shadow-2xl transform animate-bounce">
         <div className="text-6xl mb-2 text-center">🎖️</div>
         <div className="text-3xl font-bold text-center mb-2">ZONK!</div>
         <div className="text-lg text-center">{t("about", "zonkMessage")}</div>
-        <div className="text-sm text-center mt-2 text-white/80">
+        <div className="text-sm text-center mt-2 text-white">
           ({t("about", "zonkThanks")})
         </div>
       </div>

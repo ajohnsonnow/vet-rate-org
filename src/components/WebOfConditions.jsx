@@ -1108,7 +1108,7 @@ const WebOfConditionsHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-yellow-800 text-sm sm:text-base mt-1">
+            <p className="text-black text-sm sm:text-base mt-1">
               Interactive Secondary Condition Map
             </p>
           </div>
@@ -1116,7 +1116,7 @@ const WebOfConditionsHeader = ({ onClose, onReportBug }) => {
         {onReportBug && (
           <ReportBugLink
             onClick={onReportBug}
-            variant="dark"
+            variant="light"
             moduleName="Web of Conditions"
           />
         )}

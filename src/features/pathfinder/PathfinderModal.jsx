@@ -13,7 +13,7 @@ const Pathfinder = lazy(() => import("../../components/Pathfinder"));
 function PathfinderModalHeader({ onClose, onReportBug }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 to-emerald-600 p-4 shadow-lg">
+    <div className="bg-gradient-to-r from-teal-700 to-emerald-700 p-4 shadow-lg">
       <HeaderCloseSlot
         close={
           <button
@@ -52,7 +52,7 @@ function PathfinderModalHeader({ onClose, onReportBug }) {
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-teal-100">Strategic Claims Analysis</p>
+            <p className="text-sm text-white">Strategic Claims Analysis</p>
           </div>
         </div>
         <ReportBugLink

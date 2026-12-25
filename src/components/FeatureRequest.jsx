@@ -255,7 +255,7 @@ function FeatureRequestHeader({ t, step, onClose }) {
             <h2 id="feature-request-title" className="text-2xl font-bold">
               💡 {t("featureRequest", "title")}
             </h2>
-            <p className="text-purple-100 text-sm">
+            <p className="text-white text-sm">
               {t("featureRequest", "subtitle")}
             </p>
           </div>

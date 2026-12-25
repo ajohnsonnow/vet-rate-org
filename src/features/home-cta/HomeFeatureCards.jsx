@@ -138,7 +138,7 @@ function CPSimulatorCta() {
 
 function BDDBuilderCta() {
   return (
-    <div className="bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 rounded-xl p-6 text-white relative overflow-hidden shadow-xl">
+    <div className="bg-gradient-to-r from-amber-700 via-yellow-700 to-amber-700 rounded-xl p-6 text-white relative overflow-hidden shadow-xl">
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
 
@@ -152,14 +152,14 @@ function BDDBuilderCta() {
         <div className="flex-1 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
             <h3 className="text-xl font-bold">BDD Builder</h3>
-            <span className="px-2 py-0.5 bg-white/20 backdrop-blur text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-0.5 bg-black/20 backdrop-blur text-white text-xs font-bold rounded-full">
               NEW
             </span>
-            <span className="px-2 py-0.5 bg-red-500/80 text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-0.5 bg-red-800 text-white text-xs font-bold rounded-full">
               ACTIVE DUTY
             </span>
           </div>
-          <p className="text-amber-100 max-w-2xl">
+          <p className="text-white max-w-2xl">
             <strong>Leaving the service?</strong> File your VA claim{" "}
             <strong>before</strong> you separate. The BDD program (38 CFR &sect;
             3.326) lets you claim <strong>180-90 days</strong> before discharge
@@ -185,7 +185,7 @@ function BDDBuilderCta() {
 
 function PathfinderCta() {
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 rounded-xl p-6 text-white relative overflow-hidden shadow-xl">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 rounded-xl p-6 text-white relative overflow-hidden shadow-xl">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
@@ -200,7 +200,7 @@ function PathfinderCta() {
         <div className="flex-1 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
             <h3 className="text-xl font-bold">The Pathfinder</h3>
-            <span className="px-2 py-0.5 bg-white/20 backdrop-blur text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-0.5 bg-black/20 backdrop-blur text-white text-xs font-bold rounded-full">
               AI STRATEGY
             </span>
           </div>
@@ -243,10 +243,10 @@ function MusterCallCta() {
           <div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 flex-wrap">
               Muster Call{" "}
-              <span className="px-2 py-0.5 bg-gradient-to-r from-blue-500 to-indigo-500 text-white text-xs font-bold rounded-full">
+              <span className="px-2 py-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold rounded-full">
                 NEW
               </span>
-              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold rounded-full">
+              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold rounded-full">
                 AI
               </span>
               <span className="px-2 py-0.5 bg-green-500 text-white text-xs rounded-full">
@@ -288,7 +288,7 @@ function CFileAnalyzerCta() {
           <div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 flex-wrap">
               C-File AI Analyzer{" "}
-              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold rounded-full">
+              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold rounded-full">
                 AI
               </span>
               <span className="px-2 py-0.5 bg-green-500 text-white text-xs rounded-full">
@@ -327,7 +327,7 @@ function BlueButtonXRayCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Blue Button X-Ray
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold rounded-full">
             AI
           </span>
         </div>
@@ -359,7 +359,7 @@ function WitnessBenchCta() {
         <div>
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 flex-wrap justify-center">
             Witness Bench{" "}
-            <span className="px-2 py-0.5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-0.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold rounded-full">
               NEW
             </span>
             <span className="px-2 py-0.5 bg-amber-500 text-black text-xs font-bold rounded-full">
@@ -411,7 +411,7 @@ function FormsHelperCta() {
               <span className="px-2 py-0.5 bg-purple-600 text-white text-xs rounded-full">
                 {getFormsCount()} FORMS
               </span>
-              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs rounded-full">
+              <span className="px-2 py-0.5 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs rounded-full">
                 AUTO-FILL
               </span>
             </h3>
@@ -446,7 +446,7 @@ function RedTeamCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Red Team
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-500 to-red-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-600 to-red-600 text-white text-xs font-bold rounded-full">
             AI
           </span>
         </div>
@@ -477,7 +477,7 @@ function DecisionDecoderCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Decision Decoder
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs font-bold rounded-full">
             AI
           </span>
         </div>
@@ -510,7 +510,7 @@ function TimeMachineQCCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Time Machine
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs font-bold rounded-full">
             ITF DEADLINE
           </span>
         </div>
@@ -540,7 +540,7 @@ function SharkRadarCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Shark Radar
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-500 to-red-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-600 to-red-600 text-white text-xs font-bold rounded-full">
             SCAM ALERT
           </span>
         </div>
@@ -575,7 +575,7 @@ function EvidenceGapFinderCta() {
             <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
               Evidence Gap Finder
             </h3>
-            <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-full">
+            <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs font-bold rounded-full">
               NEW
             </span>
             <span className="inline-block px-2 py-0.5 bg-rose-600 text-white text-xs font-bold rounded-full">
@@ -626,7 +626,7 @@ function TDIUBuilderCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             TDIU Builder
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-700 to-yellow-700 text-white text-xs font-bold rounded-full">
             💰 100%
           </span>
         </div>
@@ -657,7 +657,7 @@ function RiskCalculatorCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Risk Calculator
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-700 to-orange-700 text-white text-xs font-bold rounded-full">
             DEFENSE
           </span>
         </div>
@@ -696,7 +696,7 @@ function SymptomLoggerCta() {
             <h3 className="text-2xl font-black text-gray-900 dark:text-gray-100">
               Symptom Logger
             </h3>
-            <span className="px-3 py-1 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold rounded-full animate-attention">
+            <span className="px-3 py-1 bg-gradient-to-r from-amber-700 to-orange-700 text-white text-sm font-bold rounded-full animate-attention">
               ⭐ KEY TOOL
             </span>
           </div>
@@ -750,7 +750,7 @@ function PACTActNavigatorCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             PACT Act Navigator
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-amber-700 to-orange-700 text-white text-xs font-bold rounded-full">
             HOT
           </span>
         </div>
@@ -782,7 +782,7 @@ function FOIAKeysmithCta() {
         <div>
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 flex-wrap justify-center">
             The Keysmith{" "}
-            <span className="px-2 py-0.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold rounded-full">
+            <span className="px-2 py-0.5 bg-gradient-to-r from-amber-700 to-orange-700 text-white text-xs font-bold rounded-full">
               NEW
             </span>
             <span className="px-2 py-0.5 bg-gray-700 text-white text-xs font-bold rounded-full">
@@ -946,7 +946,7 @@ function VSOFinderCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             VSO Finder
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-sky-600 to-cyan-600 text-white text-xs font-bold rounded-full">
             FREE HELP
           </span>
         </div>
@@ -978,7 +978,7 @@ function StateBenefitHunterCta() {
         <div>
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 flex-wrap justify-center">
             State Benefit Hunter{" "}
-            <span className="px-2 py-0.5 bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-bold rounded-full animate-attention">
+            <span className="px-2 py-0.5 bg-gradient-to-r from-sky-600 to-cyan-600 text-white text-xs font-bold rounded-full animate-attention">
               $$$
             </span>
           </h3>
@@ -1015,7 +1015,7 @@ function LegislativeWatchdogCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             Legislative Watchdog
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-sky-600 to-cyan-600 text-white text-xs font-bold rounded-full">
             38 CFR
           </span>
           <span className="inline-block px-2 py-0.5 bg-sky-600 text-white text-xs font-bold rounded-full">
@@ -1051,7 +1051,7 @@ function VAAITransparencyCta() {
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             VA AI Transparency
           </h3>
-          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-indigo-500 to-blue-500 text-white text-xs font-bold rounded-full">
+          <span className="inline-block px-2 py-0.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-bold rounded-full">
             227 SYSTEMS
           </span>
         </div>

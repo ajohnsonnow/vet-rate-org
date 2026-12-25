@@ -164,7 +164,7 @@ const VSOFinderHeader = ({ t, onClose, onReportBug, onToggleAISettings }) => (
               {t("common", "beta")}
             </span>
           </h2>
-          <p className="text-blue-100 text-sm sm:text-base mt-1">
+          <p className="text-white text-sm sm:text-base mt-1">
             {t("vsoFinder", "subtitle")}
           </p>
         </div>

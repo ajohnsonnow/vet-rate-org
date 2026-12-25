@@ -1256,7 +1256,7 @@ function DocumentBriefingHeader({
                 BETA
               </span>
             </h2>
-            <p className="text-xs text-indigo-100 sm:text-sm">
+            <p className="text-xs text-white sm:text-sm">
               Verify extracted information before saving
             </p>
           </div>

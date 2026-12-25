@@ -734,7 +734,7 @@ function FinalPTWarning({ isPermanentTotal, rating, proposedClaim }) {
           <h3 className="text-xl font-bold mb-2">
             STRONG RECOMMENDATION: DO NOT FILE
           </h3>
-          <p className="text-red-100">
+          <p className="text-white">
             You are at 100% Permanent & Total. Filing for &quot;
             {proposedClaim || "a new condition"}&quot; provides{" "}
             <strong>$0 in additional monthly compensation</strong> but risks
@@ -846,7 +846,7 @@ function RiskResultsPanel({
 function RiskAssessmentHeader({ onClose, onReportBug, onOpenAISettings }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex-shrink-0 bg-gradient-to-r from-orange-600 to-red-600 p-4 shadow-lg rounded-t-xl">
+    <div className="flex-shrink-0 bg-gradient-to-r from-orange-700 to-red-600 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
         close={
           <button
@@ -886,9 +886,7 @@ function RiskAssessmentHeader({ onClose, onReportBug, onOpenAISettings }) {
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-orange-100">
-              Risk Assessment Before Filing
-            </p>
+            <p className="text-sm text-white">Risk Assessment Before Filing</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">

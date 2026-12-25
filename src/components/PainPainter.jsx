@@ -971,7 +971,7 @@ function BodySVG({
 function DiagnosticCodesPanel({ selectedRegion }) {
   if (!selectedRegion) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-gray-300">
         <span className="text-4xl">👆</span>
         <p className="mt-2">
           Click a body region to see related diagnostic codes
@@ -1386,7 +1386,7 @@ const PainPainterHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-pink-200 mt-1">
+            <p className="text-white mt-1">
               &quot;Translate Grunt to Doctor&quot; • Visual Pain Mapping
             </p>
           </div>

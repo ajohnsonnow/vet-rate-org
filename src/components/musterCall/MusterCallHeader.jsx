@@ -50,7 +50,7 @@ export default function MusterCallHeader({ onClose, processing }) {
               BETA
             </span>
           </h2>
-          <p className="text-blue-100 text-sm max-w-2xl">
+          <p className="text-white text-sm max-w-2xl">
             Drop your entire VA file - claim letters, C-Files, DD214s.
             We&apos;ll analyze everything and build your complete profile
             automatically.

@@ -622,7 +622,7 @@ const SymptomLoggerHeader = ({
   onReportBug,
   onClose,
 }) => (
-  <div className="flex-shrink-0 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden">
+  <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 via-orange-700 to-amber-700 text-white px-6 py-6 rounded-t-lg relative overflow-hidden">
     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
 
     <HeaderCloseSlot
@@ -643,7 +643,7 @@ const SymptomLoggerHeader = ({
               BETA
             </span>
           </h2>
-          <p className="text-white/80 text-sm sm:text-base mt-1">
+          <p className="text-white text-sm sm:text-base mt-1">
             Track how often it happens and how it affects you
           </p>
         </div>

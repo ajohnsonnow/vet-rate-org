@@ -312,7 +312,7 @@ const EvidenceUploadHeader = ({ onClose, claimDetails, claimId }) => {
           <h2 id="evidence-upload-title" className="text-2xl font-bold">
             Upload Evidence
           </h2>
-          <p className="text-blue-100 text-sm">
+          <p className="text-white text-sm">
             Add supporting documents to your claim
           </p>
         </div>
@@ -320,7 +320,7 @@ const EvidenceUploadHeader = ({ onClose, claimDetails, claimId }) => {
 
       {claimDetails && (
         <div className="mt-3 bg-white/10 rounded-lg p-3">
-          <p className="text-sm text-blue-100">
+          <p className="text-sm text-white">
             <strong>Claim:</strong>{" "}
             {claimDetails.type || "Disability Compensation"} •
             <strong> ID:</strong> {claimId}

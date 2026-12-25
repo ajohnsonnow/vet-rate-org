@@ -251,7 +251,7 @@ const EvidenceGapHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-purple-200 mt-1">
+            <p className="text-white mt-1">
               &quot;The Missing Link&quot; • See exactly what you need
             </p>
           </div>
@@ -734,7 +734,7 @@ const EvidenceGapEmptyState = () => (
     <h3 className="text-xl font-bold text-gray-300 mb-2">
       Select a Condition to Begin
     </h3>
-    <p className="text-gray-500 max-w-md mx-auto">
+    <p className="text-gray-400 max-w-md mx-auto">
       Choose a condition and target rating above to see exactly what evidence
       you need to support your claim.
     </p>

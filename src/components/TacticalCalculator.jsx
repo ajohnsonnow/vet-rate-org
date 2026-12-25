@@ -1001,7 +1001,7 @@ function PayResults({ t, results, compensation }) {
       </h3>
 
       {/* Big Pay Display */}
-      <div className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-6 text-white text-center">
+      <div className="bg-gradient-to-br from-green-700 to-emerald-700 rounded-xl p-6 text-white text-center">
         <p className="text-green-100 text-sm">
           {t("tacticalCalc", "monthlyCompensation")}
         </p>
@@ -1709,7 +1709,7 @@ function MainRatingDisplay({ t, results }) {
           </div>
           {results.bilateralFactor > 0 && (
             <div className="text-center px-3 py-2 bg-purple-100 dark:bg-purple-900/50 rounded-lg">
-              <p className="text-xs text-purple-600 dark:text-purple-400">
+              <p className="text-xs text-purple-600 dark:text-purple-300">
                 {t("tacticalCalc", "bilateralFactor")}
               </p>
               <p className="font-semibold text-purple-700 dark:text-purple-300">
@@ -2396,14 +2396,14 @@ function MyRatingsSummaryFilled({
     <>
       {/* Combined Rating Display */}
       <div className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-xl p-6 text-center">
-        <p className="text-blue-100 text-sm mb-2">
+        <p className="text-white text-sm mb-2">
           {t("tacticalCalc", "myCombinedRating")}
         </p>
         <div className="text-5xl font-bold mb-2">
           {myRatingsResults.combinedRating}%
         </div>
         {myRatingsResults.bilateralFactor > 0 && (
-          <p className="text-blue-200 text-sm">
+          <p className="text-white text-sm">
             {t("tacticalCalc", "includesBilateral")}{" "}
             {myRatingsResults.bilateralFactor.toFixed(1)}%
           </p>
@@ -2415,14 +2415,14 @@ function MyRatingsSummaryFilled({
       <IgnoredRatingsNotice t={t} ignored={myRatingsResults.ignoredEntries} />
 
       {/* Monthly Pay Estimate */}
-      <div className="bg-gradient-to-br from-green-600 to-emerald-700 text-white rounded-xl p-6 text-center">
+      <div className="bg-gradient-to-br from-green-700 to-emerald-700 text-white rounded-xl p-6 text-center">
         <p className="text-green-100 text-sm mb-2">
           {t("tacticalCalc", "estimatedMonthlyPaySolo")}
         </p>
         <div className="text-4xl font-bold">
           {formatMoney(soloRate(myRatingsResults.combinedRating))}
         </div>
-        <p className="text-green-200 text-sm mt-2">
+        <p className="text-white text-sm mt-2">
           {formatMoney(soloRate(myRatingsResults.combinedRating) * 12)}/
           {t("tacticalCalc", "yearlyPay").toLowerCase()}
         </p>
@@ -3115,20 +3115,17 @@ const QUICK_REFERENCE_CARDS = [
   {
     row: "solo",
     translationId: "veteranAlone100",
-    classes: "from-green-500 to-emerald-600",
-    softText: "text-green-100",
+    classes: "from-green-700 to-emerald-700",
   },
   {
     row: "spouse",
     translationId: "withSpouse100",
-    classes: "from-blue-500 to-indigo-600",
-    softText: "text-blue-100",
+    classes: "from-blue-600 to-indigo-600",
   },
   {
     row: "child_spouse",
     translationId: "withSpouseChild100",
-    classes: "from-purple-500 to-pink-600",
-    softText: "text-purple-100",
+    classes: "from-purple-600 to-pink-600",
   },
 ];
 
@@ -3144,10 +3141,8 @@ function RatesQuickReferenceCards({ t }) {
           <div className="text-3xl font-bold">
             {formatMoney(rates[card.row][100])}
           </div>
-          <div className={`${card.softText} text-sm`}>
-            {t("tacticalCalc", card.translationId)}
-          </div>
-          <div className={`${card.softText} text-xs mt-1`}>
+          <div className="text-sm">{t("tacticalCalc", card.translationId)}</div>
+          <div className="text-xs mt-1">
             {formatMoney(rates[card.row][100] * 12)}/{t("tacticalCalc", "year")}
           </div>
         </div>
@@ -3258,7 +3253,7 @@ function TacticalCalculatorHeader({
                 {t("common", "beta")}
               </span>
             </h2>
-            <p className="text-blue-100 text-xs sm:text-sm md:text-base mt-1 truncate">
+            <p className="text-white text-xs sm:text-sm md:text-base mt-1 truncate">
               {t("tacticalCalc", "subtitle")}
             </p>
           </div>
@@ -3701,7 +3696,7 @@ function EditConditionModal({
           <h3 id="edit-condition-title" className="text-xl font-bold">
             {t("tacticalCalc", "editCondition")}
           </h3>
-          <p className="text-blue-100 text-sm mt-1">
+          <p className="text-white text-sm mt-1">
             Update rating and bilateral status
           </p>
         </div>

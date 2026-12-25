@@ -119,7 +119,7 @@ function SecondaryScoutHeader({
           >
             🔍 Secondary Scout Results
           </h2>
-          <p className="text-sm text-blue-100 mt-1">
+          <p className="text-sm text-white mt-1">
             Based on {userConditions.length} service-connected condition
             {userConditions.length !== 1 ? "s" : ""}
           </p>

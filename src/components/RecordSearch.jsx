@@ -44,7 +44,7 @@ const ModalHeader = ({ onClose }) => {
             >
               The Needle in the Haystack
             </h1>
-            <p className="text-blue-100 text-sm">
+            <p className="text-white text-sm">
               Search 2,000+ page PDFs in seconds
             </p>
           </div>

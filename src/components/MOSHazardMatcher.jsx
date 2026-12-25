@@ -1194,7 +1194,7 @@ const getBranchColor = (branch) => {
     case "Marines":
       return "from-red-700 to-red-900";
     case "Coast Guard":
-      return "from-orange-600 to-orange-800";
+      return "from-orange-700 to-orange-900";
     case "Space Force":
       return "from-slate-700 to-slate-900";
     default:
@@ -1324,7 +1324,7 @@ function MOSHazardMatcherHeader({ onClose }) {
                 BETA
               </span>
             </h2>
-            <p className="text-yellow-800 text-sm sm:text-base mt-1">
+            <p className="text-black text-sm sm:text-base mt-1">
               Your Job → Your Injuries
             </p>
           </div>

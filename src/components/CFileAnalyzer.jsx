@@ -1609,11 +1609,11 @@ function CFileAnalyzerHeader({ t, onOpenAISettings, onReportBug, onClose }) {
                 {t("cfileAnalyzer", "subtitle")}
               </p>
             </div>
-            <span className="ml-2 px-2 py-1 bg-gradient-to-r from-violet-500 to-purple-500 text-white text-xs font-bold rounded-full">
+            <span className="ml-2 px-2 py-1 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold rounded-full">
               {t("cfileAnalyzer", "beta")}
             </span>
             <span
-              className="ml-1 px-2 py-1 bg-blue-500/90 text-white text-xs font-semibold rounded-full flex items-center gap-1"
+              className="ml-1 px-2 py-1 bg-blue-700 text-white text-xs font-semibold rounded-full flex items-center gap-1"
               aria-label="VA also uses AI for document classification in claims processing"
             >
               🤖 {t("cfileAnalyzer", "vaUsesSimilarAi")}

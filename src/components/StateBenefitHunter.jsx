@@ -396,7 +396,7 @@ const BenefitCard = ({ benefit }) => {
 const ModalHeader = ({ onClose, onReportBug }) => {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 text-white px-6 py-6 relative overflow-hidden">
+    <div className="bg-gradient-to-r from-green-700 via-emerald-700 to-teal-700 text-white px-6 py-6 relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>

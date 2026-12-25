@@ -426,7 +426,7 @@ const RemandRiskChecker = ({ onClose }) => {
       size="xl"
       labelledBy="remand-risk-title"
       header={
-        <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-white">
+        <div className="bg-gradient-to-r from-amber-700 to-orange-700 p-4 text-white">
           <HeaderCloseSlot
             close={
               <button

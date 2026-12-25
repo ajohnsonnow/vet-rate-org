@@ -295,7 +295,7 @@ function SandboxHeader({
                 BETA
               </span>
             </h2>
-            <p className="text-green-200 text-sm mt-1">
+            <p className="text-white text-sm mt-1">
               Production Access Demo • All APIs Tested
             </p>
           </div>
@@ -335,7 +335,7 @@ function SandboxHeader({
       />
 
       {authError && (
-        <div className="mt-3 bg-red-500/20 border border-red-300/30 rounded-lg p-3 text-sm text-red-100">
+        <div className="mt-3 bg-red-500/20 border border-red-300/30 rounded-lg p-3 text-sm text-white">
           <AlertTriangle className="w-4 h-4 inline mr-2" />
           {authError}
         </div>

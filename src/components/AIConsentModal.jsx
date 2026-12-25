@@ -38,7 +38,7 @@ const ConsentModalHeader = () => (
         <h2 id="ai-consent-title" className="text-xl font-bold">
           ✨ AI Statement Assistant
         </h2>
-        <p className="text-purple-200 text-sm">Powered by Google Gemini</p>
+        <p className="text-white text-sm">Powered by Google Gemini</p>
       </div>
     </div>
   </div>

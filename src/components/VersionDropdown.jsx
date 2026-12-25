@@ -160,7 +160,7 @@ const VersionDropdown = ({ inline = false }) => {
           }
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-t-lg sticky top-0">
+          <div className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-4 rounded-t-lg sticky top-0">
             <h3 className="font-bold text-lg">What&apos;s New</h3>
             <p className="text-emerald-100 text-xs">
               Version {APP_VERSION}
