@@ -44,7 +44,8 @@ function applyThemeToDocument(
 
   // Apply the correct theme class
   if (theme === THEME_MODES.TBI_COMFORT) {
-    root.classList.add("tbi-comfort");
+    // It is a dark theme: `dark` brings in every dark: color, warmed in index.css.
+    root.classList.add("dark", "tbi-comfort");
   } else if (theme === THEME_MODES.AAA_CONTRAST) {
     root.classList.add("aaa-high-contrast");
   } else {
@@ -80,7 +81,11 @@ function applyThemeToDocument(
   // A palette only applies in plain light/dark with no colorblind mode active; the
   // colorblind / TBI / AAA modes keep their purpose-built accents untouched.
   PALETTES.forEach(({ id }) => root.classList.remove(`palette-${id}`));
-  if (palette !== "default" && colorBlindMode === COLOR_BLIND_MODES.NONE) {
+  if (
+    palette !== "default" &&
+    colorBlindMode === COLOR_BLIND_MODES.NONE &&
+    theme !== THEME_MODES.TBI_COMFORT
+  ) {
     root.classList.add(`palette-${palette}`);
   }
 

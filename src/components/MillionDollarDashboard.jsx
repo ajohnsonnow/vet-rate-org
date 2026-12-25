@@ -729,7 +729,7 @@ const VAPayCard = ({ calculation }) => (
       </div>
       <div>
         <h4 className="font-bold text-green-300">VA Disability Pay</h4>
-        <p className="text-xs text-green-400/70">
+        <p className="text-xs text-green-300">
           Monthly payments with 2.5% COLA
         </p>
       </div>
@@ -770,7 +770,7 @@ const PropertyTaxCard = ({ rating, state, calculation }) => {
             Property Tax Exemption
           </h4>
           <p
-            className={`text-xs ${isEligible ? "text-blue-400/70" : "text-gray-500"}`}
+            className={`text-xs ${isEligible ? "text-blue-300" : "text-gray-500"}`}
           >
             {state}: {STATE_PROPERTY_TAX_EXEMPTIONS[state]?.exemption || "N/A"}
           </p>
@@ -818,7 +818,7 @@ const EducationCard = ({
           Chapter 35 DEA Education
         </h4>
         <p
-          className={`text-xs ${rating === 100 ? "text-purple-400/70" : "text-gray-500"}`}
+          className={`text-xs ${rating === 100 ? "text-purple-300" : "text-gray-500"}`}
         >
           For spouse & children (100% P&T)
         </p>
@@ -868,7 +868,7 @@ const HealthcareCard = ({ rating, hasSpouse, numChildren }) => (
           CHAMPVA Healthcare
         </h4>
         <p
-          className={`text-xs ${rating === 100 ? "text-red-400/70" : "text-gray-500"}`}
+          className={`text-xs ${rating === 100 ? "text-red-300" : "text-gray-500"}`}
         >
           Health coverage for the family
         </p>

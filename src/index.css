@@ -336,6 +336,8 @@ html.dark {
    with TBI, migraines, or light sensitivity
    ============================================ */
 html.tbi-comfort {
+  --va-blue: #665228;
+  --va-gold: #c5a059;
   --bg-primary: #1a1a16; /* Deep warm charcoal */
   --bg-secondary: #252520; /* Slightly lighter warm tone */
   --bg-tertiary: #2f2f28; /* Surface elevation */
@@ -360,134 +362,6 @@ html.tbi-comfort body {
 
 html.tbi-comfort * {
   border-color: #3d3a30 !important;
-}
-
-/* TBI mode - Override harsh whites and blues */
-html.tbi-comfort .bg-white,
-html.tbi-comfort .bg-gray-50,
-html.tbi-comfort .bg-gray-100 {
-  background-color: #252520 !important;
-}
-
-html.tbi-comfort .text-white,
-html.tbi-comfort .text-gray-900 {
-  color: #e8d5b5 !important;
-}
-
-html.tbi-comfort .text-blue-600,
-html.tbi-comfort .text-blue-700 {
-  color: #c5a059 !important;
-}
-
-html.tbi-comfort .bg-blue-600,
-html.tbi-comfort .bg-blue-700 {
-  background-color: #7a6535 !important;
-}
-
-/* This theme turns white labels parchment, which is too dim for the mid-tone
-   fills made for white. Buttons take a darker, warm step of the same family;
-   blues and gradients become brown, as the theme promises no blue light. */
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-blue-500,
-    .bg-blue-600,
-    .bg-blue-700,
-    .bg-cyan-500,
-    .bg-cyan-600,
-    .bg-cyan-700,
-    .bg-sky-500,
-    .bg-sky-600,
-    .bg-sky-700,
-    .bg-indigo-500,
-    .bg-indigo-600,
-    .bg-indigo-700
-  ) {
-  background-color: #665228 !important; /* brown */
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(.bg-gradient-to-r, .bg-gradient-to-br) {
-  background-color: #665228 !important; /* brown */
-  background-image: none !important;
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-green-500,
-    .bg-green-600,
-    .bg-green-700,
-    .bg-emerald-500,
-    .bg-emerald-600,
-    .bg-emerald-700,
-    .bg-teal-500,
-    .bg-teal-600,
-    .bg-teal-700
-  ) {
-  background-color: #166534 !important; /* green-800 */
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-red-500,
-    .bg-red-600,
-    .bg-red-700,
-    .bg-rose-500,
-    .bg-rose-600,
-    .bg-rose-700
-  ) {
-  background-color: #991b1b !important; /* red-800 */
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-amber-500,
-    .bg-amber-600,
-    .bg-amber-700,
-    .bg-yellow-500,
-    .bg-yellow-600,
-    .bg-yellow-700,
-    .bg-orange-500,
-    .bg-orange-600,
-    .bg-orange-700
-  ) {
-  background-color: #92400e !important; /* amber-800 */
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-purple-500,
-    .bg-purple-600,
-    .bg-purple-700,
-    .bg-violet-500,
-    .bg-violet-600,
-    .bg-violet-700,
-    .bg-pink-500,
-    .bg-pink-600,
-    .bg-pink-700
-  ) {
-  background-color: #6d3a4f !important; /* plum */
-}
-
-html.tbi-comfort
-  :is(button, a).text-white:is(
-    .bg-gray-500,
-    .bg-gray-600,
-    .bg-gray-700,
-    .bg-slate-500,
-    .bg-slate-600,
-    .bg-slate-700
-  ) {
-  background-color: #5a5444 !important; /* warm gray */
-}
-
-/* White fills turn dark here, so their colored labels must turn light. */
-html.tbi-comfort .bg-white:is(button, a) {
-  color: #e8d5b5 !important;
-}
-
-html.tbi-comfort button.bg-gray-200 {
-  background-color: #5a5444 !important;
-  color: #e8d5b5 !important;
 }
 
 /* ============================================
@@ -2381,6 +2255,523 @@ button:not(:disabled) {
 
 button:not(:disabled):hover {
   @apply transform hover:-translate-y-0.5 shadow-lg;
+}
+
+/* ============================================
+   TBI COMFORT: WARM TONES OVER THE DARK COLORS
+   The theme also carries the `dark` class, so these follow the dark rules and
+   swap their green, gray and blue for charcoal, parchment and gold.
+   ============================================ */
+
+html.tbi-comfort body header[role="banner"] {
+  background-color: #2f2b1f !important;
+}
+
+html.tbi-comfort
+  :is(
+    .bg-white,
+    [class^="bg-gray-8"],
+    [class*=" bg-gray-8"],
+    [class*=" dark:bg-gray-8"],
+    [class^="bg-slate-8"],
+    [class*=" bg-slate-8"],
+    [class*=" dark:bg-slate-8"],
+    [class^="bg-gray-50"],
+    [class*=" bg-gray-50"],
+    [class^="bg-gray-1"],
+    [class*=" bg-gray-1"],
+    [class^="bg-slate-50"],
+    [class*=" bg-slate-50"],
+    [class^="bg-slate-1"],
+    [class*=" bg-slate-1"]
+  ) {
+  background-color: #252520 !important;
+}
+
+html.tbi-comfort
+  :is(
+    [class^="bg-gray-9"],
+    [class*=" bg-gray-9"],
+    [class*=" dark:bg-gray-9"],
+    [class^="bg-slate-9"],
+    [class*=" bg-slate-9"],
+    [class*=" dark:bg-slate-9"],
+    .\!bg-gray-900
+  ) {
+  background-color: #1a1a16 !important;
+}
+
+html.tbi-comfort
+  :is(
+    [class^="bg-gray-7"],
+    [class*=" bg-gray-7"],
+    [class*=" dark:bg-gray-7"],
+    [class^="bg-slate-7"],
+    [class*=" bg-slate-7"],
+    [class*=" dark:bg-slate-7"],
+    .bg-gray-200,
+    .bg-gray-300
+  ) {
+  background-color: #3d3a30 !important;
+}
+
+html.tbi-comfort
+  :is(
+    .bg-blue-50,
+    .bg-blue-100,
+    .from-blue-50,
+    [class*=" dark:bg-blue-9"],
+    .bg-cyan-50,
+    .bg-cyan-100,
+    .from-cyan-50,
+    [class*=" dark:bg-cyan-9"],
+    .bg-sky-50,
+    .bg-sky-100,
+    .from-sky-50,
+    [class*=" dark:bg-sky-9"],
+    .bg-indigo-50,
+    .bg-indigo-100,
+    .from-indigo-50,
+    [class*=" dark:bg-indigo-9"]
+  ) {
+  background-color: #2f2b1f !important;
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  background-color: #2f2f28;
+  color: #e8d5b5;
+}
+
+html.tbi-comfort select option {
+  background-color: #2f2f28;
+  color: #e8d5b5;
+}
+
+html.tbi-comfort :is(input, textarea)::placeholder {
+  color: #a89a78;
+}
+
+html.tbi-comfort
+  :is(
+    .text-white,
+    .text-gray-100,
+    .text-gray-200,
+    .text-gray-700,
+    .text-gray-800,
+    .text-gray-900,
+    .text-slate-100,
+    .text-slate-200,
+    .text-slate-700,
+    .text-slate-800,
+    .text-slate-900
+  ):not(.dark\:text-gray-900, .bg-va-gold) {
+  color: #e8d5b5 !important;
+}
+
+html.tbi-comfort
+  :is(
+    .text-gray-300,
+    .text-gray-400,
+    .text-gray-500,
+    .text-gray-600,
+    .text-slate-300,
+    .text-slate-400,
+    .text-slate-500,
+    .text-slate-600
+  ) {
+  color: #c9b896 !important;
+}
+
+html.tbi-comfort
+  :is(
+    [class^="text-blue-"],
+    [class*=" text-blue-"],
+    [class*=" dark:text-blue-"],
+    [class^="text-cyan-"],
+    [class*=" text-cyan-"],
+    [class*=" dark:text-cyan-"],
+    [class^="text-sky-"],
+    [class*=" text-sky-"],
+    [class*=" dark:text-sky-"],
+    [class^="text-indigo-"],
+    [class*=" text-indigo-"],
+    [class*=" dark:text-indigo-"]
+  ) {
+  color: #c5a059 !important;
+}
+
+html.tbi-comfort
+  :is(
+    .text-blue-50,
+    .text-blue-100,
+    .text-blue-200,
+    .text-cyan-50,
+    .text-cyan-100,
+    .text-cyan-200,
+    .text-sky-50,
+    .text-sky-100,
+    .text-sky-200,
+    .text-indigo-50,
+    .text-indigo-100,
+    .text-indigo-200
+  ) {
+  color: #e8d5b5 !important;
+}
+
+/* Gold holds dark labels; this is the theme's calmer gold. */
+html.tbi-comfort
+  :is(.bg-amber-400, .bg-amber-500, .bg-yellow-400, .bg-yellow-500):is(
+    .text-gray-900,
+    .text-slate-900,
+    .text-black
+  ) {
+  background-color: #c5a059 !important;
+  color: #1a1a16 !important;
+}
+
+/* Cool chips, progress bars and sliders. */
+html.tbi-comfort
+  :is(
+    [class^="bg-blue-8"],
+    [class*=" bg-blue-8"],
+    [class^="bg-cyan-8"],
+    [class*=" bg-cyan-8"],
+    [class^="bg-sky-8"],
+    [class*=" bg-sky-8"],
+    [class^="bg-indigo-8"],
+    [class*=" bg-indigo-8"]
+  ) {
+  background-color: #4d4020 !important;
+}
+
+html.tbi-comfort
+  :is(
+    .bg-blue-500,
+    .bg-blue-600,
+    .from-blue-500,
+    .from-blue-600,
+    .bg-cyan-500,
+    .bg-cyan-600,
+    .from-cyan-500,
+    .from-cyan-600,
+    .bg-sky-500,
+    .bg-sky-600,
+    .from-sky-500,
+    .from-sky-600,
+    .bg-indigo-500,
+    .bg-indigo-600,
+    .from-indigo-500,
+    .from-indigo-600
+  ):empty {
+  background-color: #c5a059 !important;
+  background-image: none !important;
+}
+
+html.tbi-comfort input {
+  accent-color: #c5a059;
+}
+
+/* Parchment labels need darker fills than white ones do. Empty boxes are bars
+   and dots, which keep their brighter color. */
+html.tbi-comfort
+  .text-white:is(
+    .bg-blue-400,
+    .bg-blue-500,
+    .bg-blue-600,
+    .bg-blue-700,
+    .bg-cyan-400,
+    .bg-cyan-500,
+    .bg-cyan-600,
+    .bg-cyan-700,
+    .bg-sky-400,
+    .bg-sky-500,
+    .bg-sky-600,
+    .bg-sky-700,
+    .bg-indigo-400,
+    .bg-indigo-500,
+    .bg-indigo-600,
+    .bg-indigo-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-blue-500,
+    .from-blue-600,
+    .from-blue-700,
+    .from-blue-800,
+    .from-cyan-500,
+    .from-cyan-600,
+    .from-cyan-700,
+    .from-cyan-800,
+    .from-sky-500,
+    .from-sky-600,
+    .from-sky-700,
+    .from-sky-800,
+    .from-indigo-500,
+    .from-indigo-600,
+    .from-indigo-700,
+    .from-indigo-800
+  ):not(:empty) {
+  background-color: #665228 !important; /* brown */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  .text-white:is(
+    .bg-green-400,
+    .bg-green-500,
+    .bg-green-600,
+    .bg-green-700,
+    .bg-emerald-400,
+    .bg-emerald-500,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-teal-400,
+    .bg-teal-500,
+    .bg-teal-600,
+    .bg-teal-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-green-500,
+    .from-green-600,
+    .from-green-700,
+    .from-green-800,
+    .from-emerald-500,
+    .from-emerald-600,
+    .from-emerald-700,
+    .from-emerald-800,
+    .from-teal-500,
+    .from-teal-600,
+    .from-teal-700,
+    .from-teal-800
+  ):not(:empty) {
+  background-color: #166534 !important; /* green-800 */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  .text-white:is(
+    .bg-red-400,
+    .bg-red-500,
+    .bg-red-600,
+    .bg-red-700,
+    .bg-rose-400,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-rose-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-red-500,
+    .from-red-600,
+    .from-red-700,
+    .from-rose-500,
+    .from-rose-600,
+    .from-rose-700
+  ):not(:empty) {
+  background-color: #991b1b !important; /* red-800 */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  .text-white:is(
+    .bg-amber-400,
+    .bg-amber-500,
+    .bg-amber-600,
+    .bg-amber-700,
+    .bg-yellow-400,
+    .bg-yellow-500,
+    .bg-yellow-600,
+    .bg-yellow-700,
+    .bg-orange-400,
+    .bg-orange-500,
+    .bg-orange-600,
+    .bg-orange-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-amber-600,
+    .from-amber-700,
+    .from-yellow-600,
+    .from-yellow-700,
+    .from-orange-600,
+    .from-orange-700
+  ):not(:empty) {
+  background-color: #92400e !important; /* amber-800 */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  .text-white:is(
+    .bg-purple-400,
+    .bg-purple-500,
+    .bg-purple-600,
+    .bg-purple-700,
+    .bg-violet-400,
+    .bg-violet-500,
+    .bg-violet-600,
+    .bg-violet-700,
+    .bg-pink-400,
+    .bg-pink-500,
+    .bg-pink-600,
+    .bg-pink-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-purple-500,
+    .from-purple-600,
+    .from-purple-700,
+    .from-violet-500,
+    .from-violet-600,
+    .from-violet-700,
+    .from-pink-500,
+    .from-pink-600,
+    .from-pink-700
+  ):not(:empty) {
+  background-color: #6d3a4f !important; /* plum */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  .text-white:is(
+    .bg-gray-400,
+    .bg-gray-500,
+    .bg-gray-600,
+    .bg-gray-700,
+    .bg-slate-400,
+    .bg-slate-500,
+    .bg-slate-600,
+    .bg-slate-700
+  ):not(:empty),
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-gray-500,
+    .from-gray-600,
+    .from-gray-700,
+    .from-slate-500,
+    .from-slate-600,
+    .from-slate-700
+  ):not(:empty) {
+  background-color: #5a5444 !important; /* warm gray */
+  background-image: none !important;
+}
+
+/* Darker than the gray buttons, as pale see-through panels sit on it. */
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-gray-500,
+    .from-gray-600,
+    .from-gray-700,
+    .from-slate-500,
+    .from-slate-600,
+    .from-slate-700
+  ):not(:empty) {
+  background-color: #4a4538 !important;
+}
+
+html.tbi-comfort .text-white.from-va-blue {
+  background-color: #665228 !important;
+  background-image: none !important;
+}
+
+/* The language button uses see-through blues. */
+html.tbi-comfort button.from-cyan-600\/80 {
+  background-color: #665228 !important;
+  background-image: none !important;
+}
+
+/* The dark theme gives pale cool gradients a navy one, by a longer selector. */
+html.tbi-comfort:root
+  body
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-blue-50,
+    .from-cyan-50,
+    .from-sky-50,
+    .from-indigo-50,
+    .from-slate-50,
+    .from-gray-50,
+    .to-blue-50,
+    .to-cyan-50,
+    .to-sky-50,
+    .to-indigo-50
+  ) {
+  background-color: #2f2b1f !important;
+  background-image: none !important;
+}
+
+/* Dark cool panels, and the navy-gray backdrops some tools sit on. */
+html.tbi-comfort
+  :is(
+    .bg-blue-200,
+    [class^="bg-blue-9"],
+    [class*=" bg-blue-9"],
+    [class*=" dark:bg-blue-8"],
+    [class^="from-blue-9"],
+    [class*=" from-blue-9"],
+    [class*=" dark:from-blue-9"],
+    .bg-cyan-200,
+    [class^="bg-cyan-9"],
+    [class*=" bg-cyan-9"],
+    [class*=" dark:bg-cyan-8"],
+    [class^="from-cyan-9"],
+    [class*=" from-cyan-9"],
+    [class*=" dark:from-cyan-9"],
+    .bg-sky-200,
+    [class^="bg-sky-9"],
+    [class*=" bg-sky-9"],
+    [class*=" dark:bg-sky-8"],
+    [class^="from-sky-9"],
+    [class*=" from-sky-9"],
+    [class*=" dark:from-sky-9"],
+    .bg-indigo-200,
+    [class^="bg-indigo-9"],
+    [class*=" bg-indigo-9"],
+    [class*=" dark:bg-indigo-8"],
+    [class^="from-indigo-9"],
+    [class*=" from-indigo-9"],
+    [class*=" dark:from-indigo-9"]
+  ) {
+  background-color: #2f2b1f !important;
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  :is(
+    [class^="from-gray-8"],
+    [class*=" from-gray-8"],
+    [class^="from-gray-9"],
+    [class*=" from-gray-9"],
+    [class^="from-slate-8"],
+    [class*=" from-slate-8"],
+    [class^="from-slate-9"],
+    [class*=" from-slate-9"]
+  ) {
+  background-color: #252520 !important;
+  background-image: none !important;
+}
+
+/* The gold headers with black titles match it. */
+html.tbi-comfort
+  :is(.bg-gradient-to-r, .bg-gradient-to-br):is(
+    .from-amber-400,
+    .from-amber-500,
+    .from-yellow-400,
+    .from-yellow-500
+  ):not(:empty) {
+  background-color: #c5a059 !important;
+  background-image: none !important;
+}
+
+/* White and pale gray buttons turn dark, so their label has to turn light. */
+html.tbi-comfort .bg-white:is(button, a) {
+  color: #e8d5b5 !important;
+}
+
+html.tbi-comfort button.bg-gray-200 {
+  background-color: #5a5444 !important;
+  color: #e8d5b5 !important;
 }
 
 /* Turned-off filled buttons: a solid gray with a readable label (4.5:1 or

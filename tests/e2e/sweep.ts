@@ -80,7 +80,7 @@ const takeCrashes = (page: Page, screen: string): Finding[] =>
 
 export async function bootForSweep(
   page: Page,
-  theme: "light" | "dark" = "light",
+  theme: "light" | "dark" | "tbi-comfort" = "light",
   colorBlindMode = "none",
 ): Promise<void> {
   watchForCrashes(page);
