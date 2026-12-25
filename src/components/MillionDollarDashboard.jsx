@@ -754,7 +754,7 @@ const PropertyTaxCard = ({ rating, state, calculation }) => {
       className={`rounded-2xl p-6 border ${
         isEligible
           ? "bg-gradient-to-br from-blue-900/50 to-indigo-900/30 border-blue-700/50"
-          : "bg-gray-800/30 border-gray-700/50 opacity-50"
+          : "bg-gray-800/30 border-gray-700/50"
       }`}
     >
       <div className="flex items-center gap-3 mb-4">
@@ -770,19 +770,19 @@ const PropertyTaxCard = ({ rating, state, calculation }) => {
             Property Tax Exemption
           </h4>
           <p
-            className={`text-xs ${isEligible ? "text-blue-300" : "text-gray-500"}`}
+            className={`text-xs ${isEligible ? "text-blue-300" : "text-gray-400"}`}
           >
             {state}: {STATE_PROPERTY_TAX_EXEMPTIONS[state]?.exemption || "N/A"}
           </p>
         </div>
       </div>
       <p
-        className={`text-3xl font-black ${isEligible ? "text-blue-400" : "text-gray-500"}`}
+        className={`text-3xl font-black ${isEligible ? "text-blue-400" : "text-gray-400"}`}
       >
         {formatMoney(calculation.propertyTaxSavings)}
       </p>
       {!isEligible && (
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-gray-400 mt-2">
           *Requires {minRating}%+ rating in {state}
         </p>
       )}
@@ -802,7 +802,7 @@ const EducationCard = ({
     className={`rounded-2xl p-6 border ${
       rating === 100 && (hasSpouse || numChildren > 0)
         ? "bg-gradient-to-br from-purple-900/50 to-violet-900/30 border-purple-700/50"
-        : "bg-gray-800/30 border-gray-700/50 opacity-50"
+        : "bg-gray-800/30 border-gray-700/50"
     }`}
   >
     <div className="flex items-center gap-3 mb-4">
@@ -818,26 +818,26 @@ const EducationCard = ({
           Chapter 35 DEA Education
         </h4>
         <p
-          className={`text-xs ${rating === 100 ? "text-purple-300" : "text-gray-500"}`}
+          className={`text-xs ${rating === 100 ? "text-purple-300" : "text-gray-400"}`}
         >
           For spouse & children (100% P&T)
         </p>
       </div>
     </div>
     <p
-      className={`text-3xl font-black ${rating === 100 ? "text-purple-400" : "text-gray-500"}`}
+      className={`text-3xl font-black ${rating === 100 ? "text-purple-400" : "text-gray-400"}`}
     >
       {formatMoney(calculation.educationValue)}
     </p>
     <p
-      className={`text-sm mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-500"}`}
+      className={`text-sm mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-400"}`}
     >
       {hasSpouse || numChildren > 0
         ? `${formatMoney(CHAPTER_35_DEA.monthlyBenefit)}/mo × ${CHAPTER_35_DEA.maxMonths} months = ${formatMoney(CHAPTER_35_DEA.totalValue)} × ${dependentsCount} dependents (VA rate effective ${CHAPTER_35_DEA.effectiveText})`
         : "Add dependents to qualify"}
     </p>
     <p
-      className={`text-xs mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-500"}`}
+      className={`text-xs mt-2 ${rating === 100 ? "text-purple-300/70" : "text-gray-400"}`}
     >
       This is VA's full-time rate. 36 months applies to someone who first used
       DEA on or after August 1, 2018; before that it is up to 45 months (38
@@ -852,7 +852,7 @@ const HealthcareCard = ({ rating, hasSpouse, numChildren }) => (
     className={`rounded-2xl p-6 border ${
       rating === 100 && (hasSpouse || numChildren > 0)
         ? "bg-gradient-to-br from-red-900/50 to-rose-900/30 border-red-700/50"
-        : "bg-gray-800/30 border-gray-700/50 opacity-50"
+        : "bg-gray-800/30 border-gray-700/50"
     }`}
   >
     <div className="flex items-center gap-3 mb-4">
@@ -868,19 +868,19 @@ const HealthcareCard = ({ rating, hasSpouse, numChildren }) => (
           CHAMPVA Healthcare
         </h4>
         <p
-          className={`text-xs ${rating === 100 ? "text-red-300" : "text-gray-500"}`}
+          className={`text-xs ${rating === 100 ? "text-red-300" : "text-gray-400"}`}
         >
           Health coverage for the family
         </p>
       </div>
     </div>
     <p
-      className={`text-lg font-bold ${rating === 100 ? "text-red-400" : "text-gray-500"}`}
+      className={`text-lg font-bold ${rating === 100 ? "text-red-400" : "text-gray-400"}`}
     >
       Not counted in the total
     </p>
     <p
-      className={`text-sm mt-2 ${rating === 100 ? "text-red-300/70" : "text-gray-500"}`}
+      className={`text-sm mt-2 ${rating === 100 ? "text-red-300/70" : "text-gray-400"}`}
     >
       CHAMPVA covers the spouse and dependent children of a veteran rated
       permanently and totally disabled (100%) from a service-connected
