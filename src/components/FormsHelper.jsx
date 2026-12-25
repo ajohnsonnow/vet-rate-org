@@ -4904,7 +4904,7 @@ function AIEnhanceControls({
           type="button"
           onClick={handleAIEnhanceClick}
           disabled={isEnhancingWithAI}
-          className="px-5 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+          className="px-5 py-3 bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
         >
           <AIEnhanceButtonLabel isEnhancingWithAI={isEnhancingWithAI} t={t} />
         </button>

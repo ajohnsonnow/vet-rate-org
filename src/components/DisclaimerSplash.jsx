@@ -41,7 +41,7 @@ const SplashFooterButton = ({ t, onAcknowledge, loadingLanguage, waiting }) => (
       onClick={onAcknowledge}
       disabled={waiting}
       aria-busy={waiting ? "true" : undefined}
-      className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg disabled:opacity-60 disabled:cursor-wait"
+      className="w-full bg-gradient-to-r from-va-blue to-green-700 hover:from-green-700 hover:to-va-blue text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-xl text-lg btn-off disabled:cursor-wait"
     >
       {t("splash", "enterVetRate")}
     </button>

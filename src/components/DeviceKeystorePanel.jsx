@@ -320,7 +320,7 @@ const KeystoreEnableSection = ({
         type="button"
         onClick={onEnable}
         disabled={busy || !newPass || !confirmPass}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 btn-off"
       >
         Enable device passphrase
       </button>
@@ -380,7 +380,7 @@ const KeystoreUnlockSection = ({
         type="button"
         onClick={onUnlock}
         disabled={busy || !unlockPass}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 btn-off"
       >
         Unlock
       </button>
@@ -407,7 +407,7 @@ const KeystoreRotateSection = ({
         type="button"
         onClick={onLock}
         disabled={busy}
-        className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 disabled:opacity-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+        className="rounded bg-gray-200 px-3 py-1 text-xs text-gray-800 hover:bg-gray-300 btn-off dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
       >
         🔒 Lock now
       </button>
@@ -445,7 +445,7 @@ const KeystoreRotateSection = ({
         type="button"
         onClick={onRotate}
         disabled={busy || !rotatePass || !rotateConfirm}
-        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+        className="w-full rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 btn-off"
       >
         Change passphrase
       </button>
@@ -503,7 +503,7 @@ const KeystoreDeauthConfirm = ({
         type="button"
         onClick={onCancel}
         disabled={busy}
-        className="flex-1 rounded-lg bg-gray-200 py-2 text-sm text-gray-800 hover:bg-gray-300 disabled:opacity-50 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+        className="flex-1 rounded-lg bg-gray-200 py-2 text-sm text-gray-800 hover:bg-gray-300 btn-off dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
       >
         Cancel
       </button>
@@ -513,7 +513,7 @@ const KeystoreDeauthConfirm = ({
         disabled={
           busy || deauthText.trim().toUpperCase() !== DEAUTH_CONFIRM_WORD
         }
-        className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+        className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-500 btn-off"
       >
         Erase keys & sign out
       </button>
@@ -561,7 +561,7 @@ const KeystoreDeauthSection = ({
           setMsg("");
         }}
         disabled={busy}
-        className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+        className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 btn-off"
       >
         Deauthorize this device…
       </button>

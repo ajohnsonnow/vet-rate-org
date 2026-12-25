@@ -328,7 +328,7 @@ function RiskInputForm({
         type="button"
         onClick={onAnalyze}
         disabled={!currentRating || !ratingDate}
-        className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+        className="w-full bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
       >
         <span>🎯</span>
         <span>Analyze My Risk</span>

@@ -296,7 +296,7 @@ const VSOSearchForm = ({
       <button
         onClick={onAISearch}
         disabled={isLoading || zipCode.length !== 5}
-        className="px-6 py-4 bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-lg font-bold text-base hover:from-sky-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="px-6 py-4 bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-lg font-bold text-base hover:from-sky-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-xl btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isLoading ? (
           <>
@@ -359,7 +359,7 @@ const AIConsultationPanel = ({
       <button
         onClick={onAskAI}
         disabled={isAIThinking || !aiQuestion.trim()}
-        className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isAIThinking ? (
           <>

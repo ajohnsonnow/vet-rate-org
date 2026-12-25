@@ -1419,7 +1419,7 @@ function WorkHistoryNavigation({ onBack, handleGenerate, isGenerating }) {
       <button
         onClick={handleGenerate}
         disabled={isGenerating}
-        className="flex-1 px-4 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-colors"
+        className="flex-1 px-4 py-3 bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white rounded-xl font-medium flex items-center justify-center gap-2 transition-colors"
       >
         {isGenerating ? (
           <>

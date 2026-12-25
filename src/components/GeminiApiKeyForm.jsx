@@ -33,7 +33,7 @@ export default function GeminiApiKeyForm({
         <button
           onClick={onSave}
           disabled={!apiKey.trim()}
-          className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+          className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 btn-off"
         >
           {apiKeySaved ? "✓ Saved!" : "💾 Save Key"}
         </button>

@@ -103,7 +103,7 @@ const AIHelpButton = ({ fieldName, fieldHelping, onClick, t }) => (
     type="button"
     onClick={onClick}
     disabled={fieldHelping === fieldName}
-    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full hover:from-purple-700 hover:to-indigo-700 transition-all btn-off disabled:cursor-not-allowed shadow-sm"
   >
     {fieldHelping === fieldName ? (
       <>
@@ -1350,7 +1350,7 @@ const NexusFinishControls = ({
       onClick={handleFinish}
       disabled={!isCertified}
       aria-label={!isCertified ? t("nexusBuilder.certifyBeforeDownload") : ""}
-      className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+      className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors text-sm sm:text-base btn-off disabled:cursor-not-allowed"
     >
       {t("nexusBuilder.saveToPacket")}
     </button>
@@ -1912,7 +1912,7 @@ const NexusManualConditionForm = ({ onSelect, t }) => {
         <button
           type="submit"
           disabled={!manualCondition.trim()}
-          className="min-h-[44px] px-6 py-2 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-[44px] px-6 py-2 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-700 transition-colors btn-off disabled:cursor-not-allowed"
         >
           {t("nexusBuilder.pickerContinue")}
         </button>

@@ -618,7 +618,7 @@ const PathfinderAnalyzeButton = ({
       !isAnyAIAvailable() ||
       ratings.filter((r) => r.condition?.trim()).length === 0
     }
-    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-semibold hover:from-teal-800 hover:to-emerald-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-semibold hover:from-teal-800 hover:to-emerald-800 transition-all btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
   >
     {isAnalyzing ? (
       <>
@@ -1133,7 +1133,7 @@ const PathfinderUploadedFilePanel = ({
       type="button"
       onClick={handleProcessFile}
       disabled={isProcessingFile}
-      className="w-full px-6 py-3 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+      className="w-full px-6 py-3 bg-violet-600 hover:bg-violet-700 btn-off text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
     >
       {isProcessingFile ? (
         <>

@@ -264,7 +264,7 @@ const ScanButton = ({ onClick, disabled, isAnalyzing }) => (
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="px-6 py-2 bg-gradient-to-r from-red-600 to-orange-700 text-white rounded-lg font-semibold hover:from-red-700 hover:to-orange-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+    className="px-6 py-2 bg-gradient-to-r from-red-600 to-orange-700 text-white rounded-lg font-semibold hover:from-red-700 hover:to-orange-800 transition-all btn-off disabled:cursor-not-allowed flex items-center gap-2"
   >
     {isAnalyzing ? (
       <>

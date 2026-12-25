@@ -572,7 +572,7 @@ function ModelSelectionPanel({
       <button
         onClick={onInitialize}
         disabled={isLoading}
-        className="w-full rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-3 font-bold text-white transition-all hover:from-cyan-500 hover:to-blue-500 disabled:opacity-50"
+        className="w-full rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-3 font-bold text-white transition-all hover:from-cyan-500 hover:to-blue-500 btn-off"
       >
         {isLoading ? (
           <span className="flex items-center justify-center gap-2">
@@ -703,7 +703,7 @@ function TestBoxPanel({
         <button
           onClick={onTest}
           disabled={isTesting || !testPrompt.trim()}
-          className="w-full rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2 text-sm font-medium text-white transition-all hover:from-cyan-500 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2 text-sm font-medium text-white transition-all hover:from-cyan-500 hover:to-blue-500 disabled:cursor-not-allowed btn-off"
         >
           {isTesting ? (
             <span className="flex items-center justify-center gap-2">
@@ -731,7 +731,7 @@ function ActiveLocalAIPanel({ isUnloading, onUnload, testBox }) {
         <button
           onClick={onUnload}
           disabled={isUnloading}
-          className="rounded-lg bg-red-100 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-200 disabled:opacity-50 dark:bg-red-500/20 dark:text-red-400 dark:hover:bg-red-500/30"
+          className="rounded-lg bg-red-100 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-200 btn-off dark:bg-red-500/20 dark:text-red-400 dark:hover:bg-red-500/30"
         >
           {isUnloading ? "⏳" : "⏹️ Unload"}
         </button>

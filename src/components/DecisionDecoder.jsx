@@ -1033,7 +1033,7 @@ const DecodeButton = ({ isLoading, denialText, handleDecode }) => (
     type="button"
     onClick={() => handleDecode(denialText)}
     disabled={isLoading || !denialText.trim()}
-    className="w-full mt-4 px-6 py-4 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold text-lg hover:from-amber-800 hover:to-orange-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+    className="w-full mt-4 px-6 py-4 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold text-lg hover:from-amber-800 hover:to-orange-800 transition-all btn-off disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
   >
     {isLoading ? (
       <>
@@ -1134,7 +1134,7 @@ const ResultsErrorNotice = ({ error, onRetry, isLoading }) => {
           type="button"
           onClick={onRetry}
           disabled={isLoading}
-          className="mt-3 min-h-[44px] px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-semibold"
+          className="mt-3 min-h-[44px] px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 btn-off text-white text-sm font-semibold"
         >
           Try again
         </button>

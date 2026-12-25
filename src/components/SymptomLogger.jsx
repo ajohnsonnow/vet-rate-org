@@ -963,7 +963,7 @@ const ActivityWeatherFields = ({
             type="button"
             onClick={() => generateAISuggestion("activityImpact")}
             disabled={isAIGenerating === "activityImpact"}
-            className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors disabled:opacity-50"
+            className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors btn-off"
           >
             {isAIGenerating === "activityImpact" ? "..." : "✨ AI"}
           </button>
@@ -1113,7 +1113,7 @@ const TriggersField = ({
           type="button"
           onClick={() => generateAISuggestion("triggers")}
           disabled={isAIGenerating === "triggers"}
-          className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors disabled:opacity-50"
+          className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors btn-off"
         >
           {isAIGenerating === "triggers" ? "..." : "✨ AI"}
         </button>
@@ -1164,7 +1164,7 @@ const NotesField = ({
             type="button"
             onClick={() => generateAISuggestion("notes")}
             disabled={isAIGenerating === "notes"}
-            className="px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors disabled:opacity-50"
+            className="px-2 py-1 text-xs bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-md hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors btn-off"
           >
             {isAIGenerating === "notes" ? "..." : "✨ AI"}
           </button>
@@ -1551,7 +1551,7 @@ const ExportPDFButtonSection = ({ logs, symptomType, handleExportPDF }) => (
       type="button"
       onClick={handleExportPDF}
       disabled={logs.filter((l) => l.type === symptomType).length === 0}
-      className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+      className="w-full bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
     >
       <span>📄</span>
       <span>Export PDF for C&P Exam</span>

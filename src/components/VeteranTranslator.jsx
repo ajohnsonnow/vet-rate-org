@@ -513,7 +513,7 @@ const MyInputSection = ({
     <button
       onClick={sendMyMessage}
       disabled={!myText.trim()}
-      className="mt-3 w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+      className="mt-3 w-full py-3 bg-amber-500 hover:bg-amber-600 btn-off disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
     >
       <span>🔊</span>
       <span>Say It (They&apos;ll Hear in {theirLangObj?.name})</span>
@@ -629,7 +629,7 @@ const TheirInputSection = ({
     <button
       onClick={sendTheirMessage}
       disabled={!theirText.trim()}
-      className="mt-3 w-full py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+      className="mt-3 w-full py-3 bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
     >
       <span>🔊</span>
       <span>Say It (You&apos;ll Hear in {myLangObj?.name})</span>

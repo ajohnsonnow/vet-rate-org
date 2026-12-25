@@ -213,7 +213,7 @@ function TimeMachineInputSection({
             type="button"
             onClick={handleSaveITF}
             disabled={!itfDate}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 btn-off text-white px-6 py-3 rounded-lg font-semibold transition-colors"
           >
             Start Countdown
           </button>

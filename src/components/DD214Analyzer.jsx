@@ -1476,7 +1476,7 @@ function DD214ModalFooter({
           disabled={
             !hasInput || !aiStatus.anyAvailable || isGenerating || isProcessing
           }
-          className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-bold hover:from-blue-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg hover:shadow-xl"
+          className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-bold hover:from-blue-700 hover:to-indigo-700 transition-all btn-off disabled:cursor-not-allowed flex items-center gap-2 shadow-lg hover:shadow-xl"
         >
           {isGenerating ? (
             <>
@@ -1893,7 +1893,7 @@ function DD214LoadedFilesList({
           <button
             onClick={runOCROnFiles}
             disabled={isProcessing}
-            className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
+            className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-colors btn-off disabled:cursor-not-allowed flex items-center gap-2 text-sm"
           >
             {isProcessing ? (
               <>

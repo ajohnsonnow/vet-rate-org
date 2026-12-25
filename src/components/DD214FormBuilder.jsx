@@ -485,7 +485,7 @@ function DD214FormBuilderFooter({
           <button
             onClick={onSave}
             disabled={isSaving}
-            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium btn-off disabled:cursor-not-allowed"
           >
             {isSaving ? "Saving..." : "💾 Save to My Packet"}
           </button>

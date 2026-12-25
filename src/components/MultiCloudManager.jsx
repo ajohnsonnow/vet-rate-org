@@ -802,7 +802,7 @@ const GoogleLogoIcon = () => (
 const googleButtonColors = () =>
   isConfigured("google_drive")
     ? "border border-gray-300 bg-white text-gray-800 hover:bg-gray-100"
-    : "text-gray-800 dark:text-white disabled:cursor-not-allowed disabled:bg-gray-300 dark:disabled:bg-gray-600";
+    : "btn-off disabled:cursor-not-allowed";
 
 const GoogleDriveProviderCard = ({
   selectedProvider,
@@ -935,7 +935,7 @@ const DropboxProviderCard = ({
           <button
             onClick={() => handleConnect("dropbox")}
             disabled={isLoading || !isConfigured("dropbox")}
-            className="flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+            className="flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed btn-off"
           >
             {isConfigured("dropbox") ? "Connect" : "🔧 Not Configured"}
           </button>
@@ -1006,7 +1006,7 @@ const OneDriveProviderCard = ({
           <button
             onClick={() => handleConnect("onedrive")}
             disabled={isLoading || !isConfigured("onedrive")}
-            className="flex items-center gap-2 rounded bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+            className="flex items-center gap-2 rounded bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:cursor-not-allowed btn-off"
           >
             {isConfigured("onedrive") ? "Connect" : "🔧 Not Configured"}
           </button>
@@ -1094,7 +1094,7 @@ const SelectedProviderStatusBar = ({
       <button
         onClick={() => handleConnect(selectedProvider)}
         disabled={!isConfigured(selectedProvider)}
-        className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+        className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded disabled:cursor-not-allowed btn-off"
       >
         {isConfigured(selectedProvider) ? "Connect First" : "🔧 Not Configured"}
       </button>
@@ -1550,7 +1550,7 @@ const KeystoreUnlockModal = ({
         <button
           onClick={handleUnlockAndRestore}
           disabled={!unlockPassphrase || isLoading}
-          className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+          className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 btn-off"
         >
           Unlock & Restore
         </button>

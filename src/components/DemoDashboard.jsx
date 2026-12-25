@@ -793,7 +793,7 @@ function AuthStatusBarActions({
       <button
         onClick={onRunAllTests}
         disabled={isRunningTests}
-        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors btn-off"
       >
         {isRunningTests ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -814,7 +814,7 @@ function AuthStatusBarActions({
         <button
           onClick={onLogin}
           disabled={authLoading}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors btn-off"
         >
           <LogIn className="w-4 h-4" />
           Connect VA Account
