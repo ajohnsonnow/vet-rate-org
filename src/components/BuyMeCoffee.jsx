@@ -196,9 +196,9 @@ function buildClaimMessages(context) {
       icon: "🏆",
     },
     "pact-act": {
-      headline: "Presumptive match! 🔥",
+      headline: "On VA's presumptive list! 🔥",
       body: context.condition
-        ? `${context.condition} qualifies as presumptive. That means an easier path forward. The PACT Act has your back.`
+        ? `${context.condition} is on VA's presumptive list for where you served. That can mean an easier path forward. VA decides from your dates and records.`
         : "Presumptive conditions mean the VA already recognizes the connection. One less battle to fight.",
       icon: "🗺️",
     },
