@@ -890,7 +890,7 @@ function ConnectionActionButtons({
         <button
           onClick={onRefresh}
           disabled={Object.values(loading).some(Boolean)}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors btn-off"
         >
           <RefreshCw
             className={`w-4 h-4 ${Object.values(loading).some(Boolean) ? "animate-spin" : ""}`}
@@ -912,7 +912,7 @@ function ConnectionActionButtons({
     <button
       onClick={onLogin}
       disabled={authLoading || !oauthConfigured}
-      className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors btn-off disabled:cursor-not-allowed"
     >
       {authLoading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
@@ -1423,7 +1423,7 @@ function ApiKeySearchAndFetch({
       <button
         onClick={onFetch}
         disabled={isLoading || !apiKeyConfigured}
-        className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm transition-colors btn-off disabled:cursor-not-allowed"
       >
         {isLoading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -1638,7 +1638,7 @@ function PersonalRecordsContent({
           disabled={
             saveStatus?.loading || !Object.values(selectedApis).some(Boolean)
           }
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors btn-off"
         >
           {saveStatus?.loading ? (
             <Loader2 className="w-4 h-4 animate-spin" />

@@ -308,7 +308,7 @@ const COMPOSER_VARIANTS = {
     placeholderKey: "placeholder",
     placeholderHelperKey: "placeholderHelper",
     buttonClass:
-      "px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white rounded-xl transition-colors self-end flex items-center gap-2",
+      "px-6 py-3 bg-blue-600 hover:bg-blue-700 btn-off disabled:cursor-not-allowed text-white rounded-xl transition-colors self-end flex items-center gap-2",
     showSendLabel: true,
     hintClass: "text-sm text-gray-500 dark:text-gray-400 mt-2",
     hintKey: "keyboardHints",
@@ -324,7 +324,7 @@ const COMPOSER_VARIANTS = {
     placeholderKey: "placeholderShort",
     placeholderHelperKey: "placeholderHelperShort",
     buttonClass:
-      "px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white rounded-lg transition-colors self-end",
+      "px-4 py-2 bg-blue-600 hover:bg-blue-700 btn-off disabled:cursor-not-allowed text-white rounded-lg transition-colors self-end",
     showSendLabel: false,
     hintClass: "text-xs text-gray-500 dark:text-gray-400 mt-1",
     hintKey: "keyboardHintsShort",

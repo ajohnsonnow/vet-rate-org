@@ -677,7 +677,7 @@ function StatusUpdateModal({
           <button
             onClick={onUpdateStatus}
             disabled={updating || !newStatus}
-            className="rounded-lg bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-500 disabled:opacity-50"
+            className="rounded-lg bg-purple-600 px-4 py-2 text-white transition-colors hover:bg-purple-500 btn-off"
           >
             {updating ? "Saving..." : "Update Status"}
           </button>

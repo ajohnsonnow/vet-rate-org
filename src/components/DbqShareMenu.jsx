@@ -373,7 +373,7 @@ function MobileShareTabContent({
           <button
             onClick={onDownload}
             disabled={isGenerating}
-            className="w-full bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-800 dark:disabled:text-gray-300 text-white py-3 rounded-lg font-semibold transition-colors"
+            className="w-full bg-gray-600 hover:bg-gray-700 btn-off text-white py-3 rounded-lg font-semibold transition-colors"
           >
             📄 Download PDF Instead
           </button>

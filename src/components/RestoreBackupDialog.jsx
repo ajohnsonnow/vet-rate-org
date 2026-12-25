@@ -464,7 +464,7 @@ export function RestoreBackupDialog({
                 setPendingImport,
               )
             }
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors disabled:cursor-wait disabled:opacity-50"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors disabled:cursor-wait btn-off"
           >
             {isMerge ? "Merge New Items" : "Replace All"}
           </button>

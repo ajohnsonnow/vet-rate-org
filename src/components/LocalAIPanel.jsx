@@ -1131,7 +1131,7 @@ const TestGenerateControls = ({
         <button
           onClick={onGenerate}
           disabled={!testPrompt.trim()}
-          className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-colors btn-off flex items-center justify-center gap-2"
         >
           <span>⚡</span> Generate (Local)
         </button>

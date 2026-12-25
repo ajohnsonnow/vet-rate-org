@@ -432,7 +432,7 @@ function FacilitiesApiCard({
       <button
         onClick={testFacilitiesApi}
         disabled={loading || !isFacilitiesApiKeyConfigured}
-        className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium btn-off flex items-center justify-center gap-2"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -498,7 +498,7 @@ function FormsApiCard({
       <button
         onClick={testFormsApi}
         disabled={loading || !isFormsApiKeyConfigured}
-        className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium btn-off flex items-center justify-center gap-2"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -569,7 +569,7 @@ function BenefitsReferenceCard({
       <button
         onClick={testDisabilitiesApi}
         disabled={loading || !isBenefitsApiKeyConfigured}
-        className="w-full px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium btn-off flex items-center justify-center gap-2"
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />
@@ -762,7 +762,7 @@ function EvidenceUploadCard({
       <button
         onClick={handleUploadClick}
         disabled={isAuthenticated && (!claims || claims.length === 0)}
-        className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors btn-off disabled:cursor-not-allowed"
       >
         <Upload className="w-4 h-4" />
         {getEvidenceUploadLabel(isAuthenticated, claims)}
@@ -1100,7 +1100,7 @@ function UserDataLoginPrompt({ authLoading, login }) {
       <button
         onClick={login}
         disabled={authLoading}
-        className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 mx-auto"
+        className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold btn-off flex items-center gap-2 mx-auto"
       >
         <LogIn className="w-5 h-5" /> Connect VA Account
       </button>

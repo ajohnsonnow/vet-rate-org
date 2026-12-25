@@ -302,7 +302,7 @@ function DbqSearchForm({
         <button
           type="submit"
           disabled={isLoading || searchQuery.length < 2}
-          className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+          className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700 btn-off disabled:cursor-not-allowed transition-colors flex items-center gap-2"
         >
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin" />

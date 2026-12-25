@@ -696,7 +696,7 @@ const BugResolveModal = ({
         <button
           onClick={onResolve}
           disabled={resolving}
-          className="rounded-lg bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-500 disabled:opacity-50"
+          className="rounded-lg bg-green-600 px-4 py-2 text-white transition-colors hover:bg-green-500 btn-off"
         >
           {resolving
             ? t("bugLookup", "saving")

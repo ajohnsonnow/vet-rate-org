@@ -664,7 +664,7 @@ function BackupRestoreButtons({
         type="button"
         onClick={handleBackupPacket}
         disabled={claims.length === 0}
-        className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-emerald-700 text-white rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm"
+        className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-emerald-700 text-white rounded-lg font-medium hover:bg-emerald-800 transition-colors btn-off disabled:cursor-not-allowed text-xs sm:text-sm"
       >
         <svg
           className="w-4 h-4"
@@ -2481,7 +2481,7 @@ function DD214PasteProcessor({
           type="button"
           onClick={handleProcessDD214}
           disabled={isProcessingDD214}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors btn-off flex items-center gap-2"
         >
           <DD214ExtractButtonLabel
             isProcessingDD214={isProcessingDD214}
@@ -2492,7 +2492,7 @@ function DD214PasteProcessor({
         <button
           type="button"
           disabled
-          className="px-4 py-2 bg-gray-400 text-white rounded-lg font-medium cursor-not-allowed flex items-center gap-2 opacity-60"
+          className="px-4 py-2 btn-off rounded-lg font-medium cursor-not-allowed flex items-center gap-2"
           aria-label="DD214 Analyzer - Coming Soon"
         >
           📄 {t("myPacketSection.fullAnalyzerComingSoon")}
@@ -2963,7 +2963,7 @@ function DD214SectionHeader({
           <button
             type="button"
             disabled
-            className="px-4 py-2 bg-gray-400 text-white rounded-lg text-sm font-medium cursor-not-allowed flex items-center gap-2 opacity-60"
+            className="px-4 py-2 btn-off rounded-lg text-sm font-medium cursor-not-allowed flex items-center gap-2"
             aria-label="DD214 Analyzer - Coming Soon"
           >
             📄 {t("myPacketSection.fullAnalyzerComingSoon")}
@@ -3882,7 +3882,7 @@ function ClaimActionButtons({
             aria-label={
               !isCertified ? t("myPacketSection.certifyBeforeDownload") : ""
             }
-            className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors text-xs sm:text-sm flex items-center justify-center sm:justify-start gap-2 btn-off disabled:cursor-not-allowed"
           >
             {t("myPacketSection.download")}
             <svg

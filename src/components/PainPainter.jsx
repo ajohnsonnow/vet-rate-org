@@ -1964,7 +1964,7 @@ const PainPainterActionButtons = ({
     <button
       onClick={() => setShowSaveModal(true)}
       disabled={Object.keys(painPoints).length === 0}
-      className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all btn-off disabled:cursor-not-allowed"
     >
       <svg
         className="w-5 h-5"

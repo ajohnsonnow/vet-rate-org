@@ -262,7 +262,7 @@ const ShareButtonDefault = ({
       <button
         onClick={() => setShowMenu(!showMenu)}
         disabled={isCapturing}
-        className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 ${className}`}
+        className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors btn-off ${className}`}
       >
         {isCapturing ? (
           <>
@@ -385,7 +385,7 @@ const ShareButtonFloating = ({
     <button
       onClick={handlePreview}
       disabled={isCapturing}
-      className={`fixed bottom-20 right-4 z-40 p-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-full shadow-2xl hover:scale-110 transition-transform disabled:opacity-50 ${className}`}
+      className={`fixed bottom-20 right-4 z-40 p-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-full shadow-2xl hover:scale-110 transition-transform btn-off ${className}`}
       aria-label="Export for Reddit (PII Protected)"
     >
       {isCapturing ? (

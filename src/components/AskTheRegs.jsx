@@ -282,7 +282,7 @@ export default function AskTheRegs({ onClose }) {
           type="submit"
           form="ask-the-regs-form"
           disabled={isAsking || !question.trim()}
-          className="min-h-[44px] w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-700"
+          className="min-h-[44px] w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed btn-off dark:bg-blue-600 dark:hover:bg-blue-700"
         >
           {isAsking ? "Asking…" : "Ask"}
         </button>

@@ -38,7 +38,7 @@ function RetrySaveButton({ entryId, onRetry }) {
       onClick={handleClick}
       disabled={retrying}
       data-testid="retry-save-button"
-      className="mt-2 min-h-[44px] px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-white text-sm font-semibold"
+      className="mt-2 min-h-[44px] px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 btn-off text-white text-sm font-semibold"
     >
       {retrying ? "Retrying..." : "Retry"}
     </button>

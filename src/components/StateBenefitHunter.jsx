@@ -516,7 +516,7 @@ const SearchButton = ({ isLoading, disabled, onSearch }) => (
   <button
     onClick={onSearch}
     disabled={disabled}
-    className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+    className="w-full bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
   >
     {isLoading ? (
       <>
@@ -625,7 +625,7 @@ const AIAdvisorButton = ({ isAIThinking, disabled, onConsult }) => (
   <button
     onClick={onConsult}
     disabled={disabled}
-    className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+    className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
   >
     {isAIThinking ? (
       <>

@@ -32,7 +32,7 @@ export default function MusterCallFooter({
                 !intake.validation ||
                 intake.validation.valid.length === 0
               }
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors btn-off disabled:cursor-not-allowed"
             >
               🎖️ Open Ranks, MARCH!
             </button>

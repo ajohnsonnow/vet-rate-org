@@ -1216,7 +1216,7 @@ function ManualInputPanel({ manualInput, setManualInput, handleManualSubmit }) {
         type="button"
         onClick={handleManualSubmit}
         disabled={manualInput.trim().length === 0}
-        className="mt-4 w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed"
+        className="mt-4 w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors btn-off disabled:cursor-not-allowed"
       >
         Analyze My Conditions
       </button>
@@ -1764,7 +1764,7 @@ function CheckboxSelectionPanel({
         type="button"
         onClick={handleCheckboxSubmit}
         disabled={selectedConditions.length === 0}
-        className="mt-4 w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed"
+        className="mt-4 w-full bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors btn-off disabled:cursor-not-allowed"
       >
         Analyze My Conditions ({selectedConditions.length} selected)
       </button>

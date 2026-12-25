@@ -803,7 +803,7 @@ const SetupView = ({ separationDate, branch, onSetDate, onSetBranch }) => {
           onSetDate(localDate);
         }}
         disabled={!localDate}
-        className="w-full py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold text-lg rounded-lg hover:from-emerald-800 hover:to-teal-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
+        className="w-full py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold text-lg rounded-lg hover:from-emerald-800 hover:to-teal-800 btn-off disabled:cursor-not-allowed transition-all shadow-lg"
       >
         🚀 Launch BDD Builder
       </button>
@@ -1074,7 +1074,7 @@ function ConditionsTracker({
         <button
           onClick={onAddCondition}
           disabled={!newCondition.trim()}
-          className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium text-sm hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2 bg-emerald-600 text-white rounded-lg font-medium text-sm hover:bg-emerald-500 btn-off disabled:cursor-not-allowed transition-colors"
         >
           Add
         </button>

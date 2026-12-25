@@ -653,7 +653,7 @@ function MissingFieldsSection({
               type="button"
               onClick={() => onAddField(field.key)}
               disabled={!fieldValues[field.key]?.trim()}
-              className="px-3 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white rounded text-sm"
+              className="px-3 py-2 bg-green-600 hover:bg-green-700 btn-off text-white rounded text-sm"
               aria-label="Add this field"
             >
               ✓
@@ -1330,7 +1330,7 @@ function DocumentBriefingFooter({
         type="button"
         onClick={onSkip}
         disabled={saving}
-        className="w-full px-6 py-3 bg-gray-500 hover:bg-gray-600 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors sm:w-auto"
+        className="w-full px-6 py-3 bg-gray-500 hover:bg-gray-600 btn-off disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors sm:w-auto"
       >
         ⏭️ Skip This Document
       </button>

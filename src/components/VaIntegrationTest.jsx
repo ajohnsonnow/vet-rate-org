@@ -507,7 +507,7 @@ function VaNotAuthenticatedView({ handleLogin, authLoading }) {
       <button
         onClick={handleLogin}
         disabled={authLoading}
-        className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
+        className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-4 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all btn-off"
       >
         {authLoading ? (
           <Loader2 className="w-5 h-5 animate-spin" />

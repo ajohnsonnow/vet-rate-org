@@ -81,7 +81,7 @@ export const PassphraseRestoreModal = ({
             type="submit"
             form={formId}
             disabled={!restorePassphrase}
-            className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+            className="flex-1 rounded-lg bg-cyan-600 py-2 font-medium text-white hover:bg-cyan-500 btn-off"
           >
             Open Backup
           </button>

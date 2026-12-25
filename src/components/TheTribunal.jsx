@@ -1104,7 +1104,7 @@ function InstructionsFooter({ startHearing, acknowledgedWarning }) {
       type="button"
       onClick={startHearing}
       disabled={!acknowledgedWarning}
-      className="w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white"
+      className="w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed btn-off"
     >
       {acknowledgedWarning
         ? "Enter the Courtroom →"
@@ -1215,7 +1215,7 @@ function JudgeSpeakerControls({
             isSpeaking ||
             conversation.filter((m) => m.speaker === "judge").length === 0
           }
-          className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+          className="flex-1 bg-blue-600 hover:bg-blue-700 btn-off text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" />
@@ -1226,7 +1226,7 @@ function JudgeSpeakerControls({
           type="button"
           onClick={stopSpeaking}
           disabled={!isSpeaking}
-          className="px-3 py-2 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-800 dark:disabled:text-gray-300 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+          className="px-3 py-2 bg-gray-600 hover:bg-gray-700 btn-off text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <rect x="6" y="6" width="12" height="12" />
@@ -1268,7 +1268,7 @@ function MicrophoneControls({
           disabled={
             !micSupported || isListening || isSpeaking || isAIProcessing
           }
-          className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+          className="flex-1 bg-red-600 hover:bg-red-700 btn-off text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1 1.93c-3.94-.49-7-3.85-7-7.93V7h2v1c0 2.76 2.24 5 5 5s5-2.24 5-5V7h2v1c0 4.08-3.06 7.44-7 7.93V18h4v2H8v-2h4v-2.07z" />
@@ -1279,7 +1279,7 @@ function MicrophoneControls({
           type="button"
           onClick={stopListening}
           disabled={!isListening}
-          className="px-3 py-2 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-800 dark:disabled:text-gray-300 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
+          className="px-3 py-2 bg-gray-600 hover:bg-gray-700 btn-off text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1.5"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <rect x="6" y="6" width="12" height="12" />
@@ -1314,7 +1314,7 @@ function ManualResponseForm({ handleManualInput, isAIProcessing }) {
       <button
         type="submit"
         disabled={isAIProcessing}
-        className="px-6 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white rounded-lg font-semibold transition-colors"
+        className="px-6 py-2 bg-green-600 hover:bg-green-700 btn-off text-white rounded-lg font-semibold transition-colors"
       >
         Send
       </button>

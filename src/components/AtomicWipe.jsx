@@ -457,7 +457,7 @@ function AtomicWipeFooter({ isWiping, onConfirm, onCancel }) {
       <button
         onClick={onConfirm}
         disabled={isWiping}
-        className="flex-1 px-4 py-3 rounded-xl font-bold min-h-touch bg-red-600 text-white hover:bg-red-700 focus:outline-none focus:ring-3 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="flex-1 px-4 py-3 rounded-xl font-bold min-h-touch bg-red-600 text-white hover:bg-red-700 focus:outline-none focus:ring-3 focus:ring-red-500 focus:ring-offset-2 btn-off disabled:cursor-not-allowed transition-colors"
       >
         {isWiping ? (
           <span className="flex items-center justify-center gap-2">

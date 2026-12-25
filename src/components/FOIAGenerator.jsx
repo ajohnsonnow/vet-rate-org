@@ -676,7 +676,7 @@ const PersonalInfoStep = ({ formData, updateField, onContinue }) => (
         !formData.ssn ||
         !formData.email
       }
-      className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white py-2 px-4 rounded-md text-sm font-medium transition-colors"
+      className="w-full bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white py-2 px-4 rounded-md text-sm font-medium transition-colors"
     >
       Continue to Record Selection →
     </button>
@@ -979,7 +979,7 @@ const RecordSelectionStep = ({
       <button
         onClick={onNext}
         disabled={selectedRecords.length === 0}
-        className="flex-1 px-4 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white disabled:cursor-not-allowed text-white rounded-xl font-medium transition-colors"
+        className="flex-1 px-4 py-3 bg-blue-500 hover:bg-blue-600 btn-off disabled:cursor-not-allowed text-white rounded-xl font-medium transition-colors"
       >
         Generate Request →
       </button>

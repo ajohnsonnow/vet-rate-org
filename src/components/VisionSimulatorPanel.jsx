@@ -420,7 +420,7 @@ const AnalyzeActions = ({
       <button
         onClick={handleAnalyze}
         disabled={isAnalyzing || !selectedImage || !userQuery.trim()}
-        className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+        className="flex-1 px-4 py-2 bg-purple-600 hover:bg-purple-700 btn-off text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
       >
         <AnalyzeButtonContent
           isAnalyzing={isAnalyzing}
@@ -431,7 +431,7 @@ const AnalyzeActions = ({
       <button
         onClick={handleQuickCheck}
         disabled={isAnalyzing || !selectedImage}
-        className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-800 dark:disabled:bg-gray-600 dark:disabled:text-white text-white font-medium rounded-lg transition-colors"
+        className="px-4 py-2 bg-green-600 hover:bg-green-700 btn-off text-white font-medium rounded-lg transition-colors"
         aria-label="Quick check if this is a DD214"
       >
         🎖️ DD214?

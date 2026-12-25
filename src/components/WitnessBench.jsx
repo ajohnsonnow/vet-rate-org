@@ -1146,7 +1146,7 @@ const SetupStep = ({
       disabled={
         !relationship || !condition || !witnessName || isLoadingQuestions
       }
-      className="w-full px-6 py-4 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl font-bold text-lg hover:from-violet-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+      className="w-full px-6 py-4 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-xl font-bold text-lg hover:from-violet-700 hover:to-purple-700 transition-all btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
     >
       {isLoadingQuestions ? (
         <>
@@ -1260,7 +1260,7 @@ const InterviewNavButtons = ({
       type="button"
       onClick={onPrevious}
       disabled={currentQuestionIndex === 0}
-      className="flex-1 px-4 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex-1 px-4 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors btn-off disabled:cursor-not-allowed"
     >
       {t("witnessBench", "previous")}
     </button>
@@ -1278,7 +1278,7 @@ const InterviewNavButtons = ({
         type="button"
         onClick={onGenerateStatement}
         disabled={answeredCount < 3 || isGeneratingStatement}
-        className="flex-1 px-4 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-xl font-bold hover:from-green-800 hover:to-emerald-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="flex-1 px-4 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-xl font-bold hover:from-green-800 hover:to-emerald-800 transition-all btn-off disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isGeneratingStatement ? (
           <>

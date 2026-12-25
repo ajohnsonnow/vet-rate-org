@@ -580,7 +580,7 @@ function ApiKeyActions({ apiKey, apiKeySaved, onSave, onClear }) {
         <button
           onClick={onSave}
           disabled={!apiKey.trim()}
-          className="flex-1 py-2 px-3 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500"
+          className="flex-1 py-2 px-3 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors btn-off disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500"
         >
           {apiKeySaved
             ? t("accessibility", "saved")

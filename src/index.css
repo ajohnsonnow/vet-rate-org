@@ -2124,6 +2124,50 @@ button:not(:disabled):hover {
   @apply transform hover:-translate-y-0.5 shadow-lg;
 }
 
+/* Turned-off filled buttons: a solid gray with a readable label (4.5:1 or
+   better), in place of a fade that washes the label out. The `:root body`
+   prefix and !important outrank the hover steps above and the color rules of
+   the accessibility themes, which would otherwise repaint the button. */
+html:root body .btn-off:disabled {
+  background-color: #d1d5db !important; /* gray-300 */
+  background-image: none !important;
+  color: #1f2937 !important; /* gray-800 */
+}
+
+/* Gray buttons take a different gray, so on and off still look different. */
+html:root body .btn-off.bg-gray-200:disabled {
+  background-color: #f3f4f6 !important; /* gray-100 */
+  color: #4b5563 !important; /* gray-600 */
+}
+
+html.dark:root body .btn-off:disabled {
+  background-color: #4b5563 !important; /* gray-600 */
+  color: #fff !important;
+}
+
+html.dark:root
+  body
+  .btn-off:is(.bg-gray-200, .bg-gray-500, .bg-gray-600):disabled {
+  background-color: #1f2937 !important; /* gray-800 */
+  color: #d1d5db !important; /* gray-300 */
+}
+
+html.tbi-comfort:root body .btn-off:disabled {
+  background-color: #3d3a30 !important;
+  color: #e8d5b5 !important;
+}
+
+/* This theme allows only black, white and yellow, so a dashed edge marks off. */
+html.aaa-high-contrast:root body .btn-off:disabled,
+html.aaa-high-contrast:root body .btn-off:disabled * {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+
+html.aaa-high-contrast:root body .btn-off:disabled {
+  border-style: dashed !important;
+}
+
 /* Card Shadows */
 .card-shadow {
   @apply shadow-md hover:shadow-lg transition-shadow;
