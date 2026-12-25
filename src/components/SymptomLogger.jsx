@@ -527,10 +527,10 @@ const addPDFFooter = (doc, margin) => {
 };
 
 const SymptomLoggerAISettingsPanel = ({ aiStatus, setAIStatus }) => (
-  <div className="mt-4 p-4 bg-white/10 backdrop-blur rounded-lg">
+  <div className="mt-4 p-4 bg-black/20 backdrop-blur rounded-lg">
     <div className="flex items-center justify-between mb-3">
       <span className="font-medium">🤖 AI Assistant</span>
-      <span className="text-sm text-white/70">
+      <span className="text-sm text-white">
         {aiStatus.anyAvailable ? aiStatus.statusText : "Not configured"}
       </span>
     </div>
@@ -542,7 +542,7 @@ const SymptomLoggerAISettingsPanel = ({ aiStatus, setAIStatus }) => (
     {suggestionsOff(aiStatus) ? (
       <SuggestionsOffNote className="mt-2 !text-white" />
     ) : (
-      <p className="text-xs text-white/70 mt-2">
+      <p className="text-xs text-white mt-2">
         ✨ AI can help suggest triggers, activity impact, and clinical-style
         notes for your symptom entries.
       </p>
@@ -565,7 +565,7 @@ const SymptomLoggerHeaderActions = ({
       className={`p-2 rounded-lg transition-colors ${
         showAISettings
           ? "bg-white/30 text-white"
-          : "hover:bg-white/20 text-white/80"
+          : "hover:bg-white/20 text-white"
       }`}
       aria-label="AI Settings"
     >

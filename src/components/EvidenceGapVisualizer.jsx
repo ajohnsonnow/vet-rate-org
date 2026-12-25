@@ -496,7 +496,7 @@ const CriticalGapsSummary = ({ analysis, targetRating }) => {
           <h3 className="text-xl font-bold text-red-400">
             Critical Missing Evidence
           </h3>
-          <p className="text-red-300/80 text-sm">
+          <p className="text-red-300 text-sm">
             You need these items to qualify for {targetRating}%
           </p>
         </div>
@@ -511,7 +511,7 @@ const CriticalGapsSummary = ({ analysis, targetRating }) => {
             <span className="text-red-500 text-xl flex-shrink-0">❌</span>
             <div>
               <p className="text-red-300 font-semibold">{gap.label}</p>
-              <p className="text-red-400/70 text-sm">{gap.description}</p>
+              <p className="text-red-300 text-sm">{gap.description}</p>
             </div>
           </div>
         ))}

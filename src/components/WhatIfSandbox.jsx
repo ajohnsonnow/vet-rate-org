@@ -321,7 +321,7 @@ const SandboxHeader = ({
 
       {/* Result Display */}
       <div
-        className={`mt-4 rounded-lg bg-white/10 p-4 backdrop-blur-sm transition-all duration-300 sm:p-6 ${
+        className={`mt-4 rounded-lg bg-black/10 p-4 backdrop-blur-sm transition-all duration-300 sm:p-6 ${
           isAnimating ? "scale-105" : "scale-100"
         }`}
       >
@@ -350,7 +350,7 @@ const SandboxHeader = ({
             >
               {formatMoney(monthlyPay)}
             </p>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-white">
               {ratesYear} rates (no dependents)
             </p>
           </div>

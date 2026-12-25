@@ -241,7 +241,7 @@ function ConsistencyEngineHeader({
               </button>
             </div>
           </div>
-          <p className="text-white/90">
+          <p className="text-white">
             Checks the wording of your saved statements
           </p>
         </div>

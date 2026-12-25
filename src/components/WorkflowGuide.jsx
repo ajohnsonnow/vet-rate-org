@@ -42,7 +42,7 @@ const WORKFLOWS = {
     subtitle: "Your first mission - upload your discharge papers",
     icon: FileText,
     color: "green",
-    bgGradient: "from-green-600 to-green-800",
+    bgGradient: "from-green-700 to-green-900",
     borderColor: "border-green-500",
     description:
       "Start your VA claims journey by uploading your DD214. This auto-fills your service information across all tools and unlocks MOS-specific hazards.",
@@ -114,7 +114,7 @@ const WORKFLOWS = {
     subtitle: "First time claiming a condition",
     icon: FileText,
     color: "blue",
-    bgGradient: "from-blue-600 to-blue-800",
+    bgGradient: "from-blue-700 to-blue-900",
     borderColor: "border-blue-500",
     description:
       "Complete workflow for veterans filing their first disability claim for a condition.",
@@ -229,7 +229,7 @@ const WORKFLOWS = {
     subtitle: "Condition has gotten worse",
     icon: TrendingUp,
     color: "amber",
-    bgGradient: "from-amber-600 to-amber-800",
+    bgGradient: "from-amber-700 to-amber-900",
     borderColor: "border-amber-500",
     description:
       "When a service-connected condition worsens, you can file for an increased rating.",
@@ -317,7 +317,7 @@ const WORKFLOWS = {
     subtitle: "Condition caused by existing disability",
     icon: GitBranch,
     color: "teal",
-    bgGradient: "from-teal-600 to-teal-800",
+    bgGradient: "from-teal-700 to-teal-900",
     borderColor: "border-teal-500",
     description:
       "Claim conditions that were caused or aggravated by your service-connected disabilities.",
@@ -406,7 +406,7 @@ const WORKFLOWS = {
     subtitle: "Appealing an unfavorable decision",
     icon: Scale,
     color: "rose",
-    bgGradient: "from-rose-600 to-rose-800",
+    bgGradient: "from-rose-700 to-rose-900",
     borderColor: "border-rose-500",
     description:
       "Complete workflow for challenging a VA denial and winning on appeal.",
@@ -503,7 +503,7 @@ const WORKFLOWS = {
     subtitle: "Getting ready for your examination",
     icon: Stethoscope,
     color: "violet",
-    bgGradient: "from-violet-600 to-violet-800",
+    bgGradient: "from-violet-700 to-violet-900",
     borderColor: "border-violet-500",
     description:
       "The C&P exam often determines your rating. Prepare thoroughly to get an accurate assessment.",
@@ -580,7 +580,7 @@ const WORKFLOWS = {
     subtitle: "Total Disability Individual Unemployability",
     icon: Shield,
     color: "sky",
-    bgGradient: "from-sky-600 to-sky-800",
+    bgGradient: "from-sky-700 to-sky-900",
     borderColor: "border-sky-500",
     description:
       "If your service-connected disabilities prevent you from maintaining gainful employment, you may qualify for TDIU (100% pay without 100% rating).",
@@ -669,7 +669,7 @@ const WORKFLOWS = {
     subtitle: "Burn pits, Agent Orange, contaminated water",
     icon: AlertTriangle,
     color: "orange",
-    bgGradient: "from-orange-600 to-orange-800",
+    bgGradient: "from-orange-700 to-orange-900",
     borderColor: "border-orange-500",
     description:
       "The PACT Act (2022) expanded benefits for toxic exposure. If you served near burn pits, Agent Orange areas, or contaminated bases, you may have presumptive conditions.",
@@ -749,7 +749,7 @@ const WORKFLOWS = {
     subtitle: "Find money the VA owes you",
     icon: Award,
     color: "emerald",
-    bgGradient: "from-emerald-600 to-emerald-800",
+    bgGradient: "from-emerald-700 to-emerald-900",
     borderColor: "border-emerald-500",
     description:
       "Veterans often have backdated effective dates they don't know about. Find out if the VA owes you retroactive pay.",
@@ -868,7 +868,7 @@ const WorkflowGrid = ({ progress, onSelectWorkflow }) => (
         >
           {/* Progress bar background */}
           <div
-            className="absolute inset-0 bg-white/10 transition-all duration-500"
+            className="absolute inset-0 bg-black/10 transition-all duration-500"
             style={{ width: `${completion}%` }}
           />
 
@@ -878,7 +878,7 @@ const WorkflowGrid = ({ progress, onSelectWorkflow }) => (
                 <Icon className="w-6 h-6 text-white" />
               </div>
               {hasStarted && (
-                <span className="text-xs font-bold text-white/90 bg-white/20 px-2 py-1 rounded-full">
+                <span className="text-xs font-bold text-white bg-black/20 px-2 py-1 rounded-full">
                   {completion}% Complete
                 </span>
               )}
@@ -887,9 +887,9 @@ const WorkflowGrid = ({ progress, onSelectWorkflow }) => (
             <h3 className="text-lg font-bold text-white mb-1">
               {workflow.title}
             </h3>
-            <p className="text-white/80 text-sm mb-3">{workflow.subtitle}</p>
+            <p className="text-white text-sm mb-3">{workflow.subtitle}</p>
 
-            <div className="flex items-center justify-between text-xs text-white/70">
+            <div className="flex items-center justify-between text-xs text-white">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {workflow.estimatedTime}
@@ -998,7 +998,7 @@ const WorkflowDetailHeader = ({ workflow, completion, onBack }) => {
     >
       <button
         onClick={onBack}
-        className="text-white/80 hover:text-white text-sm flex items-center gap-1 mb-4"
+        className="text-white hover:underline text-sm flex items-center gap-1 mb-4"
       >
         <ChevronRight className="w-4 h-4 rotate-180" /> Back to All Workflows
       </button>
@@ -1011,15 +1011,15 @@ const WorkflowDetailHeader = ({ workflow, completion, onBack }) => {
           <h2 className="text-2xl font-bold text-white mb-1">
             {workflow.title}
           </h2>
-          <p className="text-white/80 mb-3">{workflow.description}</p>
+          <p className="text-white mb-3">{workflow.description}</p>
           <div className="flex flex-wrap gap-3 text-sm">
-            <span className="bg-white/20 text-white px-3 py-1 rounded-full flex items-center gap-1">
+            <span className="bg-black/20 text-white px-3 py-1 rounded-full flex items-center gap-1">
               <Clock className="w-3 h-3" /> {workflow.estimatedTime}
             </span>
-            <span className="bg-white/20 text-white px-3 py-1 rounded-full">
+            <span className="bg-black/20 text-white px-3 py-1 rounded-full">
               {workflow.difficulty}
             </span>
-            <span className="bg-white/20 text-white px-3 py-1 rounded-full">
+            <span className="bg-black/20 text-white px-3 py-1 rounded-full">
               {workflow.steps.length} Steps
             </span>
           </div>
@@ -1028,7 +1028,7 @@ const WorkflowDetailHeader = ({ workflow, completion, onBack }) => {
 
       {/* Progress bar */}
       <div className="mt-4">
-        <div className="flex justify-between text-sm text-white/80 mb-1">
+        <div className="flex justify-between text-sm text-white mb-1">
           <span>Progress</span>
           <span>{completion}%</span>
         </div>

@@ -1064,21 +1064,21 @@ const AIKnowledgeTestCard = ({ onFillPrompt }) => (
 );
 
 const LunaTestBubble = ({ message, onDismiss, onDisableForever }) => (
-  <div className="animate-luna-bounce-in mb-4 rounded-lg border border-purple-300 bg-purple-50 p-4 dark:border-purple-500/40 dark:bg-gradient-to-r dark:from-purple-900/30 dark:via-pink-900/20 dark:to-purple-900/30">
+  <div className="animate-luna-bounce-in mb-4 rounded-lg border border-purple-300 bg-purple-50 p-4 dark:border-purple-500/40 dark:bg-gray-900 dark:bg-gradient-to-r dark:from-purple-900/30 dark:via-pink-900/20 dark:to-purple-900/30">
     <div className="flex items-start gap-3">
       <span className="text-2xl flex-shrink-0">😸</span>
       <div className="flex-1">
         <p className="text-sm italic text-purple-800 dark:text-purple-200">
           {message}
         </p>
-        <p className="mt-2 text-xs text-purple-600 dark:text-purple-400/60">
+        <p className="mt-2 text-xs text-purple-700 dark:text-purple-300">
           - Luna, Chief Treat Officer 🐾
         </p>
       </div>
       <div className="flex gap-2">
         <button
           onClick={onDismiss}
-          className="text-purple-600 transition-colors hover:text-purple-700 dark:text-purple-400/60 dark:hover:text-purple-300"
+          className="text-purple-700 transition-colors hover:text-purple-800 dark:text-purple-300 dark:hover:text-purple-200"
           aria-label="Dismiss Luna's message"
         >
           <svg
@@ -1097,7 +1097,7 @@ const LunaTestBubble = ({ message, onDismiss, onDisableForever }) => (
         </button>
         <button
           onClick={onDisableForever}
-          className="rounded border border-purple-300 px-2 py-1 text-xs text-purple-600 transition-colors hover:border-purple-400 hover:text-purple-700 dark:border-purple-500/30 dark:text-purple-400/60 dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+          className="rounded border border-purple-300 px-2 py-1 text-xs text-purple-700 transition-colors hover:border-purple-400 hover:text-purple-800 dark:border-purple-500/30 dark:text-purple-300 dark:hover:border-purple-400/50 dark:hover:text-purple-200"
           aria-label="Don't show Luna messages again"
         >
           🚫

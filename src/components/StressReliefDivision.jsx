@@ -284,7 +284,7 @@ const StressReliefDivision = () => {
         <OverlayHeader onClose={handleClose} />
 
         {/* Watermark */}
-        <div className="absolute bottom-4 left-4 text-green-900/50 font-mono text-xs">
+        <div className="absolute bottom-4 left-4 text-green-500 font-mono text-xs">
           VET-RATE.ORG • STRESS RELIEF DIVISION • THERAPEUTIC USE ONLY
         </div>
 

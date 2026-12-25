@@ -1351,7 +1351,7 @@ const ProgressSteps = ({ step }) => (
 );
 
 const DownloadSupportCTA = () => (
-  <div className="bg-gradient-to-r from-amber-900/40 to-orange-900/40 rounded-2xl p-6 border border-amber-700/50 mt-6">
+  <div className="bg-gradient-to-r from-amber-900 to-orange-900 rounded-2xl p-6 border border-amber-700 mt-6">
     <div className="flex items-center gap-4">
       <img
         src="/images/Anth.jpg"
@@ -1359,10 +1359,10 @@ const DownloadSupportCTA = () => (
         className="w-14 h-14 rounded-full object-cover border-2 border-amber-500 shadow-lg flex-shrink-0"
       />
       <div className="flex-1">
-        <p className="text-amber-200 font-semibold mb-1">
+        <p className="text-amber-100 font-semibold mb-1">
           🔐 Knowledge is power - now you&apos;re unlocking yours
         </p>
-        <p className="text-amber-300/70 text-sm">
+        <p className="text-amber-100 text-sm">
           Your C-File contains everything VA used to decide your claim - and
           everything they may have &quot;overlooked.&quot; This tool helps every
           veteran see their own file. Transparency tools like this take time to

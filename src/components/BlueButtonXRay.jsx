@@ -1364,7 +1364,7 @@ function UnclaimedAlert({ unclaimedCount }) {
 
 function SupportCTA() {
   return (
-    <div className="bg-gradient-to-r from-blue-900/40 to-cyan-900/40 rounded-2xl p-6 border border-blue-700/50 mt-6">
+    <div className="bg-gradient-to-r from-blue-900 to-cyan-900 rounded-2xl p-6 border border-blue-700 mt-6">
       <div className="flex items-center gap-4">
         <img
           src="/images/Anth.jpg"
@@ -1372,10 +1372,10 @@ function SupportCTA() {
           className="w-14 h-14 rounded-full object-cover border-2 border-blue-500 shadow-lg flex-shrink-0"
         />
         <div className="flex-1">
-          <p className="text-blue-200 font-semibold mb-1">
+          <p className="text-blue-100 font-semibold mb-1">
             🩺 That medical record parsing would cost $200+ at a law firm
           </p>
-          <p className="text-blue-300/70 text-sm">
+          <p className="text-blue-100 text-sm">
             This AI-powered tool scans your Blue Button records, extracts
             diagnoses, and cross-references VA&apos;s rating schedule - all
             locally in your browser. Help fund the servers and development that

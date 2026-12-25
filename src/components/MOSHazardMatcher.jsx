@@ -1408,15 +1408,15 @@ function MOSNoResults() {
       <p className="text-gray-400">
         No matching MOS found. Try a different code or job title.
       </p>
-      <p className="text-gray-500 text-sm mt-2">
+      <p className="text-gray-400 text-sm mt-2">
         <strong>Modern:</strong> 11B, 68W, 88M (Army) | 2A3X3, 3P0X1 (Air Force)
         | GM, HM, BM (Navy) | 0311, 0331 (Marines)
       </p>
-      <p className="text-gray-500 text-sm mt-1">
+      <p className="text-gray-400 text-sm mt-1">
         <strong>Historical:</strong> 91B, 63B (Army) | SK, BT (Navy) | 81130
         (Air Force)
       </p>
-      <p className="text-cyan-400/70 text-xs mt-2">
+      <p className="text-cyan-300 text-xs mt-2">
         💡 We support historical codes that have been merged or renamed!
       </p>
     </div>
@@ -1460,24 +1460,24 @@ function MOSHeaderCard({ selectedMOS }) {
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-white/70 text-sm">
+          <p className="text-white text-sm">
             {selectedMOS.branch} • {selectedMOS.category}
           </p>
           <h3 className="text-3xl font-black text-white">{selectedMOS.code}</h3>
-          <p className="text-xl text-white/90">{selectedMOS.title}</p>
+          <p className="text-xl text-white">{selectedMOS.title}</p>
           {/* Historical aliases */}
           {selectedMOS.aliases && selectedMOS.aliases.length > 0 && (
-            <p className="text-white/60 text-sm mt-2">
+            <p className="text-white text-sm mt-2">
               🕐 Also known as: {selectedMOS.aliases.join(", ")}
             </p>
           )}
           {selectedMOS.historicalNotes && (
-            <p className="text-cyan-300/80 text-xs mt-1">
+            <p className="text-white text-xs mt-1">
               📜 {selectedMOS.historicalNotes}
             </p>
           )}
           {selectedMOS.matchedAlias && (
-            <p className="text-cyan-300 text-sm mt-2 bg-cyan-900/30 px-2 py-1 rounded inline-block">
+            <p className="text-cyan-100 text-sm mt-2 bg-cyan-900 px-2 py-1 rounded inline-block">
               ✓ You searched for &quot;{selectedMOS.matchedAlias}
               &quot; - this is the current designation
             </p>
@@ -1489,11 +1489,11 @@ function MOSHeaderCard({ selectedMOS }) {
           >
             🔊 {selectedMOS.noiseExposure || "Varies"}
           </span>
-          <p className="text-white/70 text-sm mt-2">
+          <p className="text-white text-sm mt-2">
             Physical: {selectedMOS.physicalDemand || "Varies"}
           </p>
           {selectedMOS.timePeriod && selectedMOS.timePeriod !== "Active" && (
-            <span className="mt-2 inline-block px-2 py-1 bg-amber-700/50 text-amber-200 rounded text-xs">
+            <span className="mt-2 inline-block px-2 py-1 bg-amber-900 text-amber-100 rounded text-xs">
               {selectedMOS.timePeriod}
             </span>
           )}

@@ -20,21 +20,21 @@ import useCloseLabel from "../hooks/useCloseLabel";
 const PreviewModalHeader = ({ onClose }) => {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
+    <div className="flex items-center justify-between bg-gradient-to-r from-green-700 to-emerald-700 px-6 py-4">
       <div className="flex items-center gap-3">
         <span className="text-2xl">📸</span>
         <div>
           <h3 id="share-preview-title" className="text-lg font-bold text-white">
             Screenshot Preview
           </h3>
-          <p className="text-sm text-green-200">PII automatically redacted</p>
+          <p className="text-sm text-white">PII automatically redacted</p>
         </div>
       </div>
       <button
         onClick={onClose}
         aria-label={closeLabel}
         data-header-close
-        className="rounded-lg p-2 text-white/80 hover:bg-white/20 hover:text-white"
+        className="rounded-lg p-2 text-white hover:bg-white/20"
       >
         <svg
           className="h-6 w-6"
