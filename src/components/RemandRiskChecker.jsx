@@ -16,6 +16,7 @@ import {
 } from "../data/bvaSuccessData";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const questions = [
   {
@@ -406,6 +407,7 @@ function RemandReasonsReference({ showDetails, setShowDetails }) {
 }
 
 const RemandRiskChecker = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
   const [answers, setAnswers] = useState({});
   const [priorDenials, setPriorDenials] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
@@ -429,7 +431,7 @@ const RemandRiskChecker = ({ onClose }) => {
             close={
               <button
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={closeLabel}
                 className="grid h-11 w-11 shrink-0 place-items-center text-2xl text-white hover:text-amber-200"
               >
                 ×

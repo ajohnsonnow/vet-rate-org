@@ -29,6 +29,7 @@ import BilateralIssuesSummary from "./BilateralIssuesSummary";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import { formatLocalDate } from "../utils/dateUtils";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const ITF_STORAGE_KEY = "vet_rate_itf_date";
 const ESTIMATED_RATING_KEY = "vet_rate_estimated_rating";
@@ -88,6 +89,7 @@ function TimeMachineWidget({ countdown, onExpand }) {
 }
 
 function TimeMachineHeader({ countdown, onReportBug, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div
       className={`text-white p-6 ${_urgencyClass(countdown, {
@@ -104,7 +106,7 @@ function TimeMachineHeader({ countdown, onReportBug, onClose }) {
               type="button"
               onClick={onClose}
               className="grid h-11 w-11 shrink-0 place-items-center text-2xl font-bold text-white hover:text-gray-200"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               ×
             </button>

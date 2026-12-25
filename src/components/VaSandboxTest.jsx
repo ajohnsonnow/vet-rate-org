@@ -83,6 +83,7 @@ import {
   Sparkles,
   BookOpen,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const formatDate = (dateString) => {
   if (!dateString) return "N/A";
@@ -276,6 +277,7 @@ function SandboxHeader({
   login,
   logout,
 }) {
+  const closeLabel = useCloseLabel();
   const configured = isVaIntegrationConfigured();
   const configStatus = getVaConfigStatus();
 
@@ -301,7 +303,8 @@ function SandboxHeader({
         <button
           onClick={onClose}
           className="text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-2"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <svg
             className="w-6 h-6"

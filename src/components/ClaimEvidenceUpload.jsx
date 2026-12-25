@@ -30,6 +30,7 @@ import {
 import { uploadClaimDocument } from "../api/va";
 import ResponsiveModal from "./common/ResponsiveModal";
 import ClaimPrepDisclaimer from "./ClaimPrepDisclaimer";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Document types that can be uploaded
 const DOCUMENT_TYPES = [
@@ -290,41 +291,45 @@ const EvidenceUploadFooter = ({ onClose }) => (
   </div>
 );
 
-const EvidenceUploadHeader = ({ onClose, claimDetails, claimId }) => (
-  <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 text-white p-6 relative">
-    <button
-      onClick={onClose}
-      className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full p-2 transition-colors"
-      aria-label="Close"
-    >
-      <X className="w-5 h-5" />
-    </button>
+const EvidenceUploadHeader = ({ onClose, claimDetails, claimId }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 text-white p-6 relative">
+      <button
+        onClick={onClose}
+        className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+        aria-label={closeLabel}
+        data-header-close
+      >
+        <X className="w-5 h-5" />
+      </button>
 
-    <div className="flex items-center gap-3 mb-2">
-      <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-        <Upload className="w-7 h-7" />
+      <div className="flex items-center gap-3 mb-2">
+        <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+          <Upload className="w-7 h-7" />
+        </div>
+        <div>
+          <h2 id="evidence-upload-title" className="text-2xl font-bold">
+            Upload Evidence
+          </h2>
+          <p className="text-blue-100 text-sm">
+            Add supporting documents to your claim
+          </p>
+        </div>
       </div>
-      <div>
-        <h2 id="evidence-upload-title" className="text-2xl font-bold">
-          Upload Evidence
-        </h2>
-        <p className="text-blue-100 text-sm">
-          Add supporting documents to your claim
-        </p>
-      </div>
+
+      {claimDetails && (
+        <div className="mt-3 bg-white/10 rounded-lg p-3">
+          <p className="text-sm text-blue-100">
+            <strong>Claim:</strong>{" "}
+            {claimDetails.type || "Disability Compensation"} •
+            <strong> ID:</strong> {claimId}
+          </p>
+        </div>
+      )}
     </div>
-
-    {claimDetails && (
-      <div className="mt-3 bg-white/10 rounded-lg p-3">
-        <p className="text-sm text-blue-100">
-          <strong>Claim:</strong>{" "}
-          {claimDetails.type || "Disability Compensation"} •
-          <strong> ID:</strong> {claimId}
-        </p>
-      </div>
-    )}
-  </div>
-);
+  );
+};
 
 const EvidencePrivacyNotice = () => (
   <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 rounded-xl p-4 mb-6">

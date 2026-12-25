@@ -23,6 +23,7 @@ import ReportBugLink from "./ReportBugLink";
 import { useRiskAssessment } from "../hooks/useRiskAssessment";
 import { useAIRiskAnalysis } from "../hooks/useAIRiskAnalysis";
 import { formatMoney } from "../utils/rateFormat";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Risk meter visualization — needle position derived from the risk level.
@@ -843,6 +844,7 @@ function RiskResultsPanel({
  * Modal header — title, AI status badge, bug report link, close button.
  */
 function RiskAssessmentHeader({ onClose, onReportBug, onOpenAISettings }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex-shrink-0 bg-gradient-to-r from-orange-600 to-red-600 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
@@ -851,7 +853,7 @@ function RiskAssessmentHeader({ onClose, onReportBug, onOpenAISettings }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

@@ -137,3 +137,43 @@ for (const theme of ["light", "dark"] as const) {
     });
   }
 }
+
+/**
+ * The sweeps above read a card's hover colours only when the mouse happens to
+ * be left over it, so this puts the pointer on every card in turn.
+ */
+test.describe("contrast under the pointer, dark theme", () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  test("every VA Resources card stays readable with the pointer on it", async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await bootForSweep(page, "dark");
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("openVAResources")),
+    );
+    const dialog = page.getByRole("dialog").first();
+    const sections = dialog.locator("button:has(h3)");
+    await sections.first().waitFor();
+    for (const section of await sections.all()) {
+      const shown = await dialog.locator("h4").count();
+      await section.click();
+      // That closed a section which was already open, so open it again.
+      if ((await dialog.locator("h4").count()) < shown) await section.click();
+    }
+    const cards = dialog.locator(".grid > *");
+    const count = await cards.count();
+    expect(count).toBeGreaterThan(40);
+
+    const problems = new Set<string>();
+    for (let i = 0; i < count; i++) {
+      await cards.nth(i).hover();
+      for (const problem of await contrastProblems(page)) problems.add(problem);
+    }
+    expect([...problems]).toEqual([]);
+  });
+});

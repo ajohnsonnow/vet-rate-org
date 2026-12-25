@@ -54,6 +54,7 @@ import {
   RestoreBackupDialog,
   closeBackupScreen,
 } from "./RestoreBackupDialog";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleString();
@@ -648,64 +649,70 @@ function useBackupOperations({
   return { ...state, ...handlers };
 }
 
-const MultiCloudHeader = ({ onClose, activeTab, setActiveTab }) => (
-  <div>
-    <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-6 py-4">
-      <HeaderCloseSlot
-        close={
-          <button
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="grid h-11 w-11 shrink-0 place-items-center text-2xl font-bold text-white transition-colors hover:text-cyan-200"
-          >
-            ×
-          </button>
-        }
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="text-3xl">🏰</div>
-          <div className="min-w-0">
-            <h1 id="multicloud-title" className="text-xl font-bold text-white">
-              The Redundant Bunker Network
-            </h1>
-            <p className="text-sm text-cyan-100">
-              Multi-cloud backup with military-grade encryption
-            </p>
-          </div>
-        </div>
-      </HeaderCloseSlot>
-    </div>
-
-    <div className="flex border-b border-gray-200 dark:border-gray-700">
-      {[
-        {
-          id: "providers",
-          label: "☁️ Cloud Providers",
-          desc: "Connect accounts",
-        },
-        { id: "backups", label: "💾 Backups", desc: "Manage backups" },
-        {
-          id: "settings",
-          label: "🔒 Security",
-          desc: "Encryption settings",
-        },
-      ].map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
-            activeTab === tab.id
-              ? "border-b-2 border-cyan-500 bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-white"
-          }`}
+const MultiCloudHeader = ({ onClose, activeTab, setActiveTab }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div>
+      <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-6 py-4">
+        <HeaderCloseSlot
+          close={
+            <button
+              onClick={onClose}
+              aria-label={closeLabel}
+              className="grid h-11 w-11 shrink-0 place-items-center text-2xl font-bold text-white transition-colors hover:text-cyan-200"
+            >
+              ×
+            </button>
+          }
         >
-          <div>{tab.label}</div>
-          <div className="text-xs font-normal">{tab.desc}</div>
-        </button>
-      ))}
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="text-3xl">🏰</div>
+            <div className="min-w-0">
+              <h1
+                id="multicloud-title"
+                className="text-xl font-bold text-white"
+              >
+                The Redundant Bunker Network
+              </h1>
+              <p className="text-sm text-cyan-100">
+                Multi-cloud backup with military-grade encryption
+              </p>
+            </div>
+          </div>
+        </HeaderCloseSlot>
+      </div>
+
+      <div className="flex border-b border-gray-200 dark:border-gray-700">
+        {[
+          {
+            id: "providers",
+            label: "☁️ Cloud Providers",
+            desc: "Connect accounts",
+          },
+          { id: "backups", label: "💾 Backups", desc: "Manage backups" },
+          {
+            id: "settings",
+            label: "🔒 Security",
+            desc: "Encryption settings",
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
+              activeTab === tab.id
+                ? "border-b-2 border-cyan-500 bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white"
+                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-white"
+            }`}
+          >
+            <div>{tab.label}</div>
+            <div className="text-xs font-normal">{tab.desc}</div>
+          </button>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const StatusBanner = ({ status, error }) => {
   if (!status && !error) return null;

@@ -27,6 +27,7 @@ import {
   SideSelectField,
 } from "./ConditionLocationFields";
 import { APP_TRANSLATIONS } from "../i18n/translations";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Common VA disabilities with typical ratings
 const commonConditions = [
@@ -289,71 +290,75 @@ const SandboxHeader = ({
   monthlyPay,
   isAnimating,
   ratesYear,
-}) => (
-  <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-4 text-white sm:p-6">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h2
-          id="whatif-sandbox-title"
-          className="mb-1 text-xl font-bold sm:mb-2 sm:text-3xl"
+}) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-purple-600 to-blue-600 p-4 text-white sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2
+            id="whatif-sandbox-title"
+            className="mb-1 text-xl font-bold sm:mb-2 sm:text-3xl"
+          >
+            🎯 The What-If Sandbox{" "}
+            <span className="rounded bg-amber-700 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">
+              BETA
+            </span>
+          </h2>
+          <p className="text-sm text-white/90 sm:text-base">
+            Visual drag-and-drop scenario planner with real-time VA math
+          </p>
+        </div>
+        <button
+          onClick={onClose}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl font-bold text-white transition-colors hover:bg-white/20"
+          aria-label={closeLabel}
+          data-header-close
         >
-          🎯 The What-If Sandbox{" "}
-          <span className="rounded bg-amber-700 px-1.5 py-0.5 align-middle text-[10px] font-bold text-white">
-            BETA
-          </span>
-        </h2>
-        <p className="text-sm text-white/90 sm:text-base">
-          Visual drag-and-drop scenario planner with real-time VA math
-        </p>
+          ×
+        </button>
       </div>
-      <button
-        onClick={onClose}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl font-bold text-white transition-colors hover:bg-white/20"
-        aria-label="Close dialog"
-      >
-        ×
-      </button>
-    </div>
 
-    {/* Result Display */}
-    <div
-      className={`mt-4 rounded-lg bg-white/10 p-4 backdrop-blur-sm transition-all duration-300 sm:p-6 ${
-        isAnimating ? "scale-105" : "scale-100"
-      }`}
-    >
-      <div className="grid grid-cols-2 gap-4 sm:gap-6">
-        <div>
-          <p className="mb-1 text-xs text-white/75 sm:text-sm">
-            Combined VA Rating
-          </p>
-          <p
-            data-testid="combined-rating"
-            className={`text-3xl font-bold transition-all duration-300 sm:text-5xl ${
-              isAnimating ? "scale-110" : "scale-100"
-            }`}
-          >
-            {combinedRating}%
-          </p>
-        </div>
-        <div>
-          <p className="mb-1 text-xs text-white/75 sm:text-sm">
-            Monthly Compensation
-          </p>
-          <p
-            className={`text-3xl font-bold transition-all duration-300 sm:text-5xl ${
-              isAnimating ? "scale-110 text-green-300" : "scale-100"
-            }`}
-          >
-            {formatMoney(monthlyPay)}
-          </p>
-          <p className="mt-1 text-xs text-white/60">
-            {ratesYear} rates (no dependents)
-          </p>
+      {/* Result Display */}
+      <div
+        className={`mt-4 rounded-lg bg-white/10 p-4 backdrop-blur-sm transition-all duration-300 sm:p-6 ${
+          isAnimating ? "scale-105" : "scale-100"
+        }`}
+      >
+        <div className="grid grid-cols-2 gap-4 sm:gap-6">
+          <div>
+            <p className="mb-1 text-xs text-white/75 sm:text-sm">
+              Combined VA Rating
+            </p>
+            <p
+              data-testid="combined-rating"
+              className={`text-3xl font-bold transition-all duration-300 sm:text-5xl ${
+                isAnimating ? "scale-110" : "scale-100"
+              }`}
+            >
+              {combinedRating}%
+            </p>
+          </div>
+          <div>
+            <p className="mb-1 text-xs text-white/75 sm:text-sm">
+              Monthly Compensation
+            </p>
+            <p
+              className={`text-3xl font-bold transition-all duration-300 sm:text-5xl ${
+                isAnimating ? "scale-110 text-green-300" : "scale-100"
+              }`}
+            >
+              {formatMoney(monthlyPay)}
+            </p>
+            <p className="mt-1 text-xs text-white/60">
+              {ratesYear} rates (no dependents)
+            </p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ConditionLibrary = ({
   availableConditions,

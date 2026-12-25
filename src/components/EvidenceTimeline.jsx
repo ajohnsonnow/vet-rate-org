@@ -22,6 +22,7 @@ import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
 import { formatLocalDate } from "../utils/dateUtils";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Event categories with their visual styles
 const EVENT_TYPES = {
@@ -563,6 +564,7 @@ function performRemoveEvent({
 }
 
 function TimelineModalHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-slate-600 to-gray-700 p-4 shadow-lg">
       <HeaderCloseSlot
@@ -571,7 +573,7 @@ function TimelineModalHeader({ onClose, onReportBug }) {
             <button
               onClick={onClose}
               className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               <svg
                 className="w-6 h-6"

@@ -20,6 +20,7 @@ import FeedbackEmailActions from "./common/FeedbackEmailActions";
 import { useLanguage } from "../contexts/LanguageContext";
 import { prepareFeedbackEmail } from "../utils/feedbackScrub";
 import EmailPreview from "./common/EmailPreview";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // ============================================
 // CONFIGURATION
@@ -745,61 +746,64 @@ const RoadmapStatsBar = ({ stats, userVotes }) => (
   </div>
 );
 
-const RoadmapModalHeader = ({ onClose, stats, userVotes }) => (
-  <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-600 text-white px-6 py-5 flex-shrink-0 rounded-t-2xl">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
-          aria-label="Close roadmap"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+const RoadmapModalHeader = ({ onClose, stats, userVotes }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-600 text-white px-6 py-5 flex-shrink-0 rounded-t-2xl">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="bg-white/20 rounded-xl p-2">
-          <svg
-            className="w-8 h-8"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
-            />
-          </svg>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="bg-white/20 rounded-xl p-2">
+            <svg
+              className="w-8 h-8"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"
+              />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <h2 id="community-roadmap-title" className="text-2xl font-bold">
+              🗺️ Community Roadmap
+            </h2>
+            <p className="text-purple-100 text-sm">
+              Vote on features • See what&apos;s coming • Share your ideas
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2 id="community-roadmap-title" className="text-2xl font-bold">
-            🗺️ Community Roadmap
-          </h2>
-          <p className="text-purple-100 text-sm">
-            Vote on features • See what&apos;s coming • Share your ideas
-          </p>
-        </div>
-      </div>
-    </HeaderCloseSlot>
+      </HeaderCloseSlot>
 
-    <RoadmapStatsBar stats={stats} userVotes={userVotes} />
-  </div>
-);
+      <RoadmapStatsBar stats={stats} userVotes={userVotes} />
+    </div>
+  );
+};
 
 const RoadmapActionBar = ({
   roadmapItems,

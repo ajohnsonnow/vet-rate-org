@@ -132,6 +132,7 @@ import {
   COMBAT_PRESUMPTION_CITATION,
 } from "../utils/combatService";
 import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 function getRatingBadgeClass(rating) {
   if (rating >= 70)
@@ -368,6 +369,7 @@ async function _importVaData(vaAccessToken, ctx) {
 }
 
 function MyPacketHeader({ onClose, onReportBug, packetContentRef, t }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-slate-700 to-slate-800 text-white px-4 sm:px-6 py-4 sm:py-6">
       <HeaderCloseSlot
@@ -376,7 +378,7 @@ function MyPacketHeader({ onClose, onReportBug, packetContentRef, t }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6 sm:w-8 sm:h-8"

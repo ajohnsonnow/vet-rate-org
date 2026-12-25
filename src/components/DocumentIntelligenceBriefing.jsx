@@ -33,6 +33,7 @@ import { getReadingNotices } from "../utils/readingNotices";
 import FormationTourReview from "./FormationTourReview";
 import useFormationTourReview from "../hooks/useFormationTourReview";
 import { applyVerifiedFields } from "../utils/formationTours";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Internal/metadata fields skipped when filtering extracted data for display
 const EXCLUDED_METADATA_FIELDS = new Set([
@@ -1239,6 +1240,7 @@ function DocumentBriefingHeader({
   onPrev,
   onNext,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white sm:p-6">
       <div className="flex items-center justify-between gap-2">
@@ -1262,7 +1264,8 @@ function DocumentBriefingHeader({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={closeLabel}
+          data-header-close
           className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl text-white transition-colors hover:bg-white/20"
         >
           ×

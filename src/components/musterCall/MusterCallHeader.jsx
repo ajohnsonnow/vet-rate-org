@@ -9,8 +9,10 @@
 
 import ReportBugLink from "../ReportBugLink";
 import HeaderCloseSlot from "../common/HeaderCloseSlot";
+import useCloseLabel from "../../hooks/useCloseLabel";
 
 export default function MusterCallHeader({ onClose, processing }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-700 dark:to-blue-900 p-6 text-white">
       <HeaderCloseSlot
@@ -19,7 +21,7 @@ export default function MusterCallHeader({ onClose, processing }) {
             onClick={onClose}
             disabled={processing}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

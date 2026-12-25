@@ -20,6 +20,7 @@ import {
   copyDbqSummaryToClipboard,
 } from "../utils/pdfDbqFiller";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const STATUS_MESSAGE_CLASSES = {
   success:
@@ -161,6 +162,7 @@ async function copyDbqSummary(formData, deps) {
 }
 
 function ShareMenuHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4">
       <div className="flex justify-between items-start">
@@ -178,7 +180,8 @@ function ShareMenuHeader({ onClose }) {
         <button
           onClick={onClose}
           className="text-white/80 hover:text-white text-xl font-bold"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           ×
         </button>

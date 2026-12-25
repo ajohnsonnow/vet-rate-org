@@ -6,6 +6,7 @@ import {
   saveStatementForCondition,
   getStatement,
 } from "../../utils/claimsStorage";
+import useCloseLabel from "../../hooks/useCloseLabel";
 
 const SecondaryScout = lazy(() => import("../../components/SecondaryScout"));
 const SecondaryScoutLauncher = lazy(
@@ -93,7 +94,7 @@ function SecondaryScoutHeader({
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={useCloseLabel()}
           >
             <svg
               className="w-5 h-5 sm:w-6 sm:h-6"

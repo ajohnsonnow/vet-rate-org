@@ -29,6 +29,7 @@ import {
   QUICK_PHRASES,
   getPhraseLanguages,
 } from "../data/veteranTranslatorPhrases";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const PHRASE_LANGUAGE_COUNT = getPhraseLanguages().length;
 
@@ -286,52 +287,56 @@ function useTranslatorConversation(appLanguage, SUPPORTED_LANGUAGES) {
   };
 }
 
-const TranslatorHeader = ({ onClose, onReportBug }) => (
-  <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-4 text-white sm:px-6">
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="hidden text-3xl sm:inline">🤝</span>
-      <div className="min-w-0">
-        <h2
-          id="veteran-translator-title"
-          className="truncate text-lg font-bold sm:text-xl"
+const TranslatorHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-4 text-white sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="hidden text-3xl sm:inline">🤝</span>
+        <div className="min-w-0">
+          <h2
+            id="veteran-translator-title"
+            className="truncate text-lg font-bold sm:text-xl"
+          >
+            Veteran Translator
+          </h2>
+          <p className="truncate text-xs text-amber-100 sm:text-sm">
+            Connect across language barriers
+          </p>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="Veteran Translator"
+          />
+        )}
+        <button
+          onClick={onClose}
+          aria-label={closeLabel}
+          data-header-close
+          className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-white/20"
         >
-          Veteran Translator
-        </h2>
-        <p className="truncate text-xs text-amber-100 sm:text-sm">
-          Connect across language barriers
-        </p>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
       </div>
     </div>
-    <div className="flex shrink-0 items-center gap-2">
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="Veteran Translator"
-        />
-      )}
-      <button
-        onClick={onClose}
-        aria-label="Close dialog"
-        className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-white/20"
-      >
-        <svg
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-    </div>
-  </div>
-);
+  );
+};
 
 const TranslatorFooter = ({ isSpeaking }) => (
   <div className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between">

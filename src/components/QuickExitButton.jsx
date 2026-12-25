@@ -6,6 +6,8 @@ const EXIT_NOTE =
 
 // Above the tour's popover (z-index 100001, BootCampTour.jsx) and every dialog,
 // so Quick Exit is tappable at every step of the first run.
+// The label and side padding stop growing with the screen's width, so that the
+// button stays one line and whole at very large text on a small phone.
 const SubtleExit = ({
   posClass,
   className,
@@ -17,7 +19,7 @@ const SubtleExit = ({
     onClick={handleClick}
     onMouseEnter={() => setIsHovered(true)}
     onMouseLeave={() => setIsHovered(false)}
-    className={`${posClass} z-[100002] px-3 py-1.5 text-xs
+    className={`${posClass} z-[100002] px-[min(0.75rem,8vw)] py-1.5 text-[length:min(0.75rem,11vw)] leading-4 whitespace-nowrap
       ${isHovered ? "bg-slate-700 text-white" : "bg-slate-800 text-slate-400"}
       border border-slate-700 rounded-md transition-all hover:border-slate-600
       ${className}`}

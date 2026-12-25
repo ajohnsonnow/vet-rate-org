@@ -16,6 +16,7 @@ import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import { useLanguage } from "../contexts/LanguageContext";
 import { DESKTOP_NAV_ID, PHONE_MENU_EVENT } from "../utils/phoneTour";
 import { useHeaderRowFit } from "../hooks/useHeaderRowFit";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const VETERAN_RESOURCES = [
   // CRISIS - Always first
@@ -1668,48 +1669,51 @@ const LowerHeaderRow = ({
   </div>
 );
 
-const MobileMenuHeader = ({ setShowMobileMenu, always }) => (
-  // pt-20 below `md` reserves the same Quick Exit gutter as
-  // ResponsiveModal.jsx (D3, 52a1edd8): this drawer's own left edge sits
-  // close enough to the viewport's left edge at 320-360px that the fixed
-  // top-left Quick Exit button covers the "Menu" title. `md:` (not `sm:`):
-  // this whole drawer is `md:hidden` (see MobileMenuDrawer), so it only ever
-  // renders full-bleed/near-full-width - dropping to pt-4 at `sm:` left the
-  // 640-767px band with just 16px of clearance from Quick Exit, which moves
-  // to top-right at that same `sm:` breakpoint and reached this header's own
-  // close button there (measured at 640x800/700x900).
-  // `always`: the drawer is standing in for the header's second row at `md` and
-  // up, where Quick Exit is top-right over this header's close button.
-  <div
-    className={`sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 ${always ? "" : "md:pt-4 "}flex justify-between items-center shadow-md z-10`}
-  >
-    <div>
-      <h2 id="mobile-menu-title" className="text-lg font-bold">
-        Menu
-      </h2>
-    </div>
-    <button
-      type="button"
-      onClick={() => setShowMobileMenu(false)}
-      className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-      aria-label="Close menu"
+const MobileMenuHeader = ({ setShowMobileMenu, always }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    // pt-20 below `md` reserves the same Quick Exit gutter as
+    // ResponsiveModal.jsx (D3, 52a1edd8): this drawer's own left edge sits
+    // close enough to the viewport's left edge at 320-360px that the fixed
+    // top-left Quick Exit button covers the "Menu" title. `md:` (not `sm:`):
+    // this whole drawer is `md:hidden` (see MobileMenuDrawer), so it only ever
+    // renders full-bleed/near-full-width - dropping to pt-4 at `sm:` left the
+    // 640-767px band with just 16px of clearance from Quick Exit, which moves
+    // to top-right at that same `sm:` breakpoint and reached this header's own
+    // close button there (measured at 640x800/700x900).
+    // `always`: the drawer is standing in for the header's second row at `md` and
+    // up, where Quick Exit is top-right over this header's close button.
+    <div
+      className={`sticky top-0 bg-gradient-to-r from-va-blue to-blue-700 dark:from-gray-800 dark:to-gray-900 text-white p-4 pt-20 ${always ? "" : "md:pt-4 "}flex justify-between items-center shadow-md z-10`}
     >
-      <svg
-        className="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
+      <div>
+        <h2 id="mobile-menu-title" className="text-lg font-bold">
+          Menu
+        </h2>
+      </div>
+      <button
+        type="button"
+        onClick={() => setShowMobileMenu(false)}
+        className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+        aria-label={closeLabel}
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M6 18L18 6M6 6l12 12"
-        />
-      </svg>
-    </button>
-  </div>
-);
+        <svg
+          className="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+};
 
 const MobileMenuCoreNav = ({
   t,

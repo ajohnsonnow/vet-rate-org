@@ -50,6 +50,7 @@ import {
   substituteVeteranNamePlaceholder,
   resolveVeteranDisplayName,
 } from "../utils/aiStatementHelper";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Relationship types that affect the interview questions
@@ -837,78 +838,81 @@ const WitnessBenchHeader = ({
   onOpenAISettings,
   onReportBug,
   contentRef,
-}) => (
-  <div className="flex-shrink-0 bg-gradient-to-r from-violet-600 to-purple-600 p-4 shadow-lg rounded-t-xl">
-    <HeaderCloseSlot
-      close={
-        <button
-          type="button"
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+}) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex-shrink-0 bg-gradient-to-r from-violet-600 to-purple-600 p-4 shadow-lg rounded-t-xl">
+      <HeaderCloseSlot
+        close={
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="text-3xl shrink-0">👥</span>
-        <div className="min-w-0">
-          <h2
-            id="witness-bench-title"
-            className="text-xl font-bold text-white flex flex-wrap items-center gap-2"
-          >
-            {t("witnessBench", "title")}
-            <span className="px-1.5 py-0.5 bg-violet-500 text-white text-[10px] font-bold rounded">
-              {t("witnessBench", "aiBadge")}
-            </span>
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
-              {t("witnessBench", "betaBadge")}
-            </span>
-          </h2>
-          <p className="text-sm text-violet-100">
-            {t("witnessBench", "subtitle")}
-          </p>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="text-3xl shrink-0">👥</span>
+          <div className="min-w-0">
+            <h2
+              id="witness-bench-title"
+              className="text-xl font-bold text-white flex flex-wrap items-center gap-2"
+            >
+              {t("witnessBench", "title")}
+              <span className="px-1.5 py-0.5 bg-violet-500 text-white text-[10px] font-bold rounded">
+                {t("witnessBench", "aiBadge")}
+              </span>
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
+                {t("witnessBench", "betaBadge")}
+              </span>
+            </h2>
+            <p className="text-sm text-violet-100">
+              {t("witnessBench", "subtitle")}
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {/* AI status and model badges. Not shown while a small on-device
+        <div className="flex flex-wrap items-center gap-2">
+          {/* AI status and model badges. Not shown while a small on-device
             model would answer: the interview then uses the built-in
             questions and no model is asked. */}
-        {!smallModelAnswering(getAIStatus()) && (
-          <>
-            <LLMRecommendationBadge toolId="witness-bench" />
-            <AIStatusBadge onClick={onOpenAISettings} />
-          </>
-        )}
-        <ShareButton
-          targetRef={contentRef}
-          filename="witness-statement"
-          variant="icon"
-        />
-        {onReportBug && (
-          <ReportBugLink
-            onClick={onReportBug}
-            variant="light"
-            moduleName="The Witness Bench"
+          {!smallModelAnswering(getAIStatus()) && (
+            <>
+              <LLMRecommendationBadge toolId="witness-bench" />
+              <AIStatusBadge onClick={onOpenAISettings} />
+            </>
+          )}
+          <ShareButton
+            targetRef={contentRef}
+            filename="witness-statement"
+            variant="icon"
           />
-        )}
-      </div>
-    </HeaderCloseSlot>
-  </div>
-);
+          {onReportBug && (
+            <ReportBugLink
+              onClick={onReportBug}
+              variant="light"
+              moduleName="The Witness Bench"
+            />
+          )}
+        </div>
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const WitnessBenchIntro = ({ t }) => (
   <>

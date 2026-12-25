@@ -40,6 +40,7 @@ import {
   PACKET_DOC_TYPES,
 } from "../utils/myPacketManager";
 import { annotateConditionVerification } from "../utils/hallucinationTrap";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Configure PDF.js worker - use bundled worker from npm package for version compatibility
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
@@ -728,6 +729,7 @@ function AiScanButtonContent({ isProcessing, processingStage, aiAvailable }) {
 }
 
 function BlueButtonHeader({ onClose, onOpenAISettings, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-violet-600 to-purple-600 p-4 shadow-lg">
       <HeaderCloseSlot
@@ -736,7 +738,7 @@ function BlueButtonHeader({ onClose, onOpenAISettings, onReportBug }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

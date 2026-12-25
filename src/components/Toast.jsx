@@ -4,7 +4,7 @@
  * Military-themed messaging for veteran users
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import {
   X,
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   WifiOff,
   RefreshCw,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Toast severity levels
@@ -74,6 +75,7 @@ const Toast = ({
   onClose,
   onAction,
 }) => {
+  const textId = useId();
   const [isExiting, setIsExiting] = useState(false);
 
   // Errors, warnings, and network drops interrupt (assertive); success/info
@@ -125,14 +127,7 @@ const Toast = ({
       <div className="flex-shrink-0 mt-0.5">{getToastIcon(type)}</div>
 
       <div className="flex-1 min-w-0">
-        {title && (
-          <p className="font-semibold text-sm text-gray-900 dark:text-gray-100 mb-1">
-            {title}
-          </p>
-        )}
-        {message && (
-          <p className="text-sm text-gray-700 dark:text-gray-300">{message}</p>
-        )}
+        <ToastText id={textId} title={title} message={message} />
 
         {action && (
           <button
@@ -145,14 +140,46 @@ const Toast = ({
         )}
       </div>
 
-      <button
+      <ToastCloseButton
         onClick={handleClose}
-        className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold rounded p-1"
-        aria-label="Close notification"
-      >
-        <X className="w-5 h-5" />
-      </button>
+        describedBy={`${textId}-title ${textId}-message`}
+      />
     </div>
+  );
+};
+
+const ToastText = ({ id, title, message }) => (
+  <>
+    {title && (
+      <p
+        id={`${id}-title`}
+        className="font-semibold text-sm text-gray-900 dark:text-gray-100 mb-1"
+      >
+        {title}
+      </p>
+    )}
+    {message && (
+      <p
+        id={`${id}-message`}
+        className="text-sm text-gray-700 dark:text-gray-300"
+      >
+        {message}
+      </p>
+    )}
+  </>
+);
+
+const ToastCloseButton = ({ onClick, describedBy }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <button
+      onClick={onClick}
+      className="flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-va-gold rounded p-1"
+      aria-label={closeLabel}
+      aria-describedby={describedBy}
+    >
+      <X className="w-5 h-5" />
+    </button>
   );
 };
 

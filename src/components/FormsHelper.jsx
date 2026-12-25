@@ -45,6 +45,7 @@ import {
 import { isSameCalendarDay } from "../utils/serviceEntryDate";
 import { getSavedClaims } from "../utils/claimsStorage";
 import { normalizeConditionName } from "../utils/conditionName";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const forms = [
   {
@@ -8463,6 +8464,7 @@ function FormsHelperHeader({
   formsContentRef,
   t,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex-shrink-0 bg-gradient-to-r from-violet-600 to-purple-600 text-white px-6 py-4 z-10">
       <HeaderCloseSlot
@@ -8471,7 +8473,7 @@ function FormsHelperHeader({
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

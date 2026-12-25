@@ -25,6 +25,7 @@ import {
   searchMOS as searchMOSFromDB,
 } from "../data/mosDatabase";
 import { getVeteranProfile, getServicePeriods } from "../utils/veteranProfile";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Legacy MOS Database (for backwards compatibility)
@@ -1302,6 +1303,7 @@ function MOSRecordsPrefillBanner({ seeded }) {
  * MOSHazardMatcherHeader - Modal header with title and close button
  */
 function MOSHazardMatcherHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex-shrink-0 bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-500 text-white px-6 py-6 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
@@ -1330,7 +1332,8 @@ function MOSHazardMatcherHeader({ onClose }) {
         <button
           onClick={onClose}
           className="p-2 text-black hover:bg-black/10 rounded-lg transition-colors"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <svg
             className="w-6 h-6"

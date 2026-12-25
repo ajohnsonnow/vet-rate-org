@@ -20,6 +20,7 @@ import ReportBugLink from "./ReportBugLink";
 import { getVeteranAIContext } from "../utils/veteranContextProvider";
 import CrisisCard from "./CrisisCard";
 import { checkTypedText } from "../utils/crisisWatch";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // BVA Judge personalities and response patterns
 const JUDGE_PERSONAS = {
@@ -1032,6 +1033,7 @@ function TribunalHeader({
   onOpenAISettings,
   headingRef,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-gray-800 to-gray-900 px-4 py-4 text-white sm:px-6 sm:py-6">
       <HeaderCloseSlot
@@ -1040,7 +1042,7 @@ function TribunalHeader({
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl font-bold text-white transition-colors hover:bg-white/20"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             ×
           </button>

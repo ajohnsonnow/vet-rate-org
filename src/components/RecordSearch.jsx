@@ -18,34 +18,41 @@ import {
   COMMON_MEDICAL_KEYWORDS,
 } from "../utils/pdfSearchEngine";
 import { escapeHtml } from "../utils/sanitize";
+import useCloseLabel from "../hooks/useCloseLabel";
 
-const ModalHeader = ({ onClose }) => (
-  <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-blue-200 transition-colors text-2xl font-bold"
-          aria-label="Close"
-        >
-          ×
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="text-3xl">🔍</div>
-        <div className="min-w-0">
-          <h1 id="record-search-title" className="text-xl font-bold text-white">
-            The Needle in the Haystack
-          </h1>
-          <p className="text-blue-100 text-sm">
-            Search 2,000+ page PDFs in seconds
-          </p>
+const ModalHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-blue-200 transition-colors text-2xl font-bold"
+            aria-label={closeLabel}
+          >
+            ×
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="text-3xl">🔍</div>
+          <div className="min-w-0">
+            <h1
+              id="record-search-title"
+              className="text-xl font-bold text-white"
+            >
+              The Needle in the Haystack
+            </h1>
+            <p className="text-blue-100 text-sm">
+              Search 2,000+ page PDFs in seconds
+            </p>
+          </div>
         </div>
-      </div>
-    </HeaderCloseSlot>
-  </div>
-);
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const Explainer = () => (
   <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-400/30 rounded-lg p-6 mb-6">
