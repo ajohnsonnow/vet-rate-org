@@ -76,7 +76,7 @@ describe("buttons that are on, in the accessibility themes", () => {
   it("TBI Comfort: every white-label fill gets a warm, darker color", () => {
     const label = colorOf("tbi-comfort", "text-white", "color");
     expect(buttonFills.size).toBeGreaterThan(10);
-    for (const name of [...buttonFills, "bg-gradient-to-r"]) {
+    for (const name of [...buttonFills, "from-blue-600", "from-red-600"]) {
       const fill = colorOf("tbi-comfort", name, "background-color");
       expect(fill, name).toBeDefined();
       expect(contrast(fill, label), name).toBeGreaterThanOrEqual(4.5);
