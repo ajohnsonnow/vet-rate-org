@@ -532,7 +532,7 @@ const PathfinderConsentGate = ({ handleConsent, t }) => (
     <button
       type="button"
       onClick={handleConsent}
-      className="w-full px-6 py-3 bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-emerald-700 transition-all flex items-center justify-center gap-2"
+      className="w-full px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-semibold hover:from-teal-800 hover:to-emerald-800 transition-all flex items-center justify-center gap-2"
     >
       <CheckIcon /> {t("pathfinder", "iUnderstandContinue")}
     </button>
