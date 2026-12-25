@@ -1,4 +1,4 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, Browser, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {
   WIDTHS,
@@ -12,7 +12,8 @@ import { gradientProblems } from "./gradientContrast";
 
 /**
  * Colour contrast on every swept screen (home, all 48 tools, every tab), in
- * the light and dark themes, at 390, 1280 and 3840px. Runs axe's
+ * the light and dark themes, at 390, 1280 and 3840px, and in the High Contrast
+ * and color-blind themes at 1280px. Runs axe's
  * `color-contrast` rule (WCAG 1.4.3: 4.5:1 for text, 3:1 for large text) and
  * fails on any node it reports.
  *
@@ -141,6 +142,73 @@ for (const theme of ["light", "dark"] as const) {
       });
     });
   }
+}
+
+const COLOR_MODES = [
+  "protanopia",
+  "deuteranopia",
+  "tritanopia",
+  "high-contrast",
+];
+
+// CI runs one test at a time and this job is near its time limit, so the four
+// modes run side by side, each in its own browser context.
+async function sweepColorModes(
+  browser: Browser,
+  theme: "light" | "dark",
+  run: (page: Page) => ReturnType<typeof sweep>,
+): Promise<{ screens: number[]; findings: string }> {
+  const results = await Promise.all(
+    COLOR_MODES.map(async (mode) => {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 900 },
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      await bootForSweep(page, theme, mode);
+      await expect(page.locator("html")).toHaveClass(new RegExp(`cb-${mode}`));
+      const { screens, findings } = await run(page);
+      await context.close();
+      return {
+        screens,
+        findings: findings.map((f) => ({
+          ...f,
+          screen: `${mode}: ${f.screen}`,
+        })),
+      };
+    }),
+  );
+  return {
+    screens: results.map(({ screens }) => screens),
+    findings: describeFindings(results.flatMap(({ findings }) => findings)),
+  };
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(`contrast sweep, ${theme} theme with each color mode`, () => {
+    test("no colour-contrast failure on any tool or tab", async ({
+      browser,
+    }) => {
+      test.setTimeout(1_800_000);
+      const { screens, findings } = await sweepColorModes(
+        browser,
+        theme,
+        (page) => sweep(page, (p) => contrastProblems(p)),
+      );
+      expect(Math.min(...screens)).toBeGreaterThan(48);
+      expect(findings).toBe("");
+    });
+
+    test("no colour-contrast failure in the states behind input", async ({
+      browser,
+    }) => {
+      test.setTimeout(1_800_000);
+      const { findings } = await sweepColorModes(browser, theme, (page) =>
+        sweepStates(page, contrastProblemsWholePage),
+      );
+      expect(findings).toBe("");
+    });
+  });
 }
 
 /**

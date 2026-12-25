@@ -96,17 +96,14 @@ describe("buttons that are on, in the accessibility themes", () => {
     expect(contrast(fill, label)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("High Contrast: a gradient with a white label turns black", () => {
-    const rule = rules.find(({ selector }) =>
-      selector.includes(
-        "html.cb-high-contrast:not(.dark) .text-white:is(.bg-gradient-to-r",
-      ),
-    );
-    expect(colorIn(rule?.body ?? "", "background-color")).toBe("#000");
-  });
-
   it("Tritanopia: the teal that replaces blue holds a white label", () => {
-    for (const name of ["bg-blue-600", "bg-va-blue", "from-va-blue"]) {
+    const brand = rules.find(
+      ({ selector }) => selector === "html.cb-tritanopia",
+    );
+    expect(contrast(colorIn(brand.body, "--va-blue"), "#fff")).toBeGreaterThan(
+      7,
+    );
+    for (const name of ["bg-blue-600", "from-va-blue"]) {
       const fill = colorOf("cb-tritanopia", name, "background-color");
       expect(fill, name).toBeDefined();
       expect(contrast(fill, "#ffffff"), name).toBeGreaterThanOrEqual(4.5);
@@ -114,19 +111,66 @@ describe("buttons that are on, in the accessibility themes", () => {
   });
 
   it("Protanopia: the purple that replaces red reads on pale red", () => {
-    const text = colorOf("cb-protanopia", "bg-red-100", "color");
+    const text = colorOf("cb-protanopia", "text-red-600", "color");
     expect(contrast(text ?? "#fee2e2", "#fee2e2")).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("High Contrast: gray footer links turn light on the dark footer", () => {
-    const rule = rules.find(({ selector }) =>
-      selector.includes("footer.bg-gray-900 :is(.text-gray-400"),
+  it("Tritanopia: link buttons and the skip link stay readable", () => {
+    const link = colorOf("cb-tritanopia", "text-blue-600", "color");
+    const skip = colorOf("cb-tritanopia", "skip-link", "background-color");
+    expect(contrast(link, "#f3f4f0")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(skip ?? "#009688", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("High Contrast", () => {
+  it("a gradient turns black and lightens its text", () => {
+    const rule = rules.find(
+      ({ selector }) =>
+        selector.startsWith("html.cb-high-contrast:not(.dark)") &&
+        selector.includes(":not(.bg-clip-text"),
     );
-    const text = colorIn(rule?.body ?? "", "color") ?? "#333333";
+    expect(colorIn(rule?.body ?? "", "background-color")).toBe("#000");
+    for (const name of ["--hc-ink", "--hc-muted"]) {
+      const text = colorIn(rule?.body ?? "", name) ?? "#000000";
+      expect(contrast(text, "#000"), name).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  it("every pale gradient in the app turns white", () => {
+    const rule = rules.find(
+      ({ selector }) =>
+        selector.startsWith("html.cb-high-contrast:not(.dark)") &&
+        selector.includes(":where( .from-"),
+    );
+    expect(colorIn(rule?.body ?? "", "background-color")).toBe("#fff");
+    const used = readdirSync(SRC, { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith(".jsx") && !file.includes("__tests__"))
+      .flatMap((file) =>
+        [
+          ...readFileSync(path.join(SRC, file), "utf8").matchAll(
+            /(?<![\w:-])from-[a-z]+-(?:50|100|200)(?![\w/])/g,
+          ),
+        ].map(([name]) => name),
+      );
+    const listed = (rule?.selector ?? "").match(/from-[a-z]+-\d+/g);
+    expect(new Set(used).size).toBeGreaterThan(10);
+    expect(listed).toEqual(expect.arrayContaining([...new Set(used)]));
+  });
+
+  it("gray links turn light on the dark footer", () => {
+    const rule = rules.find(
+      ({ selector, body }) =>
+        selector.startsWith("html.cb-high-contrast:not(.dark)") &&
+        selector.includes(".bg-gray-900") &&
+        body.includes("--hc-muted"),
+    );
+    const text = colorIn(rule?.body ?? "", "--hc-muted") ?? "#333333";
     expect(contrast(text, "#111827")).toBeGreaterThanOrEqual(7);
   });
 
-  it("High Contrast: the language button names its white label", () => {
+  it("the language button names its white label", () => {
     const source = readFileSync(
       path.join(SRC, "components", "LanguageSelector.jsx"),
       "utf8",
@@ -135,10 +179,10 @@ describe("buttons that are on, in the accessibility themes", () => {
     expect(button.match(/className="([^"]*)"/)?.[1]).toMatch(/\btext-white\b/);
   });
 
-  it("Tritanopia: link buttons and the skip link stay readable", () => {
-    const link = colorOf("cb-tritanopia", "text-blue-600", "color");
-    const skip = colorOf("cb-tritanopia", "skip-link", "background-color");
-    expect(contrast(link, "#f3f4f0")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(skip ?? "#009688", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  it("text painted with a gradient gets a solid color", () => {
+    const rule = rules.find(({ selector }) =>
+      selector.startsWith("html.cb-high-contrast .bg-clip-text"),
+    );
+    expect(rule?.body).toContain("color: var(--hc-ink)");
   });
 });
