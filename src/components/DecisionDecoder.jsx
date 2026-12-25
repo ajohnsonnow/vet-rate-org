@@ -1033,7 +1033,7 @@ const DecodeButton = ({ isLoading, denialText, handleDecode }) => (
     type="button"
     onClick={() => handleDecode(denialText)}
     disabled={isLoading || !denialText.trim()}
-    className="w-full mt-4 px-6 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg font-bold text-lg hover:from-amber-600 hover:to-orange-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+    className="w-full mt-4 px-6 py-4 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold text-lg hover:from-amber-800 hover:to-orange-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
   >
     {isLoading ? (
       <>

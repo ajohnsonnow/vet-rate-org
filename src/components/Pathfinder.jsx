@@ -618,7 +618,7 @@ const PathfinderAnalyzeButton = ({
       !isAnyAIAvailable() ||
       ratings.filter((r) => r.condition?.trim()).length === 0
     }
-    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-500 to-emerald-600 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-xl font-semibold hover:from-teal-800 hover:to-emerald-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
   >
     {isAnalyzing ? (
       <>

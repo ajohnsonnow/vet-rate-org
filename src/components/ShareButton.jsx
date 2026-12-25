@@ -390,7 +390,7 @@ const ShareButtonFloating = ({
     <button
       onClick={handlePreview}
       disabled={isCapturing}
-      className={`fixed bottom-20 right-4 z-40 p-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full shadow-2xl hover:scale-110 transition-transform disabled:opacity-50 ${className}`}
+      className={`fixed bottom-20 right-4 z-40 p-4 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-full shadow-2xl hover:scale-110 transition-transform disabled:opacity-50 ${className}`}
       aria-label="Export for Reddit (PII Protected)"
     >
       {isCapturing ? (

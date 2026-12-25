@@ -103,7 +103,7 @@ const AIHelpButton = ({ fieldName, fieldHelping, onClick, t }) => (
     type="button"
     onClick={onClick}
     disabled={fieldHelping === fieldName}
-    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-full hover:from-purple-600 hover:to-indigo-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
   >
     {fieldHelping === fieldName ? (
       <>

@@ -1282,7 +1282,7 @@ const InterviewNavButtons = ({
         type="button"
         onClick={onGenerateStatement}
         disabled={answeredCount < 3 || isGeneratingStatement}
-        className="flex-1 px-4 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-bold hover:from-green-700 hover:to-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="flex-1 px-4 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-xl font-bold hover:from-green-800 hover:to-emerald-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {isGeneratingStatement ? (
           <>

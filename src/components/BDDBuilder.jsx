@@ -805,7 +805,7 @@ const SetupView = ({ separationDate, branch, onSetDate, onSetBranch }) => {
           onSetDate(localDate);
         }}
         disabled={!localDate}
-        className="w-full py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-lg rounded-lg hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
+        className="w-full py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold text-lg rounded-lg hover:from-emerald-800 hover:to-teal-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
       >
         🚀 Launch BDD Builder
       </button>

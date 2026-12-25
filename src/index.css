@@ -612,12 +612,28 @@ html:not(.dark)
   background-color: #c2410c; /* orange-700 */
 }
 
-.text-white.bg-yellow-500 {
+.text-white:is(.bg-yellow-500, .bg-yellow-600) {
   background-color: #a16207; /* yellow-700 */
 }
 
-.text-white.bg-teal-500 {
+.text-white.hover\:bg-yellow-500:hover {
+  background-color: #854d0e; /* yellow-800 */
+}
+
+.text-white:is(.bg-teal-500, .bg-teal-600) {
   background-color: #0f766e; /* teal-700 */
+}
+
+.text-white:is(.hover\:bg-teal-600, .hover\:bg-teal-700):hover {
+  background-color: #115e59; /* teal-800 */
+}
+
+.text-white.bg-emerald-600 {
+  background-color: #047857; /* emerald-700 */
+}
+
+.text-white:is(.hover\:bg-emerald-500, .hover\:bg-emerald-700):hover {
+  background-color: #065f46; /* emerald-800 */
 }
 
 .text-white.bg-red-500 {
