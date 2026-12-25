@@ -27,7 +27,7 @@ const SecurityBadge = () => {
           full-screen modal on phones, same as those buttons). */}
       <button
         onClick={() => setShowModal(true)}
-        className="above-mobile-nav fixed bottom-4 right-4 z-50 bg-gradient-to-r from-green-500 to-blue-500 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold"
+        className="above-mobile-nav fixed bottom-4 right-4 z-50 bg-gradient-to-r from-green-700 to-blue-600 text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold"
         aria-label="Private by default - View Security Proof"
       >
         <Shield className="w-5 h-5" />

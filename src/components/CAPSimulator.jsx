@@ -1708,7 +1708,7 @@ function CAPIntroModeButtons({ setMode }) {
       <div className="flex flex-wrap gap-4 justify-center">
         <button
           onClick={() => setMode("select-condition")}
-          className="px-6 py-4 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-bold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3 min-w-[200px] justify-center"
+          className="px-6 py-4 bg-gradient-to-r from-teal-700 to-teal-800 text-white font-bold rounded-xl hover:from-teal-800 hover:to-teal-900 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3 min-w-[200px] justify-center"
         >
           <ClipboardList className="h-6 w-6" />
           <div className="text-left">
@@ -1720,7 +1720,7 @@ function CAPIntroModeButtons({ setMode }) {
         </button>
         <button
           onClick={() => setMode("exam-prep")}
-          className="px-6 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold rounded-xl hover:from-emerald-700 hover:to-emerald-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3 min-w-[200px] justify-center"
+          className="px-6 py-4 bg-gradient-to-r from-emerald-700 to-emerald-800 text-white font-bold rounded-xl hover:from-emerald-800 hover:to-emerald-900 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-3 min-w-[200px] justify-center"
         >
           <FileText className="h-6 w-6" />
           <div className="text-left">

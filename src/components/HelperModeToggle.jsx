@@ -95,7 +95,7 @@ function CompactToggle({
         onClick={onToggleClick}
         className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg group ${
           isHelperMode
-            ? "bg-gradient-to-r from-pink-500 to-rose-500 text-white border border-pink-300"
+            ? "bg-gradient-to-r from-pink-600 to-rose-600 text-white border border-pink-300"
             : "bg-gradient-to-r from-pink-100 to-rose-100 dark:from-pink-900/50 dark:to-rose-900/50 text-pink-700 dark:text-pink-300 border border-pink-300/50 dark:border-pink-600/50 hover:from-pink-200 hover:to-rose-200 dark:hover:from-pink-800/60 dark:hover:to-rose-800/60"
         }`}
         aria-label={
@@ -383,7 +383,7 @@ function ExplainerFooter({ onDismiss, onConfirm }) {
       </button>
       <button
         onClick={onConfirm}
-        className="flex-1 px-6 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+        className="flex-1 px-6 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
       >
         ✨ Enable Helper Mode
       </button>

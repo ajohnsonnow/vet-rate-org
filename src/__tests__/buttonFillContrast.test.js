@@ -75,15 +75,15 @@ describe("white labels on buttons that can be turned off", () => {
   });
 });
 
-describe("white labels while the pointer is over them", () => {
-  // The brand ramp (blue, cyan, indigo) reaches 4.5 to 1 at step 600.
-  const isPale = (name) => {
-    const color = fillOf(name);
-    if (color) return onWhite(color) < 4.5;
-    const [, family, shade] = name.split("-");
-    return /^(blue|cyan|indigo)$/.test(family) && Number(shade) < 600;
-  };
+// The brand ramp (blue, cyan, indigo) reaches 4.5 to 1 at step 600.
+const isPale = (name) => {
+  const color = fillOf(name);
+  if (color) return onWhite(color) < 4.5;
+  const [, family, shade] = name.split("-");
+  return /^(blue|cyan|indigo)$/.test(family) && Number(shade) < 600;
+};
 
+describe("white labels while the pointer is over them", () => {
   const steps = readdirSync(SRC, { recursive: true })
     .map(String)
     .filter((file) => /\.jsx?$/.test(file) && !file.includes("__tests__"))
@@ -125,33 +125,30 @@ describe("white labels while the pointer is over them", () => {
 });
 
 describe("gradient buttons with a white label", () => {
-  it.each([
-    "AboutUs.jsx",
-    "FloatingBugButton.jsx",
-    "IntelligenceBriefing.jsx",
-    "Pathfinder.jsx",
-    "SecondaryScoutLauncher.jsx",
-    "SharkRadar.jsx",
-  ])("%s: every color is dark enough, at rest and on hover", (file) => {
-    const source = readFileSync(path.join(SRC, "components", file), "utf8");
-    const steps = source
-      .split("<button")
-      .slice(1)
-      .map((part) => part.slice(0, part.indexOf("</button>")))
-      .flatMap((part) => [...part.matchAll(/["`]([^"`]*)["`]/g)])
-      .map(([, text]) => text.split(/\s+/))
-      .filter(
-        (names) =>
-          names.includes("text-white") &&
-          names.some((name) => name.startsWith("bg-gradient-to-")),
-      )
-      .flat()
-      .filter((name) => /^(hover:)?(from|via|to)-[a-z]+-\d+$/.test(name));
-    expect(steps.length).toBeGreaterThan(0);
-    const tooPale = steps.filter((name) => {
-      const color = fillOf(name.replace("hover:", ""));
-      return color && onWhite(color) < 4.5;
-    });
+  it("use only colors that are dark enough, at rest and on hover", () => {
+    const steps = readdirSync(SRC, { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith(".jsx") && !file.includes("__tests__"))
+      .flatMap((file) =>
+        readFileSync(path.join(SRC, file), "utf8")
+          .split("<button")
+          .slice(1)
+          .map((part) => part.split("</button>")[0])
+          .flatMap((part) => [...part.matchAll(/"([^"\n]*)"/g)])
+          .map(([, text]) => text.split(/\s+/))
+          .filter(
+            (names) =>
+              names.includes("text-white") &&
+              names.some((name) => name.startsWith("bg-gradient-to-")),
+          )
+          .flat()
+          .filter((name) => /^(hover:)?(from|via|to)-[a-z]+-\d+$/.test(name))
+          .map((name) => ({ file: path.basename(file), name })),
+      );
+    const tooPale = steps
+      .filter(({ name }) => isPale(name.replace("hover:", "")))
+      .map(({ file, name }) => `${file} ${name}`);
+    expect(steps.length).toBeGreaterThan(100);
     expect(tooPale).toEqual([]);
   });
 });

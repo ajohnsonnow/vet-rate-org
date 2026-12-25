@@ -684,7 +684,7 @@ const DefaultDropdownFooter = ({
           setShowTranslator(true);
           setIsOpen(false);
         }}
-        className="px-3 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2"
+        className="px-3 py-2 bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 text-white text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2"
       >
         <span>🤝</span>
         <span>Translator</span>
