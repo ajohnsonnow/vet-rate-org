@@ -8,6 +8,7 @@ import { generateAI } from "../utils/unifiedAIService";
 import { AI_DATA_CLASS } from "../utils/aiDataClassPolicy";
 import { AIStatusBadge } from "./AIModeSelector";
 import { LLMRecommendationBadge } from "./LLMRecommendation";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * LegislativeWatchdog Component - "The Rule Change Radar"
@@ -235,79 +236,82 @@ const WatchdogHeader = ({
   onReportBug,
   urgentCount,
   commentPeriodCount,
-}) => (
-  <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden flex-shrink-0">
-    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
-    <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
+}) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden flex-shrink-0">
+      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+            <span className="text-3xl">📡</span>
+          </div>
+          <div className="min-w-0">
+            <h2 id="watchdog-title" className="text-2xl sm:text-3xl font-bold">
+              Legislative Watchdog{" "}
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-xs font-bold rounded align-middle">
+                BETA
+              </span>
+            </h2>
+            <p className="text-orange-100 text-sm sm:text-base mt-1">
+              VA Rule Change Radar • Never Be Blindsided
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {onReportBug && (
+            <ReportBugLink
+              onClick={onReportBug}
+              variant="light"
+              moduleName="Legislative Watchdog"
             />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="w-14 h-14 shrink-0 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
-          <span className="text-3xl">📡</span>
+          )}
+          <LLMRecommendationBadge toolId="legislative-watchdog" />
+          <AIStatusBadge />
         </div>
-        <div className="min-w-0">
-          <h2 id="watchdog-title" className="text-2xl sm:text-3xl font-bold">
-            Legislative Watchdog{" "}
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
-              BETA
-            </span>
-          </h2>
-          <p className="text-orange-100 text-sm sm:text-base mt-1">
-            VA Rule Change Radar • Never Be Blindsided
-          </p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {onReportBug && (
-          <ReportBugLink
-            onClick={onReportBug}
-            variant="light"
-            moduleName="Legislative Watchdog"
-          />
-        )}
-        <LLMRecommendationBadge toolId="legislative-watchdog" />
-        <AIStatusBadge />
-      </div>
-    </HeaderCloseSlot>
+      </HeaderCloseSlot>
 
-    {/* Alert Badges */}
-    <div className="relative mt-4 flex flex-wrap gap-2">
-      {urgentCount > 0 && (
-        <span className="px-3 py-1 bg-red-500/80 backdrop-blur rounded-full text-sm font-bold flex items-center gap-1">
-          🚨 {urgentCount} Urgent Alert{urgentCount > 1 ? "s" : ""}
-        </span>
-      )}
-      {commentPeriodCount > 0 && (
-        <span className="px-3 py-1 bg-white/20 backdrop-blur rounded-full text-sm font-medium flex items-center gap-1">
-          💬 {commentPeriodCount} Open for Comment
-        </span>
-      )}
+      {/* Alert Badges */}
+      <div className="relative mt-4 flex flex-wrap gap-2">
+        {urgentCount > 0 && (
+          <span className="px-3 py-1 bg-red-500/80 backdrop-blur rounded-full text-sm font-bold flex items-center gap-1">
+            🚨 {urgentCount} Urgent Alert{urgentCount > 1 ? "s" : ""}
+          </span>
+        )}
+        {commentPeriodCount > 0 && (
+          <span className="px-3 py-1 bg-white/20 backdrop-blur rounded-full text-sm font-medium flex items-center gap-1">
+            💬 {commentPeriodCount} Open for Comment
+          </span>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Search input and category filter buttons
 const WatchdogFilters = ({

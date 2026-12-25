@@ -48,6 +48,7 @@ import {
   AlertCircle,
   Medal,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 function _authStatusLabel(authLoading, isAuthenticated) {
   if (authLoading) return "Checking authentication...";
@@ -329,6 +330,7 @@ function RawJsonToggle({ isOpen, onToggle, data }) {
 }
 
 function VaIntegrationHeaderTop({ onClose, setShowSandboxTest }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-4">
@@ -358,7 +360,8 @@ function VaIntegrationHeaderTop({ onClose, setShowSandboxTest }) {
       <button
         onClick={onClose}
         className="text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-2 transition-colors"
-        aria-label="Close"
+        aria-label={closeLabel}
+        data-header-close
       >
         <svg
           className="w-6 h-6"

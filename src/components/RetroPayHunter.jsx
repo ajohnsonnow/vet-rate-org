@@ -42,6 +42,7 @@ import { checkBilateralFactorCompliance } from "../utils/vaCalculator";
 import { formatLocalDate } from "../utils/dateUtils";
 import { formatMoney, formatRateDate } from "../utils/rateFormat";
 import RateTableNotice from "./RateTableNotice";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const STORAGE_KEY = "vet_rate_retro_pay_history";
 
@@ -386,6 +387,7 @@ Be direct, practical, and emphasize that retroactive pay claims have specific ti
 }
 
 function RetroPayHunterHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-600 text-white px-6 py-6 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
@@ -398,7 +400,7 @@ function RetroPayHunterHeader({ onClose, onReportBug }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white/80 hover:text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

@@ -18,6 +18,7 @@ import { getMyRatings } from "../utils/veteranProfile";
 import { getSavedClaims } from "../utils/claimsStorage";
 import { normalizeConditionName } from "../utils/conditionName";
 import { loadVKB } from "../utils/veteranKnowledgeBase";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -279,6 +280,7 @@ function computeRecommendation(answers) {
 }
 
 function AppealsLaneHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between bg-gradient-to-r from-blue-600 to-cyan-600 p-4 text-white">
       <div>
@@ -298,7 +300,8 @@ function AppealsLaneHeader({ onClose }) {
           flush top-right at every width instead of shifting left. */}
       <button
         onClick={onClose}
-        aria-label="Close"
+        aria-label={closeLabel}
+        data-header-close
         className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl text-white hover:text-blue-200"
       >
         ×

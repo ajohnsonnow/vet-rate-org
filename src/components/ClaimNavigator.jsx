@@ -98,6 +98,7 @@ import {
 } from "../utils/claimIntegration";
 
 import ReportBugLink from "./ReportBugLink";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // ============================================
 // ICON MAPPING
@@ -448,16 +449,19 @@ const NavigatorActions = ({ onReportBug, onShowHelp, onExport, onImport }) => (
   </>
 );
 
-const NavigatorCloseButton = ({ onClose }) => (
-  <button
-    data-navigator-close
-    onClick={onClose}
-    className="p-2 text-slate-400 hover:text-red-400 transition-colors"
-    aria-label="Close"
-  >
-    <X className="w-5 h-5" />
-  </button>
-);
+const NavigatorCloseButton = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <button
+      data-navigator-close
+      onClick={onClose}
+      className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+      aria-label={closeLabel}
+    >
+      <X className="w-5 h-5" />
+    </button>
+  );
+};
 
 const NavigatorHeader = ({
   view,
@@ -2141,20 +2145,24 @@ const EvidenceSection = ({
 // ============================================
 // HELP MODAL COMPONENT
 // ============================================
-const HelpModalHeader = ({ onClose }) => (
-  <div className="p-4 border-b border-slate-700 flex items-center justify-between bg-slate-800">
-    <h2 id="claimnav-help-title" className="text-lg font-bold text-white">
-      How to Use Claim Navigator
-    </h2>
-    <button
-      onClick={onClose}
-      aria-label="Close"
-      className="text-slate-400 hover:text-white"
-    >
-      <X className="w-5 h-5" />
-    </button>
-  </div>
-);
+const HelpModalHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="p-4 border-b border-slate-700 flex items-center justify-between bg-slate-800">
+      <h2 id="claimnav-help-title" className="text-lg font-bold text-white">
+        How to Use Claim Navigator
+      </h2>
+      <button
+        onClick={onClose}
+        aria-label={closeLabel}
+        data-header-close
+        className="text-slate-400 hover:text-white"
+      >
+        <X className="w-5 h-5" />
+      </button>
+    </div>
+  );
+};
 
 const BigThreeHelpSection = () => (
   <section>

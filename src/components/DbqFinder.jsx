@@ -35,6 +35,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 import { searchForms, formatForms } from "../api/vaSandbox";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Common DBQ categories for quick access - translation keys
 const DBQ_CATEGORIES = [
@@ -202,12 +203,14 @@ function useDbqSearch() {
 }
 
 function DbqFinderHeader({ onClose, t }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6 relative">
       <button
         onClick={onClose}
         className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full p-2 transition-colors"
-        aria-label="Close"
+        aria-label={closeLabel}
+        data-header-close
       >
         <X className="w-5 h-5" />
       </button>

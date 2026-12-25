@@ -81,6 +81,7 @@ import {
   Check,
   Percent,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // ============================================================================
 // API CATALOG - Defines all 7 VA APIs with use cases
@@ -1774,6 +1775,7 @@ function VaSignInUnavailable({ savedRecords, onClear }) {
 // MODAL SHELL
 // ============================================================================
 function VaDataCenterModalHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
       <div className="flex items-center gap-3">
@@ -1794,7 +1796,7 @@ function VaDataCenterModalHeader({ onClose }) {
       </div>
       <button
         onClick={onClose}
-        aria-label="Close VA Data Center"
+        aria-label={closeLabel}
         className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
       >
         <XCircle className="w-6 h-6 text-gray-500" />

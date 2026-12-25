@@ -10,6 +10,7 @@
 import React, { useState, useEffect } from "react";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { getServiceHistory } from "../utils/veteranProfile";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // DD214 Block field definitions with tooltips
 const DD214_FIELDS = {
@@ -396,7 +397,8 @@ function DD214FormBuilderHeader({
         <button
           onClick={onClose}
           className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-          aria-label="Close"
+          aria-label={useCloseLabel()}
+          data-header-close
         >
           <svg
             className="w-6 h-6 text-gray-500 dark:text-gray-400"

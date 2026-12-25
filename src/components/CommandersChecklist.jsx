@@ -12,6 +12,7 @@
 import { useState } from "react";
 import useClaimProgress from "../utils/useClaimProgress";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Tool navigation mapping
 const TOOL_LINKS = {
@@ -370,6 +371,7 @@ export default function CommandersChecklist({
 }
 
 function ChecklistModalHeader({ progress, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div
       className={`bg-gradient-to-r ${getTierValue(
@@ -395,7 +397,8 @@ function ChecklistModalHeader({ progress, onClose }) {
         <button
           onClick={onClose}
           className="text-white hover:text-gray-200 text-2xl font-bold"
-          aria-label="Close dialog"
+          aria-label={closeLabel}
+          data-header-close
         >
           ×
         </button>

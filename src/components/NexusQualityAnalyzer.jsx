@@ -15,6 +15,7 @@ import {
   scoreNexusQuality,
 } from "../data/bvaSuccessData";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const getProviderRateTextClass = (grantRate) => {
   if (grantRate >= 70) return "text-green-600";
@@ -285,6 +286,7 @@ const ProviderComparisonChart = () => (
 );
 
 const NexusQualityAnalyzer = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
   const [nexusText, setNexusText] = useState("");
   const [providerType, setProviderType] = useState("");
   const [showJudgeQuotes, setShowJudgeQuotes] = useState(false);
@@ -319,7 +321,8 @@ const NexusQualityAnalyzer = ({ onClose }) => {
           </div>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={closeLabel}
+            data-header-close
             className="text-white hover:text-indigo-200 text-2xl"
           >
             ×

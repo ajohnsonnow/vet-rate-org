@@ -25,6 +25,7 @@ import {
 } from "../utils/bddData.js";
 import { SERVICE_BRANCHES } from "../config/affiliations.js";
 import { getVeteranProfile, getServicePeriods } from "../utils/veteranProfile";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Free-text branch names (profile.branch, servicePeriod.branch) -> the
 // kebab-case ids BranchSelector/SERVICE_BRANCHES use.
@@ -325,13 +326,14 @@ function useBDDBuilderState() {
 // ══════════════════════════════════════════════════════════════
 
 function BDDBuilderTitleRow({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <HeaderCloseSlot
       close={
         <button
           onClick={onClose}
           className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close BDD Builder"
+          aria-label={closeLabel}
         >
           <svg
             className="w-6 h-6"

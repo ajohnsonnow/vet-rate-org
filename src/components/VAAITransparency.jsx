@@ -19,6 +19,7 @@ import {
 import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * VAAITransparency Component
@@ -902,6 +903,7 @@ function VAAITransparencyTabs({ activeTab, onChangeTab }) {
 }
 
 function VAAITransparencyHeader({ activeTab, onChangeTab, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <>
       <div className="flex-shrink-0 bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 p-6 rounded-t-lg">
@@ -910,7 +912,7 @@ function VAAITransparencyHeader({ activeTab, onChangeTab, onClose }) {
             <button
               onClick={onClose}
               className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               <X className="h-6 w-6" />
             </button>

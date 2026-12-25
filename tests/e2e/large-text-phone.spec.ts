@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { bootForSweep, describeFindings, sweep } from "./sweep";
 
 /**
@@ -387,3 +387,96 @@ test("390px wide at 100% text: the Million Dollar Dashboard total keeps a line a
   });
   expect(lineHeight).toBeGreaterThanOrEqual(fontSize - 0.5);
 });
+
+test("844x390 at 200% text: the Million Dollar Dashboard does not scroll sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await textAt200(page);
+  await bootForSweep(page);
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("openMillionDollarDashboard")),
+  );
+  // The cards appear once the total has counted up to its full width.
+  await page
+    .getByRole("dialog")
+    .getByText("VA Disability Pay")
+    .waitFor({ timeout: 15000 });
+
+  const { measurement } = await inspectScreen(page);
+  expect(measurement).toMatchObject({
+    pageOverflow: 0,
+    dialogOverflow: 0,
+    paneOverflow: 0,
+  });
+  const total = page.getByRole("dialog").locator("h1.bg-clip-text").first();
+  const box = await total.evaluate((el) => ({
+    spills: el.scrollWidth - el.clientWidth,
+    right: el.getBoundingClientRect().right,
+  }));
+  expect(box.spills).toBeLessThanOrEqual(1);
+  expect(box.right).toBeLessThanOrEqual(844);
+});
+
+const MANUAL_SIDEBAR =
+  'div.overflow-y-auto:has(nav[aria-label="Field Manual sections"])';
+
+async function openFieldManual(page: Page) {
+  await bootForSweep(page);
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("openUserManual")),
+  );
+  const sidebar = page.locator(MANUAL_SIDEBAR);
+  await sidebar.waitFor({ state: "visible", timeout: 15000 });
+  return sidebar;
+}
+
+/** Sidebar buttons that the search box still covers when scrolled to the top. */
+const coveredSections = (sidebar: Locator) =>
+  sidebar.evaluate((pane) => {
+    const hidden: string[] = [];
+    for (const button of pane.querySelectorAll("nav button")) {
+      button.scrollIntoView({ block: "start", behavior: "instant" });
+      const r = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + Math.min(r.height / 2, 20),
+      );
+      if (!hit || !button.contains(hit))
+        hidden.push((button.textContent ?? "").trim());
+    }
+    pane.scrollTop = 0;
+    return hidden;
+  });
+
+test("844x390 at 200% text: the Field Manual search box and sections are both usable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await textAt200(page);
+  const sidebar = await openFieldManual(page);
+
+  await sidebar.getByRole("textbox").click({ trial: true, timeout: 4_000 });
+  expect(await coveredSections(sidebar)).toEqual([]);
+});
+
+for (const size of [
+  { width: 844, height: 390 },
+  { width: 1280, height: 800 },
+]) {
+  test(`${size.width}x${size.height} at 100% text: the Field Manual search box stays at the top of the sidebar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    const sidebar = await openFieldManual(page);
+    const gap = await sidebar.evaluate((pane) => {
+      pane.scrollTop = 300;
+      const field = pane.querySelector("input")!;
+      return (
+        field.getBoundingClientRect().bottom - pane.getBoundingClientRect().top
+      );
+    });
+    expect(gap).toBeGreaterThan(40);
+    await sidebar.getByRole("textbox").click({ trial: true, timeout: 4_000 });
+  });
+}

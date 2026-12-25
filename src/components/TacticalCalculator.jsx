@@ -44,6 +44,7 @@ import {
   saveCalculatorDraft,
   noDependents,
 } from "../utils/calculatorDraft";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * TacticalCalculator - "The Rate You Deserve"
@@ -3213,6 +3214,7 @@ function TacticalCalculatorHeader({
   onReportBug,
   onClose,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white px-4 sm:px-6 py-4 sm:py-6 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
@@ -3224,7 +3226,7 @@ function TacticalCalculatorHeader({
             type="button"
             onClick={onClose}
             className="p-2 sm:p-3 text-white hover:bg-white/20 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-5 h-5 sm:w-6 sm:h-6"

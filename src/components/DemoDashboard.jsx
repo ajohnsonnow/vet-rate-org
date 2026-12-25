@@ -63,6 +63,7 @@ import {
   Activity,
   Zap,
 } from "lucide-react";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // =============================================================================
 // STATUS HELPERS
@@ -674,6 +675,7 @@ function DemoDashboardHeader({
   onLogout,
   counts,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-6">
       <div className="flex items-center justify-between">
@@ -710,7 +712,8 @@ function DemoDashboardHeader({
         <button
           onClick={onClose}
           className="text-white/70 hover:text-white hover:bg-white/10 rounded-lg p-2 transition-colors"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <svg
             className="w-6 h-6"

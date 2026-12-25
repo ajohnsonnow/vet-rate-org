@@ -20,6 +20,7 @@ import {
   compareDocumentVersions,
   removeDocumentFromVKB,
 } from "../utils/veteranKnowledgeBase";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const formatDate = (isoString) => {
   const date = new Date(isoString);
@@ -149,47 +150,50 @@ function useVKBTimelineData(onDocumentClick) {
   };
 }
 
-const TimelineHeaderTitle = ({ totalDocs, onClose }) => (
-  <div className="mb-4">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-slate-400 hover:text-white transition-colors"
-          aria-label="Close timeline"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+const TimelineHeaderTitle = ({ totalDocs, onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="mb-4">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-slate-400 hover:text-white transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="min-w-0">
-        <h2
-          id="vkb-timeline-title"
-          className="text-2xl font-bold text-white flex items-center space-x-2"
-        >
-          <span>📚</span>
-          <span>Knowledge Base Timeline</span>
-        </h2>
-        <p className="text-slate-400 mt-1">
-          {totalDocs} document{totalDocs !== 1 ? "s" : ""} in your Veteran
-          Knowledge Base
-        </p>
-      </div>
-    </HeaderCloseSlot>
-  </div>
-);
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="min-w-0">
+          <h2
+            id="vkb-timeline-title"
+            className="text-2xl font-bold text-white flex items-center space-x-2"
+          >
+            <span>📚</span>
+            <span>Knowledge Base Timeline</span>
+          </h2>
+          <p className="text-slate-400 mt-1">
+            {totalDocs} document{totalDocs !== 1 ? "s" : ""} in your Veteran
+            Knowledge Base
+          </p>
+        </div>
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const TimelineHeaderFilters = ({
   totalDocs,
@@ -394,34 +398,38 @@ const TimelineDocumentCard = ({
   );
 };
 
-const ComparisonModalHeader = ({ onClose }) => (
-  <div className="p-6 border-b border-slate-700">
-    <div className="flex items-center justify-between">
-      <h3 id="vkb-comparison-title" className="text-xl font-bold text-white">
-        Document Comparison
-      </h3>
-      <button
-        onClick={onClose}
-        className="text-slate-400 hover:text-white transition-colors"
-        aria-label="Close comparison"
-      >
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+const ComparisonModalHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="p-6 border-b border-slate-700">
+      <div className="flex items-center justify-between">
+        <h3 id="vkb-comparison-title" className="text-xl font-bold text-white">
+          Document Comparison
+        </h3>
+        <button
+          onClick={onClose}
+          className="text-slate-400 hover:text-white transition-colors"
+          aria-label={closeLabel}
+          data-header-close
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ComparisonModalSummary = ({ comparisonResult }) => (
   <div className="grid grid-cols-2 gap-4 mb-6">

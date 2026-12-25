@@ -28,6 +28,7 @@ import {
 } from "docx";
 import jsPDF from "jspdf";
 import ReportBugLink from "./ReportBugLink";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Record types available for FOIA request
@@ -1257,58 +1258,61 @@ const ReviewDownloadStep = ({
 // Shared modal chrome
 // ---------------------------------------------------------------------------
 
-const FOIAModalHeader = ({ onClose, onReportBug }) => (
-  <div className="flex-shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 p-4 shadow-lg rounded-t-xl z-10">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-          aria-label="Close"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+const FOIAModalHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex-shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 p-4 shadow-lg rounded-t-xl z-10">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="text-3xl">🔑</span>
-        <div className="min-w-0">
-          <h2
-            id="foia-generator-title"
-            className="text-xl font-bold text-white"
-          >
-            The Keysmith{" "}
-            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
-              BETA
-            </span>
-          </h2>
-          <p className="text-sm text-amber-100">
-            FOIA / C-File Request Generator
-          </p>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="text-3xl">🔑</span>
+          <div className="min-w-0">
+            <h2
+              id="foia-generator-title"
+              className="text-xl font-bold text-white"
+            >
+              The Keysmith{" "}
+              <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
+                BETA
+              </span>
+            </h2>
+            <p className="text-sm text-amber-100">
+              FOIA / C-File Request Generator
+            </p>
+          </div>
         </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="FOIA Keysmith"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="FOIA Keysmith"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const ProgressSteps = ({ step }) => (
   <div className="px-6 pt-6">

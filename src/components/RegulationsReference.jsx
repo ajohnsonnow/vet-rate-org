@@ -26,6 +26,7 @@ const title38Regulations = getTitle38Regulations();
 import { sanitizeUrl } from "../utils/sanitize";
 import ResponsiveModal from "./common/ResponsiveModal";
 import ScrollRegion from "./common/ScrollRegion";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Pre-sanitize all eCFR URLs from static JSON at module load time - fully outside any
 // user-input (searchTerm) taint flow. Build a Map for O(1) safe URL lookups at render.
@@ -65,60 +66,64 @@ const REGULATIONS_TABS = [
   { id: "mistakes", label: "?? Mistakes" },
 ];
 
-const RegulationsHeader = ({ onClose, activeTab, setActiveTab }) => (
-  <div className="bg-gradient-to-r from-blue-700 to-blue-800 text-white p-4 sm:p-6 relative">
-    <button
-      onClick={onClose}
-      className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors"
-      aria-label="Close"
-    >
-      <X className="h-6 w-6" />
-    </button>
+const RegulationsHeader = ({ onClose, activeTab, setActiveTab }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-blue-700 to-blue-800 text-white p-4 sm:p-6 relative">
+      <button
+        onClick={onClose}
+        className="absolute top-4 right-4 text-white hover:text-gray-200 transition-colors"
+        aria-label={closeLabel}
+        data-header-close
+      >
+        <X className="h-6 w-6" />
+      </button>
 
-    <div className="flex items-center gap-3 justify-center">
-      <Scale className="h-8 w-8" />
-      <div>
-        <h2 id="regulations-title" className="text-2xl font-bold">
-          38 CFR Title 38 - Your Rights & The Rules{" "}
-          <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
-            BETA
-          </span>
-        </h2>
-        <p className="text-blue-200 text-sm">
-          Claims, Appeals & Pension Regulations - Know Your Rights
-        </p>
+      <div className="flex items-center gap-3 justify-center">
+        <Scale className="h-8 w-8" />
+        <div>
+          <h2 id="regulations-title" className="text-2xl font-bold">
+            38 CFR Title 38 - Your Rights & The Rules{" "}
+            <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded align-middle">
+              BETA
+            </span>
+          </h2>
+          <p className="text-blue-200 text-sm">
+            Claims, Appeals & Pension Regulations - Know Your Rights
+          </p>
+        </div>
+      </div>
+
+      <p className="text-blue-100 text-center mt-3 max-w-2xl mx-auto text-sm">
+        {cfr3Regulations.description}
+      </p>
+
+      {/* Revision Info */}
+      <p className="text-blue-300 text-center mt-1 text-xs">
+        eCFR data current as of{" "}
+        {cfr3Regulations.revisionInfo?.displayDate || "1/15/2026"} - Last
+        amended {cfr3Regulations.revisionInfo?.lastAmended || "1/09/2026"}
+      </p>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap justify-center gap-2 mt-4">
+        {REGULATIONS_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === tab.id
+                ? "bg-white text-blue-700"
+                : "bg-blue-600 text-white hover:bg-blue-500"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
     </div>
-
-    <p className="text-blue-100 text-center mt-3 max-w-2xl mx-auto text-sm">
-      {cfr3Regulations.description}
-    </p>
-
-    {/* Revision Info */}
-    <p className="text-blue-300 text-center mt-1 text-xs">
-      eCFR data current as of{" "}
-      {cfr3Regulations.revisionInfo?.displayDate || "1/15/2026"} - Last amended{" "}
-      {cfr3Regulations.revisionInfo?.lastAmended || "1/09/2026"}
-    </p>
-
-    {/* Tabs */}
-    <div className="flex flex-wrap justify-center gap-2 mt-4">
-      {REGULATIONS_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-            activeTab === tab.id
-              ? "bg-white text-blue-700"
-              : "bg-blue-600 text-white hover:bg-blue-500"
-          }`}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
-  </div>
-);
+  );
+};
 
 const RegulationItem = ({ reg }) => (
   <div className="border-2 border-blue-100 dark:border-blue-900 rounded-lg p-4 bg-blue-50/50 dark:bg-blue-900/20">

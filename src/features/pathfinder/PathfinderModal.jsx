@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect } from "react";
 import ReportBugLink from "../../components/ReportBugLink";
 import ResponsiveModal from "../../components/common/ResponsiveModal";
 import HeaderCloseSlot from "../../components/common/HeaderCloseSlot";
+import useCloseLabel from "../../hooks/useCloseLabel";
 
 const Pathfinder = lazy(() => import("../../components/Pathfinder"));
 
@@ -10,6 +11,7 @@ const Pathfinder = lazy(() => import("../../components/Pathfinder"));
  * it under the max-lines-per-function budget (audit, wave 4).
  */
 function PathfinderModalHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 to-emerald-600 p-4 shadow-lg">
       <HeaderCloseSlot
@@ -17,7 +19,7 @@ function PathfinderModalHeader({ onClose, onReportBug }) {
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

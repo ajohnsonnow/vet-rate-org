@@ -37,6 +37,7 @@ import FeatureLookup from "./FeatureLookup";
 // Import storage utilities for stats
 import { getBugStatistics } from "../utils/bugReportStorage";
 import { getFeatureStatistics } from "../utils/featureRequestStorage";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 function formatTime(ms) {
   const minutes = Math.floor(ms / 60000);
@@ -115,6 +116,7 @@ function getAuditBadgeClass(event) {
 }
 
 function PanelHeader({ currentAdmin, sessionTimeLeft, onLogout, onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <header className="bg-slate-900 border-b border-slate-700 px-4 py-3 flex-shrink-0">
       <div className="flex items-center justify-between">
@@ -161,7 +163,7 @@ function PanelHeader({ currentAdmin, sessionTimeLeft, onLogout, onClose }) {
           <button
             onClick={onClose}
             className="p-2 text-slate-400 hover:text-white transition-colors"
-            aria-label="Close Panel (Esc)"
+            aria-label={closeLabel}
           >
             <X className="w-5 h-5" />
           </button>

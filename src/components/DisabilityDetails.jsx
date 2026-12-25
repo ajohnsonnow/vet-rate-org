@@ -4,6 +4,7 @@ import { saveClaim, isClaimSaved } from "../utils/claimsStorage";
 import { PACTActInfoCard, PACTActBadge } from "./PACTActIndicator";
 import StaleDataIndicator from "./StaleDataIndicator";
 import ScrollRegion from "./common/ScrollRegion";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const VAResources = {
   emergency: [
@@ -50,39 +51,42 @@ const VAResources = {
   ],
 };
 
-const DisabilityDetailsTitleBar = ({ result, onClose }) => (
-  <div className="flex justify-between items-start gap-4 mb-4">
-    <div>
-      <div className="flex items-center gap-3 mb-2 flex-wrap">
-        <h2 className="text-3xl md:text-4xl font-bold">
-          {result.conditionName}
-        </h2>
-        <PACTActBadge
-          diagnosticCode={result.diagnosticCode}
-          showTooltip={false}
-        />
-        <StaleDataIndicator disability={result} variant="compact" />
+const DisabilityDetailsTitleBar = ({ result, onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex justify-between items-start gap-4 mb-4">
+      <div>
+        <div className="flex items-center gap-3 mb-2 flex-wrap">
+          <h2 className="text-3xl md:text-4xl font-bold">
+            {result.conditionName}
+          </h2>
+          <PACTActBadge
+            diagnosticCode={result.diagnosticCode}
+            showTooltip={false}
+          />
+          <StaleDataIndicator disability={result} variant="compact" />
+        </div>
+        <p className="text-blue-100 text-lg">
+          Diagnostic Code:{" "}
+          <span className="font-bold">{result.diagnosticCode}</span>
+        </p>
       </div>
-      <p className="text-blue-100 text-lg">
-        Diagnostic Code:{" "}
-        <span className="font-bold">{result.diagnosticCode}</span>
-      </p>
+      <button
+        onClick={onClose}
+        className="text-white hover:text-blue-200 transition"
+        aria-label={closeLabel}
+      >
+        <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </button>
     </div>
-    <button
-      onClick={onClose}
-      className="text-white hover:text-blue-200 transition"
-      aria-label="Close details"
-    >
-      <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-        <path
-          fillRule="evenodd"
-          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-          clipRule="evenodd"
-        />
-      </svg>
-    </button>
-  </div>
-);
+  );
+};
 
 const DisabilityDetailsActions = ({
   result,

@@ -41,6 +41,7 @@ import DbqBrowser from "./DbqBrowser";
 import { getCacheStats } from "../utils/dbqOfflineStorage";
 import { canOpenDatabases } from "../utils/backupStores";
 import { isRestoreRunning } from "../utils/restorePoint";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Handle export
 async function handleExport(setStatus) {
@@ -166,6 +167,7 @@ async function handleClearData(setShowConfirmClear) {
 }
 
 function BunkerHeader({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6">
       <div className="flex justify-between items-start">
@@ -183,7 +185,8 @@ function BunkerHeader({ onClose }) {
         <button
           onClick={onClose}
           className="text-white hover:text-gray-200 text-2xl font-bold"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           ×
         </button>
