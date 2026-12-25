@@ -33,6 +33,7 @@ import {
   getMinimumService,
   windowForCondition,
 } from "../utils/pactActWindows";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * PACT ACT DATA
@@ -954,9 +955,10 @@ function renderResults({ results, onReset }) {
 }
 
 /**
- * Render the modal header (title + report bug + close button)
+ * The modal header (title + report bug + close button)
  */
-function renderModalHeader({ onClose, onReportBug }) {
+function PactModalHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 to-orange-700 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
@@ -965,7 +967,7 @@ function renderModalHeader({ onClose, onReportBug }) {
             type="button"
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"
@@ -1291,7 +1293,7 @@ export default function PACTActNavigator({ onClose, onReportBug }) {
         onClose={onClose}
         size="2xl"
         labelledBy="pact-act-navigator-title"
-        header={renderModalHeader({ onClose, onReportBug })}
+        header={<PactModalHeader onClose={onClose} onReportBug={onReportBug} />}
       >
         <div>
           {/* Progress Steps */}

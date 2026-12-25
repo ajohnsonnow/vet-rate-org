@@ -18,6 +18,7 @@ import {
   saveVKB,
   mergeMusterCallIntoVKB,
 } from "../utils/veteranKnowledgeBase";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Sections for the briefing
@@ -198,6 +199,7 @@ function BriefingModal({
  * BriefingHeader - Modal header banner with title and close button
  */
 function BriefingHeader({ onRequestDiscard }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-600 to-orange-600 px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -222,7 +224,8 @@ function BriefingHeader({ onRequestDiscard }) {
       <button
         onClick={onRequestDiscard}
         className="shrink-0 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-        aria-label="Close dialog"
+        aria-label={closeLabel}
+        data-header-close
       >
         <svg
           className="h-6 w-6"

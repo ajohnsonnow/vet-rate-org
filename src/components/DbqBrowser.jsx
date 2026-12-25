@@ -28,6 +28,7 @@ import {
 import { getSubjectiveQuestions } from "../utils/pdfDbqFiller";
 import DbqShareMenu from "./DbqShareMenu";
 import BuyMeCoffee from "./BuyMeCoffee";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Category icons for visual organization
 const CATEGORY_ICONS = {
@@ -423,6 +424,7 @@ function useDbqPreFillFlow(setCoffeeContext, setShowBuyMeCoffee) {
 }
 
 function DbqBrowserHeader({ onClose, cacheStats, totalForms }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
       <div className="flex justify-between items-start">
@@ -443,7 +445,8 @@ function DbqBrowserHeader({ onClose, cacheStats, totalForms }) {
         <button
           onClick={onClose}
           className="text-white/80 hover:text-white text-2xl font-bold"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           ×
         </button>
@@ -870,6 +873,7 @@ function PreFillQuestionField({ question, value, onChange }) {
  * PreFillModal - Form for veterans to enter subjective information
  */
 function PreFillModal({ form, formData, onDataChange, onClose, onComplete }) {
+  const closeLabel = useCloseLabel();
   const questions = getSubjectiveQuestions(form.id);
 
   const handleChange = (questionId, value) => {
@@ -897,7 +901,8 @@ function PreFillModal({ form, formData, onDataChange, onClose, onComplete }) {
             <button
               onClick={onClose}
               className="text-white/80 hover:text-white text-xl"
-              aria-label="Close"
+              aria-label={closeLabel}
+              data-header-close
             >
               ×
             </button>

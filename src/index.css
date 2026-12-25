@@ -1793,8 +1793,9 @@ html.dark .hover\:bg-gray-50:hover {
   background-color: #2d5936 !important; /* forest green-700 */
 }
 
+/* Light text sits on these at 4.5:1 or more; on green-600 it did not. */
 html.dark .hover\:bg-gray-100:hover {
-  background-color: #16a34a !important; /* green-600 */
+  background-color: #166534 !important; /* green-800 */
 }
 
 html.dark .hover\:bg-red-50:hover {

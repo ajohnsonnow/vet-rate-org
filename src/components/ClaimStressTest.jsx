@@ -19,6 +19,7 @@ import ReportBugLink from "./ReportBugLink";
 import VoiceInputButton from "./VoiceInput";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Red Team Analysis Logic - Simulates skeptical VA examiner. Each checker
 // inspects the claim text and returns a { weakness, question } pair, or
@@ -293,56 +294,60 @@ const analyzeClaimWeaknesses = (claim) => {
   return { weaknesses, questions, gaps };
 };
 
-const StressTestHeader = ({ onClose, onReportBug }) => (
-  <div className="border-b border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-          aria-label="Close dialog"
-        >
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+const StressTestHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="border-b border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="min-w-0">
-        <h2
-          id="claim-stress-title"
-          className="mb-2 flex flex-wrap items-center gap-2 text-2xl font-bold text-red-600 dark:text-red-400"
-        >
-          ⚔️ The War Game - Red Team Simulator{" "}
-          <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            BETA
-          </span>
-        </h2>
-        <p className="text-sm text-gray-700 dark:text-gray-300">
-          Stress-test your claim. See the tough questions{" "}
-          <span className="font-bold">before</span> the C&P examiner asks them.
-        </p>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="dark"
-          moduleName="The War Game"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="min-w-0">
+          <h2
+            id="claim-stress-title"
+            className="mb-2 flex flex-wrap items-center gap-2 text-2xl font-bold text-red-600 dark:text-red-400"
+          >
+            ⚔️ The War Game - Red Team Simulator{" "}
+            <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              BETA
+            </span>
+          </h2>
+          <p className="text-sm text-gray-700 dark:text-gray-300">
+            Stress-test your claim. See the tough questions{" "}
+            <span className="font-bold">before</span> the C&P examiner asks
+            them.
+          </p>
+        </div>
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="dark"
+            moduleName="The War Game"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 // Saved claims carry `conditionName`; older records may only have `condition`.
 const claimName = (claim) => claim.conditionName || claim.condition || "";

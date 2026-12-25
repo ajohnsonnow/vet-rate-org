@@ -476,15 +476,19 @@ function checkSast() {
   };
 }
 
-// Bundle budget (Sprint 5). Non-blocking until App.jsx feature-region
-// split (S4.5) brings the initial chunk under 300 KB gz. Flip
-// STRICT_BUNDLE=true in CI after that lands.
+// Bundle budget. Blocks when the first screen is over 600 kB gzipped, as CI
+// does; per-chunk breaches are reported only.
 function checkBundleBudget() {
   const distExists = fs.existsSync(path.join(ROOT, "dist"));
   if (!distExists) {
     return { note: "dist/ missing — skipped (run after build)" };
   }
   const r = tryRun("node scripts/check-bundle-budget.mjs");
+  if (!r.ok) {
+    throw new Error(
+      "First screen over its 600 kB budget, or it could not be worked out",
+    );
+  }
   // eslint-disable-next-line sonarjs/super-linear-regex -- trusted local budget-check CLI output, never attacker-controlled length
   const breachMatch = /(\d+) budget breach/.exec(r.out);
   if (breachMatch && breachMatch[1] !== "0") {

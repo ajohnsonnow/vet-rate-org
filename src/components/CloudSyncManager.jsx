@@ -34,34 +34,38 @@ import {
   RestoreBackupDialog,
   closeBackupScreen,
 } from "./RestoreBackupDialog";
+import useCloseLabel from "../hooks/useCloseLabel";
 
-const CloudSyncHeader = ({ onClose }) => (
-  <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-green-200 transition-colors text-2xl font-bold"
-          aria-label="Close"
-        >
-          ×
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="text-3xl">☁️</div>
-        <div className="min-w-0">
-          <h1 id="cloud-sync-title" className="text-xl font-bold text-white">
-            The Off-Site Bunker
-          </h1>
-          <p className="text-green-100 text-sm">
-            Secure cloud backup with YOUR Google Drive
-          </p>
+const CloudSyncHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center text-white hover:text-green-200 transition-colors text-2xl font-bold"
+            aria-label={closeLabel}
+          >
+            ×
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="text-3xl">☁️</div>
+          <div className="min-w-0">
+            <h1 id="cloud-sync-title" className="text-xl font-bold text-white">
+              The Off-Site Bunker
+            </h1>
+            <p className="text-green-100 text-sm">
+              Secure cloud backup with YOUR Google Drive
+            </p>
+          </div>
         </div>
-      </div>
-    </HeaderCloseSlot>
-  </div>
-);
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const CloudSyncExplainer = () => (
   <div className="bg-gradient-to-r from-blue-500/10 to-green-500/10 border border-blue-400/30 rounded-lg p-6 mb-6">

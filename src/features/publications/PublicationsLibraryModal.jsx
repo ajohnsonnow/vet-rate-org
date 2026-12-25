@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from "react";
 import ResponsiveModal from "../../components/common/ResponsiveModal";
 import HeaderCloseSlot from "../../components/common/HeaderCloseSlot";
+import useCloseLabel from "../../hooks/useCloseLabel";
 
 const PublicationsLibrary = lazy(
   () => import("../../components/PublicationsLibrary"),
@@ -16,6 +17,7 @@ const PublicationsLibrary = lazy(
  * Extracted from App.jsx (audit #35, B36).
  */
 export default function PublicationsLibraryModal() {
+  const closeLabel = useCloseLabel();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function PublicationsLibraryModal() {
               <button
                 onClick={() => setOpen(false)}
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
-                aria-label="Close"
+                aria-label={closeLabel}
               >
                 ✕
               </button>

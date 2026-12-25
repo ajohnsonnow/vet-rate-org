@@ -31,6 +31,7 @@ import {
   getDeviceModelSummary,
   useDeviceModel,
 } from "../utils/localModelLabels";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const GEMINI_KEY_STORAGE = "vetrate_gemini_key";
 
@@ -372,65 +373,70 @@ function useAITestBox() {
   return { testPrompt, setTestPrompt, testResponse, isTesting, handleTestAI };
 }
 
-const AICommandCenterBrandBanner = ({ aiStatus, onClose, onReportBug }) => (
-  <div className="relative overflow-hidden bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 px-6 py-5 text-white">
-    <div className="absolute right-0 top-0 h-32 w-32 -translate-y-16 translate-x-16 rounded-full bg-white/10" />
+const AICommandCenterBrandBanner = ({ aiStatus, onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="relative overflow-hidden bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 px-6 py-5 text-white">
+      <div className="absolute right-0 top-0 h-32 w-32 -translate-y-16 translate-x-16 rounded-full bg-white/10" />
 
-    <HeaderCloseSlot
-      className="relative"
-      close={
-        <button
-          onClick={onClose}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-          aria-label="Close dialog"
-        >
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <HeaderCloseSlot
+        className="relative"
+        close={
+          <button
+            onClick={onClose}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+            aria-label={closeLabel}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
-          <span className="text-3xl">🛡️</span>
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
+            <span className="text-3xl">🛡️</span>
+          </div>
+          <div className="min-w-0">
+            <h2 id="ai-command-center-title" className="text-2xl font-bold">
+              AI Command Center
+            </h2>
+            <p className="mt-1 text-sm text-cyan-200">
+              Faraday Cage Protocol • All AI Settings in One Place
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2 id="ai-command-center-title" className="text-2xl font-bold">
-            AI Command Center
-          </h2>
-          <p className="mt-1 text-sm text-cyan-200">
-            Faraday Cage Protocol • All AI Settings in One Place
-          </p>
-        </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="AI Command Center"
-        />
-      )}
-    </HeaderCloseSlot>
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="AI Command Center"
+          />
+        )}
+      </HeaderCloseSlot>
 
-    {/* Status Indicator */}
-    <div
-      className={`mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 ${getAIStatusIndicatorClass(aiStatus)}`}
-    >
-      <span className="text-lg">{getAIStatusIcon(aiStatus.effectiveMode)}</span>
-      <span className="font-semibold">{aiStatus.statusText}</span>
+      {/* Status Indicator */}
+      <div
+        className={`mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 ${getAIStatusIndicatorClass(aiStatus)}`}
+      >
+        <span className="text-lg">
+          {getAIStatusIcon(aiStatus.effectiveMode)}
+        </span>
+        <span className="font-semibold">{aiStatus.statusText}</span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const AICommandCenterTabNav = ({ activeTab, setActiveTab }) => (
   <div className="flex border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/50">

@@ -44,6 +44,7 @@ import {
 } from "../utils/veteranContextProvider";
 import { getMyRatings } from "../utils/veteranProfile";
 import { checkTDIUEligibility } from "../utils/smcDetector";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 /**
  * Common disability categories for quick selection
@@ -681,6 +682,7 @@ function TDIUBuilderHeader({
   onReportBug,
   onClose,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex-shrink-0 bg-gradient-to-r from-amber-600 to-orange-600 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
@@ -688,7 +690,7 @@ function TDIUBuilderHeader({
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

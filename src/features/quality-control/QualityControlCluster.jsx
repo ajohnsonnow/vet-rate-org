@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect } from "react";
 import ReportBugLink from "../../components/ReportBugLink";
 import ResponsiveModal from "../../components/common/ResponsiveModal";
 import HeaderCloseSlot from "../../components/common/HeaderCloseSlot";
+import useCloseLabel from "../../hooks/useCloseLabel";
 
 const DecisionDecoder = lazy(() => import("../../components/DecisionDecoder"));
 const RiskAssessment = lazy(() => import("../../components/RiskAssessment"));
@@ -18,6 +19,7 @@ const SharkRadar = lazy(() => import("../../components/SharkRadar"));
  * it under the max-lines-per-function budget (audit, wave 4).
  */
 function SharkRadarHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 p-4 shadow-lg">
       <HeaderCloseSlot
@@ -25,7 +27,7 @@ function SharkRadarHeader({ onClose, onReportBug }) {
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center text-white hover:bg-white/20 rounded-lg transition-colors"
-            aria-label="Close dialog"
+            aria-label={closeLabel}
           >
             <svg
               className="w-6 h-6"

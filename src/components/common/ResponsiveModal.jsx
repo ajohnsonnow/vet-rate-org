@@ -39,7 +39,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import useBodyScrollLock from "../../utils/useBodyScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
-import { useOptionalLanguage } from "../../contexts/LanguageContext";
+import useCloseLabel from "../../hooks/useCloseLabel";
 import {
   useFirstRunSafetyBar,
   useFirstRunSafetyBarVisible,
@@ -211,12 +211,6 @@ function useCloseRow(panelRef, active, footer) {
   return needed;
 }
 
-// Both of the dialog's own close buttons are named in the chosen language, or
-// in English where a dialog renders outside the language provider.
-function useCloseLabel() {
-  return useOptionalLanguage()?.t("common", "close") ?? "Close";
-}
-
 // The close button's own space, the panel's `sm:!pe-[48px]` being the column it
 // sits in from `sm` up. Sizes are in px so that it stays 44px, not 88px, at 200%
 // text. The `!` padding beats the phone rule in index.css that pads every
@@ -230,7 +224,7 @@ function CloseRow({ onClose }) {
         onClick={onClose}
         aria-label={closeLabel}
         data-pinned-close
-        className="grid h-[44px] w-[44px] place-items-center rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        className="grid h-[44px] w-[44px] place-items-center !p-0 rounded-lg bg-gray-900/80 text-white shadow-lg hover:bg-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       >
         <X className="h-5 w-5" />
       </button>

@@ -100,7 +100,7 @@ for (const width of [768, 800, 900]) {
     ).toBeVisible();
     // Quick Exit sits top-right at this width: the drawer's own close button
     // must be clear of it, and take a press.
-    const close = drawer.getByRole("button", { name: "Close menu" });
+    const close = drawer.getByRole("button", { name: "Close", exact: true });
     await close.click({ trial: true, timeout: 3_000 });
     await close.click({ timeout: 3_000 });
     await expect(drawer).toHaveCount(0);

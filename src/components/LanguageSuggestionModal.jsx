@@ -9,6 +9,7 @@ import { useLanguage, getOfferedLanguages } from "../contexts/LanguageContext";
 import ReportBugLink from "./ReportBugLink";
 import ResponsiveModal from "./common/ResponsiveModal";
 import HeaderCloseSlot from "./common/HeaderCloseSlot";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const regions = [
   { id: "pacific", name: "Pacific Islander", icon: "🌊" },
@@ -113,50 +114,53 @@ Verify translations with native speakers for accuracy!
 `.trim();
 }
 
-const SuggestionModalHeader = ({ onClose, onReportBug }) => (
-  <div className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white px-6 py-4">
-    <HeaderCloseSlot
-      close={
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="grid h-11 w-11 shrink-0 place-items-center hover:bg-white/20 rounded-lg transition-colors"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+const SuggestionModalHeader = ({ onClose, onReportBug }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white px-6 py-4">
+      <HeaderCloseSlot
+        close={
+          <button
+            onClick={onClose}
+            aria-label={closeLabel}
+            className="grid h-11 w-11 shrink-0 place-items-center hover:bg-white/20 rounded-lg transition-colors"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
-      }
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="text-3xl">🌍</span>
-        <div className="min-w-0">
-          <h2 id="language-suggestion-title" className="text-xl font-bold">
-            Suggest a Language
-          </h2>
-          <p className="text-sm text-cyan-100">Help us be more inclusive!</p>
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="text-3xl">🌍</span>
+          <div className="min-w-0">
+            <h2 id="language-suggestion-title" className="text-xl font-bold">
+              Suggest a Language
+            </h2>
+            <p className="text-sm text-cyan-100">Help us be more inclusive!</p>
+          </div>
         </div>
-      </div>
-      {onReportBug && (
-        <ReportBugLink
-          onClick={onReportBug}
-          variant="light"
-          moduleName="Language Suggestion"
-        />
-      )}
-    </HeaderCloseSlot>
-  </div>
-);
+        {onReportBug && (
+          <ReportBugLink
+            onClick={onReportBug}
+            variant="light"
+            moduleName="Language Suggestion"
+          />
+        )}
+      </HeaderCloseSlot>
+    </div>
+  );
+};
 
 const LanguageEntryRow = ({
   lang,

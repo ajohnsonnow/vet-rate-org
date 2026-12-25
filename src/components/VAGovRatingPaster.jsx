@@ -12,28 +12,33 @@ import {
 } from "../utils/vaGovRatingParser";
 import ResponsiveModal from "./common/ResponsiveModal";
 import { formatLocalDate } from "../utils/dateUtils";
+import useCloseLabel from "../hooks/useCloseLabel";
 
-const RatingPasterHeader = ({ onClose }) => (
-  <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
-    <div className="flex items-start justify-between">
-      <div>
-        <h2 id="va-paster-title" className="text-2xl font-bold mb-2">
-          📋 Paste from VA.gov
-        </h2>
-        <p className="text-blue-100 text-sm">
-          Import your current ratings directly from your VA.gov profile
-        </p>
+const RatingPasterHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 id="va-paster-title" className="text-2xl font-bold mb-2">
+            📋 Paste from VA.gov
+          </h2>
+          <p className="text-blue-100 text-sm">
+            Import your current ratings directly from your VA.gov profile
+          </p>
+        </div>
+        <button
+          onClick={onClose}
+          aria-label={closeLabel}
+          data-header-close
+          className="text-white hover:bg-white/20 rounded-lg p-2 transition-colors"
+        >
+          ✕
+        </button>
       </div>
-      <button
-        onClick={onClose}
-        aria-label="Close"
-        className="text-white hover:bg-white/20 rounded-lg p-2 transition-colors"
-      >
-        ✕
-      </button>
     </div>
-  </div>
-);
+  );
+};
 
 const ParseFooter = ({ pasteText, setPasteText, isParsing, handleParse }) => (
   <div className="flex gap-3">

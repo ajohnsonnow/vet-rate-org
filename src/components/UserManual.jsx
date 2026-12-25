@@ -3,7 +3,7 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { useBodyScrollLock } from "../utils/useBodyScrollLock";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { triggerTourRestart } from "./BootCampTour";
-import { getTotalToolCount } from "../data/toolkitData";
+import { TOOLKIT_CATEGORIES, getTotalToolCount } from "../data/toolkitData";
 import { getDisabilityCount } from "../utils/disabilityCount";
 import { sanitizeUrl, escapeHtml } from "../utils/sanitize";
 import ScrollRegion from "./common/ScrollRegion";
@@ -457,6 +457,18 @@ const FILES_MAY_STAY =
 const PRIVATE_WINDOW_NOTE =
   "In Chrome and Edge, a private window throws away what the site saved there when you close all private windows; in Safari, when you close the tab. Download a backup first if you want to keep your work.";
 
+// Built from the list the tool count comes from, so the two cannot differ.
+const TOOL_TABLES = TOOLKIT_CATEGORIES.map((category) =>
+  [
+    `### ${category.title}`,
+    "| Tool | What It Does |",
+    "|------|--------------|",
+    ...category.tools.map(
+      (tool) => `| **${tool.name}** | ${tool.description} |`,
+    ),
+  ].join("\n"),
+).join("\n\n");
+
 const documentationContent = {
   ...MANUAL_TOOL_PAGES,
   home: {
@@ -482,84 +494,7 @@ This manual covers every feature and function of the Vet-Rate.org platform, desi
 
 ## {getTotalToolCount()} Tools at a Glance
 
-### Core Intelligence Tools
-| Tool | What It Does |
-|------|--------------|
-| **Smart Search** | Find any of {getDisabilityCount()} rated disabilities |
-| **PACT Act Navigator** | Identify toxic exposure presumptive conditions |
-| **Web of Conditions** | Interactive visualization of connected disabilities |
-| **Legislative Watchdog** | Track Federal Register changes affecting veterans |
-| **VA Resources Hub** | Direct access to official VA programs |
-| **Field Manual** | Complete documentation for all features |
-
-### Rating & Benefits Calculators
-| Tool | What It Does |
-|------|--------------|
-| **Tactical Calculator** | Combined ratings with bilateral factors & current pay rates |
-| **Million Dollar Dashboard** | Lifetime benefit value & retirement projections |
-| **TDIU Builder** | Total Disability Individual Unemployability evaluation |
-| **State Benefit Hunter** | Discover state-level veteran benefits |
-
-### Discovery & Research Tools
-| Tool | What It Does |
-|------|--------------|
-| **Secondary Scout** | 65+ medically-recognized secondary conditions |
-| **MOS Hazard Matcher** | Link military jobs to exposures and conditions |
-| **Pathfinder** | Strategic roadmap from claim to appeal |
-| **Risk Assessment** | Identify claim weaknesses before filing |
-| **What-If Sandbox** | Model rating scenarios and strategic options |
-
-### Evidence Building Suite
-| Tool | What It Does |
-|------|--------------|
-| **C&P Exam Simulator** | DBQ-aligned practice with percentage predictions |
-| **Exam Prep Room** | DBQ preview and examiner question preparation |
-| **Nexus Builder** | Medical nexus statements with AI enhancement |
-| **Forms Helper** | 16+ VA forms including buddy & PTSD stressor statements |
-| **Witness Bench** | AI-powered buddy statement wizard |
-| **Symptom Logger** | Track daily symptoms for documentation |
-| **Somatic Target** | Interactive body map for pain documentation |
-| **Continuity Thread** | Evidence timeline with gap detection |
-| **FOIA Keysmith** | Generate records requests for military documents |
-
-### Advanced Analysis
-| Tool | What It Does |
-|------|--------------|
-| **C-File AI Analyzer** | Find evidence in thousands of pages |
-| **Decision Decoder** | AI analysis of VA letters for appeal opportunities |
-| **Denial Decoder** | OCR scan denial letters to find appeal angles |
-| **Blue Button X-Ray** | Extract claim-relevant evidence from medical records |
-| **Record Search** | Keyword search across dropped in documents |
-| **Red Team Simulator** | Simulate VA examiner review to find weaknesses |
-
-### Battle Labs
-| Tool | What It Does |
-|------|--------------|
-| **The Tribunal** | Mock BVA hearing simulation |
-| **Consistency Engine** | Detect contradictions across your evidence |
-| **War Game** | Adversarial claim stress testing |
-| **Time Machine** | Intent to File deadline countdown tracker |
-
-### Appeals Strategy
-| Tool | What It Does |
-|------|--------------|
-| **Appeals Lane Advisor** | Choose Supplemental, HLR, or BVA based on your evidence and error type |
-| **Remand Risk Checker** | Find gaps that commonly lead to a remand before filing |
-
-### Protection & Support
-| Tool | What It Does |
-|------|--------------|
-| **VSO Finder** | Locate accredited Veterans Service Officers |
-| **Shark Radar** | Identify predatory claim services |
-| **Mission Protocol** | Guided onboarding with mission objectives |
-
-### Data Management
-| Tool | What It Does |
-|------|--------------|
-| **My Packet** | Save and manage all claims evidence |
-| **The Bunker** | Export/import your complete data backup |
-| **Cloud Sync** | Google Drive backup integration |
-| **PDF Reports** | Download comprehensive condition guides |
+${TOOL_TABLES}
 
 ## Important Notice
 
@@ -4285,7 +4220,7 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
       <button
         onClick={onClose}
         className="h-11 w-11 shrink-0 flex items-center justify-center hover:bg-white/20 rounded-lg"
-        aria-label="Close Field Manual"
+        aria-label={t("userManual", "closeManual")}
       >
         <svg
           className="w-6 h-6"
@@ -4323,12 +4258,12 @@ function UserManualMobileHeader({ t, sidebarOpen, setSidebarOpen, onClose }) {
  * overlap at 768px). Clearing Quick Exit on the panel instead means
  * nothing else ever renders above this button to collide with.
  */
-function UserManualDesktopCloseButton({ onClose }) {
+function UserManualDesktopCloseButton({ t, onClose }) {
   return (
     <button
       onClick={onClose}
       className="hidden md:flex absolute top-3 end-3 z-20 h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-md hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-      aria-label="Close Field Manual"
+      aria-label={t("userManual", "closeManual")}
     >
       <svg
         className="w-5 h-5"
@@ -4349,7 +4284,7 @@ function UserManualDesktopCloseButton({ onClose }) {
 
 function UserManualSidebarHeader({ t, searchQuery, setSearchQuery }) {
   return (
-    <div className="hidden md:block sticky top-0 bg-gradient-to-r from-va-blue to-emerald-700 text-white p-4">
+    <div className="hidden md:block [@container(min-height:16rem)]:sticky top-0 bg-gradient-to-r from-va-blue to-emerald-700 text-white p-4">
       <div className="flex items-center justify-between mb-3">
         <h1 className="text-lg font-bold flex items-center gap-2">
           {t("userManual", "title")}
@@ -4657,7 +4592,7 @@ function UserManualSidebar({ s }) {
 
   return (
     <div
-      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full min-h-0 flex-1 md:flex-none md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto`}
+      className={`${sidebarOpen ? "block" : "hidden"} md:block w-full min-h-0 flex-1 [container-type:size] md:flex-none md:w-72 lg:w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto`}
       dir="rtl"
     >
       {/* Wrapper to restore LTR for content */}
@@ -4877,7 +4812,7 @@ const UserManual = ({ onClose, onReportBug }) => {
             top bar (title/search live in the LEFT sidebar), so the close-X
             is pinned directly to the panel's own top end corner instead,
             per decision (1)/HeaderCloseSlot's "last control" convention. */}
-        <UserManualDesktopCloseButton onClose={onClose} />
+        <UserManualDesktopCloseButton t={t} onClose={onClose} />
 
         {/* The panel itself stays a column, so that the 988 notice added to its
             end gets a row of its own under both panes. */}

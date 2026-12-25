@@ -23,6 +23,7 @@ import { useReleaseNotes } from "../features/update/useReleaseNotes";
 import { APP_VERSION } from "../utils/version";
 import { formatRateDate } from "../utils/rateFormat";
 import { useLanguage } from "../contexts/LanguageContext";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 function getIcon(type, isNew) {
   if (isNew) return <Rocket className="w-4 h-4 text-emerald-500" />;
@@ -197,6 +198,7 @@ const VersionDropUp = () => {
 };
 
 function AboutUsHeader({ getColorClass, colors, onReportBug, onClose }) {
+  const closeLabel = useCloseLabel();
   const { t } = useLanguage();
   return (
     // The close × always stays pinned to the header's top-right corner; the
@@ -217,7 +219,7 @@ function AboutUsHeader({ getColorClass, colors, onReportBug, onClose }) {
           <button
             onClick={onClose}
             className={`h-11 w-11 flex items-center justify-center rounded text-3xl font-bold leading-none ${getColorClass(colors.text.tertiary)} hover:${getColorClass(colors.text.secondary)}`}
-            aria-label="Close About Us"
+            aria-label={closeLabel}
           >
             ×
           </button>

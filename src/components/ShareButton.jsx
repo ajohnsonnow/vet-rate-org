@@ -15,39 +15,44 @@
 import { useState, useCallback } from "react";
 import { useScreenshot } from "../hooks/useScreenshot";
 import ResponsiveModal from "./common/ResponsiveModal";
+import useCloseLabel from "../hooks/useCloseLabel";
 
-const PreviewModalHeader = ({ onClose }) => (
-  <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
-    <div className="flex items-center gap-3">
-      <span className="text-2xl">📸</span>
-      <div>
-        <h3 id="share-preview-title" className="text-lg font-bold text-white">
-          Screenshot Preview
-        </h3>
-        <p className="text-sm text-green-200">PII automatically redacted</p>
+const PreviewModalHeader = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex items-center justify-between bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
+      <div className="flex items-center gap-3">
+        <span className="text-2xl">📸</span>
+        <div>
+          <h3 id="share-preview-title" className="text-lg font-bold text-white">
+            Screenshot Preview
+          </h3>
+          <p className="text-sm text-green-200">PII automatically redacted</p>
+        </div>
       </div>
-    </div>
-    <button
-      onClick={onClose}
-      aria-label="Close dialog"
-      className="rounded-lg p-2 text-white/80 hover:bg-white/20 hover:text-white"
-    >
-      <svg
-        className="h-6 w-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
+      <button
+        onClick={onClose}
+        aria-label={closeLabel}
+        data-header-close
+        className="rounded-lg p-2 text-white/80 hover:bg-white/20 hover:text-white"
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M6 18L18 6M6 6l12 12"
-        />
-      </svg>
-    </button>
-  </div>
-);
+        <svg
+          className="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+};
 
 const PreviewDownloadButton = ({
   previewUrl,

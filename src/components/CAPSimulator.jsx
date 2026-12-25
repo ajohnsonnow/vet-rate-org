@@ -34,6 +34,7 @@ import {
   getDbqLogicMap,
   getConditionDataset,
 } from "../services/knowledgeQuery";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 const dbqLogicMap = getDbqLogicMap();
 const disabilityDataFile = getConditionDataset();
@@ -1656,6 +1657,7 @@ const calculateGenericRating = (answers, condition) => {
 };
 
 function CAPIntroHeader({ onClose, onReportBug }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-4 sm:p-6">
       <HeaderCloseSlot
@@ -1664,7 +1666,7 @@ function CAPIntroHeader({ onClose, onReportBug }) {
           <button
             onClick={onClose}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white hover:bg-white/20 transition-colors"
-            aria-label="Close C&P Simulator"
+            aria-label={closeLabel}
           >
             <X className="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
@@ -1922,6 +1924,7 @@ function CAPIntroView({ onClose, onReportBug, setMode, conditionCount }) {
 }
 
 function CAPExamPrepListHeader({ onClose, setMode }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-6 py-4 flex items-start justify-between gap-2">
       <div className="flex min-w-0 items-center gap-3">
@@ -1945,7 +1948,8 @@ function CAPExamPrepListHeader({ onClose, setMode }) {
       <button
         onClick={onClose}
         className="shrink-0 text-white hover:text-cyan-200 transition-colors text-2xl font-bold leading-none"
-        aria-label="Close"
+        aria-label={closeLabel}
+        data-header-close
       >
         ×
       </button>
@@ -2111,6 +2115,7 @@ function CAPSelectConditionHeader({
   searchTerm,
   setSearchTerm,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
       <div className="flex items-start gap-2 mb-4">
@@ -2130,7 +2135,8 @@ function CAPSelectConditionHeader({
         <button
           onClick={onClose}
           className="shrink-0 text-white hover:text-gray-200"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <X className="h-6 w-6" />
         </button>
@@ -3041,6 +3047,7 @@ function CAPExamPrepDetailHeader({
   setExpandedQuestion,
   examPrepDBQ,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-cyan-600 to-blue-600 px-6 py-4 flex items-start justify-between gap-2">
       <div className="flex min-w-0 items-center gap-3">
@@ -3070,7 +3077,8 @@ function CAPExamPrepDetailHeader({
       <button
         onClick={onClose}
         className="shrink-0 text-white hover:text-cyan-200 transition-colors text-2xl font-bold leading-none"
-        aria-label="Close"
+        aria-label={closeLabel}
+        data-header-close
       >
         ×
       </button>
@@ -3239,6 +3247,7 @@ function CAPFlashcardHeader({
   onExpandAll,
   onCollapseAll,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
       <div className="flex items-start gap-2">
@@ -3261,7 +3270,8 @@ function CAPFlashcardHeader({
         <button
           onClick={onClose}
           className="shrink-0 text-white hover:text-gray-200"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <X className="h-6 w-6" />
         </button>
@@ -3524,6 +3534,7 @@ function CAPSimulationHeader({
   currentQuestions,
   getProgress,
 }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
       <div className="flex items-start gap-2 mb-4">
@@ -3548,7 +3559,8 @@ function CAPSimulationHeader({
         <button
           onClick={onClose}
           className="shrink-0 text-white hover:text-gray-200"
-          aria-label="Close"
+          aria-label={closeLabel}
+          data-header-close
         >
           <X className="h-6 w-6" />
         </button>
@@ -3797,6 +3809,7 @@ function CAPResultsView({
   handleRestart,
   onSendToCalculator,
 }) {
+  const closeLabel = useCloseLabel();
   const conditionName =
     currentCondition?.condition_name || selectedCondition?.conditionName;
   const diagnosticCode =
@@ -3816,7 +3829,7 @@ function CAPResultsView({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white z-10"
-          aria-label="Close"
+          aria-label={closeLabel}
         >
           <X className="h-6 w-6" />
         </button>

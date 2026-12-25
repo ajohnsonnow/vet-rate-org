@@ -33,6 +33,7 @@ import {
 } from "../utils/documentAnalyzer";
 import { stopForDanger } from "../utils/crisisWatch";
 import { scanDocumentForCrisis } from "../utils/crisisInterceptor";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 // Icons
 const ChartIcon = () => (
@@ -978,41 +979,45 @@ const PathfinderResultsSection = ({
     </div>
   );
 
-const PathfinderDropInModalHeader = ({ onDismiss, t }) => (
-  <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-    <div>
-      <h3
-        id="pathfinder-dropin-title"
-        className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+const PathfinderDropInModalHeader = ({ onDismiss, t }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+      <div>
+        <h3
+          id="pathfinder-dropin-title"
+          className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+        >
+          📄 {t("pathfinder", "dropInFile") || "Drop In Document"}
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          Files stay in your browser - never uploaded to any server
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label={closeLabel}
+        data-header-close
+        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
       >
-        📄 {t("pathfinder", "dropInFile") || "Drop In Document"}
-      </h3>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-        Files stay in your browser - never uploaded to any server
-      </p>
+        <svg
+          className="w-6 h-6 text-gray-500"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
     </div>
-    <button
-      type="button"
-      onClick={onDismiss}
-      aria-label="Close"
-      className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-    >
-      <svg
-        className="w-6 h-6 text-gray-500"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M6 18L18 6M6 6l12 12"
-        />
-      </svg>
-    </button>
-  </div>
-);
+  );
+};
 
 const PathfinderDropZone = ({ fileInputRef, handleFileSelect, t }) => (
   <div /* eslint-disable-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
