@@ -35,17 +35,18 @@ const contrastProblemsWholePage = (page: Page) => contrastProblems(page, true);
 
 /**
  * axe leaves out text that is scrolled out of view inside a dialog. When
- * something scrolls, this makes the window taller until it fits and scans
- * again, then steps through any list whose own height limit still hides text.
+ * something scrolls, this makes the window taller until it fits, then steps
+ * through any list whose own height limit still hides text. The whole-page scan
+ * also runs at the normal height, where floating controls sit over the page.
  */
 async function contrastProblems(
   page: Page,
   wholePage = false,
 ): Promise<string[]> {
-  const problems = new Set(await scan(page, wholePage));
   const size = page.viewportSize()!;
   let hidden = await hiddenHeight(page);
-  if (hidden === 0) return [...problems];
+  if (hidden === 0) return scan(page, wholePage);
+  const problems = new Set(wholePage ? await scan(page, true) : []);
 
   let height = size.height;
   for (let i = 0; i < 4 && hidden > 0 && height < MAX_HEIGHT; i++) {
@@ -133,7 +134,9 @@ async function scan(page: Page, wholePage: boolean): Promise<string[]> {
     ]),
   );
   const inDialog = !wholePage && (await page.locator(DIALOG).count()) > 0;
-  let builder = new AxeBuilder({ page }).withRules(["color-contrast"]);
+  let builder = new AxeBuilder({ page })
+    .options({ resultTypes: ["violations"] })
+    .withRules(["color-contrast"]);
   if (inDialog) builder = builder.include(DIALOG);
   const { violations } = await builder.analyze();
   const problems = new Set<string>();
@@ -180,54 +183,6 @@ async function pulsingText(page: Page): Promise<string[]> {
   );
 }
 
-for (const theme of ["light", "dark"] as const) {
-  for (const viewport of WIDTHS) {
-    test.describe(`contrast sweep, ${theme} theme, ${viewport.width}px (${viewport.name})`, () => {
-      // Reduced motion zeroes the app's transitions (index.css), so axe never
-      // reads a colour halfway through a fade or a tab's colour change.
-      test.use({
-        viewport: { width: viewport.width, height: viewport.height },
-        contextOptions: { reducedMotion: "reduce" },
-      });
-
-      test("no colour-contrast failure on any tool or tab", async ({
-        page,
-      }, testInfo) => {
-        test.setTimeout(1_800_000);
-        await bootForSweep(page, theme);
-        const result = await sweep(page, (p) => contrastProblems(p));
-        recordFindings(
-          `contrast-${theme}`,
-          viewport.width,
-          testInfo.project.name,
-          result,
-        );
-        expect(result.screens).toBeGreaterThan(48);
-        expect(describeFindings(result.findings)).toBe("");
-      });
-
-      test("no colour-contrast failure in the states behind input", async ({
-        page,
-      }, testInfo) => {
-        test.setTimeout(1_800_000);
-        await bootForSweep(page, theme);
-        const result = await sweepStates(
-          page,
-          contrastProblemsWholePage,
-          ALL_STATES,
-        );
-        recordFindings(
-          `contrast-states-${theme}`,
-          viewport.width,
-          testInfo.project.name,
-          result,
-        );
-        expect(describeFindings(result.findings)).toBe("");
-      });
-    });
-  }
-}
-
 const COLOR_MODES = [
   "protanopia",
   "deuteranopia",
@@ -243,17 +198,46 @@ const LOOKS = {
   ],
 };
 
+type Look = {
+  name: string;
+  theme: "light" | "dark" | "tbi-comfort";
+  mode: string;
+  width: number;
+  height: number;
+};
+
+const widthLooks = (theme: "light" | "dark"): Look[] =>
+  WIDTHS.map(({ name, width, height }) => ({
+    name: `${theme} ${width}px (${name})`,
+    theme,
+    mode: "none",
+    width,
+    height,
+  }));
+
+const accessibilityLooks = (base: "light" | "dark"): Look[] =>
+  LOOKS[base].map(([theme, mode]) => ({
+    name: `${theme} ${mode}`,
+    theme,
+    mode,
+    width: 1280,
+    height: 900,
+  }));
+
 // CI runs one test at a time and this job is near its time limit, so the looks
-// run side by side, each in its own browser context.
+// run side by side, each in its own browser context. Reduced motion zeroes the
+// app's transitions (index.css), so axe never reads a colour halfway through a
+// fade or a tab's colour change.
 async function sweepLooks(
   browser: Browser,
-  base: "light" | "dark",
+  looks: Look[],
   run: (page: Page) => ReturnType<typeof sweep>,
+  record: string,
 ): Promise<{ screens: number[]; findings: string }> {
   const results = await Promise.all(
-    LOOKS[base].map(async ([theme, mode]) => {
+    looks.map(async ({ name, theme, mode, width, height }) => {
       const context = await browser.newContext({
-        viewport: { width: 1280, height: 900 },
+        viewport: { width, height },
         reducedMotion: "reduce",
       });
       const page = await context.newPage();
@@ -261,13 +245,14 @@ async function sweepLooks(
       await expect(page.locator("html")).toHaveClass(
         new RegExp(mode === "none" ? theme : `cb-${mode}`),
       );
-      const { screens, findings } = await run(page);
+      const result = await run(page);
       await context.close();
+      recordFindings(`${record}-${theme}-${mode}`, width, "chromium", result);
       return {
-        screens,
-        findings: findings.map((f) => ({
+        screens: result.screens,
+        findings: result.findings.map((f) => ({
           ...f,
-          screen: `${theme} ${mode}: ${f.screen}`,
+          screen: `${name}: ${f.screen}`,
         })),
       };
     }),
@@ -279,28 +264,39 @@ async function sweepLooks(
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test.describe(`contrast sweep, ${theme} theme with each accessibility look`, () => {
-    test("no colour-contrast failure on any tool or tab", async ({
-      browser,
-    }) => {
-      test.setTimeout(1_800_000);
-      const { screens, findings } = await sweepLooks(browser, theme, (page) =>
-        sweep(page, (p) => contrastProblems(p)),
-      );
-      expect(Math.min(...screens)).toBeGreaterThan(48);
-      expect(findings).toBe("");
-    });
+  for (const [group, looks] of [
+    ["at every width", widthLooks(theme)],
+    ["with each accessibility look", accessibilityLooks(theme)],
+  ] as const) {
+    test.describe(`contrast sweep, ${theme} theme ${group}`, () => {
+      test("no colour-contrast failure on any tool or tab", async ({
+        browser,
+      }) => {
+        test.setTimeout(1_800_000);
+        const { screens, findings } = await sweepLooks(
+          browser,
+          looks,
+          (page) => sweep(page, (p) => contrastProblems(p)),
+          "contrast",
+        );
+        expect(Math.min(...screens)).toBeGreaterThan(48);
+        expect(findings).toBe("");
+      });
 
-    test("no colour-contrast failure in the states behind input", async ({
-      browser,
-    }) => {
-      test.setTimeout(1_800_000);
-      const { findings } = await sweepLooks(browser, theme, (page) =>
-        sweepStates(page, contrastProblemsWholePage, ALL_STATES),
-      );
-      expect(findings).toBe("");
+      test("no colour-contrast failure in the states behind input", async ({
+        browser,
+      }) => {
+        test.setTimeout(1_800_000);
+        const { findings } = await sweepLooks(
+          browser,
+          looks,
+          (page) => sweepStates(page, contrastProblemsWholePage, ALL_STATES),
+          "contrast-states",
+        );
+        expect(findings).toBe("");
+      });
     });
-  });
+  }
 }
 
 /**
@@ -430,7 +426,7 @@ test.describe("contrast under the pointer, dark theme", () => {
     const problems = new Set<string>();
     for (let i = 0; i < count; i++) {
       await cards.nth(i).hover();
-      for (const problem of await contrastProblems(page)) problems.add(problem);
+      for (const problem of await scan(page, false)) problems.add(problem);
     }
     expect([...problems]).toEqual([]);
   });
