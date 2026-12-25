@@ -384,6 +384,112 @@ html.tbi-comfort .bg-blue-700 {
   background-color: #7a6535 !important;
 }
 
+/* This theme turns white labels parchment, which is too dim for the mid-tone
+   fills made for white. Buttons take a darker, warm step of the same family;
+   blues and gradients become brown, as the theme promises no blue light. */
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-blue-500,
+    .bg-blue-600,
+    .bg-blue-700,
+    .bg-cyan-500,
+    .bg-cyan-600,
+    .bg-cyan-700,
+    .bg-sky-500,
+    .bg-sky-600,
+    .bg-sky-700,
+    .bg-indigo-500,
+    .bg-indigo-600,
+    .bg-indigo-700
+  ) {
+  background-color: #665228 !important; /* brown */
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(.bg-gradient-to-r, .bg-gradient-to-br) {
+  background-color: #665228 !important; /* brown */
+  background-image: none !important;
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-green-500,
+    .bg-green-600,
+    .bg-green-700,
+    .bg-emerald-500,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-teal-500,
+    .bg-teal-600,
+    .bg-teal-700
+  ) {
+  background-color: #166534 !important; /* green-800 */
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-red-500,
+    .bg-red-600,
+    .bg-red-700,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-rose-700
+  ) {
+  background-color: #991b1b !important; /* red-800 */
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-amber-500,
+    .bg-amber-600,
+    .bg-amber-700,
+    .bg-yellow-500,
+    .bg-yellow-600,
+    .bg-yellow-700,
+    .bg-orange-500,
+    .bg-orange-600,
+    .bg-orange-700
+  ) {
+  background-color: #92400e !important; /* amber-800 */
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-purple-500,
+    .bg-purple-600,
+    .bg-purple-700,
+    .bg-violet-500,
+    .bg-violet-600,
+    .bg-violet-700,
+    .bg-pink-500,
+    .bg-pink-600,
+    .bg-pink-700
+  ) {
+  background-color: #6d3a4f !important; /* plum */
+}
+
+html.tbi-comfort
+  :is(button, a).text-white:is(
+    .bg-gray-500,
+    .bg-gray-600,
+    .bg-gray-700,
+    .bg-slate-500,
+    .bg-slate-600,
+    .bg-slate-700
+  ) {
+  background-color: #5a5444 !important; /* warm gray */
+}
+
+/* White fills turn dark here, so their colored labels must turn light. */
+html.tbi-comfort .bg-white:is(button, a) {
+  color: #e8d5b5 !important;
+}
+
+html.tbi-comfort button.bg-gray-200 {
+  background-color: #5a5444 !important;
+  color: #e8d5b5 !important;
+}
+
 /* ============================================
    AAA HIGH CONTRAST MODE
    WCAG 2.2 Level AAA (7:1 contrast ratios)
@@ -877,6 +983,12 @@ html.cb-protanopia .text-red-700 {
   color: #9d4edd !important;
 }
 
+/* #9d4edd is 3.76:1 on pale red. */
+html.cb-protanopia:not(.dark)
+  .bg-red-100:is(.text-red-500, .text-red-600, .text-red-700) {
+  color: #7b2cbf !important;
+}
+
 html.cb-protanopia .border-green-200,
 html.cb-protanopia .border-emerald-200,
 html.cb-protanopia .border-green-500 {
@@ -931,10 +1043,30 @@ html.cb-tritanopia .bg-blue-700 {
   background-color: #009688 !important;
 }
 
+/* #009688 is 3.67:1 under a white label. */
+html.cb-tritanopia .text-white.bg-va-blue,
+html.cb-tritanopia .text-white:is(.bg-blue-600, .bg-indigo-600, .bg-blue-700) {
+  background-color: #00796b !important;
+}
+
+html.cb-tritanopia .text-white.from-va-blue {
+  background-color: #00796b !important;
+  background-image: none !important;
+}
+
 html.cb-tritanopia .text-blue-600,
 html.cb-tritanopia .text-indigo-600,
 html.cb-tritanopia .text-blue-700 {
   color: #009688 !important;
+}
+
+html.cb-tritanopia:not(.dark)
+  :is(.text-blue-600, .text-indigo-600, .text-blue-700) {
+  color: #00796b !important;
+}
+
+html.cb-tritanopia .skip-link {
+  background-color: #00796b;
 }
 
 html.cb-tritanopia .border-blue-200,
@@ -1054,6 +1186,20 @@ html.cb-high-contrast:not(.dark) .bg-gradient-to-r,
 html.cb-high-contrast:not(.dark) .bg-gradient-to-br {
   background-color: #f0f0f0 !important;
   border: 2px solid #000 !important;
+}
+
+html.cb-high-contrast:not(.dark)
+  .text-white:is(.bg-gradient-to-r, .bg-gradient-to-br):not(:disabled),
+html.cb-high-contrast:not(.dark)
+  button.bg-gradient-to-r:is(.text-amber-300, .text-indigo-300) {
+  background-color: #000 !important;
+}
+
+/* The footer stays dark, so the near-black grays above vanish on it. */
+html.cb-high-contrast:not(.dark)
+  footer.bg-gray-900
+  :is(.text-gray-400, .text-gray-500, .text-gray-600) {
+  color: #e0e0e0 !important;
 }
 
 html.cb-high-contrast.dark .bg-gradient-to-r,
