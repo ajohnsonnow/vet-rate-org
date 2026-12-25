@@ -78,10 +78,10 @@ const ClaimSummaryStats = ({ counts, filter, setFilter }) => (
       <div className="text-3xl font-bold text-green-700 dark:text-green-300">
         {counts.high}
       </div>
-      <div className="text-sm text-green-600 dark:text-green-400">
+      <div className="text-sm text-green-800 dark:text-green-300">
         High Likelihood
       </div>
-      <div className="text-xs text-green-600/70 dark:text-green-400/70 mt-1">
+      <div className="text-xs text-green-800 dark:text-green-300 mt-1">
         Strong evidence found
       </div>
     </div>
@@ -94,10 +94,10 @@ const ClaimSummaryStats = ({ counts, filter, setFilter }) => (
       <div className="text-3xl font-bold text-amber-700 dark:text-amber-300">
         {counts.medium}
       </div>
-      <div className="text-sm text-amber-600 dark:text-amber-400">
+      <div className="text-sm text-amber-800 dark:text-amber-300">
         Medium Likelihood
       </div>
-      <div className="text-xs text-amber-600/70 dark:text-amber-400/70 mt-1">
+      <div className="text-xs text-amber-800 dark:text-amber-300 mt-1">
         Needs more evidence
       </div>
     </div>
@@ -110,10 +110,10 @@ const ClaimSummaryStats = ({ counts, filter, setFilter }) => (
       <div className="text-3xl font-bold text-red-700 dark:text-red-300">
         {counts.low}
       </div>
-      <div className="text-sm text-red-600 dark:text-red-400">
+      <div className="text-sm text-red-800 dark:text-red-300">
         Low Likelihood
       </div>
-      <div className="text-xs text-red-600/70 dark:text-red-400/70 mt-1">
+      <div className="text-xs text-red-800 dark:text-red-300 mt-1">
         Significant gaps
       </div>
     </div>

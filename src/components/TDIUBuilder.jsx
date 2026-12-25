@@ -802,7 +802,7 @@ function TDIUProgressAndAILoad({ step }) {
 
 function TDIUSupportCTA() {
   return (
-    <div className="bg-gradient-to-r from-amber-900/40 to-yellow-900/40 rounded-2xl p-6 border border-amber-700/50 mt-6">
+    <div className="bg-gradient-to-r from-amber-900 to-yellow-900 rounded-2xl p-6 border border-amber-700 mt-6">
       <div className="flex items-center gap-4">
         <img
           src="/images/Anth.jpg"
@@ -810,10 +810,10 @@ function TDIUSupportCTA() {
           className="w-14 h-14 rounded-full object-cover border-2 border-green-500 shadow-lg flex-shrink-0"
         />
         <div className="flex-1">
-          <p className="text-green-200 font-semibold mb-1">
+          <p className="text-green-100 font-semibold mb-1">
             💰 That statement would cost $500+ from a vocational expert
           </p>
-          <p className="text-green-300/70 text-sm">
+          <p className="text-green-100 text-sm">
             TDIU claims are complex. Most veterans hire expensive consultants
             just to translate their symptoms into &quot;occupational
             limitations.&quot; This tool is free. Help keep it available for

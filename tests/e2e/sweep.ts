@@ -534,6 +534,74 @@ export const STATES: { name: string; reach: (page: Page) => Promise<void> }[] =
     },
   ];
 
+/** Screens that only the contrast sweep opens, on top of STATES. */
+export const CONTRAST_STATES: typeof STATES = [
+  {
+    name: "Mission Briefings",
+    reach: async (page) => {
+      await openTool(page, "openWorkflowGuide");
+    },
+  },
+  {
+    name: "Mission Briefings, one mission",
+    reach: async (page) => {
+      const dialog = await openTool(page, "openWorkflowGuide");
+      await dialog
+        .getByRole("button", { name: /Filing for an Increase/ })
+        .click();
+      await dialog.getByText("Back to All Workflows").waitFor();
+    },
+  },
+  {
+    name: "MOS Hazard Matcher result",
+    reach: async (page) => {
+      const dialog = await openTool(page, "openMOSHazardMatcher");
+      await dialog.getByRole("button", { name: "11B", exact: true }).click();
+      await dialog.getByText(/Also known as/).waitFor();
+    },
+  },
+  {
+    name: "Symptom Logger AI settings",
+    reach: async (page) => {
+      const dialog = await openTool(page, "openSymptomLogger");
+      await dialog.getByRole("button", { name: "AI Settings" }).click();
+      await dialog.getByText("AI Assistant").first().waitFor();
+    },
+  },
+  {
+    name: "FOIA request result",
+    reach: async (page) => {
+      const dialog = await openTool(page, "openFOIAGenerator");
+      for (const field of await dialog.locator("input:visible").all()) {
+        const type = await field.getAttribute("type");
+        if (type === "date") await field.fill("1980-01-01");
+        else if (type === "email") await field.fill("test@example.com");
+        else await field.fill("123456789");
+      }
+      await dialog.getByRole("button", { name: /Continue to Record/ }).click();
+      const generate = dialog.getByRole("button", { name: /Generate Request/ });
+      if (await generate.isDisabled())
+        await dialog.getByRole("checkbox").first().check();
+      await generate.click();
+      await dialog.getByText(/Knowledge is power/).waitFor();
+    },
+  },
+  {
+    name: "Language menu",
+    reach: async (page) => {
+      const burger = page.getByRole("button", { name: "Toggle menu" });
+      if (await burger.isVisible()) await burger.click();
+      const languages = page.locator("button[aria-expanded]:visible", {
+        hasText: /^en$/i,
+      });
+      await languages.first().click();
+      await page
+        .locator('button[aria-expanded="true"]:visible', { hasText: /^en$/i })
+        .waitFor();
+    },
+  },
+];
+
 /** Closes whatever is open, discarding an unsaved-edit prompt if one appears. */
 async function closeEverything(page: Page): Promise<void> {
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -575,6 +643,7 @@ async function closeEverything(page: Page): Promise<void> {
 export async function sweepStates(
   page: Page,
   visit: Visit,
+  states: typeof STATES = STATES,
 ): Promise<{ findings: Finding[]; screens: number }> {
   const findings: Finding[] = [];
   let screens = 0;
@@ -582,7 +651,7 @@ export async function sweepStates(
   // hang until the whole test timed out instead of being reported.
   page.setDefaultTimeout(12_000);
   findings.push(...takeCrashes(page, "Home"));
-  for (const state of STATES) {
+  for (const state of states) {
     try {
       await state.reach(page);
       await settle(page);
