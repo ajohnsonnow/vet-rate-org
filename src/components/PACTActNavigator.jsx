@@ -1061,7 +1061,7 @@ function renderProgressSteps({ step }) {
  */
 function renderSupportCta() {
   return (
-    <div className="bg-gradient-to-r from-blue-900/40 to-indigo-900/40 rounded-2xl p-6 border border-blue-700/50 mt-6">
+    <div className="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-6 border border-blue-700 mt-6">
       <div className="flex items-center gap-4">
         <img
           src="/images/Anth.jpg"
@@ -1069,14 +1069,14 @@ function renderSupportCta() {
           className="w-14 h-14 rounded-full object-cover border-2 border-blue-500 shadow-lg flex-shrink-0"
         />
         <div className="flex-1">
-          <p className="text-blue-200 font-semibold mb-1">
-            🔥 You just saved $1,500+ on nexus letters
+          <p className="text-blue-100 font-semibold mb-1">
+            🔥 Presumptive conditions don&apos;t need a nexus letter
           </p>
-          <p className="text-blue-300/70 text-sm">
-            Presumptive conditions don&apos;t require expensive medical nexus
-            letters - the VA MUST grant them if you served in the right place at
-            the right time. This database took months to compile from 38 CFR and
-            the PACT Act. Keep it free.
+          <p className="text-blue-100 text-sm">
+            If your service meets VA&apos;s rules, VA presumes the link to
+            service, so you don&apos;t have to pay a doctor to argue it. VA
+            still decides each claim. This database took months to compile from
+            38 CFR and the PACT Act. Help keep it free.
           </p>
         </div>
       </div>
@@ -1228,7 +1228,7 @@ function renderMainContent({
       {/* Support CTA on results page */}
       {step === 4 &&
         results &&
-        results?.presumptive?.length > 0 &&
+        results.presumptiveCount > 0 &&
         renderSupportCta()}
     </div>
   );
@@ -1323,9 +1323,11 @@ export default function PACTActNavigator({ onClose, onReportBug }) {
       {/* BuyMeCoffee - shows on results page */}
       <div className="relative z-[70]">
         <BuyMeCoffee
-          show={step === 4 && results?.presumptive?.length > 0}
+          show={step === 4 && results?.presumptiveCount > 0}
           trigger="pact-act"
-          context={{ condition: results?.presumptive?.[0]?.name }}
+          context={{
+            condition: results?.conditions.find((c) => c.presumptive)?.name,
+          }}
         />
       </div>
     </>
