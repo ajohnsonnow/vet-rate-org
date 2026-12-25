@@ -233,7 +233,7 @@ const WhatsNewModal = ({ changelog = [], version, date, onClose }) => {
         <div className="text-center">
           <button
             onClick={handleClose}
-            className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-8 py-3 rounded-xl font-bold hover:from-emerald-700 hover:to-teal-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-8 py-3 rounded-xl font-bold hover:from-emerald-800 hover:to-teal-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
           >
             {t("whatsNew", "rogerThat")}
           </button>

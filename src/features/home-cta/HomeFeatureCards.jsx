@@ -83,7 +83,7 @@ function SecondaryScoutCta() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("openSecondaryScoutLauncher"))
         }
-        className="w-full px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-lg font-semibold hover:from-teal-700 hover:to-emerald-700 transition-all shadow-md hover:shadow-lg"
+        className="w-full px-4 py-3 bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-lg font-semibold hover:from-teal-800 hover:to-emerald-800 transition-all shadow-md hover:shadow-lg"
       >
         🚀 Launch Secondary Scout
       </button>
@@ -128,7 +128,7 @@ function CPSimulatorCta() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("openCAPSimulator"))
         }
-        className="w-full px-4 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg font-semibold hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
+        className="w-full px-4 py-3 bg-gradient-to-r from-teal-700 to-cyan-600 text-white rounded-lg font-semibold hover:from-teal-800 hover:to-cyan-700 transition-all shadow-md hover:shadow-lg"
       >
         🎯 Launch C&P Simulator
       </button>
@@ -638,7 +638,7 @@ function TDIUBuilderCta() {
       </p>
       <button
         onClick={() => window.dispatchEvent(new CustomEvent("openTDIUBuilder"))}
-        className="w-full px-4 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg font-bold hover:from-amber-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg mt-auto"
+        className="w-full px-4 py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold hover:from-amber-800 hover:to-orange-800 transition-all shadow-md hover:shadow-lg mt-auto"
       >
         📝 Build My TDIU Case
       </button>
@@ -671,7 +671,7 @@ function RiskCalculatorCta() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("openRiskAssessment"))
         }
-        className="w-full px-4 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg font-bold hover:from-amber-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg mt-auto"
+        className="w-full px-4 py-3 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold hover:from-amber-800 hover:to-orange-800 transition-all shadow-md hover:shadow-lg mt-auto"
       >
         ⚖️ Check My Risk
       </button>
@@ -729,7 +729,7 @@ function SymptomLoggerCta() {
             onClick={() =>
               window.dispatchEvent(new CustomEvent("openSymptomLogger"))
             }
-            className="px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl font-bold text-lg hover:from-amber-700 hover:to-orange-700 transition-all shadow-lg hover:shadow-xl hover:scale-105"
+            className="px-8 py-4 bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-xl font-bold text-lg hover:from-amber-800 hover:to-orange-800 transition-all shadow-lg hover:shadow-xl hover:scale-105"
           >
             📝 Start Logging
           </button>
@@ -764,7 +764,7 @@ function PACTActNavigatorCta() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("openPACTActNavigator"))
         }
-        className="w-full px-4 py-3 min-h-[52px] bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg font-bold hover:from-amber-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg mt-auto"
+        className="w-full px-4 py-3 min-h-[52px] bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold hover:from-amber-800 hover:to-orange-800 transition-all shadow-md hover:shadow-lg mt-auto"
       >
         🗺️ Check My Presumptives
       </button>
@@ -800,7 +800,7 @@ function FOIAKeysmithCta() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("openFOIAGenerator"))
         }
-        className="w-full px-4 py-3 min-h-[52px] bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-lg font-bold hover:from-amber-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg mt-auto"
+        className="w-full px-4 py-3 min-h-[52px] bg-gradient-to-r from-amber-700 to-orange-700 text-white rounded-lg font-bold hover:from-amber-800 hover:to-orange-800 transition-all shadow-md hover:shadow-lg mt-auto"
       >
         🔓 Generate FOIA Request
       </button>
