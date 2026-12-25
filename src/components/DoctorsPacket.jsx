@@ -861,7 +861,7 @@ const ResultActions = ({ onClose, setPacketData, setStep }) => (
         setPacketData(null);
         setStep("input");
       }}
-      className="flex-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-3 font-medium text-white transition-all hover:from-purple-500 hover:to-indigo-500"
+      className="flex-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-3 font-medium text-white transition-all hover:from-purple-700 hover:to-indigo-700"
     >
       Generate Another Packet
     </button>

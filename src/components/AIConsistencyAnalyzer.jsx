@@ -219,7 +219,7 @@ function AnalyzeButton({
             ${
               loading
                 ? "bg-gray-700 cursor-wait"
-                : "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white transform hover:scale-105"
+                : "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white transform hover:scale-105"
             }
             ${!aiAvailable || hasMissingInput ? "opacity-50 cursor-not-allowed" : ""}
           `}

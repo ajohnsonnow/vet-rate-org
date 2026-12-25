@@ -1006,7 +1006,7 @@ function DoctorsPacketButton({ onGetDoctorsPacket, t }) {
         e.stopPropagation();
         onGetDoctorsPacket();
       }}
-      className="flex-1 min-w-[200px] bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-3 rounded-md font-semibold hover:from-purple-500 hover:to-indigo-500 transition-all flex items-center justify-center gap-2"
+      className="flex-1 min-w-[200px] bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-3 rounded-md font-semibold hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2"
     >
       <svg
         className="w-5 h-5"
