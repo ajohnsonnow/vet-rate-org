@@ -684,7 +684,7 @@ function TDIUBuilderHeader({
 }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex-shrink-0 bg-gradient-to-r from-amber-600 to-orange-600 p-4 shadow-lg rounded-t-xl">
+    <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 to-orange-700 p-4 shadow-lg rounded-t-xl">
       <HeaderCloseSlot
         close={
           <button
@@ -723,7 +723,7 @@ function TDIUBuilderHeader({
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-amber-100">
+            <p className="text-sm text-white">
               The 100% Backdoor - Vocational Statement Generator
             </p>
           </div>
@@ -1494,7 +1494,7 @@ function WorkHistoryStep({
  */
 function ResultsBanner() {
   return (
-    <div className="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-6 text-white shadow-lg">
+    <div className="bg-gradient-to-r from-amber-700 to-orange-700 rounded-xl p-6 text-white shadow-lg">
       <div className="flex items-center gap-4">
         <div className="bg-white/20 rounded-full p-3">
           <span className="text-4xl">💼</span>

@@ -8,6 +8,7 @@ import {
   sweep,
   sweepStates,
 } from "./sweep";
+import { gradientProblems } from "./gradientContrast";
 
 /**
  * Colour contrast on every swept screen (home, all 48 tools, every tab), in
@@ -15,8 +16,10 @@ import {
  * `color-contrast` rule (WCAG 1.4.3: 4.5:1 for text, 3:1 for large text) and
  * fails on any node it reports.
  *
- * Honest limit: axe marks text over gradients, images or overlapping layers
- * as "incomplete" instead of failing it; those are not checked here.
+ * axe marks text over gradients as "incomplete" instead of failing it, so
+ * gradientContrast.ts checks that text.
+ *
+ * Honest limit: text over images or overlapping layers is not checked here.
  */
 
 const DIALOG = '[role="dialog"], [aria-modal="true"]';
@@ -67,6 +70,8 @@ async function contrastProblems(
       );
     }
   }
+  for (const pale of await gradientProblems(page, wholePage))
+    problems.add(pale);
   if (wholePage) {
     for (const pulsing of await pulsingText(page)) problems.add(pulsing);
   }

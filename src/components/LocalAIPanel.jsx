@@ -355,7 +355,7 @@ const LocalAIPanelHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="mt-1 text-cyan-200">Local AI • Runs on Your Device</p>
+            <p className="mt-1 text-white">Local AI • Runs on Your Device</p>
             <div className="mt-2">
               <span
                 className="rounded-full bg-blue-500/90 px-2 py-0.5 text-xs font-semibold text-white"

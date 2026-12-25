@@ -178,9 +178,7 @@ function BunkerHeader({ onClose }) {
               BETA
             </span>
           </h2>
-          <p className="text-blue-100">
-            Your data is YOURS. Never lose it again.
-          </p>
+          <p className="text-white">Your data is YOURS. Never lose it again.</p>
         </div>
         <button
           onClick={onClose}

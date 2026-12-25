@@ -53,14 +53,14 @@ function SharkRadarHeader({ onClose, onReportBug }) {
               className="text-xl font-bold text-white flex flex-wrap items-center gap-2"
             >
               Shark Radar{" "}
-              <span className="inline-block px-2 py-0.5 bg-white/20 backdrop-blur text-white text-xs font-bold rounded-full">
+              <span className="inline-block px-2 py-0.5 bg-black/20 backdrop-blur text-white text-xs font-bold rounded-full">
                 AI
               </span>
               <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-rose-100">
+            <p className="text-sm text-white">
               Contract & Email Scanner • AI-Powered Analysis
             </p>
           </div>

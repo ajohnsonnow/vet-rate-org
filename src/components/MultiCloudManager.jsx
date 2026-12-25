@@ -674,7 +674,7 @@ const MultiCloudHeader = ({ onClose, activeTab, setActiveTab }) => {
               >
                 The Redundant Bunker Network
               </h1>
-              <p className="text-sm text-cyan-100">
+              <p className="text-sm text-white">
                 Multi-cloud backup with military-grade encryption
               </p>
             </div>

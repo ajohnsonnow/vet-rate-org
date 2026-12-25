@@ -2030,7 +2030,7 @@ function SecondaryScoutHeader({ onClose, onReportBug }) {
               BETA
             </span>
           </h2>
-          <p className="text-blue-100 text-sm sm:text-base">
+          <p className="text-white text-sm sm:text-base">
             Discover potential secondary claims based on your conditions
           </p>
         </div>

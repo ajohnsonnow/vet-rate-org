@@ -792,7 +792,7 @@ const PathfinderInputSection = ({
 );
 
 const PathfinderStrategyOverview = ({ results, t }) => (
-  <div className="bg-gradient-to-r from-teal-600 to-emerald-700 text-white rounded-2xl p-6">
+  <div className="bg-gradient-to-r from-teal-700 to-emerald-700 text-white rounded-2xl p-6">
     <div className="flex items-start gap-4">
       <div className="p-3 bg-white/20 rounded-xl">
         <ChartIcon />
@@ -808,7 +808,7 @@ const PathfinderStrategyOverview = ({ results, t }) => (
           <div className="flex gap-6 mt-4">
             {results.data.current_estimated_combined && (
               <div>
-                <div className="text-sm text-white/80">
+                <div className="text-sm text-white">
                   {t("pathfinder", "currentEstimated")}
                 </div>
                 <div className="text-2xl font-bold">
@@ -818,7 +818,7 @@ const PathfinderStrategyOverview = ({ results, t }) => (
             )}
             {results.data.potential_combined && (
               <div>
-                <div className="text-sm text-white/80">
+                <div className="text-sm text-white">
                   {t("pathfinder", "potentialWithOpportunities")}
                 </div>
                 <div className="text-2xl font-bold flex items-center gap-2">

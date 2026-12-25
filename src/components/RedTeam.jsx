@@ -318,7 +318,7 @@ const RedTeamHeader = ({ onClose, onOpenAISettings, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-red-100 text-sm sm:text-base mt-1">
+            <p className="text-white text-sm sm:text-base mt-1">
               Statement Stress Test • Find Weak Language
             </p>
           </div>

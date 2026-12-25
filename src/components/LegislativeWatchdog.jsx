@@ -239,7 +239,7 @@ const WatchdogHeader = ({
 }) => {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden flex-shrink-0">
+    <div className="bg-gradient-to-r from-amber-700 via-orange-700 to-red-600 text-white px-6 py-6 rounded-t-lg relative overflow-hidden flex-shrink-0">
       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
 
@@ -278,7 +278,7 @@ const WatchdogHeader = ({
                 BETA
               </span>
             </h2>
-            <p className="text-orange-100 text-sm sm:text-base mt-1">
+            <p className="text-white text-sm sm:text-base mt-1">
               VA Rule Change Radar • Never Be Blindsided
             </p>
           </div>
@@ -299,12 +299,12 @@ const WatchdogHeader = ({
       {/* Alert Badges */}
       <div className="relative mt-4 flex flex-wrap gap-2">
         {urgentCount > 0 && (
-          <span className="px-3 py-1 bg-red-500/80 backdrop-blur rounded-full text-sm font-bold flex items-center gap-1">
+          <span className="px-3 py-1 bg-red-800 rounded-full text-sm font-bold flex items-center gap-1">
             🚨 {urgentCount} Urgent Alert{urgentCount > 1 ? "s" : ""}
           </span>
         )}
         {commentPeriodCount > 0 && (
-          <span className="px-3 py-1 bg-white/20 backdrop-blur rounded-full text-sm font-medium flex items-center gap-1">
+          <span className="px-3 py-1 bg-black/20 backdrop-blur rounded-full text-sm font-medium flex items-center gap-1">
             💬 {commentPeriodCount} Open for Comment
           </span>
         )}

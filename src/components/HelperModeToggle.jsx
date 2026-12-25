@@ -396,14 +396,14 @@ function ExplainerFooter({ onDismiss, onConfirm }) {
  */
 function ExplainerHeaderBanner() {
   return (
-    <div className="bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 p-6 text-white">
+    <div className="bg-gradient-to-r from-pink-600 via-rose-600 to-purple-600 p-6 text-white">
       <div className="flex items-center gap-3">
         <span className="text-4xl">💝</span>
         <div>
           <h2 id="helper-explainer-title" className="text-2xl font-bold">
             Helper Mode
           </h2>
-          <p className="text-pink-100 text-sm">
+          <p className="text-white text-sm">
             For Spouses, Family Members & Caregivers
           </p>
         </div>

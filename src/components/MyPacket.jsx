@@ -4556,7 +4556,7 @@ function PainMapDetailHeader({ viewingPainMap, setViewingPainMap, t }) {
           <h3 id="painmap-detail-title" className="text-xl font-bold">
             {viewingPainMap.name || t("myPacketSection.painMapDetails")}
           </h3>
-          <p className="text-red-100 text-sm">
+          <p className="text-white text-sm">
             {t("myPacketSection.saved")}:{" "}
             {new Date(
               viewingPainMap.savedAt || viewingPainMap.createdAt,
@@ -4724,7 +4724,7 @@ function FormViewerModalHeader({ viewingForm, setViewingForm, t }) {
           <h3 id="form-viewer-title" className="text-xl font-bold">
             {viewingForm.title || viewingForm.formName}
           </h3>
-          <p className="text-blue-100 text-sm">{viewingForm.formNumber}</p>
+          <p className="text-white text-sm">{viewingForm.formNumber}</p>
         </div>
       </HeaderCloseSlot>
     </div>

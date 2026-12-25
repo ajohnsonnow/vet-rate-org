@@ -205,7 +205,7 @@ function useDbqSearch() {
 function DbqFinderHeader({ onClose, t }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6 relative">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 text-white p-6 relative">
       <button
         onClick={onClose}
         className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full p-2 transition-colors"

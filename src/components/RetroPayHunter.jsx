@@ -389,7 +389,7 @@ Be direct, practical, and emphasize that retroactive pay claims have specific ti
 function RetroPayHunterHeader({ onClose, onReportBug }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-amber-600 via-yellow-600 to-amber-600 text-white px-6 py-6 relative overflow-hidden">
+    <div className="bg-gradient-to-r from-amber-700 via-yellow-700 to-amber-700 text-white px-6 py-6 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
       <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-white/5 rounded-full" />
 
@@ -428,7 +428,7 @@ function RetroPayHunterHeader({ onClose, onReportBug }) {
               className="text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-2"
             >
               Retroactive Pay Hunter{" "}
-              <span className="inline-block px-2 py-0.5 bg-white/20 backdrop-blur text-white text-xs font-bold rounded-full">
+              <span className="inline-block px-2 py-0.5 bg-black/20 backdrop-blur text-white text-xs font-bold rounded-full">
                 AI
               </span>
               <span className="px-1.5 py-0.5 bg-amber-700 text-white text-[10px] font-bold rounded">

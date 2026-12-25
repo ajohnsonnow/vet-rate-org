@@ -305,7 +305,7 @@ const SandboxHeader = ({
               BETA
             </span>
           </h2>
-          <p className="text-sm text-white/90 sm:text-base">
+          <p className="text-sm text-white sm:text-base">
             Visual drag-and-drop scenario planner with real-time VA math
           </p>
         </div>
@@ -327,7 +327,7 @@ const SandboxHeader = ({
       >
         <div className="grid grid-cols-2 gap-4 sm:gap-6">
           <div>
-            <p className="mb-1 text-xs text-white/75 sm:text-sm">
+            <p className="mb-1 text-xs text-white sm:text-sm">
               Combined VA Rating
             </p>
             <p
@@ -340,7 +340,7 @@ const SandboxHeader = ({
             </p>
           </div>
           <div>
-            <p className="mb-1 text-xs text-white/75 sm:text-sm">
+            <p className="mb-1 text-xs text-white sm:text-sm">
               Monthly Compensation
             </p>
             <p

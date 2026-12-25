@@ -1659,7 +1659,7 @@ const calculateGenericRating = (answers, condition) => {
 function CAPIntroHeader({ onClose, onReportBug }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-4 sm:p-6">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 text-white p-4 sm:p-6">
       <HeaderCloseSlot
         className="mb-2"
         close={
@@ -1713,7 +1713,7 @@ function CAPIntroModeButtons({ setMode }) {
           <ClipboardList className="h-6 w-6" />
           <div className="text-left">
             <div>Start Simulation</div>
-            <div className="text-xs font-normal text-teal-200">
+            <div className="text-xs font-normal text-white">
               Practice DBQ questions
             </div>
           </div>
@@ -1725,7 +1725,7 @@ function CAPIntroModeButtons({ setMode }) {
           <FileText className="h-6 w-6" />
           <div className="text-left">
             <div>Exam Prep</div>
-            <div className="text-xs font-normal text-emerald-200">
+            <div className="text-xs font-normal text-white">
               See actual DBQ questions
             </div>
           </div>
@@ -1737,7 +1737,7 @@ function CAPIntroModeButtons({ setMode }) {
           <BookOpen className="h-6 w-6" />
           <div className="text-left">
             <div>Learn Terminology</div>
-            <div className="text-xs font-normal text-cyan-200">
+            <div className="text-xs font-normal text-white">
               Key terms & definitions
             </div>
           </div>
@@ -2117,7 +2117,7 @@ function CAPSelectConditionHeader({
 }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 text-white p-6">
       <div className="flex items-start gap-2 mb-4">
         <button
           onClick={() => setMode("intro")}
@@ -2143,7 +2143,7 @@ function CAPSelectConditionHeader({
       </div>
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-emerald-200" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-white" />
         <input
           type="text"
           value={searchTerm}
@@ -3249,7 +3249,7 @@ function CAPFlashcardHeader({
 }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 text-white p-6">
       <div className="flex items-start gap-2">
         <button
           onClick={() => setMode("intro")}
@@ -3282,7 +3282,7 @@ function CAPFlashcardHeader({
 
       {/* Search */}
       <div className="mt-4 relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-emerald-200" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-white" />
         <input
           type="text"
           placeholder="Search terms..."
@@ -3536,7 +3536,7 @@ function CAPSimulationHeader({
 }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-teal-600 via-emerald-600 to-teal-600 text-white p-6">
+    <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-teal-700 text-white p-6">
       <div className="flex items-start gap-2 mb-4">
         <button
           onClick={() => setMode("select-condition")}

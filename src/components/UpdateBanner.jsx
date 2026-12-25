@@ -26,7 +26,7 @@ const UpdateBanner = ({ onApplyUpdate, onDismiss, updateInfo }) => {
           <RefreshCw className="w-5 h-5 animate-spin-slow" />
           <div>
             <p className="font-semibold text-sm">🆕 New Update Available!</p>
-            <p className="text-xs text-blue-100">
+            <p className="text-xs text-white">
               Version {updateInfo?.serverVersion} is ready. Click to refresh and
               get the latest features.
             </p>

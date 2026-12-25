@@ -360,7 +360,7 @@ function BDDBuilderTitleRow({ onClose, onReportBug }) {
               NEW
             </span>
           </h2>
-          <p className="text-sm text-emerald-100">
+          <p className="text-sm text-white">
             Pre-Discharge Claims Planner (38 CFR § 3.326)
           </p>
         </div>

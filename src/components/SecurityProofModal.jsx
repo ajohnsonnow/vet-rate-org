@@ -45,7 +45,7 @@ const SecurityModalHeader = ({ activeTab, onTabChange, onClose }) => {
   const closeLabel = useCloseLabel();
   return (
     <>
-      <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-6">
+      <div className="bg-gradient-to-r from-green-700 to-blue-600 text-white p-6">
         <div className="flex items-start justify-between">
           <div>
             <h2

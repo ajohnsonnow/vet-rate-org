@@ -23,7 +23,7 @@ const RatingPasterHeader = ({ onClose }) => {
           <h2 id="va-paster-title" className="text-2xl font-bold mb-2">
             📋 Paste from VA.gov
           </h2>
-          <p className="text-blue-100 text-sm">
+          <p className="text-white text-sm">
             Import your current ratings directly from your VA.gov profile
           </p>
         </div>
@@ -277,7 +277,7 @@ const ParsedRatingsResults = ({ parsedResult }) => (
   <>
     {/* Combined Rating */}
     {parsedResult.combinedRating !== null && (
-      <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-xl shadow-lg">
         <div className="text-sm opacity-90 mb-1">
           Combined VA Disability Rating
         </div>

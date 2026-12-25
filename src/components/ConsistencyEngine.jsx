@@ -23,13 +23,13 @@ import useCloseLabel from "../hooks/useCloseLabel";
 
 const HEALTH_HEADER_GRADIENTS = {
   gray: "from-slate-600 to-slate-800",
-  green: "from-green-600 to-green-800",
+  green: "from-green-700 to-green-800",
   red: "from-red-600 to-red-800",
-  yellow: "from-yellow-600 to-orange-600",
+  yellow: "from-yellow-700 to-orange-700",
 };
 
 function getHealthHeaderGradient(color) {
-  return HEALTH_HEADER_GRADIENTS[color] || "from-orange-600 to-red-600";
+  return HEALTH_HEADER_GRADIENTS[color] || "from-orange-700 to-red-600";
 }
 
 const SEVERITY_BADGES = {
@@ -269,25 +269,25 @@ function HeaderStatusSummary({
     <div className="mt-4 bg-white/10 backdrop-blur-sm rounded-lg p-4">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
-          <p className="text-xs text-white/75 mb-1">Status</p>
+          <p className="text-xs text-white mb-1">Status</p>
           <p className="text-2xl font-bold">{healthStatus.message}</p>
         </div>
         <div>
-          <p className="text-xs text-white/75 mb-1">Check first</p>
+          <p className="text-xs text-white mb-1">Check first</p>
           <p className="text-2xl font-bold">{criticalCount}</p>
         </div>
         <div>
-          <p className="text-xs text-white/75 mb-1">High Priority</p>
+          <p className="text-xs text-white mb-1">High Priority</p>
           <p className="text-2xl font-bold">{highCount}</p>
         </div>
         <div>
-          <p className="text-xs text-white/75 mb-1">Medium Priority</p>
+          <p className="text-xs text-white mb-1">Medium Priority</p>
           <p className="text-2xl font-bold">{mediumCount}</p>
         </div>
       </div>
 
       {lastCheck && (
-        <p className="text-xs text-white/75 mt-3">
+        <p className="text-xs text-white mt-3">
           Last checked: {lastCheck.toLocaleTimeString()}
         </p>
       )}

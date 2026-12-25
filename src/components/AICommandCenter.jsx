@@ -42,9 +42,9 @@ const GEMINI_KEY_STORAGE = "vetrate_gemini_key";
 const MODELS = buildCommandCenterModels(null);
 
 const getAIStatusIndicatorClass = (aiStatus) => {
-  if (aiStatus.isPrivate) return "bg-green-500/30 text-green-200";
-  if (aiStatus.effectiveMode) return "bg-blue-500/30 text-blue-200";
-  return "bg-yellow-500/30 text-yellow-200";
+  if (aiStatus.isPrivate) return "bg-black/30 text-green-200";
+  if (aiStatus.effectiveMode) return "bg-black/30 text-blue-200";
+  return "bg-black/30 text-yellow-200";
 };
 
 const getAIStatusIcon = (effectiveMode) => {
@@ -411,7 +411,7 @@ const AICommandCenterBrandBanner = ({ aiStatus, onClose, onReportBug }) => {
             <h2 id="ai-command-center-title" className="text-2xl font-bold">
               AI Command Center
             </h2>
-            <p className="mt-1 text-sm text-cyan-200">
+            <p className="mt-1 text-sm text-white">
               Faraday Cage Protocol • All AI Settings in One Place
             </p>
           </div>

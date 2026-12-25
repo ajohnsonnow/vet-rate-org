@@ -290,7 +290,7 @@ function useTranslatorConversation(appLanguage, SUPPORTED_LANGUAGES) {
 const TranslatorHeader = ({ onClose, onReportBug }) => {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-4 text-white sm:px-6">
+    <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-amber-700 to-orange-700 px-4 py-4 text-white sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <span className="hidden text-3xl sm:inline">🤝</span>
         <div className="min-w-0">

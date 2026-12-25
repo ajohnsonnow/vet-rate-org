@@ -120,7 +120,7 @@ function TimeMachineHeader({ countdown, onReportBug, onClose }) {
               BETA
             </span>
           </h2>
-          <p className="text-blue-100">
+          <p className="text-white">
             Intent to File Countdown & Financial Impact
           </p>
         </div>

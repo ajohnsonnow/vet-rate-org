@@ -1402,7 +1402,7 @@ const InterviewStep = ({
 };
 
 const OutputSuccessBanner = ({ t }) => (
-  <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl p-6 text-white shadow-lg">
+  <div className="bg-gradient-to-r from-green-700 to-emerald-700 rounded-xl p-6 text-white shadow-lg">
     <div className="flex items-center gap-4">
       <div className="bg-white/20 rounded-full p-3">
         <span className="text-4xl">✅</span>

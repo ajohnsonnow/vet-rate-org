@@ -185,7 +185,7 @@ function _computeWizardNav(step, formData, onClose, setStep) {
 function BugSquasherHeader({ step, onClose }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white px-6 py-5">
+    <div className="bg-gradient-to-r from-red-600 to-orange-700 text-white px-6 py-5">
       <HeaderCloseSlot
         close={
           <button
@@ -229,7 +229,7 @@ function BugSquasherHeader({ step, onClose }) {
             <h2 id="bug-squasher-title" className="text-2xl font-bold">
               🐛 Bug Squasher
             </h2>
-            <p className="text-red-100 text-sm">Help me fix issues quickly</p>
+            <p className="text-white text-sm">Help me fix issues quickly</p>
           </div>
         </div>
       </HeaderCloseSlot>
@@ -255,7 +255,7 @@ function BugSquasherHeader({ step, onClose }) {
           );
         })}
       </div>
-      <div className="flex justify-between text-xs text-red-100 mt-2 px-1">
+      <div className="flex justify-between text-xs text-white mt-2 px-1">
         <span>Classification</span>
         <span className="ml-6">Description</span>
         <span>Review & Email</span>

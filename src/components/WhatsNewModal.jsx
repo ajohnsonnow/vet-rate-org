@@ -82,7 +82,7 @@ const getTypeBadgeColor = (type, isNew) => {
 };
 
 const ModalHeader = ({ t, version, releaseDate, onClose }) => (
-  <div className="relative bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-4 sm:p-6 overflow-hidden">
+  <div className="relative bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-700 text-white p-4 sm:p-6 overflow-hidden">
     {/* Decorative elements */}
     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
     <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>

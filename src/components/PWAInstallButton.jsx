@@ -79,7 +79,7 @@ const InstallPromptBanner = ({ className, isIOS, onDismiss, onInstall }) => (
           <Smartphone className="w-8 h-8 flex-shrink-0 mt-1" />
           <div className="flex-1">
             <h4 className="font-bold text-lg mb-1">Install Vet-Rate</h4>
-            <p className="text-sm text-blue-100 mb-3">
+            <p className="text-sm text-white mb-3">
               Access your field manual offline. Works without internet.
             </p>
             <button
@@ -114,7 +114,7 @@ const InstallPromptBanner = ({ className, isIOS, onDismiss, onInstall }) => (
             <Smartphone className="w-6 h-6" />
             <h4 className="font-bold">Install Vet-Rate</h4>
           </div>
-          <p className="text-sm text-blue-100 mb-3">
+          <p className="text-sm text-white mb-3">
             Add to your home screen for offline access
           </p>
           <button

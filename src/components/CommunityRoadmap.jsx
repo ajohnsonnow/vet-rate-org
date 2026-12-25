@@ -793,7 +793,7 @@ const RoadmapModalHeader = ({ onClose, stats, userVotes }) => {
             <h2 id="community-roadmap-title" className="text-2xl font-bold">
               🗺️ Community Roadmap
             </h2>
-            <p className="text-purple-100 text-sm">
+            <p className="text-white text-sm">
               Vote on features • See what&apos;s coming • Share your ideas
             </p>
           </div>

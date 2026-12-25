@@ -147,7 +147,7 @@ const SuggestionModalHeader = ({ onClose, onReportBug }) => {
             <h2 id="language-suggestion-title" className="text-xl font-bold">
               Suggest a Language
             </h2>
-            <p className="text-sm text-cyan-100">Help us be more inclusive!</p>
+            <p className="text-sm text-white">Help us be more inclusive!</p>
           </div>
         </div>
         {onReportBug && (

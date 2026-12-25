@@ -164,7 +164,7 @@ async function copyDbqSummary(formData, deps) {
 function ShareMenuHeader({ onClose }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4">
+    <div className="bg-gradient-to-r from-emerald-700 to-teal-700 text-white p-4">
       <div className="flex justify-between items-start">
         <div>
           <h3

@@ -993,14 +993,14 @@ const RecordSelectionStep = ({
 // ---------------------------------------------------------------------------
 
 const SuccessBanner = () => (
-  <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl p-6 text-white shadow-lg">
+  <div className="bg-gradient-to-r from-amber-700 to-orange-700 rounded-xl p-6 text-white shadow-lg">
     <div className="flex items-center gap-4">
       <div className="bg-white/20 rounded-full p-3">
         <span className="text-4xl">🔑</span>
       </div>
       <div>
         <h3 className="text-2xl font-bold">Your FOIA Request is Ready!</h3>
-        <p className="text-amber-100">
+        <p className="text-white">
           Download and submit to unlock your VA records
         </p>
       </div>
@@ -1261,7 +1261,7 @@ const ReviewDownloadStep = ({
 const FOIAModalHeader = ({ onClose, onReportBug }) => {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex-shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 p-4 shadow-lg rounded-t-xl z-10">
+    <div className="flex-shrink-0 bg-gradient-to-r from-amber-700 to-orange-700 p-4 shadow-lg rounded-t-xl z-10">
       <HeaderCloseSlot
         close={
           <button
@@ -1297,7 +1297,7 @@ const FOIAModalHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-sm text-amber-100">
+            <p className="text-sm text-white">
               FOIA / C-File Request Generator
             </p>
           </div>

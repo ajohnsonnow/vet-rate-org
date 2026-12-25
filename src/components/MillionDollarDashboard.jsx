@@ -355,7 +355,7 @@ const DashboardHeader = ({ onClose, onReportBug }) => {
                 BETA
               </span>
             </h2>
-            <p className="text-yellow-800 text-sm sm:text-base mt-1">
+            <p className="text-black text-sm sm:text-base mt-1">
               Lifetime Value Financial Projector
             </p>
           </div>
@@ -363,7 +363,7 @@ const DashboardHeader = ({ onClose, onReportBug }) => {
         {onReportBug && (
           <ReportBugLink
             onClick={onReportBug}
-            variant="dark"
+            variant="light"
             moduleName="Million Dollar Dashboard"
           />
         )}
