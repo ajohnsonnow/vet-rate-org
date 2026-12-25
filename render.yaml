@@ -75,6 +75,10 @@ services:
         name: Content-Type
         value: text/css; charset=utf-8
     routes:
+      # The Terms screen used to show this address, so people may have saved it.
+      - type: redirect
+        source: /terms
+        destination: /terms-of-service.html
       # SPA client-side routing - serve index.html for all non-asset paths
       - type: rewrite
         source: /callback

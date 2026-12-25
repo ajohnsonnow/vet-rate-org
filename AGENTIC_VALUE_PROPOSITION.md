@@ -26,7 +26,7 @@ This document presents a real-world case study comparing **Agentic Content Devel
 
 | Category                  | Count     | Description                         |
 | ------------------------- | --------- | ----------------------------------- |
-| **Lines of Code**         | 507,401   | Production React/JavaScript         |
+| **Lines of Code**         | 507,409   | Production React/JavaScript         |
 | **Total Files**           | 3,145     | Organized codebase                  |
 | **React Components**      | 336       | 45 major tools + 291 supporting     |
 | **Utility Modules**       | 439       | Reusable helper functions           |
@@ -117,7 +117,7 @@ _Unrealistic for most projects due to timeline._
 | **Billable Hours**     | 150 hours      |
 | **Hourly Rate**        | $420/hr        |
 | **Total Cost**         | $63,000        |
-| **Lines of Code**      | 507,401        |
+| **Lines of Code**      | 507,409        |
 | **Effective LOC/Hour** | 1,292          |
 | **Commits**            | 241            |
 | **Commits per Day**    | 11 average     |
