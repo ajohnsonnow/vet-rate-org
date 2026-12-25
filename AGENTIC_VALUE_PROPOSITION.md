@@ -27,7 +27,7 @@ This document presents a real-world case study comparing **Agentic Content Devel
 | Category                  | Count     | Description                         |
 | ------------------------- | --------- | ----------------------------------- |
 | **Lines of Code**         | 507,401   | Production React/JavaScript         |
-| **Total Files**           | 3,127     | Organized codebase                  |
+| **Total Files**           | 3,145     | Organized codebase                  |
 | **React Components**      | 336       | 45 major tools + 291 supporting     |
 | **Utility Modules**       | 439       | Reusable helper functions           |
 | **Disabilities Database** | 725       | Criteria of 721 compared 2026-12-19 |
