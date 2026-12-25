@@ -2034,7 +2034,7 @@ const MobileMenuActionButtons = ({
         setShowMobileMenu(false);
         onCommunityRoadmapClick?.();
       }}
-      className="w-full px-4 py-3 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-semibold shadow-md flex items-center justify-center gap-2 min-h-[44px]"
+      className="w-full px-4 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md flex items-center justify-center gap-2 min-h-[44px]"
     >
       <svg
         className="w-5 h-5"

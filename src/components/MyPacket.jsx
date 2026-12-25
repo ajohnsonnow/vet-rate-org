@@ -4104,7 +4104,7 @@ function ClaimsTab({
           <button
             type="button"
             onClick={handleClearAll}
-            className="px-6 py-3 border-2 border-red-500 text-red-500 dark:text-red-400 dark:border-red-500 rounded-lg font-semibold hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+            className="px-6 py-3 border-2 border-red-500 text-red-900 dark:text-red-300 dark:border-red-500 rounded-lg font-semibold hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
           >
             {t("myPacketSection.clearAllClaims")}
           </button>

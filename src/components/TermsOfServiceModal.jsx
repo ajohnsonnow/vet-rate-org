@@ -34,8 +34,11 @@ const TosModalFooter = ({ canAccept, countdown, onAccept }) => (
       <p>Effective Date: December 23, 2026</p>
       <p className="mt-1">
         Review full terms anytime at{" "}
-        <a href="/terms" className="text-blue-600 hover:underline">
-          Vet-Rate.org/terms
+        <a
+          href="/terms-of-service.html"
+          className="text-blue-600 hover:underline"
+        >
+          Vet-Rate.org/terms-of-service.html
         </a>
       </p>
     </div>
