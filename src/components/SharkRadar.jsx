@@ -209,7 +209,7 @@ const ConsentGate = ({ onConsent }) => (
       <button
         type="button"
         onClick={onConsent}
-        className="flex-1 px-6 py-3 bg-gradient-to-r from-red-500 to-orange-500 text-white rounded-xl font-semibold hover:from-red-600 hover:to-orange-600 transition-all flex items-center justify-center gap-2"
+        className="flex-1 px-6 py-3 bg-gradient-to-r from-red-600 to-orange-700 text-white rounded-xl font-semibold hover:from-red-700 hover:to-orange-800 transition-all flex items-center justify-center gap-2"
       >
         <CheckIcon /> I Understand, Continue
       </button>

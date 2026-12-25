@@ -123,3 +123,35 @@ describe("white labels while the pointer is over them", () => {
     expect(tooPale).toEqual([]);
   });
 });
+
+describe("gradient buttons with a white label", () => {
+  it.each([
+    "AboutUs.jsx",
+    "FloatingBugButton.jsx",
+    "IntelligenceBriefing.jsx",
+    "Pathfinder.jsx",
+    "SecondaryScoutLauncher.jsx",
+    "SharkRadar.jsx",
+  ])("%s: every color is dark enough, at rest and on hover", (file) => {
+    const source = readFileSync(path.join(SRC, "components", file), "utf8");
+    const steps = source
+      .split("<button")
+      .slice(1)
+      .map((part) => part.slice(0, part.indexOf("</button>")))
+      .flatMap((part) => [...part.matchAll(/["`]([^"`]*)["`]/g)])
+      .map(([, text]) => text.split(/\s+/))
+      .filter(
+        (names) =>
+          names.includes("text-white") &&
+          names.some((name) => name.startsWith("bg-gradient-to-")),
+      )
+      .flat()
+      .filter((name) => /^(hover:)?(from|via|to)-[a-z]+-\d+$/.test(name));
+    expect(steps.length).toBeGreaterThan(0);
+    const tooPale = steps.filter((name) => {
+      const color = fillOf(name.replace("hover:", ""));
+      return color && onWhite(color) < 4.5;
+    });
+    expect(tooPale).toEqual([]);
+  });
+});

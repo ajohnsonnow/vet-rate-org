@@ -57,7 +57,7 @@ function FloatingBugButton({ onClick }) {
       <Tooltip content="Report a Bug (Ctrl+Shift+B)" placement="right">
         <button
           onClick={onClick}
-          className="group bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-800"
+          className="group bg-gradient-to-r from-red-600 to-orange-700 hover:from-red-700 hover:to-orange-800 text-white p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-800"
           aria-label="Report a bug (Ctrl+Shift+B)"
         >
           <svg

@@ -1982,7 +1982,7 @@ function MyRatingsPanel({
         <button
           type="button"
           onClick={handleMyRatingsSubmit}
-          className="mt-4 w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg"
+          className="mt-4 w-full bg-gradient-to-r from-yellow-700 to-amber-700 hover:from-yellow-800 hover:to-amber-800 text-white px-6 py-3 rounded-lg font-semibold transition-all shadow-md hover:shadow-lg"
         >
           🔍 Analyze My {savedRatings.length} Rating
           {savedRatings.length !== 1 ? "s" : ""} for Secondary Conditions
