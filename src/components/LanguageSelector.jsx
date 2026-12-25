@@ -131,7 +131,7 @@ const CompactGroupedLanguageList = ({
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{lang.nativeName}</span>{" "}
                 {lang.name !== lang.nativeName && (
-                  <span className="text-xs text-gray-500">({lang.name})</span>
+                  <span className="text-xs text-gray-400">({lang.name})</span>
                 )}
               </div>{" "}
               {languageDetail(lang) && (
@@ -185,7 +185,7 @@ const CompactFlatLanguageList = ({
       <div className="flex-1 flex items-center gap-2">
         <span className="text-sm font-medium">{lang.nativeName}</span>{" "}
         {lang.name !== lang.nativeName && (
-          <span className="text-xs text-gray-500">({lang.name})</span>
+          <span className="text-xs text-gray-400">({lang.name})</span>
         )}
         {languageDetail(lang) && (
           <>
@@ -238,7 +238,7 @@ const CompactLanguageList = ({
     )}
 
     {filteredLanguages.length === 0 && (
-      <div className="px-3 py-4 text-center text-gray-500 text-sm">
+      <div className="px-3 py-4 text-center text-gray-400 text-sm">
         No languages found for &quot;{searchTerm}&quot;
       </div>
     )}
@@ -289,7 +289,7 @@ const CompactDropdownFooter = ({
       <span>💡</span>
       <span>Suggest a Language</span>
     </button>
-    <p className="text-[10px] text-gray-500 text-center">
+    <p className="text-[10px] text-gray-400 text-center">
       {t("language", "footerNote", { count: availableLanguages.length })}
     </p>
   </div>
@@ -333,7 +333,7 @@ const CompactToggleButton = ({
   <button
     onClick={() => setIsOpen(!isOpen)}
     aria-expanded={isOpen}
-    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white bg-gradient-to-r from-cyan-600/80 to-blue-600/80 hover:from-cyan-500 hover:to-blue-500
+    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-800 hover:to-blue-800
                  border border-cyan-400/50 hover:border-cyan-300 transition-all shadow-md hover:shadow-lg group"
     aria-label={`${language.toUpperCase()} - ${t("language", "selectLanguage")}`}
   >
@@ -577,7 +577,7 @@ const DefaultSearchHeader = ({ searchTerm, setSearchTerm, t }) => (
       /* eslint-disable-next-line jsx-a11y/no-autofocus */
       autoFocus
     />
-    <p className="text-xs text-gray-500 mt-2">
+    <p className="text-xs text-gray-400 mt-2">
       {t("language", "languageNote")}
     </p>
   </div>
@@ -597,10 +597,10 @@ const DefaultLanguageButton = ({ lang, language, handleLanguageChange }) => (
         {lang.nativeName}
       </div>
       {lang.name !== lang.nativeName && (
-        <div className="text-xs text-gray-500">{lang.name}</div>
+        <div className="text-xs text-gray-400">{lang.name}</div>
       )}
       {languageDetail(lang) && (
-        <div className="text-xs text-amber-400/70 mt-0.5">
+        <div className="text-xs text-amber-300 mt-0.5">
           {languageDetail(lang)}
         </div>
       )}
@@ -662,7 +662,7 @@ const DefaultLanguageList = ({
     })}
 
     {filteredLanguages.length === 0 && (
-      <div className="px-4 py-8 text-center text-gray-500">
+      <div className="px-4 py-8 text-center text-gray-400">
         No languages found for &quot;{searchTerm}&quot;
       </div>
     )}
@@ -710,7 +710,7 @@ const DefaultDropdownFooter = ({
         <span>Suggest</span>
       </button>
     </div>
-    <p className="text-xs text-gray-500 text-center">
+    <p className="text-xs text-gray-400 text-center">
       {t("language", "footerNote", { count: availableLanguages.length })}
     </p>
   </div>

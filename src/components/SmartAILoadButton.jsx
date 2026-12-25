@@ -56,22 +56,22 @@ const AILoadFailedNotice = ({ message }) => (
 );
 
 const AILoadPrompt = ({ check, deviceType, onLoad, loadError }) => (
-  <div className="p-4 bg-gradient-to-r from-cyan-900/20 to-blue-900/20 border-2 border-cyan-700/50 rounded-xl">
+  <div className="p-4 bg-gradient-to-r from-cyan-900 to-blue-900 border-2 border-cyan-700 rounded-xl">
     <div className="flex items-start gap-3">
       <span className="text-2xl">🚀</span>
       <div className="flex-1">
         {loadError && <AILoadFailedNotice message={loadError} />}
-        <h4 className="text-cyan-300 font-semibold text-sm">
+        <h4 className="text-cyan-100 font-semibold text-sm">
           Load AI for This Tool
         </h4>
-        <p className="text-cyan-400 text-xs mt-1">
+        <p className="text-cyan-200 text-xs mt-1">
           Device: <span className="font-medium">{deviceType}</span>
         </p>
-        <p className="text-cyan-400 text-xs">
+        <p className="text-cyan-200 text-xs">
           Recommended:{" "}
           <span className="font-medium">{check.recommendedModel.name}</span>
         </p>
-        <p className="text-cyan-500/70 text-xs mt-1">
+        <p className="text-cyan-200 text-xs mt-1">
           {check.recommendedModel.reason}
         </p>
 

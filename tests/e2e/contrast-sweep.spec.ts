@@ -1,6 +1,8 @@
 import { test, expect, Browser, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import {
+  CONTRAST_STATES,
+  STATES,
   WIDTHS,
   bootForSweep,
   describeFindings,
@@ -22,6 +24,8 @@ import { gradientProblems } from "./gradientContrast";
  *
  * Honest limit: text over images or overlapping layers is not checked here.
  */
+
+const ALL_STATES = [...STATES, ...CONTRAST_STATES];
 
 const DIALOG = '[role="dialog"], [aria-modal="true"]';
 
@@ -131,7 +135,11 @@ for (const theme of ["light", "dark"] as const) {
       }, testInfo) => {
         test.setTimeout(1_800_000);
         await bootForSweep(page, theme);
-        const result = await sweepStates(page, contrastProblemsWholePage);
+        const result = await sweepStates(
+          page,
+          contrastProblemsWholePage,
+          ALL_STATES,
+        );
         recordFindings(
           `contrast-states-${theme}`,
           viewport.width,
@@ -212,7 +220,7 @@ for (const theme of ["light", "dark"] as const) {
     }) => {
       test.setTimeout(1_800_000);
       const { findings } = await sweepLooks(browser, theme, (page) =>
-        sweepStates(page, contrastProblemsWholePage),
+        sweepStates(page, contrastProblemsWholePage, ALL_STATES),
       );
       expect(findings).toBe("");
     });

@@ -201,7 +201,7 @@ function BriefingModal({
 function BriefingHeader({ onRequestDiscard }) {
   const closeLabel = useCloseLabel();
   return (
-    <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-600 to-orange-600 px-4 py-3 sm:px-6 sm:py-4">
+    <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-700 to-orange-700 px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
         <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur sm:flex">
           <span className="text-4xl">📋</span>
@@ -212,18 +212,18 @@ function BriefingHeader({ onRequestDiscard }) {
             className="flex items-center gap-2 text-lg font-bold text-white sm:text-2xl"
           >
             Intelligence Briefing{" "}
-            <span className="rounded bg-red-500 px-2 py-0.5 text-xs font-bold uppercase text-white">
+            <span className="rounded bg-red-700 px-2 py-0.5 text-xs font-bold uppercase text-white">
               CLASSIFIED
             </span>
           </h2>
-          <p className="text-xs text-amber-100 sm:text-sm">
+          <p className="text-xs text-white sm:text-sm">
             Review all extracted data before committing to your packet
           </p>
         </div>
       </div>
       <button
         onClick={onRequestDiscard}
-        className="shrink-0 rounded-lg p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+        className="shrink-0 rounded-lg p-2 text-white transition-colors hover:bg-white/20"
         aria-label={closeLabel}
         data-header-close
       >

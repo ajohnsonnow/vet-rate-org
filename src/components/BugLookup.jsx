@@ -631,10 +631,10 @@ const BugReportPrivacyNotice = ({ t, selectedReport }) => (
       <p className="text-sm font-medium text-green-700 dark:text-green-400">
         {t("bugLookup", "privacyProtected")}
       </p>
-      <p className="mt-1 text-xs text-green-600 dark:text-green-300/70">
+      <p className="mt-1 text-xs text-green-700 dark:text-green-300">
         {t("bugLookup", "privacyMessage")}
       </p>
-      <p className="mt-1 text-xs text-green-500 dark:text-green-400/50">
+      <p className="mt-1 text-xs text-green-700 dark:text-green-300">
         {t("bugLookup", "sanitized")}:{" "}
         {selectedReport._sanitization?.sanitizedAt}
       </p>
