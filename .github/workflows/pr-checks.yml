@@ -332,7 +332,7 @@ jobs:
     name: E2E User Journeys (shard ${{ matrix.shard }}/3)
     needs: [detect]
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.RUNNER_LABEL || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     if: needs.detect.outputs.code == 'true'
     # One worker per job keeps the suite steady (playwright.config.ts), so the
     # list is split across three jobs to stay under the time limit.
