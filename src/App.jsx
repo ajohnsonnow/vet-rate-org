@@ -17,7 +17,7 @@
  * VA disability claims process.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "./contexts/LanguageContext";
 import AppHeader from "./features/header/AppHeader";
 import HomeMain from "./features/home/HomeMain";
@@ -34,6 +34,7 @@ import UnfinishedRestoreScreen from "./features/boot/UnfinishedRestoreScreen";
 import { useBootSequence } from "./features/boot/useBootSequence";
 import { useDisabilitySearch } from "./features/search/useDisabilitySearch";
 import { useAppStateSnapshot } from "./features/feedback/useAppStateSnapshot";
+import usePageKeyScroll from "./hooks/usePageKeyScroll";
 import AIAssistantBubble from "./features/ai-assistant/AIAssistantBubble";
 import AppFooter from "./features/footer/AppFooter";
 import ErrorBoundary from "./components/common/ErrorBoundary";
@@ -107,12 +108,18 @@ function App() {
     userConditions,
   });
 
+  const pageRef = useRef(null);
+  usePageKeyScroll(pageRef);
+
   const { localeReady } = useLanguage();
   const screenInsteadOfApp = renderBootScreen(boot, localeReady);
   if (screenInsteadOfApp) return screenInsteadOfApp;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-emerald-950 flex flex-col transition-colors duration-200">
+    <div
+      ref={pageRef}
+      className="min-h-screen bg-gray-50 dark:bg-emerald-950 flex flex-col transition-colors duration-200"
+    >
       <AppShellTop whatsNewOpen={whatsNewOpen} />
 
       <AppHeader />

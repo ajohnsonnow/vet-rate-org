@@ -398,6 +398,7 @@ html.aaa-high-contrast button {
 }
 
 html.aaa-high-contrast button:focus,
+html.aaa-high-contrast [role="button"]:focus,
 html.aaa-high-contrast a:focus,
 html.aaa-high-contrast input:focus,
 html.aaa-high-contrast select:focus,
