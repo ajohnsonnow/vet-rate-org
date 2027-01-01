@@ -232,9 +232,6 @@ function PathfinderCta() {
 function MusterCallCta() {
   return (
     <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-50 dark:from-blue-900/40 dark:via-indigo-900/40 dark:to-blue-900/40 border-2 border-blue-300 dark:border-blue-700 rounded-xl p-6 hover:shadow-xl transition-all mb-6">
-      {/* Shimmer Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent ltr:-translate-x-full rtl:translate-x-full animate-pulse"></div>
-
       <div className="flex flex-col md:flex-row items-start md:items-center gap-4 relative">
         <div className="flex items-center gap-3 flex-1">
           <div className="bg-blue-100 dark:bg-blue-800/50 rounded-xl p-3 flex-shrink-0">
@@ -277,9 +274,6 @@ function MusterCallCta() {
 function CFileAnalyzerCta() {
   return (
     <div className="bg-gradient-to-br from-violet-50 via-purple-50 to-violet-50 dark:from-violet-900/40 dark:via-purple-900/40 dark:to-violet-900/40 border-2 border-violet-300 dark:border-violet-700 rounded-xl p-6 hover:shadow-xl transition-all mb-6">
-      {/* Shimmer Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent ltr:-translate-x-full rtl:translate-x-full animate-pulse"></div>
-
       <div className="flex flex-col md:flex-row items-start md:items-center gap-4 relative">
         <div className="flex items-center gap-3 flex-1">
           <div className="bg-violet-100 dark:bg-violet-800/50 rounded-xl p-3 flex-shrink-0">

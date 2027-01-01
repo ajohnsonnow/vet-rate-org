@@ -33,6 +33,7 @@ const MILESTONES = [
   {
     id: "itf_filed",
     title: "Intent to File (ITF) Submitted",
+    label: "Intent to File",
     description: "Protect your effective date with VA Form 21-0966",
     storageKey: "vet_rate_itf_status",
     alternateKeys: ["itf_filed", "itf_date", "vet_rate_itf_filed"],
@@ -61,6 +62,7 @@ const MILESTONES = [
   {
     id: "profile",
     title: "Veteran Profile Created",
+    label: "Profile",
     description: "Basic service and contact information entered",
     storageKey: "vet_rate_veteran_profile",
     alternateKeys: ["veteran_profile", "user_profile"],
@@ -84,6 +86,7 @@ const MILESTONES = [
   {
     id: "diagnosis",
     title: "Diagnosis Found",
+    label: "Diagnosis",
     description:
       "Medical conditions identified via Blue Button or manual entry",
     storageKey: "vet_rate_saved_claims",
@@ -108,6 +111,7 @@ const MILESTONES = [
   {
     id: "secondary",
     title: "Secondary Conditions Explored",
+    label: "Secondary Conditions",
     description: "Secondary Scout used to find connected conditions",
     storageKey: "secondary_conditions_found",
     alternateKeys: ["vet_rate_secondary", "secondary_analysis_complete"],
@@ -130,6 +134,7 @@ const MILESTONES = [
   {
     id: "medical_records",
     title: "Medical Records Reviewed",
+    label: "Medical Records",
     description:
       "Service treatment records and private medical records gathered",
     storageKey: "vet_rate_medical_records_status",
@@ -155,6 +160,7 @@ const MILESTONES = [
   {
     id: "service_connection",
     title: "Service Event Documented",
+    label: "Service Event",
     description:
       "In-service event/injury identified via C-File analysis or records",
     storageKey: "cfile_analysis_completed",
@@ -178,6 +184,7 @@ const MILESTONES = [
   {
     id: "symptoms",
     title: "Symptoms Documented",
+    label: "Symptoms",
     description: "Daily symptoms logged in Symptom Logger",
     storageKey: "symptom_logs",
     alternateKeys: ["vet_rate_symptoms", "symptom_entries"],
@@ -200,6 +207,7 @@ const MILESTONES = [
   {
     id: "buddy_statements",
     title: "Buddy/Lay Statements Gathered",
+    label: "Buddy Statements",
     description:
       "Supporting statements from family, friends, or fellow service members",
     storageKey: "vet_rate_buddy_statements",
@@ -228,6 +236,7 @@ const MILESTONES = [
   {
     id: "nexus",
     title: "Nexus Logic Generated",
+    label: "Nexus",
     description: "Medical reasoning documented connecting condition to service",
     storageKey: "nexus_letters",
     alternateKeys: ["vet_rate_nexus", "nexus_builder_complete"],
@@ -252,6 +261,7 @@ const MILESTONES = [
   {
     id: "statement",
     title: "Personal Statement Written",
+    label: "Personal Statement",
     description: "Statement generated using AI Assistant or manually composed",
     storageKey: "vet_rate_statements",
     alternateKeys: ["personal_statements", "claim_statements"],
@@ -274,6 +284,7 @@ const MILESTONES = [
   {
     id: "exam_prep",
     title: "C&P Exam Prepared",
+    label: "C&P Exam",
     description: "Reviewed exam guidance and what to expect",
     storageKey: "vet_rate_exam_prep_complete",
     alternateKeys: ["cp_exam_prepared", "exam_prep_reviewed"],
@@ -298,6 +309,7 @@ const MILESTONES = [
   {
     id: "ratings",
     title: "Ratings Calculated",
+    label: "Ratings",
     description: "Combined rating estimated in Tactical Calculator",
     storageKey: "vet_rate_my_ratings",
     alternateKeys: ["my_ratings", "calculated_ratings"],
@@ -320,6 +332,7 @@ const MILESTONES = [
   {
     id: "forms",
     title: "VA Forms Prepared",
+    label: "VA Forms",
     description: "VA forms filled using Forms Helper (526EZ, DBQs, etc.)",
     storageKey: "vet_rate_saved_forms",
     alternateKeys: ["saved_forms", "va_forms"],
@@ -344,6 +357,7 @@ const MILESTONES = [
   {
     id: "claim_navigator_used",
     title: "Claim Navigator Activated",
+    label: "Claim Navigator",
     description: "Using Claim Navigator to track claim workflow and deadlines",
     storageKey: "vet_rate_claim_navigator_active",
     alternateKeys: ["vet_rate_claim_navigator_claim_created"],
@@ -366,6 +380,7 @@ const MILESTONES = [
   {
     id: "claim_tracked",
     title: "Claims in Navigator",
+    label: "Tracked Claims",
     description: "At least one claim being tracked in Claim Navigator",
     storageKey: "vet_rate_claim_navigator_claims",
     alternateKeys: [],

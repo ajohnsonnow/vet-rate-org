@@ -202,8 +202,9 @@ function MissionWidget({
   );
 }
 
-function MilestonePreview({ milestones }) {
+function MilestonePreview({ milestones, completedMilestones }) {
   const list = milestones || [];
+  const doneIds = new Set(completedMilestones.map((m) => m.id));
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {list.slice(0, 5).map(
@@ -212,13 +213,12 @@ function MilestonePreview({ milestones }) {
             <span
               key={milestone.id}
               className={`text-xs px-2 py-1 rounded-full ${
-                milestone.completed
+                doneIds.has(milestone.id)
                   ? "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300"
                   : "bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-400"
               }`}
             >
-              {milestone.completed ? "✓" : "○"}{" "}
-              {(milestone.label || "").split(" ")[0]}
+              {doneIds.has(milestone.id) ? "✓" : "○"} {milestone.label}
             </span>
           ),
       )}
@@ -316,7 +316,10 @@ function MissionEmbedded({
         <EmbeddedProgressBar percentage={progress.percentage} />
 
         {/* Quick milestone preview */}
-        <MilestonePreview milestones={progress.milestones} />
+        <MilestonePreview
+          milestones={progress.milestones}
+          completedMilestones={progress.completedMilestones}
+        />
       </div>
 
       {/* Modal */}
