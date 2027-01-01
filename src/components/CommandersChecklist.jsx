@@ -231,6 +231,32 @@ function MilestonePreview({ milestones }) {
   );
 }
 
+function EmbeddedProgressBar({ percentage }) {
+  return (
+    <div className="relative w-full bg-gray-200 dark:bg-gray-600 rounded-full h-4 overflow-hidden">
+      <div
+        className={`absolute top-0 left-0 h-full transition-all duration-500 ease-out ${getTierValue(
+          percentage,
+          EMBEDDED_PROGRESS_GRADIENT,
+        )}`}
+        style={{ width: `${percentage}%` }}
+      >
+        {percentage >= 100 && (
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
+        )}
+      </div>
+      {/* Percentage label inside bar - dark pill backing guarantees ≥4.5:1
+         for the white text at any fill level (at low % the bar centre is over
+         the light track; a drop-shadow alone isn't counted by contrast tools). */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-xs font-bold text-white bg-black/60 px-1.5 py-0.5 rounded leading-none">
+          {percentage}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
 // Embedded view (inline in page, not fixed)
 function MissionEmbedded({
   progress,
@@ -240,8 +266,17 @@ function MissionEmbedded({
   onClose,
   onMilestoneClick,
 }) {
+  const openOnKey = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onOpen();
+  };
+
   return (
     <>
+      {/* The button in the heading is the control for a keyboard or a screen
+          reader. The click on the whole card is a larger target for a pointer;
+          a click on the button reaches it too. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         onClick={onOpen}
@@ -254,7 +289,15 @@ function MissionEmbedded({
             </div>
             <div>
               <h3 className="font-bold text-gray-800 dark:text-white text-lg">
-                Mission Readiness: {progress.percentage}%
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-haspopup="dialog"
+                  onKeyDown={openOnKey}
+                  className="rounded"
+                >
+                  Mission Readiness: {progress.percentage}%
+                </span>
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-400">
                 {progress.completedMilestones.length} of{" "}
@@ -270,28 +313,7 @@ function MissionEmbedded({
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="relative w-full bg-gray-200 dark:bg-gray-600 rounded-full h-4 overflow-hidden">
-          <div
-            className={`absolute top-0 left-0 h-full transition-all duration-500 ease-out ${getTierValue(
-              progress.percentage,
-              EMBEDDED_PROGRESS_GRADIENT,
-            )}`}
-            style={{ width: `${progress.percentage}%` }}
-          >
-            {progress.percentage >= 100 && (
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse" />
-            )}
-          </div>
-          {/* Percentage label inside bar - dark pill backing guarantees ≥4.5:1
-             for the white text at any fill level (at low % the bar centre is over
-             the light track; a drop-shadow alone isn't counted by contrast tools). */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xs font-bold text-white bg-black/60 px-1.5 py-0.5 rounded leading-none">
-              {progress.percentage}%
-            </span>
-          </div>
-        </div>
+        <EmbeddedProgressBar percentage={progress.percentage} />
 
         {/* Quick milestone preview */}
         <MilestonePreview milestones={progress.milestones} />

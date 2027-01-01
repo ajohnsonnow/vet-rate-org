@@ -170,7 +170,18 @@ const tourStyles = `
     transform: none !important;
     box-shadow: none !important;
   }
-  
+
+  /* driver.css resets these buttons with "all: unset", which takes the
+     page's keyboard focus outline with it. The popover is dark in every
+     theme, so the outline is white in every theme; AAA High Contrast keeps
+     its own. */
+  .driver-popover .driver-popover-close-btn:focus-visible,
+  .driver-popover .driver-popover-prev-btn:focus-visible,
+  .driver-popover .driver-popover-next-btn:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+
   /* driver.css sets pointer-events:none on everything while a tour runs;
      the two safety exits must stay tappable. */
   .driver-active [data-safety-control] {
