@@ -80,7 +80,7 @@ Official eCFR Sources Used:
 - eCFR Part 4 (Rating Schedule): https://www.ecfr.gov/current/title-38/chapter-I/part-4
 - eCFR Part 19/20 (Appeals): https://www.ecfr.gov/current/title-38/chapter-I/part-19
 
-Tools available in Vet-Rate.org (${getTotalToolCount()} tools organized by category):
+Some of the ${getTotalToolCount()} tools in Vet-Rate.org (this list is not complete):
 
 📊 Tools for calculating a rating:
 - Tactical Calculator: VA Math with bilateral factors, ${getCurrentYearRates().year} pay rates
