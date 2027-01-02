@@ -889,18 +889,21 @@ function FileDropInPanel({ fileDropIn, denialText }) {
   );
 }
 
-const DecisionDecoderFooter = ({ onClose, results }) => (
-  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-    <BuyMeCoffee show={results !== null} trigger="decision-decoder" />
-    <button
-      type="button"
-      onClick={onClose}
-      className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const DecisionDecoderFooter = ({ onClose, results }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <BuyMeCoffee show={results !== null} trigger="decision-decoder" />
+      <button
+        type="button"
+        onClick={onClose}
+        className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 const DecisionDecoderHeader = ({ onClose, onReportBug, onOpenAISettings }) => {
   const closeLabel = useCloseLabel();

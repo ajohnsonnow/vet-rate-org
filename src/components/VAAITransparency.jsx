@@ -851,6 +851,7 @@ function InventoryTab() {
 }
 
 function VAAITransparencyFooter({ onClose }) {
+  const closeLabel = useCloseLabel();
   return (
     <div className="flex items-center justify-between flex-wrap gap-3">
       <div className="text-xs text-gray-600 dark:text-gray-400">
@@ -871,7 +872,7 @@ function VAAITransparencyFooter({ onClose }) {
           onClick={onClose}
           className="px-4 py-2 bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-semibold transition-colors"
         >
-          Close
+          {closeLabel}
         </button>
       </div>
     </div>

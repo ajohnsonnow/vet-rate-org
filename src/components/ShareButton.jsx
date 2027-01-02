@@ -130,34 +130,37 @@ const PreviewModalFooter = ({
   copySuccess,
   setCopySuccess,
   onClose,
-}) => (
-  <div>
-    <div className="flex flex-wrap justify-center gap-3">
-      <PreviewDownloadButton
-        previewUrl={previewUrl}
-        getFilename={getFilename}
-        downloadSuccess={downloadSuccess}
-        setDownloadSuccess={setDownloadSuccess}
-      />
-      <PreviewCopyButton
-        previewUrl={previewUrl}
-        copySuccess={copySuccess}
-        setCopySuccess={setCopySuccess}
-      />
-      <button
-        onClick={onClose}
-        className="flex items-center gap-2 rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-800 transition-colors hover:bg-gray-300 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
-      >
-        Close
-      </button>
-    </div>
+}) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div>
+      <div className="flex flex-wrap justify-center gap-3">
+        <PreviewDownloadButton
+          previewUrl={previewUrl}
+          getFilename={getFilename}
+          downloadSuccess={downloadSuccess}
+          setDownloadSuccess={setDownloadSuccess}
+        />
+        <PreviewCopyButton
+          previewUrl={previewUrl}
+          copySuccess={copySuccess}
+          setCopySuccess={setCopySuccess}
+        />
+        <button
+          onClick={onClose}
+          className="flex items-center gap-2 rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-800 transition-colors hover:bg-gray-300 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
+        >
+          {closeLabel}
+        </button>
+      </div>
 
-    <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
-      🔒 All sensitive information has been automatically redacted for safe
-      sharing
-    </p>
-  </div>
-);
+      <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
+        🔒 All sensitive information has been automatically redacted for safe
+        sharing
+      </p>
+    </div>
+  );
+};
 
 // Screenshot preview/edit modal, shared across all ShareButton variants
 const SharePreviewModal = ({

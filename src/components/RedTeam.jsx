@@ -990,17 +990,20 @@ function useDraftStatementInput() {
 
 // Split out of RedTeam purely to keep it under the line-count limit - same
 // markup, same behavior.
-const RedTeamFooter = ({ hasResults, onClose }) => (
-  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-    <BuyMeCoffee show={hasResults} trigger="red-team" />
-    <button
-      onClick={onClose}
-      className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const RedTeamFooter = ({ hasResults, onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <BuyMeCoffee show={hasResults} trigger="red-team" />
+      <button
+        onClick={onClose}
+        className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 // AI is NOT auto-loaded - user selects AI model via SmartAILoadButton dropdown
 const RedTeam = ({ onClose, onReportBug, onOpenAISettings }) => {

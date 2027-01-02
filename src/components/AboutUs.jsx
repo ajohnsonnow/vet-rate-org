@@ -1171,6 +1171,7 @@ function ThankYouBanner() {
 }
 
 function AboutUsFooter({ onClose, onZonk }) {
+  const closeLabel = useCloseLabel();
   const { t } = useLanguage();
   return (
     <div className="border-t dark:border-gray-700 px-6 py-4 bg-gray-50 dark:bg-gray-900/50 rounded-b-lg">
@@ -1195,7 +1196,7 @@ function AboutUsFooter({ onClose, onZonk }) {
           onClick={onClose}
           className="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          Close
+          {closeLabel}
         </button>
       </div>
     </div>

@@ -756,17 +756,20 @@ const AirGapNotice = () => (
 );
 
 // Footer with the coffee CTA and the modal close button
-const WatchdogFooter = ({ onClose }) => (
-  <div className="flex items-center justify-between">
-    <BuyMeCoffee show={true} trigger="legislative-watchdog" />
-    <button
-      onClick={onClose}
-      className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const WatchdogFooter = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex items-center justify-between">
+      <BuyMeCoffee show={true} trigger="legislative-watchdog" />
+      <button
+        onClick={onClose}
+        className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 // Load static snapshot alerts first (offline-friendly); fall back to the
 // live Federal Register API when the snapshot is missing or stale.

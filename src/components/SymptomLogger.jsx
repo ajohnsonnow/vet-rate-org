@@ -667,18 +667,21 @@ const SymptomLoggerHeader = ({
   </div>
 );
 
-const SymptomLoggerFooter = ({ logs, onClose }) => (
-  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-    <BuyMeCoffee show={logs.length > 0} trigger="symptom-logger" />
-    <button
-      type="button"
-      onClick={onClose}
-      className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const SymptomLoggerFooter = ({ logs, onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <BuyMeCoffee show={logs.length > 0} trigger="symptom-logger" />
+      <button
+        type="button"
+        onClick={onClose}
+        className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 const SymptomTypeSelector = ({ symptomType, setSymptomType }) => (
   <div className="px-6 py-4 border-b dark:border-gray-700">
