@@ -491,6 +491,10 @@ const QUICK_EXIT_MOUNTED_EVENT = "vetrate:quick-exit-mounted";
 // reason. The position is the app's own button's (top-left below 640px,
 // top-right from 640px, 0.75rem in), moved in by the safe-area insets.
 // index.html's `.boot-status` padding-top clears the button's 44px height.
+// The label and side padding stop growing with the screen's width, so the
+// button stays whole at very large text on a small phone. Each is declared
+// twice because this button also goes on the browser-update page, and a
+// browser without min() has to keep the first value.
 const QUICK_EXIT_CSS = `
 #${QUICK_EXIT_ID} {
   position: fixed;
@@ -502,11 +506,13 @@ const QUICK_EXIT_CSS = `
   min-height: 44px;
   margin: 0;
   padding: 0.5rem 1rem;
+  padding: 0.5rem min(1rem, 10vw);
   border: 2px solid #ffffff;
   border-radius: 0.5rem;
   background: #102a43;
   color: #ffffff;
   font: 600 1rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: min(1rem, 10vw);
   white-space: nowrap;
   cursor: pointer;
 }

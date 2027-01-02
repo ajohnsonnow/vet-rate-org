@@ -88,6 +88,45 @@ async function pressEscapeThreeTimes(page: Page): Promise<void> {
   }
 }
 
+// The browser or phone text setting, which scales the root font size. The dev
+// server's app stylesheet eases size changes, so transitions are switched off:
+// a measurement must not be taken part of the way to the new size.
+async function setTextSize(page: Page, percent: number): Promise<void> {
+  await page.addStyleTag({
+    content: `html { font-size: ${percent}% !important; }
+      *, *::before, *::after { transition: none !important; }`,
+  });
+  await expect(page.locator("html")).toHaveCSS(
+    "font-size",
+    `${percent * 0.16}px`,
+  );
+}
+
+const fallbackButtonShape = (page: Page) =>
+  page.locator("#vetrate-quick-exit").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return {
+      offScreen:
+        box.left < 0 ||
+        box.top < 0 ||
+        box.right > document.documentElement.clientWidth + 0.5 ||
+        box.bottom > window.innerHeight + 0.5,
+      clipped: el.scrollWidth > el.clientWidth,
+      lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+        .size,
+      bigEnough: box.width >= 43.5 && box.height >= 43.5,
+    };
+  });
+
+const WHOLE_BUTTON = {
+  offScreen: false,
+  clipped: false,
+  lines: 1,
+  bigEnough: true,
+};
+
 test.describe("pre-boot: safety features do not wait for the app", () => {
   test("triple Escape redirects while the app graph has not loaded", async ({
     page,
@@ -331,6 +370,52 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
     await page.waitForTimeout(1_000);
     expect(safeUrlRequests).toHaveLength(1);
   });
+
+  for (const size of [
+    { width: 320, height: 640 },
+    { width: 390, height: 844 },
+  ]) {
+    for (const percent of [200, 300, 360, 400]) {
+      test(`${size.width}x${size.height}, text ${percent}%: the button on the loading screen is whole`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        const appRoot = await holdAppRoot(page);
+        await gotoWithAppHeld(page, appRoot);
+        const button = page.locator("#vetrate-quick-exit");
+        await expect(button).toBeVisible();
+
+        await setTextSize(page, percent);
+
+        await expect
+          .poll(() => fallbackButtonShape(page))
+          .toEqual(WHOLE_BUTTON);
+        await button.click({ trial: true, timeout: 4_000 });
+        // Up to 200% the label and padding still follow the text setting.
+        if (percent === 200) {
+          await expect(button).toHaveCSS("font-size", "32px");
+          await expect(button).toHaveCSS("padding-left", "32px");
+        }
+      });
+    }
+
+    test(`${size.width}x${size.height}, text 400%: the button on the browser-update page is whole`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.addInitScript(() => {
+        delete (Navigator.prototype as unknown as { serviceWorker?: unknown })
+          .serviceWorker;
+      });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page).toHaveTitle(/Browser Update Required/);
+      await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+
+      await setTextSize(page, 400);
+
+      await expect.poll(() => fallbackButtonShape(page)).toEqual(WHOLE_BUTTON);
+    });
+  }
 
   for (const [width, height] of [
     [390, 844],
