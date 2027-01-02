@@ -285,3 +285,20 @@ describe("where the script runs", () => {
     expect(fn.replace(/\s+/g, " ")).toContain("if (!r.ok) { throw new Error");
   });
 });
+
+describe("preflight when the build was skipped", () => {
+  // preflight.js runs the whole pipeline on import, so its source is read.
+  const preflight = readFileSync(
+    path.resolve(path.dirname(SCRIPT), "preflight.js"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+
+  it("does not size an old dist/, and says why it skipped", () => {
+    const call = preflight.match(
+      /await check\( ?results, "Bundle budget",.*?\);/,
+    )?.[0];
+    expect(call).toContain('checkBundleBudget, SKIP_BUILD && "build skipped');
+    expect(preflight).toContain("if (skip) { const reason =");
+    expect(preflight).toContain("(${shown})");
+  });
+});

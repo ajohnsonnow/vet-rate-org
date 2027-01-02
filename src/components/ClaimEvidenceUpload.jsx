@@ -276,20 +276,23 @@ const useEvidenceUpload = ({ claimId, accessToken, onUploadSuccess }) => {
   };
 };
 
-const EvidenceUploadFooter = ({ onClose }) => (
-  <div className="flex justify-between">
-    <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-      <Sparkles className="w-4 h-4" />
-      <span>Skip the mailroom • Direct digital submission</span>
+const EvidenceUploadFooter = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex justify-between">
+      <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <Sparkles className="w-4 h-4" />
+        <span>Skip the mailroom • Direct digital submission</span>
+      </div>
+      <button
+        onClick={onClose}
+        className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
     </div>
-    <button
-      onClick={onClose}
-      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+  );
+};
 
 const EvidenceUploadHeader = ({ onClose, claimDetails, claimId }) => {
   const closeLabel = useCloseLabel();

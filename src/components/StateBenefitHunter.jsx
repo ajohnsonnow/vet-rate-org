@@ -456,17 +456,20 @@ const ModalHeader = ({ onClose, onReportBug }) => {
   );
 };
 
-const ModalFooter = ({ onClose, results }) => (
-  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-    <BuyMeCoffee show={results !== null} trigger="state-benefits" />
-    <button
-      onClick={onClose}
-      className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const ModalFooter = ({ onClose, results }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <BuyMeCoffee show={results !== null} trigger="state-benefits" />
+      <button
+        onClick={onClose}
+        className="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 const InfoBanner = () => (
   <div className="mb-6 p-4 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/30 dark:to-yellow-900/30 border border-amber-200 dark:border-amber-700 rounded-xl">

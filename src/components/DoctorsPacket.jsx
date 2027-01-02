@@ -640,38 +640,41 @@ const LoadingStep = ({ primaryCondition, secondaryCondition }) => (
   </div>
 );
 
-const ErrorStep = ({ error, onClose, setError, setStep }) => (
-  <div className="space-y-6">
-    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-500/20 dark:bg-red-900/20">
-      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-500/20">
-        <AlertIcon />
+const ErrorStep = ({ error, onClose, setError, setStep }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-500/20 dark:bg-red-900/20">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-500/20">
+          <AlertIcon />
+        </div>
+        <h3 className="mb-2 text-xl font-semibold text-red-700 dark:text-red-300">
+          No Medical Link Found
+        </h3>
+        <p className="text-sm text-gray-700 dark:text-gray-300">{error}</p>
       </div>
-      <h3 className="mb-2 text-xl font-semibold text-red-700 dark:text-red-300">
-        No Medical Link Found
-      </h3>
-      <p className="text-sm text-gray-700 dark:text-gray-300">{error}</p>
-    </div>
 
-    <div className="flex gap-3">
-      <button
-        onClick={onClose}
-        className="rounded-lg bg-gray-200 px-4 py-3 text-gray-900 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-      >
-        Close
-      </button>
-      <ToolCardButton
-        className="flex-1"
-        type="button"
-        onClick={() => {
-          setError(null);
-          setStep("input");
-        }}
-      >
-        Try Different Conditions
-      </ToolCardButton>
+      <div className="flex gap-3">
+        <button
+          onClick={onClose}
+          className="rounded-lg bg-gray-200 px-4 py-3 text-gray-900 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+        >
+          {closeLabel}
+        </button>
+        <ToolCardButton
+          className="flex-1"
+          type="button"
+          onClick={() => {
+            setError(null);
+            setStep("input");
+          }}
+        >
+          Try Different Conditions
+        </ToolCardButton>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ResultHeader = ({ packetData, handlePrint, handleDownloadTxt }) => (
   <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
@@ -848,25 +851,28 @@ const ResultNotesAndDisclaimer = ({ packetData }) => (
   </>
 );
 
-const ResultActions = ({ onClose, setPacketData, setStep }) => (
-  <div className="flex gap-3 print:hidden">
-    <button
-      onClick={onClose}
-      className="rounded-lg bg-gray-200 px-4 py-3 text-gray-900 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-    >
-      Close
-    </button>
-    <button
-      onClick={() => {
-        setPacketData(null);
-        setStep("input");
-      }}
-      className="flex-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-3 font-medium text-white transition-all hover:from-purple-700 hover:to-indigo-700"
-    >
-      Generate Another Packet
-    </button>
-  </div>
-);
+const ResultActions = ({ onClose, setPacketData, setStep }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex gap-3 print:hidden">
+      <button
+        onClick={onClose}
+        className="rounded-lg bg-gray-200 px-4 py-3 text-gray-900 transition-colors hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
+      >
+        {closeLabel}
+      </button>
+      <button
+        onClick={() => {
+          setPacketData(null);
+          setStep("input");
+        }}
+        className="flex-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-3 font-medium text-white transition-all hover:from-purple-700 hover:to-indigo-700"
+      >
+        Generate Another Packet
+      </button>
+    </div>
+  );
+};
 
 const ResultStep = ({
   packetData,

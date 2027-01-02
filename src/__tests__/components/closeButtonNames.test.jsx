@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { LanguageProvider } from "../../contexts/LanguageContext";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import MillionDollarDashboard from "../../components/MillionDollarDashboard";
@@ -8,6 +10,22 @@ import PACTActNavigator from "../../components/PACTActNavigator";
 import UserManual from "../../components/UserManual";
 import { ToastContainer } from "../../components/Toast";
 import FeatureLookup from "../../components/FeatureLookup";
+import AboutUs from "../../components/AboutUs";
+import CommunityRoadmap from "../../components/CommunityRoadmap";
+import LegislativeWatchdog from "../../components/LegislativeWatchdog";
+import RedTeam from "../../components/RedTeam";
+import StateBenefitHunter from "../../components/StateBenefitHunter";
+import SymptomLogger from "../../components/SymptomLogger";
+import VAAITransparency from "../../components/VAAITransparency";
+import WorkflowGuide from "../../components/WorkflowGuide";
+
+// The PDF library needs DOMMatrix, which jsdom does not have.
+vi.mock("pdfjs-dist", () => ({
+  GlobalWorkerOptions: {},
+  version: "0",
+  getDocument: vi.fn(),
+}));
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
 
 beforeEach(() => {
   localStorage.setItem("vetrate_language", "es");
@@ -32,7 +50,7 @@ const inSpanish = (ui) =>
     </ThemeProvider>,
   );
 
-// Footers have their own visible "Close" text; these are the named icon buttons.
+// These are the named icon buttons; footers with visible text are below.
 const englishCloses = () =>
   document.querySelectorAll('button[aria-label^="Close"]');
 describe("close buttons are named in the chosen language", () => {
@@ -101,5 +119,49 @@ describe("close buttons are named in the chosen language", () => {
     expect(screen.getAllByRole("button", { name: "Close" })).not.toHaveLength(
       0,
     );
+  });
+});
+
+const buttonsReading = (text) =>
+  screen
+    .queryAllByRole("button")
+    .filter((button) => button.textContent.trim() === text);
+
+describe("a close button's visible word is in the chosen language", () => {
+  it.each([
+    ["About Us", AboutUs],
+    ["Community Roadmap", CommunityRoadmap],
+    ["Legislative Watchdog", LegislativeWatchdog],
+    ["Red Team", RedTeam],
+    ["State Benefit Hunter", StateBenefitHunter],
+    ["Symptom Logger", SymptomLogger],
+    ["Terms of Service", TermsOfServicePage],
+    ["VA AI Transparency", VAAITransparency],
+    ["Workflow Guide", WorkflowGuide],
+  ])("%s", (_name, Tool) => {
+    inSpanish(<Tool onClose={() => {}} />);
+
+    expect(buttonsReading("Cerrar")).not.toHaveLength(0);
+    expect(buttonsReading("Close")).toHaveLength(0);
+  });
+
+  it("is still Close where no language is provided", () => {
+    render(<TermsOfServicePage onClose={() => {}} />);
+
+    expect(buttonsReading("Close")).toHaveLength(1);
+  });
+
+  it("is not written as a literal on any component's button", () => {
+    const root = path.resolve(process.cwd(), "src/components");
+    const literal = readdirSync(root, { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith(".jsx") && !file.includes(".test."))
+      .filter((file) =>
+        />\s*Close\s*<\/\w*[Bb]utton>/.test(
+          readFileSync(path.join(root, file), "utf8"),
+        ),
+      );
+
+    expect(literal, "use useCloseLabel() for a visible Close").toEqual([]);
   });
 });

@@ -300,8 +300,11 @@ function scriptExists(name) {
 
 async function check(results, label, fn, skip = false) {
   if (skip) {
-    results.push({ label, skipped: true });
-    console.log(`  ${c("dim", "⏭  " + label + " (skipped)")}`);
+    const reason = typeof skip === "string" ? skip : undefined;
+    const shown = reason ? `skipped: ${reason}` : "skipped";
+    results.push({ label, skipped: true, note: reason });
+    const line = `⏭  ${label} (${shown})`;
+    console.log(`  ${c("dim", line)}`);
     return;
   }
   process.stdout.write(`  ⏳ ${label}...`);
@@ -587,7 +590,12 @@ async function phaseValidate() {
   await check(results, "Security scan (OWASP)", checkSecurityScan);
   await check(results, "Secret scan (gitleaks)", checkSecretScan);
   await check(results, "SAST (semgrep)", checkSast);
-  await check(results, "Bundle budget", checkBundleBudget);
+  await check(
+    results,
+    "Bundle budget",
+    checkBundleBudget,
+    SKIP_BUILD && "build skipped, so dist/ may be stale",
+  );
   await check(
     results,
     "Contract enforcement (prod audit)",

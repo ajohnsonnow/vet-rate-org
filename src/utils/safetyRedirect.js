@@ -491,6 +491,13 @@ const QUICK_EXIT_MOUNTED_EVENT = "vetrate:quick-exit-mounted";
 // reason. The position is the app's own button's (top-left below 640px,
 // top-right from 640px, 0.75rem in), moved in by the safe-area insets.
 // index.html's `.boot-status` padding-top clears the button's 44px height.
+// At very large text on a phone the side padding stops at 16px and the label
+// stops where it still fits beside the 0.75rem inset with 8px to spare:
+// "Quick Exit" is up to 5.7em wide in the wider system fonts (DejaVu Sans),
+// plus 36px of padding and border. If a font is wider still, the label wraps
+// rather than leave the screen. Each is declared twice because this button
+// also goes on the browser-update page, and a browser without min() keeps the
+// first value.
 const QUICK_EXIT_CSS = `
 #${QUICK_EXIT_ID} {
   position: fixed;
@@ -500,20 +507,24 @@ const QUICK_EXIT_CSS = `
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
+  max-width: calc(100vw - 0.75rem - 8px);
   margin: 0;
   padding: 0.5rem 1rem;
+  padding: 0.5rem min(1rem, 16px);
   border: 2px solid #ffffff;
   border-radius: 0.5rem;
   background: #102a43;
   color: #ffffff;
   font: 600 1rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  white-space: nowrap;
+  font-size: min(1rem, calc((100vw - 0.75rem - 44px) / 5.7));
+  white-space: normal;
   cursor: pointer;
 }
 @media (min-width: 640px) {
   #${QUICK_EXIT_ID} {
     left: auto;
     right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    padding: 0.5rem 1rem;
   }
 }
 #${QUICK_EXIT_ID}:focus-visible {

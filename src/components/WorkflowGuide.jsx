@@ -1142,19 +1142,22 @@ const WorkflowGuideHeader = ({ onClose }) => {
   );
 };
 
-const WorkflowGuideFooter = ({ onClose }) => (
-  <div className="flex items-center justify-between">
-    <p className="text-sm text-gray-500 dark:text-gray-400">
-      💾 Progress auto-saved locally
-    </p>
-    <button
-      onClick={onClose}
-      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors"
-    >
-      Close
-    </button>
-  </div>
-);
+const WorkflowGuideFooter = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    <div className="flex items-center justify-between">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        💾 Progress auto-saved locally
+      </p>
+      <button
+        onClick={onClose}
+        className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium transition-colors"
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+};
 
 // ============================================
 // MAIN COMPONENT

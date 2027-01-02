@@ -59,17 +59,21 @@ const TermsHeader = ({ onClose }) => {
   );
 };
 
-const TermsFooter = ({ onClose }) =>
-  onClose && (
-    <div className="flex justify-center">
-      <button
-        onClick={onClose}
-        className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
-      >
-        Close
-      </button>
-    </div>
+const TermsFooter = ({ onClose }) => {
+  const closeLabel = useCloseLabel();
+  return (
+    onClose && (
+      <div className="flex justify-center">
+        <button
+          onClick={onClose}
+          className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+        >
+          {closeLabel}
+        </button>
+      </div>
+    )
   );
+};
 
 const EffectiveDateBanner = () => (
   <div className="text-center py-4 bg-gray-100 dark:bg-gray-800 rounded-lg">

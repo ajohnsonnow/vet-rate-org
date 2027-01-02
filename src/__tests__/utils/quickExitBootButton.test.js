@@ -121,13 +121,14 @@ describe("going away", () => {
 describe("its stylesheet", () => {
   const css = () => document.getElementById(STYLE_ID).textContent;
 
-  it("makes the button at least 44 by 44 CSS px, with room to wrap nothing", () => {
+  it("makes the button at least 44 by 44 CSS px, and wraps its label before it leaves the screen", () => {
     createQuickExitButton();
     const base = rule(css(), `#${BUTTON_ID}`);
 
     expect(base).toMatch(/min-width:\s*44px/);
     expect(base).toMatch(/min-height:\s*44px/);
-    expect(base).toMatch(/white-space:\s*nowrap/);
+    expect(base).toMatch(/max-width:\s*calc\(100vw - 0\.75rem - 8px\)/);
+    expect(base).toMatch(/white-space:\s*normal/);
   });
 
   it("puts it top-left below 640px and top-right from 640px, inside the safe area", () => {
