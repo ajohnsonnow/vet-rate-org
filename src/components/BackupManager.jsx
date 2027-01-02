@@ -42,6 +42,7 @@ import { getCacheStats } from "../utils/dbqOfflineStorage";
 import { canOpenDatabases } from "../utils/backupStores";
 import { isRestoreRunning } from "../utils/restorePoint";
 import useCloseLabel from "../hooks/useCloseLabel";
+import { useOptionalLanguage } from "../contexts/LanguageContext";
 
 // Handle export
 async function handleExport(setStatus) {
@@ -607,6 +608,7 @@ function UtilitiesSection({
   setShowConfirmRestore,
   setShowConfirmClear,
 }) {
+  const t = useOptionalLanguage()?.t;
   return (
     <div className="border-2 border-gray-300 dark:border-gray-600 rounded-lg p-6">
       <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-4">
@@ -618,7 +620,7 @@ function UtilitiesSection({
           onClick={() => setShowStats(getStorageStats())}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
         >
-          View Storage Stats
+          {t?.("common", "viewStorageStats") ?? "View Storage Stats"}
         </button>
 
         {restorePoint && (
