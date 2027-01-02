@@ -19,6 +19,7 @@ import {
   mergeMusterCallIntoVKB,
 } from "../utils/veteranKnowledgeBase";
 import useCloseLabel from "../hooks/useCloseLabel";
+import { useOptionalLanguage } from "../contexts/LanguageContext";
 
 /**
  * Sections for the briefing
@@ -41,10 +42,12 @@ const sections = [
  * @param {function} onConfirm - Callback when veteran confirms data (commits to My Packet)
  * @param {function} onEdit - Callback when veteran edits a field
  */
+const NO_EXTRACTED_DATA = {};
+
 export default function IntelligenceBriefing({
   isOpen,
   onClose,
-  extractedData = {},
+  extractedData = NO_EXTRACTED_DATA,
   onConfirm,
   onEdit,
 }) {
@@ -66,10 +69,7 @@ export default function IntelligenceBriefing({
    * Handle field edit
    */
   const handleFieldEdit = (section, field, value) => {
-    const updated = { ...editableData };
-    if (!updated[section]) updated[section] = {};
-    updated[section][field] = value;
-    setEditableData(updated);
+    setEditableData((current) => ({ ...current, [field]: value }));
 
     if (onEdit) {
       onEdit(section, field, value);
@@ -527,11 +527,13 @@ function ConditionsSection({ editableData }) {
  */
 function DiscardWarningModal({ isOpen, onKeepEditing, onDiscard }) {
   const discardLabel = useCloseLabel("discardAndClose", "Discard & Close");
+  const t = useOptionalLanguage()?.t;
+  const words = (key, english) => t?.("common", key) ?? english;
   return (
     <ResponsiveModal
       isOpen={isOpen}
       onClose={onKeepEditing}
-      title="⚠️ Discard Changes?"
+      title={`⚠️ ${words("discardChangesTitle", "Discard Changes?")}`}
       size="sm"
       zIndex={70}
       className="border-2 border-red-300 dark:border-red-500"
@@ -541,7 +543,7 @@ function DiscardWarningModal({ isOpen, onKeepEditing, onDiscard }) {
             onClick={onKeepEditing}
             className="flex-1 rounded-lg bg-gray-200 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-300 dark:bg-slate-700 dark:text-white dark:hover:bg-slate-600"
           >
-            Keep Editing
+            {words("keepEditing", "Keep Editing")}
           </button>
           <button
             onClick={onDiscard}
@@ -553,8 +555,10 @@ function DiscardWarningModal({ isOpen, onKeepEditing, onDiscard }) {
       }
     >
       <p className="text-gray-700 dark:text-slate-300">
-        You haven&apos;t committed this data to your packet yet. If you close
-        now, all extracted information will be lost.
+        {words(
+          "discardReviewBody",
+          "You haven't committed this data to your packet yet. If you close now, all extracted information will be lost.",
+        )}
       </p>
     </ResponsiveModal>
   );

@@ -125,6 +125,10 @@ describe("close buttons are named in the chosen language", () => {
   });
 });
 
+// A stable object, so a render loop in the briefing (tested on its own) cannot
+// hang these tests.
+const DATA = {};
+
 const buttonsReading = (text) =>
   screen
     .queryAllByRole("button")
@@ -161,7 +165,6 @@ describe("a close button's visible word is in the chosen language", () => {
     actionItems: [],
     warnings: [],
   };
-  const data = {};
   const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
 
   it.each([
@@ -169,7 +172,7 @@ describe("a close button's visible word is in the chosen language", () => {
       "Close Stats",
       "Cerrar estadísticas",
       <BackupManager onClose={() => {}} />,
-      () => press("View Storage Stats"),
+      () => press("Ver estadísticas de almacenamiento"),
     ],
     [
       "Close this form",
@@ -180,9 +183,7 @@ describe("a close button's visible word is in the chosen language", () => {
     [
       "Discard & Close",
       "Descartar y cerrar",
-      // A stable object: the default one is new on every render, and its
-      // effect then never settles.
-      <IntelligenceBriefing isOpen extractedData={data} onClose={() => {}} />,
+      <IntelligenceBriefing isOpen extractedData={DATA} onClose={() => {}} />,
       () => press("Cancel"),
     ],
     [
@@ -206,10 +207,37 @@ describe("a close button's visible word is in the chosen language", () => {
   });
 });
 
+describe("the discard warning and the stats button are in the chosen language", () => {
+  it("translates the whole discard warning", () => {
+    inSpanish(
+      <IntelligenceBriefing isOpen extractedData={DATA} onClose={() => {}} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(
+      screen.getByRole("dialog", { name: /¿Descartar los cambios\?/ }),
+    ).toBeInTheDocument();
+    expect(buttonsReading("Seguir editando")).toHaveLength(1);
+    expect(
+      screen.getByText(/perderá toda la información extraída/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Keep Editing|Discard Changes/)).toBeNull();
+  });
+
+  it("names the storage stats button", () => {
+    inSpanish(<BackupManager onClose={() => {}} />);
+
+    expect(buttonsReading("Ver estadísticas de almacenamiento")).toHaveLength(
+      1,
+    );
+    expect(buttonsReading("View Storage Stats")).toHaveLength(0);
+  });
+});
+
 describe("the source never writes a close button's word as a literal", () => {
   it("is not written as a literal on any button", () => {
     const literalClose =
-      />\s*(Close|\{\s*(["'])Close\2\s*\})\s*<\/\w*[Bb]utton>/;
+      />\s*(Close|\{\s*(["'`])Close\2\s*\})\s*(<\/(span|strong|em|b)>\s*)?<\/\w*[Bb]utton>/;
     const literal = ["src/components", "src/features"].flatMap((dir) =>
       readdirSync(path.resolve(process.cwd(), dir), { recursive: true })
         .map(String)
