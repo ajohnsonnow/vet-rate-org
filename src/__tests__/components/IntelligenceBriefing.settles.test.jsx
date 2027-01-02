@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { Profiler } from "react";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import IntelligenceBriefing from "../../components/IntelligenceBriefing";
+
+const DATA = { fullName: "Jane" };
 
 describe("Intelligence Briefing", () => {
   it("settles when it opens with no extracted data", () => {
@@ -20,5 +22,32 @@ describe("Intelligence Briefing", () => {
       ),
     ).not.toThrow();
     expect(commits).toBeLessThan(10);
+  });
+});
+
+describe("Intelligence Briefing fields", () => {
+  it("keeps what the veteran types, and commits it", async () => {
+    const onConfirm = vi.fn();
+    render(
+      <IntelligenceBriefing
+        isOpen
+        extractedData={DATA}
+        onClose={() => {}}
+        onConfirm={onConfirm}
+      />,
+    );
+    const name = screen.getByLabelText("Full Name");
+
+    fireEvent.change(name, { target: { value: "Janet" } });
+
+    expect(name).toHaveValue("Janet");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Commit to My Packet/ }),
+    );
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith(
+        expect.objectContaining({ fullName: "Janet" }),
+      ),
+    );
   });
 });

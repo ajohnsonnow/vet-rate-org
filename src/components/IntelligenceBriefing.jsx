@@ -69,10 +69,7 @@ export default function IntelligenceBriefing({
    * Handle field edit
    */
   const handleFieldEdit = (section, field, value) => {
-    const updated = { ...editableData };
-    if (!updated[section]) updated[section] = {};
-    updated[section][field] = value;
-    setEditableData(updated);
+    setEditableData((current) => ({ ...current, [field]: value }));
 
     if (onEdit) {
       onEdit(section, field, value);

@@ -207,7 +207,7 @@ describe("a close button's visible word is in the chosen language", () => {
   });
 });
 
-describe("the rest of those dialogs is in the chosen language too", () => {
+describe("the discard warning and the stats button are in the chosen language", () => {
   it("translates the whole discard warning", () => {
     inSpanish(
       <IntelligenceBriefing isOpen extractedData={DATA} onClose={() => {}} />,
