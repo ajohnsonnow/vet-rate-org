@@ -507,6 +507,7 @@ const QUICK_EXIT_CSS = `
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
+  max-width: calc(100vw - 0.75rem - 8px);
   margin: 0;
   padding: 0.5rem 1rem;
   padding: 0.5rem min(1rem, 16px);
