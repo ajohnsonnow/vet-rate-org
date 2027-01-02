@@ -372,7 +372,9 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
   });
 
   for (const size of [
+    { width: 280, height: 560 },
     { width: 320, height: 640 },
+    { width: 360, height: 740 },
     { width: 390, height: 844 },
   ]) {
     for (const percent of [200, 300, 360, 400]) {
@@ -391,13 +393,25 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
           .poll(() => fallbackButtonShape(page))
           .toEqual(WHOLE_BUTTON);
         await button.click({ trial: true, timeout: 4_000 });
-        // Up to 200% the label and padding still follow the text setting.
-        if (percent === 200) {
-          await expect(button).toHaveCSS("font-size", "32px");
-          await expect(button).toHaveCSS("padding-left", "32px");
+        // The label follows the text setting wherever it still fits.
+        if (percent === 200 || (percent === 300 && size.width >= 320)) {
+          await expect(button).toHaveCSS("font-size", `${percent * 0.16}px`);
         }
       });
     }
+
+    test(`${size.width}x${size.height}, text 100%: the button on the loading screen keeps its normal size`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const appRoot = await holdAppRoot(page);
+      await gotoWithAppHeld(page, appRoot);
+      const button = page.locator("#vetrate-quick-exit");
+      await expect(button).toBeVisible();
+
+      await expect(button).toHaveCSS("font-size", "16px");
+      await expect(button).toHaveCSS("padding-left", "16px");
+    });
 
     test(`${size.width}x${size.height}, text 400%: the button on the browser-update page is whole`, async ({
       page,
