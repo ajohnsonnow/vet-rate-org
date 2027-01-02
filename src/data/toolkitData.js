@@ -111,6 +111,11 @@ export const TOOLKIT_CATEGORIES = [
           "Upload your Claims File PDF - AI finds evidence in thousands of pages ($500+ value)",
       },
       {
+        name: "Muster Call",
+        description:
+          "Drop your entire VA file - claim letters, C-Files, DD214s - to analyze it and build your profile",
+      },
+      {
         name: "Blue Button X-Ray",
         description: "Parse VA health records for claim-relevant diagnoses",
       },
@@ -277,6 +282,16 @@ export const TOOLKIT_CATEGORIES = [
         name: "Knowledge Base",
         description: "AI-powered knowledge graph built from your documents",
         isNew: true,
+      },
+      {
+        name: "Knowledge Base Timeline",
+        description:
+          "The documents in your Veteran Knowledge Base on a timeline",
+      },
+      {
+        name: "Publications Library",
+        description:
+          "Official military and VA regulations essential for understanding disability claims",
       },
       {
         name: "VA Resources Hub",

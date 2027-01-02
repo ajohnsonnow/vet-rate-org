@@ -19,6 +19,15 @@ describe("the tool registry", () => {
     expect(names).toHaveLength(TOTAL);
     expect(new Set(names).size).toBe(TOTAL);
   });
+
+  it.each([
+    ["Muster Call", "evidenceBuilding"],
+    ["Publications Library", "supportResources"],
+    ["Knowledge Base Timeline", "supportResources"],
+  ])("lists %s, which opens from the app's own buttons", (name, category) => {
+    const { tools } = TOOLKIT_CATEGORIES.find((c) => c.id === category);
+    expect(tools.map((t) => t.name)).toContain(name);
+  });
 });
 
 describe("pages that cannot read the registry state no total", () => {

@@ -20,7 +20,7 @@ A comprehensive, production-ready web application for veterans to research VA di
 
 ## 💎 What Makes Vet-Rate.org Different
 
-While other platforms charge $500+ per feature or take 30% of your backpay, Vet-Rate.org provides **45 professional-grade tools completely free**:
+While other platforms charge $500+ per feature or take 30% of your backpay, Vet-Rate.org provides **48 professional-grade tools completely free**:
 
 | What Others Charge                 | Vet-Rate.org                                                   |
 | ---------------------------------- | -------------------------------------------------------------- |
@@ -103,16 +103,16 @@ While other platforms charge $500+ per feature or take 30% of your backpay, Vet-
 
 ---
 
-## 🏆 The Complete Arsenal: 45 Professional Tools
+## 🏆 The Complete Arsenal: 48 Professional Tools
 
-Vet-Rate.org isn't just a calculator - it's a complete VA claims command center with **45 specialized tools** across 6 categories:
+Vet-Rate.org isn't just a calculator - it's a complete VA claims command center with **48 specialized tools** across 6 categories:
 
 - **📊 Calculate Your Rating** (5 tools): Tactical Calculator, Million Dollar Dashboard, What-If Sandbox, Retro Pay Hunter, Time Machine
 - **🔍 Discover Your Claims** (8 tools): BDD Builder, Claim Navigator, Secondary Scout, C&P Exam Simulator, Pathfinder, MOS Hazard Matcher, PACT Act Navigator, Web of Conditions
-- **📋 Build Your Evidence** (10 tools): C-File AI Analyzer, Blue Button X-Ray, Record Search, Witness Bench, Nexus Builder, Forms Helper, Symptom Logger, Somatic Target, Evidence Timeline, FOIA Keysmith
+- **📋 Build Your Evidence** (11 tools): C-File AI Analyzer, Muster Call, Blue Button X-Ray, Record Search, Witness Bench, Nexus Builder, Forms Helper, Symptom Logger, Somatic Target, Evidence Timeline, FOIA Keysmith
 - **✅ Quality Control** (8 tools): Red Team, The War Game, Decision Decoder, Denials Decoder, Shark Radar, Consistency Engine, Evidence Gap Finder, Risk Assessment
 - **💰 Maximize Your Rating** (6 tools): TDIU Builder, State Benefit Hunter, The Tribunal, Appeals Lane Advisor, Remand Risk Checker, Legislative Watchdog
-- **🤝 Support & Resources** (8 tools): VSO Finder, The Bunker, Cloud Sync, VA.gov Integration, My Packet, Knowledge Base, VA Resources Hub, Field Manual
+- **🤝 Support & Resources** (10 tools): VSO Finder, The Bunker, Cloud Sync, VA.gov Integration, My Packet, Knowledge Base, Knowledge Base Timeline, Publications Library, VA Resources Hub, Field Manual
 
 **What others charge $10K+ for in services, we provide free forever.**
 
@@ -285,7 +285,7 @@ This comprehensive platform represents significant development effort to create 
 - **Lines of Code**: 507,731 lines (src directory)
 - **Total Files**: 3,120 project files
 - **App Size**: 265.54 MB
-- **Components**: 336 React components (45 major tools + 291 supporting)
+- **Components**: 336 React components (48 major tools + 288 supporting)
 - **Utilities**: 439 helper modules
 - **Data Comparison**: Rating criteria of 721 disabilities compared with the July 2026 text of 38 CFR Part 4 on December 19, 2026 (250 hours of data work)
 - **VA Glossary**: 150+ VA terms and definitions
