@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { LanguageProvider } from "../../contexts/LanguageContext";
@@ -18,6 +18,9 @@ import StateBenefitHunter from "../../components/StateBenefitHunter";
 import SymptomLogger from "../../components/SymptomLogger";
 import VAAITransparency from "../../components/VAAITransparency";
 import WorkflowGuide from "../../components/WorkflowGuide";
+import BackupManager from "../../components/BackupManager";
+import IntelligenceBriefing from "../../components/IntelligenceBriefing";
+import SimulatorFeedback from "../../components/SimulatorFeedback";
 
 // The PDF library needs DOMMatrix, which jsdom does not have.
 vi.mock("pdfjs-dist", () => ({
@@ -151,16 +154,73 @@ describe("a close button's visible word is in the chosen language", () => {
     expect(buttonsReading("Close")).toHaveLength(1);
   });
 
-  it("is not written as a literal on any component's button", () => {
-    const root = path.resolve(process.cwd(), "src/components");
-    const literal = readdirSync(root, { recursive: true })
-      .map(String)
-      .filter((file) => file.endsWith(".jsx") && !file.includes(".test."))
-      .filter((file) =>
-        />\s*Close\s*<\/\w*[Bb]utton>/.test(
-          readFileSync(path.join(root, file), "utf8"),
-        ),
-      );
+  const result = {
+    predictedRating: 10,
+    ratingRationale: "r",
+    gaps: [],
+    actionItems: [],
+    warnings: [],
+  };
+  const data = {};
+  const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
+
+  it.each([
+    [
+      "Close Stats",
+      "Cerrar estadísticas",
+      <BackupManager onClose={() => {}} />,
+      () => press("View Storage Stats"),
+    ],
+    [
+      "Close this form",
+      "Cerrar este formulario",
+      <CommunityRoadmap onClose={() => {}} />,
+      () => press("Suggest a feature"),
+    ],
+    [
+      "Discard & Close",
+      "Descartar y cerrar",
+      // A stable object: the default one is new on every render, and its
+      // effect then never settles.
+      <IntelligenceBriefing isOpen extractedData={data} onClose={() => {}} />,
+      () => press("Cancel"),
+    ],
+    [
+      "Close Simulator",
+      "Cerrar simulador",
+      <SimulatorFeedback result={result} onClose={() => {}} />,
+      () => {},
+    ],
+  ])("%s", (english, spanish, ui, reveal) => {
+    inSpanish(ui);
+    reveal();
+
+    expect(buttonsReading(spanish)).toHaveLength(1);
+    expect(buttonsReading(english)).toHaveLength(0);
+  });
+
+  it("keeps the longer labels in English where no language is provided", () => {
+    render(<SimulatorFeedback result={result} onClose={() => {}} />);
+
+    expect(buttonsReading("Close Simulator")).toHaveLength(1);
+  });
+});
+
+describe("the source never writes a close button's word as a literal", () => {
+  it("is not written as a literal on any button", () => {
+    const literalClose =
+      />\s*(Close|\{\s*(["'])Close\2\s*\})\s*<\/\w*[Bb]utton>/;
+    const literal = ["src/components", "src/features"].flatMap((dir) =>
+      readdirSync(path.resolve(process.cwd(), dir), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".jsx") && !file.includes(".test."))
+        .filter((file) =>
+          literalClose.test(
+            readFileSync(path.resolve(process.cwd(), dir, file), "utf8"),
+          ),
+        )
+        .map((file) => path.posix.join(dir, file.replaceAll("\\", "/"))),
+    );
 
     expect(literal, "use useCloseLabel() for a visible Close").toEqual([]);
   });

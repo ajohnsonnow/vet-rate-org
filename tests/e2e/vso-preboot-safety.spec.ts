@@ -120,6 +120,41 @@ const fallbackButtonShape = (page: Page) =>
     };
   });
 
+// Measures the drawn text as well as its box: a word too long for the line
+// runs out of a paragraph whose own box still fits.
+const loadingTextShape = (page: Page) =>
+  page.evaluate(() => {
+    const root = document.documentElement;
+    const button = document
+      .getElementById("vetrate-quick-exit")!
+      .getBoundingClientRect();
+    const boxes = ["boot-status-text", "boot-exit-hint"].flatMap((id) => {
+      const el = document.getElementById(id)!;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [el.getBoundingClientRect(), ...range.getClientRects()];
+    });
+    return {
+      offScreen: boxes.some(
+        (b) => b.left < 0 || b.top < 0 || b.right > root.clientWidth + 0.5,
+      ),
+      sidewaysScroll: root.scrollWidth > root.clientWidth,
+      underButton: boxes.some(
+        (b) =>
+          b.left < button.right &&
+          b.right > button.left &&
+          b.top < button.bottom &&
+          b.bottom > button.top,
+      ),
+    };
+  });
+
+const WRAPPED_TEXT = {
+  offScreen: false,
+  sidewaysScroll: false,
+  underButton: false,
+};
+
 const WHOLE_BUTTON = {
   offScreen: false,
   clipped: false,
@@ -397,6 +432,22 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
         if (percent === 200 || (percent === 300 && size.width >= 360)) {
           await expect(button).toHaveCSS("font-size", `${percent * 0.16}px`);
         }
+      });
+    }
+
+    for (const percent of [100, 200, 300, 400]) {
+      test(`${size.width}x${size.height}, text ${percent}%: the loading sentence wraps inside the screen`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(size);
+        const appRoot = await holdAppRoot(page);
+        await gotoWithAppHeld(page, appRoot);
+        await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+        await expect(page.locator("#boot-exit-hint")).toBeVisible();
+
+        await setTextSize(page, percent);
+
+        await expect.poll(() => loadingTextShape(page)).toEqual(WRAPPED_TEXT);
       });
     }
 

@@ -540,6 +540,7 @@ function ImportSection({
 }
 
 function StorageStatsPanel({ showStats, setShowStats }) {
+  const closeStatsLabel = useCloseLabel("closeStats", "Close Stats");
   if (!showStats) return null;
 
   return (
@@ -587,7 +588,7 @@ function StorageStatsPanel({ showStats, setShowStats }) {
         onClick={() => setShowStats(false)}
         className="mt-4 text-sm text-blue-600 dark:text-blue-400 hover:underline"
       >
-        Close Stats
+        {closeStatsLabel}
       </button>
     </div>
   );

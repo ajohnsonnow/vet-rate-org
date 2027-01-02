@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import jsPDF from "jspdf";
 import ShareButton from "./ShareButton";
+import useCloseLabel from "../hooks/useCloseLabel";
 
 function buildPdfLayout(doc) {
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -716,6 +717,7 @@ const ActionButtons = ({
   onRestart,
   downloadPDF,
   onClose,
+  closeLabel,
 }) => (
   <div className="flex gap-4 justify-center flex-wrap">
     <ShareButton
@@ -756,7 +758,7 @@ const ActionButtons = ({
       className="px-6 py-3 bg-gray-600 text-white font-semibold rounded-lg hover:bg-gray-700 transition shadow-md flex items-center gap-2"
     >
       <X className="h-5 w-5" />
-      Close Simulator
+      {closeLabel}
     </button>
   </div>
 );
@@ -792,6 +794,7 @@ const SimulatorFeedback = ({
   onSendToCalculator,
 }) => {
   const feedbackContentRef = useRef(null);
+  const closeLabel = useCloseLabel("closeSimulator", "Close Simulator");
 
   if (!result) return null;
 
@@ -858,6 +861,7 @@ const SimulatorFeedback = ({
         onRestart={onRestart}
         downloadPDF={downloadPDF}
         onClose={onClose}
+        closeLabel={closeLabel}
       />
       <DisclaimerFooter />
     </div>

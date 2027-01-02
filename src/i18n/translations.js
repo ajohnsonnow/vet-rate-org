@@ -38,6 +38,27 @@ export const APP_TRANSLATIONS = {
       ko: "이 초안을 수정하셨지만 아직 저장하지 않으셨습니다. 지금 닫으면 수정 내용이 사라집니다. 유지하려면 머물러서 초안을 저장하거나 내려받으세요.",
     },
     close: { en: "Close", es: "Cerrar", tl: "Isara", vi: "Đóng", ko: "닫기" },
+    closeStats: {
+      en: "Close Stats",
+      es: "Cerrar estadísticas",
+      tl: "Isara ang stats",
+      vi: "Đóng thống kê",
+      ko: "통계 닫기",
+    },
+    discardAndClose: {
+      en: "Discard & Close",
+      es: "Descartar y cerrar",
+      tl: "Itapon at isara",
+      vi: "Bỏ và đóng",
+      ko: "버리고 닫기",
+    },
+    closeSimulator: {
+      en: "Close Simulator",
+      es: "Cerrar simulador",
+      tl: "Isara ang simulator",
+      vi: "Đóng trình mô phỏng",
+      ko: "시뮬레이터 닫기",
+    },
     save: { en: "Save", es: "Guardar", tl: "I-save", vi: "Lưu", ko: "저장" },
     cancel: {
       en: "Cancel",
@@ -14918,6 +14939,13 @@ Tôi là hướng dẫn AI của bạn cho Vet-Rate.org và quy trình yêu cầ
   // Feature Request Component
   // Shared by the four feedback forms: the email controls and hints.
   feedbackEmail: {
+    closeForm: {
+      en: "Close this form",
+      es: "Cerrar este formulario",
+      tl: "Isara ang form na ito",
+      vi: "Đóng biểu mẫu này",
+      ko: "이 양식 닫기",
+    },
     sectionLabel: {
       en: "Send by email",
       es: "Enviar por correo",

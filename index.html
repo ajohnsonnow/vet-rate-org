@@ -94,6 +94,10 @@
         box-sizing: border-box;
         min-height: 100vh;
         padding: calc(4.5rem + env(safe-area-inset-top, 0px)) 1.25rem 2rem;
+        /* The side gaps grow with the text setting; on a phone they must not
+           take the line's own width. */
+        padding-left: min(1.25rem, 8vw);
+        padding-right: min(1.25rem, 8vw);
         background: #f8f9fa;
         color: #102a43;
         font:
@@ -106,6 +110,7 @@
       .boot-status p {
         max-width: 40rem;
         margin: 0 0 0.75rem;
+        overflow-wrap: break-word;
       }
       @media (prefers-color-scheme: dark) {
         .boot-status {
