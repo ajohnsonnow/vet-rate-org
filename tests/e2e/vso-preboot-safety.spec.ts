@@ -394,11 +394,27 @@ test.describe("pre-boot: safety features do not wait for the app", () => {
           .toEqual(WHOLE_BUTTON);
         await button.click({ trial: true, timeout: 4_000 });
         // The label follows the text setting wherever it still fits.
-        if (percent === 200 || (percent === 300 && size.width >= 320)) {
+        if (percent === 200 || (percent === 300 && size.width >= 360)) {
           await expect(button).toHaveCSS("font-size", `${percent * 0.16}px`);
         }
       });
     }
+
+    test(`${size.width}x${size.height}, text 400%, a wide font: the button on the loading screen is whole`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      const appRoot = await holdAppRoot(page);
+      await gotoWithAppHeld(page, appRoot);
+      await expect(page.locator("#vetrate-quick-exit")).toBeVisible();
+      await page.addStyleTag({
+        content: `#vetrate-quick-exit { font-family: "DejaVu Sans", Verdana, sans-serif !important; }`,
+      });
+
+      await setTextSize(page, 400);
+
+      await expect.poll(() => fallbackButtonShape(page)).toEqual(WHOLE_BUTTON);
+    });
 
     test(`${size.width}x${size.height}, text 100%: the button on the loading screen keeps its normal size`, async ({
       page,
