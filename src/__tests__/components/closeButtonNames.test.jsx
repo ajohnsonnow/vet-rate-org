@@ -204,17 +204,23 @@ describe("a close button's visible word is in the chosen language", () => {
 
     expect(buttonsReading("Close Simulator")).toHaveLength(1);
   });
+});
 
-  it("is not written as a literal on any component's button", () => {
-    const root = path.resolve(process.cwd(), "src/components");
-    const literal = readdirSync(root, { recursive: true })
-      .map(String)
-      .filter((file) => file.endsWith(".jsx") && !file.includes(".test."))
-      .filter((file) =>
-        />\s*Close\s*<\/\w*[Bb]utton>/.test(
-          readFileSync(path.join(root, file), "utf8"),
-        ),
-      );
+describe("the source never writes a close button's word as a literal", () => {
+  it("is not written as a literal on any button", () => {
+    const literalClose =
+      />\s*(Close|\{\s*(["'])Close\2\s*\})\s*<\/\w*[Bb]utton>/;
+    const literal = ["src/components", "src/features"].flatMap((dir) =>
+      readdirSync(path.resolve(process.cwd(), dir), { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".jsx") && !file.includes(".test."))
+        .filter((file) =>
+          literalClose.test(
+            readFileSync(path.resolve(process.cwd(), dir, file), "utf8"),
+          ),
+        )
+        .map((file) => path.posix.join(dir, file.replaceAll("\\", "/"))),
+    );
 
     expect(literal, "use useCloseLabel() for a visible Close").toEqual([]);
   });
