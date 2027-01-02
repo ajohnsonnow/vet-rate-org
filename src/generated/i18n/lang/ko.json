@@ -5,6 +5,9 @@
     "unsavedEditClose": "닫고 수정 내용 버리기",
     "unsavedEditBody": "이 초안을 수정하셨지만 아직 저장하지 않으셨습니다. 지금 닫으면 수정 내용이 사라집니다. 유지하려면 머물러서 초안을 저장하거나 내려받으세요.",
     "close": "닫기",
+    "closeStats": "통계 닫기",
+    "discardAndClose": "버리고 닫기",
+    "closeSimulator": "시뮬레이터 닫기",
     "save": "저장",
     "cancel": "취소",
     "next": "다음",
@@ -2172,6 +2175,7 @@
     "labelUpdate": "업데이트"
   },
   "feedbackEmail": {
+    "closeForm": "이 양식 닫기",
     "sectionLabel": "이메일로 보내기",
     "addressBefore": "이메일 수신 주소:",
     "addressAfter": ". 이 페이지는 스스로 아무것도 보내지 않습니다. 이메일 앱이 메시지와 함께 열리면 그곳에서 보내기를 누르세요.",

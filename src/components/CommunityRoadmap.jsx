@@ -576,7 +576,7 @@ const SubmitFeatureForm = ({ onCancel }) => {
           onClick={onCancel}
           className="min-h-[44px] px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 font-medium"
         >
-          Close this form
+          {t("feedbackEmail", "closeForm")}
         </button>
       </div>
     </div>

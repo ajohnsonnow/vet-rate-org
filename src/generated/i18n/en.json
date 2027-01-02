@@ -5,6 +5,9 @@
     "unsavedEditClose": "Close and lose my edits",
     "unsavedEditBody": "You edited this draft and have not saved it. Closing now loses your edits. To keep them, stay, then save or download the draft.",
     "close": "Close",
+    "closeStats": "Close Stats",
+    "discardAndClose": "Discard & Close",
+    "closeSimulator": "Close Simulator",
     "save": "Save",
     "cancel": "Cancel",
     "next": "Next",
@@ -2224,6 +2227,7 @@
     "labelUpdate": "Update"
   },
   "feedbackEmail": {
+    "closeForm": "Close this form",
     "sectionLabel": "Send by email",
     "addressBefore": "This goes by email to",
     "addressAfter": ". This page sends nothing itself. Your email app opens with the message, and you press Send there.",

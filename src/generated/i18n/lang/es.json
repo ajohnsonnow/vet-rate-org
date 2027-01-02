@@ -5,6 +5,9 @@
     "unsavedEditClose": "Cerrar y perder mis cambios",
     "unsavedEditBody": "Usted editó este borrador y no lo ha guardado. Si cierra ahora, perderá sus cambios. Para conservarlos, quédese y luego guarde o descargue el borrador.",
     "close": "Cerrar",
+    "closeStats": "Cerrar estadísticas",
+    "discardAndClose": "Descartar y cerrar",
+    "closeSimulator": "Cerrar simulador",
     "save": "Guardar",
     "cancel": "Cancelar",
     "next": "Siguiente",
@@ -2172,6 +2175,7 @@
     "labelUpdate": "Actualización"
   },
   "feedbackEmail": {
+    "closeForm": "Cerrar este formulario",
     "sectionLabel": "Enviar por correo",
     "addressBefore": "Esto va por correo electrónico a",
     "addressAfter": ". Esta página no envía nada por sí misma. Tu aplicación de correo se abre con el mensaje y tú pulsas Enviar allí.",

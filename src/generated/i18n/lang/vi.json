@@ -5,6 +5,9 @@
     "unsavedEditClose": "Đóng và bỏ các chỉnh sửa của tôi",
     "unsavedEditBody": "Bạn đã chỉnh sửa bản nháp này và chưa lưu. Đóng bây giờ sẽ làm mất các chỉnh sửa của bạn. Để giữ lại, hãy ở lại, rồi lưu hoặc tải bản nháp xuống.",
     "close": "Đóng",
+    "closeStats": "Đóng thống kê",
+    "discardAndClose": "Bỏ và đóng",
+    "closeSimulator": "Đóng trình mô phỏng",
     "save": "Lưu",
     "cancel": "Hủy",
     "next": "Tiếp",
@@ -2172,6 +2175,7 @@
     "labelUpdate": "Cập Nhật"
   },
   "feedbackEmail": {
+    "closeForm": "Đóng biểu mẫu này",
     "sectionLabel": "Gửi qua email",
     "addressBefore": "Nội dung này sẽ đi qua email tới",
     "addressAfter": ". Trang này tự nó không gửi gì cả. Ứng dụng email của bạn mở ra cùng tin nhắn, và bạn bấm Gửi ở đó.",

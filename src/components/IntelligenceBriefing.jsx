@@ -526,6 +526,7 @@ function ConditionsSection({ editableData }) {
  * DiscardWarningModal - Confirmation before losing unsaved review data
  */
 function DiscardWarningModal({ isOpen, onKeepEditing, onDiscard }) {
+  const discardLabel = useCloseLabel("discardAndClose", "Discard & Close");
   return (
     <ResponsiveModal
       isOpen={isOpen}
@@ -546,7 +547,7 @@ function DiscardWarningModal({ isOpen, onKeepEditing, onDiscard }) {
             onClick={onDiscard}
             className="flex-1 rounded-lg bg-red-600 px-4 py-2 font-bold text-white transition-colors hover:bg-red-500"
           >
-            Discard & Close
+            {discardLabel}
           </button>
         </div>
       }

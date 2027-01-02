@@ -5,6 +5,9 @@
     "unsavedEditClose": "Isara at mawala ang mga edit ko",
     "unsavedEditBody": "In-edit mo ang draft na ito at hindi mo pa ito nase-save. Mawawala ang mga edit mo kapag isinara ngayon. Para mapanatili ang mga ito, manatili, saka i-save o i-download ang draft.",
     "close": "Isara",
+    "closeStats": "Isara ang stats",
+    "discardAndClose": "Itapon at isara",
+    "closeSimulator": "Isara ang simulator",
     "save": "I-save",
     "cancel": "Kanselahin",
     "next": "Susunod",
@@ -2172,6 +2175,7 @@
     "labelUpdate": "Update"
   },
   "feedbackEmail": {
+    "closeForm": "Isara ang form na ito",
     "sectionLabel": "Ipadala sa pamamagitan ng email",
     "addressBefore": "Pupunta ito sa pamamagitan ng email sa",
     "addressAfter": ". Hindi nagpapadala ng anuman ang pahinang ito mismo. Bubukas ang iyong email app na may mensahe, at pipindutin mo ang Send doon.",
